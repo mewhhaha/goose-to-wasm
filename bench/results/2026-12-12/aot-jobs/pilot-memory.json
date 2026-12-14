@@ -1,0 +1,63 @@
+{
+  "input": "aeb051c4d6aace8fea3663910425b069433c6cba",
+  "elf": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa",
+  "sha256": {
+    "thread/first": "b872428692836612ba4fe2a71982b34f34d064c8bff7eed170d24662888eb973",
+    "thread/ffi/target/release/libgoose_wtime_aot.so": "9a4944b6f4fc1bacc514ec93285b59337f15ec6791de6d7b799d7606a84c077c",
+    "thread/direct": "906272ab8c494a4cec326dec95682dfcdfa66e618c1dfaefb52d06e48803b350"
+  },
+  "rounds": [
+    [
+      {
+        "mode": "first",
+        "peak_pss_kib": 1351913,
+        "trace_ms": {
+          "send": 48.734718,
+          "checked": 1155.392476,
+          "optimize": 259.776875,
+          "wasm": 636.614939,
+          "aot": 2479.855108,
+          "used": 3526.345895
+        }
+      },
+      {
+        "mode": "direct",
+        "peak_pss_kib": 1123184,
+        "trace_ms": {
+          "send": 33.549941,
+          "checked": 1018.039389,
+          "optimize": 172.58692,
+          "wasm": 194.444853,
+          "aot": 1474.579343,
+          "used": 1895.145665
+        }
+      }
+    ],
+    [
+      {
+        "mode": "direct",
+        "peak_pss_kib": 1094813,
+        "trace_ms": {
+          "send": 27.87332,
+          "checked": 772.387993,
+          "optimize": 145.262568,
+          "wasm": 119.58525,
+          "aot": 1174.543909,
+          "used": 1492.632358
+        }
+      },
+      {
+        "mode": "first",
+        "peak_pss_kib": 1326013,
+        "trace_ms": {
+          "send": 34.373454,
+          "checked": 751.187461,
+          "optimize": 177.535451,
+          "wasm": 339.320808,
+          "aot": 1199.730011,
+          "used": 1817.910448
+        }
+      }
+    ]
+  ]
+}

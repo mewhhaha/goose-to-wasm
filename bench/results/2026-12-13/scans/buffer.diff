@@ -1,0 +1,54 @@
+--- a/selfhost/lexer.goose
++++ b/selfhost/lexer.goose
+@@ -273,0 +274,5 @@
++    // Publish common tokens in small batches. Skeleton parsing inspects
++    // each token immediately. Diagnostics and the slower token readers
++    // below also need all earlier tokens to be visible.
++    var packet: Token[32] = [Token {}; 32];
++    var fill = 0;
+@@ -286,0 +292 @@
++            if fill != 0 { p.tokens.append(packet[..fill]); }
+@@ -303,4 +309,4 @@
+-            let token_id = p.tokens.len;
+-            p.tokens.push(Token { start: start as i32, end: at as i32, line: line as i32,
+-                source: source_u16, kind: kind });
+-            if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, token_id); at = l.at; line = l.line; }
++            packet[fill] = Token { start: start as i32, end: at as i32, line: line as i32,
++                source: source_u16, kind: kind }; fill += 1;
++            if fill == packet.len || skeleton { p.tokens.append(packet[..fill]); fill = 0; }
++            if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, p.tokens.len - 1); at = l.at; line = l.line; }
+@@ -325,2 +331,2 @@
+-                // Hash the remaining bytes while scanning, with the same
+-                // eight-byte seed used by ident_hash_pack.
++                // The first eight bytes already form the hash seed. Fold
++                // the rest in as we find the end, as in ident_hash_pack.
+@@ -385,2 +391 @@
+-            let token_id = p.tokens.len;
+-            p.tokens.push(Token {
++            packet[fill] = Token {
+@@ -390,2 +395,3 @@
+-            });
+-            if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, token_id); at = l.at; line = l.line; }
++            }; fill += 1;
++            if fill == packet.len || skeleton { p.tokens.append(packet[..fill]); fill = 0; }
++            if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, p.tokens.len - 1); at = l.at; line = l.line; }
+@@ -416,4 +422,4 @@
+-            let token_id = p.tokens.len;
+-            p.tokens.push(Token { start: start as i32, end: at as i32, line: line as i32,
+-                source: source_u16, kind: kind as u8 });
+-            if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, token_id); at = l.at; line = l.line; }
++            packet[fill] = Token { start: start as i32, end: at as i32, line: line as i32,
++                source: source_u16, kind: kind as u8 }; fill += 1;
++            if fill == packet.len || skeleton { p.tokens.append(packet[..fill]); fill = 0; }
++            if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, p.tokens.len - 1); at = l.at; line = l.line; }
+@@ -443,4 +449,4 @@
+-                let token_id = p.tokens.len;
+-                p.tokens.push(Token { integer: bits as! i64, start: start as i32, end: at as i32,
+-                    line: line as i32, source: source_u16, kind: T_INTLIT as u8 });
+-                if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, token_id); at = l.at; line = l.line; }
++                packet[fill] = Token { integer: bits as! i64, start: start as i32, end: at as i32,
++                    line: line as i32, source: source_u16, kind: T_INTLIT as u8 }; fill += 1;
++                if fill == packet.len || skeleton { p.tokens.append(packet[..fill]); fill = 0; }
++                if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, p.tokens.len - 1); at = l.at; line = l.line; }
+@@ -449,0 +456 @@
++        if fill != 0 { p.tokens.append(packet[..fill]); fill = 0; }

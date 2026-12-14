@@ -1,0 +1,27 @@
+extern fn batch_run(ctx: i64, out: i64, count: i64, jobs: i64) -> bool;
+extern fn batch_return(data: const u8[:]);
+fn gp_wasm_dispatch(jobs: i64, ctx: const WasmBatchCtx&, out: WasmBatchOut[:]) -> bool {
+    if jobs == -2 { wasm_batch(ctx, out, 0, out.len); return true; }
+    if ctx.scan == null && ctx.pack == null && jobs > 1 {
+        if batch_run(21001122, 21001123, 21001124, jobs) { return true; }
+    }
+    gp_wasm_range(ctx, out, 0, out.len);
+    return true;
+}
+fn wasm_batch(ctx: const WasmBatchCtx&, out: WasmBatchOut[:], begin: i64, end: i64) {
+    gp_wasm_range(ctx, out, begin, end);
+    for idx in begin..end {
+        let b = out[idx];
+        var c = WasmBatchCursor {};
+        for r in b.results {
+            c.body += r.body_len; c.calls += r.calls_len; c.reqs += r.reqs_len;
+            c.payload += r.payload_len; c.fixups += r.fixups_len;
+        }
+        batch_return(bytes_of(b.results));
+        batch_return(b.body[..c.body]);
+        batch_return(bytes_of(b.region_calls[..c.calls]));
+        batch_return(bytes_of(b.reqs[..c.reqs]));
+        batch_return(b.payload[..c.payload]);
+        batch_return(bytes_of(b.fixups[..c.fixups]));
+    }
+}

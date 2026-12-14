@@ -1,0 +1,34 @@
+{
+  "guest": "40b36e7330cb08f96b6b83610fa0b516adc1673e5d4122ce172b96a44cbdc11a",
+  "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c",
+  "stats": {
+    "implementation": "goose",
+    "backend": "direct",
+    "functions": 2934,
+    "module_bytes": 9892635,
+    "source_files": 48,
+    "nodes": 867420,
+    "types": 4770,
+    "worker_used": true,
+    "worker_send_ns": 28165521,
+    "worker_join_ns": 151276182,
+    "worker_optimize_ns": 349027230,
+    "worker_backend_ns": 1105006232,
+    "parse_ns": 149260843,
+    "typecheck_ns": 2031023878,
+    "lifetime_ns": 1384482615,
+    "optimize_ns": 870,
+    "backend_ns": 6996880,
+    "cache_complete": false,
+    "life_cache_hit": false,
+    "life_isl_hits": 0,
+    "life_isl_total": 0
+  },
+  "ns": {
+    "setup": 111759586,
+    "bodies": 989301008,
+    "functions": 26817471,
+    "prelude": 13738107,
+    "reuse": 269184108
+  }
+}

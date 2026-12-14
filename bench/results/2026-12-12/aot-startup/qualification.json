@@ -1,0 +1,70 @@
+{
+  "schema": "goose-qualification-v1",
+  "started": "2026-12-12T13:31:25+0100",
+  "head": "5e9fbc75eb873067b6c9c4d201793909dfd57691",
+  "dirty": false,
+  "since": "5e9fbc7",
+  "units_pass": false,
+  "stages": [
+    {
+      "stage": "bootstrap",
+      "exit": 0,
+      "seconds": 5.7
+    },
+    {
+      "stage": "conformance",
+      "exit": 0,
+      "seconds": 393.7,
+      "summary": "{'selected': 11719, 'passed': 11717, 'failed': 2}",
+      "gaps": "{'open_gaps': 2, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+      "native_cache": "{'native_builds': 3822, 'cache_hits': 3758}"
+    },
+    {
+      "stage": "native-checks",
+      "exit": 0,
+      "seconds": 44.9,
+      "summary": "54 steps ok"
+    },
+    {
+      "stage": "conformance-memory64",
+      "exit": 0,
+      "seconds": 220.5,
+      "summary": "{'selected': 4779, 'passed': 4773, 'failed': 6}",
+      "gaps": "{'open_gaps': 6, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+      "native_cache": "{'native_builds': 0, 'cache_hits': 0}"
+    },
+    {
+      "stage": "equivalence",
+      "exit": 0,
+      "seconds": 245.1,
+      "summary": "{\"compared\": 10721, \"differing\": 0, \"seconds\": {\"baseline\": 246.226, \"candidate\": 230.483}}",
+      "differing": []
+    },
+    {
+      "stage": "unit-tests",
+      "exit": 0,
+      "seconds": 349.2,
+      "result": [
+        "Ran 247 tests in 348.850s",
+        "",
+        "OK (skipped=7)"
+      ]
+    }
+  ],
+  "bootstrap": {
+    "fixed_point": true,
+    "generated_c_sha256": "48c5385f44ca015202eb4a6a0c26b976a26573cab71c0a8f673fda18f5289dbd",
+    "next_generation_c_sha256": "c38d33fcd17d2b7cf58c2b20e439018088381911f6c39d7c7a81b04e24e5fdee",
+    "third_generation_c_sha256": "c38d33fcd17d2b7cf58c2b20e439018088381911f6c39d7c7a81b04e24e5fdee",
+    "executable_sha256": "2e0b472013307def7a24eec6fe37f90b8cc86ac3a0461b42d57517b22abbc004",
+    "profile_used": false,
+    "cached": {
+      "build-seed": true,
+      "build-goose": true,
+      "build-next-generation": true
+    }
+  },
+  "seconds": 399.6,
+  "status": "passed",
+  "failed": []
+}

@@ -1,0 +1,74 @@
+--- a/crates/wtime-decode/src/module.rs
++++ b/crates/wtime-decode/src/module.rs
+@@ -1053,6 +1053,12 @@
+                     let shared_insns = AlignedAtomicUsize::new(expr_insns);
+                     let shared_imm_elems = AlignedAtomicUsize::new(expr_imm_elems);
+                     let shared_locals = AlignedAtomicUsize::new(0);
++                    let stream = STREAM.write().unwrap().take().filter(|s| {
++                        let mut limits = s.policy.clone();
++                        limits.compile_threads = policy.compile_threads;
++                        keep_bodies && skip_body.is_none() && s.features == *_features && limits == *policy
++                    });
++                    let hits = std::sync::atomic::AtomicUsize::new(0);
+                     let skipped_ref = &skipped_metrics;
+                     let decoded = wtime_types::parallel::map_ordered(
+                         &indexed_bodies,
+@@ -1084,10 +1090,20 @@
+                                     span: Span::new(start, end),
+                                 })
+                             } else {
++                                if let Some(slot) = stream.as_ref().and_then(|s| s.slots.get(idx))
++                                    && let Some((raw, parsed)) = slot.lock().unwrap().take()
++                                    && parsed.span.start == b.offset() && raw == b.remaining_slice()
++                                {
++                                    hits.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++                                    return Ok(parsed);
++                                }
+                                 parse_function_body(b.clone(), policy, Some(wb), keep_bodies)
+                             }
+                         },
+                     );
++                    if stream.is_some() && std::env::var_os("PROBE_TRACE").is_some() {
++                        eprintln!("probe decoded {}", hits.load(std::sync::atomic::Ordering::Relaxed));
++                    }
+                     let mut parsed_bodies = Vec::with_capacity(decoded.len());
+                     let mut total_decoded_locals: usize = 0;
+                     let mut total_decoded_insns: usize = expr_insns;
+@@ -2068,3 +2084,37 @@
+         );
+     }
+ }
++
++// Benchmark-only handoff. Goose workers own disjoint ranges. Keep an exact
++// byte copy because a retry can change an immediate or the section layout.
++struct Stream {
++    start: usize,
++    features: FeatureSet,
++    policy: ResourceLimits,
++    slots: Vec<std::sync::Mutex<Option<(Vec<u8>, ParsedBody)>>>,
++}
++static STREAM: std::sync::RwLock<Option<Stream>> = std::sync::RwLock::new(None);
++
++/// Open one code section in this single-build process.
++pub fn stream_begin(n: usize, start: usize, features: FeatureSet, policy: ResourceLimits) {
++    *STREAM.write().unwrap() = Some(Stream {
++        start, features, policy,
++        slots: (0..n).map(|_| std::sync::Mutex::new(None)).collect()
++    });
++}
++
++/// Decode a batch before the producer finishes writing the rest of the module.
++pub fn stream_batch(first: usize, offset: usize, bytes: &[u8]) {
++    let stream = STREAM.read().unwrap();
++    let Some(s) = stream.as_ref() else { return };
++    let mut r = Reader::slice_with_offset(bytes, s.start + offset).with_features(s.features);
++    for slot in s.slots.iter().skip(first) {
++        if r.remaining() == 0 { break; }
++        let Ok(len) = r.u32() else { return };
++        let Ok(body) = r.child(len as usize) else { return };
++        let raw = body.remaining_slice();
++        if let Ok(parsed) = parse_function_body(body, &s.policy, None, true) {
++            *slot.lock().unwrap() = Some((raw.to_vec(), parsed));
++        }
++    }
++}

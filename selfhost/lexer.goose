@@ -1,26 +1,65 @@
 import model;
 
-
-// Zero-collision FNV-1a keyword filter: ((h * 3005) as! u32) >> 25 maps all 46
-// keywords to distinct slots; non-matching identifiers bypass lex_keyword.
-let LEX_KW_HASH: u32[128] = [
-    3378807160, 1303515621, 0, 1683726967, 0, 0, 0, 0,
-    0, 0, 3943480674, 4414187, 1579491469, 1542339703, 2246981567, 0,
-    3723446379, 2469985204, 0, 2901640080, 0, 1854009007, 188920568, 0,
-    1996966820, 0, 0, 0, 2171383808, 0, 0, 2045647647,
-    0, 0, 0, 0, 436337467, 3332055654, 0, 3183434736,
-    0, 0, 0, 0, 735142254, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 184981848, 0,
-    583776464, 0, 0, 0, 3365180733, 0, 0, 2116038550,
-    288002260, 0, 0, 0, 0, 2424823223, 0, 0,
-    0, 1094220446, 0, 0, 3402529440, 0, 0, 2317739966,
-    1361572173, 0, 0, 1498807978, 0, 959999494, 4211608755, 231090382,
-    1663232469, 0, 0, 2462236192, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 3331365182,
-    0, 0, 3400004773, 2046486290, 0, 99841201, 0, 0,
-    0, 0, 0, 0, 0, 0, 2977070660, 0,
-    0, 0, 1453506779, 1716507092, 1349190650, 0, 2218221252, 3088651068,
+// Short keywords have distinct slots in the high seven bits of the product
+// of their little-endian bytes and LEX_KW8_MUL. Compare the entire word
+// before accepting a match. The lexer handles longer keywords separately.
+let LEX_KW8_PACKED: u64[128] = [
+    0, 0, 0, 0, 127970521019507, 128017564328310, 14441, 0,
+    0, 0, 0, 1684892019, 7499622, 0, 0, 1819242338,
+    0, 0, 0, 1702063205, 1702195828, 0, 6578544, 0,
+    1836412517, 0, 14453, 0, 448345170285, 0, 0, 0,
+    461229747298, 0, 0, 7496054, 3289958, 3421798, 0, 0,
+    0, 28265, 0, 7308324466003895666, 0, 0, 0, 0,
+    29537, 1701869940, 3551593, 0, 0, 0, 121437607458917, 0,
+    0, 0, 0, 0, 0, 1886351212, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 3551605,
+    0, 0, 0, 7628140, 0, 0, 0, 1718379891,
+    0, 0, 461195539042, 0, 128034844735589, 0, 0, 0,
+    491327481188, 7310870969309884259, 0, 0, 0, 0, 0, 0,
+    431415719271, 0, 0, 0, 28262, 1819047278, 0, 500152823651,
+    121437875889522, 3289961, 3421801, 0, 0, 0, 0, 0,
+    26217, 0, 0, 0, 0, 0, 0, 0,
+    435728179558, 0, 0, 435610544247, 128034844732777, 0, 3289973, 3421813,
 ];
+let LEX_KW8_KIND: u8[128] = [
+    0, 0, 0, 0, T_STRUCT as u8, T_TVARINT as u8, T_TI8 as u8, 0,
+    0, 0, 0, T_SIMD as u8, T_FOR as u8, 0, 0, T_TBOOL as u8,
+    0, 0, 0, T_ELSE as u8, T_TRUE as u8, 0, T_PAD as u8, 0,
+    T_ENUM as u8, 0, T_TU8 as u8, 0, T_MATCH as u8, 0, 0, 0,
+    T_BLOCK as u8, 0, 0, T_VAR as u8, T_TF32 as u8, T_TF64 as u8, 0, 0,
+    0, T_IN as u8, 0, T_REUSABLE as u8, 0, 0, 0, 0,
+    T_AS as u8, T_TYPE as u8, T_TI16 as u8, 0, 0, 0, T_EXTERN as u8, 0,
+    0, 0, 0, 0, 0, T_LOOP as u8, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, T_TU16 as u8,
+    0, 0, 0, T_LET as u8, 0, 0, 0, T_SELF as u8,
+    0, 0, T_BREAK as u8, 0, T_EXPORT as u8, 0, 0, 0,
+    T_DEFER as u8, T_CONTINUE as u8, 0, 0, 0, 0, 0, 0,
+    T_GUARD as u8, 0, 0, 0, T_FN as u8, T_NULLLIT as u8, 0, T_CONST as u8,
+    T_RETURN as u8, T_TI32 as u8, T_TI64 as u8, 0, 0, 0, 0, 0,
+    T_IF as u8, 0, 0, 0, 0, 0, 0, 0,
+    T_FALSE as u8, 0, 0, T_WHILE as u8, T_IMPORT as u8, 0, T_TU32 as u8, T_TU64 as u8,
+];
+// Classes in lex_tokens are space, newline, identifier, punctuation,
+// operator, digit, slash and the remaining bytes, in that order.
+let LEX_CLASS: u8[256] = [
+    7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 1, 7, 7, 7, 7, 7,
+    7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+    0, 4, 7, 7, 7, 4, 4, 7, 3, 3, 4, 4, 3, 4, 4, 6,
+    5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 3, 4, 4, 4, 3,
+    7, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 7, 3, 4, 2,
+    7, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 4, 3, 3, 7,
+    7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+    7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+    7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+    7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+    7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+    7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+    7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+    7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+];
+
 // 2 starts an identifier, 1 is a digit, and both can continue a name.
 let LEX_IDENT: u8[256] = [
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -78,24 +117,6 @@ fn lex_hex(c: u8) -> i64 {
     if c >= 'a' && c <= 'f' { return c as i64 - 87; }
     if c >= 'A' && c <= 'F' { return c as i64 - 55; }
     return -1;
-}
-let LEX_KW_TEXT: const u8[:] = "ifini8fnasu8i64i32i16letvarforf64f32u64u32u16padelseenumtruetypeboolloopnullselfsimdfalseconstwhilebreakblockmatchguarddeferreturnstructimportexportexternvarintcontinuereusablerecursivenamespacethread_fn";
-let LEX_KW_META: u32[128] = [
-    5375331, 5571640, 0, 5768268, 0, 0, 0, 0, 0, 0, 5113192, 6554398, 5505544, 4262320, 5310076, 0,
-    5047364, 5964292, 0, 4915995, 0, 5899930, 6226442, 0, 5702728, 0, 0, 0, 3867700, 0, 0, 6292266,
-    0, 0, 0, 0, 6686071, 6161164, 0, 4785200, 0, 0, 0, 0, 5178738, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 5637460, 0, 4195408, 0, 0, 0, 5833792, 0, 0, 5244269,
-    3671688, 0, 0, 0, 0, 4458132, 0, 0, 0, 4981250, 0, 0, 3738041, 0, 0, 4391704,
-    3933244, 0, 0, 4588333, 0, 4719104, 4130446, 4851038, 3998214, 0, 0, 3802754, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 4065730, 0, 0, 6095631, 6423332, 0, 6357799, 0, 0,
-    0, 0, 0, 0, 0, 0, 5441696, 0, 0, 0, 6030098, 4523353, 4326165, 0, 6488865, 4655272,
-];
-inline fn lex_keyword(word: u8[:], kslot: i64) -> i64 {
-    let meta = LEX_KW_META[kslot] as i64;
-    let off = meta & 255;
-    let klen = (meta >> 8) & 255;
-    if word.len == klen && same_bytes(word, LEX_KW_TEXT[off..off + klen]) { return meta >> 16; }
-    return T_IDENT;
 }
 
 // skeleton: a library source whose top-level function bodies are skipped; braces,
@@ -161,35 +182,43 @@ fn lex_source(p: Program&, source_id: i64, skeleton: bool = false, intern_names:
 
 // The offset of the brace closing a body whose text starts at `at`, or -1. Strings,
 // characters and comments follow the token rules, so their braces do not count.
-fn lex_skip_body(p: Program&, start: i64, end: i64) -> i64 {
-    var depth = 1; var at = start;
+fn lex_skip_body(raw: const u8[:], start: i64, line: i64&) -> i64 {
+    let end = raw.len; var depth = 1; var at = start; var lines = 0;
     while at < end {
-        let c = p.text[at];
-        if c == '\r' && !(at + 1 < end && p.text[at + 1] == '\n') { return -1; }
-        if c == '{' { depth++; at++; }
-        else if c == '}' { depth--; if depth == 0 { return at; } at++; }
-        else if c == '/' && at + 1 < end && p.text[at + 1] == '/' {
-            while at < end && p.text[at] != '\n' && p.text[at] != '\r' { at++; }
-        } else if c == '/' && at + 1 < end && p.text[at + 1] == '*' {
+        let c = raw[at];
+        if c == '\r' && !(at + 1 < end && raw[at + 1] == '\n') { return -1; }
+        if c == '\n' { lines++; at++; }
+        else if c == '{' { depth++; at++; }
+        else if c == '}' { depth--; if depth == 0 { line += lines; return at; } at++; }
+        else if c == '/' && at + 1 < end && raw[at + 1] == '/' {
+            while at < end && raw[at] != '\n' && raw[at] != '\r' { at++; }
+        } else if c == '/' && at + 1 < end && raw[at + 1] == '*' {
             var nested = 1; at += 2;
             while at < end && nested > 0 {
-                if p.text[at] == '\r' && !(at + 1 < end && p.text[at + 1] == '\n') { return -1; }
-                if p.text[at] == '/' && at + 1 < end && p.text[at + 1] == '*' { nested++; at += 2; }
-                else if p.text[at] == '*' && at + 1 < end && p.text[at + 1] == '/' { nested--; at += 2; }
+                if raw[at] == '\n' { lines++; }
+                if raw[at] == '\r' && !(at + 1 < end && raw[at + 1] == '\n') { return -1; }
+                if raw[at] == '/' && at + 1 < end && raw[at + 1] == '*' { nested++; at += 2; }
+                else if raw[at] == '*' && at + 1 < end && raw[at + 1] == '/' { nested--; at += 2; }
                 else { at++; }
             }
             if nested != 0 { return -1; }
-        } else if c == '"' && at + 2 < end && p.text[at + 1] == '"' && p.text[at + 2] == '"' {
+        } else if c == '"' && at + 2 < end && raw[at + 1] == '"' && raw[at + 2] == '"' {
             at += 3;
-            while at + 2 < end && !(p.text[at] == '"' && p.text[at + 1] == '"' && p.text[at + 2] == '"') { at++; }
+            while at + 2 < end && !(raw[at] == '"' && raw[at + 1] == '"' && raw[at + 2] == '"') {
+                if raw[at] == '\n' { lines++; }
+                at++;
+            }
             if at + 2 >= end { return -1; }
             at += 3;
         } else if c == '"' || c == '\'' {
             at++;
-            while at < end && p.text[at] != c && p.text[at] != '\n' {
-                if p.text[at] == '\\' { at += 2; } else { at++; }
+            while at < end && raw[at] != c && raw[at] != '\n' {
+                if raw[at] == '\\' {
+                    if at + 1 < end && raw[at + 1] == '\n' { lines++; }
+                    at += 2;
+                } else { at++; }
             }
-            if at >= end || p.text[at] != c { return -1; }
+            if at >= end || raw[at] != c { return -1; }
             at++;
         } else { at++; }
     }
@@ -203,13 +232,10 @@ fn lex_skeleton(p: Program&, l: LexCursor&, token: i64) {
     if kind == T_LCURLY {
         if l.braces == 0 && l.parens == 0 && l.pending {
             l.pending = false;
-            let close = lex_skip_body(p, l.at, l.end);
+            let close = lex_skip_body(p.text[..l.end], l.at, l.line);
             if close >= 0 {
                 p.tokens[token].kind = T_LAZY_BODY as u8; p.tokens[token].integer = close;
-                while l.at < close {
-                    if p.text[l.at] == '\n' { l.line++; }
-                    l.at++;
-                }
+                l.at = close;
             }
         }
         l.braces++; l.declaration = false; return;
@@ -228,7 +254,7 @@ fn lex_skeleton(p: Program&, l: LexCursor&, token: i64) {
         if l.declaration && l.parens == 0 { l.pending = true; }
         l.declaration = false;
     } else if kind == T_EXPORT || kind == T_EXTERN || kind == T_SIMD || kind == T_RECURSIVE || kind == T_STRLIT { }
-    else if kind == T_IDENT && (token_is(p, token, "inline") || token_is(p, token, "checkfree") || token_is(p, token, "deprecated") || token_is(p, token, "trusted") || token_is(p, token, "coro")) { }
+    else if kind == T_IDENT && p.tokens[token].flags >= CTX_INLINE && p.tokens[token].flags <= CTX_CORO { }
     else { l.declaration = false; }
 }
 
@@ -243,111 +269,172 @@ fn lex_bare_cr(p: Program&, l: LexCursor&, at: i64) {
 }
 
 // Lexes l's range, then appends its end-of-file token.
-fn lex_tokens(p: Program&, start: LexCursor) {
-    var l = start;
-    // Token IDs are stable across table growth and a one-byte spelling has
-    // no ambiguity. Cache its canonical ID for the duration of this source.
-    var short_names: i32[128] = [0; 128];
+fn lex_tokens(p: Program&, start_cur: LexCursor) {
+    var l = start_cur;
+    // The intern number and contextual tag survive every table growth.
+    // A one-byte name can index this per-source cache directly.
+    var short_names: u64[128] = [0; 128];
     let source_id = l.source;
+    let source_u16 = source_id as u16;
+    let skeleton = l.skeleton;
+    let intern = l.intern_names;
+    let tokens: Token[>..]& = p.tokens;
     let raw: const u8[:] = p.text[..l.end];
+    let raw_len = raw.len;
+    var at = l.at;
+    var line = l.line;
     loop {
-        if l.at >= raw.len {
-            p.tokens.push(Token { start: l.at as i32, end: l.at as i32, line: l.line as i32,
-                source: source_id as u16, kind: T_EOF as u8 });
+        // Skip a single space between adjacent tokens in this iteration.
+        if at < raw_len && raw[at] == ' ' { at += 1; }
+        if at >= raw_len {
+            tokens.push(Token { start: at as i32, end: at as i32, line: line as i32,
+                source: source_u16, kind: T_EOF as u8 });
             return;
         }
-        let c = raw[l.at];
-        if c == ' ' || c == '\t' {
-            var at = l.at + 1;
-            while at < raw.len { let d = raw[at]; if d != ' ' && d != '\t' { break; } at++; }
-            l.at = at; continue;
-        }
-        if c == '\r' {
-            if lex_peek(p, l, 1) != '\n' { lex_bare_cr(p, l, l.at); return; }
-            l.at++; continue;
-        }
-        if c == '\n' { l.at++; l.line++; continue; }
-        if c == '/' && lex_peek(p, l, 1) == '/' {
-            var at = l.at + 2;
-            while at < raw.len && raw[at] != '\n' && raw[at] != '\r' { at++; }
-            l.at = at; continue;
-        }
-        if c == '/' && lex_peek(p, l, 1) == '*' {
-            let start = l.at;
-            lex_take(p, l); lex_take(p, l);
-            var depth = 1;
-            while l.at < raw.len && depth > 0 {
-                if lex_peek(p, l) == '\r' && lex_peek(p, l, 1) != '\n' {
-                    lex_bare_cr(p, l, l.at); return;
-                } else if lex_peek(p, l) == '/' && lex_peek(p, l, 1) == '*' {
-                    lex_take(p, l); lex_take(p, l); depth++;
-                } else if lex_peek(p, l) == '*' && lex_peek(p, l, 1) == '/' {
-                    lex_take(p, l); lex_take(p, l); depth--;
-                } else { lex_take(p, l); }
-            }
-            if depth != 0 {
-                let t = p.tokens.len;
-                p.tokens.push(Token { start: start as i32, end: l.at as i32, line: l.line as i32,
-                source: source_id as u16, kind: T_EOF as u8 });
-                diagnose(p, t, "unterminated /* comment");
-            }
+        let c = raw[at];
+        let cls = LEX_CLASS[c];
+        if cls == 0 {
+            at += 1;
+            while at < raw_len { let d = raw[at]; if d != ' ' && d != '\t' { break; } at += 1; }
             continue;
         }
-        let ident = LEX_IDENT[c];
-        if ident == 2 {
-            let start = l.at;
-            var h: u32 = (2166136261 ^ (c as u32)) * 16777619;
-            var at = start + 1;
-            while at < raw.len {
+        if cls == 1 { at += 1; line += 1; continue; }
+        if cls == 3 {
+            let start = at;
+            at += 1;
+            let kind = LEX_PUNCT[c];
+            let token_id = tokens.len;
+            tokens.push(Token { start: start as i32, end: at as i32, line: line as i32,
+                source: source_u16, kind: kind });
+            if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, token_id); at = l.at; line = l.line; }
+            continue;
+        }
+        if cls == 2 {
+            let start = at;
+            var packed: u64 = c as u64;
+            at += 1;
+            var shift: u64 = 8;
+            while at < raw_len {
                 let d = raw[at];
                 if LEX_IDENT[d] == 0 { break; }
-                h = (h ^ (d as u32)) * 16777619;
-                at++;
+                if shift < 64 { packed |= (d as u64) << shift; shift += 8; at += 1; }
+                else { break; }
             }
             var kw = T_IDENT;
-            let kslot = (((h as u64 * 3005) as! u32) >> 25) as i64;
-            if LEX_KW_HASH[kslot] == h { kw = lex_keyword(raw[start..at], kslot); }
-            l.at = at;
-            let token_id = p.tokens.len;
-            let hash: i64 = if kw == T_IDENT { h } else { 0 };
-            let short = l.intern_names && at == start + 1;
-            let canonical = if short { short_names[c] } else { 0 as i32 };
-            p.tokens.push(Token { integer: hash, start: start as i32, end: at as i32,
-                text_start: canonical, line: l.line as i32, source: source_id as u16, kind: kw as u8 });
-            if kw == T_IDENT && l.intern_names && canonical == 0 {
-                intern_ident(p, token_id, h);
-                if short { short_names[c] = p.tokens[token_id].text_start; }
-            }
-            if l.skeleton { lex_skeleton(p, l, token_id); }
-            continue;
-        }
-        if c != 0 && ident == 0 && c != '"' && c != '\'' {
-            let start = l.at;
-            var kind: i64 = if c < 128 { LEX_PUNCT[c] } else { 0 };
-            l.at++;
-            if kind >= 128 { kind = lex_operator(raw, l, c, kind - 128); }
-            let token_id = p.tokens.len;
-            let stored_kind = if kind == T_EOF { T_INVALID } else { kind };
-            p.tokens.push(Token { start: start as i32, end: l.at as i32, line: l.line as i32,
-                source: source_id as u16, kind: stored_kind as u8 });
-            if kind == T_EOF { diagnose(p, token_id, "illegal character in source text"); }
-            if l.skeleton { lex_skeleton(p, l, token_id); }
-            continue;
-        }
-        if ident == 1 {
-            let start = l.at; let line = l.line;
-            var at = start + 1;
-            var bits: u64 = (c - 48) as u64;
-            var simple = true;
-            if c == '0' && at < raw.len && (raw[at] == 'x' || raw[at] == 'X') { simple = false; }
-            if simple {
-                while at < raw.len {
+            var h: u32 = 0;
+            var meta: u64 = 0;
+            if at < raw_len && LEX_IDENT[raw[at]] != 0 {
+                // Only three reserved words are longer than eight bytes.
+                // Hash the remaining bytes while scanning, with the same
+                // eight-byte seed used by ident_hash_pack.
+                let prod = packed * LEX_KW8_MUL;
+                var hash = ((prod >> 32) ^ (prod >> 48)) as! u32;
+                while at < raw_len {
                     let d = raw[at];
+                    if LEX_IDENT[d] == 0 { break; }
+                    hash = (hash ^ (d as u32)) * 16777619;
+                    at += 1;
+                }
+                let length = at - start;
+                if length == 9 {
+                    if c == 'r' && same_bytes(raw[start..at], "recursive") { kw = T_RECURSIVE; }
+                    else if c == 'n' && same_bytes(raw[start..at], "namespace") { kw = T_NAMESPACE; }
+                    else if c == 't' && same_bytes(raw[start..at], "thread_fn") { kw = T_THREADFN; }
+                }
+                if kw == T_IDENT {
+                    h = hash;
+                    if intern { meta = intern_ident_long(p, start, length, h); }
+                    else { meta = (ident_classify_ctx(raw[start..at]) as u64) << 32; }
+                }
+            } else {
+                // The packed name fits in one word.
+                let length = at - start;
+                if length == 1 {
+                    let prod = packed * LEX_KW8_MUL;
+                    h = ((prod >> 32) ^ (prod >> 48)) as! u32;
+                    if intern {
+                        meta = short_names[c];
+                        if meta == 0 {
+                            meta = intern_ident_short(p, start, 1, packed, h);
+                            short_names[c] = meta;
+                        }
+                    } else if c == '_' { meta = (CTX_UNDERSCORE as u64) << 32; }
+                } else {
+                    let prod = packed * LEX_KW8_MUL;
+                    let kslot = (prod >> 57) as i64;
+                    if LEX_KW8_PACKED[kslot] == packed {
+                        kw = LEX_KW8_KIND[kslot] as i64;
+                    } else {
+                        h = ((prod >> 32) ^ (prod >> 48)) as! u32;
+                        if intern {
+                            if p.idents.slots.len > 0 {
+                                let slots: const IdentHashSlot[:] = p.idents.slots;
+                                let mask = slots.len - 1;
+                                var slot = (h as i64) & mask;
+                                loop {
+                                    let hs: const IdentHashSlot& = slots[slot];
+                                    if hs.packed == packed { meta = hs.meta; break; }
+                                    if hs.meta == 0 { break; }
+                                    slot = (slot + 1) & mask;
+                                }
+                            }
+                            if meta == 0 { meta = intern_ident_short(p, start, length, packed, h); }
+                        } else {
+                            meta = (ident_classify_ctx(raw[start..at]) as u64) << 32;
+                        }
+                    }
+                }
+            }
+            let token_id = tokens.len;
+            tokens.push(Token {
+                integer: h as i64, start: start as i32, end: at as i32,
+                text_start: (meta & 0xffffffff) as i32, line: line as i32,
+                source: source_u16, kind: kw as u8, flags: (meta >> 32) as u8,
+            });
+            if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, token_id); at = l.at; line = l.line; }
+            continue;
+        }
+        if cls == 4 {
+            let start = at;
+            let single = (LEX_PUNCT[c] as i64) - 128;
+            at += 1;
+            var kind = single;
+            if at < raw_len {
+                let d = raw[at];
+                var k2: i64 = 0;
+                if d == '=' { k2 = LEX_OP_EQUAL[c]; }
+                else if d == c { k2 = LEX_OP_REPEAT[c]; }
+                else if d == '>' && c == '-' { k2 = T_ARROW; }
+                else if d == '>' && c == '=' { k2 = T_FATARROW; }
+                if at + 1 < raw_len && (k2 == T_DOTASSIGN || k2 == T_SHL || k2 == T_SHR || c == '.' && d == '!') && raw[at + 1] == '=' {
+                    at += 2;
+                    if k2 == T_SHL { kind = T_SHLEQ; }
+                    else if k2 == T_SHR { kind = T_SHREQ; }
+                    else if k2 == T_DOTASSIGN { kind = T_DOTEQ; }
+                    else { kind = T_DOTNEQ; }
+                } else if k2 != 0 {
+                    at += 1; kind = k2;
+                }
+            }
+            let token_id = tokens.len;
+            tokens.push(Token { start: start as i32, end: at as i32, line: line as i32,
+                source: source_u16, kind: kind as u8 });
+            if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, token_id); at = l.at; line = l.line; }
+            continue;
+        }
+        if cls == 5 {
+            let start = at;
+            var nat = start + 1;
+            var bits: u64 = (c - 48) as u64;
+            var simple = !(c == '0' && nat < raw_len && (raw[nat] == 'x' || raw[nat] == 'X'));
+            if simple {
+                while nat < raw_len {
+                    let d = raw[nat];
                     if d >= '0' && d <= '9' {
-                        if at - start >= 18 { simple = false; break; }
+                        if nat - start >= 18 { simple = false; break; }
                         bits = bits * 10 + (d - 48) as u64;
-                        at++;
-                    } else if d == '_' || d == 'e' || d == 'E' || d == '.' && at + 1 < raw.len && raw[at + 1] >= '0' && raw[at + 1] <= '9' {
+                        nat += 1;
+                    } else if d == '_' || d == 'e' || d == 'E' || d == '.' && nat + 1 < raw_len && raw[nat + 1] >= '0' && raw[nat + 1] <= '9' {
                         simple = false; break;
                     } else {
                         break;
@@ -355,24 +442,97 @@ fn lex_tokens(p: Program&, start: LexCursor) {
                 }
             }
             if simple {
-                l.at = at;
-                let token_id = p.tokens.len;
-                p.tokens.push(Token { integer: bits as! i64, start: start as i32, end: at as i32,
-                line: line as i32, source: source_id as u16, kind: T_INTLIT as u8 });
-                if l.skeleton { lex_skeleton(p, l, token_id); }
+                at = nat;
+                let token_id = tokens.len;
+                tokens.push(Token { integer: bits as! i64, start: start as i32, end: at as i32,
+                    line: line as i32, source: source_u16, kind: T_INTLIT as u8 });
+                if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, token_id); at = l.at; line = l.line; }
                 continue;
             }
         }
+        if cls == 6 {
+            if at + 1 < raw_len {
+                let d = raw[at + 1];
+                if d == '/' {
+                    at += 2;
+                    while at < raw_len && raw[at] != '\n' && raw[at] != '\r' { at += 1; }
+                    continue;
+                }
+                if d == '*' {
+                    l.at = at; l.line = line;
+                    let start = l.at;
+                    lex_take(p, l); lex_take(p, l);
+                    var depth = 1;
+                    while l.at < raw_len && depth > 0 {
+                        if lex_peek(p, l) == '\r' && lex_peek(p, l, 1) != '\n' {
+                            lex_bare_cr(p, l, l.at); return;
+                        } else if lex_peek(p, l) == '/' && lex_peek(p, l, 1) == '*' {
+                            lex_take(p, l); lex_take(p, l); depth += 1;
+                        } else if lex_peek(p, l) == '*' && lex_peek(p, l, 1) == '/' {
+                            lex_take(p, l); lex_take(p, l); depth -= 1;
+                        } else { lex_take(p, l); }
+                    }
+                    if depth != 0 {
+                        let t = tokens.len;
+                        tokens.push(Token { start: start as i32, end: l.at as i32, line: l.line as i32,
+                            source: source_u16, kind: T_EOF as u8 });
+                        diagnose(p, t, "unterminated /* comment");
+                    }
+                    at = l.at; line = l.line;
+                    continue;
+                }
+                if d == '=' {
+                    let start = at; at += 2;
+                    let token_id = tokens.len;
+                    tokens.push(Token { start: start as i32, end: at as i32, line: line as i32,
+                        source: source_u16, kind: T_DIVEQ as u8 });
+                    if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, token_id); at = l.at; line = l.line; }
+                    continue;
+                }
+            }
+            let start = at; at += 1;
+            let token_id = tokens.len;
+            tokens.push(Token { start: start as i32, end: at as i32, line: line as i32,
+                source: source_u16, kind: T_DIV as u8 });
+            if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, token_id); at = l.at; line = l.line; }
+            continue;
+        }
+        // Handle CR, quoted literals, long or non-decimal numbers and errors.
+        if c == '\r' {
+            if at + 1 >= raw_len || raw[at + 1] != '\n' { l.at = at; l.line = line; lex_bare_cr(p, l, at); return; }
+            at += 1; continue;
+        }
+        if c == '\'' && at + 2 < raw_len && raw[at + 1] != '\\' && raw[at + 1] != '\n' && raw[at + 2] == '\'' {
+            let start = at;
+            let val = raw[at + 1] as i64;
+            at += 3;
+            let token_id = tokens.len;
+            tokens.push(Token {
+                integer: val, start: start as i32, end: at as i32,
+                line: line as i32, source: source_u16, kind: T_INTLIT as u8,
+            });
+            if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, token_id); at = l.at; line = l.line; }
+            continue;
+        }
+        if c != 0 && cls != 5 && c != '"' && c != '\'' {
+            let start = at; at += 1;
+            let token_id = tokens.len;
+            tokens.push(Token { start: start as i32, end: at as i32, line: line as i32,
+                source: source_u16, kind: T_INVALID as u8 });
+            diagnose(p, token_id, "illegal character in source text");
+            if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, token_id); at = l.at; line = l.line; }
+            continue;
+        }
+        l.at = at; l.line = line;
         var t = Token { start: l.at as i32, end: l.at as i32, line: l.line as i32,
-            source: source_id as u16, kind: T_EOF as u8 };
+            source: source_u16, kind: T_EOF as u8 };
         let token_id = p.tokens.len;
-        // Reserve the diagnostic's token before scanning a fallible literal.
         p.tokens.push(t);
         if c == 0 {
             lex_take(p, l);
             diagnose(p, token_id, "NUL byte is not valid source text");
             t.kind = T_INVALID as u8;
-        } else if ident == 1 {
+        } else if cls == 5 {
             var radix: i64 = 10;
             if c == '0' && (lex_peek(p, l, 1) == 'x' || lex_peek(p, l, 1) == 'X') {
                 radix = 16; lex_take(p, l); lex_take(p, l);
@@ -452,7 +612,8 @@ fn lex_tokens(p: Program&, start: LexCursor) {
         }
         t.end = l.at as i32;
         p.tokens[token_id] = t;
-        if l.skeleton { lex_skeleton(p, l, token_id); }
+        if skeleton { lex_skeleton(p, l, token_id); }
+        at = l.at; line = l.line;
     }
 }
 
@@ -516,32 +677,6 @@ fn lex_raw_string(p: Program&, l: LexCursor&, token: i64, t: Token&) {
     while l.at < close + 3 { lex_take(p, l); }
 }
 
-// The first operator byte has already been consumed. Look ahead only as
-// far as needed to distinguish the two- and three-byte forms.
-inline fn lex_operator(raw: const u8[:], l: LexCursor&, c: u8, single: i64) -> i64 {
-    let at = l.at;
-    if at >= raw.len { return single; }
-    let d = raw[at];
-    var kind: i64 = 0;
-    if d == '=' { kind = LEX_OP_EQUAL[c]; }
-    else if d == c { kind = LEX_OP_REPEAT[c]; }
-    else if d == '>' && c == '-' { kind = T_ARROW; }
-    else if d == '>' && c == '=' { kind = T_FATARROW; }
-    if at + 1 < raw.len && (kind == T_DOTASSIGN || kind == T_SHL || kind == T_SHR || c == '.' && d == '!') {
-        if raw[at + 1] == '=' {
-            l.at += 2;
-            if kind == T_SHL { return T_SHLEQ; }
-            if kind == T_SHR { return T_SHREQ; }
-            if kind == T_DOTASSIGN { return T_DOTEQ; }
-            return T_DOTNEQ;
-        }
-    }
-    if kind == 0 { return single; }
-    l.at++;
-    return kind;
-}
-
-// The IR dump historically exposed the integer prefix of a float token.
 fn lex_float_integer(text: const u8[:]) -> i64 {
     let hex = text.len >= 2 && text[0] == '0' && (text[1] == 'x' || text[1] == 'X');
     let radix: i64 = if hex { 16 } else { 10 };

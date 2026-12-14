@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="551" viewBox="0 0 960 551" role="img" aria-labelledby="title">
+<title id="title">Cold rebuilds with private Wasm workers</title>
+<defs><pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse">
+<path d="M-1 1L1 -1M0 10L10 0M9 11L11 9" stroke="white" stroke-opacity=".33" stroke-width="3"/>
+</pattern></defs>
+<rect x="1" y="1" width="958" height="549" rx="12" fill="white" stroke="#d9e2ec"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Cold rebuilds with private Wasm workers</text>
+<rect x="30.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#4397f5"/>
+<text x="65.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Engine</text>
+<rect x="164.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#16c46b"/>
+<text x="199.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Lifetime checks</text>
+<rect x="401.50" y="62.00" width="26.00" height="17.00" rx="2" fill="#97d638"/><rect x="401.50" y="62.00" width="26.00" height="17.00" rx="2" fill="url(#stripe)"/>
+<text x="436.50" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Wasm emission</text>
+<rect x="616.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#ffae32"/>
+<text x="651.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Other</text>
+<path d="M239.00 97.00 L239.00 503.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="239.00" y="529.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0</text>
+<path d="M382.50 97.00 L382.50 503.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="382.50" y="529.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0.5</text>
+<path d="M526.00 97.00 L526.00 503.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="526.00" y="529.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1</text>
+<path d="M669.50 97.00 L669.50 503.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="669.50" y="529.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1.5</text>
+<path d="M813.00 97.00 L813.00 503.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="813.00" y="529.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">2</text>
+<text x="224.00" y="132.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Standard · serial</text>
+<rect x="239.00" y="107.00" width="92.96" height="38.00" rx="2" fill="#4397f5"/>
+<text x="285.48" y="132.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.32</text>
+<rect x="331.96" y="107.00" width="169.32" height="38.00" rx="2" fill="#16c46b"/>
+<text x="416.62" y="132.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.59</text>
+<rect x="501.28" y="107.00" width="164.95" height="38.00" rx="2" fill="#97d638"/><rect x="501.28" y="107.00" width="164.95" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="583.75" y="132.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.57</text>
+<rect x="666.23" y="107.00" width="138.48" height="38.00" rx="2" fill="#ffae32"/>
+<text x="735.47" y="132.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.48</text>
+<text x="814.71" y="132.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.971 s</text>
+<text x="224.00" y="190.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Copy · 4 workers</text>
+<rect x="239.00" y="165.00" width="93.72" height="38.00" rx="2" fill="#4397f5"/>
+<text x="285.86" y="190.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.33</text>
+<rect x="332.72" y="165.00" width="172.11" height="38.00" rx="2" fill="#16c46b"/>
+<text x="418.78" y="190.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.60</text>
+<rect x="504.83" y="165.00" width="85.52" height="38.00" rx="2" fill="#97d638"/><rect x="504.83" y="165.00" width="85.52" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="547.59" y="190.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.30</text>
+<rect x="590.35" y="165.00" width="136.80" height="38.00" rx="2" fill="#ffae32"/>
+<text x="658.75" y="190.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.48</text>
+<text x="737.15" y="190.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.701 s</text>
+<text x="224.00" y="248.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Map · 4 workers</text>
+<rect x="239.00" y="223.00" width="93.74" height="38.00" rx="2" fill="#4397f5"/>
+<text x="285.87" y="248.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.33</text>
+<rect x="332.74" y="223.00" width="169.76" height="38.00" rx="2" fill="#16c46b"/>
+<text x="417.62" y="248.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.59</text>
+<rect x="502.50" y="223.00" width="74.41" height="38.00" rx="2" fill="#97d638"/><rect x="502.50" y="223.00" width="74.41" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="539.70" y="248.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.26</text>
+<rect x="576.90" y="223.00" width="140.49" height="38.00" rx="2" fill="#ffae32"/>
+<text x="647.15" y="248.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.49</text>
+<text x="727.40" y="248.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.667 s</text>
+<text x="224.00" y="306.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Map · 8 workers</text>
+<rect x="239.00" y="281.00" width="90.40" height="38.00" rx="2" fill="#4397f5"/>
+<text x="284.20" y="306.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.31</text>
+<rect x="329.40" y="281.00" width="173.18" height="38.00" rx="2" fill="#16c46b"/>
+<text x="415.99" y="306.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.60</text>
+<rect x="502.58" y="281.00" width="53.55" height="38.00" rx="2" fill="#97d638"/><rect x="502.58" y="281.00" width="53.55" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="529.36" y="306.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.19</text>
+<rect x="556.13" y="281.00" width="140.61" height="38.00" rx="2" fill="#ffae32"/>
+<text x="626.44" y="306.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.49</text>
+<text x="706.74" y="306.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.595 s</text>
+<text x="224.00" y="364.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Parallel checks · 4</text>
+<rect x="239.00" y="339.00" width="93.35" height="38.00" rx="2" fill="#4397f5"/>
+<text x="285.68" y="364.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.33</text>
+<rect x="332.35" y="339.00" width="164.71" height="38.00" rx="2" fill="#16c46b"/>
+<text x="414.70" y="364.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.57</text>
+<rect x="497.06" y="339.00" width="74.00" height="38.00" rx="2" fill="#97d638"/><rect x="497.06" y="339.00" width="74.00" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="534.06" y="364.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.26</text>
+<rect x="571.06" y="339.00" width="140.18" height="38.00" rx="2" fill="#ffae32"/>
+<text x="641.15" y="364.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.49</text>
+<text x="721.24" y="364.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.645 s</text>
+<text x="224.00" y="422.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Parallel checks · 8</text>
+<rect x="239.00" y="397.00" width="92.22" height="38.00" rx="2" fill="#4397f5"/>
+<text x="285.11" y="422.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.32</text>
+<rect x="331.22" y="397.00" width="161.45" height="38.00" rx="2" fill="#16c46b"/>
+<text x="411.94" y="422.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.56</text>
+<rect x="492.67" y="397.00" width="56.37" height="38.00" rx="2" fill="#97d638"/><rect x="492.67" y="397.00" width="56.37" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="520.85" y="422.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.20</text>
+<rect x="549.04" y="397.00" width="141.97" height="38.00" rx="2" fill="#ffae32"/>
+<text x="620.02" y="422.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.49</text>
+<text x="701.01" y="422.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.575 s</text>
+<text x="224.00" y="480.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Lighter AOT · 8</text>
+<rect x="239.00" y="455.00" width="80.89" height="38.00" rx="2" fill="#4397f5"/>
+<text x="279.45" y="480.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.28</text>
+<rect x="319.89" y="455.00" width="172.89" height="38.00" rx="2" fill="#16c46b"/>
+<text x="406.34" y="480.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.60</text>
+<rect x="492.78" y="455.00" width="55.25" height="38.00" rx="2" fill="#97d638"/><rect x="492.78" y="455.00" width="55.25" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="520.40" y="480.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.19</text>
+<rect x="548.03" y="455.00" width="141.28" height="38.00" rx="2" fill="#ffae32"/>
+<text x="618.67" y="480.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.49</text>
+<text x="699.31" y="480.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.569 s</text>
+</g>
+</svg>

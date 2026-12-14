@@ -1,0 +1,91 @@
+{
+  "head": "2d16f91db94afa740bb44f000f3b8887231c6e2b",
+  "dirty": true,
+  "since": "2d16f91",
+  "units_pass": false,
+  "bootstrap": {
+    "fixed_point": true,
+    "generated_c_sha256": "a952d911a86a04fd43bef101ce99f91468fa070156211028d7eb9fb3f29a4d56",
+    "next_generation_c_sha256": "1c7b29c5ff0034f895dda5a4b3147c74209687e99dc05bb7d110598c7bde110e",
+    "third_generation_c_sha256": "1c7b29c5ff0034f895dda5a4b3147c74209687e99dc05bb7d110598c7bde110e",
+    "executable_sha256": "14875681eceaf3e861b87c96351a0516c7d2019fc75d8576cc317a4f97e7e3d4",
+    "profile_used": false,
+    "cached": {
+      "build-seed": true,
+      "build-goose": false,
+      "build-next-generation": false
+    }
+  },
+  "first_run": {
+    "status": "failed",
+    "stages": [
+      {
+        "stage": "bootstrap",
+        "exit": 0,
+        "seconds": 298.8
+      },
+      {
+        "stage": "conformance",
+        "exit": -2,
+        "seconds": 387.9,
+        "summary": null,
+        "gaps": null,
+        "native_cache": null
+      },
+      {
+        "stage": "native-checks",
+        "exit": 0,
+        "seconds": 24.3,
+        "summary": "54 steps ok"
+      },
+      {
+        "stage": "conformance-memory64",
+        "exit": 0,
+        "seconds": 101.4,
+        "summary": "{'selected': 4779, 'passed': 4773, 'failed': 6}",
+        "gaps": "{'open_gaps': 6, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+        "native_cache": "{'native_builds': 0, 'cache_hits': 0}"
+      },
+      {
+        "stage": "equivalence",
+        "exit": 0,
+        "seconds": 134.8,
+        "summary": "{\"compared\": 10721, \"differing\": 0, \"seconds\": {\"baseline\": 131.737, \"candidate\": 125.502}}",
+        "differing": []
+      },
+      {
+        "stage": "unit-tests",
+        "exit": 1,
+        "seconds": 286.5
+      }
+    ],
+    "notes": [
+      "Stopped the default conformance stage and ran it from the previous checkout to reuse the input-path-sensitive native build cache. The test scripts and inputs are unchanged.",
+      "Three errors due to missing .venv and 34 subtest failures with Node 24.19.0 lacking JSPI. Repeated all unit tests with the project venv and Node 26.13.1."
+    ]
+  },
+  "reruns": {
+    "conformance": {
+      "fixture_checkout": "2d16f91db94afa740bb44f000f3b8887231c6e2b",
+      "jobs": 5,
+      "native_builds": 3822,
+      "cache_hits": 3758,
+      "selected": 11719,
+      "passed": 11717,
+      "failed": 2,
+      "open_gaps": 2,
+      "unexpected_failures": 0,
+      "fixed_gaps": 0
+    },
+    "unit-tests": {
+      "node": "26.13.1",
+      "result": [
+        "Ran 247 tests in 311.482s",
+        "",
+        "OK (skipped=6)"
+      ]
+    },
+    "compiler_sha256": "14875681eceaf3e861b87c96351a0516c7d2019fc75d8576cc317a4f97e7e3d4"
+  },
+  "result": "All required stages passed including reruns"
+}

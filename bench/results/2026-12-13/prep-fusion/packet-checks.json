@@ -1,0 +1,120 @@
+{
+  "lifetime": {
+    "exit": 1,
+    "stderr": "7cdadbf1b833190a96e70598c021380b88a580d9e678b9a45834a3a18847d4aa",
+    "wasm": null
+  },
+  "type": {
+    "exit": 1,
+    "stderr": "fda817b588ef2ab88e7690b10bb661c58cf107bb2ade796f8a7527c330515594",
+    "wasm": null
+  },
+  "parse": {
+    "exit": 1,
+    "stderr": "e4748b58a423dca87de5cedea898c5a09dae13779de318ce581e68d653f32fcb",
+    "wasm": null
+  },
+  "embed": {
+    "exit": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wasm": "9e05a52648905b9c4b92872e6029ab94e0f5f6759222495de30d886edb4cfbc6"
+  },
+  "workers": {
+    "exit": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wasm": "dc304b8701366b904019d5d2fc2da12de904df1bc987940dcfae826af775dd6e"
+  },
+  "proof": {
+    "exit": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wasm": "2aa9530e7abf7a101d1de3e84d34f19fa801ef16b63f29d64c76f751c38961e8"
+  },
+  "coro": {
+    "exit": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wasm": "b8e232e782f51d0e46e82de91781dfecd7eee8d6b7b8c917927275841c07e606"
+  },
+  "slot_borrow": {
+    "exit": 1,
+    "stderr": "5e20b6c3594199db164c6697ea42e6f52c334da0e1c5e04a00eead390a7f0666",
+    "wasm": null
+  },
+  "linear_slot": {
+    "exit": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wasm": "f7ad8c219b22e6c61f40e53db60a3bd6a829ac11b1e7c2e3384aef35595ff28c"
+  },
+  "sorting": {
+    "exit": 0,
+    "stderr": "db9e8e4ab7060bbd551b66ae32b14e6b429845f1f31de1d9d3e9133565fb1277",
+    "wasm": "cbfecd8ef08aeba99c965d1f81a4d6f3d94336f38547aa5123ef6d2501556a1b"
+  },
+  "invalid_symbol": {
+    "exit": 1,
+    "stderr": "dcb67c67abac354868c1301ec3c4eba86fb6f1fa8ed7ee4755e59622a7883b89",
+    "wasm": null
+  },
+  "empty_symbol": {
+    "exit": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wasm": "9f9a0591b18676a2493eb30aa29baab65177f2b5c7bb68a52668ce9580954b2e"
+  },
+  "checkfree": {
+    "exit": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wasm": "accffd5a55ad0e4d3178464bbf1fff3bc86d0a97da9a63c6c73a2b2ce9c6db68"
+  },
+  "approved": {
+    "exit": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wasm": "ad563d19d4d7dc0624d0d473c9a7db75646413d8facf8fe1ed0f4128f238d45d"
+  },
+  "aot_threads2_jobs3": {
+    "exit": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wasm": "839ae2a3614dcb79fc49c32c174fdac623e2dac874a96de7b8d1a26c5a268b72",
+    "finalized": 0
+  },
+  "aot_threads8_jobs2": {
+    "exit": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wasm": "839ae2a3614dcb79fc49c32c174fdac623e2dac874a96de7b8d1a26c5a268b72",
+    "finalized": 0
+  },
+  "aot_threads8_jobs3": {
+    "exit": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wasm": "839ae2a3614dcb79fc49c32c174fdac623e2dac874a96de7b8d1a26c5a268b72",
+    "finalized": 518
+  },
+  "v8_threads2_jobs3": {
+    "exit": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wasm": "839ae2a3614dcb79fc49c32c174fdac623e2dac874a96de7b8d1a26c5a268b72",
+    "finalized": 0
+  },
+  "v8_threads8_jobs2": {
+    "exit": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wasm": "839ae2a3614dcb79fc49c32c174fdac623e2dac874a96de7b8d1a26c5a268b72",
+    "finalized": 0
+  },
+  "v8_threads8_jobs3": {
+    "exit": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wasm": "839ae2a3614dcb79fc49c32c174fdac623e2dac874a96de7b8d1a26c5a268b72",
+    "finalized": 518
+  },
+  "aot_self": {
+    "exit": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wasm": "4cf89e314814ba67ff329edbc6789829f21b3e32d812119a83bc6495c4ba2ad6",
+    "finalized": 3046
+  },
+  "v8_self": {
+    "exit": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wasm": "4cf89e314814ba67ff329edbc6789829f21b3e32d812119a83bc6495c4ba2ad6",
+    "finalized": 3046
+  }
+}

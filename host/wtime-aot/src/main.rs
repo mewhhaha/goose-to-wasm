@@ -27,13 +27,14 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use wtime_aot_host::{
     Cache, CacheConfig, Caller, Config, Engine, Error, Extern, ExternType, Func, Linker, Memory,
-    Module, OptLevel, Store, StoreLimits, StoreLimitsBuilder, Val, ValType,
+    InstancePre, Module, OptLevel, Store, StoreLimits, StoreLimitsBuilder, Val, ValType,
 };
 
 const USAGE: &str = "\
 usage: goose-wtime-aot (module.wasm | --module-list FILE) [--entry NAME] [--fast] [--cache PATH]
-                       [--inc-cache DIR] [--timing-json PATH] [-- program arguments...]
+                       [--inc-cache DIR] [--memory-limit-mib N] [--timing-json PATH] [-- program arguments...]
 
+--memory-limit-mib sets the linear memory limit per instance (default 16384).
 --module-list reads one module path per line from FILE (or a FIFO), running each
 with fresh guest state. Stops on the first failure. --timing-json writes JSON Lines
 in list mode, one completed invocation per line.";
@@ -48,6 +49,7 @@ struct Options {
     entry: Option<String>,
     fast: bool,
     threads: Option<i64>,
+    memory_limit: usize,
     cache: Option<PathBuf>,
     inc_cache: Option<PathBuf>,
     timing_json: Option<PathBuf>,
@@ -64,6 +66,7 @@ struct HostState {
     reserve_fn: Option<Func>,
     packet_alloc_fn: Option<Func>,
     threads: Option<Arc<threads::ThreadRuntime>>,
+    worker_arrays: threads::WorkerArrays,
     self_thread_id: Option<i64>,
     contained: bool,
     args: Vec<Vec<u8>>,
@@ -81,12 +84,13 @@ struct HostState {
 }
 
 impl HostState {
-    fn new(args: Vec<Vec<u8>>, resource_dir: Option<Vec<u8>>) -> Self {
+    fn new(args: Vec<Vec<u8>>, resource_dir: Option<Vec<u8>>, memory_limit: usize) -> Self {
         Self {
             memory: None,
             reserve_fn: None,
             packet_alloc_fn: None,
             threads: None,
+            worker_arrays: threads::WorkerArrays::default(),
             self_thread_id: None,
             contained: false,
             args,
@@ -100,7 +104,7 @@ impl HostState {
             last_errno: AtomicI32::new(0),
             exit_code: None,
             abort_message: None,
-            limits: StoreLimitsBuilder::new().memory_size(16usize << 30).build(),
+            limits: StoreLimitsBuilder::new().memory_size(memory_limit).build(),
         }
     }
 
@@ -412,12 +416,28 @@ fn dispatch_import(
             let count = caller.data().threads.as_ref().map_or(1, |rt| rt.hardware_threads());
             Ok(Out::Int(count))
         }
-        ("goose", "thread_spawn") => {
+        ("goose", "thread_array") => {
+            let ptr = arg_u64(args, 0)?;
+            let len = arg_u64(args, 1)? as usize;
+            let data = caller.data_mut().worker_arrays.take(len).map_err(host_err)?;
+            write_mem(caller, ptr, &data)?;
+            Ok(Out::Void)
+        }
+        ("goose", "thread_spawn" | "thread_spawnv") => {
             let worker_id = arg_i64(args, 0)? as i32;
             let ptr = arg_u64(args, 1)?;
             let len = arg_u64(args, 2)? as usize;
             let contained = arg_i64(args, 3)? != 0;
+            if len > i32::MAX as usize { return Err(host_err("thread packet exceeds 2 GiB")); }
             let packet = if len > 0 { read_mem(caller, ptr, len)? } else { Vec::new() };
+            let packet = if name == "thread_spawnv" {
+                let count = arg_u64(args, 4)? as usize;
+                threads::WorkerPacket::gather(packet, count, |start, size| {
+                    read_mem(caller, start, size).map_err(|e| e.to_string())
+                }).map_err(host_err)?
+            } else {
+                threads::WorkerPacket::packed(packet)
+            };
             let rt = caller.data().threads.clone().ok_or_else(|| host_err("thread runtime not initialized"))?;
             let id = rt.spawn(worker_id, packet, contained).map_err(host_err)?;
             Ok(Out::Int(id))
@@ -1401,7 +1421,7 @@ fn stamp_of(bytes: &[u8], fast: bool) -> String {
         h2 = h2.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ u64::from(b);
     }
     let mode = if fast { "opt0" } else { "opt2" };
-    format!("wtaot-v1:{mode}:{}:{h1:016x}{h2:016x}\n", bytes.len())
+    format!("wtaot-d318013e:{mode}:{}:{h1:016x}{h2:016x}\n", bytes.len())
 }
 
 fn parse_args() -> Result<Options, String> {
@@ -1416,6 +1436,7 @@ fn parse_args() -> Result<Options, String> {
     let mut entry: Option<String> = None;
     let mut fast = false;
     let mut threads_opt: Option<i64> = None;
+    let mut memory_limit = 16usize << 30;
     let mut cache: Option<PathBuf> = None;
     let mut inc_cache: Option<PathBuf> = None;
     let mut timing_json: Option<PathBuf> = None;
@@ -1443,6 +1464,15 @@ fn parse_args() -> Result<Options, String> {
                 .parse()
                 .map_err(|_| "invalid --threads value".to_string())?;
             threads_opt = Some(n);
+        } else if arg == "--memory-limit-mib" {
+            i += 1;
+            let v = own.get(i).ok_or("missing value for --memory-limit-mib")?;
+            memory_limit = String::from_utf8_lossy(v)
+                .parse::<usize>()
+                .ok()
+                .filter(|&mib| mib > 0)
+                .and_then(|mib| mib.checked_mul(1 << 20))
+                .ok_or("invalid --memory-limit-mib value")?;
         } else if arg == "--cache" {
             i += 1;
             let Some(v) = own.get(i) else {
@@ -1482,6 +1512,7 @@ fn parse_args() -> Result<Options, String> {
         entry,
         fast,
         threads: threads_opt,
+        memory_limit,
         cache,
         inc_cache,
         timing_json,
@@ -1567,25 +1598,32 @@ fn run_module(opts: &Options, engine: &Engine, path: &Path, timing: Option<&mut 
     args.push(path.as_os_str().as_bytes().to_vec());
     args.extend_from_slice(&opts.program_args);
     let has_worker = module.exports().any(|e| e.name() == "goose.worker");
+    let memory_limit = opts.memory_limit;
+    let linker = build_linker(engine, &module)?;
     let thread_rt = if has_worker {
+        // Only the import definitions are common. Each launch still registers
+        // them in a new Store with its own instance, state and linear memory.
+        let worker_plan = linker.instantiate_pre(&module)
+            .map_err(|e| format!("wtime-aot worker link error: {e}"))?;
         let rt = threads::ThreadRuntime::new(opts.threads);
         let eng_c = engine.clone();
-        let mod_c = module.clone();
-        let rt_c = Arc::clone(&rt);
+        let rt_c = Arc::downgrade(&rt);
         let args_c = args.clone();
         let rdir_c = resource_dir.clone();
         rt.set_runner(Arc::new(move |run_id, worker_id, packet, contained| {
-            run_worker_wtime_aot(&eng_c, &mod_c, Arc::clone(&rt_c), args_c.clone(), rdir_c.clone(), run_id, worker_id, packet, contained)
+            let Some(runtime) = rt_c.upgrade() else {
+                return threads::WorkerOutcome::Abort("worker runtime has shut down (line 0)".into());
+            };
+            run_worker_wtime_aot(&eng_c, &worker_plan, runtime, args_c.clone(), rdir_c.clone(), memory_limit, run_id, worker_id, packet, contained)
         }));
         Some(rt)
     } else {
         None
     };
-    let mut host_state = HostState::new(args, resource_dir);
+    let mut host_state = HostState::new(args, resource_dir, memory_limit);
     host_state.threads = thread_rt.clone();
     let mut store = Store::new(engine, host_state);
     store.limiter(|s| &mut s.limits);
-    let linker = build_linker(engine, &module)?;
 
     let t1 = Instant::now();
     let instance = linker
@@ -1746,26 +1784,24 @@ fn build_linker(engine: &Engine, module: &Module) -> Result<Linker<HostState>, S
 #[allow(clippy::too_many_arguments)]
 fn run_worker_wtime_aot(
     engine: &Engine,
-    module: &Module,
+    worker_plan: &InstancePre<HostState>,
     rt: Arc<threads::ThreadRuntime>,
     args: Vec<Vec<u8>>,
     resource_dir: Option<Vec<u8>>,
+    memory_limit: usize,
     run_id: i64,
     worker_id: i32,
-    packet: Vec<u8>,
+    threads::WorkerPacket { bytes: packet, arrays }: threads::WorkerPacket,
     contained: bool,
 ) -> threads::WorkerOutcome {
-    let mut host_state = HostState::new(args, resource_dir);
+    let mut host_state = HostState::new(args, resource_dir, memory_limit);
     host_state.threads = Some(rt);
     host_state.self_thread_id = Some(run_id);
+    host_state.worker_arrays = arrays;
     host_state.contained = contained;
     let mut store = Store::new(engine, host_state);
     store.limiter(|s| &mut s.limits);
-    let linker = match build_linker(engine, module) {
-        Ok(l) => l,
-        Err(e) => return threads::WorkerOutcome::Abort(format!("{e} (line 0)")),
-    };
-    let instance = match linker.instantiate(&mut store, module) {
+    let instance = match worker_plan.instantiate(&mut store) {
         Ok(inst) => inst,
         Err(e) => return threads::WorkerOutcome::Abort(format!("wtime-aot worker instantiate error: {e} (line 0)")),
     };
@@ -1782,6 +1818,7 @@ fn run_worker_wtime_aot(
         return threads::WorkerOutcome::Abort("worker module missing goose.worker export (line 0)".into());
     };
     let is_64 = matches!(worker_fn.ty(&store).params().nth(1), Some(ValType::I64));
+    let packet_len = packet.len();
     let ptr_val = if packet.is_empty() {
         if is_64 { Val::I64(0) } else { Val::I32(0) }
     } else {
@@ -1789,7 +1826,7 @@ fn run_worker_wtime_aot(
             return threads::WorkerOutcome::Abort("worker module missing goose.packet_alloc export (line 0)".into());
         };
         let mut results = [Val::I64(0)];
-        if let Err(e) = alloc.call(&mut store, &[Val::I32(packet.len() as i32)], &mut results) {
+        if let Err(e) = alloc.call(&mut store, &[Val::I32(packet_len as i32)], &mut results) {
             return threads::WorkerOutcome::Abort(format!("{e} (line 0)"));
         }
         let ptr_usize = match results[0] {
@@ -1798,13 +1835,15 @@ fn run_worker_wtime_aot(
             _ => return threads::WorkerOutcome::Abort("goose.packet_alloc did not return address (line 0)".into()),
         };
         let data = mem.data_mut(&mut store);
-        if ptr_usize.saturating_add(packet.len()) > data.len() {
+        if ptr_usize.saturating_add(packet_len) > data.len() {
             return threads::WorkerOutcome::Abort("packet overflows worker memory (line 0)".into());
         }
-        data[ptr_usize..ptr_usize + packet.len()].copy_from_slice(&packet);
+        data[ptr_usize..ptr_usize + packet_len].copy_from_slice(&packet);
         results[0]
     };
-    match worker_fn.call(&mut store, &[Val::I32(worker_id), ptr_val, Val::I32(packet.len() as i32)], &mut []) {
+    // The guest owns its copy now. Release the host buffer before the worker runs.
+    drop(packet);
+    match worker_fn.call(&mut store, &[Val::I32(worker_id), ptr_val, Val::I32(packet_len as i32)], &mut []) {
         Ok(()) => threads::WorkerOutcome::Ok,
         Err(err) => {
             if let Some(code) = store.data().exit_code {

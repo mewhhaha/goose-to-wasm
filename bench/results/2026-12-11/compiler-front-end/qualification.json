@@ -1,0 +1,52 @@
+{
+  "bootstrap": {
+    "fixed_point": true,
+    "generated_c_sha256": "5160469a1c0eb120c69b4387f91c1c3255759172b68b7e4ca270986d61b7b680",
+    "next_generation_c_sha256": "247dceb205d677352bfd39b4c94454f4d5a2c15576ab938d2f26178c8f9a36d5",
+    "third_generation_c_sha256": "247dceb205d677352bfd39b4c94454f4d5a2c15576ab938d2f26178c8f9a36d5",
+    "executable_sha256": "01facd66e4a72b34bc51ab1a215e96ee876e9e6107d3e9f7f84a2758d0b55fe6",
+    "profile_used": false,
+    "cached": {
+      "build-seed": true,
+      "build-goose": false,
+      "build-next-generation": false
+    }
+  },
+  "status": "passed",
+  "checks": {
+    "conformance": {
+      "selected": 11719,
+      "passed": 11717,
+      "failed": 2,
+      "open_gaps": 2,
+      "unexpected_failures": 0,
+      "fixed_gaps": 0
+    },
+    "native": "54 steps ok",
+    "conformance-memory64": {
+      "selected": 4779,
+      "passed": 4773,
+      "failed": 6,
+      "open_gaps": 6,
+      "unexpected_failures": 0,
+      "fixed_gaps": 0
+    },
+    "equivalence": {
+      "compared": 10721,
+      "differing": 0,
+      "seconds": {
+        "baseline": 112.102,
+        "candidate": 110.566
+      }
+    },
+    "unit_tests": {
+      "run": 245,
+      "skipped": 18,
+      "failed": 0
+    },
+    "script_hosts": {
+      "run": 9,
+      "failed": 0
+    }
+  }
+}

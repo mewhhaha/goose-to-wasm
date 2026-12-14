@@ -1,0 +1,72 @@
+{
+  "anonymous": {
+    "opt-emit-4": {
+      "wall": 4.94954,
+      "cpu": 7.61785,
+      "rss": 1061432,
+      "engine": 0.87111,
+      "guest": 3.77408,
+      "parse": 0.14452,
+      "typecheck": 0.4568,
+      "lifetime": 1.35713,
+      "optimize": 0.31674,
+      "backend": 1.43438
+    },
+    "opt-both-4": {
+      "wall": 7.43479,
+      "cpu": 9.69491,
+      "rss": 1185708,
+      "engine": 1.81181,
+      "guest": 5.42549,
+      "parse": 0.44357,
+      "typecheck": 1.05899,
+      "lifetime": 2.75008,
+      "optimize": 0.34291,
+      "backend": 0.80602
+    },
+    "four_job_fork_us": [
+      191652,
+      89618,
+      105174,
+      118392,
+      120515,
+      109643,
+      91730
+    ]
+  },
+  "memfd": {
+    "opt-emit-4": {
+      "wall": 4.54644,
+      "cpu": 7.53926,
+      "rss": 1089108,
+      "engine": 1.37,
+      "guest": 3.01602,
+      "parse": 0.25436,
+      "typecheck": 0.45695,
+      "lifetime": 1.03551,
+      "optimize": 0.27775,
+      "backend": 0.95847
+    },
+    "opt-both-4": {
+      "wall": 4.5068,
+      "cpu": 8.73173,
+      "rss": 1252476,
+      "engine": 0.9402,
+      "guest": 3.43947,
+      "parse": 0.17949,
+      "typecheck": 0.57008,
+      "lifetime": 1.73379,
+      "optimize": 0.37106,
+      "backend": 0.56485
+    },
+    "four_job_fork_us": [
+      54253,
+      52858,
+      95433,
+      127329,
+      50849,
+      47807,
+      49372
+    ]
+  }
+}

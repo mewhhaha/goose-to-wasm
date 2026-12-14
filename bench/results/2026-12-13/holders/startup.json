@@ -1,0 +1,58 @@
+[
+  {
+    "host": "stock",
+    "sha256": "dacd6d3c7e773fd0ba271fc90d770a6795afb8eabd8b0db1ab97d56eb3c1cbbb",
+    "instructions": 14085703144,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 timings: validate=10.55ms admit=2.09ms ssa_opt=1257.38ms(cpu) [l5a=392.96+o5c=864.42] inline_eff=10.28ms regalloc=518.97ms(cpu) elide=0.21ms emit=226.02ms(cpu) link=3.00ms total=164.03ms (fns=2968 reused=0 workers=16 text=10818572B guest_text=10369868B rodata=698416B)"
+  },
+  {
+    "host": "quick",
+    "sha256": "c1aa52b30dd17a0f5254b7dbe761a7fc161c5e4756f97d83287a5fa19d9193c9",
+    "instructions": 8263181041,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 baseline: direct=0/2968 ops=0/2557042 hot=0 fallback=2968\nwtime-aot x64 timings: validate=14.99ms admit=2.04ms compile=71.75ms link=2.63ms total=94.20ms (fns=2968 workers=16 text=11926748B guest_text=11478044B rodata=697536B)"
+  },
+  {
+    "host": "quick",
+    "sha256": "c1aa52b30dd17a0f5254b7dbe761a7fc161c5e4756f97d83287a5fa19d9193c9",
+    "instructions": 8251942860,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 baseline: direct=0/2968 ops=0/2557042 hot=0 fallback=2968\nwtime-aot x64 timings: validate=15.24ms admit=1.95ms compile=67.46ms link=3.22ms total=89.67ms (fns=2968 workers=16 text=11926748B guest_text=11478044B rodata=697536B)"
+  },
+  {
+    "host": "stock",
+    "sha256": "dacd6d3c7e773fd0ba271fc90d770a6795afb8eabd8b0db1ab97d56eb3c1cbbb",
+    "instructions": 14087514625,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 timings: validate=10.35ms admit=1.97ms ssa_opt=1249.92ms(cpu) [l5a=386.29+o5c=863.63] inline_eff=9.72ms regalloc=499.48ms(cpu) elide=0.20ms emit=220.43ms(cpu) link=3.24ms total=160.02ms (fns=2968 reused=0 workers=16 text=10818572B guest_text=10369868B rodata=698416B)"
+  },
+  {
+    "host": "stock",
+    "sha256": "dacd6d3c7e773fd0ba271fc90d770a6795afb8eabd8b0db1ab97d56eb3c1cbbb",
+    "instructions": 14088578301,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 timings: validate=9.35ms admit=1.93ms ssa_opt=1250.17ms(cpu) [l5a=391.68+o5c=858.48] inline_eff=10.17ms regalloc=503.65ms(cpu) elide=0.19ms emit=218.58ms(cpu) link=4.14ms total=160.44ms (fns=2968 reused=0 workers=16 text=10818572B guest_text=10369868B rodata=698416B)"
+  },
+  {
+    "host": "quick",
+    "sha256": "c1aa52b30dd17a0f5254b7dbe761a7fc161c5e4756f97d83287a5fa19d9193c9",
+    "instructions": 8261220794,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 baseline: direct=0/2968 ops=0/2557042 hot=0 fallback=2968\nwtime-aot x64 timings: validate=15.07ms admit=1.85ms compile=71.35ms link=2.68ms total=92.74ms (fns=2968 workers=16 text=11926748B guest_text=11478044B rodata=697536B)"
+  },
+  {
+    "host": "quick",
+    "sha256": "c1aa52b30dd17a0f5254b7dbe761a7fc161c5e4756f97d83287a5fa19d9193c9",
+    "instructions": 8263686588,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 baseline: direct=0/2968 ops=0/2557042 hot=0 fallback=2968\nwtime-aot x64 timings: validate=15.49ms admit=1.99ms compile=68.30ms link=3.08ms total=90.81ms (fns=2968 workers=16 text=11926748B guest_text=11478044B rodata=697536B)"
+  },
+  {
+    "host": "stock",
+    "sha256": "dacd6d3c7e773fd0ba271fc90d770a6795afb8eabd8b0db1ab97d56eb3c1cbbb",
+    "instructions": 14082262650,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 timings: validate=10.17ms admit=1.78ms ssa_opt=1303.70ms(cpu) [l5a=395.72+o5c=907.98] inline_eff=9.84ms regalloc=526.55ms(cpu) elide=0.24ms emit=241.99ms(cpu) link=3.76ms total=169.27ms (fns=2968 reused=0 workers=16 text=10818572B guest_text=10369868B rodata=698416B)"
+  }
+]

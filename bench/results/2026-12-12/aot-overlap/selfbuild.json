@@ -1,0 +1,13 @@
+{
+  "elf": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa",
+  "guest": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c",
+  "bytes": 9892635,
+  "trace": [
+    "probe parent 4.587",
+    "probe child 4.844",
+    "probe aot 286.322",
+    "probe checked 675.074",
+    "probe ready 1096.928",
+    "probe used 1142.893"
+  ]
+}

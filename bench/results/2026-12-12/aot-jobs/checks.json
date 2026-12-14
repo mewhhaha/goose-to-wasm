@@ -1,0 +1,132 @@
+{
+  "cases": {
+    "lifetime": {
+      "result": {
+        "exit": 1,
+        "stderr": "7cdadbf1b833190a96e70598c021380b88a580d9e678b9a45834a3a18847d4aa",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output": "3b8d00e81409abf7977f5a53297305e535261c2c7709510dda83a9457e1f8545"
+      },
+      "paths": {
+        "stock": "ordinary",
+        "thread": "discarded"
+      }
+    },
+    "type": {
+      "result": {
+        "exit": 1,
+        "stderr": "fda817b588ef2ab88e7690b10bb661c58cf107bb2ade796f8a7527c330515594",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output": "3b8d00e81409abf7977f5a53297305e535261c2c7709510dda83a9457e1f8545"
+      },
+      "paths": {
+        "stock": "ordinary",
+        "thread": "ordinary"
+      }
+    },
+    "parse": {
+      "result": {
+        "exit": 1,
+        "stderr": "e4748b58a423dca87de5cedea898c5a09dae13779de318ce581e68d653f32fcb",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output": "3b8d00e81409abf7977f5a53297305e535261c2c7709510dda83a9457e1f8545"
+      },
+      "paths": {
+        "stock": "ordinary",
+        "thread": "ordinary"
+      }
+    },
+    "embed": {
+      "result": {
+        "exit": 0,
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output": "7e8029837a3427ba08e9e9f72b279b9348cda12c7450fa30d5b7d6f796d8765a"
+      },
+      "paths": {
+        "stock": "ordinary",
+        "thread": "used"
+      }
+    },
+    "workers": {
+      "result": {
+        "exit": 2,
+        "stderr": "cddd67a69b7fc27c23917444a14b37e2b99c195fcb6fb426193fdb52fd454ce5",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output": "3b8d00e81409abf7977f5a53297305e535261c2c7709510dda83a9457e1f8545"
+      },
+      "paths": {
+        "stock": "ordinary",
+        "thread": "discarded"
+      }
+    },
+    "proof": {
+      "result": {
+        "exit": 0,
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output": "0b0d110950f6bcedac35f4142ddc465b9163e727d10236a9fcbabad8ac9cf429"
+      },
+      "paths": {
+        "stock": "ordinary",
+        "thread": "discarded"
+      }
+    },
+    "coro": {
+      "result": {
+        "exit": 0,
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output": "f6642901fb69d647f0c6c9553567fc9d5696290d0715ac7b8fbda360a211db0e"
+      },
+      "paths": {
+        "stock": "ordinary",
+        "thread": "ordinary"
+      }
+    },
+    "sorting": {
+      "result": {
+        "exit": 0,
+        "stderr": "db9e8e4ab7060bbd551b66ae32b14e6b429845f1f31de1d9d3e9133565fb1277",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output": "14e61d2caf50781fb015a8803d93b4e139ee75374135cf2c1b1440f4c18d78f2"
+      },
+      "paths": {
+        "stock": "ordinary",
+        "thread": "ordinary"
+      }
+    },
+    "collision": {
+      "result": {
+        "exit": 1,
+        "stderr": "1e823dba27321b7655d774b57d7d1b708ca6df3c4d4fe96f436ab457474ae2fd",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output": "36be4808c765e428bb27ef3f72f9666de71b2f902f38a9bcd8c021331e74bbf2"
+      },
+      "paths": {
+        "stock": "ordinary",
+        "thread": "rejected"
+      }
+    },
+    "chain": {
+      "result": {
+        "exit": 0,
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+      },
+      "paths": {
+        "stock": "ordinary",
+        "thread": "used",
+        "one": "ordinary",
+        "auto": "ordinary",
+        "oldLibrary": "ordinary"
+      }
+    }
+  },
+  "selfbuild": {
+    "elf": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa",
+    "wasm": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c",
+    "bytes": 9892635
+  }
+}

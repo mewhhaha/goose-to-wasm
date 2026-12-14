@@ -1,0 +1,77 @@
+{
+  "before": {
+    "name": "goosew",
+    "bytes": 8628256,
+    "sha256": "341b5dd137ae4da6ab4c565ea3b16d2699acd6249490084218e54f7f29f863c6"
+  },
+  "after": {
+    "name": "goosew",
+    "bytes": 8632384,
+    "sha256": "abec433f26daa35efe598d7ce192c1f3cd18702a9ac58cac83c35df8054df666"
+  },
+  "upstream": {
+    "name": "goose",
+    "bytes": 11628064,
+    "sha256": "cd1e768d7ebc2c3ccac7e636a88f3946912de596240028be25c4637275487ade"
+  },
+  "clang": {
+    "name": "clang-23",
+    "bytes": 125016,
+    "sha256": "45460daef8546755e061d5bdbcbe3e0c2bfdf37f5d3cf240cca8e442e7f585f7"
+  },
+  "cli": {
+    "name": "wtime-aot",
+    "bytes": 7709000,
+    "sha256": "e246332fec716c94f7ef195bd2154620c626a3710e57709d0ec57c4d05f4303f"
+  },
+  "regular": {
+    "name": "stock",
+    "bytes": 7991152,
+    "sha256": "dacd6d3c7e773fd0ba271fc90d770a6795afb8eabd8b0db1ab97d56eb3c1cbbb"
+  },
+  "fast": {
+    "name": "compact",
+    "bytes": 7998240,
+    "sha256": "c1aa52b30dd17a0f5254b7dbe761a7fc161c5e4756f97d83287a5fa19d9193c9"
+  },
+  "node": {
+    "name": "node",
+    "bytes": 150348872,
+    "sha256": "d931c649850ffa7155b8ceffb400dc916ef325866e509cc52ae36e33e8fbb9a9"
+  },
+  "base.wasm": {
+    "name": "stage9.wasm",
+    "bytes": 5869411,
+    "sha256": "679f8fbaf727c76bad8995db32a285b753a61fd19da110173001a69e378bdfe6"
+  },
+  "guest.wasm": {
+    "name": "guest.wasm",
+    "bytes": 5873755,
+    "sha256": "08a866b29efacc8207bacced57c290ab8e3d9e3eaa55fff5b37eb4709fa15232"
+  },
+  "v8.wasm": {
+    "name": "v8.wasm",
+    "bytes": 5873751,
+    "sha256": "bff189377e2abb01f816d6fb367ae98996f2141fac5af55c767b37ce68c9b11e"
+  },
+  "reference": {
+    "name": "check.wasm",
+    "bytes": 9892635,
+    "sha256": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+  },
+  "rust": {
+    "name": "goose-wasmtime",
+    "bytes": 19413272,
+    "sha256": "ba000d8c26570ab2a8d79cbb2e753bcec0615121a7c206f7697ac6fb740e9806"
+  },
+  "wtime": {
+    "name": "goose-wtime",
+    "bytes": 3046392,
+    "sha256": "9de61c65fe1f3456956ac75e932ee6fee5959b5220758cd4a4b82e2278ea1cd1"
+  },
+  "wtime-aot": {
+    "name": "goose-wtime-aot",
+    "bytes": 7991152,
+    "sha256": "dacd6d3c7e773fd0ba271fc90d770a6795afb8eabd8b0db1ab97d56eb3c1cbbb"
+  }
+}

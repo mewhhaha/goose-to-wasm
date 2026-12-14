@@ -1,0 +1,8 @@
+before pause {'pass_count': 0, 'fail_count': 20, 'ms': 0.435, 'max': 3.018}
+after pause {'pass_count': 20, 'fail_count': 0, 'ms': 0.146, 'max': 1.063}
+before normal {'pass_count': 19, 'fail_count': 1, 'ms': 0.103, 'max': 4.362}
+after normal {'pass_count': 20, 'fail_count': 0, 'ms': 0.096, 'max': 2.316}
+before rename {'pass_count': 20, 'fail_count': 0, 'ms': 0.157, 'max': 1.067}
+after rename {'pass_count': 20, 'fail_count': 0, 'ms': 0.161, 'max': 1.546}
+before keep {'pass_count': 1, 'fail_count': 0, 'ms': 1.386, 'max': 1.386}
+after keep {'pass_count': 1, 'fail_count': 0, 'ms': 16.967, 'max': 16.967}

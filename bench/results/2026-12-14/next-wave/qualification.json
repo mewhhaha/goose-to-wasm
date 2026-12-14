@@ -1,0 +1,249 @@
+{
+ "schema": "goose-qualification-v1",
+ "started": "2026-12-14T11:45:05+0100",
+ "head": "8517e903744084c7910b7b1cffc66cfbfa004db9",
+ "dirty": false,
+ "since": "origin/main",
+ "units_pass": true,
+ "stages": [
+  {
+   "stage": "bootstrap",
+   "command": [
+    "/home/mewhhaha/.cache/gs-speed/scans78/.venv/bin/python",
+    "scripts/bootstrap.py",
+    "--verify",
+    "--build-dir",
+    "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-nextwave/bootstrap",
+    "--cache-dir",
+    "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-cache/bootstrap"
+   ],
+   "exit": 0,
+   "seconds": 146.5,
+   "log": "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-nextwave/bootstrap.log"
+  },
+  {
+   "stage": "conformance",
+   "command": [
+    "/home/mewhhaha/.cache/gs-speed/scans78/.venv/bin/python",
+    "tests/conformance.py",
+    "--compiler",
+    "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-nextwave/bootstrap/bin/goosew",
+    "--levels",
+    "0",
+    "2",
+    "--cc",
+    "gcc",
+    "--known-gaps",
+    "tests/conformance/known-gaps.json",
+    "--native-cache",
+    "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-cache/native",
+    "--output-dir",
+    "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-nextwave/conformance",
+    "--jobs",
+    "4"
+   ],
+   "exit": 0,
+   "seconds": 125.9,
+   "log": "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-nextwave/conformance.log",
+   "summary": "{'selected': 11719, 'passed': 11717, 'failed': 2}",
+   "gaps": "{'open_gaps': 2, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+   "native_cache": "{'native_builds': 3822, 'cache_hits': 3758}"
+  },
+  {
+   "stage": "native-checks",
+   "command": [
+    "/home/mewhhaha/.cache/gs-speed/scans78/.venv/bin/python",
+    "native/tests/check.py",
+    "--output",
+    "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-nextwave/native"
+   ],
+   "exit": 0,
+   "seconds": 13.1,
+   "log": "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-nextwave/native-checks.log",
+   "summary": "54 steps ok"
+  },
+  {
+   "stage": "conformance-native-units-3",
+   "command": [
+    "/home/mewhhaha/.cache/gs-speed/scans78/.venv/bin/python",
+    "tests/conformance.py",
+    "--compiler",
+    "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-nextwave/bootstrap/bin/goosew",
+    "--levels",
+    "0",
+    "2",
+    "--cc",
+    "gcc",
+    "--known-gaps",
+    "tests/conformance/known-gaps.json",
+    "--native-cache",
+    "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-cache/native",
+    "--output-dir",
+    "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-nextwave/conformance-units",
+    "--jobs",
+    "2",
+    "--native-units",
+    "3",
+    "--targets",
+    "native"
+   ],
+   "exit": 0,
+   "seconds": 62.5,
+   "log": "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-nextwave/conformance-native-units-3.log",
+   "summary": "{'selected': 6940, 'passed': 6940, 'failed': 0}",
+   "gaps": "{'open_gaps': 0, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+   "native_cache": "{'native_builds': 3850, 'cache_hits': 3786}"
+  },
+  {
+   "stage": "conformance-memory64",
+   "command": [
+    "/home/mewhhaha/.cache/gs-speed/scans78/.venv/bin/python",
+    "tests/conformance.py",
+    "--compiler",
+    "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-nextwave/bootstrap/bin/goosew",
+    "--levels",
+    "0",
+    "2",
+    "--cc",
+    "gcc",
+    "--known-gaps",
+    "tests/conformance/known-gaps-memory64.json",
+    "--native-cache",
+    "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-cache/native",
+    "--output-dir",
+    "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-nextwave/conformance-memory64",
+    "--jobs",
+    "2",
+    "--targets",
+    "wasm-direct",
+    "--wasm-memory64"
+   ],
+   "exit": 0,
+   "seconds": 176.9,
+   "log": "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-nextwave/conformance-memory64.log",
+   "summary": "{'selected': 4779, 'passed': 4773, 'failed': 6}",
+   "gaps": "{'open_gaps': 6, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+   "native_cache": "{'native_builds': 0, 'cache_hits': 0}"
+  },
+  {
+   "stage": "equivalence",
+   "command": [
+    "/home/mewhhaha/.cache/gs-speed/scans78/.venv/bin/python",
+    "tests/output_equivalence.py",
+    "--baseline",
+    "/home/mewhhaha/.cache/gs-speed/scans78/build/base-v2026.6-3/bin/goosew",
+    "--candidate",
+    "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-nextwave/bootstrap/bin/goosew",
+    "--output-dir",
+    "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-nextwave/equivalence",
+    "--selfhost",
+    "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-nextwave/frozen/selfhost",
+    "--jobs",
+    "2"
+   ],
+   "exit": 1,
+   "seconds": 59.0,
+   "log": "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-nextwave/equivalence.log",
+   "summary": "{\"compared\": 10721, \"differing\": 2, \"seconds\": {\"baseline\": 57.563, \"candidate\": 56.416}}",
+   "differing": [
+    {
+     "source": "selfhost/main.goose",
+     "mode": "native0",
+     "same": false,
+     "baseline": {
+      "exit": 0,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_head": "",
+      "output": "359857ca0bb080056c41b8dc683382f1140d301c2d6e22ef4c88ffbb8695d99b",
+      "seconds": 0.931
+     },
+     "candidate": {
+      "exit": 0,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_head": "",
+      "output": "18aaf1056c07af1a20750c23639876a6e5f66234b7c7d5f90059699f57cd2b00",
+      "seconds": 0.923
+     }
+    },
+    {
+     "source": "selfhost/main.goose",
+     "mode": "native2",
+     "same": false,
+     "baseline": {
+      "exit": 0,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_head": "",
+      "output": "8cf3b691bd2f1c799cfa6dc13ff0d45cf6e9fada64c1124358ee096e5de0dc4b",
+      "seconds": 1.057
+     },
+     "candidate": {
+      "exit": 0,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_head": "",
+      "output": "a68f3cfc43e80f5d7376b3946ebe4a34fc5c00485a6c494eb175638a96a8e361",
+      "seconds": 0.913
+     }
+    }
+   ]
+  },
+  {
+   "stage": "unit-tests",
+   "command": [
+    "/home/mewhhaha/.cache/gs-speed/scans78/.venv/bin/python",
+    "-m",
+    "unittest",
+    "--durations",
+    "10",
+    "tests.test_conformance_runner",
+    "tests.test_bootstrap_optimization",
+    "tests.test_native_units",
+    "tests.test_driver_outputs",
+    "tests.test_cli_outputs",
+    "tests.test_root_struct_backends",
+    "tests.test_slice_pool_backends",
+    "tests.test_loop_ordinals",
+    "tests.test_dynamic_remainder",
+    "tests.test_descending_while",
+    "tests.test_zero_stores",
+    "tests.test_owner_view_host",
+    "tests.test_ordinary_owner_modes",
+    "tests.test_aggregate_print",
+    "tests.test_while_unroll",
+    "tests.test_fixed_memory_frames",
+    "tests.test_holder_walks",
+    "tests.test_data_segments",
+    "tests.test_fixed_memory_ops",
+    "tests.test_diagnostics",
+    "tests.test_wtime_host",
+    "tests.test_web_stdlib",
+    "tests.test_wasm_threads",
+    "tests.test_incremental_cache",
+    "tests.test_v2026_5",
+    "tests.test_v2026_6"
+   ],
+   "exit": 0,
+   "seconds": 108.0,
+   "log": "/home/mewhhaha/.cache/gs-speed/scans78/build/qualify-nextwave/unit-tests.log"
+  }
+ ],
+ "bootstrap": {
+  "fixed_point": true,
+  "generated_c_sha256": "d3e605d75baaf0b20da132b733b302d7793671466226a7ef0e6ab2744870df24",
+  "next_generation_c_sha256": "d079620ac66f2e69b8920f90c7e76160f1e6f20fa0f57df7d60735b2542738f8",
+  "third_generation_c_sha256": "d079620ac66f2e69b8920f90c7e76160f1e6f20fa0f57df7d60735b2542738f8",
+  "executable_sha256": "b47b0f905792ba49b13aa636cc80879aa7db19d55d629ccd185d35599f18441f",
+  "profile_used": false,
+  "cached": {
+   "build-seed": true,
+   "build-goose": false,
+   "build-next-generation": false
+  }
+ },
+ "seconds": 323.5,
+ "status": "passed",
+ "failed": []
+}

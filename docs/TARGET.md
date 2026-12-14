@@ -284,12 +284,34 @@ can omit this check when the checked types and casts rule out encoded controls.
 Public exports, library builds and nonintrinsic user imports preserve host access
 to image headers.
 
-Use `--wasm-bundled-host` to compile a program specifically for the bundled
-Wasmtime or Node host. It allows this specialization for a recognized subset of
-their standard imports with matching signatures. They read values, return scalars
-or fill byte arrays using `goose.reserve`. Other imports and public exports still
-use the general representation. Use the default for custom host implementations
-that can edit array headers.
+Use `--wasm-bundled-host` for programs that run on the bundled Node, Wasmtime,
+wtime or wtime-aot hosts. Their standard imports read values, return scalars or
+fill byte arrays using `goose.reserve`. The compiler recognizes matching
+signatures for operations including `write_file_atomic`, `delete_file` and
+`make_dir`. An unfamiliar import, an incompatible signature or a public export
+keeps the general representation. Use the default for custom hosts that can
+edit array headers.
+
+With `--wasm-outline`, generated functions can call shared helpers to open
+fresh empty growable arrays, append string literals to ordinary growable byte
+arrays and add memory pages. The caller still evaluates the source slice. The
+helper checks the region limit and reports failures at the caller's location.
+Existing destinations, published headers and nonempty initializers retain the
+usual setup. Opening a region can still grow memory. Once the region is open,
+reading the cursor at its limit proves that memory already extends that far.
+Reserving space checks the cursor and the remaining capacity without another
+memory-size test.
+
+This option also lets the compiler keep up to 16 fields of an eligible record
+in separate Wasm locals. The default limit is four. The existing checks for
+field types, address use and escaping values still apply. An assignment reads
+the original fields before overwriting them.
+
+A module can declare types that could forward array updates without ever
+creating a destination for them. With this option the first emission attempt
+omits the forwarding helpers, allowing more field loads to use constant
+offsets directly. If an operation needs to register a destination, the
+compiler retries with the full helpers before returning any module.
 
 For bundled programs with ordinary array headers, the backend records whether
 any construction needs to forward updates to another header. Once all functions
@@ -312,7 +334,47 @@ errors), and returns where they go; the host copies them there. Control and
 count are addresses: i32, or i64 with 64-bit memory. A host needs to know
 nothing of controls or regions.
 
-`hardware_threads()` is 1: the direct host ABI runs one thread of Goose code.
+## Workers and private memory
+
+A module with thread support asks the host for `hardware_threads()`. Without
+thread support the expression returns 1. Each worker runs in a fresh instance
+with private memory. A spawn takes a snapshot of the arguments before returning
+to the parent. See [running threaded modules](WASM_EXAMPLES.md#run-the-same-wasm-module-with-different-thread-counts)
+for the supplied hosts.
+
+### Separate worker arrays
+
+With `--wasm-memory64 --wasm-worker-arrays`, the compiler can send a growable
+array argument directly to the worker's fixed region through the host.
+Only top-level growable arrays with fixed-size, byte-copyable elements
+qualify. The compiler sends an array separately when its live contents
+occupy at least 64 KiB, one Wasm page. Empty and smaller arrays stay in
+the packet, even when another argument crosses separately. Slices, globals,
+nested owners and queue messages keep their usual encoding. With no
+eligible parameters, or without fixed regions, the module
+uses the normal packet format.
+
+This option can add two imports from `goose`. Use a runner with both imports.
+The ordinary `thread_spawn` import still handles calls without separate arrays.
+
+| Import | Parameters | Result |
+| --- | --- | --- |
+| `thread_spawnv` | worker id (i32), packet address (i64), packet bytes (i32), contained (i32), array count (i32) | thread id (i64) |
+| `thread_array` | destination address (i64), byte count (i32) | none |
+
+The packet starts with one pair of little-endian u64 values per array in
+parameter order. Each pair gives a parent address and a byte length. The
+rest follows the ordinary encoding, with the u64 element count for each
+separate array in its usual place and its data omitted. Both the compact
+packet and the original logical packet must fit in 2,147,483,647 bytes.
+
+The host checks the ranges and copies each array before returning from
+`thread_spawnv`. It strips the descriptor prefix and gives the worker the
+remaining packet through `goose.packet_alloc` and `goose.worker`. The
+worker allocates each array in its own region and calls `thread_array` once
+for each separate array in parameter order. The host checks the requested byte length
+against the next saved array, copies into the worker memory and releases
+that copy. No address from the parent is used to access the worker's memory.
 
 ## 64-bit memory
 
@@ -391,6 +453,28 @@ build/bin/goosew selfhost/main.goose --stdlib stdlib --target wasm-direct -O2 \
 node scripts/run_wasm.mjs build/goose-v8.wasm -- selfhost/main.goose --stdlib stdlib --check
 ```
 
+### Building several programs on V8
+
+Use `--batch` to run a list of compiler commands in one Node process. For
+example, after building `build/goose-v8.wasm` above, pass two argument lists
+on standard input.
+
+```sh
+node scripts/run_wasm.mjs build/goose-v8.wasm --batch <<'JSON'
+[
+  ["examples/maze.goose", "--stdlib", "stdlib", "-O0", "-o", "build/maze.wasm"],
+  ["examples/sorting.goose", "--stdlib", "stdlib", "-O2", "-o", "build/sorting.wasm"]
+]
+JSON
+```
+
+The runner validates the whole JSON array before starting. It compiles the
+module once, then runs the jobs in order with fresh instances, private memory
+and empty guest stdin. It forwards each job’s output and stops at the first
+nonzero exit, returning that status. Files written by earlier jobs remain on
+disk. Use separate invocations for guest stdin or `--timing-json`. For repeated
+edits to one program, `--watch` can also reuse compiler state.
+
 ## Initial supported fragment
 
 - Signed/unsigned integer widths, narrow wrapping, masked shifts, arithmetic,
@@ -434,7 +518,7 @@ node scripts/run_wasm.mjs build/goose-v8.wasm -- selfhost/main.goose --stdlib st
 - Relative references (`T&<uN>`, `T&<uN in pool>`), reusable `slot_pool` /
   `slice_pool` pools (inline B+ span-tree helpers with zero extra host imports),
   and multi-instance threads/queues (`thread_fn`, `thread_spawn`, `thread_wait`,
-  `qput`, `qget`, `qpoll`, `qlimit`, `hardware_threads`). Threaded modules emit
+  `qput`, `qget`, `qpoll`, `qlimit`, `hardware_threads`). By default threaded modules emit
   7 `"goose"` imports and 2 exports (`goose.packet_alloc`, `goose.worker`) with
   0-byte overhead on single-threaded modules; workers run in isolated private
   linear memories across `host/rust`, `host/wtime-aot`, `host/wtime`, Node, and

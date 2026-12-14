@@ -1,0 +1,27 @@
+--- a/selfhost/codegen.goose
++++ b/selfhost/codegen.goose
+@@ -8135,0 +8136,7 @@
++// Global 12 remembers the highest activation stack address already
++// checked against both global 10 and memory.size. The stack limit is
++// fixed for this instance, and the memory can only grow.
++let CG_STACK_WATERMARK: i64 = 12;
++inline fn cg_stack_watermark(p: Program&, m: CgModule&) -> bool {
++    return p.wasm_outline && m.regions_enabled && cg_wide && p.initial_pages != p.maximum_pages;
++}
+@@ -8147 +8154,8 @@
+-            if check_wrap { cg_get(f, top); cg_get(f, f.frame); wa_op(f.code, 0x49); }
++            let watermark = cg_stack_watermark(p, m);
++            if check_wrap || watermark { cg_get(f, top); cg_get(f, f.frame); wa_op(f.code, 0x49); }
++            if watermark {
++                // Check addition overflow even below the watermark.
++                cg_trap_if(p, m, f, f.function, "activation stack exhausted");
++                cg_get(f, top); wb_op(f.code, 0x23, CG_STACK_WATERMARK); wa_op(f.code, 0x4b);
++                cg_begin(f, 0x04, 0x40);
++            }
+@@ -8150 +8164 @@
+-            wa_op(f.code, 0x4b); if check_wrap { wb_byte(f.code, 0x72); }
++            wa_op(f.code, 0x4b); if check_wrap && !watermark { wb_byte(f.code, 0x72); }
+@@ -8152,0 +8167 @@
++            if watermark { cg_get(f, top); wb_op(f.code, 0x24, CG_STACK_WATERMARK); cg_end(f); }
+@@ -10659,0 +10675 @@
++    if cg_stack_watermark(p, m) { count++; }

@@ -1,0 +1,58 @@
+[
+  {
+    "host": "stock",
+    "sha256": "c371343ef183d12a83c9902236923836ce318bb605556f82b038681055664bc8",
+    "instructions": 14223651253,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 timings: validate=9.24ms admit=1.77ms ssa_opt=1205.24ms(cpu) [l5a=402.57+o5c=802.66] inline_eff=9.72ms regalloc=486.52ms(cpu) elide=0.20ms emit=221.85ms(cpu) link=3.48ms total=155.05ms (fns=2986 reused=0 workers=16 text=10889724B guest_text=10439356B rodata=698672B)"
+  },
+  {
+    "host": "quick",
+    "sha256": "50ff523f9b51ec4a8a85558e1ac3d3642ff32728724732d98658cb3322b028f9",
+    "instructions": 8340442616,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 baseline: direct=0/2986 ops=0/2572112 hot=0 fallback=2986\nwtime-aot x64 timings: validate=13.94ms admit=1.64ms compile=66.67ms link=3.00ms total=87.12ms (fns=2986 workers=16 text=12002172B guest_text=11551804B rodata=697792B)"
+  },
+  {
+    "host": "quick",
+    "sha256": "50ff523f9b51ec4a8a85558e1ac3d3642ff32728724732d98658cb3322b028f9",
+    "instructions": 8338228079,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 baseline: direct=0/2986 ops=0/2572112 hot=0 fallback=2986\nwtime-aot x64 timings: validate=14.02ms admit=1.62ms compile=65.22ms link=2.73ms total=85.38ms (fns=2986 workers=16 text=12002172B guest_text=11551804B rodata=697792B)"
+  },
+  {
+    "host": "stock",
+    "sha256": "c371343ef183d12a83c9902236923836ce318bb605556f82b038681055664bc8",
+    "instructions": 14223957944,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 timings: validate=9.08ms admit=1.66ms ssa_opt=1213.55ms(cpu) [l5a=392.03+o5c=821.52] inline_eff=9.55ms regalloc=494.86ms(cpu) elide=0.20ms emit=210.24ms(cpu) link=3.02ms total=154.60ms (fns=2986 reused=0 workers=16 text=10889724B guest_text=10439356B rodata=698672B)"
+  },
+  {
+    "host": "stock",
+    "sha256": "c371343ef183d12a83c9902236923836ce318bb605556f82b038681055664bc8",
+    "instructions": 14222530913,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 timings: validate=9.05ms admit=1.57ms ssa_opt=1213.98ms(cpu) [l5a=380.37+o5c=833.62] inline_eff=9.70ms regalloc=491.75ms(cpu) elide=0.20ms emit=208.22ms(cpu) link=2.75ms total=153.71ms (fns=2986 reused=0 workers=16 text=10889724B guest_text=10439356B rodata=698672B)"
+  },
+  {
+    "host": "quick",
+    "sha256": "50ff523f9b51ec4a8a85558e1ac3d3642ff32728724732d98658cb3322b028f9",
+    "instructions": 8339619173,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 baseline: direct=0/2986 ops=0/2572112 hot=0 fallback=2986\nwtime-aot x64 timings: validate=15.77ms admit=1.85ms compile=67.04ms link=2.82ms total=89.24ms (fns=2986 workers=16 text=12002172B guest_text=11551804B rodata=697792B)"
+  },
+  {
+    "host": "quick",
+    "sha256": "50ff523f9b51ec4a8a85558e1ac3d3642ff32728724732d98658cb3322b028f9",
+    "instructions": 8340410681,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 baseline: direct=0/2986 ops=0/2572112 hot=0 fallback=2986\nwtime-aot x64 timings: validate=15.93ms admit=1.79ms compile=69.64ms link=2.73ms total=92.03ms (fns=2986 workers=16 text=12002172B guest_text=11551804B rodata=697792B)"
+  },
+  {
+    "host": "stock",
+    "sha256": "c371343ef183d12a83c9902236923836ce318bb605556f82b038681055664bc8",
+    "instructions": 14218371626,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 timings: validate=10.11ms admit=1.87ms ssa_opt=1293.49ms(cpu) [l5a=409.47+o5c=884.02] inline_eff=9.77ms regalloc=509.85ms(cpu) elide=0.21ms emit=220.85ms(cpu) link=4.34ms total=164.58ms (fns=2986 reused=0 workers=16 text=10889724B guest_text=10439356B rodata=698672B)"
+  }
+]

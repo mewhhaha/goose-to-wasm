@@ -1,0 +1,99 @@
+--- a/tools/wtime-aot/src/x64/compile/stream.rs
++++ b/tools/wtime-aot/src/x64/compile/stream.rs
+@@ -1,6 +1,8 @@
+ // Private experiment. The only caller is the single-use Goose x64 driver.
+ use super::*;
++use crate::x64::ir::Op;
+ use crate::x64::ir::{IrFunc, OptIrScratch, lower_wasm_to_ir_with_budget_and_scratch};
++use crate::x64::module::X64ConstVal;
+ use crate::x64::module::{CompileBudget, X64Module, x64_validate_features, x64_validate_limits};
+ use crate::x64::opt;
+ use wtime_validate::Immediate;
+@@ -29,8 +31,21 @@
+         let v = wtime_validate::validate(&bytes, &x64_validate_features(), &limits).ok()?;
+         let d = v.decoded();
+         let budget = CompileBudget::with_limits(None, Default::default());
+-        let m = module::admit_x64_module_for_target(d, X64Target::StandaloneExec, Some(&budget))
+-            .ok()?;
++        let mut m =
++            module::admit_x64_module_for_target(d, X64Target::StandaloneExec, Some(&budget))
++                .ok()?;
++        // Provisional integers lower to global.get. Only after final admission
++        // can we substitute a constant, including a late layout constant.
++        if m.global_consts.len() > 64 {
++            return None;
++        }
++        for g in &mut m.global_consts {
++            match g {
++                Some(X64ConstVal::I32(_) | X64ConstVal::I64(_)) => *g = None,
++                Some(_) => return None,
++                None => {}
++            }
++        }
+         let stable = std::env::var_os("GOOSE_STABLE").is_some();
+         let mut order: Vec<_> = (0..n.min(d.code.len())).collect();
+         order.sort_unstable_by_key(|&i| std::cmp::Reverse(d.code[i].instructions.len()));
+@@ -48,7 +63,8 @@
+             let mut skip = false;
+             for ins in &b.instructions {
+                 match (ins.opcode, &ins.immediate) {
+-                    (0x23 | 0x24, Immediate::Index(g)) if *g < 64 => used |= 1u64 << g,
++                    (0x23, Immediate::Index(g)) if *g < 64 => used |= 1u64 << g,
++                    (0x24, Immediate::Index(g)) if *g < 64 => used |= 1u64 << g,
+                     (0x11 | 0x13..=0x15 | 0x23 | 0x24, _) => {
+                         skip = true;
+                         break;
+@@ -113,33 +129,42 @@
+                 && x.mut_extern_tables.is_empty()
+         });
+     let mut dirty = 0u64;
+-    for (i, (x, y)) in a
+-        .global_consts
+-        .iter()
+-        .zip(&m.global_consts)
+-        .take(64)
+-        .enumerate()
+-    {
+-        if x != y {
++    for (i, c) in m.global_consts.iter().enumerate().take(64) {
++        if c.is_some() {
+             dirty |= 1 << i;
+         }
+     }
+     let count = batch.entries.len();
+     let mut bytes = 0;
+     let mut out = vec![];
+-    for (i, raw, ir, used) in batch.entries {
++    'body: for (i, raw, mut ir, used) in batch.entries {
+         if valid
+-            && used & dirty == 0
+             && let Some(b) = d.code.get(i)
+             && raw == d.bytes[b.span.start..b.span.end]
+         {
++            if used & dirty != 0 {
++                for inst in ir.blocks.iter_mut().flat_map(|b| &mut b.insts) {
++                    match inst.op {
++                        Op::GlobalGet(g) => match m.global_consts[g as usize] {
++                            Some(X64ConstVal::I32(k)) => inst.op = Op::ConstI32(k),
++                            Some(X64ConstVal::I64(k)) => inst.op = Op::ConstI64(k),
++                            None => {}
++                            _ => continue 'body,
++                        },
++                        Op::GlobalSet(g, _) if m.global_consts[g as usize].is_some() => {
++                            continue 'body;
++                        }
++                        _ => {}
++                    }
++                }
++            }
+             bytes += raw.len();
+             out.push((i, ir));
+         }
+     }
+     if std::env::var_os("GOOSEW_JOB_TRACE").is_some() {
+         eprintln!(
+-            "job prefix {count} accepted {} bytes {bytes} valid {valid} dirty {dirty:x} elapsed {:?} join {:?}",
++            "job prefix {count} accepted {} bytes {bytes} valid {valid} foldable {dirty:x} elapsed {:?} join {:?}",
+             out.len(),
+             start.elapsed(),
+             join.elapsed()

@@ -1,0 +1,32 @@
+--- a/native/compiler_wtime_aot.h
++++ b/native/compiler_wtime_aot.h
+@@ -104,6 +104,29 @@
+     if (override_bin && *override_bin) return -1;
+     g_wtime_aot_load();
+     if (g_wtime_aot_state != 1) return -1;
++    // Native AOT driver extension. Only the worker prepares an image. Only
++    // the parent can take it, after thread_wait has joined the worker.
++    static void *image;
++    typedef void *(*Prepare)(void *, int32_t, const uint8_t *, size_t);
++    typedef int32_t (*Finish)(void *, const uint8_t *, size_t);
++    static Prepare prepare;
++    static Finish finish;
++    if (arch == -1) {
++        prepare = (Prepare)dlsym(g_wtime_aot_handle, "goose_wtime_prepare_x64");
++        finish = (Finish)dlsym(g_wtime_aot_handle, "goose_wtime_finish_x64");
++        return prepare && finish && !image;
++    }
++    if (arch == -2) {
++        if (!prepare || image || wasm.len <= 0) return 1;
++        image = prepare(g_wtime_aot_session, (int32_t)jobs, g_address(wasm.base), (size_t)wasm.len);
++        return image ? 0 : 1;
++    }
++    if (arch == -3) {
++        if (!finish || !image) return 1;
++        void *owned = image;
++        image = NULL;
++        return finish(owned, out_path.len ? g_address(out_path.base) : NULL, (size_t)out_path.len);
++    }
+     const uint8_t *cptr = cache_dir.len > 0 ? (const uint8_t *)g_address(cache_dir.base) : NULL;
+     const uint8_t *wptr = wasm.len > 0 ? (const uint8_t *)g_address(wasm.base) : NULL;
+     const uint8_t *optr = out_path.len > 0 ? (const uint8_t *)g_address(out_path.base) : NULL;

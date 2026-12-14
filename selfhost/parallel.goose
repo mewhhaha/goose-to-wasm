@@ -17,6 +17,10 @@ fn gp_default_jobs() -> i64 {
 
 fn gp_barrier() {}
 
+fn gp_spmd_claim(total: i64) -> i64 {
+    return -1;
+}
+
 fn gp_grow_tokens(arr: Token[>..]&, new_len: i64) {
     while arr.len < new_len { arr.push(Token {}); }
 }

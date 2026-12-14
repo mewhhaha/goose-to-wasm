@@ -1,0 +1,15 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -177,7 +177,11 @@
+             cache_key_salt: Some(fp),
+             ..Default::default()
+         };
+-        sess.compile_x64(wasm, &opts)
++        match std::env::var("BENCH_MODE").as_deref() {
++            Ok("single") => x64::compile_wasm_to_x64_so(wasm, &opts),
++            Ok("short") => x64::compile_wasm_to_x64_short_run(wasm, &opts),
++            _ => sess.compile_x64(wasm, &opts),
++        }
+     };
+
+     let elf_bytes = match compiled {

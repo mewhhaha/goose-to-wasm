@@ -1,0 +1,44 @@
+[
+  {
+    "host": "old",
+    "sha256": "8a5596a2f5bda425e2d3132b65f631d0ffb353b46c81bf1d30b063c7a9ef5ddc",
+    "instructions": 32323659745,
+    "stdout": "569c6bb3b70583eb38b0211ebca5b208419cdeb2565a3eb386648f5764aee5b7",
+    "stages": "wtime-aot x64 timings: validate=270.42ms admit=50.11ms ssa_opt=9491.97ms(cpu) [l5a=4312.71+o5c=5179.26] inline_eff=106.29ms regalloc=3709.63ms(cpu) elide=12.67ms emit=1510.56ms(cpu) link=47.17ms total=1727.26ms (fns=2950 reused=0 workers=16 text=20750727B rodata=693552B)"
+  },
+  {
+    "host": "current",
+    "sha256": "81f31732ab74f520a7f04b961c9f393a5d66bdbe3939c19403db84c3c9557539",
+    "instructions": 34914821736,
+    "stdout": "569c6bb3b70583eb38b0211ebca5b208419cdeb2565a3eb386648f5764aee5b7",
+    "stages": "wtime-aot x64 timings: validate=57.67ms admit=15.86ms ssa_opt=13079.08ms(cpu) [l5a=4744.37+o5c=8334.72] inline_eff=75.34ms regalloc=7235.38ms(cpu) elide=5.15ms emit=1697.92ms(cpu) link=34.53ms total=1785.15ms (fns=2950 reused=0 workers=16 text=20167356B guest_text=19740124B rodata=693568B)"
+  },
+  {
+    "host": "cold",
+    "sha256": "f7de118298b7c9b418f4d8152bfffd35ba3adabbb509801dcc75bd086f2a0fcb",
+    "instructions": 26825710259,
+    "stdout": "569c6bb3b70583eb38b0211ebca5b208419cdeb2565a3eb386648f5764aee5b7",
+    "stages": "wtime-aot x64 timings: validate=235.15ms admit=14.53ms ssa_opt=14306.96ms(cpu) [l5a=9507.67+o5c=4799.29] inline_eff=154.81ms regalloc=10214.13ms(cpu) elide=1.13ms emit=1831.92ms(cpu) link=60.71ms total=2798.64ms (fns=2950 reused=0 workers=16 text=20095884B guest_text=19668652B rodata=693568B)"
+  },
+  {
+    "host": "cold",
+    "sha256": "f7de118298b7c9b418f4d8152bfffd35ba3adabbb509801dcc75bd086f2a0fcb",
+    "instructions": 26822545460,
+    "stdout": "569c6bb3b70583eb38b0211ebca5b208419cdeb2565a3eb386648f5764aee5b7",
+    "stages": "wtime-aot x64 timings: validate=340.08ms admit=31.63ms ssa_opt=13816.17ms(cpu) [l5a=6167.74+o5c=7648.43] inline_eff=119.70ms regalloc=12373.39ms(cpu) elide=6.88ms emit=2532.18ms(cpu) link=63.23ms total=3150.99ms (fns=2950 reused=0 workers=16 text=20095884B guest_text=19668652B rodata=693568B)"
+  },
+  {
+    "host": "current",
+    "sha256": "81f31732ab74f520a7f04b961c9f393a5d66bdbe3939c19403db84c3c9557539",
+    "instructions": 34907967156,
+    "stdout": "569c6bb3b70583eb38b0211ebca5b208419cdeb2565a3eb386648f5764aee5b7",
+    "stages": "wtime-aot x64 timings: validate=83.82ms admit=17.25ms ssa_opt=19116.31ms(cpu) [l5a=4968.27+o5c=14148.04] inline_eff=153.14ms regalloc=11573.09ms(cpu) elide=3.08ms emit=3474.28ms(cpu) link=49.23ms total=2935.19ms (fns=2950 reused=0 workers=16 text=20167356B guest_text=19740124B rodata=693568B)"
+  },
+  {
+    "host": "old",
+    "sha256": "8a5596a2f5bda425e2d3132b65f631d0ffb353b46c81bf1d30b063c7a9ef5ddc",
+    "instructions": 32317739001,
+    "stdout": "569c6bb3b70583eb38b0211ebca5b208419cdeb2565a3eb386648f5764aee5b7",
+    "stages": "wtime-aot x64 timings: validate=315.18ms admit=89.91ms ssa_opt=20771.04ms(cpu) [l5a=8256.43+o5c=12514.60] inline_eff=194.76ms regalloc=7400.69ms(cpu) elide=11.11ms emit=2271.90ms(cpu) link=114.43ms total=3285.52ms (fns=2950 reused=0 workers=16 text=20750727B rodata=693552B)"
+  }
+]

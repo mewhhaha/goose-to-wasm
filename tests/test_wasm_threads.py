@@ -204,6 +204,77 @@ fn main() {
                                 self.assertEqual(r.returncode, 0, r.stderr)
                                 self.assertEqual(r.stdout, expected)
 
+    def test_private_flat_worker_arrays(self):
+        # Reuse a worker, pass both ordinary and separate arguments, and
+        # launch again from a worker. Each side can immediately edit its copy.
+        program = """
+struct Point { x: i64, y: i64 }
+
+thread_fn leaf(rows: Point[>..], expected: i64, empty: u8[>..], weights: i64[>..]) {
+    let points = if expected == 2 { 4096 } else { 2 };
+    let count = if expected == 0 { 8191 } else { 8192 };
+    assert(rows.len == points && rows[0].x == expected && rows[1].y == 25);
+    assert(empty.len == 0 && weights.len == count && weights[1] == 17);
+    assert(weights[count - 1] == 99);
+    if expected == 2 { assert(rows[4095].x == 57); }
+    rows[0].x += weights[1];
+    rows.push(Point { x: 1, y: 1 });
+    assert(rows.len == points + 1);
+    qput(rows[0].x + 3);
+}
+
+thread_fn relay(rows: Point[>..], id: i64, label: u8[], weights: i64[>..]) {
+    assert(label.len == 3 && label[0] == 'o');
+    assert(rows[0].x == id && weights[1] == 17);
+    var empty: u8[>..] = [];
+    let before = rows.len;
+    let t = thread_spawn(leaf, rows, id, empty, weights);
+    rows[0].x = -2; weights[1] = -1;
+    thread_wait(t);
+    assert(rows.len == before && rows[0].x == -2);
+}
+
+fn main() {
+    var rows: Point[>..] = [];
+    rows.push(Point { x: 1, y: 5 }); rows.push(Point { x: 9, y: 25 });
+    var weights: i64[>..] = [11,17,29];
+    for i in 3 {
+        // Below the cutoff, mixed, then two separate arrays.
+        if i == 2 { rows.resize(4096, Point { x: 57, y: 1 }); }
+        weights.resize(if i == 0 { 8191 } else { 8192 }, 99);
+        let before = rows.len;
+        rows[0].x = i; weights[1] = 17;
+        let t = thread_spawn_contained(relay, rows, i, "one", weights);
+        rows[0].x = -1; weights[1] = 0;
+        var error: u8[>..] = [];
+        assert(thread_wait(t, error));
+        assert(rows.len == before && rows[0].x == -1 && weights[1] == 0);
+        print(qget<i64>());
+    }
+}
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "snapshots.goose"
+            src.write_text(program, encoding="utf-8")
+            wasm = src.with_suffix(".wasm")
+            flags = ["-O2", "--wasm-memory64", "--wasm-max-pages", "4096"]
+            compile_wasm(src, wasm, flags)
+            self.assertNotIn(b"thread_spawnv", wasm.read_bytes())
+            compile_wasm(src, wasm, [*flags, "--wasm-worker-arrays"])
+            self.assertIn(b"thread_spawnv", wasm.read_bytes())
+            expected = "20\n21\n22\n"
+            for name, cmd in available_hosts():
+                with self.subTest(host=name):
+                    r = run_host([*cmd, "--threads", "4", str(wasm)])
+                    self.assertEqual(r.returncode, 0, r.stderr)
+                    self.assertEqual(r.stdout, expected)
+            if shutil.which("node"):
+                for shim in (False, True):
+                    with self.subTest(web_workers=shim):
+                        r = run_web_host(wasm, threads=4, use_worker_shim=shim)
+                        self.assertEqual(r.returncode, 0, r.stderr)
+                        self.assertEqual(r.stdout, expected)
+
     def test_contained_abort_and_self_wait(self):
         program = """
 thread_fn boom(kind: i64) {

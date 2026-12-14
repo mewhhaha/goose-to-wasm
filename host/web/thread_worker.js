@@ -17,7 +17,7 @@ let cachedModule = null;
 let cachedSabBuffer = null;
 let rpcClient = null;
 
-async function runWorker({ runId, module, sabBuffer, memory64, workerId, packet, contained, hardwareThreads, hostOptions }) {
+async function runWorker({ runId, module, sabBuffer, memory64, workerId, packet, contained, arrays, hardwareThreads, hostOptions }) {
   if (module) cachedModule = module;
   if (sabBuffer !== undefined && sabBuffer !== null) cachedSabBuffer = sabBuffer;
   if (!rpcClient) {
@@ -36,6 +36,7 @@ async function runWorker({ runId, module, sabBuffer, memory64, workerId, packet,
     getMemory: () => instance.exports.memory,
     getPacketAlloc: () => instance.exports["goose.packet_alloc"],
     selfRunId: runId,
+    arrays,
     onFatal: (fatal) => {
       if (fatal.kind === "exit") throw new GooseExitError(fatal.code);
       throw new Error(fatal.message);

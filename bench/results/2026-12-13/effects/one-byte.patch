@@ -1,0 +1,32 @@
+--- a/selfhost/codegen.goose
++++ b/selfhost/codegen.goose
+@@ -5225,5 +5225,7 @@
+         var destination = -1; var reserved = CgReserved { cursor: -1, limit: -1, top: -1 };
+         if region_grow {
+-            wb_i64(f.code, stride); let bytes = cg_save(f, 0x7e); reserved = cg_region_reserve_at(p, m, f, base, bytes, node); destination = reserved.cursor;
++            wb_i64(f.code, stride); let bytes = cg_save(f, 0x7e);
++            reserved = cg_region_reserve_at(p, m, f, base, bytes, node, stride);
++            destination = reserved.cursor;
+         } else {
+             if region { cg_get(f, count); cg_owner_read_capacity(p, m, f, base); wa_op(f.code, 0x4b); cg_trap_if(p, m, f, node, "limited array capacity exceeded"); }
+@@ -14306,5 +14308,5 @@
+     cg_region_publish_at(f, slot, top);
+ }
+-fn cg_region_reserve_at(p: Program&, m: CgModule&, f: CgBody&, header: i64, bytes: i64, node: i64) -> CgReserved {
++fn cg_region_reserve_at(p: Program&, m: CgModule&, f: CgBody&, header: i64, bytes: i64, node: i64, stride: i64 = 0) -> CgReserved {
+     let limit = cg_region_cursor_slot(f, header);
+     cg_get(f, limit); wa_load(f.code, 0); let cursor = cg_save(f, wa());
+@@ -14312,6 +14314,11 @@
+     // When this does not trap, base <= cursor <= limit and cursor + bytes <= limit without wrapping.
+     cg_get(f, cursor); cg_get(f, limit); wa_load(f.code, ww(2)); wa_op(f.code, 0x49);
+-    cg_get(f, cursor); cg_get(f, limit); wa_op(f.code, 0x4b); wb_byte(f.code, 0x72);
+-    cg_get(f, bytes); cg_get(f, limit); cg_get(f, cursor); wa_op(f.code, 0x6b); wa_extend(f.code); wb_byte(f.code, 0x56); wb_byte(f.code, 0x72);
++    // Reserving exactly one byte needs only cursor < limit.
++    if p.wasm_outline && stride == 1 {
++        cg_get(f, cursor); cg_get(f, limit); wa_op(f.code, 0x4f); wb_byte(f.code, 0x72);
++    } else {
++        cg_get(f, cursor); cg_get(f, limit); wa_op(f.code, 0x4b); wb_byte(f.code, 0x72);
++        cg_get(f, bytes); cg_get(f, limit); cg_get(f, cursor); wa_op(f.code, 0x6b); wa_extend(f.code); wb_byte(f.code, 0x56); wb_byte(f.code, 0x72);
++    }
+     cg_trap_if(p, m, f, node, "data region exhausted");
+     cg_get(f, cursor); cg_get(f, bytes); wa_wrap(f.code); wa_op(f.code, 0x6a); let top = cg_save(f, wa());

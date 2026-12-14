@@ -319,8 +319,8 @@ let PARSE_SPMD_IMPORT_CAP: i64 = 512;
 let PARSE_SPMD_IMPORT_BYTES: i64 = 65536;
 
 struct ParseUniqueIdent {
-    first_local_tok: i32 = 0, rel_start: i32 = 0, rel_end: i32 = 0,
-    hash: u32 = 0, canonical: i32 = 0,
+    rel_start: i32 = 0, rel_end: i32 = 0,
+    hash: u32 = 0, canonical: u64 = 0,
 }
 struct ParseImportRec {
     path_start: i32 = 0, path_len: i32 = 0, tok_offset: i32 = 0,
@@ -413,55 +413,6 @@ fn source_spmd_find_seen(p: Program&, seen: const SourceRequest[:], normalized: 
         if same_bytes(p.text[req.start..req.start + req.length], normalized) { return i; }
     }
     return -1;
-}
-
-struct ParseIdentRep {
-    canonical: i32 = 0,
-    hash: u32 = 0,
-    start: i64 = 0, length: i64 = 0,
-}
-
-fn source_spmd_seed_idents(p: Program&, reps: ParseIdentRep[>..]&) {
-    for canonical in p.ident_table {
-        if canonical == 0 { continue; }
-        let tok: const Token& = p.tokens[canonical - 1];
-        reps.push(ParseIdentRep { canonical: canonical, hash: tok.integer as u32,
-                                  start: tok.start, length: tok.end - tok.start });
-    }
-}
-
-// During the merge, table entries index the dense representative list.
-// Newly assigned token ranges are still untouched until workers install them.
-fn source_spmd_intern(text: const u8[:], table: i32[>..]&, reps: ParseIdentRep[>..]&, candidate: ParseIdentRep) -> i32 {
-    if 2 * (reps.len + 1) > table.len {
-        let size = if table.len > 0 { table.len * 2 } else { 16384 };
-        var old_entries: i32[>..] = [];
-        old_entries.append(table);
-        for i in 0..table.len { table[i] = 0; }
-        while table.len < size { table.push(0); }
-        for entry in old_entries {
-            if entry == 0 { continue; }
-            var slot = (reps[entry - 1].hash as i64) & (size - 1);
-            while table[slot] != 0 { slot = (slot + 1) & (size - 1); }
-            table[slot] = entry;
-        }
-    }
-    let mask = table.len - 1;
-    var slot = (candidate.hash as i64) & mask;
-    loop {
-        let entry = table[slot];
-        if entry == 0 {
-            reps.push(candidate);
-            table[slot] = reps.len as i32;
-            return candidate.canonical;
-        }
-        let rep = reps[entry - 1];
-        if rep.hash == candidate.hash && rep.length == candidate.length {
-            if same_bytes(text[rep.start..rep.start + rep.length],
-                          text[candidate.start..candidate.start + candidate.length]) { return rep.canonical; }
-        }
-        slot = (slot + 1) & mask;
-    }
 }
 
 fn source_spmd_midpoint(ctx: const ParseSpmdCtx&) {
@@ -587,37 +538,21 @@ fn source_spmd_midpoint(ctx: const ParseSpmdCtx&) {
     ctx.phase = PARSE_PHASE_INSTALL;
 }
 
-fn source_spmd_merge_idents(ctx: const ParseSpmdCtx&, reps: ParseIdentRep[>..]&) {
+fn source_spmd_merge_idents(ctx: const ParseSpmdCtx&) {
     let p = ctx.p;
-    // The seed list follows the existing table's slot order.
-    let text: const u8[:] = p.text;
-    let table = p.ident_table;
-    var seed: i32 = 0;
-    for i in 0..table.len {
-        if table[i] != 0 {
-            seed += 1;
-            table[i] = seed;
-        }
-    }
     for fi in ctx.dfs_files {
         let f = ctx.files[fi];
         let ident_start = fi * PARSE_SPMD_IDENT_CAP;
         for u in ident_start..ident_start + f.ident_count {
             let entry = ctx.ident_slab[u];
-            let candidate = ParseIdentRep {
-                canonical: (f.p_tok_base + entry.first_local_tok as i64 + 1) as i32,
-                hash: entry.hash, start: f.p_text_base + entry.rel_start as i64,
-                length: (entry.rel_end - entry.rel_start) as i64,
-            };
-            let canonical = source_spmd_intern(text, table, reps, candidate);
-            ctx.ident_slab[u].canonical = canonical;
+            let start = f.p_text_base + entry.rel_start as i64;
+            let length = (entry.rel_end - entry.rel_start) as i64;
+            let packed, h = ident_hash_pack(p.text[start..start + length]);
+            let meta = if length > 0 && length <= 8 && packed != 0 { intern_ident_short(p, start, length, packed, h) }
+                       else { intern_ident_long(p, start, length, h) };
+            ctx.ident_slab[u].canonical = meta;
         }
     }
-    for i in 0..table.len {
-        let entry = table[i];
-        if entry != 0 { table[i] = reps[entry - 1].canonical; }
-    }
-    p.ident_count = reps.len;
 }
 
 fn gp_parse_spmd_dispatch(jobs: i64, ctx: const ParseSpmdCtx&, out: i64[:]) -> bool {
@@ -634,7 +569,7 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
     var w_type_buckets: TypeBucket[>..] = []; var w_type_links: TypeLink[>..] = [];
     var w_type_scan_marks: i64[>..] = []; var w_type_holds: i64[>..] = []; var w_enum_fixed_cache: i8[>..] = [];
     var w_inline_sites: InlineSite[>..] = []; var w_instantiation_stack: InstantiationSite[>..] = [];
-    var w_region_profile: i64[>..] = []; var w_ident_table: i32[>..] = [];
+    var w_region_profile: i64[>..] = []; var w_idents = IdentPool {};
     var w_extra_slots: i32[>..] = []; var w_extra_direct: i32[>..] = []; var w_extras: NodeExtra[>..] = [];
     var w_token_columns: TokenColumn[>..] = [];
     var w_cache_probes: CacheProbe[>..] = []; var w_cache_probe_text: u8[>..] = [];
@@ -647,7 +582,7 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
         type_buckets: w_type_buckets, type_links: w_type_links,
         type_scan_marks: w_type_scan_marks, type_holds: w_type_holds, enum_fixed_cache: w_enum_fixed_cache,
         inline_sites: w_inline_sites, instantiation_stack: w_instantiation_stack,
-        dump_ir: ctx.p.dump_ir, region_profile: w_region_profile, ident_table: w_ident_table,
+        dump_ir: ctx.p.dump_ir, region_profile: w_region_profile, idents: w_idents,
         cache_probes: w_cache_probes, cache_probe_text: w_cache_probe_text, coro: w_coro,
     };
     var w_htab: i32[>..] = [];
@@ -657,8 +592,6 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
     var normalized: u8[>..] = [];
     var absent_raw: u8[>..] = [];
     var absent_norm: u8[>..] = [];
-    var reps: ParseIdentRep[>..] = [];
-    if worker_id == 0 { source_spmd_seed_idents(ctx.p, reps); }
 
     loop {
         let r0 = ctx.round_start;
@@ -781,7 +714,6 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
                     if entry <= tag {
                         if u_count >= idents.len { ok = false; break; }
                         idents[u_count] = ParseUniqueIdent {
-                            first_local_tok: tk as i32,
                             rel_start: (tstart - w_text_start) as i32,
                             rel_end: (tend - w_text_start) as i32,
                             hash: h,
@@ -795,8 +727,7 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
                     let ent = idents[u];
                     if ent.hash == h && (ent.rel_end - ent.rel_start) as i64 == tlen {
                         let rs = w_text_start + ent.rel_start as i64;
-                        // FNV-1a is injective for one-byte spellings.
-                        if tlen == 1 || same_bytes(text[rs..rs + tlen], text[tstart..tend]) {
+                        if same_bytes(text[rs..rs + tlen], text[tstart..tend]) {
                             tok.text_start = u as i32;
                             break;
                         }
@@ -841,7 +772,7 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
             }
             // Spellings in the final text are needed for collision checks.
             gp_barrier();
-            if worker_id == 0 { source_spmd_merge_idents(ctx, reps); }
+            if worker_id == 0 { source_spmd_merge_idents(ctx); }
             install = worker_id;
             while install < file_count {
                 let f = ctx.files[install];
@@ -892,7 +823,9 @@ fn source_spmd_install_tokens(ctx: const ParseSpmdCtx&, f: const ParseSpmdFile&,
         dt.start = (dt.start + delta_text) as i32;
         dt.end = (dt.end + delta_text) as i32;
         if dt.kind == T_IDENT {
-            dt.text_start = idents[dt.text_start].canonical;
+            let meta = idents[dt.text_start].canonical;
+            dt.text_start = (meta & 0xffffffff) as i32;
+            dt.flags = (meta >> 32) as u8;
         } else if dt.text_start != 0 {
             dt.text_start = (dt.text_start + delta_text) as i32;
         } else if dt.kind == T_LAZY_BODY {

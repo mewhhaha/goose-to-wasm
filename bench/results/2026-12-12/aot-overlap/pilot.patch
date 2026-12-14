@@ -1,0 +1,32 @@
+--- a/probe.h
++++ b/probe.h
+@@ -68,22 +68,13 @@
+     /* Never fork a multithreaded compiler. Check actual process state after
+        stopping any pool left from a parallel parse. */
+     g_cpool_shutdown();
+-    /* Goose's detached threads report completion before OS teardown.
+-       Bound the wait and revert to the checked path on uncertainty. */
+-    for (int attempt=0;;attempt++) {
+-        DIR *dir=opendir("/proc/self/task");
+-        if (!dir) return 0;
+-        int count=0;
+-        struct dirent *entry;
+-        errno=0;
+-        while ((entry=readdir(dir))) if (entry->d_name[0]!='.') count++;
+-        int failed=errno;
+-        closedir(dir);
+-        if (failed) return 0;
+-        if (count==1) break;
+-        if (attempt==40) return 0;
+-        usleep(100);
+-    }
++    DIR *dir=opendir("/proc/self/task");
++    if (!dir) return 0;
++    int count=0;
++    struct dirent *entry;
++    while ((entry=readdir(dir))) if (entry->d_name[0]!='.') count++;
++    closedir(dir);
++    if (count!=1) return 0;
+     int pair[2];
+     if (socketpair(AF_UNIX,SOCK_STREAM|SOCK_CLOEXEC,0,pair)) return 0;
+     int n = getenv("PROBE_CHECK_JOBS") ? atoi(getenv("PROBE_CHECK_JOBS")) : 2;

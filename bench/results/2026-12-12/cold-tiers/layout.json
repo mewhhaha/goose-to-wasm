@@ -1,0 +1,42 @@
+{
+  "sha256": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c",
+  "wabt": "1.0.42",
+  "all": {
+    "functions": 2941,
+    "body_bytes": 9357062
+  },
+  "by_global": {
+    "6": {
+      "functions": 0,
+      "body_bytes": 0
+    },
+    "8": {
+      "functions": 373,
+      "body_bytes": 3747032
+    },
+    "9": {
+      "functions": 373,
+      "body_bytes": 3747032
+    },
+    "10": {
+      "functions": 1398,
+      "body_bytes": 7895125
+    }
+  },
+  "no_globals_or_indirect": {
+    "functions": 957,
+    "body_bytes": 1223199
+  },
+  "independent": {
+    "functions": 1543,
+    "body_bytes": 1461937
+  },
+  "deferred_stack_limit": {
+    "functions": 2568,
+    "body_bytes": 5610030
+  },
+  "deferred_layout": {
+    "functions": 2941,
+    "body_bytes": 9357062
+  }
+}

@@ -1,0 +1,40 @@
+diff --git a/selfhost/checker_lifetimes.goose b/selfhost/checker_lifetimes.goose
+index 563d454..3534b4e 100644
+--- a/selfhost/checker_lifetimes.goose
++++ b/selfhost/checker_lifetimes.goose
+@@ -12555,6 +12555,35 @@ fn life_replay(p: const Program&, l: Lifetimes&, frame: i64, summary: bool = fal
+                 at = next; continue;
+             }
+         }
++        // A mapped array shrink needs just its site, array type and place.
++        // Each call still maps the place in its own context and checks live
++        // holders. Preserve the discovery stamp only for unchanged mappings.
++        if m.count > 0 && l.effects[at].kind == 1 {
++            let item: const LifeEffect& = l.effects[at];
++            if item.value.type_id >= 0 && item.value.place == item.places && item.value.refs == 0 &&
++               item.value.contents == 0 && item.value.self_pools == 0 && item.value.relative_roots == 0 && item.value.tuple < 0 {
++                if l.discovery && l.island == 0 && life_nearest_recursive(l, l.frame) == 0 { at = next; continue; }
++                let site = item.node; let ty = item.value.type_id; let source = item.places;
++                var reached = item.reached_places as i64;
++                if reached < 0 {
++                    reached = life_reached_places(l, source, ty);
++                    l.effects[at].reached_places = reached as i32;
++                }
++                let place = life_map_set(p, l, reached, m);
++                let remember = memo && place == reached;
++                if remember {
++                    let s: const LifeSummary& = l.summaries[at];
++                    if s.replayed == into && s.replayed_epoch == epoch { at = next; continue; }
++                    l.offer_count = 0; l.offer_recursive = false;
++                }
++                let shrink = LifeValue { type_id: ty, place: place as i32 };
++                life_shrink(p, l, site, shrink);
++                if remember && l.offer_count > 0 && !l.offer_recursive {
++                    l.summaries[at].replayed = into; l.summaries[at].replayed_epoch = epoch;
++                }
++                at = next; continue;
++            }
++        }
+         var effect = l.effects[at]; var mapped = false;
+         if effect.kind == 3 && (l.omit_construct_reads || l.reading_place > 0) { at = next; continue; }
+         if effect.kind == 2 && skip_grow { at = next; continue; }

@@ -1,0 +1,170 @@
+[
+  {
+    "base": {
+      "wall": 2.8659654009970836,
+      "cpu": 6.446122,
+      "other_cpus": 8.623229712206056,
+      "instructions": 52248105501,
+      "rss_kib": 1045060,
+      "worker": false,
+      "parse_ns": 87562682,
+      "typecheck_ns": 1112983411,
+      "lifetime_ns": 801355997,
+      "optimize_ns": 176812316,
+      "backend_ns": 708214129
+    },
+    "slim": {
+      "wall": 2.88020823901752,
+      "cpu": 6.536530999999999,
+      "other_cpus": 9.590788827635377,
+      "instructions": 52227881031,
+      "rss_kib": 1073116,
+      "worker": false,
+      "parse_ns": 82631424,
+      "typecheck_ns": 1088602099,
+      "lifetime_ns": 800824008,
+      "optimize_ns": 221207033,
+      "backend_ns": 796221878
+    }
+  },
+  {
+    "slim": {
+      "wall": 2.9808196839876473,
+      "cpu": 6.744444,
+      "other_cpus": 9.539508931989817,
+      "instructions": 52233309336,
+      "rss_kib": 1083088,
+      "worker": false,
+      "parse_ns": 95303616,
+      "typecheck_ns": 1344380792,
+      "lifetime_ns": 948578443,
+      "optimize_ns": 170051196,
+      "backend_ns": 671427103
+    },
+    "base": {
+      "wall": 3.0093637170211878,
+      "cpu": 6.667826,
+      "other_cpus": 10.0958796798814,
+      "instructions": 52255681783,
+      "rss_kib": 1064652,
+      "worker": false,
+      "parse_ns": 96088492,
+      "typecheck_ns": 1316900984,
+      "lifetime_ns": 946970897,
+      "optimize_ns": 174292866,
+      "backend_ns": 710185125
+    }
+  },
+  {
+    "base": {
+      "wall": 2.9931496829958633,
+      "cpu": 6.757554,
+      "other_cpus": 9.472445083871609,
+      "instructions": 52242539441,
+      "rss_kib": 1065956,
+      "worker": false,
+      "parse_ns": 97216447,
+      "typecheck_ns": 1371676491,
+      "lifetime_ns": 967597862,
+      "optimize_ns": 184726498,
+      "backend_ns": 718632875
+    },
+    "slim": {
+      "wall": 3.071568187995581,
+      "cpu": 6.8209159999999995,
+      "other_cpus": 10.056453937986673,
+      "instructions": 52228604163,
+      "rss_kib": 1079240,
+      "worker": false,
+      "parse_ns": 94557439,
+      "typecheck_ns": 1344804910,
+      "lifetime_ns": 965559398,
+      "optimize_ns": 206346019,
+      "backend_ns": 779819854
+    }
+  },
+  {
+    "slim": {
+      "wall": 3.1099760939832777,
+      "cpu": 6.823918000000001,
+      "other_cpus": 10.429688531254449,
+      "instructions": 52236618113,
+      "rss_kib": 1073488,
+      "worker": false,
+      "parse_ns": 88699675,
+      "typecheck_ns": 1321559412,
+      "lifetime_ns": 993570398,
+      "optimize_ns": 209956022,
+      "backend_ns": 831134098
+    },
+    "base": {
+      "wall": 3.4224948789924383,
+      "cpu": 7.103891,
+      "other_cpus": 11.62196304343763,
+      "instructions": 52247115794,
+      "rss_kib": 1062944,
+      "worker": false,
+      "parse_ns": 92949796,
+      "typecheck_ns": 1438848543,
+      "lifetime_ns": 1076880935,
+      "optimize_ns": 221262550,
+      "backend_ns": 859928084
+    }
+  },
+  {
+    "base": {
+      "wall": 3.338397993007675,
+      "cpu": 6.948378,
+      "other_cpus": 11.173509592963097,
+      "instructions": 52244295339,
+      "rss_kib": 1057344,
+      "worker": false,
+      "parse_ns": 96871798,
+      "typecheck_ns": 1413860983,
+      "lifetime_ns": 1046053683,
+      "optimize_ns": 221966926,
+      "backend_ns": 773717736
+    },
+    "slim": {
+      "wall": 3.2404625019989908,
+      "cpu": 7.029784,
+      "other_cpus": 11.782335384658817,
+      "instructions": 52236667163,
+      "rss_kib": 1082728,
+      "worker": false,
+      "parse_ns": 97466055,
+      "typecheck_ns": 1437115933,
+      "lifetime_ns": 1061877018,
+      "optimize_ns": 243065469,
+      "backend_ns": 818054031
+    }
+  },
+  {
+    "slim": {
+      "wall": 2.570382517995313,
+      "cpu": 6.264094,
+      "other_cpus": 6.413794789134207,
+      "instructions": 52236572861,
+      "rss_kib": 1078948,
+      "worker": false,
+      "parse_ns": 71572782,
+      "typecheck_ns": 1007943212,
+      "lifetime_ns": 739726868,
+      "optimize_ns": 166283700,
+      "backend_ns": 652939824
+    },
+    "base": {
+      "wall": 2.581534052005736,
+      "cpu": 6.289441,
+      "other_cpus": 6.732647584648972,
+      "instructions": 52251649696,
+      "rss_kib": 1054688,
+      "worker": false,
+      "parse_ns": 68856645,
+      "typecheck_ns": 1085849873,
+      "lifetime_ns": 819507741,
+      "optimize_ns": 170752429,
+      "backend_ns": 661241015
+    }
+  }
+]

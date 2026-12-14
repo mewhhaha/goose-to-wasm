@@ -61,6 +61,7 @@ struct HostState {
     reserve_fn: Option<Func>,
     packet_alloc_fn: Option<Func>,
     threads: Option<Arc<threads::ThreadRuntime>>,
+    worker_arrays: threads::WorkerArrays,
     self_thread_id: Option<i64>,
     contained: bool,
     args: Vec<Vec<u8>>,
@@ -90,6 +91,7 @@ impl HostState {
             reserve_fn: None,
             packet_alloc_fn: None,
             threads: None,
+            worker_arrays: threads::WorkerArrays::default(),
             self_thread_id: None,
             contained: false,
             args,
@@ -445,13 +447,30 @@ fn dispatch_import(
                 .map_or(1, |rt| rt.hardware_threads());
             Ok(Out::Int(count))
         }
-        ("goose", "thread_spawn") => {
+        ("goose", "thread_array") => {
+            let ptr = arg_u64(args, 0)?;
+            let len = arg_u64(args, 1)? as usize;
+            let mem = mem_of(state)?;
+            let data = state.lock().unwrap().worker_arrays.take(len).map_err(host_err)?;
+            if !data.is_empty() { caller.store().write_memory(mem, ptr, &data)?; }
+            Ok(Out::Void)
+        }
+        ("goose", "thread_spawn" | "thread_spawnv") => {
             let mem = mem_of(state)?;
             let worker_id = arg_i64(args, 0)? as i32;
             let ptr = arg_u64(args, 1)?;
             let len = arg_u64(args, 2)? as usize;
             let contained = arg_i64(args, 3)? != 0;
+            if len > i32::MAX as usize { return Err(host_err("thread packet exceeds 2 GiB")); }
             let packet = if len > 0 { caller.store().read_memory(mem, ptr, len)? } else { Vec::new() };
+            let packet = if name == "thread_spawnv" {
+                let count = arg_u64(args, 4)? as usize;
+                threads::WorkerPacket::gather(packet, count, |start, size| {
+                    caller.store().read_memory(mem, start, size).map_err(|e| e.to_string())
+                }).map_err(host_err)?
+            } else {
+                threads::WorkerPacket::packed(packet)
+            };
             let rt = state
                 .lock()
                 .unwrap()
@@ -1758,12 +1777,13 @@ fn run_worker_wtime(
     captured: Option<Arc<Mutex<CapturedOutput>>>,
     run_id: i64,
     worker_id: i32,
-    packet: Vec<u8>,
+    threads::WorkerPacket { bytes: packet, arrays }: threads::WorkerPacket,
     contained: bool,
 ) -> threads::WorkerOutcome {
     let mut host = HostState::new(args, loaded.resource_dir.clone());
     host.threads = Some(rt);
     host.self_thread_id = Some(run_id);
+    host.worker_arrays = arrays;
     host.contained = contained;
     host.captured = captured;
     let state = Arc::new(Mutex::new(host));
@@ -1780,7 +1800,7 @@ fn run_worker_wtime(
     };
     let is_64 = loaded.module.function_imports().into_iter().any(|(m, n, _, ft)| {
         m == "goose"
-            && ((n == "thread_spawn" && ft.params.get(1) == Some(&ValType::I64))
+            && (((n == "thread_spawn" || n == "thread_spawnv") && ft.params.get(1) == Some(&ValType::I64))
                 || (n == "write" && ft.params.first() == Some(&ValType::I64)))
     });
     let ptr_val = if packet.is_empty() {

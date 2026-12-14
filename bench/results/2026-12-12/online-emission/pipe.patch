@@ -1,0 +1,87 @@
+--- a/selfhost/codegen.goose
++++ b/selfhost/codegen.goose
+@@ -8143,6 +8143,15 @@
+         }
+     }
+     scratch.code.append(scratch.body); scratch.body.clear();
++    if cg_post_active {
++        assert(m.batch.fixups_len == 0);
++        var job = BodyJob { params: f.params, count: body_event_count, prelude: prelude_bytes, no_regions: m.regions_enabled && f.acquisitions == 0 };
++        job.data.append(scratch.locals.to_bytes()); job.end1 = job.data.len;
++        job.data.append(scratch.events.to_bytes()); job.end2 = job.data.len;
++        job.data.append(scratch.code);
++        assert(qput(job));
++        return;
++    }
+     wb_reuse_body(scratch.body, scratch.locals, scratch.code, f.params, scratch.events, body_event_count, prelude_bytes, m.regions_enabled && f.acquisitions == 0, scratch.reuse, m.batch.fixups[..m.batch.fixups_len]);
+ }
+ // Hand-assembled runtime helpers: array/host helpers plus the unified 512-byte
+@@ -11224,6 +11233,42 @@
+     }
+ }
+
++
++var cg_post_active = false;
++struct BodyJob {
++    end1: i64 = 0, end2: i64 = 0,
++    params: i64 = -1, count: i64 = 0, prelude: i64 = 0, no_regions: bool = false, data: u8[>..] = []
++}
++struct BodyResult { data: u8[>..] }
++thread_fn cg_post(dummy: i64) {
++    var output: u8[>..] = []; var body: u8[>..] = []; var fixes: CgFixup[>..] = [];
++    var rw_first: i32[>..] = []; var rw_last: i32[>..] = [];
++    var rw_written: i32[>..] = []; var rw_arm: i32[>..] = []; var rw_stamp: i32[>..] = []; var rw_loop_end: i32[>..] = [];
++    var rw_frames: WbFrame[>..] = []; var rw_undo: i32[>..] = []; var rw_covers: i32[>..] = []; var rw_active_loops: i32[>..] = [];
++    var rw_head: i32[>..] = []; var rw_next: i32[>..] = []; var rw_kinds: i64[>..] = [];
++    var rw_ends: i32[>..] = []; var rw_reads: i32[>..] = []; var rw_action: u8[>..] = [];
++    var reuse = WbReuseScratch {
++            first: rw_first, last: rw_last, written: rw_written, arm: rw_arm, stamp: rw_stamp,
++            loop_end: rw_loop_end, frames: rw_frames, undo: rw_undo, covers: rw_covers, active_loops: rw_active_loops,
++            head: rw_head, next: rw_next, kinds: rw_kinds, ends: rw_ends, reads: rw_reads, action: rw_action,
++    };
++    var n = 0;
++    while true {
++        var job, got = qget<BodyJob>(5000);
++        assert(got);
++        if job.params < 0 { break; }
++        body.clear();
++        var locs, ok1 = from_bytes<i64[>..]>(job.data[..job.end1]);
++        var evts, ok2 = from_bytes<WbEvent[>..]>(job.data[job.end1..job.end2]);
++        assert(ok1 && ok2);
++        var code: u8[>..] = []; code.append(job.data[job.end2..]);
++        wb_reuse_body(body, locs, code, job.params, evts, job.count, job.prelude, job.no_regions, reuse, fixes[..]);
++        wb_u(output, body.len); wb_raw(output, body);
++        n += 1;
++    }
++    print("Finalized ",n);
++    assert(qput(BodyResult { data: copy(output) }));
++}
+ fn cg_emit_user_bodies(p: Program&, m: CgModule&, bodies: u8[>..]&, buckets: WasmBatchOut[:], packed: bool = false) {
+     var slots: CgSlot[>..] = [];
+     var sc_events: WbEvent[>..] = []; var sc_code: u8[>..] = []; var sc_body: u8[>..] = []; var sc_locals: i64[>..] = [];
+@@ -11250,11 +11295,22 @@
+     };
+     let body: u8[>..]& = emit_scratch.body;
+     if !packed && buckets.len == 0 {
++        let tid = if m.functions.len > 512 { thread_spawn_contained(cg_post, 0) } else { -1 };
++        cg_post_active = tid >= 0;
+         for item, index in m.functions {
+             cg_emit_function(p, m, item.node, index, item.elements, slots, emit_scratch);
+-            if m.publication_required { return; }
+-            wb_u(bodies, body.len); wb_raw(bodies, body);
+-        }
++            if m.publication_required { break; }
++            if !cg_post_active { wb_u(bodies, body.len); wb_raw(bodies, body); }
++        }
++        if cg_post_active {
++            cg_post_active = false;
++            assert(qput(BodyJob {}));
++            var err: u8[>..] = [];
++            assert(thread_wait(tid, err));
++            let result = qget<BodyResult>();
++            bodies.append(result.data);
++        }
++        if m.publication_required { return; }
+     } else if !packed {
+         var patched: u8[>..] = []; var resolved: i64[>..] = [];
+         for b in 0..buckets.len {

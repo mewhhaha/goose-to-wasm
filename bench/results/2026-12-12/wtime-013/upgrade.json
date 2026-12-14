@@ -1,0 +1,25 @@
+[
+  {
+    "stamp": "wtaot-2dc65a81:opt2:911:6ee497e2439d1e5f78878fa4eab1a07f",
+    "keys": [
+      "ed5c496701410257a0acb0d97b7fb96aca0dc277460f6a44922fbf6d9683d82c.bin"
+    ],
+    "stdout": "sum=140\n"
+  },
+  {
+    "stamp": "wtaot-21fc8ba6:opt2:911:6ee497e2439d1e5f78878fa4eab1a07f",
+    "keys": [
+      "cc2fdd3bdd8899b45a6c37dba631498d44351912119ba0403c58d95a0831e8ad.bin",
+      "ed5c496701410257a0acb0d97b7fb96aca0dc277460f6a44922fbf6d9683d82c.bin"
+    ],
+    "stdout": "sum=140\n"
+  },
+  {
+    "stamp": "wtaot-21fc8ba6:opt2:911:6ee497e2439d1e5f78878fa4eab1a07f",
+    "keys": [
+      "cc2fdd3bdd8899b45a6c37dba631498d44351912119ba0403c58d95a0831e8ad.bin",
+      "ed5c496701410257a0acb0d97b7fb96aca0dc277460f6a44922fbf6d9683d82c.bin"
+    ],
+    "stdout": "sum=140\n"
+  }
+]

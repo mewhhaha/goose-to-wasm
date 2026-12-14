@@ -1,0 +1,67 @@
+--- a/selfhost/driver.goose
++++ b/selfhost/driver.goose
+@@ -611,2 +611,10 @@
+         out.append(",\"worker_backend_ns\":"); out.format(emission.backend);
++        out.append(",\"life_workers\":"); out.format(validation.workers);
++        out.append(",\"life_fallbacks\":"); out.format(validation.fallbacks);
++        out.append(",\"life_frames\":"); out.format(validation.merged);
++        out.append(",\"life_send_ns\":"); out.format(validation.send);
++        out.append(",\"life_wait_ns\":"); out.format(validation.wait);
++        out.append(",\"life_local_ns\":"); out.format(validation.local);
++        out.append(",\"life_remote_ns\":"); out.format(validation.remote);
++        out.append(",\"life_split_ns\":"); out.format(validation.split);
+     }
+@@ -1890,3 +1898,8 @@
+                         let start = clock_ns();
++                        validation = ValidationStats {};
++                        if tid >= 0 && o.jobs > 2 && hardware_threads() > 2 {
++                            validation.jobs = min(4, min(o.jobs, hardware_threads()) - 1);
++                        }
+                         check_lifetimes(p, parents, depths, functions, refs);
++                        p.jobs = 1;
+                         p.lifetime_ns = clock_ns() - start;
+--- a/selfhost/checker_lifetimes.goose
++++ b/selfhost/checker_lifetimes.goose
+@@ -1 +1,2 @@
++import os;
+ import model;
+@@ -22717,3 +22718,4 @@
+     if par_w <= 0 || par_max_h < 0 { return 0; }
+-    let target_waves: i64 = 6;
++    // Each launch copies the discovery tables into a private Wasm instance.
++    let target_waves: i64 = 1;
+     var cur_w: i32 = 0;
+@@ -22908,3 +22910,4 @@
+     var scc_h: i32[>..] = []; var own_w: i64[>..] = []; var h_wave: i32[>..] = []; var scc_serial: u8[>..] = [];
+-    let wave_cnt = life_par_build_scc_plan(l, p.jobs, cycle_head, is_cyclic, e_first, e_cnt, e_to, scc_id, scc_head, scc_next, scc_h, own_w, h_wave, scc_serial);
++    let max_buckets: i64 = 4;
++    let wave_cnt = life_par_build_scc_plan(l, max_buckets, cycle_head, is_cyclic, e_first, e_cnt, e_to, scc_id, scc_head, scc_next, scc_h, own_w, h_wave, scc_serial);
+     if wave_cnt == 0 { return 0; }
+@@ -22915,6 +22918,6 @@
+     // Allocate right-sized flat output buffers once across all waves.
+-    let max_buckets = p.jobs;
++    // Bound each validator's scratch space independently of the host thread limit.
+     let f_cap = (n_cls * 2) / max_buckets + 512;
+     let t_cap = f_cap * 2 + 256;
+-    let e_cap = (l.effects.len * 3) / (max_buckets * 2) + 4096;
++    let e_cap = min(8192, (l.effects.len * 3) / (max_buckets * 2) + 4096);
+     let a_cap: i64 = 8192;
+@@ -22985,3 +22988,3 @@
+             };
+-            gp_life_val_dispatch(p.jobs, ctx, out[0..actual_buckets]);
++            split_validation(ctx, out[0..actual_buckets]);
+         }
+@@ -22993,2 +22996,5 @@
+                       fp_hex: u8[>..]&, canon_to_sym: i64[>..]&, sym_to_canon: i32[>..]&) -> i64 {
++    // Only discovery and validation use workers. Native preparation dispatches
++    // are serial in this guest, so avoid their extra staging and batch buffers.
++    p.jobs = 1;
+     var scope_ranges: LifeScopeRange[>..] = [];
+@@ -23119,2 +23125,3 @@
+     // invocation feeds its caller and loops on the following discovery pass.
++    if allow_par_val { p.jobs = validation.jobs; }
+     var reclaim_at: i64 = 28000000;
+@@ -23164,2 +23171,3 @@
+         par_val_merged = life_par_validate(p, l);
++        validation.merged += par_val_merged;
+     }

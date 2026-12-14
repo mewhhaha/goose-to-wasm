@@ -1,0 +1,106 @@
+{
+  "sha256": {
+    "node": "d931c649850ffa7155b8ceffb400dc916ef325866e509cc52ae36e33e8fbb9a9",
+    "runner": "159f87233da8f177e9df05e6e1cd2b39deb71c44801cc8203b6db0190c77c86b",
+    "module": "36269a9ae4314e298968930e0adbab722524fe228c0c228dadce37a41aade58e",
+    "wtime": "9de61c65fe1f3456956ac75e932ee6fee5959b5220758cd4a4b82e2278ea1cd1",
+    "aot": "b7801867cc2f88138de0e1323dd2ef5b5a577cad61f17d16b4e1f7d5e6e0de71",
+    "native": "6245300bc079e73595d896f7cb11b6731a1e80f84ebabf828b3a1cd062d18b33"
+  },
+  "outputs": {
+    "maze": "391f45ab5c726c032a0c68e19023e413c9bf25ac598e6b4f03b2bc87b4c719b8",
+    "sorting": "cbfecd8ef08aeba99c965d1f81a4d6f3d94336f38547aa5123ef6d2501556a1b"
+  },
+  "rounds": [
+    {
+      "load": 25.349609375,
+      "v8": {
+        "maze": 165945969,
+        "sorting": 181280011
+      },
+      "wtime": {
+        "maze": 493409056,
+        "sorting": 956529683
+      },
+      "aot": {
+        "maze": 12969278,
+        "sorting": 15852390
+      }
+    },
+    {
+      "load": 25.349609375,
+      "aot": {
+        "maze": 10122145,
+        "sorting": 17028172
+      },
+      "wtime": {
+        "maze": 493742724,
+        "sorting": 960881027
+      },
+      "v8": {
+        "maze": 171556554,
+        "sorting": 361510382
+      }
+    },
+    {
+      "load": 24.1201171875,
+      "wtime": {
+        "maze": 532317871,
+        "sorting": 906178846
+      },
+      "aot": {
+        "maze": 9431991,
+        "sorting": 13219276
+      },
+      "v8": {
+        "maze": 178670640,
+        "sorting": 180669096
+      }
+    },
+    {
+      "load": 24.1201171875,
+      "v8": {
+        "maze": 177760085,
+        "sorting": 212614705
+      },
+      "aot": {
+        "maze": 8867984,
+        "sorting": 14884016
+      },
+      "wtime": {
+        "maze": 422713616,
+        "sorting": 856316644
+      }
+    },
+    {
+      "load": 23.1494140625,
+      "aot": {
+        "maze": 9861727,
+        "sorting": 15876210
+      },
+      "v8": {
+        "maze": 153013703,
+        "sorting": 173672922
+      },
+      "wtime": {
+        "maze": 507486081,
+        "sorting": 853795971
+      }
+    },
+    {
+      "load": 23.1494140625,
+      "wtime": {
+        "maze": 423230724,
+        "sorting": 1141065768
+      },
+      "v8": {
+        "maze": 225475955,
+        "sorting": 217855043
+      },
+      "aot": {
+        "maze": 12180932,
+        "sorting": 19927974
+      }
+    }
+  ]
+}

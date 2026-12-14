@@ -1,0 +1,60 @@
+--- a/selfhost/codegen.goose
++++ b/selfhost/codegen.goose
+@@ -1,3 +1,5 @@
++import os;
++var probe_setup: i64 = 0; var probe_tail: i64 = 0; var probe_reuse: i64 = 0;
+ import model;
+ import parallel;
+ import checker_rendering;
+@@ -8049,6 +8051,7 @@
+     return slot_base, slot_count;
+ }
+ fn cg_emit_function(p: Program&, m: CgModule&, function: i64, function_index: i64, elements: bool, slots: CgSlot[>..]&, scratch: CgEmitScratch&) {
++    let t0 = clock_ns();
+     let slot_base, slot_count = cg_slot_layout(p, m, function, function_index, elements);
+     slots.clear(); slots.resize(slot_count, CgSlot {});
+     m.batch.parameter_uses_len = 0;
+@@ -8058,6 +8061,7 @@
+     scratch.constructions.clear(); scratch.construction_destinations.clear(); scratch.receiving.clear(); scratch.defers.clear(); scratch.abandons.clear(); scratch.hoists.clear();
+     var f = CgBody { events: scratch.events, code: scratch.code, locals: scratch.locals, slots: slots, addresses: scratch.addresses, labels: scratch.labels, exits: scratch.exits, results: scratch.results, destinations: scratch.destinations, work: scratch.work, raw_slots: scratch.raw_slots, sequences: scratch.sequences, constructions: scratch.constructions, construction_destinations: scratch.construction_destinations, receiving: scratch.receiving, hoists: scratch.hoists, record_events: true, slot_base: slot_base, parallel: m.batch.active, function: function, function_index: function_index, elements: elements, defers: scratch.defers, abandons: scratch.abandons };
+     cg_prepare_function(p, m, f, function);
++    probe_setup += clock_ns() - t0;
+     f.done = cg_begin(f, 0x02, 0x40);
+     if function >= 0 {
+         if !f.failed { cg_parameter_copies(p, m, f); }
+@@ -8098,6 +8102,7 @@
+ fn cg_finish_body(p: Program&, m: CgModule&, f: CgBody&, scratch: CgEmitScratch&) {
+     // Frame size includes literals and call snapshots discovered recursively.
+     // Emit the reservation only after that size has become final.
++    let t1 = clock_ns();
+     scratch.body.clear(); var cursor = 0;
+     var event_read = 0; var event_write = 0; var parameter_edits = false;
+     var fixup_read = 0; var fixup_write = 0;
+@@ -8143,7 +8148,9 @@
+         }
+     }
+     scratch.code.append(scratch.body); scratch.body.clear();
++    let t2 = clock_ns(); probe_tail += t2 - t1;
+     wb_reuse_body(scratch.body, scratch.locals, scratch.code, f.params, scratch.events, body_event_count, prelude_bytes, m.regions_enabled && f.acquisitions == 0, scratch.reuse, m.batch.fixups[..m.batch.fixups_len]);
++    probe_reuse += clock_ns() - t2;
+ }
+ // Hand-assembled runtime helpers: array/host helpers plus the unified 512-byte
+ // B+ max-augmented span tree (LEAF = 31, FAN = 20, DEPTH = 24) used both by
+@@ -11548,6 +11555,7 @@
+             signatures: signatures, signature_bytes: signature_bytes, signature_slots: signature_slots, segments: segments, segment_slots: segment_slots, data: data, globals: globals, global_symbols: global_symbols, symbol_next: binding_next, global_regions: global_regions, region_functions: region_functions, region_calls: region_calls, region_memo: region_memo, abort_helpers: abort_helpers,
+             thread_workers: thread_workers,
+             stack_limit: (p.maximum_pages * 65536 / 2) & -8 };
++        let ts = clock_ns();
+         cg_collect(p, m); if p.diagnostics.len > 0 { return; }
+         m.omit_publications = m.regions_enabled && !allow_publications;
+         cg_compute_header_pure(p, m);
+@@ -11564,7 +11572,9 @@
+             }
+         } else {
+             var bodies: u8[>..] = []; var offsets: i64[>..] = []; var buckets: WasmBatchOut[>..] = []; var empty_vals: i64[>..] = [];
++            let tm = clock_ns();
+             cg_emit_user_bodies(p, m, bodies, buckets);
++            print("Probe ", tm-ts, " ",clock_ns()-tm," ",probe_setup," ",probe_tail," ",probe_reuse);
+             if !m.publication_required { cg_finish_module(p, m, out, body_count, bodies, offsets, buckets, empty_vals[..]); }
+         }
+         if !m.publication_required { return; }

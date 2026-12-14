@@ -1,0 +1,4101 @@
+{
+  "tools": {
+    "before": "8fe3d53c69b468679d4aa487bfac9871694156ff8ac0c59b1cb23d56e61904ee",
+    "after": "b87a35111b1e7e2c034566dfc8616fc53df8f8a99729dfab3906d946cbac40a7",
+    "compiler": "93c1dd22f43de45a64de934de9ec43b1a330b972e41836e4b4e6a9f486c0ad97"
+  },
+  "cases": {
+    "squares-32": {
+      "source": "420d9e6b4a2496865eb9f66603c4cbb0fdbb2add30e8ccc709a15102f4748b14",
+      "result": "fb4b7bb75a4ba6d156b72b0438797bcf302022d5f69a07c3c82561dfe98b9bbc",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 0,
+          "wall_ns": 16760,
+          "cpu_ns": 64440,
+          "instructions": 6288
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 0,
+          "wall_ns": 12190,
+          "cpu_ns": 30560,
+          "instructions": 6345
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 7,
+          "wall_ns": 11670,
+          "cpu_ns": 32490,
+          "instructions": 6346
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 7,
+          "wall_ns": 12300,
+          "cpu_ns": 24700,
+          "instructions": 6288
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 5,
+          "wall_ns": 15560,
+          "cpu_ns": 46720,
+          "instructions": 6289
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 5,
+          "wall_ns": 22740,
+          "cpu_ns": 38780,
+          "instructions": 6284
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 11,
+          "wall_ns": 22870,
+          "cpu_ns": 55100,
+          "instructions": 6346
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 11,
+          "wall_ns": 19340,
+          "cpu_ns": 38310,
+          "instructions": 6288
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 7,
+          "wall_ns": 14840,
+          "cpu_ns": 35260,
+          "instructions": 6289
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 7,
+          "wall_ns": 10870,
+          "cpu_ns": 23750,
+          "instructions": 6282
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 10,
+          "wall_ns": 10850,
+          "cpu_ns": 29660,
+          "instructions": 6345
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 10,
+          "wall_ns": 9880,
+          "cpu_ns": 20000,
+          "instructions": 6288
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 12,
+          "wall_ns": 13040,
+          "cpu_ns": 38020,
+          "instructions": 6288
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 12,
+          "wall_ns": 13040,
+          "cpu_ns": 25480,
+          "instructions": 6282
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 7,
+          "wall_ns": 18670,
+          "cpu_ns": 42070,
+          "instructions": 6346
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 7,
+          "wall_ns": 13690,
+          "cpu_ns": 35000,
+          "instructions": 6289
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 9,
+          "wall_ns": 44840,
+          "cpu_ns": 37940,
+          "instructions": 6288
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 9,
+          "wall_ns": 10800,
+          "cpu_ns": 23610,
+          "instructions": 6282
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 1,
+          "wall_ns": 14890,
+          "cpu_ns": 39440,
+          "instructions": 6282
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 1,
+          "wall_ns": 13320,
+          "cpu_ns": 27420,
+          "instructions": 6288
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 0,
+          "wall_ns": 14329,
+          "cpu_ns": 39200,
+          "instructions": 6288
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 0,
+          "wall_ns": 13790,
+          "cpu_ns": 35490,
+          "instructions": 6345
+        }
+      ],
+      "before": "8aaa1479986b22bfdb3f5e62b557fb08a409e0b226d97b9c8b28dabf587d743c",
+      "after": "8aaa1479986b22bfdb3f5e62b557fb08a409e0b226d97b9c8b28dabf587d743c",
+      "before_x64": "515396b6035dced6e064ad06777165817dcfe71f809f6af77cfdf4e04ef59bcc",
+      "after_x64": "515396b6035dced6e064ad06777165817dcfe71f809f6af77cfdf4e04ef59bcc"
+    },
+    "squares-64": {
+      "source": "420d9e6b4a2496865eb9f66603c4cbb0fdbb2add30e8ccc709a15102f4748b14",
+      "result": "fb4b7bb75a4ba6d156b72b0438797bcf302022d5f69a07c3c82561dfe98b9bbc",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 2,
+          "wall_ns": 14689,
+          "cpu_ns": 44110,
+          "instructions": 6202
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 2,
+          "wall_ns": 14450,
+          "cpu_ns": 31650,
+          "instructions": 6075
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 1,
+          "wall_ns": 14830,
+          "cpu_ns": 41920,
+          "instructions": 6310
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 1,
+          "wall_ns": 15650,
+          "cpu_ns": 34830,
+          "instructions": 6242
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 2,
+          "wall_ns": 13600,
+          "cpu_ns": 37170,
+          "instructions": 6221
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 2,
+          "wall_ns": 13530,
+          "cpu_ns": 29020,
+          "instructions": 6075
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 3,
+          "wall_ns": 16490,
+          "cpu_ns": 43750,
+          "instructions": 6075
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 3,
+          "wall_ns": 18800,
+          "cpu_ns": 37090,
+          "instructions": 6075
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 5,
+          "wall_ns": 17140,
+          "cpu_ns": 65510,
+          "instructions": 6064
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 5,
+          "wall_ns": 12520,
+          "cpu_ns": 27550,
+          "instructions": 6075
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 5,
+          "wall_ns": 15080,
+          "cpu_ns": 40640,
+          "instructions": 6312
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 5,
+          "wall_ns": 18230,
+          "cpu_ns": 35510,
+          "instructions": 6076
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 6,
+          "wall_ns": 11310,
+          "cpu_ns": 32990,
+          "instructions": 6075
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 6,
+          "wall_ns": 12500,
+          "cpu_ns": 27230,
+          "instructions": 6075
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 12,
+          "wall_ns": 21090,
+          "cpu_ns": 45431,
+          "instructions": 6226
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 12,
+          "wall_ns": 13710,
+          "cpu_ns": 29950,
+          "instructions": 6075
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 11,
+          "wall_ns": 13730,
+          "cpu_ns": 36470,
+          "instructions": 6075
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 11,
+          "wall_ns": 10140,
+          "cpu_ns": 22460,
+          "instructions": 6075
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 9,
+          "wall_ns": 14890,
+          "cpu_ns": 44210,
+          "instructions": 6363
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 9,
+          "wall_ns": 13510,
+          "cpu_ns": 27130,
+          "instructions": 6222
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 0,
+          "wall_ns": 12550,
+          "cpu_ns": 39330,
+          "instructions": 6065
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 0,
+          "wall_ns": 13060,
+          "cpu_ns": 28880,
+          "instructions": 6174
+        }
+      ],
+      "before": "5a54f97dbe7cfde3858589aa45596015914ab1d10267f614ee6bcc730d6a336b",
+      "after": "5a54f97dbe7cfde3858589aa45596015914ab1d10267f614ee6bcc730d6a336b",
+      "before_x64": "f6b0c05c3a103d71dd8e729239a2f8360f3e9be85e854480f28fc20caf91de02",
+      "after_x64": "f6b0c05c3a103d71dd8e729239a2f8360f3e9be85e854480f28fc20caf91de02"
+    },
+    "sieve-32": {
+      "source": "9b8d2b0066d8219e4dfce97b45a5e8b39dc20779e49d5b15b6aa31c8d561440a",
+      "result": "08895a562abaddd9d176a6466d508dfc034521cf8c32815a1d6b85cc0851c446",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 0,
+          "wall_ns": 702957,
+          "cpu_ns": 762461,
+          "instructions": 5303790
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 0,
+          "wall_ns": 740207,
+          "cpu_ns": 752250,
+          "instructions": 5412933
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 2,
+          "wall_ns": 620327,
+          "cpu_ns": 648401,
+          "instructions": 5413276
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 2,
+          "wall_ns": 410198,
+          "cpu_ns": 419361,
+          "instructions": 5303475
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 3,
+          "wall_ns": 440418,
+          "cpu_ns": 460171,
+          "instructions": 5303789
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 3,
+          "wall_ns": 489958,
+          "cpu_ns": 500580,
+          "instructions": 5413054
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 4,
+          "wall_ns": 788216,
+          "cpu_ns": 834051,
+          "instructions": 5413056
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 4,
+          "wall_ns": 734817,
+          "cpu_ns": 751761,
+          "instructions": 5303474
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 6,
+          "wall_ns": 649297,
+          "cpu_ns": 639661,
+          "instructions": 5303454
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 6,
+          "wall_ns": 692388,
+          "cpu_ns": 716960,
+          "instructions": 5413007
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 0,
+          "wall_ns": 707976,
+          "cpu_ns": 679871,
+          "instructions": 5412985
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 0,
+          "wall_ns": 594848,
+          "cpu_ns": 593441,
+          "instructions": 5303430
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 0,
+          "wall_ns": 765826,
+          "cpu_ns": 753221,
+          "instructions": 5303491
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 0,
+          "wall_ns": 653627,
+          "cpu_ns": 664780,
+          "instructions": 5413068
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 9,
+          "wall_ns": 770607,
+          "cpu_ns": 770841,
+          "instructions": 5413068
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 9,
+          "wall_ns": 492367,
+          "cpu_ns": 507221,
+          "instructions": 5303475
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 1,
+          "wall_ns": 601967,
+          "cpu_ns": 622051,
+          "instructions": 5303428
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 1,
+          "wall_ns": 533117,
+          "cpu_ns": 547781,
+          "instructions": 5412931
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 14,
+          "wall_ns": 444308,
+          "cpu_ns": 462180,
+          "instructions": 5413067
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 14,
+          "wall_ns": 532188,
+          "cpu_ns": 519771,
+          "instructions": 5303404
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 4,
+          "wall_ns": 697367,
+          "cpu_ns": 718350,
+          "instructions": 5303461
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 4,
+          "wall_ns": 731687,
+          "cpu_ns": 715701,
+          "instructions": 5413226
+        }
+      ],
+      "before": "b0fbb3930f5ded12b66c651d6326a3a6c023a5b7f62e5469b75d75d4f12f3a31",
+      "after": "b0fbb3930f5ded12b66c651d6326a3a6c023a5b7f62e5469b75d75d4f12f3a31",
+      "before_x64": "5272d9f339ea22eccf9a184191dc33453036efdeeaf8e9c52b2791a0f1496782",
+      "after_x64": "d6e2d5111aeebc836fc32b527d2ec2be1bc27a1adae48ed7f52e848aa334f61c"
+    },
+    "sieve-64": {
+      "source": "9b8d2b0066d8219e4dfce97b45a5e8b39dc20779e49d5b15b6aa31c8d561440a",
+      "result": "08895a562abaddd9d176a6466d508dfc034521cf8c32815a1d6b85cc0851c446",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 1,
+          "wall_ns": 733087,
+          "cpu_ns": 778291,
+          "instructions": 5504834
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 1,
+          "wall_ns": 776677,
+          "cpu_ns": 767441,
+          "instructions": 5614419
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 2,
+          "wall_ns": 484008,
+          "cpu_ns": 503981,
+          "instructions": 5614417
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 2,
+          "wall_ns": 574997,
+          "cpu_ns": 584331,
+          "instructions": 5504576
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 1,
+          "wall_ns": 709597,
+          "cpu_ns": 734531,
+          "instructions": 5504834
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 1,
+          "wall_ns": 748517,
+          "cpu_ns": 739150,
+          "instructions": 5614418
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 14,
+          "wall_ns": 970946,
+          "cpu_ns": 850491,
+          "instructions": 5614421
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 14,
+          "wall_ns": 664877,
+          "cpu_ns": 681741,
+          "instructions": 5504836
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 9,
+          "wall_ns": 629467,
+          "cpu_ns": 656571,
+          "instructions": 5504834
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 9,
+          "wall_ns": 788087,
+          "cpu_ns": 750351,
+          "instructions": 5614332
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 6,
+          "wall_ns": 788607,
+          "cpu_ns": 734771,
+          "instructions": 5614420
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 6,
+          "wall_ns": 756627,
+          "cpu_ns": 739850,
+          "instructions": 5504836
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 15,
+          "wall_ns": 738747,
+          "cpu_ns": 762011,
+          "instructions": 5504836
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 15,
+          "wall_ns": 877756,
+          "cpu_ns": 785821,
+          "instructions": 5614420
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 0,
+          "wall_ns": 754867,
+          "cpu_ns": 760881,
+          "instructions": 5614419
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 0,
+          "wall_ns": 696878,
+          "cpu_ns": 705371,
+          "instructions": 5504576
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 6,
+          "wall_ns": 720717,
+          "cpu_ns": 732820,
+          "instructions": 5504835
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 6,
+          "wall_ns": 671197,
+          "cpu_ns": 691431,
+          "instructions": 5614418
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 14,
+          "wall_ns": 744777,
+          "cpu_ns": 765781,
+          "instructions": 5614420
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 14,
+          "wall_ns": 657798,
+          "cpu_ns": 668500,
+          "instructions": 5504836
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 10,
+          "wall_ns": 727137,
+          "cpu_ns": 747421,
+          "instructions": 5504835
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 10,
+          "wall_ns": 700177,
+          "cpu_ns": 685711,
+          "instructions": 5614420
+        }
+      ],
+      "before": "89d6298a0a21ce870d2d7549e541c1cc52cb7f3180c83be77bc089a0babaf0d6",
+      "after": "89d6298a0a21ce870d2d7549e541c1cc52cb7f3180c83be77bc089a0babaf0d6",
+      "before_x64": "a66495c47af313e8871c42c6d622c857d78ee310b94dbb0a4a2e5a74c49f9858",
+      "after_x64": "c01f10ce28bfe64023a3ec0196284442902050f3a4a914de48248e4f49c1e9f9"
+    },
+    "sudoku-32": {
+      "source": "06ff5516f6a37769f4d373127e58214480a38a1e5c84c1331abfed7cdf7ec555",
+      "result": "33843957751f720192c57d9ca0ad5d0d811213faf261308cce54c54dbfb3dfcf",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 14,
+          "wall_ns": 4600900,
+          "cpu_ns": 4481913,
+          "instructions": 48512612
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 14,
+          "wall_ns": 4258822,
+          "cpu_ns": 4178184,
+          "instructions": 48512747
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 15,
+          "wall_ns": 4496860,
+          "cpu_ns": 4233733,
+          "instructions": 48512504
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 15,
+          "wall_ns": 4512851,
+          "cpu_ns": 4352295,
+          "instructions": 48512597
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 4,
+          "wall_ns": 4716190,
+          "cpu_ns": 4605914,
+          "instructions": 48512580
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 4,
+          "wall_ns": 4524471,
+          "cpu_ns": 4492174,
+          "instructions": 48512492
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 3,
+          "wall_ns": 4480581,
+          "cpu_ns": 4371144,
+          "instructions": 48512533
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 3,
+          "wall_ns": 4796499,
+          "cpu_ns": 4707113,
+          "instructions": 48512433
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 12,
+          "wall_ns": 4496810,
+          "cpu_ns": 4443395,
+          "instructions": 48512594
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 12,
+          "wall_ns": 4921699,
+          "cpu_ns": 4781724,
+          "instructions": 48512532
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 7,
+          "wall_ns": 4658640,
+          "cpu_ns": 4565184,
+          "instructions": 48512430
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 7,
+          "wall_ns": 4510631,
+          "cpu_ns": 4488674,
+          "instructions": 48512527
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 4,
+          "wall_ns": 4945329,
+          "cpu_ns": 4804673,
+          "instructions": 48512507
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 4,
+          "wall_ns": 4624010,
+          "cpu_ns": 4600354,
+          "instructions": 48512582
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 1,
+          "wall_ns": 4749690,
+          "cpu_ns": 4545405,
+          "instructions": 48512570
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 1,
+          "wall_ns": 4570211,
+          "cpu_ns": 4489384,
+          "instructions": 48512433
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 11,
+          "wall_ns": 4757920,
+          "cpu_ns": 4681184,
+          "instructions": 48512568
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 11,
+          "wall_ns": 4828620,
+          "cpu_ns": 4662525,
+          "instructions": 48512580
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 15,
+          "wall_ns": 4310582,
+          "cpu_ns": 4220264,
+          "instructions": 48512569
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 15,
+          "wall_ns": 3264316,
+          "cpu_ns": 3233293,
+          "instructions": 48512579
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 12,
+          "wall_ns": 4764550,
+          "cpu_ns": 4644434,
+          "instructions": 48512589
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 12,
+          "wall_ns": 4346672,
+          "cpu_ns": 4208604,
+          "instructions": 48512432
+        }
+      ],
+      "before": "c4c0d1e2e7e36f7ed805eed0644ed6910fc75a9aa7d14e0c608b30315bad7d6e",
+      "after": "c4c0d1e2e7e36f7ed805eed0644ed6910fc75a9aa7d14e0c608b30315bad7d6e",
+      "before_x64": "73ccc91591598d8e592b96a5c9294a6a1824a833fb4e5f9c8ba8d3f97f79c290",
+      "after_x64": "73ccc91591598d8e592b96a5c9294a6a1824a833fb4e5f9c8ba8d3f97f79c290"
+    },
+    "sudoku-64": {
+      "source": "06ff5516f6a37769f4d373127e58214480a38a1e5c84c1331abfed7cdf7ec555",
+      "result": "33843957751f720192c57d9ca0ad5d0d811213faf261308cce54c54dbfb3dfcf",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 0,
+          "wall_ns": 4966449,
+          "cpu_ns": 4968055,
+          "instructions": 48505991
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 0,
+          "wall_ns": 6563282,
+          "cpu_ns": 4885744,
+          "instructions": 48506638
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 3,
+          "wall_ns": 5028389,
+          "cpu_ns": 4949865,
+          "instructions": 48506628
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 3,
+          "wall_ns": 4919669,
+          "cpu_ns": 4853174,
+          "instructions": 48505975
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 5,
+          "wall_ns": 4110872,
+          "cpu_ns": 4078984,
+          "instructions": 48505993
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 5,
+          "wall_ns": 3294536,
+          "cpu_ns": 3263693,
+          "instructions": 48506621
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 6,
+          "wall_ns": 3569444,
+          "cpu_ns": 3557333,
+          "instructions": 48506601
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 6,
+          "wall_ns": 3324896,
+          "cpu_ns": 3294043,
+          "instructions": 48505975
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 5,
+          "wall_ns": 3293746,
+          "cpu_ns": 3255163,
+          "instructions": 48505985
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 5,
+          "wall_ns": 3147317,
+          "cpu_ns": 3135983,
+          "instructions": 48506530
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 6,
+          "wall_ns": 3451855,
+          "cpu_ns": 3238813,
+          "instructions": 48506530
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 6,
+          "wall_ns": 3145517,
+          "cpu_ns": 3121823,
+          "instructions": 48506067
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 12,
+          "wall_ns": 4927979,
+          "cpu_ns": 4715195,
+          "instructions": 48505991
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 12,
+          "wall_ns": 4897179,
+          "cpu_ns": 4862334,
+          "instructions": 48506608
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 7,
+          "wall_ns": 4847670,
+          "cpu_ns": 4812005,
+          "instructions": 48506535
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 7,
+          "wall_ns": 4911019,
+          "cpu_ns": 4878464,
+          "instructions": 48505974
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 2,
+          "wall_ns": 5143178,
+          "cpu_ns": 5104475,
+          "instructions": 48505997
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 2,
+          "wall_ns": 4231532,
+          "cpu_ns": 4183854,
+          "instructions": 48506602
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 12,
+          "wall_ns": 5005738,
+          "cpu_ns": 4977204,
+          "instructions": 48506609
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 12,
+          "wall_ns": 4878629,
+          "cpu_ns": 4800945,
+          "instructions": 48505992
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 12,
+          "wall_ns": 4819159,
+          "cpu_ns": 4722894,
+          "instructions": 48505996
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 12,
+          "wall_ns": 4656611,
+          "cpu_ns": 4607155,
+          "instructions": 48506532
+        }
+      ],
+      "before": "7db09515e44dfd64aec350a83035ec111aff6026b88c1f1be783c3ccf705b810",
+      "after": "7db09515e44dfd64aec350a83035ec111aff6026b88c1f1be783c3ccf705b810",
+      "before_x64": "9bad8f08d4cf5ea6c2a9b6fda6a02ff7e1cbf7d5270c7b4ff5ba7599175385be",
+      "after_x64": "b9c3afa48c6da190a40efb84a30ce0ba00d9601ee0d5e247ead4dfe711c6aea9"
+    },
+    "vm-32": {
+      "source": "1ee3c3f94e0fcb15964e44ec8bde1f3fa3d64e62c144073f1803a87cca852498",
+      "result": "c0a05690abc2741f2065959a2b5edb63ed66b6c714b7dca7aaa542e553436561",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 8,
+          "wall_ns": 228379,
+          "cpu_ns": 254930,
+          "instructions": 118614
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 8,
+          "wall_ns": 281749,
+          "cpu_ns": 276781,
+          "instructions": 118394
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 1,
+          "wall_ns": 209609,
+          "cpu_ns": 230381,
+          "instructions": 118469
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 1,
+          "wall_ns": 218769,
+          "cpu_ns": 234470,
+          "instructions": 118469
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 0,
+          "wall_ns": 309898,
+          "cpu_ns": 332450,
+          "instructions": 118615
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 0,
+          "wall_ns": 337728,
+          "cpu_ns": 318850,
+          "instructions": 118469
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 6,
+          "wall_ns": 249819,
+          "cpu_ns": 275080,
+          "instructions": 118470
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 6,
+          "wall_ns": 301559,
+          "cpu_ns": 310350,
+          "instructions": 118614
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 2,
+          "wall_ns": 263549,
+          "cpu_ns": 287590,
+          "instructions": 118614
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 2,
+          "wall_ns": 264569,
+          "cpu_ns": 284000,
+          "instructions": 118394
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 5,
+          "wall_ns": 313419,
+          "cpu_ns": 306141,
+          "instructions": 118394
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 5,
+          "wall_ns": 288838,
+          "cpu_ns": 308110,
+          "instructions": 118614
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 2,
+          "wall_ns": 253179,
+          "cpu_ns": 275941,
+          "instructions": 118614
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 2,
+          "wall_ns": 257088,
+          "cpu_ns": 279320,
+          "instructions": 118469
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 12,
+          "wall_ns": 269849,
+          "cpu_ns": 299640,
+          "instructions": 118469
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 12,
+          "wall_ns": 325349,
+          "cpu_ns": 283620,
+          "instructions": 118821
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 12,
+          "wall_ns": 336828,
+          "cpu_ns": 307610,
+          "instructions": 118469
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 12,
+          "wall_ns": 240958,
+          "cpu_ns": 261770,
+          "instructions": 118469
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 12,
+          "wall_ns": 277899,
+          "cpu_ns": 303090,
+          "instructions": 118469
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 12,
+          "wall_ns": 245989,
+          "cpu_ns": 264331,
+          "instructions": 118614
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 14,
+          "wall_ns": 330278,
+          "cpu_ns": 303390,
+          "instructions": 118469
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 14,
+          "wall_ns": 192849,
+          "cpu_ns": 208470,
+          "instructions": 118469
+        }
+      ],
+      "before": "994a3064a9d47668b96778b1b63c1baf376181db463b539802929877baacd6fe",
+      "after": "994a3064a9d47668b96778b1b63c1baf376181db463b539802929877baacd6fe",
+      "before_x64": "c9ad0e680c6b4f2a2a11d63b074fbdc3117bc0a84b481824fa32c4af6218956b",
+      "after_x64": "c9ad0e680c6b4f2a2a11d63b074fbdc3117bc0a84b481824fa32c4af6218956b"
+    },
+    "vm-64": {
+      "source": "1ee3c3f94e0fcb15964e44ec8bde1f3fa3d64e62c144073f1803a87cca852498",
+      "result": "c0a05690abc2741f2065959a2b5edb63ed66b6c714b7dca7aaa542e553436561",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 13,
+          "wall_ns": 259469,
+          "cpu_ns": 288430,
+          "instructions": 120940
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 13,
+          "wall_ns": 293009,
+          "cpu_ns": 310910,
+          "instructions": 119787
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 1,
+          "wall_ns": 322529,
+          "cpu_ns": 317101,
+          "instructions": 119787
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 1,
+          "wall_ns": 315488,
+          "cpu_ns": 316070,
+          "instructions": 120771
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 0,
+          "wall_ns": 413628,
+          "cpu_ns": 391961,
+          "instructions": 120940
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 0,
+          "wall_ns": 294439,
+          "cpu_ns": 319650,
+          "instructions": 119978
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 5,
+          "wall_ns": 270299,
+          "cpu_ns": 300171,
+          "instructions": 119863
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 5,
+          "wall_ns": 287299,
+          "cpu_ns": 277011,
+          "instructions": 120941
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 1,
+          "wall_ns": 260969,
+          "cpu_ns": 284901,
+          "instructions": 120939
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 1,
+          "wall_ns": 261739,
+          "cpu_ns": 278850,
+          "instructions": 119787
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 7,
+          "wall_ns": 295269,
+          "cpu_ns": 300250,
+          "instructions": 119884
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 7,
+          "wall_ns": 212359,
+          "cpu_ns": 228150,
+          "instructions": 120770
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 1,
+          "wall_ns": 352589,
+          "cpu_ns": 381040,
+          "instructions": 120770
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 1,
+          "wall_ns": 362568,
+          "cpu_ns": 331730,
+          "instructions": 119939
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 3,
+          "wall_ns": 229759,
+          "cpu_ns": 253900,
+          "instructions": 119885
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 3,
+          "wall_ns": 217429,
+          "cpu_ns": 226421,
+          "instructions": 120771
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 2,
+          "wall_ns": 268809,
+          "cpu_ns": 293021,
+          "instructions": 120770
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 2,
+          "wall_ns": 242629,
+          "cpu_ns": 257580,
+          "instructions": 119885
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 2,
+          "wall_ns": 314518,
+          "cpu_ns": 307200,
+          "instructions": 119787
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 2,
+          "wall_ns": 281459,
+          "cpu_ns": 275280,
+          "instructions": 120815
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 0,
+          "wall_ns": 282028,
+          "cpu_ns": 307530,
+          "instructions": 120771
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 0,
+          "wall_ns": 311749,
+          "cpu_ns": 336530,
+          "instructions": 119884
+        }
+      ],
+      "before": "4f3510e49cb005686e6516f7e62c7dd959dcebad95f620364c9af6542bf3a8e7",
+      "after": "4f3510e49cb005686e6516f7e62c7dd959dcebad95f620364c9af6542bf3a8e7",
+      "before_x64": "a3e585102915155f30f570e1ac784d980cd1b04ab84ec75174a8203226de54df",
+      "after_x64": "25fc07cf42ef317372bf240223b82b6030286a80f1b1f83f0b73303d94bc7d6e"
+    },
+    "life-32": {
+      "source": "9d1613869a3c086454dfdd24104d09e48499a8b1a4c653ebe5125e02d98aea97",
+      "result": "f04a69f7117a62b3c8db5c5fc276dfca51886de77662206d502f26de3ef78008",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 1,
+          "wall_ns": 3013147,
+          "cpu_ns": 2932423,
+          "instructions": 42088565
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 1,
+          "wall_ns": 2498500,
+          "cpu_ns": 2477463,
+          "instructions": 42090897
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 0,
+          "wall_ns": 2301560,
+          "cpu_ns": 2234662,
+          "instructions": 42090897
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 0,
+          "wall_ns": 3086697,
+          "cpu_ns": 3026902,
+          "instructions": 42088579
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 3,
+          "wall_ns": 2609199,
+          "cpu_ns": 2574763,
+          "instructions": 42088580
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 3,
+          "wall_ns": 2284690,
+          "cpu_ns": 2253902,
+          "instructions": 42090897
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 1,
+          "wall_ns": 2659749,
+          "cpu_ns": 2636852,
+          "instructions": 42090899
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 1,
+          "wall_ns": 3002197,
+          "cpu_ns": 2962022,
+          "instructions": 42088579
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 2,
+          "wall_ns": 4425401,
+          "cpu_ns": 3502913,
+          "instructions": 42088568
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 2,
+          "wall_ns": 3276646,
+          "cpu_ns": 3248323,
+          "instructions": 42090899
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 0,
+          "wall_ns": 3443765,
+          "cpu_ns": 3425114,
+          "instructions": 42090898
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 0,
+          "wall_ns": 3501455,
+          "cpu_ns": 3478003,
+          "instructions": 42088567
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 6,
+          "wall_ns": 3346566,
+          "cpu_ns": 3303973,
+          "instructions": 42088566
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 6,
+          "wall_ns": 3528645,
+          "cpu_ns": 3499253,
+          "instructions": 42090902
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 1,
+          "wall_ns": 3506055,
+          "cpu_ns": 3473264,
+          "instructions": 42090900
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 1,
+          "wall_ns": 3308406,
+          "cpu_ns": 3284233,
+          "instructions": 42088577
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 10,
+          "wall_ns": 3251886,
+          "cpu_ns": 3230573,
+          "instructions": 42088579
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 10,
+          "wall_ns": 3155246,
+          "cpu_ns": 3123703,
+          "instructions": 42090900
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 7,
+          "wall_ns": 3490365,
+          "cpu_ns": 3397253,
+          "instructions": 42090902
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 7,
+          "wall_ns": 3517735,
+          "cpu_ns": 3495193,
+          "instructions": 42088566
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 12,
+          "wall_ns": 3420135,
+          "cpu_ns": 3366303,
+          "instructions": 42088580
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 12,
+          "wall_ns": 3599054,
+          "cpu_ns": 3455274,
+          "instructions": 42090903
+        }
+      ],
+      "before": "6b98cc0c858dd67578ad944e3c2519db9506814e4f5760f468da49316b37d55e",
+      "after": "6b98cc0c858dd67578ad944e3c2519db9506814e4f5760f468da49316b37d55e",
+      "before_x64": "6c6609fcc73c42f820b8388407830afaed73ab88e600ca183b1d2c89c24a1e5f",
+      "after_x64": "982cfe2e3be06fdce96d541c1a5d8e70137a70c155938d10e3b4a39698722ba9"
+    },
+    "life-64": {
+      "source": "9d1613869a3c086454dfdd24104d09e48499a8b1a4c653ebe5125e02d98aea97",
+      "result": "f04a69f7117a62b3c8db5c5fc276dfca51886de77662206d502f26de3ef78008",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 0,
+          "wall_ns": 3304016,
+          "cpu_ns": 3281733,
+          "instructions": 38429665
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 0,
+          "wall_ns": 3918903,
+          "cpu_ns": 3350424,
+          "instructions": 38433505
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 0,
+          "wall_ns": 3164626,
+          "cpu_ns": 3119313,
+          "instructions": 38433503
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 0,
+          "wall_ns": 3127546,
+          "cpu_ns": 3093303,
+          "instructions": 38429664
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 7,
+          "wall_ns": 2543510,
+          "cpu_ns": 2514852,
+          "instructions": 38429659
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 7,
+          "wall_ns": 2791318,
+          "cpu_ns": 2640023,
+          "instructions": 38433504
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 13,
+          "wall_ns": 2972727,
+          "cpu_ns": 2943483,
+          "instructions": 38433501
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 13,
+          "wall_ns": 3084407,
+          "cpu_ns": 3036073,
+          "instructions": 38429661
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 5,
+          "wall_ns": 3083636,
+          "cpu_ns": 3049043,
+          "instructions": 38429662
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 5,
+          "wall_ns": 3269396,
+          "cpu_ns": 3115043,
+          "instructions": 38433681
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 5,
+          "wall_ns": 2894258,
+          "cpu_ns": 2874563,
+          "instructions": 38433503
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 5,
+          "wall_ns": 3333546,
+          "cpu_ns": 3271744,
+          "instructions": 38429665
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 7,
+          "wall_ns": 3148227,
+          "cpu_ns": 3099973,
+          "instructions": 38429662
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 7,
+          "wall_ns": 3185936,
+          "cpu_ns": 3153363,
+          "instructions": 38433505
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 14,
+          "wall_ns": 2614929,
+          "cpu_ns": 2522021,
+          "instructions": 38433505
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 14,
+          "wall_ns": 2131511,
+          "cpu_ns": 2074472,
+          "instructions": 38429662
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 2,
+          "wall_ns": 3405406,
+          "cpu_ns": 3405924,
+          "instructions": 38429668
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 2,
+          "wall_ns": 3567775,
+          "cpu_ns": 3511554,
+          "instructions": 38433506
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 11,
+          "wall_ns": 3342586,
+          "cpu_ns": 3301284,
+          "instructions": 38433505
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 11,
+          "wall_ns": 3102216,
+          "cpu_ns": 3065863,
+          "instructions": 38429664
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 13,
+          "wall_ns": 3272037,
+          "cpu_ns": 3160323,
+          "instructions": 38429668
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 13,
+          "wall_ns": 3487855,
+          "cpu_ns": 3425243,
+          "instructions": 38433873
+        }
+      ],
+      "before": "6b1c3f378eb9d0bdc9bd11b3ce545b40effbad598604dfa6c738f604ea88d9ad",
+      "after": "6b1c3f378eb9d0bdc9bd11b3ce545b40effbad598604dfa6c738f604ea88d9ad",
+      "before_x64": "d470e1c5ff5b6546df7aac93b44369627ca10af39d82fe97ea25697380f3b7c3",
+      "after_x64": "800b111479cfa5066101aa2082ab63bed951d9200ce9275478e5ee14f8e955f6"
+    },
+    "tour-32": {
+      "source": "a46393946390a6fc888d013ae0a07383812a57667d2474071eb938f853b8b834",
+      "result": "884fee23ddb2ec4e79a2fae5d2fab27ada0c58add3827a969cdcb0a500234ccf",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 11,
+          "wall_ns": 361478,
+          "cpu_ns": 331240,
+          "instructions": 104141
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 11,
+          "wall_ns": 338919,
+          "cpu_ns": 381050,
+          "instructions": 104278
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 11,
+          "wall_ns": 224129,
+          "cpu_ns": 243910,
+          "instructions": 104100
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 11,
+          "wall_ns": 290348,
+          "cpu_ns": 262150,
+          "instructions": 104299
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 3,
+          "wall_ns": 226439,
+          "cpu_ns": 250950,
+          "instructions": 104093
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 3,
+          "wall_ns": 231309,
+          "cpu_ns": 255680,
+          "instructions": 104438
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 5,
+          "wall_ns": 275089,
+          "cpu_ns": 263541,
+          "instructions": 104181
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 5,
+          "wall_ns": 283029,
+          "cpu_ns": 302540,
+          "instructions": 104449
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 7,
+          "wall_ns": 287579,
+          "cpu_ns": 313570,
+          "instructions": 104342
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 7,
+          "wall_ns": 378019,
+          "cpu_ns": 337301,
+          "instructions": 104153
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 5,
+          "wall_ns": 381558,
+          "cpu_ns": 355520,
+          "instructions": 104227
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 5,
+          "wall_ns": 288029,
+          "cpu_ns": 281140,
+          "instructions": 104457
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 6,
+          "wall_ns": 330728,
+          "cpu_ns": 327451,
+          "instructions": 104156
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 6,
+          "wall_ns": 286559,
+          "cpu_ns": 305781,
+          "instructions": 104433
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 14,
+          "wall_ns": 279319,
+          "cpu_ns": 262400,
+          "instructions": 104319
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 14,
+          "wall_ns": 230489,
+          "cpu_ns": 246960,
+          "instructions": 104417
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 12,
+          "wall_ns": 355278,
+          "cpu_ns": 329930,
+          "instructions": 104252
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 12,
+          "wall_ns": 384659,
+          "cpu_ns": 419320,
+          "instructions": 104178
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 1,
+          "wall_ns": 347789,
+          "cpu_ns": 325140,
+          "instructions": 104264
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 1,
+          "wall_ns": 338568,
+          "cpu_ns": 318360,
+          "instructions": 104509
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 13,
+          "wall_ns": 265599,
+          "cpu_ns": 282061,
+          "instructions": 104141
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 13,
+          "wall_ns": 335428,
+          "cpu_ns": 322451,
+          "instructions": 104436
+        }
+      ],
+      "before": "138ce15c95056000bea6cd9b9c14899fe875c5de5de3edc2767f6c205b3cebc5",
+      "after": "138ce15c95056000bea6cd9b9c14899fe875c5de5de3edc2767f6c205b3cebc5",
+      "before_x64": "90f38a7f4f8ef87dc0cc193b006c524927f834920baf8c39b905d9cd6cc2e4e9",
+      "after_x64": "90f38a7f4f8ef87dc0cc193b006c524927f834920baf8c39b905d9cd6cc2e4e9"
+    },
+    "tour-64": {
+      "source": "a46393946390a6fc888d013ae0a07383812a57667d2474071eb938f853b8b834",
+      "result": "884fee23ddb2ec4e79a2fae5d2fab27ada0c58add3827a969cdcb0a500234ccf",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 1,
+          "wall_ns": 348989,
+          "cpu_ns": 336100,
+          "instructions": 102456
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 1,
+          "wall_ns": 291609,
+          "cpu_ns": 335260,
+          "instructions": 102616
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 3,
+          "wall_ns": 218399,
+          "cpu_ns": 240691,
+          "instructions": 102469
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 3,
+          "wall_ns": 247969,
+          "cpu_ns": 268930,
+          "instructions": 102716
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 7,
+          "wall_ns": 219639,
+          "cpu_ns": 240510,
+          "instructions": 102448
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 7,
+          "wall_ns": 226719,
+          "cpu_ns": 239960,
+          "instructions": 102623
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 9,
+          "wall_ns": 229199,
+          "cpu_ns": 255310,
+          "instructions": 102452
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 9,
+          "wall_ns": 254769,
+          "cpu_ns": 244790,
+          "instructions": 102720
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 5,
+          "wall_ns": 269878,
+          "cpu_ns": 295321,
+          "instructions": 102775
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 5,
+          "wall_ns": 271569,
+          "cpu_ns": 294450,
+          "instructions": 102625
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 1,
+          "wall_ns": 249769,
+          "cpu_ns": 276660,
+          "instructions": 102469
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 1,
+          "wall_ns": 298179,
+          "cpu_ns": 272410,
+          "instructions": 102621
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 14,
+          "wall_ns": 327929,
+          "cpu_ns": 290310,
+          "instructions": 102715
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 14,
+          "wall_ns": 222849,
+          "cpu_ns": 241160,
+          "instructions": 102616
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 0,
+          "wall_ns": 374229,
+          "cpu_ns": 332460,
+          "instructions": 102469
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 0,
+          "wall_ns": 421048,
+          "cpu_ns": 389140,
+          "instructions": 102744
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 0,
+          "wall_ns": 349309,
+          "cpu_ns": 377681,
+          "instructions": 102722
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 0,
+          "wall_ns": 275219,
+          "cpu_ns": 298371,
+          "instructions": 102715
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 11,
+          "wall_ns": 273809,
+          "cpu_ns": 298431,
+          "instructions": 102623
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 11,
+          "wall_ns": 383828,
+          "cpu_ns": 354791,
+          "instructions": 102643
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 10,
+          "wall_ns": 246039,
+          "cpu_ns": 271570,
+          "instructions": 102774
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 10,
+          "wall_ns": 302369,
+          "cpu_ns": 292590,
+          "instructions": 102469
+        }
+      ],
+      "before": "f5e41f8f17a504f126aca857b4921d9f418d892460f41db165645ea7cb7ce333",
+      "after": "f5e41f8f17a504f126aca857b4921d9f418d892460f41db165645ea7cb7ce333",
+      "before_x64": "5d8b612cddb2954c94140d79dbdd4e44a9d4e1397e47510fa9ee6d1b7cd329b9",
+      "after_x64": "b78c9a9935a2f58a605c8f94b24e130ab2361dab8f8414a61b61307aed85e46a"
+    },
+    "maze-32": {
+      "source": "217864f76018759196a101ad900315f5343683ccdc6a6e70eaecb3bec0343781",
+      "result": "b1b00eaf76b55400c358a12718c6128d683302226631943e7b00bebd6e5fe46e",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 12,
+          "wall_ns": 274339,
+          "cpu_ns": 300760,
+          "instructions": 232267
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 12,
+          "wall_ns": 243709,
+          "cpu_ns": 259030,
+          "instructions": 224197
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 12,
+          "wall_ns": 268108,
+          "cpu_ns": 293470,
+          "instructions": 224371
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 12,
+          "wall_ns": 268309,
+          "cpu_ns": 300680,
+          "instructions": 232267
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 6,
+          "wall_ns": 227619,
+          "cpu_ns": 248810,
+          "instructions": 232267
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 6,
+          "wall_ns": 362868,
+          "cpu_ns": 367310,
+          "instructions": 224185
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 12,
+          "wall_ns": 292309,
+          "cpu_ns": 352130,
+          "instructions": 224267
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 12,
+          "wall_ns": 296719,
+          "cpu_ns": 330811,
+          "instructions": 232338
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 5,
+          "wall_ns": 273058,
+          "cpu_ns": 298200,
+          "instructions": 232267
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 5,
+          "wall_ns": 308089,
+          "cpu_ns": 329971,
+          "instructions": 224294
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 5,
+          "wall_ns": 224289,
+          "cpu_ns": 246381,
+          "instructions": 224196
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 5,
+          "wall_ns": 211059,
+          "cpu_ns": 229791,
+          "instructions": 232267
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 6,
+          "wall_ns": 430038,
+          "cpu_ns": 461131,
+          "instructions": 232267
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 6,
+          "wall_ns": 221209,
+          "cpu_ns": 237370,
+          "instructions": 224294
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 7,
+          "wall_ns": 263019,
+          "cpu_ns": 293531,
+          "instructions": 224371
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 7,
+          "wall_ns": 293579,
+          "cpu_ns": 273110,
+          "instructions": 232338
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 10,
+          "wall_ns": 275958,
+          "cpu_ns": 303500,
+          "instructions": 232267
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 10,
+          "wall_ns": 310578,
+          "cpu_ns": 310050,
+          "instructions": 224373
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 3,
+          "wall_ns": 364169,
+          "cpu_ns": 341180,
+          "instructions": 224196
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 3,
+          "wall_ns": 294598,
+          "cpu_ns": 324270,
+          "instructions": 232338
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 2,
+          "wall_ns": 278989,
+          "cpu_ns": 293451,
+          "instructions": 232267
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 2,
+          "wall_ns": 294648,
+          "cpu_ns": 302310,
+          "instructions": 224196
+        }
+      ],
+      "before": "df53b6d9d73b5bf90efed168a2ac4a48d7f7d676771e183ed6da8ba89d6c36d4",
+      "after": "df53b6d9d73b5bf90efed168a2ac4a48d7f7d676771e183ed6da8ba89d6c36d4",
+      "before_x64": "09d1a99268f0a3d01c43048bc3de7067495f1eb0320bc7eb331504cb378889d6",
+      "after_x64": "92b060cb7ce6596d3d24278281861a0675eb0ae73170c6a65cb019fc88e1e00a"
+    },
+    "maze-64": {
+      "source": "217864f76018759196a101ad900315f5343683ccdc6a6e70eaecb3bec0343781",
+      "result": "b1b00eaf76b55400c358a12718c6128d683302226631943e7b00bebd6e5fe46e",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 0,
+          "wall_ns": 259049,
+          "cpu_ns": 284860,
+          "instructions": 237524
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 0,
+          "wall_ns": 258139,
+          "cpu_ns": 278900,
+          "instructions": 227347
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 6,
+          "wall_ns": 316959,
+          "cpu_ns": 309111,
+          "instructions": 227302
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 6,
+          "wall_ns": 197159,
+          "cpu_ns": 211721,
+          "instructions": 237524
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 12,
+          "wall_ns": 309469,
+          "cpu_ns": 300550,
+          "instructions": 237525
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 12,
+          "wall_ns": 286629,
+          "cpu_ns": 306280,
+          "instructions": 227138
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 3,
+          "wall_ns": 282859,
+          "cpu_ns": 305190,
+          "instructions": 227138
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 3,
+          "wall_ns": 221189,
+          "cpu_ns": 241040,
+          "instructions": 237524
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 1,
+          "wall_ns": 282039,
+          "cpu_ns": 306850,
+          "instructions": 237524
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 1,
+          "wall_ns": 262679,
+          "cpu_ns": 283601,
+          "instructions": 227138
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 6,
+          "wall_ns": 246329,
+          "cpu_ns": 242530,
+          "instructions": 227334
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 6,
+          "wall_ns": 208379,
+          "cpu_ns": 226070,
+          "instructions": 237524
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 9,
+          "wall_ns": 227519,
+          "cpu_ns": 247600,
+          "instructions": 237524
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 9,
+          "wall_ns": 213109,
+          "cpu_ns": 225801,
+          "instructions": 227333
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 7,
+          "wall_ns": 269119,
+          "cpu_ns": 313611,
+          "instructions": 227333
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 7,
+          "wall_ns": 215269,
+          "cpu_ns": 223600,
+          "instructions": 237524
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 11,
+          "wall_ns": 211909,
+          "cpu_ns": 234271,
+          "instructions": 237596
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 11,
+          "wall_ns": 214969,
+          "cpu_ns": 228380,
+          "instructions": 227333
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 0,
+          "wall_ns": 282419,
+          "cpu_ns": 304090,
+          "instructions": 227138
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 0,
+          "wall_ns": 208799,
+          "cpu_ns": 226500,
+          "instructions": 237536
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 15,
+          "wall_ns": 223600,
+          "cpu_ns": 236430,
+          "instructions": 237524
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 15,
+          "wall_ns": 205639,
+          "cpu_ns": 217800,
+          "instructions": 227138
+        }
+      ],
+      "before": "a118d3b6b843707e31cb896e8ed18103f8a3d6f26b3a13dbf7c39fa4e23a8dae",
+      "after": "a118d3b6b843707e31cb896e8ed18103f8a3d6f26b3a13dbf7c39fa4e23a8dae",
+      "before_x64": "dffd769741c234cfcf748b6acb174c78adaf39f54ed0a2d271cabf458fc71cee",
+      "after_x64": "a2b65f0a856073906c76dff0381a2557f56fc98212adace5aaaf757bc759b036"
+    },
+    "sorting-32": {
+      "source": "00d2c7ed328100d018a3adc4ef3f2c5abd83d8219e8c6c0a56d00b0b1df8a27e",
+      "result": "cfed1a4061c2db639e7fad2c677cf6444b96d4a42740426746e34d1bd1be9341",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 2,
+          "wall_ns": 63167821,
+          "cpu_ns": 62863199,
+          "instructions": 1911044381
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 2,
+          "wall_ns": 58901000,
+          "cpu_ns": 58653936,
+          "instructions": 1911037311
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 1,
+          "wall_ns": 64507665,
+          "cpu_ns": 64041721,
+          "instructions": 1911037302
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 1,
+          "wall_ns": 63353041,
+          "cpu_ns": 62907938,
+          "instructions": 1911044355
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 2,
+          "wall_ns": 57199066,
+          "cpu_ns": 57001143,
+          "instructions": 1911044349
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 2,
+          "wall_ns": 68906237,
+          "cpu_ns": 68500074,
+          "instructions": 1911037515
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 3,
+          "wall_ns": 57244327,
+          "cpu_ns": 56749883,
+          "instructions": 1911037300
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 3,
+          "wall_ns": 58863590,
+          "cpu_ns": 58181414,
+          "instructions": 1911044371
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 6,
+          "wall_ns": 58207972,
+          "cpu_ns": 57500155,
+          "instructions": 1911044785
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 6,
+          "wall_ns": 58468441,
+          "cpu_ns": 58049984,
+          "instructions": 1911037318
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 6,
+          "wall_ns": 82409190,
+          "cpu_ns": 82001259,
+          "instructions": 1911037568
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 6,
+          "wall_ns": 76070446,
+          "cpu_ns": 75520372,
+          "instructions": 1911044769
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 7,
+          "wall_ns": 60067204,
+          "cpu_ns": 59657036,
+          "instructions": 1911044526
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 7,
+          "wall_ns": 60520702,
+          "cpu_ns": 60252457,
+          "instructions": 1911037310
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 10,
+          "wall_ns": 58566170,
+          "cpu_ns": 58135225,
+          "instructions": 1911037455
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 10,
+          "wall_ns": 58124443,
+          "cpu_ns": 57884965,
+          "instructions": 1911044358
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 12,
+          "wall_ns": 104533374,
+          "cpu_ns": 103627469,
+          "instructions": 1911044586
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 12,
+          "wall_ns": 113311727,
+          "cpu_ns": 112723447,
+          "instructions": 1911037517
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 11,
+          "wall_ns": 57838414,
+          "cpu_ns": 57225333,
+          "instructions": 1911037312
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 11,
+          "wall_ns": 58832529,
+          "cpu_ns": 58012665,
+          "instructions": 1911044750
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 11,
+          "wall_ns": 56747299,
+          "cpu_ns": 56574583,
+          "instructions": 1911044347
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 11,
+          "wall_ns": 57610725,
+          "cpu_ns": 57091804,
+          "instructions": 1911037435
+        }
+      ],
+      "before": "5e13d8a1cbef185c1aa00e26ebe97dc6d4e5174e93140ecf39d1a687fd05c26c",
+      "after": "5e13d8a1cbef185c1aa00e26ebe97dc6d4e5174e93140ecf39d1a687fd05c26c",
+      "before_x64": "c613a0f188d0755f0e4f0816ce18e592bc38cbefea59957d4810b4534c87f67d",
+      "after_x64": "e101705f90d8a60adf9d9a2f439af8de2f036d81b47c8c1b1f482a1e47140b04"
+    },
+    "sorting-64": {
+      "source": "00d2c7ed328100d018a3adc4ef3f2c5abd83d8219e8c6c0a56d00b0b1df8a27e",
+      "result": "cfed1a4061c2db639e7fad2c677cf6444b96d4a42740426746e34d1bd1be9341",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 2,
+          "wall_ns": 68695977,
+          "cpu_ns": 68528806,
+          "instructions": 1811237940
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 2,
+          "wall_ns": 68420539,
+          "cpu_ns": 68240564,
+          "instructions": 1811235618
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 2,
+          "wall_ns": 61450999,
+          "cpu_ns": 61326829,
+          "instructions": 1811235695
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 2,
+          "wall_ns": 75480429,
+          "cpu_ns": 74479069,
+          "instructions": 1811237986
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 5,
+          "wall_ns": 61558108,
+          "cpu_ns": 61291179,
+          "instructions": 1811237950
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 5,
+          "wall_ns": 62943102,
+          "cpu_ns": 62477439,
+          "instructions": 1811235706
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 3,
+          "wall_ns": 62367304,
+          "cpu_ns": 61836368,
+          "instructions": 1811236098
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 3,
+          "wall_ns": 63723219,
+          "cpu_ns": 63177701,
+          "instructions": 1811237928
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 5,
+          "wall_ns": 63446290,
+          "cpu_ns": 62760359,
+          "instructions": 1811238065
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 5,
+          "wall_ns": 62604384,
+          "cpu_ns": 61925119,
+          "instructions": 1811235649
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 12,
+          "wall_ns": 116061726,
+          "cpu_ns": 115500110,
+          "instructions": 1811236159
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 12,
+          "wall_ns": 99888635,
+          "cpu_ns": 99343174,
+          "instructions": 1811237929
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 6,
+          "wall_ns": 63727599,
+          "cpu_ns": 63174988,
+          "instructions": 1811238052
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 6,
+          "wall_ns": 68339269,
+          "cpu_ns": 67905544,
+          "instructions": 1811235621
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 7,
+          "wall_ns": 62367664,
+          "cpu_ns": 61956859,
+          "instructions": 1811235702
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 7,
+          "wall_ns": 60095894,
+          "cpu_ns": 59826265,
+          "instructions": 1811237953
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 9,
+          "wall_ns": 59868235,
+          "cpu_ns": 59483096,
+          "instructions": 1811237874
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 9,
+          "wall_ns": 59786566,
+          "cpu_ns": 59337487,
+          "instructions": 1811235780
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 9,
+          "wall_ns": 60893501,
+          "cpu_ns": 60464437,
+          "instructions": 1811235715
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 9,
+          "wall_ns": 60685372,
+          "cpu_ns": 60382598,
+          "instructions": 1811238024
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 14,
+          "wall_ns": 60962411,
+          "cpu_ns": 60598037,
+          "instructions": 1811237957
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 14,
+          "wall_ns": 60671042,
+          "cpu_ns": 60360418,
+          "instructions": 1811235615
+        }
+      ],
+      "before": "06cc3f6a5bedb6c2d0382df2a22a181f1072ec7607cb7185a66d86357ea6c28a",
+      "after": "06cc3f6a5bedb6c2d0382df2a22a181f1072ec7607cb7185a66d86357ea6c28a",
+      "before_x64": "c4066bf30d06294f53994dd21fe77605f2d609447a0d209ac213e8745595fc06",
+      "after_x64": "b3729fe749984bc1933d7e9d6d0a9acf9ca546f0e93af0dced818d8be5b2389a"
+    },
+    "mandelbrot-32": {
+      "source": "973c03f05c794515cef183362d72d74c8e64a0cb2eb9f0e26593255017bcb3e2",
+      "result": "7bb25fe356ae6625957e012dfae652628379ba4f35bb3bd6daf1ac3100d35642",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 3,
+          "wall_ns": 2052859880,
+          "cpu_ns": 2040655423,
+          "instructions": 17764547223
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 3,
+          "wall_ns": 2094747162,
+          "cpu_ns": 2077202577,
+          "instructions": 17764546983
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 1,
+          "wall_ns": 2069260660,
+          "cpu_ns": 2052642554,
+          "instructions": 17764548424
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 1,
+          "wall_ns": 2037612265,
+          "cpu_ns": 2027796001,
+          "instructions": 17764547687
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 2,
+          "wall_ns": 2037728704,
+          "cpu_ns": 2026515547,
+          "instructions": 17764547481
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 2,
+          "wall_ns": 2046814845,
+          "cpu_ns": 2037166038,
+          "instructions": 17764547037
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 3,
+          "wall_ns": 2058902373,
+          "cpu_ns": 2048162481,
+          "instructions": 17764547129
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 3,
+          "wall_ns": 2042286234,
+          "cpu_ns": 2033102664,
+          "instructions": 17764546881
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 7,
+          "wall_ns": 2053896175,
+          "cpu_ns": 2042269375,
+          "instructions": 17764547109
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 7,
+          "wall_ns": 2042493163,
+          "cpu_ns": 2033558806,
+          "instructions": 17764547403
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 5,
+          "wall_ns": 2077440493,
+          "cpu_ns": 2042639200,
+          "instructions": 17764549221
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 5,
+          "wall_ns": 2031001342,
+          "cpu_ns": 2012054020,
+          "instructions": 17764548432
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 6,
+          "wall_ns": 2011119385,
+          "cpu_ns": 2002985044,
+          "instructions": 17764547148
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 6,
+          "wall_ns": 2021893670,
+          "cpu_ns": 2014505252,
+          "instructions": 17764547307
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 7,
+          "wall_ns": 2035972900,
+          "cpu_ns": 2026392738,
+          "instructions": 17764547206
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 7,
+          "wall_ns": 2002770981,
+          "cpu_ns": 1995580556,
+          "instructions": 17764546904
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 10,
+          "wall_ns": 2015307707,
+          "cpu_ns": 2005190177,
+          "instructions": 17764547293
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 10,
+          "wall_ns": 2036003529,
+          "cpu_ns": 2025945417,
+          "instructions": 17764547109
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 10,
+          "wall_ns": 2028059463,
+          "cpu_ns": 2016467605,
+          "instructions": 17764547759
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 10,
+          "wall_ns": 2028134602,
+          "cpu_ns": 2016814820,
+          "instructions": 17764547690
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 11,
+          "wall_ns": 2009993129,
+          "cpu_ns": 1997366646,
+          "instructions": 17764547231
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 11,
+          "wall_ns": 2020427425,
+          "cpu_ns": 2006634760,
+          "instructions": 17764547280
+        }
+      ],
+      "before": "a1c1c84335270b6723013fe91f33cb58be1e90e08bb365107e7021c73b10d1cd",
+      "after": "a1c1c84335270b6723013fe91f33cb58be1e90e08bb365107e7021c73b10d1cd",
+      "before_x64": "0f6cc7cc7528ced29e7990464b51ee827716e0747f2c45044838234b745193f9",
+      "after_x64": "0f6cc7cc7528ced29e7990464b51ee827716e0747f2c45044838234b745193f9"
+    },
+    "mandelbrot-64": {
+      "source": "973c03f05c794515cef183362d72d74c8e64a0cb2eb9f0e26593255017bcb3e2",
+      "result": "7bb25fe356ae6625957e012dfae652628379ba4f35bb3bd6daf1ac3100d35642",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 0,
+          "wall_ns": 2093790409,
+          "cpu_ns": 2079627052,
+          "instructions": 17764547060
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 0,
+          "wall_ns": 2078780864,
+          "cpu_ns": 2063640851,
+          "instructions": 17764547029
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 4,
+          "wall_ns": 2106480925,
+          "cpu_ns": 2090901857,
+          "instructions": 17764547375
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 4,
+          "wall_ns": 2096090349,
+          "cpu_ns": 2085276353,
+          "instructions": 17764546843
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 6,
+          "wall_ns": 2057772762,
+          "cpu_ns": 2046807916,
+          "instructions": 17764547257
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 6,
+          "wall_ns": 2045587594,
+          "cpu_ns": 2035331967,
+          "instructions": 17764547100
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 5,
+          "wall_ns": 2065877967,
+          "cpu_ns": 2041017002,
+          "instructions": 17764548310
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 5,
+          "wall_ns": 2207054156,
+          "cpu_ns": 2133028957,
+          "instructions": 17764548796
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 5,
+          "wall_ns": 2608247846,
+          "cpu_ns": 2206617767,
+          "instructions": 17764549585
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 5,
+          "wall_ns": 2310308625,
+          "cpu_ns": 2177181812,
+          "instructions": 17764548743
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 3,
+          "wall_ns": 2273994431,
+          "cpu_ns": 2171648054,
+          "instructions": 17764548073
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 3,
+          "wall_ns": 2274628017,
+          "cpu_ns": 2201185832,
+          "instructions": 17764547661
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 5,
+          "wall_ns": 2731340441,
+          "cpu_ns": 2196611616,
+          "instructions": 17764549612
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 5,
+          "wall_ns": 2902461731,
+          "cpu_ns": 2211903980,
+          "instructions": 17764549867
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 9,
+          "wall_ns": 2622281555,
+          "cpu_ns": 2205886138,
+          "instructions": 17764548997
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 9,
+          "wall_ns": 2611286742,
+          "cpu_ns": 2201412802,
+          "instructions": 17764548348
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 0,
+          "wall_ns": 2234552217,
+          "cpu_ns": 2176991604,
+          "instructions": 17764548092
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 0,
+          "wall_ns": 2177149081,
+          "cpu_ns": 2140438994,
+          "instructions": 17764547946
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 3,
+          "wall_ns": 2161217570,
+          "cpu_ns": 2118230507,
+          "instructions": 17764548266
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 3,
+          "wall_ns": 2221487202,
+          "cpu_ns": 2151258906,
+          "instructions": 17764547823
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 8,
+          "wall_ns": 2240958109,
+          "cpu_ns": 2133931691,
+          "instructions": 17764548266
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 8,
+          "wall_ns": 2156363869,
+          "cpu_ns": 2115494885,
+          "instructions": 17764548126
+        }
+      ],
+      "before": "1d6fc181f0949dc3e2c0b8fc722bcf6495414ead5c48873a75977c4741e6fca9",
+      "after": "1d6fc181f0949dc3e2c0b8fc722bcf6495414ead5c48873a75977c4741e6fca9",
+      "before_x64": "6d17e0f68e0ea84c2213985214069acff16f030c3959a6826069ae0e3784afd7",
+      "after_x64": "6d17e0f68e0ea84c2213985214069acff16f030c3959a6826069ae0e3784afd7"
+    },
+    "push-32": {
+      "source": "48c6206cbc5fe2ec5ac39c8244a1a79baf9e9b743640f83ddaf961a75eb8a449",
+      "result": "24013858c8060aa6472e03741b28b236b84489c95cc5453777ba35eb4c0b6822",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 1,
+          "wall_ns": 17334806,
+          "cpu_ns": 17257976,
+          "instructions": 183005574
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 1,
+          "wall_ns": 6867001,
+          "cpu_ns": 6863657,
+          "instructions": 183005577
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 3,
+          "wall_ns": 7445018,
+          "cpu_ns": 7360767,
+          "instructions": 183005528
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 3,
+          "wall_ns": 7139430,
+          "cpu_ns": 7043457,
+          "instructions": 183005535
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 4,
+          "wall_ns": 15865313,
+          "cpu_ns": 15764715,
+          "instructions": 183005544
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 4,
+          "wall_ns": 13098004,
+          "cpu_ns": 12967472,
+          "instructions": 183005604
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 6,
+          "wall_ns": 7549988,
+          "cpu_ns": 7544178,
+          "instructions": 183005521
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 6,
+          "wall_ns": 7427359,
+          "cpu_ns": 7417377,
+          "instructions": 183005545
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 4,
+          "wall_ns": 9340750,
+          "cpu_ns": 9275539,
+          "instructions": 183005564
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 4,
+          "wall_ns": 10346686,
+          "cpu_ns": 10298760,
+          "instructions": 183005537
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 5,
+          "wall_ns": 7413989,
+          "cpu_ns": 7343127,
+          "instructions": 183005530
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 5,
+          "wall_ns": 6864841,
+          "cpu_ns": 6826466,
+          "instructions": 183005553
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 6,
+          "wall_ns": 7439358,
+          "cpu_ns": 7409978,
+          "instructions": 183005526
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 6,
+          "wall_ns": 7580558,
+          "cpu_ns": 7550027,
+          "instructions": 183005583
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 7,
+          "wall_ns": 7618638,
+          "cpu_ns": 7595847,
+          "instructions": 183005525
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 7,
+          "wall_ns": 7187489,
+          "cpu_ns": 7163687,
+          "instructions": 183005549
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 11,
+          "wall_ns": 7554288,
+          "cpu_ns": 7530947,
+          "instructions": 183005551
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 11,
+          "wall_ns": 7937767,
+          "cpu_ns": 7869458,
+          "instructions": 183005528
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 13,
+          "wall_ns": 7537068,
+          "cpu_ns": 7429127,
+          "instructions": 183005528
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 13,
+          "wall_ns": 7865346,
+          "cpu_ns": 7392987,
+          "instructions": 183005552
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 11,
+          "wall_ns": 7486029,
+          "cpu_ns": 7421087,
+          "instructions": 183005525
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 11,
+          "wall_ns": 7230809,
+          "cpu_ns": 7195886,
+          "instructions": 183005571
+        }
+      ],
+      "before": "a3bc50fdf15a2c25576d819c3f8024046c14d4350797143229b52ac49f385f46",
+      "after": "a3bc50fdf15a2c25576d819c3f8024046c14d4350797143229b52ac49f385f46",
+      "before_x64": "ba46e70961b0839320953cbd61b41e2179c62e2a831c58fc897940e11d4e38e0",
+      "after_x64": "ba46e70961b0839320953cbd61b41e2179c62e2a831c58fc897940e11d4e38e0"
+    },
+    "push-64": {
+      "source": "48c6206cbc5fe2ec5ac39c8244a1a79baf9e9b743640f83ddaf961a75eb8a449",
+      "result": "24013858c8060aa6472e03741b28b236b84489c95cc5453777ba35eb4c0b6822",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 0,
+          "wall_ns": 16813848,
+          "cpu_ns": 16779566,
+          "instructions": 183005539
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 0,
+          "wall_ns": 7096619,
+          "cpu_ns": 7070056,
+          "instructions": 183005553
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 4,
+          "wall_ns": 8186924,
+          "cpu_ns": 8158958,
+          "instructions": 183005524
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 4,
+          "wall_ns": 7313689,
+          "cpu_ns": 7273387,
+          "instructions": 183005535
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 4,
+          "wall_ns": 7400888,
+          "cpu_ns": 7402847,
+          "instructions": 183005436
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 4,
+          "wall_ns": 13283684,
+          "cpu_ns": 13190313,
+          "instructions": 183005462
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 3,
+          "wall_ns": 7489389,
+          "cpu_ns": 7406947,
+          "instructions": 183005458
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 3,
+          "wall_ns": 8448814,
+          "cpu_ns": 8325268,
+          "instructions": 183005517
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 4,
+          "wall_ns": 13901131,
+          "cpu_ns": 13873433,
+          "instructions": 183005570
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 4,
+          "wall_ns": 7115440,
+          "cpu_ns": 7041207,
+          "instructions": 183005555
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 6,
+          "wall_ns": 7314929,
+          "cpu_ns": 7255897,
+          "instructions": 183005571
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 6,
+          "wall_ns": 7107200,
+          "cpu_ns": 7072836,
+          "instructions": 183005518
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 6,
+          "wall_ns": 7204689,
+          "cpu_ns": 7195017,
+          "instructions": 183005540
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 6,
+          "wall_ns": 6682532,
+          "cpu_ns": 6644896,
+          "instructions": 183005566
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 8,
+          "wall_ns": 8211075,
+          "cpu_ns": 7295486,
+          "instructions": 183005559
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 8,
+          "wall_ns": 6790261,
+          "cpu_ns": 6753437,
+          "instructions": 183005535
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 11,
+          "wall_ns": 7356518,
+          "cpu_ns": 7306927,
+          "instructions": 183005519
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 11,
+          "wall_ns": 6880430,
+          "cpu_ns": 6829036,
+          "instructions": 183005550
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 14,
+          "wall_ns": 7214400,
+          "cpu_ns": 7189437,
+          "instructions": 183005552
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 14,
+          "wall_ns": 6895271,
+          "cpu_ns": 6841127,
+          "instructions": 183005521
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 11,
+          "wall_ns": 8141205,
+          "cpu_ns": 7190597,
+          "instructions": 183005522
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 11,
+          "wall_ns": 8177635,
+          "cpu_ns": 7374157,
+          "instructions": 183005529
+        }
+      ],
+      "before": "8b275e545865f7d9511214bc1825a8c13a2ea15f0b179286cbb86077584df46c",
+      "after": "8b275e545865f7d9511214bc1825a8c13a2ea15f0b179286cbb86077584df46c",
+      "before_x64": "208fddb7c2000097bf10d3f3ce78b9e3c9faf70f6fce6f06aaef5e2a7e8c6e1b",
+      "after_x64": "208fddb7c2000097bf10d3f3ce78b9e3c9faf70f6fce6f06aaef5e2a7e8c6e1b"
+    },
+    "bytes-32": {
+      "source": "6b1e8866c13593e8284279cd1e8df94452ef0b16664b46503ec0adc73e8064bb",
+      "result": "6aace03269533a0e15ea69cf931cea0f5f661aa66f50a0ed584571d0eb74dc3f",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 10,
+          "wall_ns": 9888258,
+          "cpu_ns": 9846380,
+          "instructions": 183755437
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 10,
+          "wall_ns": 9405390,
+          "cpu_ns": 9277539,
+          "instructions": 183755530
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 6,
+          "wall_ns": 9126691,
+          "cpu_ns": 9089478,
+          "instructions": 183755441
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 6,
+          "wall_ns": 9080311,
+          "cpu_ns": 8994258,
+          "instructions": 183755439
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 3,
+          "wall_ns": 12928785,
+          "cpu_ns": 12883002,
+          "instructions": 183755439
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 3,
+          "wall_ns": 13233123,
+          "cpu_ns": 13162142,
+          "instructions": 183755440
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 3,
+          "wall_ns": 9625728,
+          "cpu_ns": 9573019,
+          "instructions": 183755429
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 3,
+          "wall_ns": 9368850,
+          "cpu_ns": 9339559,
+          "instructions": 183755427
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 12,
+          "wall_ns": 14219789,
+          "cpu_ns": 14131683,
+          "instructions": 183755451
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 12,
+          "wall_ns": 13327993,
+          "cpu_ns": 13270213,
+          "instructions": 183755439
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 5,
+          "wall_ns": 9132141,
+          "cpu_ns": 9082599,
+          "instructions": 183755437
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 5,
+          "wall_ns": 9598399,
+          "cpu_ns": 9459378,
+          "instructions": 183755441
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 12,
+          "wall_ns": 13387492,
+          "cpu_ns": 13369623,
+          "instructions": 183755428
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 12,
+          "wall_ns": 14180070,
+          "cpu_ns": 14137393,
+          "instructions": 183755441
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 12,
+          "wall_ns": 13939590,
+          "cpu_ns": 13820843,
+          "instructions": 183755437
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 12,
+          "wall_ns": 13322613,
+          "cpu_ns": 13262292,
+          "instructions": 183755532
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 9,
+          "wall_ns": 9713579,
+          "cpu_ns": 9516069,
+          "instructions": 183755587
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 9,
+          "wall_ns": 9469169,
+          "cpu_ns": 9416159,
+          "instructions": 183755504
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 14,
+          "wall_ns": 9429950,
+          "cpu_ns": 9243118,
+          "instructions": 183755436
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 14,
+          "wall_ns": 9331140,
+          "cpu_ns": 9288649,
+          "instructions": 183755528
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 2,
+          "wall_ns": 15844043,
+          "cpu_ns": 15622845,
+          "instructions": 183755545
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 2,
+          "wall_ns": 10910293,
+          "cpu_ns": 10779911,
+          "instructions": 183755443
+        }
+      ],
+      "before": "de822263eab257a101d9e361280b6896da1105b50702bb4a56eacef8b35d7174",
+      "after": "de822263eab257a101d9e361280b6896da1105b50702bb4a56eacef8b35d7174",
+      "before_x64": "9c87164fab91408a532760eea78af74d14dda0e5f4b66f255990e38d36dca35a",
+      "after_x64": "9c87164fab91408a532760eea78af74d14dda0e5f4b66f255990e38d36dca35a"
+    },
+    "bytes-64": {
+      "source": "6b1e8866c13593e8284279cd1e8df94452ef0b16664b46503ec0adc73e8064bb",
+      "result": "6aace03269533a0e15ea69cf931cea0f5f661aa66f50a0ed584571d0eb74dc3f",
+      "runs": [
+        {
+          "compiler": "before",
+          "pair": 1,
+          "cpu": 1,
+          "wall_ns": 48753152,
+          "cpu_ns": 48404497,
+          "instructions": 211505545
+        },
+        {
+          "compiler": "after",
+          "pair": 1,
+          "cpu": 1,
+          "wall_ns": 43203235,
+          "cpu_ns": 42987761,
+          "instructions": 211505486
+        },
+        {
+          "compiler": "after",
+          "pair": 2,
+          "cpu": 2,
+          "wall_ns": 46936400,
+          "cpu_ns": 46509885,
+          "instructions": 211505502
+        },
+        {
+          "compiler": "before",
+          "pair": 2,
+          "cpu": 2,
+          "wall_ns": 46749861,
+          "cpu_ns": 46501364,
+          "instructions": 211505508
+        },
+        {
+          "compiler": "before",
+          "pair": 3,
+          "cpu": 3,
+          "wall_ns": 44199352,
+          "cpu_ns": 43401442,
+          "instructions": 211505518
+        },
+        {
+          "compiler": "after",
+          "pair": 3,
+          "cpu": 3,
+          "wall_ns": 43438664,
+          "cpu_ns": 43146621,
+          "instructions": 211505573
+        },
+        {
+          "compiler": "after",
+          "pair": 4,
+          "cpu": 3,
+          "wall_ns": 43359665,
+          "cpu_ns": 43243541,
+          "instructions": 211505491
+        },
+        {
+          "compiler": "before",
+          "pair": 4,
+          "cpu": 3,
+          "wall_ns": 43745013,
+          "cpu_ns": 43493782,
+          "instructions": 211505521
+        },
+        {
+          "compiler": "before",
+          "pair": 5,
+          "cpu": 5,
+          "wall_ns": 44535670,
+          "cpu_ns": 43562122,
+          "instructions": 211505573
+        },
+        {
+          "compiler": "after",
+          "pair": 5,
+          "cpu": 5,
+          "wall_ns": 45588416,
+          "cpu_ns": 45215223,
+          "instructions": 211505527
+        },
+        {
+          "compiler": "after",
+          "pair": 6,
+          "cpu": 5,
+          "wall_ns": 49795538,
+          "cpu_ns": 48419484,
+          "instructions": 211505747
+        },
+        {
+          "compiler": "before",
+          "pair": 6,
+          "cpu": 5,
+          "wall_ns": 43653834,
+          "cpu_ns": 43385952,
+          "instructions": 211505537
+        },
+        {
+          "compiler": "before",
+          "pair": 7,
+          "cpu": 6,
+          "wall_ns": 43538264,
+          "cpu_ns": 43293032,
+          "instructions": 211505523
+        },
+        {
+          "compiler": "after",
+          "pair": 7,
+          "cpu": 6,
+          "wall_ns": 46416082,
+          "cpu_ns": 45828395,
+          "instructions": 211505519
+        },
+        {
+          "compiler": "after",
+          "pair": 8,
+          "cpu": 0,
+          "wall_ns": 51697560,
+          "cpu_ns": 49306807,
+          "instructions": 211505568
+        },
+        {
+          "compiler": "before",
+          "pair": 8,
+          "cpu": 0,
+          "wall_ns": 47868976,
+          "cpu_ns": 47151206,
+          "instructions": 211505623
+        },
+        {
+          "compiler": "before",
+          "pair": 9,
+          "cpu": 12,
+          "wall_ns": 51288761,
+          "cpu_ns": 50958648,
+          "instructions": 211505531
+        },
+        {
+          "compiler": "after",
+          "pair": 9,
+          "cpu": 12,
+          "wall_ns": 51670040,
+          "cpu_ns": 51476919,
+          "instructions": 211505654
+        },
+        {
+          "compiler": "after",
+          "pair": 10,
+          "cpu": 11,
+          "wall_ns": 43515995,
+          "cpu_ns": 43290020,
+          "instructions": 211505593
+        },
+        {
+          "compiler": "before",
+          "pair": 10,
+          "cpu": 11,
+          "wall_ns": 44139602,
+          "cpu_ns": 43745502,
+          "instructions": 211505519
+        },
+        {
+          "compiler": "before",
+          "pair": 11,
+          "cpu": 2,
+          "wall_ns": 50097016,
+          "cpu_ns": 49601147,
+          "instructions": 211505516
+        },
+        {
+          "compiler": "after",
+          "pair": 11,
+          "cpu": 2,
+          "wall_ns": 50042737,
+          "cpu_ns": 49644817,
+          "instructions": 211505512
+        }
+      ],
+      "before": "21cf8a305a89568a8eed47143d28a4319824cc63249abf8cbeccd41f66685606",
+      "after": "21cf8a305a89568a8eed47143d28a4319824cc63249abf8cbeccd41f66685606",
+      "before_x64": "de51adae75d223b638d988d601b5529d3b70bafd9aa681a0a417ce3dae1e1ec9",
+      "after_x64": "73e57385aafb9522d7c2572ce0808c5426f05fad120fff251071d3a0e204f1c5"
+    }
+  }
+}

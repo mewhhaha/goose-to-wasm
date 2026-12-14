@@ -1,0 +1,159 @@
+{
+  "compiler": "503f7f7d31a3e611bad98923bdf46129c8be3c6c4f308ddf37261dbcc6b8521f",
+  "runner": "3fa87135ccf51090ad85f63369d2c8a2e3440342f52aa4ab612f34ed1d70263f",
+  "cases": {
+    "stage29g": {
+      "parse": 744037263,
+      "type": 2198916323,
+      "lifetime": 3892105099,
+      "send": 5314870,
+      "opt": 1679620824,
+      "emit": 2943062786,
+      "sha256": "484ff88da60ca55133ef9b27a2371ef456f4effbfdbd2605989be442ea3145cb"
+    },
+    "dlc30p1": {
+      "parse": 744041387,
+      "type": 2198915161,
+      "lifetime": 3771169136,
+      "send": 5171815,
+      "opt": 1679620816,
+      "emit": 2943076459,
+      "sha256": "a39434a9f8073e05af3e6b90662e8e821719e1b69253d750b3ff75aac0e841b8"
+    },
+    "dlc30p2a": {
+      "parse": 744037015,
+      "type": 2198916514,
+      "lifetime": 3622016023,
+      "send": 5172411,
+      "opt": 1679619750,
+      "emit": 2943052546,
+      "sha256": "613ce391ce4bbc785e80ddb0b357b5c345b070391ae33b16b6e79f8c217790bd"
+    },
+    "o32clone": {
+      "parse": 744036656,
+      "type": 2198914714,
+      "lifetime": 3892104079,
+      "send": 5172330,
+      "opt": 1498427927,
+      "emit": 2943042510,
+      "sha256": "44d6e764cb64b3d6cc11ad94a8713ea85a1a570949dac9e42b5d56c62e16285c"
+    },
+    "g32aborts": {
+      "parse": 744039201,
+      "type": 2198914800,
+      "lifetime": 3892103942,
+      "send": 5173247,
+      "opt": 1679620496,
+      "emit": 2901120823,
+      "sha256": "0a8a56cf72d8c917c2a9f0e629032c72f926e25a838a58227ea175a912f1d016"
+    },
+    "g32types": {
+      "parse": 744036367,
+      "type": 2198914285,
+      "lifetime": 3892104341,
+      "send": 5172605,
+      "opt": 1679619467,
+      "emit": 2794477234,
+      "sha256": "1928a78b6feebe584fcc8788efc1fb2083b4fa71fee262de0dd47ce71937eb7c"
+    },
+    "g32slots": {
+      "parse": 744036619,
+      "type": 2198915121,
+      "lifetime": 3892104028,
+      "send": 5171511,
+      "opt": 1679620500,
+      "emit": 2951903403,
+      "sha256": "378fac2de409a89292095a34be5a6f3c85a5ba61d182487eea21d7c793a99cbc"
+    },
+    "g32scan": {
+      "parse": 744040320,
+      "type": 2198914667,
+      "lifetime": 3892103970,
+      "send": 5175050,
+      "opt": 1679620501,
+      "emit": 2954850176,
+      "sha256": "c71843f7aee9049957ab7ad5bde695c8da88de53804b87537ffa02ca472fd594"
+    },
+    "t34prim": {
+      "parse": 744038162,
+      "type": 2198914585,
+      "lifetime": 3892104042,
+      "send": 5174220,
+      "opt": 1679620522,
+      "emit": 2848184757,
+      "sha256": "07577e0e0f2dc856fbd868445a8990dccb1cebc933fa350a07c1bf4c8553eea4"
+    },
+    "wkr31": {
+      "parse": 744039483,
+      "type": 2198914391,
+      "lifetime": 3892104375,
+      "send": 5172748,
+      "opt": 1484092700,
+      "emit": 2588877187,
+      "sha256": "847cf13694508653a85beb8c18fb130c7a929248bc0b2a904b0cc2e568765107"
+    },
+    "t30lifeonly": {
+      "parse": 744039374,
+      "type": 2198914974,
+      "lifetime": 2875156572,
+      "send": 5172783,
+      "opt": 1679619629,
+      "emit": 2943060789,
+      "sha256": "c379e9e4ed0785927fdeccb23e040153fc52fc2aa0b3d0f25f84dfd98aaf3547"
+    },
+    "t30emit": {
+      "parse": 744039704,
+      "type": 2198914497,
+      "lifetime": 3892104477,
+      "send": 5175088,
+      "opt": 1263970200,
+      "emit": 2103927838,
+      "sha256": "ebbb6d5c55f68c65ad8bcea27a0f937b851f373fc5ccbc68c64ec111179aff97"
+    },
+    "clean31": {
+      "parse": 744036635,
+      "type": 2198914660,
+      "lifetime": 3257337548,
+      "send": 5174656,
+      "opt": 1484093421,
+      "emit": 2588876666,
+      "sha256": "14687b090360faa5f6be454d9b0f794e78c9c7e23c2495a6476bb357b786482c"
+    },
+    "both31": {
+      "parse": 744039815,
+      "type": 2198914855,
+      "lifetime": 2909200706,
+      "send": 5173267,
+      "opt": 1484092502,
+      "emit": 2588869177,
+      "sha256": "b1c29053790b75b263a5defeeb926538ba8304ea6d3085e6a56a0e371ce01d50"
+    },
+    "v36cache_drop_low": {
+      "parse": 744039160,
+      "type": 2198914977,
+      "lifetime": 3622844948,
+      "send": 5173076,
+      "opt": 1617739861,
+      "emit": 2699381582,
+      "sha256": "625d6fac8ef549df4adde1aab872f647bacebd20b47eddd4e7e425241a0798e7"
+    },
+    "v36cache_drop_low_pending": {
+      "parse": 744035961,
+      "type": 2198915032,
+      "lifetime": 3622844964,
+      "send": 5172116,
+      "opt": 1557321159,
+      "emit": 2699392949,
+      "sha256": "23d582e90330e1fc22b139e87fe0556c1572ed80a543319030b0ca5b8d649888"
+    },
+    "stage37g": {
+      "parse": 744035970,
+      "type": 2198914837,
+      "lifetime": 3623183007,
+      "send": 5173718,
+      "opt": 1617933980,
+      "emit": 2747096602,
+      "sha256": "a63c63e1f6e9bccc25d2a25bf0bbb7c623a1b1d55ca9e3522bba2561dea9a9e0"
+    }
+  }
+}

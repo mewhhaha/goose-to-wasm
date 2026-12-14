@@ -110,75 +110,76 @@ let T_DEFER: i64 = 102;
 let T_INVALID: i64 = 255;
 let TOKEN_SOURCE_LIMIT: i64 = 65536;
 
-let N_MODULE: i64 = 0;
-let N_IMPORT: i64 = 1;
-let N_NAMESPACE: i64 = 2;
-let N_FUNCTION: i64 = 3;
-let N_PARAM: i64 = 4;
-let N_STRUCT: i64 = 5;
-let N_FIELD: i64 = 6;
-let N_ENUM: i64 = 7;
-let N_VARIANT: i64 = 8;
-let N_ALIAS: i64 = 9;
-let N_VARIABLE: i64 = 10;
-let N_BLOCK: i64 = 11;
-let N_INTEGER: i64 = 12;
-let N_FLOAT: i64 = 13;
-let N_STRING: i64 = 14;
-let N_BOOL: i64 = 15;
-let N_NULL: i64 = 16;
-let N_NAME: i64 = 17;
-let N_UNARY: i64 = 18;
-let N_BINARY: i64 = 19;
-let N_CALL: i64 = 20;
-let N_MEMBER: i64 = 21;
-let N_INDEX: i64 = 22;
-let N_SLICE: i64 = 23;
-let N_ARRAY: i64 = 24;
-let N_FILL: i64 = 25;
-let N_RECORD: i64 = 26;
-let N_IF: i64 = 27;
-let N_WHILE: i64 = 28;
-let N_FOR: i64 = 29;
-let N_LOOP: i64 = 30;
-let N_MATCH: i64 = 31;
-let N_ARM: i64 = 32;
-let N_RETURN: i64 = 33;
-let N_BREAK: i64 = 34;
-let N_CONTINUE: i64 = 35;
-let N_ASSIGN: i64 = 36;
-let N_EXPR_STMT: i64 = 37;
-let N_TYPE_NAME: i64 = 38;
-let N_TYPE_ARRAY: i64 = 39;
-let N_TYPE_REF: i64 = 40;
-let N_TYPE_FN: i64 = 41;
-let N_TYPE_PARAM: i64 = 42;
-let N_FUNCTION_VALUE: i64 = 43;
-let N_GUARD: i64 = 44;
-let N_CAST: i64 = 45;
-let N_RANGE: i64 = 46;
-let N_EMPTY: i64 = 47;
-let N_BINDING: i64 = 48;
-let N_TYPE_ARG: i64 = 49;
-let N_EXTERN: i64 = 50;
-let N_MULTI_ASSIGN: i64 = 51;
-let N_PATTERN: i64 = 52;
-let N_CONST_FOR: i64 = 53;
-let N_TUPLE: i64 = 54;
-let N_TYPEOF: i64 = 55;
-let N_TYPE_DEDUCED: i64 = 56;
-let N_SELF: i64 = 57;
-let N_RESULT: i64 = 58;
+// Match Node.kind so comparisons can use the stored width directly.
+let N_MODULE: i32 = 0;
+let N_IMPORT: i32 = 1;
+let N_NAMESPACE: i32 = 2;
+let N_FUNCTION: i32 = 3;
+let N_PARAM: i32 = 4;
+let N_STRUCT: i32 = 5;
+let N_FIELD: i32 = 6;
+let N_ENUM: i32 = 7;
+let N_VARIANT: i32 = 8;
+let N_ALIAS: i32 = 9;
+let N_VARIABLE: i32 = 10;
+let N_BLOCK: i32 = 11;
+let N_INTEGER: i32 = 12;
+let N_FLOAT: i32 = 13;
+let N_STRING: i32 = 14;
+let N_BOOL: i32 = 15;
+let N_NULL: i32 = 16;
+let N_NAME: i32 = 17;
+let N_UNARY: i32 = 18;
+let N_BINARY: i32 = 19;
+let N_CALL: i32 = 20;
+let N_MEMBER: i32 = 21;
+let N_INDEX: i32 = 22;
+let N_SLICE: i32 = 23;
+let N_ARRAY: i32 = 24;
+let N_FILL: i32 = 25;
+let N_RECORD: i32 = 26;
+let N_IF: i32 = 27;
+let N_WHILE: i32 = 28;
+let N_FOR: i32 = 29;
+let N_LOOP: i32 = 30;
+let N_MATCH: i32 = 31;
+let N_ARM: i32 = 32;
+let N_RETURN: i32 = 33;
+let N_BREAK: i32 = 34;
+let N_CONTINUE: i32 = 35;
+let N_ASSIGN: i32 = 36;
+let N_EXPR_STMT: i32 = 37;
+let N_TYPE_NAME: i32 = 38;
+let N_TYPE_ARRAY: i32 = 39;
+let N_TYPE_REF: i32 = 40;
+let N_TYPE_FN: i32 = 41;
+let N_TYPE_PARAM: i32 = 42;
+let N_FUNCTION_VALUE: i32 = 43;
+let N_GUARD: i32 = 44;
+let N_CAST: i32 = 45;
+let N_RANGE: i32 = 46;
+let N_EMPTY: i32 = 47;
+let N_BINDING: i32 = 48;
+let N_TYPE_ARG: i32 = 49;
+let N_EXTERN: i32 = 50;
+let N_MULTI_ASSIGN: i32 = 51;
+let N_PATTERN: i32 = 52;
+let N_CONST_FOR: i32 = 53;
+let N_TUPLE: i32 = 54;
+let N_TYPEOF: i32 = 55;
+let N_TYPE_DEDUCED: i32 = 56;
+let N_SELF: i32 = 57;
+let N_RESULT: i32 = 58;
 // `defer` statement: right is its body block (upstream e1d95ed).
-let N_DEFER: i64 = 59;
+let N_DEFER: i32 = 59;
 // `const if`: left condition, right branch fragments, third the else branch
 // (another N_CONST_IF for `else const if`); integer is the fragment context,
 // 0 statements, 1 initializers, 2 match arms (upstream e93d4fc).
-let N_CONST_IF: i64 = 60;
+let N_CONST_IF: i32 = 60;
 // `const assert`: left condition, right N_STRING message (upstream a4ef6ca).
-let N_CONST_ASSERT: i64 = 61;
+let N_CONST_ASSERT: i32 = 61;
 // §7.16 `yield` expression inside `coro fn` (upstream v2026.6).
-let N_YIELD: i64 = 62;
+let N_YIELD: i32 = 62;
 let CORO_TAG_NEW: i64 = 0;
 let CORO_TAG_DONE: i64 = 1;
 let CORO_TAG_RUNNING: i64 = 2;
@@ -306,6 +307,8 @@ struct Source {
     library: bool = false,
 }
 struct Token {
+    // For T_IDENT, integer holds the spelling hash, text_start the one-based
+    // intern number (0 before worker merge) and flags a contextual keyword tag.
     integer: i64 = 0,
     start: i32 = 0, end: i32 = 0,
     text_start: i32 = 0, text_len: i32 = 0,
@@ -469,6 +472,126 @@ struct CoroOneOf {
     accepts_start: i32 = 0,
     accepts_len: i32 = 0,
 }
+// Contextual keyword tags stored in Token.flags on T_IDENT (0 = ordinary identifier).
+// Keep the function modifiers together through CTX_CORO.
+let CTX_INLINE: u8 = 1;
+let CTX_CHECKFREE: u8 = 2;
+let CTX_TRUSTED: u8 = 3;
+let CTX_DEPRECATED: u8 = 4;
+let CTX_CORO: u8 = 5;
+let CTX_LINEAR: u8 = 6;
+let CTX_FROM: u8 = 7;
+let CTX_UPTO: u8 = 8;
+let CTX_ROOT: u8 = 9;
+let CTX_YIELD: u8 = 10;
+let CTX_RESUME: u8 = 11;
+let CTX_ASSERT: u8 = 12;
+let CTX_UNDERSCORE: u8 = 13;
+let LEX_KW8_MUL: u64 = 9470608009204441225;
+
+struct IdentHashSlot {
+    packed: u64 = 0,
+    // Low 32 bits hold the full identifier number. Higher bits store its keyword tag.
+    meta: u64 = 0,
+}
+struct IdentEntry {
+    packed: u64 = 0,
+    hash: u32 = 0,
+    start: i32 = 0,
+    length: i32 = 0,
+    ctx_kw: u8 = 0,
+    builtin: i8 = -1,
+}
+root struct IdentPool {
+    slots: IdentHashSlot[>..] = [],
+    entries: IdentEntry[>..] = [],
+}
+fn ident_pool_reset(pool: IdentPool&) {
+    pool.slots.clear();
+    pool.entries.clear();
+}
+fn ident_classify_ctx(name: const u8[:]) -> u8 {
+    let n = name.len;
+    if n == 0 || n > 10 { return 0; }
+    let c = name[0];
+    if n == 1 { if c == '_' { return CTX_UNDERSCORE; } return 0; }
+    if c == 'a' { if n == 6 && same_bytes(name, "assert") { return CTX_ASSERT; } return 0; }
+    if c == 'c' {
+        if n == 4 && same_bytes(name, "coro") { return CTX_CORO; }
+        if n == 9 && same_bytes(name, "checkfree") { return CTX_CHECKFREE; }
+        return 0;
+    }
+    if c == 'd' { if n == 10 && same_bytes(name, "deprecated") { return CTX_DEPRECATED; } return 0; }
+    if c == 'f' { if n == 4 && same_bytes(name, "from") { return CTX_FROM; } return 0; }
+    if c == 'i' { if n == 6 && same_bytes(name, "inline") { return CTX_INLINE; } return 0; }
+    if c == 'l' {
+        if n == 6 && same_bytes(name, "linear") { return CTX_LINEAR; }
+        return 0;
+    }
+    if c == 'r' {
+        if n == 4 && same_bytes(name, "root") { return CTX_ROOT; }
+        if n == 6 && same_bytes(name, "resume") { return CTX_RESUME; }
+        return 0;
+    }
+    if c == 't' { if n == 7 && same_bytes(name, "trusted") { return CTX_TRUSTED; } return 0; }
+    if c == 'u' { if n == 4 && same_bytes(name, "upto") { return CTX_UPTO; } return 0; }
+    if c == 'y' { if n == 5 && same_bytes(name, "yield") { return CTX_YIELD; } return 0; }
+    return 0;
+}
+fn ident_classify_builtin(name: const u8[:]) -> i8 {
+    if name.len < 3 || name.len > 22 { return -1; }
+    let first = name[0];
+    if first == 'a' {
+        if same_bytes(name, "assert") { return 3; } if same_bytes(name, "abort") { return 4; }
+        if same_bytes(name, "append") { return 25; } if same_bytes(name, "alloc_index") { return 30; }
+        if same_bytes(name, "alloc_ref") { return 31; } if same_bytes(name, "alloc_slice") { return 33; }
+    } else if first == 'b' { if same_bytes(name, "bytes_of") { return 17; } }
+    else if first == 'c' {
+        if same_bytes(name, "copy") { return 15; } if same_bytes(name, "cap") { return 22; }
+        if same_bytes(name, "clear") { return 29; } if same_bytes(name, "check_length") { return 39; }
+    } else if first == 'd' { if same_bytes(name, "default") { return 14; } }
+    else if first == 'e' {
+        if same_bytes(name, "exit") { return 5; } if same_bytes(name, "embed_shader") { return 19; }
+        if same_bytes(name, "embed_file") { return 20; }
+    } else if first == 'f' {
+        if same_bytes(name, "format") { return 2; } if same_bytes(name, "from_bytes") { return 18; }
+        if same_bytes(name, "free") { return 32; } if same_bytes(name, "free_slice") { return 35; }
+    } else if first == 'h' { if same_bytes(name, "hardware_threads") { return 6; } }
+    else if first == 'i' { if same_bytes(name, "index_of") { return 23; } }
+    else if first == 'l' { if same_bytes(name, "len") { return 21; } }
+    else if first == 'm' { if same_bytes(name, "move_from") { return 40; } }
+    else if first == 'p' {
+        if same_bytes(name, "print") { return 0; } if same_bytes(name, "push") { return 24; }
+        if same_bytes(name, "pop") { return 26; } if same_bytes(name, "pop_n") { return 27; }
+    } else if first == 'q' {
+        if same_bytes(name, "qput") { return 10; } if same_bytes(name, "qget") { return 11; }
+        if same_bytes(name, "qpoll") { return 12; } if same_bytes(name, "qlimit") { return 13; }
+    } else if first == 'r' {
+        if same_bytes(name, "resize") { return 28; } if same_bytes(name, "realloc_slice") { return 34; }
+        if same_bytes(name, "range_index") { return 38; } if same_bytes(name, "replace") { return 42; }
+        if same_bytes(name, "resume") { return 43; } if same_bytes(name, "result") { return 44; }
+    } else if first == 's' {
+        if same_bytes(name, "str") { return 1; } if same_bytes(name, "src_file") { return 36; }
+        if same_bytes(name, "src_line") { return 37; }
+    } else if first == 't' {
+        if same_bytes(name, "thread_spawn") { return 7; } if same_bytes(name, "thread_spawn_contained") { return 8; }
+        if same_bytes(name, "thread_wait") { return 9; } if same_bytes(name, "to_bytes") { return 16; }
+        if same_bytes(name, "take") { return 41; }
+    }
+    return -1;
+}
+inline fn ident_hash_pack(bytes: const u8[:]) -> u64, u32 {
+    var packed: u64 = 0;
+    var shift: u64 = 0;
+    var n = bytes.len; if n > 8 { n = 8; }
+    for i in 0..n { packed |= (bytes[i] as u64) << shift; shift += 8; }
+    let prod = packed * LEX_KW8_MUL;
+    var h = ((prod >> 32) ^ (prod >> 48)) as! u32;
+    if bytes.len <= 8 { return packed, h; }
+    for i in 8..bytes.len { h = (h ^ (bytes[i] as u32)) * 16777619; }
+    return 0 as u64, h;
+}
+
 root struct CoroData {
     decls: CoroDecl[>..] = [],
     insts: CoroInst[>..] = [],
@@ -527,7 +650,9 @@ struct Program {
     // GOOSE_REACHABLE_PROGRAM build, squid-lang upstream-32a4f44 patch 03).
     check_only: bool = false, reachable_program: bool = false,
     dump_ir: bool = false,
-    saw_inline_checkfree: bool = false, has_checked_checkfree: bool = false,
+    saw_inline_checkfree: bool = false, has_checked_checkfree: bool = false, any_linear_type: bool = false,
+    // Set during speculative emission if named-result analysis reads symbol.provenance.
+    emission_needs_proof: bool = false,
     // Time the lifetime pass took, reported apart from type checking.
     lifetime_ns: i64 = 0,
     // The program's total const for expansion size (upstream ExpansionClone,
@@ -549,9 +674,9 @@ struct Program {
     // Direct Wasm data regions: region_profile[i] is the bytes region i was
     // seen to need (--wasm-region-profile), the weight of its share of memory;
     // region_stats makes the module keep each region's high-water mark.
-    region_profile: i64[>..]&, region_stats: bool = false, bundled_host: bool = false,
-    // Interned T_IDENT lookup table: 1-based canonical token ID per slot (0 empty).
-    ident_table: i32[>..]&, ident_count: i64 = 0,
+    region_profile: i64[>..]&, region_stats: bool = false, bundled_host: bool = false, wasm_outline: bool = false, worker_arrays: bool = false,
+    // Each identifier has one stable number, even when the probe table grows.
+    idents: IdentPool&, ident_count: i64 = 0,
     // Incremental build cache observation log (populated only when --cache-dir is active).
     cache_probes: CacheProbe[>..]&, cache_probe_text: u8[>..]&,
     record_cache_deps: bool = false,
@@ -611,7 +736,7 @@ fn coro_synth_ident(p: Program&, base_tok: i64, name: const u8[:]) -> i64 {
         text_start: 0, text_len: 0,
         line: line, source: src, kind: T_IDENT as u8, flags: 0,
     });
-    intern_ident(p, tid, bytes_hash(name) as! u32);
+    intern_ident_token(p, tid);
     return tid;
 }
 fn coro_synth_string(p: Program&, base_tok: i64, text: const u8[:]) -> i64 {
@@ -647,50 +772,65 @@ fn bytes_hash(bytes: u8[:]) -> i64 {
     for byte in bytes { hash = (hash ^ (byte as u32)) * 16777619; }
     return hash as i64;
 }
-fn intern_ident(p: Program&, token_id: i64, hash: u32) {
-    let h = hash as i64;
-    let tok: const Token& = p.tokens[token_id];
-    let start = tok.start; let end = tok.end; let length = end - start;
-    if 2 * (p.ident_count + 1) > p.ident_table.len {
-        var new_size: i64 = 16384;
-        if p.ident_table.len > 0 { new_size = p.ident_table.len * 2; }
-        var old_reps: i32[>..] = [];
-        for entry in p.ident_table { if entry > 0 { old_reps.push(entry); } }
-        p.ident_table.clear();
-        p.ident_table.resize(new_size, 0);
-        let new_mask = new_size - 1;
-        for rep_plus_one in old_reps {
-            let rep = (rep_plus_one as i64) - 1;
-            var slot = p.tokens[rep].integer & new_mask;
-            while p.ident_table[slot] != 0 { slot = (slot + 1) & new_mask; }
-            p.ident_table[slot] = rep_plus_one;
-        }
+fn intern_ident_grow(pool: IdentPool&) {
+    let new_size = if pool.slots.len > 0 { pool.slots.len * 2 } else { 1024 };
+    // A rehash only grows the table. Preserve its extent while rebuilding
+    // the probe chains so callers cannot invalidate an outstanding view.
+    for i in 0..pool.slots.len { pool.slots[i] = IdentHashSlot {}; }
+    while pool.slots.len < new_size { pool.slots.push(IdentHashSlot {}); }
+    let new_mask = new_size - 1;
+    for i in 0..pool.entries.len {
+        let ent: const IdentEntry& = pool.entries[i];
+        let meta: u64 = ((i + 1) as u64) | ((ent.ctx_kw as u64) << 32);
+        var slot = (ent.hash as i64) & new_mask;
+        while pool.slots[slot].meta != 0 { slot = (slot + 1) & new_mask; }
+        pool.slots[slot] = IdentHashSlot { packed: ent.packed, meta: meta };
     }
-    let mask = p.ident_table.len - 1;
-    var slot = h & mask;
+}
+fn intern_ident_add(p: Program&, slot: i64, start: i64, length: i64, packed: u64, hash: u32) -> u64 {
+    let name = p.text[start..start + length];
+    let ctx = ident_classify_ctx(name);
+    let pool: IdentPool& = p.idents;
+    pool.entries.push(IdentEntry {
+        packed: packed, hash: hash, start: start as i32, length: length as i32,
+        ctx_kw: ctx, builtin: ident_classify_builtin(name),
+    });
+    let id = pool.entries.len;
+    p.ident_count = id;
+    let meta = (id as u64) | ((ctx as u64) << 32);
+    pool.slots[slot] = IdentHashSlot { packed: packed, meta: meta };
+    return meta;
+}
+// Identifiers are nonempty and contain no NUL bytes. Up to eight bytes
+// in source order therefore have an exact, nonzero representation in a u64.
+// Longer names use a zero packed key and are compared byte for byte.
+fn intern_ident_short(p: Program&, start: i64, length: i64, packed: u64, hash: u32) -> u64 {
+    let pool: IdentPool& = p.idents;
+    if 2 * (pool.entries.len + 1) > pool.slots.len { intern_ident_grow(pool); }
+    let mask = pool.slots.len - 1;
+    var slot = (hash as i64) & mask;
+    loop {
+        let hs: const IdentHashSlot& = pool.slots[slot];
+        if hs.packed == packed { return hs.meta; }
+        if hs.meta == 0 { return intern_ident_add(p, slot, start, length, packed, hash); }
+        slot = (slot + 1) & mask;
+    }
+}
+fn intern_ident_long(p: Program&, start: i64, length: i64, hash: u32) -> u64 {
+    let pool: IdentPool& = p.idents;
+    if 2 * (pool.entries.len + 1) > pool.slots.len { intern_ident_grow(pool); }
+    let mask = pool.slots.len - 1;
+    var slot = (hash as i64) & mask;
     let text: const u8[:] = p.text;
     loop {
-        let entry = p.ident_table[slot];
-        if entry == 0 {
-            let canonical = (token_id + 1) as i32;
-            p.ident_table[slot] = canonical;
-            p.ident_count += 1;
-            p.tokens[token_id].integer = h;
-            p.tokens[token_id].text_start = canonical;
-            return;
-        }
-        let rep = (entry as i64) - 1;
-        let rt: const Token& = p.tokens[rep];
-        if rt.integer == h && rt.end - rt.start == length {
-            var same = true;
-            var rstart = rt.start;
-            for i in 0..length {
-                if text[rstart + i] != text[start + i] { same = false; break; }
-            }
-            if same {
-                p.tokens[token_id].integer = h;
-                p.tokens[token_id].text_start = entry;
-                return;
+        let hs: const IdentHashSlot& = pool.slots[slot];
+        if hs.meta == 0 { return intern_ident_add(p, slot, start, length, 0, hash); }
+        if hs.packed == 0 {
+            let id = (hs.meta & 0xffffffff) as i64;
+            let ent: const IdentEntry& = pool.entries[id - 1];
+            if ent.hash == hash && ent.length == length {
+                let rs = ent.start as i64;
+                if same_bytes(text[rs..rs + length], text[start..start + length]) { return hs.meta; }
             }
         }
         slot = (slot + 1) & mask;
@@ -698,9 +838,13 @@ fn intern_ident(p: Program&, token_id: i64, hash: u32) {
 }
 fn intern_ident_token(p: Program&, token_id: i64) {
     let t: const Token& = p.tokens[token_id];
-    var h: u32 = 2166136261;
-    for i in t.start..t.end { h = (h ^ (p.text[i] as u32)) * 16777619; }
-    intern_ident(p, token_id, h);
+    let start = t.start as i64; let length = (t.end - t.start) as i64;
+    let packed, h = ident_hash_pack(p.text[start..start + length]);
+    let meta = if length > 0 && length <= 8 && packed != 0 { intern_ident_short(p, start, length, packed, h) }
+               else { intern_ident_long(p, start, length, h) };
+    p.tokens[token_id].integer = h as i64;
+    p.tokens[token_id].text_start = (meta & 0xffffffff) as i32;
+    p.tokens[token_id].flags = (meta >> 32) as u8;
 }
 // Negative key = exact canonical interned T_IDENT id (-text_start); non-negative = fallback hash.
 inline fn token_ident_key(p: Program&, token: i64) -> i64 {
@@ -1103,11 +1247,12 @@ fn node_extra_ensure(p: Program&, id: i64) -> i64 {
     }
     return index;
 }
+recursive fn node_copy_extra_slow(p: Program&, dest: i64, source: i64) {
+    let extra = node_extra_get(p, source);
+    node_extra_put(p, dest, extra);
+}
 inline fn node_copy_extra(p: Program&, dest: i64, source: i64, flags: i64) {
-    if (flags & F_HAS_EXTRA) != 0 && dest != source {
-        let extra = node_extra_get(p, source);
-        node_extra_put(p, dest, extra);
-    }
+    if (flags & F_HAS_EXTRA) != 0 && dest != source { node_copy_extra_slow(p, dest, source); }
 }
 inline fn node_copy(p: Program&, dest: i64, source: i64) {
     let value = p.nodes[source];
@@ -1215,6 +1360,7 @@ fn append_child(p: Program&, parent: i64, child: i64) {
     pnode.last = last as i32;
 }
 fn add_type(p: Program&, ty: Type) -> i64 {
+    if (ty.flags & TF_LINEAR) != 0 || ty.holds_linear { p.any_linear_type = true; }
     let id = p.types.len; p.types.push(ty); return id;
 }
 // The compile-time length of the fixed-size global array an index or bound
@@ -1228,9 +1374,13 @@ fn type_index_length(p: const Program&, ty: i64) -> i64 {
     return p.types[array].count;
 }
 inline fn type_is_linear(p: const Program&, ty: i64) -> bool {
-    return ty >= 0 && ty < p.types.len && (p.types[ty].flags & TF_LINEAR) != 0;
+    return p.any_linear_type && ty > TYPE_STRING && ty < p.types.len && (p.types[ty].flags & TF_LINEAR) != 0;
 }
-recursive fn type_holds_linear(p: const Program&, ty: i64) -> bool {
+inline fn type_holds_linear(p: const Program&, ty: i64) -> bool {
+    if !p.any_linear_type || ty <= TYPE_STRING { return false; }
+    return type_holds_linear_slow(p, ty);
+}
+recursive fn type_holds_linear_slow(p: const Program&, ty: i64) -> bool {
     if ty < 0 || ty >= p.types.len { return false; }
     let t: const Type& = p.types[ty];
     if (t.flags & TF_LINEAR) != 0 { return true; }
@@ -1242,7 +1392,7 @@ recursive fn type_holds_linear(p: const Program&, ty: i64) -> bool {
         }
         return false;
     }
-    if t.kind == TY_ARRAY { return t.element >= 0 && type_holds_linear(p, t.element); }
+    if t.kind == TY_ARRAY { return t.element >= 0 && type_holds_linear_slow(p, t.element); }
     return false;
 }
 fn type_linear_tracked(p: const Program&, ty: i64) -> bool {

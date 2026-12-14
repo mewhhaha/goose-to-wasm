@@ -1,0 +1,38 @@
+[
+  {
+    "host": "compact",
+    "guest": "strappend",
+    "round": 1,
+    "size": 8622794,
+    "instructions": 15275943825,
+    "sha256": "df7e78d1fda5983f2afa472baf89328864c628f8f9daab86f81c8140deda7f77",
+    "host_sha256": "c1aa52b30dd17a0f5254b7dbe761a7fc161c5e4756f97d83287a5fa19d9193c9"
+  },
+  {
+    "host": "compact",
+    "guest": "coldcheckstrappend",
+    "round": 1,
+    "size": 8594394,
+    "instructions": 15116333227,
+    "sha256": "b583a58e0cfb2d79b75b4f25267c62acf4e059d9958d1d3af334ae87ea6bb3a9",
+    "host_sha256": "c1aa52b30dd17a0f5254b7dbe761a7fc161c5e4756f97d83287a5fa19d9193c9"
+  },
+  {
+    "host": "compact",
+    "guest": "coldcheckstrappend",
+    "round": 2,
+    "size": 8594394,
+    "instructions": 15094061243,
+    "sha256": "b583a58e0cfb2d79b75b4f25267c62acf4e059d9958d1d3af334ae87ea6bb3a9",
+    "host_sha256": "c1aa52b30dd17a0f5254b7dbe761a7fc161c5e4756f97d83287a5fa19d9193c9"
+  },
+  {
+    "host": "compact",
+    "guest": "strappend",
+    "round": 2,
+    "size": 8622794,
+    "instructions": 15280622723,
+    "sha256": "df7e78d1fda5983f2afa472baf89328864c628f8f9daab86f81c8140deda7f77",
+    "host_sha256": "c1aa52b30dd17a0f5254b7dbe761a7fc161c5e4756f97d83287a5fa19d9193c9"
+  }
+]

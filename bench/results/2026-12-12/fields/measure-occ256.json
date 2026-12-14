@@ -1,0 +1,38 @@
+[
+  {
+    "host": "compact",
+    "guest": "pf16",
+    "round": 1,
+    "size": 6196279,
+    "instructions": 9233378363,
+    "sha256": "0e92b9c23cdc8f6cd8ab0afe9f96273a1525d3cc776c37264330733e9c3c8bad",
+    "host_sha256": "c1aa52b30dd17a0f5254b7dbe761a7fc161c5e4756f97d83287a5fa19d9193c9"
+  },
+  {
+    "host": "occ256",
+    "guest": "pf16",
+    "round": 1,
+    "size": 6196279,
+    "instructions": 9164462939,
+    "sha256": "0e92b9c23cdc8f6cd8ab0afe9f96273a1525d3cc776c37264330733e9c3c8bad",
+    "host_sha256": "57e1a62d994fb9aed0e7a68aeaa1d92ca52309a76c5f2907712663e890a892e3"
+  },
+  {
+    "host": "occ256",
+    "guest": "pf16",
+    "round": 2,
+    "size": 6196279,
+    "instructions": 9165421369,
+    "sha256": "0e92b9c23cdc8f6cd8ab0afe9f96273a1525d3cc776c37264330733e9c3c8bad",
+    "host_sha256": "57e1a62d994fb9aed0e7a68aeaa1d92ca52309a76c5f2907712663e890a892e3"
+  },
+  {
+    "host": "compact",
+    "guest": "pf16",
+    "round": 2,
+    "size": 6196279,
+    "instructions": 9231685125,
+    "sha256": "0e92b9c23cdc8f6cd8ab0afe9f96273a1525d3cc776c37264330733e9c3c8bad",
+    "host_sha256": "c1aa52b30dd17a0f5254b7dbe761a7fc161c5e4756f97d83287a5fa19d9193c9"
+  }
+]

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Upstream Goose fixes after v2026.6 (through 6259e6ba), and the open reports they leave.
+"""Upstream Goose fixes after v2026.6 (through 756766ce), and the open reports they leave.
 
-fixtures/upstream-6259e6ba holds upstream's own tests, unchanged. The sources
+fixtures/upstream-756766ce holds upstream's own tests, unchanged. The sources
 below are ours, for the cases upstream has no test of.
 """
 from concurrent.futures import ThreadPoolExecutor
@@ -18,7 +18,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPILER = Path(os.environ.get("GOOSE_COMPILER", ROOT / "build/bin/goosew")).resolve()
-FIXTURES = Path(__file__).resolve().parent / "fixtures/upstream-6259e6ba"
+FIXTURES = Path(__file__).resolve().parent / "fixtures/upstream-756766ce"
 STDLIB = ROOT / "stdlib"
 NARROW = "optional reference must be narrowed before dereferencing"
 LINKED = "cannot be received as Node[>..<]: a link stored between its elements would name one a shrink frees"
@@ -38,7 +38,10 @@ REJECTED = {
     "index_type_fixed_other_array": "got `u32 in POINTS`, expected `u32 in OTHER`",
     "index_type_fixed_width_overflow": "constant 260 does not fit in u8 for u8 in BIG (§3.11)",
     "index_type_limited_array": "or a fixed-size global array (nodes: T[N]), not i32[..3]",
+    "linear_defer_claims_empty": "which a defer releases when its block ends",
     "linear_defer_let_narrowed": NARROW,
+    "linear_defer_refills": "b may hold a value when the defer body ends",
+    "linear_defer_take_and_consume": "b is consumed here and again by the defer",
     "linear_replace_consumes_owner": "cannot consume c while replacing a field of it",
     "linear_replace_consumes_var": "cannot consume b while computing its replacement in replace()",
     "linear_replace_refilled_leaks": "c (Conn) is still held at the end of this block",
@@ -308,6 +311,9 @@ def wasm_hosts():
     node = shutil.which("node")
     if node:
         hosts.append(("node", [node, str(ROOT / "scripts/run_wasm.mjs")]))
+    rust = ROOT / "host/rust/target/release/goose-wasmtime"
+    if rust.is_file():
+        hosts.append(("rust", [str(rust)]))
     return hosts
 
 
@@ -376,7 +382,7 @@ class UpstreamFixes(unittest.TestCase):
 
     def test_upstream_accepted(self):
         sources = sorted((FIXTURES / "accepted").glob("*.goose"))
-        self.assertEqual(len(sources), 11)
+        self.assertEqual(len(sources), 12)
         self.each(self.check_output, [
             (source.stem, source, (FIXTURES / "expected" / f"{source.stem}.out").read_text()) for source in sources])
 
@@ -430,7 +436,15 @@ fn main() {
         # A program that reads no input does not wait for the input to end.
         if not self.hosts:
             self.skipTest("Wasmtime or Node required")
-        quiet = self.sources("quiet", {"main.goose": 'fn main() { print("hi"); }\n'})
+        # Importing a reader or mentioning it in data does not read stdin.
+        quiet = self.sources("quiet", {"main.goose": """
+import os;
+fn main() {
+    var text: u8[>..] = [];
+    if arg_count() > 5 { read_stdin(text); }
+    print("fd_read");
+}
+"""})
         reader = self.sources("reader", {"main.goose": """
 import os;
 fn main() { var text: u8[>..] = []; read_stdin(text); print(text.len); }
@@ -446,7 +460,7 @@ fn main() { var text: u8[>..] = []; read_stdin(text); print(text.len); }
                     finally:
                         os.close(read)
                         os.close(write)
-                    self.assertEqual((result.returncode, result.stdout), (0, "hi\n"), result.stderr)
+                    self.assertEqual((result.returncode, result.stdout), (0, "fd_read\n"), result.stderr)
                     with (self.work / "input").open("w+b") as stdin:
                         stdin.write(b"abc")
                         stdin.seek(0)

@@ -1,0 +1,20 @@
+500000
+resume 69.605622ms id=2926 bytes=185657 done=285
+resume 141.760689ms id=61 bytes=257818 done=1142
+published 2959 functions, 14 waits
+deferred finished 230.124317ms in 506 batches
+8500000
+resume 40.563891ms id=2926 bytes=185657 done=2
+resume 272.189519ms id=61 bytes=257818 done=1736
+published 2959 functions, 9 waits
+deferred finished 292.617144ms in 517 batches
+0
+resume 35.541462ms id=2926 bytes=185657 done=190
+resume 151.225562ms id=61 bytes=257818 done=1633
+published 2959 functions, 7 waits
+deferred finished 205.242081ms in 479 batches
+64000
+resume 59.242046ms id=2926 bytes=185657 done=317
+resume 134.015787ms id=61 bytes=257818 done=1550
+published 2959 functions, 5 waits
+deferred finished 178.723614ms in 473 batches

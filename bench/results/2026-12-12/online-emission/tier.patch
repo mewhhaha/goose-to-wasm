@@ -1,0 +1,200 @@
+--- a/engine/tools/wtime-aot/host/src/instance.rs
++++ b/engine/tools/wtime-aot/host/src/instance.rs
+@@ -1440,6 +1440,17 @@
+ }
+
+ impl<T> Caller<'_, T> {
++    pub fn tier_poll(&mut self) {
++        if let [inst] = self.inner.instances.as_mut_slice() && let Some(s)=&mut inst.tier {
++            // The benchmark calls this only from a synchronous host import.
++            match unsafe { s.poll() } {
++                Ok(Some(m)) => eprintln!("installed {} {:?} {:?} {}",m.hot,m.compile,m.load,m.bytes),
++                Err(e)=>eprintln!("tier {e}"),
++                _=>{}
++            }
++        }
++    }
++
+     pub fn data(&self) -> &T {
+         self.data
+     }
+@@ -2107,7 +2118,14 @@
+                 .cast::<*const u32>()) = inner.interrupt.poll_word();
+         }
+
++        let tier=module.inner.tier.get().map(|plan| {
++            assert!(plan.slots().targets + plan.slots().len*8 <= ctx_buf.len());
++            // Only for the single-module, synchronous Goose bench. The pinned
++            // context and module outlive this private instance session.
++            unsafe { crate::tiering::Session::attach(plan.clone(), std::ptr::NonNull::new(ctx_buf.as_mut_ptr().cast()).unwrap(),module.inner.so.desc.code_start) }
++        });
+         inner.instances.push(InstanceData {
++            tier,
+             module: module.clone(),
+             ctx_buf,
+             elem_buf,
+--- a/engine/tools/wtime-aot/host/src/module.rs
++++ b/engine/tools/wtime-aot/host/src/module.rs
+@@ -170,6 +170,7 @@
+ }
+
+ pub(crate) struct ModuleInner {
++    pub(crate) tier: std::sync::OnceLock<Arc<wtime_aot::x64::TieringPlan>>,
+     pub(crate) id: u64,
+     fingerprint: OnceLock<[u8; 32]>,
+     symtab: OnceLock<Vec<CompiledFuncSym>>,
+@@ -360,19 +361,22 @@
+                 defined_order,
+             );
+         }
+-        let so_bytes = compile_wasm_so(engine, wasm_bytes, policy, defined_order, outline)?;
++        let (so_bytes, tier) = if engine.config().opt_level == OptLevel::FastCompile
++            && engine.config().cache.is_none() && engine.inner.aot_session.is_none()
++            && engine.config().pgo_profile.is_none() && defined_order.is_empty() && outline.is_empty()
++            && engine.validation_features() == wtime_aot::x64::module::x64_validate_features() {
++            let (bytes,plan) = wtime_aot::x64::TieringPlan::store(wasm_bytes, &x64_store_options(engine,policy)).map_err(|e| Error::msg(format!("tier: {e}")))?;
++            (bytes,Some(Arc::new(plan)))
++        } else { (compile_wasm_so(engine, wasm_bytes, policy, defined_order, outline)?, None) };
+         let source_sha = crate::bundle::sha256_digest(wasm_bytes);
+         check_host_supports_isa(engine.inner.compile_isa_mask)?;
+         // SAFETY: the trusted compiler just produced this image for this Engine and host ISA
+         // compatibility was checked above.
+-        unsafe {
+-            Self::from_so_bytes_with_source_sha_and_isa(
+-                engine,
+-                so_bytes,
+-                Some(source_sha),
+-                engine.inner.compile_isa_mask,
+-            )
+-        }
++        let module = unsafe {
++            Self::from_so_bytes_with_source_sha_and_isa(engine,so_bytes,Some(source_sha),engine.inner.compile_isa_mask)
++        }?;
++        if let Some(plan)=tier { assert!(module.inner.tier.set(plan).is_ok()); }
++        Ok(module)
+     }
+
+     /// Compile and return exact linked file ranges for profiling. An absent
+@@ -663,6 +667,7 @@
+             .max()
+             .unwrap_or(0);
+         let inner = Arc::new(ModuleInner {
++            tier: std::sync::OnceLock::new(),
+             tail_arg_slots,
+             id,
+             fingerprint: OnceLock::new(),
+--- a/engine/tools/wtime-aot/host/src/store.rs
++++ b/engine/tools/wtime-aot/host/src/store.rs
+@@ -247,6 +247,7 @@
+
+ /// Live instantiated module state owned by `StoreInner::instances`.
+ pub(crate) struct InstanceData {
++    pub(crate) tier: Option<crate::tiering::Session>,
+     pub(crate) module: Module,
+     /// Pinned 16-byte-aligned instance `Ctx` buffer (`R15` points here).
+     pub(crate) ctx_buf: Box<[u8]>,
+--- a/engine/tools/wtime-aot/host/src/tiering/mapping.rs
++++ b/engine/tools/wtime-aot/host/src/tiering/mapping.rs
+@@ -27,7 +27,7 @@
+         // x64 calls and shared constants use signed 32-bit displacements.
+         // Hints only, never replace an existing mapping. The linker also
+         // checks the displacement of every individual relocation.
+-        for distance in (0..=1024).step_by(32) {
++        for distance in (0..=1024).step_by(1) {
+             for hint in [
+                 call.saturating_add(distance << 20),
+                 call.saturating_sub(distance << 20),
+--- a/engine/tools/wtime-aot/host/src/tiering.rs
++++ b/engine/tools/wtime-aot/host/src/tiering.rs
+@@ -116,7 +116,8 @@
+         let (selected, installed) = unsafe {
+             let ctx = self.ctx.as_ptr();
+             let pending = ctx.byte_add(slots.pending).cast::<u64>();
+-            if pending.read() == 0 {
++            let min = std::env::var("TIER_MIN").ok().and_then(|v|v.parse().ok()).unwrap_or(TierSlots::THRESHOLD);
++            if min == 0 || (min == TierSlots::THRESHOLD && pending.read() == 0) {
+                 return Ok(None);
+             }
+             pending.write(0);
+@@ -125,7 +126,7 @@
+             let targets =
+                 std::slice::from_raw_parts(ctx.byte_add(slots.targets).cast::<usize>(), slots.len);
+             let selected: Vec<_> = (0..slots.len)
+-                .filter(|&i| counts[i] >= TierSlots::THRESHOLD && targets[i] == 0)
++                .filter(|&i| counts[i] >= min && targets[i] == 0)
+                 .collect();
+             if selected.is_empty() {
+                 return Ok(None);
+--- a/engine/tools/wtime-aot/src/x64/compile/link.rs
++++ b/engine/tools/wtime-aot/src/x64/compile/link.rs
+@@ -1227,7 +1227,7 @@
+                 .position(|&s| s == "wtime_aot_call_export")
+                 .expect("ABI 8 call entry");
+             *slot = Some(TierTargets {
+-                call: export_text_offs[call],
++                call: if opts.target == X64Target::StoreCdylib { defs_start_off as u64 } else { export_text_offs[call] },
+                 ro_distance: tx_vaddr - ro_vaddr,
+                 functions: func_text_offs,
+                 helpers: helper_text_offs,
+--- a/engine/tools/wtime-aot/src/x64/compile/tiering.rs
++++ b/engine/tools/wtime-aot/src/x64/compile/tiering.rs
+@@ -29,7 +29,7 @@
+
+ impl TierSlots {
+     /// Minimum entry count for a function to request optimization.
+-    pub const THRESHOLD: u64 = 4;
++    pub const THRESHOLD: u64 = 128;
+ }
+
+ pub(super) fn reserve_slots(
+@@ -39,10 +39,8 @@
+     n: usize,
+ ) -> Result<(), X64CompileError> {
+     use X64CompileError::AdmissionRejected;
+-    if opts.target == crate::x64::module::X64Target::StoreCdylib
+-        || !baseline::eligible(module, opts)
++    if !baseline::eligible(module, opts)
+         || n == 0
+-        || !module.dyn_tables.is_empty()
+         || !module.extra_memories.is_empty()
+         || module.uses_call_ref
+         || layout.imported_global_count != 0
+@@ -153,6 +151,12 @@
+         Ok((image, plan))
+     }
+
++    pub fn store(wasm: &[u8], opts: &X64CompileOptions) -> Result<(Vec<u8>, Self), X64CompileError> {
++        let mut record = None;
++        let (image, _) = compile_with_pending_layout(wasm,opts,&[],&NativeOutlinePlan::default(),None,None,Mode::Tiering(&mut record))?;
++        let plan=record.ok_or_else(|| X64CompileError::Failed("no plan".into()))?;
++        Ok((image,plan))
++    }
+     /// Return the slot layout for this exact baseline.
+     pub fn slots(&self) -> TierSlots {
+         self.slots
+--- a/runner/src/main.rs
++++ b/runner/src/main.rs
+@@ -337,6 +337,7 @@
+     args: &[Val],
+     params: &[ValType],
+ ) -> Result<Out, Error> {
++    caller.tier_poll();
+     let header_wide = matches!(params.last(), Some(ValType::I64));
+     match (module, name) {
+         // --- goose.* core host ---
+@@ -1566,6 +1567,7 @@
+     } else {
+         Module::new(engine, &bytes).map_err(|e| format!("wtime-aot compile error: {e}"))?
+     };
++    let reserve = std::hint::black_box(vec![0u8; 64 << 20]);
+     let compile_ns = t0.elapsed().as_nanos() as u64;
+
+     let resource_dir = fs::canonicalize(path).ok().and_then(|p| {
+@@ -1607,6 +1609,7 @@
+     let instance = linker
+         .instantiate(&mut store, &module)
+         .map_err(|e| format!("wtime-aot instantiate error: {e}"))?;
++    drop(reserve);
+     let instantiate_ns = t1.elapsed().as_nanos() as u64;
+
+     if let Some(mem) = instance.get_memory(&mut store, "memory") {

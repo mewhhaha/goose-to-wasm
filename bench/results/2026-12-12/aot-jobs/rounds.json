@@ -1,0 +1,494 @@
+{
+  "input": "aeb051c4d6aace8fea3663910425b069433c6cba",
+  "elf": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa",
+  "sha256": {
+    "stock": "95db9bb34b1473fe8d75926952a7528b2cc976e7e6a9907bae3e1e9bd7108ce5",
+    "stock.so": "ee0af88b3f8f2ceaa1737e5f13b151b19b114a5e240b043496ca9e90b99d2dec",
+    "overlap": "538ca0a97711edd002468db29b8bd7616384a623c71e24a340e5241247adb487",
+    "ffi/target/release/libgoose_wtime_aot.so": "53f6c27f215f02ad61fc612426ff80ce35a642653d9ac6a4f5a2697a1ad61105",
+    "thread/new": "0780eded793a2a29bc8f8919a483f1c9248eec97093a6ebf2cf44d73016d1792",
+    "thread/ffi/target/release/libgoose_wtime_aot.so": "9a4944b6f4fc1bacc514ec93285b59337f15ec6791de6d7b799d7606a84c077c"
+  },
+  "rounds": [
+    [
+      {
+        "mode": "stock",
+        "wall": 8.039668509998592,
+        "cpu": 7.35394,
+        "other_cpus": 15.078489846838142,
+        "instructions": 41447592067,
+        "trace_ms": {}
+      },
+      {
+        "mode": "fork",
+        "wall": 6.090977162995841,
+        "cpu": 7.042038,
+        "other_cpus": 14.842932353994046,
+        "instructions": 39957632680,
+        "trace_ms": {
+          "parent": 23.454,
+          "child": 24.876,
+          "aot": 1243.218,
+          "checked": 2595.915,
+          "ready": 4602.813,
+          "used": 4756.707
+        }
+      },
+      {
+        "mode": "new",
+        "wall": 6.568541547021596,
+        "cpu": 7.243052,
+        "other_cpus": 14.891730119970006,
+        "instructions": 39990910287,
+        "trace_ms": {
+          "send": 53.924546,
+          "checked": 2305.280294,
+          "optimize": 384.913796,
+          "wasm": 242.404121,
+          "aot": 4272.424114,
+          "used": 5000.130394
+        }
+      }
+    ],
+    [
+      {
+        "mode": "new",
+        "wall": 5.728070995013695,
+        "cpu": 6.875849,
+        "other_cpus": 14.794535730050379,
+        "instructions": 39982457941,
+        "trace_ms": {
+          "send": 54.784719,
+          "checked": 2108.364094,
+          "optimize": 390.157109,
+          "wasm": 339.463377,
+          "aot": 3618.424986,
+          "used": 4430.97928
+        }
+      },
+      {
+        "mode": "fork",
+        "wall": 4.61748155701207,
+        "cpu": 6.676696000000001,
+        "other_cpus": 14.549772028425757,
+        "instructions": 39959032727,
+        "trace_ms": {
+          "parent": 11.816,
+          "child": 12.089,
+          "aot": 878.084,
+          "checked": 2375.137,
+          "ready": 3412.559,
+          "used": 3538.709
+        }
+      },
+      {
+        "mode": "stock",
+        "wall": 3.1786837950057816,
+        "cpu": 6.58064,
+        "other_cpus": 13.763357043785009,
+        "instructions": 41445260427,
+        "trace_ms": {}
+      }
+    ],
+    [
+      {
+        "mode": "fork",
+        "wall": 3.6558896159986034,
+        "cpu": 6.582121,
+        "other_cpus": 14.143719978239355,
+        "instructions": 39954556719,
+        "trace_ms": {
+          "parent": 6.075,
+          "child": 7.083,
+          "aot": 440.225,
+          "checked": 842.084,
+          "ready": 3121.413,
+          "used": 3269.172
+        }
+      },
+      {
+        "mode": "new",
+        "wall": 3.4940929769945797,
+        "cpu": 6.496561000000001,
+        "other_cpus": 14.121959353929336,
+        "instructions": 39978781282,
+        "trace_ms": {
+          "send": 44.811223,
+          "checked": 1528.975129,
+          "optimize": 323.747771,
+          "wasm": 362.86045,
+          "aot": 2160.979455,
+          "used": 2913.483376
+        }
+      },
+      {
+        "mode": "stock",
+        "wall": 4.733180073002586,
+        "cpu": 6.930836,
+        "other_cpus": 14.505926869697253,
+        "instructions": 41432895123,
+        "trace_ms": {}
+      }
+    ],
+    [
+      {
+        "mode": "stock",
+        "wall": 4.222906222974416,
+        "cpu": 6.660862000000001,
+        "other_cpus": 14.418775787343705,
+        "instructions": 41442665554,
+        "trace_ms": {}
+      },
+      {
+        "mode": "new",
+        "wall": 3.707748703978723,
+        "cpu": 6.470854,
+        "other_cpus": 14.237519911573878,
+        "instructions": 39997709612,
+        "trace_ms": {
+          "send": 96.257696,
+          "checked": 1663.187879,
+          "optimize": 612.713257,
+          "wasm": 356.601755,
+          "aot": 1946.545805,
+          "used": 3032.882244
+        }
+      },
+      {
+        "mode": "fork",
+        "wall": 3.3198800050013233,
+        "cpu": 6.469268,
+        "other_cpus": 14.024823767691984,
+        "instructions": 39951609118,
+        "trace_ms": {
+          "parent": 10.704,
+          "child": 10.874,
+          "aot": 475.489,
+          "checked": 959.389,
+          "ready": 2599.048,
+          "used": 2697.638
+        }
+      }
+    ],
+    [
+      {
+        "mode": "new",
+        "wall": 2.955628302996047,
+        "cpu": 6.453214,
+        "other_cpus": 13.725266454816758,
+        "instructions": 39983760007,
+        "trace_ms": {
+          "send": 22.678625,
+          "checked": 1013.649488,
+          "optimize": 192.830962,
+          "wasm": 233.405413,
+          "aot": 2054.000484,
+          "used": 2543.622413
+        }
+      },
+      {
+        "mode": "stock",
+        "wall": 5.09031788399443,
+        "cpu": 7.072743,
+        "other_cpus": 14.599728090399017,
+        "instructions": 41433364953,
+        "trace_ms": {}
+      },
+      {
+        "mode": "fork",
+        "wall": 5.036028010013979,
+        "cpu": 6.801455000000001,
+        "other_cpus": 14.648160187604677,
+        "instructions": 39959294535,
+        "trace_ms": {
+          "parent": 8.399,
+          "child": 8.973,
+          "aot": 808.158,
+          "checked": 2003.322,
+          "ready": 4324.982,
+          "used": 4579.505
+        }
+      }
+    ],
+    [
+      {
+        "mode": "fork",
+        "wall": 6.267766308010323,
+        "cpu": 6.917398,
+        "other_cpus": 14.895673739575896,
+        "instructions": 39961321045,
+        "trace_ms": {
+          "parent": 9.949,
+          "child": 11.286,
+          "aot": 1010.414,
+          "checked": 2464.058,
+          "ready": 5126.292,
+          "used": 5369.222
+        }
+      },
+      {
+        "mode": "stock",
+        "wall": 6.937761303997831,
+        "cpu": 7.156496,
+        "other_cpus": 14.964986463323593,
+        "instructions": 41441373575,
+        "trace_ms": {}
+      },
+      {
+        "mode": "new",
+        "wall": 5.109386854019249,
+        "cpu": 6.989039,
+        "other_cpus": 14.624252015911505,
+        "instructions": 39967054983,
+        "trace_ms": {
+          "send": 64.586649,
+          "checked": 2602.58238,
+          "optimize": 308.82493,
+          "wasm": 283.091717,
+          "aot": 3732.692271,
+          "used": 4429.480763
+        }
+      }
+    ],
+    [
+      {
+        "mode": "stock",
+        "wall": 6.365834167983849,
+        "cpu": 7.1392940000000005,
+        "other_cpus": 14.879543434601507,
+        "instructions": 41444463949,
+        "trace_ms": {}
+      },
+      {
+        "mode": "fork",
+        "wall": 6.406841338990489,
+        "cpu": 7.073949,
+        "other_cpus": 14.895959795228354,
+        "instructions": 39949266243,
+        "trace_ms": {
+          "parent": 27.297,
+          "child": 27.69,
+          "aot": 1144.19,
+          "checked": 2009.093,
+          "ready": 5093.9,
+          "used": 5515.713
+        }
+      },
+      {
+        "mode": "new",
+        "wall": 6.537475741992239,
+        "cpu": 7.113859,
+        "other_cpus": 14.91189334344951,
+        "instructions": 39966697609,
+        "trace_ms": {
+          "send": 78.829048,
+          "checked": 3103.108856,
+          "optimize": 641.318498,
+          "wasm": 554.325556,
+          "aot": 4203.134927,
+          "used": 5515.032869
+        }
+      }
+    ],
+    [
+      {
+        "mode": "new",
+        "wall": 5.538864264002768,
+        "cpu": 6.864623,
+        "other_cpus": 14.763925076025858,
+        "instructions": 39976290424,
+        "trace_ms": {
+          "send": 27.958326,
+          "checked": 2931.666916,
+          "optimize": 203.446632,
+          "wasm": 314.017437,
+          "aot": 3897.900545,
+          "used": 4526.036718
+        }
+      },
+      {
+        "mode": "fork",
+        "wall": 7.196808652020991,
+        "cpu": 7.1309689999999994,
+        "other_cpus": 15.000958927767325,
+        "instructions": 39951673941,
+        "trace_ms": {
+          "parent": 24.29,
+          "child": 24.72,
+          "aot": 1195.772,
+          "checked": 2325.568,
+          "ready": 6432.778,
+          "used": 6608.639
+        }
+      },
+      {
+        "mode": "stock",
+        "wall": 6.893083458999172,
+        "cpu": 7.3254150000000005,
+        "other_cpus": 14.922869512866647,
+        "instructions": 41441839527,
+        "trace_ms": {}
+      }
+    ],
+    [
+      {
+        "mode": "fork",
+        "wall": 5.073209718015278,
+        "cpu": 7.113958,
+        "other_cpus": 14.58958846845404,
+        "instructions": 39958919974,
+        "trace_ms": {
+          "parent": 13.879,
+          "child": 13.975,
+          "aot": 695.157,
+          "checked": 1999.483,
+          "ready": 4002.94,
+          "used": 4211.608
+        }
+      },
+      {
+        "mode": "new",
+        "wall": 5.739895585982595,
+        "cpu": 6.993715,
+        "other_cpus": 14.78185164330986,
+        "instructions": 39979101773,
+        "trace_ms": {
+          "send": 79.532138,
+          "checked": 1971.175161,
+          "optimize": 795.521679,
+          "wasm": 386.697178,
+          "aot": 3348.482914,
+          "used": 4648.215758
+        }
+      },
+      {
+        "mode": "stock",
+        "wall": 5.447449256986147,
+        "cpu": 7.039968999999999,
+        "other_cpus": 14.693120986360688,
+        "instructions": 41432625761,
+        "trace_ms": {}
+      }
+    ],
+    [
+      {
+        "mode": "stock",
+        "wall": 6.61795353400521,
+        "cpu": 7.245285,
+        "other_cpus": 14.90260010035267,
+        "instructions": 41445233766,
+        "trace_ms": {}
+      },
+      {
+        "mode": "new",
+        "wall": 3.5506268640165217,
+        "cpu": 6.551353,
+        "other_cpus": 14.132334633219822,
+        "instructions": 39979387542,
+        "trace_ms": {
+          "send": 43.163759,
+          "checked": 1843.471148,
+          "optimize": 194.104945,
+          "wasm": 257.023618,
+          "aot": 2197.644791,
+          "used": 2717.270713
+        }
+      },
+      {
+        "mode": "fork",
+        "wall": 3.3284289650036953,
+        "cpu": 6.432336,
+        "other_cpus": 14.03595044125312,
+        "instructions": 39946993079,
+        "trace_ms": {
+          "parent": 9.835,
+          "child": 10.188,
+          "aot": 785.57,
+          "checked": 1247.828,
+          "ready": 2812.181,
+          "used": 2941.242
+        }
+      }
+    ],
+    [
+      {
+        "mode": "new",
+        "wall": 3.8607500820071436,
+        "cpu": 6.541046,
+        "other_cpus": 14.300059011148871,
+        "instructions": 39964924192,
+        "trace_ms": {
+          "send": 56.856032,
+          "checked": 1881.894492,
+          "optimize": 343.644758,
+          "wasm": 271.849525,
+          "aot": 2540.675118,
+          "used": 3236.119691
+        }
+      },
+      {
+        "mode": "stock",
+        "wall": 5.903831475006882,
+        "cpu": 6.839022,
+        "other_cpus": 14.839681378244508,
+        "instructions": 41441710860,
+        "trace_ms": {}
+      },
+      {
+        "mode": "fork",
+        "wall": 4.705981845996575,
+        "cpu": 6.553109,
+        "other_cpus": 14.606280527494167,
+        "instructions": 39949617102,
+        "trace_ms": {
+          "parent": 8.201,
+          "child": 10.184,
+          "aot": 1295.913,
+          "checked": 2248.384,
+          "ready": 3952.048,
+          "used": 4134.48
+        }
+      }
+    ],
+    [
+      {
+        "mode": "fork",
+        "wall": 3.350005123007577,
+        "cpu": 6.347499,
+        "other_cpus": 14.087292188278399,
+        "instructions": 39948744814,
+        "trace_ms": {
+          "parent": 5.773,
+          "child": 6.127,
+          "aot": 406.497,
+          "checked": 1013.09,
+          "ready": 2422.003,
+          "used": 2589.811
+        }
+      },
+      {
+        "mode": "stock",
+        "wall": 6.8513999480055645,
+        "cpu": 7.128138,
+        "other_cpus": 14.956339255863492,
+        "instructions": 41434958492,
+        "trace_ms": {}
+      },
+      {
+        "mode": "new",
+        "wall": 4.80113367701415,
+        "cpu": 7.090887,
+        "other_cpus": 14.521385508119856,
+        "instructions": 39995592107,
+        "trace_ms": {
+          "send": 145.3914,
+          "checked": 1804.457207,
+          "optimize": 367.642739,
+          "wasm": 347.519645,
+          "aot": 2985.072143,
+          "used": 3886.667075
+        }
+      }
+    ]
+  ]
+}

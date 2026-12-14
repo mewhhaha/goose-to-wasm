@@ -1,0 +1,137 @@
+{
+  "stage9": {
+    "parse": 951333349,
+    "type": 2636981661,
+    "lifetime": 5171452014,
+    "send": 7669582,
+    "opt": 2008761534,
+    "emit": 3537482309,
+    "sha256": "679f8fbaf727c76bad8995db32a285b753a61fd19da110173001a69e378bdfe6"
+  },
+  "stage11": {
+    "parse": 951334711,
+    "type": 2571079452,
+    "lifetime": 4970838245,
+    "send": 7669624,
+    "opt": 2008761563,
+    "emit": 3537456261,
+    "sha256": "08a866b29efacc8207bacced57c290ab8e3d9e3eaa55fff5b37eb4709fa15232"
+  },
+  "sh9prior": {
+    "parse": 951336590,
+    "type": 2636981429,
+    "lifetime": 5033889268,
+    "send": 7669608,
+    "opt": 2008761427,
+    "emit": 3537462614,
+    "sha256": "a20f44f1064ca4d053a0e7bc21053cda34d365a4b6d96e8fc492d122a8e10ca2"
+  },
+  "fl10priorbvaldisjoint": {
+    "parse": 951336100,
+    "type": 2571079409,
+    "lifetime": 4922261763,
+    "send": 7669590,
+    "opt": 2008761151,
+    "emit": 3537438130,
+    "sha256": "e4f748d43489ff410d870c1e99e5eb1c9175d3f5bbc061f911d8ee465412ddd1"
+  },
+  "fl10priorbvaldisjointasklastmemo": {
+    "parse": 951332361,
+    "type": 2571079056,
+    "lifetime": 4808419385,
+    "send": 7669230,
+    "opt": 2008761399,
+    "emit": 3537439181,
+    "sha256": "bc1aebb2158f3a6a324f7eccca6c502a2c409fb5d41599a5237043dd10502e76"
+  },
+  "mod10snapidx": {
+    "parse": 951334748,
+    "type": 2636981203,
+    "lifetime": 5171533611,
+    "send": 7669150,
+    "opt": 2008761286,
+    "emit": 3537432177,
+    "sha256": "eca53dd342ede9ef1099e3f3d36897127bc43fbe6d4b36cda7c5d67de6723119"
+  },
+  "mod10snaprest": {
+    "parse": 951332715,
+    "type": 2636981171,
+    "lifetime": 5167637006,
+    "send": 7669618,
+    "opt": 2008761166,
+    "emit": 3537447324,
+    "sha256": "aa630ff30b7e1651f00d011b42682d94f56d8092e3013b34d7e054aba5704998"
+  },
+  "mod10snaprestfwd": {
+    "parse": 951335818,
+    "type": 2636981287,
+    "lifetime": 5145440607,
+    "send": 7669236,
+    "opt": 2008761209,
+    "emit": 3537467170,
+    "sha256": "f27a20c4d686e47380f82e064ef0cfe5f45e63adeb8f12f9bc0d4da09c802960"
+  },
+  "mod10snaprestfwdbnd": {
+    "parse": 951332971,
+    "type": 2636981098,
+    "lifetime": 4095911931,
+    "send": 7669713,
+    "opt": 2008761181,
+    "emit": 3537452422,
+    "sha256": "c86e69a6495340e77038872e484e301b4e26cfe89d4228a3bbeb8caf494655b6"
+  },
+  "st11head0once0": {
+    "parse": 951335982,
+    "type": 2571079176,
+    "lifetime": 4821899978,
+    "send": 7669086,
+    "opt": 2008761314,
+    "emit": 3537486089,
+    "sha256": "d3c186f1632d5b7645bd8bdb8c83474ec0efd6b4c0b49e72eb93364c56681e43"
+  },
+  "st11head0": {
+    "parse": 951332632,
+    "type": 2571079249,
+    "lifetime": 4925577379,
+    "send": 7669165,
+    "opt": 2008761407,
+    "emit": 3537455693,
+    "sha256": "f21a0bf0f4542585896ee3429c4bb8edba56abb3be106236c78cab14f0f071bd"
+  },
+  "st11head1": {
+    "parse": 951336873,
+    "type": 2571079690,
+    "lifetime": 4823381729,
+    "send": 7669608,
+    "opt": 2008761399,
+    "emit": 3537471241,
+    "sha256": "70bc7d66489199656cfa3d1df5859053a172987f474793dcdb1d3775341438d5"
+  },
+  "st11head12": {
+    "parse": 951332981,
+    "type": 2571079465,
+    "lifetime": 4970837994,
+    "send": 7669090,
+    "opt": 2008761381,
+    "emit": 3537476104,
+    "sha256": "7028637cc35594fb6c6af680b2cf417d9aa6dbe93fc4dff4237abf5a92448b1e"
+  },
+  "st11same": {
+    "parse": 951335649,
+    "type": 2571079728,
+    "lifetime": 4879123241,
+    "send": 7669533,
+    "opt": 2008761351,
+    "emit": 3537462043,
+    "sha256": "8b0afead5c32a2e0ffa58dab225e2ba2c182b63d221bb787ee68f8472868e122"
+  },
+  "st11part": {
+    "parse": 951332625,
+    "type": 2571079547,
+    "lifetime": 4951806296,
+    "send": 7669086,
+    "opt": 2008761332,
+    "emit": 3537443948,
+    "sha256": "2cf6dc4c67a5d456ac3a3f07467dc550af2c3f66c7afd25a676c8237efcdb5a5"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "compiler": "503f7f7d31a3e611bad98923bdf46129c8be3c6c4f308ddf37261dbcc6b8521f",
+  "runner": "3fa87135ccf51090ad85f63369d2c8a2e3440342f52aa4ab612f34ed1d70263f",
+  "cases": {
+    "stage20g": {
+      "parse": 928691861,
+      "type": 2311697052,
+      "lifetime": 3892106537,
+      "send": 5176735,
+      "opt": 1679620007,
+      "emit": 2943057423,
+      "sha256": "e930d2b8253edd665e430a8c4e50cf6b633cd64ff4f0a7dcb4b73bd0b48d2d0b"
+    },
+    "trialsafe28": {
+      "parse": 747873336,
+      "type": 2305972187,
+      "lifetime": 3892105949,
+      "send": 5172464,
+      "opt": 1679619242,
+      "emit": 2943056855,
+      "sha256": "fa693e76a6695c9076014d08738b46cf0103d73c52ae543c0465829fbcacd97e"
+    },
+    "tsimple29": {
+      "parse": 747870383,
+      "type": 2299942971,
+      "lifetime": 3892106022,
+      "send": 5174620,
+      "opt": 1679619199,
+      "emit": 2943035374,
+      "sha256": "96623bf198e9cbafb649bbb3fd14cfb13b5859d8e2f446de5389ba78a48d9846"
+    },
+    "tonlyglob29": {
+      "parse": 747873202,
+      "type": 2297553005,
+      "lifetime": 3892105195,
+      "send": 5172991,
+      "opt": 1679619972,
+      "emit": 2943059585,
+      "sha256": "8772db0b4fb239c374ffddbd3f29e6722774649a795510b07ccb3c7ecc0e1705"
+    },
+    "trialsafe28env": {
+      "parse": 747891380,
+      "type": 2163797006,
+      "lifetime": 3892108625,
+      "send": 5172129,
+      "opt": 1679621135,
+      "emit": 2943070446,
+      "sha256": "0447dbff1dea4e7faac735733304a68b0d8d3ad28c06b16092b70eb1b599928c"
+    },
+    "tlean29": {
+      "parse": 747873252,
+      "type": 2195207894,
+      "lifetime": 3892104867,
+      "send": 5170957,
+      "opt": 1679620770,
+      "emit": 2943060542,
+      "sha256": "c4f30f87ab5ce5f736a87bbb8c9ac2364a13ac1c9f60ad8a8c01502be67da521"
+    },
+    "stage29g": {
+      "parse": 744037263,
+      "type": 2198916323,
+      "lifetime": 3892105099,
+      "send": 5314870,
+      "opt": 1679620824,
+      "emit": 2943062786,
+      "sha256": "484ff88da60ca55133ef9b27a2371ef456f4effbfdbd2605989be442ea3145cb"
+    }
+  }
+}

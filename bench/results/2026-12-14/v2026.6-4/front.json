@@ -1,0 +1,137 @@
+{
+  "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+  "compiler": "v2026.6-4 (Snapshot 93, Clang-23 PGO, in-process wtime-aot)",
+  "trials": [
+    {
+      "mode": "direct",
+      "round": 1,
+      "wall": 0.2692784760147333,
+      "cpu": 0.6158239999999999,
+      "loadavg_start": 3.14892578125,
+      "other_cpus": 0.0,
+      "instructions": 4686058331,
+      "rss_kib": 565576,
+      "bytes": 9810934,
+      "sha256": "7b6e9c100c0cf634d025ab118c3882e2d2d9d6362ea9477739b01da0a94d559a"
+    },
+    {
+      "mode": "aot",
+      "round": 1,
+      "wall": 0.5469204370165244,
+      "cpu": 4.918069999999999,
+      "loadavg_start": 3.14892578125,
+      "other_cpus": 0.0035288495270411817,
+      "instructions": 34548532136,
+      "rss_kib": 1131736,
+      "bytes": 19555336,
+      "sha256": "a94e27d92343172876f685c5bd0a3ec50e11e66be200da59b7973957dc4ed65b"
+    },
+    {
+      "mode": "aot",
+      "round": 2,
+      "wall": 0.5486577799892984,
+      "cpu": 4.89684,
+      "loadavg_start": 3.14892578125,
+      "other_cpus": 0.09689099773931946,
+      "instructions": 34551509036,
+      "rss_kib": 1122568,
+      "bytes": 19555336,
+      "sha256": "a94e27d92343172876f685c5bd0a3ec50e11e66be200da59b7973957dc4ed65b"
+    },
+    {
+      "mode": "direct",
+      "round": 2,
+      "wall": 0.26908439601538703,
+      "cpu": 0.6188259999999999,
+      "loadavg_start": 3.14892578125,
+      "other_cpus": 0.004362943853837218,
+      "instructions": 4685970173,
+      "rss_kib": 564520,
+      "bytes": 9810934,
+      "sha256": "7b6e9c100c0cf634d025ab118c3882e2d2d9d6362ea9477739b01da0a94d559a"
+    },
+    {
+      "mode": "direct",
+      "round": 3,
+      "wall": 0.27619490399956703,
+      "cpu": 0.6205399999999999,
+      "loadavg_start": 3.14892578125,
+      "other_cpus": 0.03425117462795856,
+      "instructions": 4685970643,
+      "rss_kib": 563536,
+      "bytes": 9810934,
+      "sha256": "7b6e9c100c0cf634d025ab118c3882e2d2d9d6362ea9477739b01da0a94d559a"
+    },
+    {
+      "mode": "aot",
+      "round": 3,
+      "wall": 0.5556138979736716,
+      "cpu": 4.863303,
+      "loadavg_start": 3.14892578125,
+      "other_cpus": 0.1740363232730529,
+      "instructions": 34543466691,
+      "rss_kib": 1120540,
+      "bytes": 19555336,
+      "sha256": "a94e27d92343172876f685c5bd0a3ec50e11e66be200da59b7973957dc4ed65b"
+    },
+    {
+      "mode": "aot",
+      "round": 4,
+      "wall": 0.5619230879819952,
+      "cpu": 4.904751,
+      "loadavg_start": 3.14892578125,
+      "other_cpus": 0.48983393917922813,
+      "instructions": 34556073405,
+      "rss_kib": 1127728,
+      "bytes": 19555336,
+      "sha256": "a94e27d92343172876f685c5bd0a3ec50e11e66be200da59b7973957dc4ed65b"
+    },
+    {
+      "mode": "direct",
+      "round": 4,
+      "wall": 0.2674045090097934,
+      "cpu": 0.6090439999999999,
+      "loadavg_start": 4.25830078125,
+      "other_cpus": 0.0035751075146601523,
+      "instructions": 4685967492,
+      "rss_kib": 563644,
+      "bytes": 9810934,
+      "sha256": "7b6e9c100c0cf634d025ab118c3882e2d2d9d6362ea9477739b01da0a94d559a"
+    },
+    {
+      "mode": "direct",
+      "round": 5,
+      "wall": 0.26985485199838877,
+      "cpu": 0.614254,
+      "loadavg_start": 4.25830078125,
+      "other_cpus": 0.20657771951355194,
+      "instructions": 4686055181,
+      "rss_kib": 565004,
+      "bytes": 9810934,
+      "sha256": "7b6e9c100c0cf634d025ab118c3882e2d2d9d6362ea9477739b01da0a94d559a"
+    },
+    {
+      "mode": "aot",
+      "round": 5,
+      "wall": 0.5546406380017288,
+      "cpu": 4.91353,
+      "loadavg_start": 4.25830078125,
+      "other_cpus": 0.17393244051508205,
+      "instructions": 34559298335,
+      "rss_kib": 1128364,
+      "bytes": 19555336,
+      "sha256": "a94e27d92343172876f685c5bd0a3ec50e11e66be200da59b7973957dc4ed65b"
+    }
+  ],
+  "reference": {
+    "mode": "upstream",
+    "round": 1,
+    "wall": 260.5084763629711,
+    "cpu": 258.545181,
+    "loadavg_start": 2.70849609375,
+    "other_cpus": 1.8029156884153195,
+    "rss_kib": 3569548,
+    "bytes": 8469592,
+    "sha256": "023b085b71a28bf8a1c932873f10fc919d0495c8b731589a3370b7d45344e43c"
+  }
+}

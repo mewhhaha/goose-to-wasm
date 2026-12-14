@@ -1,0 +1,141 @@
+{
+  "schema": "goose-qualification-v1",
+  "started": "2026-12-12T18:32:51+0100",
+  "head": "acf4d2d27f271a236cecf43af50977c4ce1559e0",
+  "dirty": true,
+  "since": "origin/main",
+  "units_pass": false,
+  "stages": [
+    {
+      "stage": "bootstrap",
+      "exit": 0,
+      "seconds": 2.6
+    },
+    {
+      "stage": "conformance",
+      "exit": 0,
+      "seconds": 360.8,
+      "summary": "{'selected': 11719, 'passed': 11717, 'failed': 2}",
+      "gaps": "{'open_gaps': 2, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+      "native_cache": "{'native_builds': 3822, 'cache_hits': 1512}"
+    },
+    {
+      "stage": "native-checks",
+      "exit": 0,
+      "seconds": 26.2,
+      "summary": "54 steps ok"
+    },
+    {
+      "stage": "conformance-memory64",
+      "exit": 0,
+      "seconds": 74.5,
+      "summary": "{'selected': 4779, 'passed': 4773, 'failed': 6}",
+      "gaps": "{'open_gaps': 6, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+      "native_cache": "{'native_builds': 0, 'cache_hits': 0}"
+    },
+    {
+      "stage": "equivalence",
+      "exit": 0,
+      "seconds": 85.0,
+      "summary": "{\"compared\": 10721, \"differing\": 0, \"seconds\": {\"baseline\": 125.888, \"candidate\": 124.003}}",
+      "differing": []
+    },
+    {
+      "stage": "unit-tests",
+      "exit": 1,
+      "seconds": 209.5
+    }
+  ],
+  "bootstrap": {
+    "fixed_point": true,
+    "generated_c_sha256": "a952d911a86a04fd43bef101ce99f91468fa070156211028d7eb9fb3f29a4d56",
+    "next_generation_c_sha256": "1c7b29c5ff0034f895dda5a4b3147c74209687e99dc05bb7d110598c7bde110e",
+    "third_generation_c_sha256": "1c7b29c5ff0034f895dda5a4b3147c74209687e99dc05bb7d110598c7bde110e",
+    "executable_sha256": "14875681eceaf3e861b87c96351a0516c7d2019fc75d8576cc317a4f97e7e3d4",
+    "profile_used": false,
+    "cached": {
+      "build-seed": true,
+      "build-goose": true,
+      "build-next-generation": true
+    }
+  },
+  "seconds": 363.5,
+  "status": "failed",
+  "failed": [
+    "unit-tests"
+  ],
+  "notes": [
+    "Standard compiler qualification with the pre-change driver and runner. The worker-only FFI path is exercised by checks.json.",
+    "The first unit run lacked a checkout-local .venv and used Node 24.19.0 without JSPI. All affected cases were repeated with the project Python and Node 26.13.1 as applicable."
+  ],
+  "initial_unit_summary": [
+    "ERROR: test_flat_from_bytes_and_diverging_ref (tests.test_slice_pool_backends.DirectWasmReusableSlicePools.test_flat_from_bytes_and_diverging_ref)",
+    "ERROR: test_slice_pool_aborts_on_foreign_and_negative (tests.test_slice_pool_backends.DirectWasmReusableSlicePools.test_slice_pool_aborts_on_foreign_and_negative)",
+    "ERROR: test_slice_pool_alloc_free_coalesce_realloc_and_rebind (tests.test_slice_pool_backends.DirectWasmReusableSlicePools.test_slice_pool_alloc_free_coalesce_realloc_and_rebind)",
+    "FAIL: test_contained_abort_and_self_wait (tests.test_wasm_threads.DirectWasmThreadsTests.test_contained_abort_and_self_wait) (host='node')",
+    "FAIL: test_contained_abort_and_self_wait (tests.test_wasm_threads.DirectWasmThreadsTests.test_contained_abort_and_self_wait) (host='host/web', worker_shim=False)",
+    "FAIL: test_contained_abort_and_self_wait (tests.test_wasm_threads.DirectWasmThreadsTests.test_contained_abort_and_self_wait) (host='host/web', worker_shim=True)",
+    "FAIL: test_host_controlled_threads_and_rich_queues (tests.test_wasm_threads.DirectWasmThreadsTests.test_host_controlled_threads_and_rich_queues) (mode='wasm32-O2', host='node', threads=1)",
+    "FAIL: test_host_controlled_threads_and_rich_queues (tests.test_wasm_threads.DirectWasmThreadsTests.test_host_controlled_threads_and_rich_queues) (mode='wasm32-O2', host='host/web', worker_shim=False, threads=1)",
+    "FAIL: test_host_controlled_threads_and_rich_queues (tests.test_wasm_threads.DirectWasmThreadsTests.test_host_controlled_threads_and_rich_queues) (mode='wasm32-O2', host='host/web', worker_shim=True, threads=1)",
+    "FAIL: test_host_controlled_threads_and_rich_queues (tests.test_wasm_threads.DirectWasmThreadsTests.test_host_controlled_threads_and_rich_queues) (mode='wasm32-O2', host='node', threads=4)",
+    "FAIL: test_host_controlled_threads_and_rich_queues (tests.test_wasm_threads.DirectWasmThreadsTests.test_host_controlled_threads_and_rich_queues) (mode='wasm32-O2', host='host/web', worker_shim=False, threads=4)",
+    "FAIL: test_host_controlled_threads_and_rich_queues (tests.test_wasm_threads.DirectWasmThreadsTests.test_host_controlled_threads_and_rich_queues) (mode='wasm32-O2', host='host/web', worker_shim=True, threads=4)",
+    "FAIL: test_host_controlled_threads_and_rich_queues (tests.test_wasm_threads.DirectWasmThreadsTests.test_host_controlled_threads_and_rich_queues) (mode='wasm64-O2', host='node', threads=1)",
+    "FAIL: test_host_controlled_threads_and_rich_queues (tests.test_wasm_threads.DirectWasmThreadsTests.test_host_controlled_threads_and_rich_queues) (mode='wasm64-O2', host='host/web', worker_shim=False, threads=1)",
+    "FAIL: test_host_controlled_threads_and_rich_queues (tests.test_wasm_threads.DirectWasmThreadsTests.test_host_controlled_threads_and_rich_queues) (mode='wasm64-O2', host='host/web', worker_shim=True, threads=1)",
+    "FAIL: test_host_controlled_threads_and_rich_queues (tests.test_wasm_threads.DirectWasmThreadsTests.test_host_controlled_threads_and_rich_queues) (mode='wasm64-O2', host='node', threads=4)",
+    "FAIL: test_host_controlled_threads_and_rich_queues (tests.test_wasm_threads.DirectWasmThreadsTests.test_host_controlled_threads_and_rich_queues) (mode='wasm64-O2', host='host/web', worker_shim=False, threads=4)",
+    "FAIL: test_host_controlled_threads_and_rich_queues (tests.test_wasm_threads.DirectWasmThreadsTests.test_host_controlled_threads_and_rich_queues) (mode='wasm64-O2', host='host/web', worker_shim=True, threads=4)",
+    "FAIL: test_independent_worker_memories_exceed_single_module_cap (tests.test_wasm_threads.DirectWasmThreadsTests.test_independent_worker_memories_exceed_single_module_cap) (host='node')",
+    "FAIL: test_js_fatal_exit_and_abort_wake_blocked_worker (tests.test_wasm_threads.DirectWasmThreadsTests.test_js_fatal_exit_and_abort_wake_blocked_worker) (kind='exit', host='node', mode='sab')",
+    "FAIL: test_js_fatal_exit_and_abort_wake_blocked_worker (tests.test_wasm_threads.DirectWasmThreadsTests.test_js_fatal_exit_and_abort_wake_blocked_worker) (kind='exit', host='web', mode='sab')",
+    "FAIL: test_js_fatal_exit_and_abort_wake_blocked_worker (tests.test_wasm_threads.DirectWasmThreadsTests.test_js_fatal_exit_and_abort_wake_blocked_worker) (kind='abort', host='node', mode='sab')",
+    "FAIL: test_js_fatal_exit_and_abort_wake_blocked_worker (tests.test_wasm_threads.DirectWasmThreadsTests.test_js_fatal_exit_and_abort_wake_blocked_worker) (kind='abort', host='web', mode='sab')",
+    "FAIL: test_js_fatal_exit_and_abort_wake_blocked_worker (tests.test_wasm_threads.DirectWasmThreadsTests.test_js_fatal_exit_and_abort_wake_blocked_worker) (kind='exit', host='node', mode='xfer')",
+    "FAIL: test_js_fatal_exit_and_abort_wake_blocked_worker (tests.test_wasm_threads.DirectWasmThreadsTests.test_js_fatal_exit_and_abort_wake_blocked_worker) (kind='exit', host='web', mode='xfer')",
+    "FAIL: test_js_fatal_exit_and_abort_wake_blocked_worker (tests.test_wasm_threads.DirectWasmThreadsTests.test_js_fatal_exit_and_abort_wake_blocked_worker) (kind='abort', host='node', mode='xfer')",
+    "FAIL: test_js_fatal_exit_and_abort_wake_blocked_worker (tests.test_wasm_threads.DirectWasmThreadsTests.test_js_fatal_exit_and_abort_wake_blocked_worker) (kind='abort', host='web', mode='xfer')",
+    "FAIL: test_js_queue_transport_modes_and_spill_fifo (tests.test_wasm_threads.DirectWasmThreadsTests.test_js_queue_transport_modes_and_spill_fifo) (mode='node-sab')",
+    "FAIL: test_js_queue_transport_modes_and_spill_fifo (tests.test_wasm_threads.DirectWasmThreadsTests.test_js_queue_transport_modes_and_spill_fifo) (mode='node-xfer')",
+    "FAIL: test_js_queue_transport_modes_and_spill_fifo (tests.test_wasm_threads.DirectWasmThreadsTests.test_js_queue_transport_modes_and_spill_fifo) (mode='node-spill-2')",
+    "FAIL: test_js_queue_transport_modes_and_spill_fifo (tests.test_wasm_threads.DirectWasmThreadsTests.test_js_queue_transport_modes_and_spill_fifo) (mode='web-worker-sab')",
+    "FAIL: test_js_queue_transport_modes_and_spill_fifo (tests.test_wasm_threads.DirectWasmThreadsTests.test_js_queue_transport_modes_and_spill_fifo) (mode='web-worker-xfer')",
+    "FAIL: test_js_queue_transport_modes_and_spill_fifo (tests.test_wasm_threads.DirectWasmThreadsTests.test_js_queue_transport_modes_and_spill_fifo) (mode='web-worker-spill-2')",
+    "FAIL: test_js_queue_transport_modes_and_spill_fifo (tests.test_wasm_threads.DirectWasmThreadsTests.test_js_queue_transport_modes_and_spill_fifo) (mode='web-local')",
+    "FAIL: test_large_queue_packet_with_many_regions (tests.test_wasm_threads.DirectWasmThreadsTests.test_large_queue_packet_with_many_regions) (host='node')",
+    "FAIL: test_coroutines_in_threads_native_and_wasm32 (tests.test_v2026_6.GooseV2026_6Parity.test_coroutines_in_threads_native_and_wasm32) (target='wasm32-node', opt=0)",
+    "FAIL: test_coroutines_in_threads_native_and_wasm32 (tests.test_v2026_6.GooseV2026_6Parity.test_coroutines_in_threads_native_and_wasm32) (target='wasm32-node', opt=2)",
+    "Ran 247 tests in 209.285s",
+    "FAILED (failures=34, errors=3, skipped=1)"
+  ],
+  "reruns": {
+    "pools": [
+      "test_flat_from_bytes_and_diverging_ref (tests.test_slice_pool_backends.DirectWasmReusableSlicePools.test_flat_from_bytes_and_diverging_ref) ... ok",
+      "test_slice_pool_aborts_on_foreign_and_negative (tests.test_slice_pool_backends.DirectWasmReusableSlicePools.test_slice_pool_aborts_on_foreign_and_negative) ... ok",
+      "test_slice_pool_alloc_free_coalesce_realloc_and_rebind (tests.test_slice_pool_backends.DirectWasmReusableSlicePools.test_slice_pool_alloc_free_coalesce_realloc_and_rebind) ... ok",
+      "",
+      "----------------------------------------------------------------------",
+      "Ran 3 tests in 1.251s",
+      "",
+      "OK"
+    ],
+    "node": [
+      "test_contained_abort_and_self_wait (tests.test_wasm_threads.DirectWasmThreadsTests.test_contained_abort_and_self_wait) ... ok",
+      "test_host_controlled_threads_and_rich_queues (tests.test_wasm_threads.DirectWasmThreadsTests.test_host_controlled_threads_and_rich_queues) ... ok",
+      "test_independent_worker_memories_exceed_single_module_cap (tests.test_wasm_threads.DirectWasmThreadsTests.test_independent_worker_memories_exceed_single_module_cap) ... ok",
+      "test_js_fatal_exit_and_abort_wake_blocked_worker (tests.test_wasm_threads.DirectWasmThreadsTests.test_js_fatal_exit_and_abort_wake_blocked_worker) ... ok",
+      "test_js_queue_transport_modes_and_spill_fifo (tests.test_wasm_threads.DirectWasmThreadsTests.test_js_queue_transport_modes_and_spill_fifo) ... ok",
+      "test_js_transferables_and_non_coi_fallback_contract (tests.test_wasm_threads.DirectWasmThreadsTests.test_js_transferables_and_non_coi_fallback_contract) ... ok",
+      "test_large_queue_packet_with_many_regions (tests.test_wasm_threads.DirectWasmThreadsTests.test_large_queue_packet_with_many_regions) ... ok",
+      "test_non_threaded_module_has_no_thread_abi (tests.test_wasm_threads.DirectWasmThreadsTests.test_non_threaded_module_has_no_thread_abi) ... ok",
+      "test_worker_region_profile_merges_worker_peaks (tests.test_wasm_threads.DirectWasmThreadsTests.test_worker_region_profile_merges_worker_peaks) ... ok",
+      "test_coroutines_in_threads_native_and_wasm32 (tests.test_v2026_6.GooseV2026_6Parity.test_coroutines_in_threads_native_and_wasm32) ... ok",
+      "",
+      "----------------------------------------------------------------------",
+      "Ran 10 tests in 7.972s",
+      "",
+      "OK"
+    ]
+  }
+}

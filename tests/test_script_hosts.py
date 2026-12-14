@@ -134,6 +134,32 @@ class HostCase(unittest.TestCase):
         return json.loads(result.stdout)
 
 
+class NodeBatch(HostCase):
+    def test_isolated_arguments_memory_and_exit(self):
+        module = self.module("jobs.wasm", wasmtime.wat2wasm("""(module
+          (import "env" "gs_os_arg_count" (func $argc (result i64)))
+          (import "goose" "print_i64" (func $print (param i64)))
+          (import "wasi_snapshot_preview1" "proc_exit" (func $exit (param i32)))
+          (memory (export "memory") 1)
+          (func (export "_start")
+            (call $print (i64.add (call $argc) (i64.load (i32.const 0))))
+            (i64.store (i32.const 0) (i64.const 10))
+            (if (i64.eq (call $argc) (i64.const 3)) (then (call $exit (i32.const 7))))))"""))
+        jobs = [[], ["one"], ["two", "three"], []]
+        result = subprocess.run(["node", NODE_HOST, module, "--batch"], capture_output=True,
+                                input=json.dumps(jobs).encode(), timeout=60)
+        self.assertEqual(result.returncode, 7, result.stderr)
+        self.assertEqual(result.stdout, b"123")
+
+    def test_validate_entire_batch_before_starting(self):
+        module = self.module("print.wasm", print_f32_module([0x3F800000]))
+        result = subprocess.run(["node", NODE_HOST, module, "--batch"], capture_output=True,
+                                input=b'[[], [3]]', timeout=60)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"--batch", result.stderr)
+        self.assertEqual(result.stdout, b"")
+
+
 class F32Formatting(HostCase):
     def test_python_helper_matches_native(self):
         for bits, text in F32_TEXT.items():

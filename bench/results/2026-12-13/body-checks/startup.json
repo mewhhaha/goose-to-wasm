@@ -1,0 +1,58 @@
+[
+  {
+    "host": "stock",
+    "sha256": "c371343ef183d12a83c9902236923836ce318bb605556f82b038681055664bc8",
+    "instructions": 14246231601,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 timings: validate=10.40ms admit=1.63ms ssa_opt=1277.97ms(cpu) [l5a=399.91+o5c=878.05] inline_eff=9.92ms regalloc=518.69ms(cpu) elide=0.21ms emit=223.58ms(cpu) link=3.00ms total=163.28ms (fns=2989 reused=0 workers=16 text=10906140B guest_text=10455772B rodata=698784B)"
+  },
+  {
+    "host": "quick",
+    "sha256": "50ff523f9b51ec4a8a85558e1ac3d3642ff32728724732d98658cb3322b028f9",
+    "instructions": 8356666028,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 baseline: direct=0/2989 ops=0/2576550 hot=0 fallback=2989\nwtime-aot x64 timings: validate=16.64ms admit=1.98ms compile=70.22ms link=2.54ms total=93.26ms (fns=2989 workers=16 text=12020492B guest_text=11570124B rodata=697904B)"
+  },
+  {
+    "host": "quick",
+    "sha256": "50ff523f9b51ec4a8a85558e1ac3d3642ff32728724732d98658cb3322b028f9",
+    "instructions": 8356507809,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 baseline: direct=0/2989 ops=0/2576550 hot=0 fallback=2989\nwtime-aot x64 timings: validate=15.90ms admit=1.90ms compile=70.83ms link=2.74ms total=93.20ms (fns=2989 workers=16 text=12020492B guest_text=11570124B rodata=697904B)"
+  },
+  {
+    "host": "stock",
+    "sha256": "c371343ef183d12a83c9902236923836ce318bb605556f82b038681055664bc8",
+    "instructions": 14244492432,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 timings: validate=9.65ms admit=1.86ms ssa_opt=1350.93ms(cpu) [l5a=399.74+o5c=951.19] inline_eff=10.47ms regalloc=541.43ms(cpu) elide=0.25ms emit=262.27ms(cpu) link=3.51ms total=172.62ms (fns=2989 reused=0 workers=16 text=10906140B guest_text=10455772B rodata=698784B)"
+  },
+  {
+    "host": "stock",
+    "sha256": "c371343ef183d12a83c9902236923836ce318bb605556f82b038681055664bc8",
+    "instructions": 14245870077,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 timings: validate=9.94ms admit=1.91ms ssa_opt=1360.12ms(cpu) [l5a=415.23+o5c=944.90] inline_eff=10.78ms regalloc=554.95ms(cpu) elide=0.21ms emit=260.14ms(cpu) link=3.29ms total=174.60ms (fns=2989 reused=0 workers=16 text=10906140B guest_text=10455772B rodata=698784B)"
+  },
+  {
+    "host": "quick",
+    "sha256": "50ff523f9b51ec4a8a85558e1ac3d3642ff32728724732d98658cb3322b028f9",
+    "instructions": 8355981743,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 baseline: direct=0/2989 ops=0/2576550 hot=0 fallback=2989\nwtime-aot x64 timings: validate=15.74ms admit=2.10ms compile=75.71ms link=4.00ms total=99.48ms (fns=2989 workers=16 text=12020492B guest_text=11570124B rodata=697904B)"
+  },
+  {
+    "host": "quick",
+    "sha256": "50ff523f9b51ec4a8a85558e1ac3d3642ff32728724732d98658cb3322b028f9",
+    "instructions": 8356510710,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 baseline: direct=0/2989 ops=0/2576550 hot=0 fallback=2989\nwtime-aot x64 timings: validate=17.31ms admit=2.05ms compile=77.27ms link=3.63ms total=102.10ms (fns=2989 workers=16 text=12020492B guest_text=11570124B rodata=697904B)"
+  },
+  {
+    "host": "stock",
+    "sha256": "c371343ef183d12a83c9902236923836ce318bb605556f82b038681055664bc8",
+    "instructions": 14239205048,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 timings: validate=10.62ms admit=2.04ms ssa_opt=1562.48ms(cpu) [l5a=471.69+o5c=1090.79] inline_eff=13.89ms regalloc=594.18ms(cpu) elide=0.32ms emit=262.20ms(cpu) link=3.05ms total=195.50ms (fns=2989 reused=0 workers=16 text=10906140B guest_text=10455772B rodata=698784B)"
+  }
+]

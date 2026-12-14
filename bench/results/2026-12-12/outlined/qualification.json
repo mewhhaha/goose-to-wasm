@@ -1,0 +1,225 @@
+{
+  "qualify-outline": {
+    "head": "1dfa6be6d63cf13f2d2948c146fb9221c63c0793",
+    "status": "failed",
+    "seconds": 317.6,
+    "units_pass": false,
+    "failed": [
+      "unit-tests"
+    ],
+    "stages": [
+      {
+        "stage": "bootstrap",
+        "exit": 0,
+        "seconds": 162.5
+      },
+      {
+        "stage": "conformance",
+        "exit": 0,
+        "seconds": 85.5,
+        "summary": "{'selected': 11719, 'passed': 11717, 'failed': 2}",
+        "gaps": "{'open_gaps': 2, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+        "native_cache": "{'native_builds': 3822, 'cache_hits': 3758}"
+      },
+      {
+        "stage": "native-checks",
+        "exit": 0,
+        "seconds": 21.6,
+        "summary": "54 steps ok"
+      },
+      {
+        "stage": "conformance-memory64",
+        "exit": 0,
+        "seconds": 77.8,
+        "summary": "{'selected': 4779, 'passed': 4773, 'failed': 6}",
+        "gaps": "{'open_gaps': 6, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+        "native_cache": "{'native_builds': 0, 'cache_hits': 0}"
+      },
+      {
+        "stage": "equivalence",
+        "exit": 0,
+        "seconds": 91.3,
+        "summary": "{\"compared\": 10721, \"differing\": 0, \"seconds\": {\"baseline\": 90.323, \"candidate\": 86.568}}"
+      },
+      {
+        "stage": "unit-tests",
+        "exit": 1,
+        "seconds": 155.1
+      }
+    ],
+    "bootstrap": {
+      "fixed_point": true,
+      "profile_used": false,
+      "cc_sha256": "45460daef8546755e061d5bdbcbe3e0c2bfdf37f5d3cf240cca8e442e7f585f7",
+      "executable_c_sha256": "3a32fe59e485775d28b069285922f42568eea81b5d6e002a30e7144dd8b1614b",
+      "seed_c_sha256": "3b355f158f27ec39bc903dbbeb362570d4fe795a68d451a73f079834d45057a3"
+    },
+    "executable": "e7ce74b6018b2b2d3f51f4a363f070dc1994a27483f900a5eeb62cf81e1d2eb1",
+    "unit_tests": [
+      "FAIL: test_watch_recovers_and_reuses_unchanged_modules (tests.test_incremental_cache.IncrementalCache.test_watch_recovers_and_reuses_unchanged_modules)",
+      "Ran 249 tests in 154.873s",
+      "FAILED (failures=1, skipped=2)"
+    ]
+  },
+  "qualify-watch": {
+    "head": "1dfa6be6d63cf13f2d2948c146fb9221c63c0793",
+    "status": "passed",
+    "seconds": 1066.5,
+    "units_pass": true,
+    "failed": [],
+    "stages": [
+      {
+        "stage": "bootstrap",
+        "exit": 0,
+        "seconds": 314.2
+      },
+      {
+        "stage": "conformance",
+        "exit": 0,
+        "seconds": 127.8,
+        "summary": "{'selected': 11719, 'passed': 11717, 'failed': 2}",
+        "gaps": "{'open_gaps': 2, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+        "native_cache": "{'native_builds': 3822, 'cache_hits': 3758}"
+      },
+      {
+        "stage": "native-checks",
+        "exit": 0,
+        "seconds": 24.0,
+        "summary": "54 steps ok"
+      },
+      {
+        "stage": "conformance-native-units-3",
+        "exit": 0,
+        "seconds": 752.1,
+        "summary": "{'selected': 6940, 'passed': 6940, 'failed': 0}",
+        "gaps": "{'open_gaps': 0, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+        "native_cache": "{'native_builds': 3850, 'cache_hits': 1540}"
+      },
+      {
+        "stage": "conformance-memory64",
+        "exit": 0,
+        "seconds": 185.0,
+        "summary": "{'selected': 4779, 'passed': 4773, 'failed': 6}",
+        "gaps": "{'open_gaps': 6, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+        "native_cache": "{'native_builds': 0, 'cache_hits': 0}"
+      },
+      {
+        "stage": "equivalence",
+        "exit": 1,
+        "seconds": 210.8,
+        "summary": "{\"compared\": 10721, \"differing\": 2, \"seconds\": {\"baseline\": 105.487, \"candidate\": 100.007}}"
+      },
+      {
+        "stage": "unit-tests",
+        "exit": 0,
+        "seconds": 217.8
+      }
+    ],
+    "bootstrap": {
+      "fixed_point": true,
+      "profile_used": false,
+      "cc_sha256": "45460daef8546755e061d5bdbcbe3e0c2bfdf37f5d3cf240cca8e442e7f585f7",
+      "executable_c_sha256": "418c6d2ddbb7e0612b6078bd56963eaa74cec4ebbd3e961267501e4b114c65cf",
+      "seed_c_sha256": "3b355f158f27ec39bc903dbbeb362570d4fe795a68d451a73f079834d45057a3"
+    },
+    "executable": "d82b4ca61139a5482dcc815117479812d8174ba47616939e1f54156acd90654b",
+    "unit_tests": [
+      "Ran 249 tests in 217.367s",
+      "OK (skipped=2)"
+    ]
+  },
+  "qualify-compact": {
+    "head": "1dfa6be6d63cf13f2d2948c146fb9221c63c0793",
+    "status": "passed",
+    "seconds": 830.7,
+    "units_pass": false,
+    "failed": [],
+    "stages": [
+      {
+        "stage": "bootstrap",
+        "exit": 0,
+        "seconds": 205.5
+      },
+      {
+        "stage": "conformance",
+        "exit": 0,
+        "seconds": 625.1,
+        "summary": "{'selected': 11719, 'passed': 11717, 'failed': 2}",
+        "gaps": "{'open_gaps': 2, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+        "native_cache": "{'native_builds': 3822, 'cache_hits': 1512}"
+      },
+      {
+        "stage": "native-checks",
+        "exit": 0,
+        "seconds": 22.3,
+        "summary": "54 steps ok"
+      },
+      {
+        "stage": "conformance-memory64",
+        "exit": 0,
+        "seconds": 512.4,
+        "summary": "{'selected': 4779, 'passed': 4773, 'failed': 6}",
+        "gaps": "{'open_gaps': 6, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+        "native_cache": "{'native_builds': 0, 'cache_hits': 0}"
+      },
+      {
+        "stage": "equivalence",
+        "exit": 0,
+        "seconds": 174.9,
+        "summary": "{\"compared\": 10721, \"differing\": 0, \"seconds\": {\"baseline\": 85.411, \"candidate\": 86.154}}"
+      },
+      {
+        "stage": "unit-tests",
+        "exit": 0,
+        "seconds": 186.3
+      }
+    ],
+    "bootstrap": {
+      "fixed_point": true,
+      "profile_used": false,
+      "cc_sha256": "45460daef8546755e061d5bdbcbe3e0c2bfdf37f5d3cf240cca8e442e7f585f7",
+      "executable_c_sha256": "2caacfae075e816cc69434ebafd651988b25abc468bcc5af856eb7a2ac2a5432",
+      "seed_c_sha256": "3b355f158f27ec39bc903dbbeb362570d4fe795a68d451a73f079834d45057a3"
+    },
+    "executable": "371e9d4cda1c931ad9f01551d10ae427a6cae6f009f9279dec5b3757f1a7c907",
+    "unit_tests": [
+      "Ran 249 tests in 186.030s",
+      "OK (skipped=19)"
+    ]
+  },
+  "outline_unit_repeat": [
+    "FAIL: test_watch_recovers_and_reuses_unchanged_modules (tests.test_incremental_cache.IncrementalCache.test_watch_recovers_and_reuses_unchanged_modules)",
+    "Ran 249 tests in 135.241s",
+    "FAILED (failures=1, skipped=2)"
+  ],
+  "outlined_extra_tests": [
+    "Ran 2 tests in 1.296s",
+    "",
+    "OK"
+  ],
+  "qualify-outline-wasm32": [
+    "{'selected': 4779, 'passed': 4777, 'failed': 2}",
+    "{'open_gaps': 2, 'unexpected_failures': 0, 'fixed_gaps': 0}"
+  ],
+  "qualify-outline-wasm64": [
+    "{'selected': 4779, 'passed': 4773, 'failed': 6}",
+    "{'open_gaps': 6, 'unexpected_failures': 0, 'fixed_gaps': 0}"
+  ],
+  "qualify-compact-wasm32": [
+    "{'selected': 4779, 'passed': 4777, 'failed': 2}",
+    "{'open_gaps': 2, 'unexpected_failures': 0, 'fixed_gaps': 0}"
+  ],
+  "qualify-compact-wasm64": [
+    "{'selected': 4779, 'passed': 4773, 'failed': 6}",
+    "{'open_gaps': 6, 'unexpected_failures': 0, 'fixed_gaps': 0}"
+  ],
+  "plain_goose_check": {
+    "source": "selfhost/main.goose",
+    "compiler": "v2026.6",
+    "exit": 0
+  },
+  "watch_flags": [
+    "--wasm-outline",
+    "--wasm-bundled-host"
+  ]
+}

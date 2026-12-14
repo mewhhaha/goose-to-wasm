@@ -1,0 +1,118 @@
+{
+  "head": "ab9b0c376720c87668ce6366e87f740064b36b6b",
+  "status": "passed",
+  "seconds": 1104.9,
+  "units_pass": false,
+  "failed": [],
+  "stages": [
+    {
+      "stage": "bootstrap",
+      "exit": 0,
+      "seconds": 153.0
+    },
+    {
+      "stage": "conformance",
+      "exit": 0,
+      "seconds": 951.8,
+      "summary": "{'selected': 11719, 'passed': 11717, 'failed': 2}",
+      "gaps": "{'open_gaps': 2, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+      "native_cache": "{'native_builds': 3822, 'cache_hits': 1512}"
+    },
+    {
+      "stage": "native-checks",
+      "exit": 0,
+      "seconds": 16.5,
+      "summary": "54 steps ok"
+    },
+    {
+      "stage": "conformance-memory64",
+      "exit": 0,
+      "seconds": 72.9,
+      "summary": "{'selected': 4779, 'passed': 4773, 'failed': 6}",
+      "gaps": "{'open_gaps': 6, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+      "native_cache": "{'native_builds': 0, 'cache_hits': 0}"
+    },
+    {
+      "stage": "equivalence",
+      "exit": 0,
+      "seconds": 86.9,
+      "summary": "{\"compared\": 10721, \"differing\": 0, \"seconds\": {\"baseline\": 84.001, \"candidate\": 83.624}}"
+    },
+    {
+      "stage": "unit-tests",
+      "exit": 0,
+      "seconds": 170.2
+    }
+  ],
+  "bootstrap": {
+    "fixed_point": true,
+    "profile_used": false,
+    "cc_sha256": "45460daef8546755e061d5bdbcbe3e0c2bfdf37f5d3cf240cca8e442e7f585f7",
+    "executable_c_sha256": "050ad327fb3c600ed71439c978c8cb062882c8fae3068e23add6d2a02d5ddd6e",
+    "seed_c_sha256": "3b355f158f27ec39bc903dbbeb362570d4fe795a68d451a73f079834d45057a3"
+  },
+  "executable": "a27f210011321fe2a07a1486e0e483a38c7e53afa94e43b80f9eb69855ef50d3",
+  "unit_tests": [
+    "Ran 249 tests in 169.964s",
+    "OK (skipped=2)"
+  ],
+  "plain_goose_check": {
+    "source": "selfhost/main.goose",
+    "compiler": "v2026.6",
+    "exit": 0
+  },
+  "watch_flags": [
+    "--wasm-outline",
+    "--wasm-bundled-host"
+  ],
+  "scope-watch": [
+    "test_watch_recovers_and_reuses_unchanged_modules (tests.test_incremental_cache.IncrementalCache.test_watch_recovers_and_reuses_unchanged_modules) ... ok",
+    "test_watch_adds_and_removes_header_publication (tests.test_incremental_cache.IncrementalCache.test_watch_adds_and_removes_header_publication) ... ok",
+    "test_watch_session_inplace_soundness_and_bit_exactness (tests.test_incremental_cache.IncrementalCache.test_watch_session_inplace_soundness_and_bit_exactness)",
+    "Persistent WatchSession stays SHA-256 bit-exact across edits, shifts, src_line, reachability, globals, and error rollbacks. ... ok",
+    "test_watch_hot_splice_soundness_and_bit_exactness (tests.test_incremental_cache.IncrementalCache.test_watch_hot_splice_soundness_and_bit_exactness)",
+    "Batch 1B: CgWatchImage pwrite/writev hot-splice, CG_ENC_LINE, external default lines, ... ok",
+    "test_escapes_closures_enums_and_tuples (tests.test_wasm_sroa_multivalue.WasmSroaAndMultiValue.test_escapes_closures_enums_and_tuples) ... ok",
+    "test_multivalue_and_frame_free_codegen (tests.test_wasm_sroa_multivalue.WasmSroaAndMultiValue.test_multivalue_and_frame_free_codegen) ... ok",
+    "test_outlined_wide_record_preserves_old_fields (tests.test_wasm_sroa_multivalue.WasmSroaAndMultiValue.test_outlined_wide_record_preserves_old_fields) ... ok",
+    "test_push_and_array_element_assign_sroa (tests.test_wasm_sroa_multivalue.WasmSroaAndMultiValue.test_push_and_array_element_assign_sroa) ... ok",
+    "test_slice_and_ref_fields_sroa (tests.test_wasm_sroa_multivalue.WasmSroaAndMultiValue.test_slice_and_ref_fields_sroa) ... ok",
+    "test_swap_compound_narrow_and_padding (tests.test_wasm_sroa_multivalue.WasmSroaAndMultiValue.test_swap_compound_narrow_and_padding) ... ok",
+    "Ran 10 tests in 1.792s",
+    "OK"
+  ],
+  "scope-wide": [
+    "test_outlined_wide_record_preserves_old_fields (tests.test_wasm_sroa_multivalue.WasmSroaAndMultiValue.test_outlined_wide_record_preserves_old_fields) ... ok",
+    "Ran 1 test in 0.487s",
+    "OK"
+  ],
+  "qualify-scope.extra": [
+    "..",
+    "Ran 2 tests in 0.834s",
+    "OK"
+  ],
+  "both_flags_wasm32": [
+    {
+      "selected": 4779,
+      "passed": 4777,
+      "failed": 2
+    },
+    {
+      "open_gaps": 2,
+      "unexpected_failures": 0,
+      "fixed_gaps": 0
+    }
+  ],
+  "both_flags_wasm64": [
+    {
+      "selected": 4779,
+      "passed": 4773,
+      "failed": 6
+    },
+    {
+      "open_gaps": 6,
+      "unexpected_failures": 0,
+      "fixed_gaps": 0
+    }
+  ]
+}

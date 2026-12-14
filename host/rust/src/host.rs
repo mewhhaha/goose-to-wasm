@@ -30,7 +30,7 @@ use crate::pytext::{normalized_path, parse_float, parse_int};
 /// What a run keeps outside the module: its input, its output so far, and its
 /// program arguments.
 pub struct Host {
-    input: Vec<u8>,
+    input: Option<Vec<u8>>,
     /// Where the next whitespace-separated token of `input` starts.
     token_at: usize,
     /// Where `fd_read` continues.
@@ -40,6 +40,7 @@ pub struct Host {
     pub(crate) shared_out: Option<Arc<Mutex<Vec<u8>>>>,
     pub(crate) shared_err: Option<Arc<Mutex<Vec<u8>>>>,
     pub(crate) threads: Option<Arc<threads::ThreadRuntime>>,
+    pub(crate) worker_arrays: threads::WorkerArrays,
     pub(crate) self_thread_id: Option<i64>,
     pub(crate) contained: bool,
     pub(crate) arguments: Vec<Vec<u8>>,
@@ -54,6 +55,10 @@ pub struct Host {
 
 impl Host {
     pub fn new(input: Vec<u8>, arguments: Vec<Vec<u8>>) -> Host {
+        Self::with_input(Some(input), arguments)
+    }
+
+    pub(crate) fn with_input(input: Option<Vec<u8>>, arguments: Vec<Vec<u8>>) -> Host {
         Host {
             input,
             token_at: 0,
@@ -63,6 +68,7 @@ impl Host {
             shared_out: None,
             shared_err: None,
             threads: None,
+            worker_arrays: threads::WorkerArrays::default(),
             self_thread_id: None,
             contained: false,
             arguments,
@@ -90,19 +96,28 @@ impl Host {
         }
     }
 
+    fn read_input(&mut self) -> Result<&[u8]> {
+        if self.input.is_none() {
+            let mut input = Vec::new();
+            std::io::stdin().lock().read_to_end(&mut input).map_err(|e| failure(e.to_string()))?;
+            self.input = Some(input);
+        }
+        Ok(self.input.as_deref().unwrap())
+    }
+
     /// The next token of the input, split on ASCII whitespace.
     fn token(&mut self) -> Result<&[u8]> {
         let space = |byte: &u8| matches!(byte, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c);
-        let rest = &self.input[self.token_at..];
+        let offset = self.token_at;
+        let rest = &self.read_input()?[offset..];
         let Some(start) = rest.iter().position(|byte| !space(byte)) else {
-            self.token_at = self.input.len();
+            self.token_at = offset + rest.len();
             // What Python makes of the exhausted token generator.
             return Err(failure("generator raised StopIteration"));
         };
-        let start = self.token_at + start;
-        let end = self.input[start..].iter().position(space).map_or(self.input.len(), |length| start + length);
+        let end = rest[start..].iter().position(space).map_or(rest.len(), |length| start + length) + offset;
         self.token_at = end;
-        Ok(&self.input[start..end])
+        Ok(&self.read_input()?[offset + start..end])
     }
 }
 
@@ -192,6 +207,8 @@ fn handler_for(module: &str, name: &str) -> Option<Handler> {
         ("goose", "exit") | ("wasi_snapshot_preview1", "proc_exit") => |_, values| Err(Error::new(ProgramExit(integer(values, 0)?))),
         ("goose", "hardware_threads") => goose_hardware_threads,
         ("goose", "thread_spawn") => goose_thread_spawn,
+        ("goose", "thread_spawnv") => goose_thread_spawnv,
+        ("goose", "thread_array") => goose_thread_array,
         ("goose", "thread_wait") => goose_thread_wait,
         ("goose", "qput") => goose_qput,
         ("goose", "qget") => goose_qget,
@@ -535,8 +552,30 @@ fn goose_thread_spawn(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<O
     let contained = integer(values, 3)? != 0;
     let packet = if len > 0 { read_bytes(caller, address(ptr), i128::from(len))? } else { Vec::new() };
     let rt = thread_rt(caller)?;
-    let id = rt.spawn(worker_id, packet, contained).map_err(failure)?;
+    let id = rt.spawn(worker_id, threads::WorkerPacket::packed(packet), contained).map_err(failure)?;
     Ok(Out::Integer(id))
+}
+
+fn goose_thread_spawnv(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
+    let worker_id = integer(values, 0)? as i32;
+    let ptr = integer(values, 1)?;
+    let len = integer(values, 2)?;
+    let contained = integer(values, 3)? != 0;
+    let count = integer(values, 4)? as usize;
+    let packet = read_bytes(caller, i128::from(ptr), i128::from(len))?;
+    let packet = threads::WorkerPacket::gather(packet, count, |start, size| {
+        read_bytes(caller, i128::from(start), size as i128).map_err(|e| e.to_string())
+    }).map_err(failure)?;
+    let id = thread_rt(caller)?.spawn(worker_id, packet, contained).map_err(failure)?;
+    Ok(Out::Integer(id))
+}
+
+fn goose_thread_array(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
+    let ptr = integer(values, 0)?;
+    let len = integer(values, 1)? as usize;
+    let data = caller.data_mut().worker_arrays.take(len).map_err(failure)?;
+    if !data.is_empty() { write_bytes(caller, i128::from(ptr), &data)?; }
+    Ok(Out::Nothing)
 }
 
 fn goose_thread_wait(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
@@ -829,10 +868,12 @@ fn os_read_line(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
     let control = integer(values, 0)?;
     let line = {
         let host = caller.data_mut();
-        if host.input_position >= host.input.len() {
+        let position = host.input_position;
+        let input = host.read_input()?;
+        if position >= input.len() {
             return Ok(Out::Integer(0));
         }
-        let rest = &host.input[host.input_position..];
+        let rest = &input[position..];
         let (mut slice, consumed) = match rest.iter().position(|&b| b == b'\n') {
             Some(at) => (&rest[..at], at + 1),
             None => (rest, rest.len()),
@@ -852,11 +893,13 @@ fn os_read_stdin(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
     let control = integer(values, 0)?;
     let rest = {
         let host = caller.data_mut();
-        if host.input_position >= host.input.len() {
+        let position = host.input_position;
+        let input = host.read_input()?;
+        if position >= input.len() {
             return Ok(Out::Nothing);
         }
-        let owned = host.input[host.input_position..].to_vec();
-        host.input_position = host.input.len();
+        let owned = input[position..].to_vec();
+        host.input_position = input.len();
         owned
     };
     append_bytes(caller, control, &rest)?;
@@ -871,11 +914,13 @@ fn os_read_stdin_max(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Ou
     }
     let chunk = {
         let host = caller.data_mut();
-        if host.input_position >= host.input.len() {
+        let position = host.input_position;
+        let input = host.read_input()?;
+        if position >= input.len() {
             return Ok(Out::Integer(0));
         }
-        let end = host.input.len().min(host.input_position.saturating_add(limit as usize));
-        let owned = host.input[host.input_position..end].to_vec();
+        let end = input.len().min(position.saturating_add(limit as usize));
+        let owned = input[position..end].to_vec();
         host.input_position = end;
         owned
     };
@@ -1062,7 +1107,9 @@ fn fd_read(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
     let mut total = 0;
     for (start, size) in iovecs(caller, pointer, count)? {
         let (data, host) = memory(caller)?.data_and_store_mut(&mut *caller);
-        let rest = &host.input[host.input_position..];
+        let position = host.input_position;
+        let input = host.read_input()?;
+        let rest = &input[position..];
         let taken = rest.len().min(usize::try_from(size).unwrap_or(usize::MAX));
         let range = span(data.len(), start.into(), taken as i128)?;
         data[range].copy_from_slice(&rest[..taken]);

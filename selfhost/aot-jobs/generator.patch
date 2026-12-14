@@ -1,0 +1,100 @@
+--- a/native/compiler_parallel.h
++++ b/native/compiler_parallel.h
+@@ -205,7 +205,6 @@
+ static void g_cpool_worker_entry(uint8_t *arg) {
+     int64_t slot = 0;
+     memcpy(&slot, arg, sizeof slot);
+-    gs_gl = g_cpool.main_gl;
+     g_stack_check_init();
+     g_region_pool_begin(g_cpool.worker_regions);
+     uint64_t seen_gen = 0;
+@@ -222,6 +221,7 @@
+             break;
+         }
+         seen_gen = g_cpool.generation;
++        gs_gl = g_cpool.main_gl;
+         GPoolRangeFn fn = g_cpool.fn;
+         const void *pkt = g_cpool.pkt;
+         int spmd = g_cpool.spmd_mode;
+@@ -289,7 +289,8 @@
+ }
+
+ static void g_cpool_ensure_workers_locked(int64_t want_workers) {
+-    if (!g_cpool.main_gl) g_cpool.main_gl = gs_gl;
++    // Publish the current dispatch owner's globals along with its work.
++    g_cpool.main_gl = gs_gl;
+     if (!g_cpool.shutdown_registered) {
+         g_cpool.shutdown_registered = 1;
+         atexit(g_cpool_shutdown);
+--- a/selfhost/codegen_c.goose
++++ b/selfhost/codegen_c.goose
+@@ -26,6 +26,7 @@
+ let cc_runtime_workers = embed_file("../native/threads.h");
+ let cc_runtime_compiler_watch = embed_file("../native/compiler_watch.h");
+ let cc_runtime_compiler_daemon = embed_file("../native/compiler_daemon.h");
++let cc_runtime_snapshot = embed_file("../native/snapshot.h");
+ let cc_runtime_compiler_wtime_aot = embed_file("../native/compiler_wtime_aot.h");
+ let cc_runtime_compiler_sha = embed_file("../native/compiler_sha.h");
+ let cc_runtime_compiler_editor = embed_file("../native/compiler_editor.h");
+@@ -4162,12 +4163,17 @@
+                 image = f.serial; f.serial++; cc_storage_type(p, f.out, type_id); cc_text(f.out, " "); cc_id(f.out, "g_v", image); cc_text(f.out, "={0};\n");
+                 let cell = cc_temporary_ref(f, image); cc_store(p, f, cell, value, type_id, f.work[args_start + ordinal].value);
+             }
+-            cc_thread_emit_image(f.out, type_id, image, packet);
++            // The emitter's table arguments are plain owning arrays. Its
++            // launch waits until their contents have been copied to new regions.
++            if cc_snapshot_table(p, type_id) {
++                f.out.format("memcpy(g_transfer_append(&g_packet", packet, ",sizeof(g_t", type_id,
++                    ")),&g_v", image, ",sizeof(g_t", type_id, "));\n");
++            } else { cc_thread_emit_image(f.out, type_id, image, packet); }
+             formal = p.nodes[formal].next; ordinal++;
+         }
+         cc_thread_emit_global_images(p, f.out, worker, packet);
+         let result = cc_temp(p, f, n.type_id); cc_set(f, result);
+-        f.out.format("g_worker_start(g_worker_", worker, ",g_packet", packet, ".data,g_packet", packet, ".len,");
++        f.out.format("snapshot_start(g_worker_", worker, ",g_packet", packet, ".data,g_packet", packet, ".len,");
+         if builtin == 8 { f.out.append("1"); } else { f.out.append("0"); } f.out.append(");\n"); return result;
+     }
+     if builtin == 9 {
+@@ -6580,7 +6586,7 @@
+     if images { cc_text(out, cc_runtime_images); }
+     if has_self_runs { cc_text(out, cc_runtime_runs); }
+     if need_threads { cc_text(out, cc_runtime_workers); }
+-    if parallel_pool { cc_text(out, cc_runtime_compiler_parallel); cc_text(out, cc_runtime_compiler_editor); cc_text(out, cc_runtime_compiler_sha); cc_text(out, cc_runtime_compiler_watch); cc_text(out, cc_runtime_compiler_daemon); cc_text(out, cc_runtime_compiler_wtime_aot); }
++    if parallel_pool { cc_text(out, cc_runtime_compiler_parallel); cc_text(out, cc_runtime_compiler_editor); cc_text(out, cc_runtime_compiler_sha); cc_text(out, cc_runtime_compiler_watch); cc_text(out, cc_runtime_compiler_daemon); cc_text(out, cc_runtime_compiler_wtime_aot); cc_text(out, cc_runtime_snapshot); }
+     cc_text(out, "G_FN void g_initialize(void);G_SHARED int g_initialized;G_SHARED int64_t g_global_regions;\n");
+     cc_pool_origins(p, out, used_types); cc_emit_typedefs(p, out, used, used_types, packed_structs);
+     cc_text(out, "/* GOOSE_C_HEADERS */\n");
+--- a/selfhost/codegen_c_threads.goose
++++ b/selfhost/codegen_c_threads.goose
+@@ -101,6 +101,13 @@
+     }
+ }
+
++fn cc_snapshot_table(p: Program&, id: i64) -> bool {
++    if id < 0 || p.types[id].kind != TY_ARRAY { return false; }
++    let kind = p.types[id].array_kind;
++    return (kind == A_GROW || kind == A_GROWSHRINK) && !cc_image_type(p, id) &&
++           cc_region_width(p, p.types[id].element) == 0;
++}
++
+ fn cc_thread_emit_image(out: u8[>..]&, type_id: i64, value: i64, packet: i64) {
+     out.format("g_image_write_", type_id, "(g_transfer_append(&g_packet", packet,
+         ",g_image_size_", type_id, "(g_ref(&g_v", value, "))),g_ref(&g_v", value, "));\n");
+@@ -150,9 +157,15 @@
+                 out.format(" g_argument", ordinal, ";memset(&g_argument", ordinal,
+                     ",0,sizeof g_argument", ordinal, ");\n");
+             }
+-            cc_thread_emit_receive(p, out, type_id, "g_argument", ordinal, slot);
++            if cc_snapshot_table(p, type_id) {
++                out.format("g_init_", type_id, "(g_ref(&g_argument", ordinal, "),", slot, ");\n",
++                    "g_t", type_id, " borrowed", ordinal, "; memcpy(&borrowed", ordinal,
++                    ",g_transfer_next(&g_cursor,NULL),sizeof(g_t", type_id, "));\n",
++                    "g_store_", type_id, "(g_ref(&g_argument", ordinal, "),borrowed", ordinal, ");\n");
++            } else { cc_thread_emit_receive(p, out, type_id, "g_argument", ordinal, slot); }
+             slot += cc_transfer_width(p, type_id); ordinal++; formal = p.nodes[formal].next;
+         }
++        out.append("snapshot_done();\n");
+         for used, symbol in globals {
+             if !used { continue; }
+             let type_id = p.symbols[symbol].type_id;

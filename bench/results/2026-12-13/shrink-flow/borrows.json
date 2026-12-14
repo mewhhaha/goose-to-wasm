@@ -1,0 +1,12 @@
+{
+  "sha256": [
+    "abec433f26daa35efe598d7ce192c1f3cd18702a9ac58cac83c35df8054df666",
+    "422cd7517e48b92bd3fd1b4ba139a2bc6b3e750bc1e80aa59fd4fa0608409d84"
+  ],
+  "counts": {
+    "0": 1032,
+    "1": 824
+  },
+  "cases": "9110cf6c30b8da182d242256d120e00b0b29842a10746b269d1e5f592b324e28",
+  "responses": "9ea0df4da8d8cc34b0766952ac1fbf08534ae14e7c007dbe4d6d4cbc2d98e934"
+}

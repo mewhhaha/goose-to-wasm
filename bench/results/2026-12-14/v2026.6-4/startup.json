@@ -1,0 +1,66 @@
+[
+  {
+    "host": "stock",
+    "sha256": "c371343ef183d12a83c9902236923836ce318bb605556f82b038681055664bc8",
+    "instructions": 11726588492,
+    "wall": 0.17286122095538303,
+    "stdout": "b5195efa099c25a9bd2916988eff0475e9ffafe8cb067441b5f6f18bff8004bb",
+    "stages": "wtime-aot x64 timings: validate=8.52ms admit=1.36ms ssa_opt=998.69ms(cpu) [l5a=336.55+o5c=662.14] inline_eff=8.81ms regalloc=381.33ms(cpu) elide=0.18ms emit=170.04ms(cpu) link=2.71ms total=127.75ms (fns=2774 reused=0 workers=16 text=8936812B guest_text=8594364B rodata=206112B)"
+  },
+  {
+    "host": "quick",
+    "sha256": "50ff523f9b51ec4a8a85558e1ac3d3642ff32728724732d98658cb3322b028f9",
+    "instructions": 7067557344,
+    "wall": 0.09497531497618183,
+    "stdout": "b5195efa099c25a9bd2916988eff0475e9ffafe8cb067441b5f6f18bff8004bb",
+    "stages": "wtime-aot x64 baseline: direct=0/2774 ops=0/2276385 hot=0 fallback=2774\nwtime-aot x64 timings: validate=11.75ms admit=1.41ms compile=56.42ms link=2.47ms total=73.45ms (fns=2774 workers=16 text=10365068B guest_text=10022620B rodata=205264B)"
+  },
+  {
+    "host": "quick",
+    "sha256": "50ff523f9b51ec4a8a85558e1ac3d3642ff32728724732d98658cb3322b028f9",
+    "instructions": 7067776853,
+    "wall": 0.09025890001794323,
+    "stdout": "b5195efa099c25a9bd2916988eff0475e9ffafe8cb067441b5f6f18bff8004bb",
+    "stages": "wtime-aot x64 baseline: direct=0/2774 ops=0/2276385 hot=0 fallback=2774\nwtime-aot x64 timings: validate=12.01ms admit=1.72ms compile=56.79ms link=2.31ms total=74.21ms (fns=2774 workers=16 text=10365068B guest_text=10022620B rodata=205264B)"
+  },
+  {
+    "host": "stock",
+    "sha256": "c371343ef183d12a83c9902236923836ce318bb605556f82b038681055664bc8",
+    "instructions": 11722102528,
+    "wall": 0.18302760197548196,
+    "stdout": "b5195efa099c25a9bd2916988eff0475e9ffafe8cb067441b5f6f18bff8004bb",
+    "stages": "wtime-aot x64 timings: validate=8.21ms admit=1.77ms ssa_opt=1075.20ms(cpu) [l5a=350.33+o5c=724.87] inline_eff=10.26ms regalloc=405.84ms(cpu) elide=0.18ms emit=181.04ms(cpu) link=2.66ms total=137.61ms (fns=2774 reused=0 workers=16 text=8936812B guest_text=8594364B rodata=206112B)"
+  },
+  {
+    "host": "stock",
+    "sha256": "c371343ef183d12a83c9902236923836ce318bb605556f82b038681055664bc8",
+    "instructions": 11721379713,
+    "wall": 0.18874338397290558,
+    "stdout": "b5195efa099c25a9bd2916988eff0475e9ffafe8cb067441b5f6f18bff8004bb",
+    "stages": "wtime-aot x64 timings: validate=8.56ms admit=1.47ms ssa_opt=1148.50ms(cpu) [l5a=347.14+o5c=801.35] inline_eff=10.40ms regalloc=431.94ms(cpu) elide=0.19ms emit=199.11ms(cpu) link=3.42ms total=145.51ms (fns=2774 reused=0 workers=16 text=8936812B guest_text=8594364B rodata=206112B)"
+  },
+  {
+    "host": "quick",
+    "sha256": "50ff523f9b51ec4a8a85558e1ac3d3642ff32728724732d98658cb3322b028f9",
+    "instructions": 7067540986,
+    "wall": 0.09833652502857149,
+    "stdout": "b5195efa099c25a9bd2916988eff0475e9ffafe8cb067441b5f6f18bff8004bb",
+    "stages": "wtime-aot x64 baseline: direct=0/2774 ops=0/2276385 hot=0 fallback=2774\nwtime-aot x64 timings: validate=13.51ms admit=1.66ms compile=61.35ms link=2.39ms total=80.48ms (fns=2774 workers=16 text=10365068B guest_text=10022620B rodata=205264B)"
+  },
+  {
+    "host": "quick",
+    "sha256": "50ff523f9b51ec4a8a85558e1ac3d3642ff32728724732d98658cb3322b028f9",
+    "instructions": 7067524072,
+    "wall": 0.09386958798859268,
+    "stdout": "b5195efa099c25a9bd2916988eff0475e9ffafe8cb067441b5f6f18bff8004bb",
+    "stages": "wtime-aot x64 baseline: direct=0/2774 ops=0/2276385 hot=0 fallback=2774\nwtime-aot x64 timings: validate=13.23ms admit=1.65ms compile=56.72ms link=2.41ms total=75.43ms (fns=2774 workers=16 text=10365068B guest_text=10022620B rodata=205264B)"
+  },
+  {
+    "host": "stock",
+    "sha256": "c371343ef183d12a83c9902236923836ce318bb605556f82b038681055664bc8",
+    "instructions": 11727175416,
+    "wall": 0.17576754302717745,
+    "stdout": "b5195efa099c25a9bd2916988eff0475e9ffafe8cb067441b5f6f18bff8004bb",
+    "stages": "wtime-aot x64 timings: validate=8.29ms admit=1.51ms ssa_opt=1029.40ms(cpu) [l5a=353.00+o5c=676.40] inline_eff=8.70ms regalloc=391.13ms(cpu) elide=0.18ms emit=170.64ms(cpu) link=2.54ms total=130.18ms (fns=2774 reused=0 workers=16 text=8936812B guest_text=8594364B rodata=206112B)"
+  }
+]

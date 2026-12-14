@@ -1,0 +1,302 @@
+[
+  {
+    "compiler": "qualify-outline",
+    "iteration": 0,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 0,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 1,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 1,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 2,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 2,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 3,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 3,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 4,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 4,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 5,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 5,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 6,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 6,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 7,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 7,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 8,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 8,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 9,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 9,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 10,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 10,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 11,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 11,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 12,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 12,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 13,
+    "outcome": "FAIL",
+    "edit": "change"
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 13,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 14,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 14,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 15,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 15,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 16,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 16,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 17,
+    "outcome": "FAIL",
+    "edit": "restore"
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 17,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 18,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 18,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 19,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 19,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 20,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 20,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 21,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 21,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 22,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 22,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 23,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 23,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-outline",
+    "iteration": 24,
+    "outcome": "PASS",
+    "edit": null
+  },
+  {
+    "compiler": "qualify-sieve",
+    "iteration": 24,
+    "outcome": "FAIL",
+    "edit": "signature"
+  }
+]

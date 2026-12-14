@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="282" viewBox="0 0 960 282" role="img" aria-labelledby="title">
+<title id="title">Linux x64 self-build under heavy CPU load (seconds)</title>
+<defs><pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse">
+<path d="M-1 1L1 -1M0 10L10 0M9 11L11 9" stroke="white" stroke-opacity=".33" stroke-width="3"/>
+</pattern></defs>
+<rect x="1" y="1" width="958" height="280" rx="12" fill="white" stroke="#d9e2ec"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Linux x64 self-build under heavy CPU load (seconds)</text>
+<path d="M239.00 60.00 L239.00 234.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="239.00" y="260.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0</text>
+<path d="M302.78 60.00 L302.78 234.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="302.78" y="260.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1</text>
+<path d="M366.56 60.00 L366.56 234.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="366.56" y="260.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">2</text>
+<path d="M430.33 60.00 L430.33 234.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="430.33" y="260.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">3</text>
+<path d="M494.11 60.00 L494.11 234.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="494.11" y="260.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">4</text>
+<path d="M557.89 60.00 L557.89 234.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="557.89" y="260.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">5</text>
+<path d="M621.67 60.00 L621.67 234.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="621.67" y="260.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">6</text>
+<path d="M685.44 60.00 L685.44 234.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="685.44" y="260.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">7</text>
+<path d="M749.22 60.00 L749.22 234.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="749.22" y="260.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">8</text>
+<path d="M813.00 60.00 L813.00 234.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="813.00" y="260.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">9</text>
+<text x="224.00" y="95.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Standard</text>
+<rect x="239.00" y="70.00" width="391.27" height="38.00" rx="2" fill="#4397f5"/>
+<path d="M441.73 89.00 L751.75 89.00" stroke="#11273f" stroke-width="2"/>
+<path d="M441.73 83.00 L441.73 95.00" stroke="#11273f" stroke-width="2"/>
+<path d="M751.75 83.00 L751.75 95.00" stroke="#11273f" stroke-width="2"/>
+<text x="761.75" y="95.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">6.135 s</text>
+<text x="224.00" y="153.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Linux fork</text>
+<rect x="239.00" y="128.00" width="310.66" height="38.00" rx="2" fill="#009c7a"/>
+<path d="M450.73 147.00 L698.00 147.00" stroke="#11273f" stroke-width="2"/>
+<path d="M450.73 141.00 L450.73 153.00" stroke="#11273f" stroke-width="2"/>
+<path d="M698.00 141.00 L698.00 153.00" stroke="#11273f" stroke-width="2"/>
+<text x="708.00" y="153.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">4.871 s</text>
+<text x="224.00" y="211.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Goose worker</text>
+<rect x="239.00" y="186.00" width="316.04" height="38.00" rx="2" fill="#16c46b"/><rect x="239.00" y="186.00" width="316.04" height="38.00" rx="2" fill="url(#stripe)"/>
+<path d="M427.50 205.00 L657.93 205.00" stroke="#11273f" stroke-width="2"/>
+<path d="M427.50 199.00 L427.50 211.00" stroke="#11273f" stroke-width="2"/>
+<path d="M657.93 199.00 L657.93 211.00" stroke="#11273f" stroke-width="2"/>
+<text x="667.93" y="211.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">4.955 s</text>
+</g>
+</svg>

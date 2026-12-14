@@ -6,7 +6,7 @@
 //! an abort or a host error).
 
 use std::ffi::OsString;
-use std::io::{Read, Write};
+use std::io::Write;
 use std::os::unix::ffi::OsStringExt;
 use std::path::PathBuf;
 use std::process::exit;
@@ -107,58 +107,6 @@ fn options() -> Options {
     Options { module: path(module), entry, fast_jit, threads, timing_json: timing_json.map(path), cache: cache.map(path), arguments }
 }
 
-// What a module imports to read stdin. Reading it here waits for the end of
-// the input, so a module that names none of these leaves it alone.
-const STDIN_IMPORTS: [&[u8]; 4] = [b"bench_input", b"gs_os_read_line", b"gs_os_read_stdin", b"fd_read"];
-
-fn section_length(data: &[u8], at: &mut usize) -> Option<usize> {
-    let (mut value, mut shift) = (0usize, 0);
-    loop {
-        let byte = *data.get(*at)?;
-        *at += 1;
-        value |= ((byte & 0x7f) as usize) << shift;
-        if byte < 0x80 {
-            return Some(value);
-        }
-        shift += 7;
-        if shift > 28 {
-            return None;
-        }
-    }
-}
-
-/// The import section of a binary module; the whole of anything else.
-fn imports(data: &[u8]) -> &[u8] {
-    let mut at = 8;
-    while data.starts_with(b"\0asm") && at < data.len() {
-        let kind = data[at];
-        at += 1;
-        let Some(end) = section_length(data, &mut at).and_then(|length| at.checked_add(length)) else { return data };
-        if end > data.len() {
-            return data;
-        }
-        if kind == 2 {
-            return &data[at..end];
-        }
-        at = end;
-    }
-    if data.starts_with(b"\0asm") { &[] } else { data }
-}
-
-fn reads_stdin(data: &[u8]) -> bool {
-    let imports = imports(data);
-    STDIN_IMPORTS.iter().any(|name| imports.windows(name.len()).any(|window| window == *name))
-}
-
-fn read_stdin(data: &[u8]) -> Result<Vec<u8>, String> {
-    let mut input = Vec::new();
-    if !reads_stdin(data) {
-        return Ok(input);
-    }
-    std::io::stdin().lock().read_to_end(&mut input).map_err(|error| error.to_string())?;
-    Ok(input)
-}
-
 fn module_resource_dir(module: &PathBuf) -> Option<Vec<u8>> {
     let resolved = std::fs::canonicalize(module).ok()?;
     let parent = resolved.parent()?;
@@ -175,7 +123,7 @@ fn run(options: &Options) -> Result<i64, String> {
         let data = read_file(&options.module)?;
         run_module_entry_with_hosted_options(
             &data,
-            read_stdin(&data)?,
+            None,
             vec![b"program".to_vec()],
             false,
             options.cache.as_deref(),
@@ -193,7 +141,7 @@ fn run(options: &Options) -> Result<i64, String> {
             }
             run_module_entry_with_hosted_options(
                 &data,
-                read_stdin(&data)?,
+                None,
                 program,
                 true,
                 options.cache.as_deref(),

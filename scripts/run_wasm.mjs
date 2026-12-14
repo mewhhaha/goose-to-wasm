@@ -169,8 +169,10 @@ class ProgramExit extends Error {
 // latin1 view, split on ASCII whitespace as the C++ host splits them.
 // `programArguments` are what the program's os.arg sees, the program first.
 export async function runModule(bytes, input = "", programArguments = ["program"], resourceDir = null, options = {}) {
-  const stdin = Buffer.from(input);
-  const tokens = stdin.toString("latin1").split(/[ \t\n\r\f\v]+/).filter(Boolean);
+  // The CLI passes null. Only a guest read should wait for stdin to close.
+  let buffer = input === null ? null : Buffer.from(input);
+  const readInput = () => buffer ??= readFileSync(0);
+  let tokens;
   let cursor = 0;
   let instance;
   let sink = 0n;
@@ -188,6 +190,7 @@ export async function runModule(bytes, input = "", programArguments = ["program"
   };
   const contained = Boolean(options.contained);
   const token = () => {
+    tokens ??= readInput().toString("latin1").split(/[ \t\n\r\f\v]+/).filter(Boolean);
     if (cursor >= tokens.length) throw new Error("host input exhausted");
     return tokens[cursor++];
   };
@@ -382,6 +385,7 @@ export async function runModule(bytes, input = "", programArguments = ["program"
         return true;
       })),
       gs_os_read_line: (control) => {
+        const stdin = readInput();
         if (stdinPosition >= stdin.length) return 0;
         const nl = stdin.indexOf(10, stdinPosition);
         let line;
@@ -397,6 +401,7 @@ export async function runModule(bytes, input = "", programArguments = ["program"
         return 1;
       },
       gs_os_read_stdin: (control) => {
+        const stdin = readInput();
         if (stdinPosition < stdin.length) {
           appendBytes(control, stdin.subarray(stdinPosition));
           stdinPosition = stdin.length;
@@ -404,7 +409,9 @@ export async function runModule(bytes, input = "", programArguments = ["program"
       },
       gs_os_read_stdin_max: (control, max) => {
         const limit = Number(BigInt.asIntN(64, max));
-        if (limit <= 0 || stdinPosition >= stdin.length) return 0;
+        if (limit <= 0) return 0;
+        const stdin = readInput();
+        if (stdinPosition >= stdin.length) return 0;
         const end = Math.min(stdin.length, stdinPosition + limit);
         appendBytes(control, stdin.subarray(stdinPosition, end));
         stdinPosition = end;
@@ -598,6 +605,7 @@ export async function runModule(bytes, input = "", programArguments = ["program"
       },
       fd_read: (fd, pointer, count, read) => {
         if (fd !== 0) return 8;
+        const stdin = readInput();
         let total = 0;
         for (const [start, length] of iovecs(pointer, count)) {
           const size = Math.min(address(length), stdin.length - stdinPosition);
@@ -654,10 +662,10 @@ export async function runModule(bytes, input = "", programArguments = ["program"
             return {
               currentRunId: null,
               currentContained: false,
-              run(runId, workerId, payload, workerContained) {
+              run(runId, workerId, payload, workerContained, arrays) {
                 const owned = ensureOwnedBytes(payload);
-                const xfer = transferListFor(owned);
-                const msg = { type: "run_worker", runId, workerId, packet: owned, contained: workerContained };
+                const xfer = transferListFor(owned, arrays);
+                const msg = { type: "run_worker", runId, workerId, packet: owned, contained: workerContained, arrays };
                 if (xfer.length > 0) worker.postMessage(msg, xfer);
                 else worker.postMessage(msg);
               },
@@ -677,6 +685,7 @@ export async function runModule(bytes, input = "", programArguments = ["program"
         getMemory: () => instance.exports.memory,
         getPacketAlloc: () => instance.exports["goose.packet_alloc"],
         selfRunId: options.workerCall ? options.workerCall.runId : null,
+        arrays: options.workerCall?.arrays,
         onFatal: (fatal) => {
           if (fatal.kind === "exit") throw new ProgramExit(fatal.code);
           throw new Error(fatal.message);
@@ -773,27 +782,44 @@ export async function runModule(bytes, input = "", programArguments = ["program"
   };
 }
 
-// What a module imports to read stdin. Reading it here waits for the end of
-// the input, so a module that names none of these leaves it alone.
-const STDIN_IMPORTS = ["bench_input", "gs_os_read_line", "gs_os_read_stdin", "fd_read"];
-function moduleInput(bytes) {
-  return STDIN_IMPORTS.some((name) => bytes.includes(name)) ? readFileSync(0) : Buffer.alloc(0);
+function printResult(result) {
+  process.stdout.write(result.stdout);
+  if (result.stderr) process.stderr.write(result.stderr.endsWith("\n") ? result.stderr : result.stderr + "\n");
+}
+
+async function runBatch(module, resourceDir, threads) {
+  const jobs = JSON.parse(readFileSync(0, "utf8"));
+  if (!Array.isArray(jobs) || !jobs.every(args => Array.isArray(args) && args.every(a => typeof a === "string"))) {
+    throw new Error("--batch expects a JSON array of argument arrays on stdin");
+  }
+  const worker = new Worker(new URL(import.meta.url), {
+    workerData: { module, resourceDir, threads, jobs },
+    resourceLimits: { stackSizeMb: STACK_MB },
+  });
+  worker.on("message", printResult);
+  process.exitCode = await new Promise((resolve, reject) => {
+    worker.once("error", reject);
+    worker.once("exit", resolve);
+  });
 }
 
 async function main() {
   const args = process.argv.slice(2);
   if (!args.length || args[0] === "--help") {
-    process.stdout.write("usage: node scripts/run_wasm.mjs module.wasm [--threads N] [--timing-json path] [-- program arguments]\nInput scalars are read from stdin.\n");
+    process.stdout.write("usage: node scripts/run_wasm.mjs module.wasm [--threads N] [--timing-json path] [-- program arguments]\nUse --batch instead of -- to read a JSON array of argument arrays from stdin.\nInput scalars are read from stdin.\n");
     return;
   }
   let module;
   let timingPath;
+  let batch = false;
   let threadsOpt;
   const separator = args.indexOf("--");
   const hosted = separator >= 0;
   const extraProgramArgs = hosted ? args.splice(separator).slice(1) : [];
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === "--timing-json" && i + 1 < args.length) {
+    if (args[i] === "--batch") {
+      batch = true;
+    } else if (args[i] === "--timing-json" && i + 1 < args.length) {
       timingPath = args[++i];
     } else if (args[i] === "--threads" && i + 1 < args.length) {
       threadsOpt = Number.parseInt(args[++i], 10);
@@ -807,19 +833,19 @@ async function main() {
   if (!module) throw new Error("missing module path");
   const programArguments = [module, ...extraProgramArgs];
   const resourceDir = dirname(resolvePath(module));
-  const bytes = readFileSync(module);
-  const input = moduleInput(bytes);
-  const result = !hosted ? await runModule(bytes, input, programArguments, resourceDir, { threads: threadsOpt }) : await new Promise((resolve, reject) => {
+  if (batch) {
+    if (hosted || timingPath) throw new Error("--batch cannot be combined with -- or --timing-json");
+    return runBatch(module, resourceDir, threadsOpt);
+  }
+  const result = !hosted ? await runModule(readFileSync(module), null, programArguments, resourceDir, { threads: threadsOpt }) : await new Promise((resolve, reject) => {
     const worker = new Worker(new URL(import.meta.url), {
-      workerData: { module, input, programArguments, resourceDir, threads: threadsOpt },
+      workerData: { module, programArguments, resourceDir, threads: threadsOpt },
       resourceLimits: { stackSizeMb: STACK_MB },
     });
     worker.once("message", resolve);
     worker.once("error", reject);
   });
-  result.stdout = Buffer.from(result.stdout);
-  process.stdout.write(result.stdout);
-  if (result.stderr) process.stderr.write(result.stderr.endsWith("\n") ? result.stderr : result.stderr + "\n");
+  printResult(result);
   if (timingPath) writeFileSync(timingPath, JSON.stringify(result.timing, null, 2) + "\n");
   process.exitCode = result.exitCode;
 }
@@ -839,7 +865,7 @@ if (!isMainThread && workerData && workerData.gooseThreadWorker) {
       runModule(workerData.module, Buffer.alloc(0), workerData.programArguments, workerData.resourceDir, {
         rpcClient,
         contained: msg.contained,
-        workerCall: { runId: msg.runId, workerId: msg.workerId, packet },
+        workerCall: { runId: msg.runId, workerId: msg.workerId, packet, arrays: msg.arrays },
         onStdout: (chunk) => {
           const owned = ensureOwnedBytes(chunk);
           const xfer = transferListFor(owned);
@@ -865,8 +891,21 @@ if (!isMainThread && workerData && workerData.gooseThreadWorker) {
       });
     }
   });
+} else if (!isMainThread && workerData?.jobs) {
+  // Share only the compiled code. Each job gets its own linear memory,
+  // imports, argument list and exit status.
+  const { module, resourceDir, threads, jobs } = workerData;
+  const compiled = await WebAssembly.compile(readFileSync(module));
+  for (const args of jobs) {
+    const result = await runModule(compiled, "", [module, ...args], resourceDir, { threads });
+    parentPort.postMessage(result);
+    if (result.exitCode !== 0) {
+      process.exitCode = result.exitCode;
+      break;
+    }
+  }
 } else if (!isMainThread && workerData && workerData.module) {
-  runModule(readFileSync(workerData.module), Buffer.from(workerData.input), workerData.programArguments, workerData.resourceDir, { threads: workerData.threads })
+  runModule(readFileSync(workerData.module), null, workerData.programArguments, workerData.resourceDir, { threads: workerData.threads })
     .then((result) => parentPort.postMessage(result));
 } else if (isMainThread && process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((error) => { process.stderr.write(`direct Wasm host: ${error.message}\n`); process.exitCode = 1; });

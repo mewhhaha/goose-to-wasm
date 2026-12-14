@@ -1,0 +1,108 @@
+--- a/selfhost/codegen.goose
++++ b/selfhost/codegen.goose
+@@ -11015,6 +11015,8 @@
+     }
+     cg_note_wasm_body(p, m, bucket, index, result, cursor);
+ }
++// Experiment-only use of the native AOT bridge. The control builds use the same binary.
++fn gp_wtime_aot_emit(arch: i64, opt_level: i64, jobs: i64, cache_dir: const u8[:], wasm: const u8[:], out_path: const u8[:]) -> i64 { return -1; }
+ fn cg_pack_wasm_range(buckets: WasmBatchOut[:], pack: CgPackBatch&, begin: i64, end: i64) {
+     for b in begin..end {
+         let bucket: const WasmBatchOut& = buckets[b];
+@@ -11046,6 +11048,8 @@
+             at += length;
+             if !cached { raw = raw_end; next_fixup += result.fixups_len; }
+         }
++        let start = pack.offsets[b];
++        let ignored = gp_wtime_aot_emit(-5, bucket.first, start, "", pack.destination[start..at], "");
+     }
+ }
+ fn cg_fixup_encode(fixup: const CgFixup&, reqs: const CgDeferredReq[:], resolved: const i64[:], fn_line: i64 = 0) -> i64, i64 {
+@@ -11156,6 +11160,7 @@
+         watch_fixups: watch_wasm_fixups[..], cache_fixup_vals: cache_fixup_vals,
+     };
+     let ctx = WasmBatchCtx { program: p, module: m, pack: pack };
++    let ignored = gp_wtime_aot_emit(-4, m.functions.len, start, "", "", "");
+     gp_wasm_dispatch(p.jobs, ctx, buckets);
+ }
+ 
+--- a/selfhost/driver.goose
++++ b/selfhost/driver.goose
+@@ -11,6 +11,7 @@
+ import watch;
+ import watch_session;
+ import checker_lifetimes;
++import checker_validation;
+ import os;
+ 
+ // Process execution is an OS service; compiler stages run in this program.
+@@ -1062,7 +1063,6 @@
+     }
+     return driver_exec(command, win);
+ }
+-fn gp_wtime_aot_emit(arch: i64, opt_level: i64, jobs: i64, cache_dir: const u8[:], wasm: const u8[:], out_path: const u8[:]) -> i64 { return -1; }
+ fn driver_aot_cache_copy(src: const u8[:], dst: const u8[:], make_exec: bool, win: bool) -> bool {
+     if win {
+         var bytes: u8[>..] = [];
+@@ -1860,6 +1860,45 @@
+                             else if watch_chk_was_replaying { watch_chk_rollback_replay(); }
+                         }
+                     }
++                } else if o.target == 2 && !daemon_serve && !session_mode && !o.run && o.optimization == 2 &&
++                          !o.check && !o.dump_ir && !o.shared && !o.library && !o.debug && !o.region_stats &&
++                          o.stats_arg < 0 && o.dependencies_arg < 0 && o.cache_dir_arg < 0 && o.profile_arg < 0 &&
++                          o.emit_runtime_arg < 0 && o.header_arg < 0 && o.c_split_dir_arg < 0 && p.jobs > 1 {
++                    var sp: i64[>..] = []; var sd: i64[>..] = [];
++                    var sf: i64[>..] = []; var pr: i64[>..] = [];
++                    if check_program_types(p, false, sp, sd, sf, pr) {
++                        var role: i64 = 0;
++                        if p.coro.decls.len == 0 && !p.has_checked_checkfree && !p.saw_inline_checkfree &&
++                           p.diagnostics.len == 0 && p.warnings.len == 0 && p.jobs >= 4 {
++                            role = gp_wtime_aot_emit(-1, 0, p.jobs, "", "", "");
++                        }
++                        if role < 0 {
++                            // Child owns a copy-on-write snapshot. Missing proofs require serial replay.
++                            p.jobs = -role;
++                            emission_needs_proof = false;
++                            var bytes: u8[>..] = [];
++                            optimize_program(p);
++                            if p.diagnostics.len == 0 && !emission_needs_proof { generate_wasm(p, bytes); }
++                            var rc: i64 = 1;
++                            if !emission_needs_proof && p.diagnostics.len == 0 && p.warnings.len == 0 && bytes.len > 0 {
++                                rc = gp_wtime_aot_emit(0, 2, p.jobs, "", bytes, paths[output_start..output_end]);
++                            }
++                            code = gp_wtime_aot_emit(-2, rc, 0, "", "", "");
++                            break;
++                        }
++                        let orig_jobs = p.jobs;
++                        if role > 0 { p.jobs = role; }
++                        check_lifetimes(p, sp, sd, sf, pr);
++                        if p.diagnostics.len == 0 { check_validate_thread_globals(p); }
++                        p.jobs = orig_jobs;
++                        if role > 0 {
++                            let ok = p.diagnostics.len == 0 && p.warnings.len == 0 &&
++                                driver_outputs_distinct(p, paths[output_start..output_end], "", "", "", "", "", "", aot_wasm_path);
++                            let done = gp_wtime_aot_emit(-3, if ok { 1 } else { 0 }, 0, "", "", "");
++                            if !ok && p.diagnostics.len == 0 && p.warnings.len == 0 { code = 1; break; }
++                            if done == 1 { code = 0; break; }
++                        }
++                    }
+                 } else {
+                     check_program(p);
+                 }
+--- a/selfhost/checker_lifetimes.goose
++++ b/selfhost/checker_lifetimes.goose
+@@ -12965,6 +12965,7 @@
+             if n.symbol == candidate { return true; }
+             let symbol: const Symbol& = p.symbols[n.symbol];
+             if (symbol.flags & (S_GLOBAL | S_PARAMETER | S_FUNCTION | S_BUILTIN | S_TYPE)) == 0 && (life_is_ref(p, symbol.type_id) || life_holds(p, symbol.type_id)) {
++                emission_needs_proof = true;
+                 var proof = symbol.provenance; if proof == -1 { return true; }
+                 while proof >= 0 { if p.nodes[proof].symbol == candidate { return true; } proof = p.nodes[proof].next; }
+             }
+@@ -23252,3 +23253,5 @@
+     }
+     return 0;
+ }
++
++var emission_needs_proof = false;

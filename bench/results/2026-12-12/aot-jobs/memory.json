@@ -1,0 +1,107 @@
+{
+  "input": "aeb051c4d6aace8fea3663910425b069433c6cba",
+  "elf": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa",
+  "sha256": {
+    "stock": "95db9bb34b1473fe8d75926952a7528b2cc976e7e6a9907bae3e1e9bd7108ce5",
+    "stock.so": "ee0af88b3f8f2ceaa1737e5f13b151b19b114a5e240b043496ca9e90b99d2dec",
+    "overlap": "538ca0a97711edd002468db29b8bd7616384a623c71e24a340e5241247adb487",
+    "ffi/target/release/libgoose_wtime_aot.so": "53f6c27f215f02ad61fc612426ff80ce35a642653d9ac6a4f5a2697a1ad61105",
+    "thread/goosew-aot-jobs": "0780eded793a2a29bc8f8919a483f1c9248eec97093a6ebf2cf44d73016d1792",
+    "thread/libgoose_wtime_aot.so": "9a4944b6f4fc1bacc514ec93285b59337f15ec6791de6d7b799d7606a84c077c"
+  },
+  "rounds": [
+    [
+      {
+        "mode": "stock",
+        "peak_pss_kib": 1122169,
+        "trace_ms": {}
+      },
+      {
+        "mode": "fork",
+        "peak_pss_kib": 1039847,
+        "trace_ms": {
+          "parent": 12.738,
+          "child": 12.833,
+          "aot": 440.958,
+          "checked": 1277.796,
+          "ready": 3203.23,
+          "used": 3384.263
+        }
+      },
+      {
+        "mode": "new",
+        "peak_pss_kib": 1120072,
+        "trace_ms": {
+          "send": 26.656922,
+          "checked": 1164.680572,
+          "optimize": 206.122645,
+          "wasm": 174.69029,
+          "aot": 2810.583723,
+          "used": 3266.888681
+        }
+      }
+    ],
+    [
+      {
+        "mode": "new",
+        "peak_pss_kib": 1135699,
+        "trace_ms": {
+          "send": 77.273749,
+          "checked": 2180.742531,
+          "optimize": 403.015925,
+          "wasm": 325.957645,
+          "aot": 3111.832208,
+          "used": 4008.437665
+        }
+      },
+      {
+        "mode": "fork",
+        "peak_pss_kib": 1081488,
+        "trace_ms": {
+          "parent": 6.239,
+          "child": 6.318,
+          "aot": 465.375,
+          "checked": 1241.715,
+          "ready": 3604.415,
+          "used": 3608.751
+        }
+      },
+      {
+        "mode": "stock",
+        "peak_pss_kib": 1150958,
+        "trace_ms": {}
+      }
+    ],
+    [
+      {
+        "mode": "fork",
+        "peak_pss_kib": 1036879,
+        "trace_ms": {
+          "parent": 5.871,
+          "child": 7.06,
+          "aot": 313.555,
+          "checked": 950.683,
+          "ready": 2745.022,
+          "used": 2931.562
+        }
+      },
+      {
+        "mode": "new",
+        "peak_pss_kib": 1109877,
+        "trace_ms": {
+          "send": 32.060322,
+          "checked": 933.214372,
+          "optimize": 181.741053,
+          "wasm": 188.857787,
+          "aot": 1631.616795,
+          "used": 2059.60323
+        }
+      },
+      {
+        "mode": "stock",
+        "peak_pss_kib": 1103833,
+        "trace_ms": {}
+      }
+    ]
+  ]
+}

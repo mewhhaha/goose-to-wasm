@@ -1,0 +1,531 @@
+{
+  "sha256": {
+    "lean.wasm": "76fe933dcb4c9ed9431975f7493114a343789315ea3eff3d5eb4a243a5cbe08d",
+    "lean-tables.wasm": "ca7cd9d20ee44b0649147356a385b3da081f84f5715f8c716e927e584d71e682",
+    "runner": "693682edf4d220d3c15fad6c0c4903d9cab278a261a2fe6d312e2adea220ec38",
+    "base.wasm": "1f45aab3362310512cc628721e4c14bee0eb7e39e53bbdac0902d2302abe3115",
+    "generator.wasm": "611d0aba6a09a644bf67c6bd41e09cdb448e4a6db06d2f5a5a0f3f0072ed827d"
+  },
+  "memory": [
+    {
+      "stock": {
+        "peak_pss_kib": 2276403,
+        "samples": 53
+      },
+      "copy": {
+        "peak_pss_kib": 2109059,
+        "samples": 47
+      },
+      "snapshot": {
+        "peak_pss_kib": 1608559,
+        "samples": 55
+      },
+      "direct": {
+        "peak_pss_kib": 1316408,
+        "samples": 50
+      }
+    },
+    {
+      "direct": {
+        "peak_pss_kib": 1302254,
+        "samples": 59
+      },
+      "snapshot": {
+        "peak_pss_kib": 1252646,
+        "samples": 38
+      },
+      "copy": {
+        "peak_pss_kib": 1631342,
+        "samples": 43
+      },
+      "stock": {
+        "peak_pss_kib": 2232610,
+        "samples": 48
+      }
+    }
+  ],
+  "rounds": [
+    {
+      "stock": {
+        "wall": 3.1015624,
+        "cpu": 8.898244,
+        "system": 0.77475,
+        "minor_faults": 230174,
+        "background_cpus": 12.9833781,
+        "pressure": 0.6293556,
+        "worker_send": 0.0307751,
+        "worker_join": 1.79e-05,
+        "worker_optimize": 0.2306225,
+        "worker_backend": 0.9191311,
+        "life_send": 0.1294363,
+        "life_wait": 0.2413753,
+        "life_local": 0.1686684,
+        "life_remote": 0.3677703,
+        "life_split": 0.53948,
+        "parse": 0.1123901,
+        "typecheck": 2.0296333,
+        "lifetime": 1.571431,
+        "optimize": 3e-07,
+        "backend": 0.0066672
+      },
+      "copy": {
+        "wall": 2.7702907,
+        "cpu": 8.568046,
+        "system": 0.717971,
+        "minor_faults": 239538,
+        "background_cpus": 12.6336511,
+        "pressure": 0.5483254,
+        "worker_send": 0.0148906,
+        "worker_join": 1.46e-05,
+        "worker_optimize": 0.2405278,
+        "worker_backend": 0.8941581,
+        "life_send": 0.0901231,
+        "life_wait": 0.2178716,
+        "life_local": 0.1485573,
+        "life_remote": 0.3748433,
+        "life_split": 0.456552,
+        "parse": 0.110314,
+        "typecheck": 1.8675845,
+        "lifetime": 1.4033231,
+        "optimize": 1e-07,
+        "backend": 0.00686
+      },
+      "snapshot": {
+        "wall": 3.3191807,
+        "cpu": 8.736034,
+        "system": 0.878853,
+        "minor_faults": 246687,
+        "background_cpus": 13.3166168,
+        "pressure": 0.714517,
+        "worker_send": 0.0466864,
+        "worker_join": 1.8e-05,
+        "worker_optimize": 0.3202712,
+        "worker_backend": 0.9063018,
+        "life_send": 0.1191507,
+        "life_wait": 0.212079,
+        "life_local": 0.1436318,
+        "life_remote": 0.3914092,
+        "life_split": 0.4748616,
+        "parse": 0.1086911,
+        "typecheck": 1.9778563,
+        "lifetime": 1.4996665,
+        "optimize": 2e-07,
+        "backend": 0.0065455
+      },
+      "direct": {
+        "wall": 3.3730905,
+        "cpu": 8.912967,
+        "system": 0.992975,
+        "minor_faults": 309959,
+        "background_cpus": 13.2441967,
+        "pressure": 0.6659024,
+        "worker_send": 0.0061418,
+        "worker_join": 1.69e-05,
+        "worker_optimize": 0.322504,
+        "worker_backend": 0.9914863,
+        "life_send": 0.0931588,
+        "life_wait": 0.1947062,
+        "life_local": 0.1447017,
+        "life_remote": 0.3731926,
+        "life_split": 0.4325667,
+        "parse": 0.1631001,
+        "typecheck": 1.9791204,
+        "lifetime": 1.4883517,
+        "optimize": 2e-07,
+        "backend": 0.0224032
+      }
+    },
+    {
+      "copy": {
+        "wall": 3.014226,
+        "cpu": 8.528114,
+        "system": 0.735798,
+        "minor_faults": 243965,
+        "background_cpus": 13.1106907,
+        "pressure": 0.6582457,
+        "worker_send": 0.0195015,
+        "worker_join": 1.49e-05,
+        "worker_optimize": 0.2352383,
+        "worker_backend": 0.8836413,
+        "life_send": 0.0950206,
+        "life_wait": 0.2190659,
+        "life_local": 0.1582472,
+        "life_remote": 0.3909694,
+        "life_split": 0.4723336,
+        "parse": 0.1141147,
+        "typecheck": 1.9450136,
+        "lifetime": 1.4628504,
+        "optimize": 2e-07,
+        "backend": 0.0070407
+      },
+      "snapshot": {
+        "wall": 3.0348741,
+        "cpu": 8.694931,
+        "system": 0.841602,
+        "minor_faults": 245340,
+        "background_cpus": 12.979755,
+        "pressure": 0.5909734,
+        "worker_send": 0.0399462,
+        "worker_join": 1.92e-05,
+        "worker_optimize": 0.3127042,
+        "worker_backend": 0.9226895,
+        "life_send": 0.1102589,
+        "life_wait": 0.2166735,
+        "life_local": 0.1483628,
+        "life_remote": 0.4014455,
+        "life_split": 0.4752952,
+        "parse": 0.1088245,
+        "typecheck": 1.952856,
+        "lifetime": 1.4882932,
+        "optimize": 5e-07,
+        "backend": 0.0075428
+      },
+      "direct": {
+        "wall": 3.7541186,
+        "cpu": 9.067712,
+        "system": 1.004908,
+        "minor_faults": 311726,
+        "background_cpus": 13.3078862,
+        "pressure": 0.5760991,
+        "worker_send": 0.0061335,
+        "worker_join": 1.89e-05,
+        "worker_optimize": 0.3135563,
+        "worker_backend": 0.9046382,
+        "life_send": 0.1045095,
+        "life_wait": 0.234666,
+        "life_local": 0.1498184,
+        "life_remote": 0.420536,
+        "life_split": 0.4889939,
+        "parse": 0.1465172,
+        "typecheck": 2.0252846,
+        "lifetime": 1.5282315,
+        "optimize": 2e-07,
+        "backend": 0.0211404
+      },
+      "stock": {
+        "wall": 3.028566,
+        "cpu": 8.959428,
+        "system": 0.857947,
+        "minor_faults": 270201,
+        "background_cpus": 12.929295,
+        "pressure": 0.6324439,
+        "worker_send": 0.0314146,
+        "worker_join": 2.04e-05,
+        "worker_optimize": 0.2390177,
+        "worker_backend": 0.9218682,
+        "life_send": 0.1337363,
+        "life_wait": 0.2325698,
+        "life_local": 0.1595843,
+        "life_remote": 0.3436363,
+        "life_split": 0.5258904,
+        "parse": 0.1108273,
+        "typecheck": 1.9718771,
+        "lifetime": 1.5034179,
+        "optimize": 4e-07,
+        "backend": 0.0069054
+      }
+    },
+    {
+      "snapshot": {
+        "wall": 3.0883777,
+        "cpu": 8.70904,
+        "system": 0.920759,
+        "minor_faults": 249621,
+        "background_cpus": 13.0347928,
+        "pressure": 0.6157019,
+        "worker_send": 0.0389058,
+        "worker_join": 1.68e-05,
+        "worker_optimize": 0.3141878,
+        "worker_backend": 0.9877359,
+        "life_send": 0.1086093,
+        "life_wait": 0.2194316,
+        "life_local": 0.1454191,
+        "life_remote": 0.3982742,
+        "life_split": 0.47346,
+        "parse": 0.1039431,
+        "typecheck": 1.9415341,
+        "lifetime": 1.4513441,
+        "optimize": 2e-07,
+        "backend": 0.0051541
+      },
+      "direct": {
+        "wall": 3.2096861,
+        "cpu": 8.907467,
+        "system": 1.001554,
+        "minor_faults": 316608,
+        "background_cpus": 13.1754535,
+        "pressure": 0.7024919,
+        "worker_send": 0.0049394,
+        "worker_join": 1.73e-05,
+        "worker_optimize": 0.3202665,
+        "worker_backend": 0.9432672,
+        "life_send": 0.1302487,
+        "life_wait": 0.1779276,
+        "life_local": 0.1640856,
+        "life_remote": 0.4016408,
+        "life_split": 0.4722618,
+        "parse": 0.1400132,
+        "typecheck": 2.0334677,
+        "lifetime": 1.5900715,
+        "optimize": 3e-07,
+        "backend": 0.0220981
+      },
+      "stock": {
+        "wall": 3.8261861,
+        "cpu": 10.031841,
+        "system": 1.531334,
+        "minor_faults": 608755,
+        "background_cpus": 13.2597607,
+        "pressure": 0.6002175,
+        "worker_send": 0.1272791,
+        "worker_join": 1.87e-05,
+        "worker_optimize": 0.3081397,
+        "worker_backend": 0.9183153,
+        "life_send": 0.268144,
+        "life_wait": 0.3389862,
+        "life_local": 0.1635221,
+        "life_remote": 0.3976591,
+        "life_split": 0.7706523,
+        "parse": 0.118432,
+        "typecheck": 2.3682792,
+        "lifetime": 1.8080922,
+        "optimize": 2e-07,
+        "backend": 0.0054751
+      },
+      "copy": {
+        "wall": 3.0034507,
+        "cpu": 8.884591,
+        "system": 1.023569,
+        "minor_faults": 386139,
+        "background_cpus": 12.9970608,
+        "pressure": 0.7445393,
+        "worker_send": 0.0420042,
+        "worker_join": 1.63e-05,
+        "worker_optimize": 0.2544921,
+        "worker_backend": 0.9017509,
+        "life_send": 0.1430883,
+        "life_wait": 0.2212859,
+        "life_local": 0.1527852,
+        "life_remote": 0.3867769,
+        "life_split": 0.5171593,
+        "parse": 0.1054242,
+        "typecheck": 1.9473536,
+        "lifetime": 1.4697175,
+        "optimize": 3e-07,
+        "backend": 0.0077538
+      }
+    },
+    {
+      "direct": {
+        "wall": 3.3547442,
+        "cpu": 8.94158,
+        "system": 1.041165,
+        "minor_faults": 314544,
+        "background_cpus": 13.2837067,
+        "pressure": 0.698757,
+        "worker_send": 0.0064539,
+        "worker_join": 1.49e-05,
+        "worker_optimize": 0.3162417,
+        "worker_backend": 0.9251897,
+        "life_send": 0.1054476,
+        "life_wait": 0.209514,
+        "life_local": 0.1480454,
+        "life_remote": 0.3956454,
+        "life_split": 0.463007,
+        "parse": 0.1670571,
+        "typecheck": 2.0776571,
+        "lifetime": 1.5463965,
+        "optimize": 2e-07,
+        "backend": 0.022058
+      },
+      "stock": {
+        "wall": 3.350315,
+        "cpu": 9.522383,
+        "system": 1.421017,
+        "minor_faults": 591385,
+        "background_cpus": 13.1313607,
+        "pressure": 0.6781644,
+        "worker_send": 0.0362946,
+        "worker_join": 1.43e-05,
+        "worker_optimize": 0.2587964,
+        "worker_backend": 0.8910593,
+        "life_send": 0.3027724,
+        "life_wait": 0.3501937,
+        "life_local": 0.1524634,
+        "life_remote": 0.3604453,
+        "life_split": 0.8054295,
+        "parse": 0.1022736,
+        "typecheck": 2.2705882,
+        "lifetime": 1.7944564,
+        "optimize": 2e-07,
+        "backend": 0.0065475
+      },
+      "copy": {
+        "wall": 3.1625235,
+        "cpu": 9.054672,
+        "system": 1.113467,
+        "minor_faults": 438080,
+        "background_cpus": 13.0786705,
+        "pressure": 0.6596008,
+        "worker_send": 0.0193958,
+        "worker_join": 1.44e-05,
+        "worker_optimize": 0.2641718,
+        "worker_backend": 0.9513545,
+        "life_send": 0.2122415,
+        "life_wait": 0.2158652,
+        "life_local": 0.1665349,
+        "life_remote": 0.3616013,
+        "life_split": 0.5946417,
+        "parse": 0.0958402,
+        "typecheck": 2.0349642,
+        "lifetime": 1.5758802,
+        "optimize": 3e-07,
+        "backend": 0.0069404
+      },
+      "snapshot": {
+        "wall": 3.1478999,
+        "cpu": 8.833643,
+        "system": 0.946429,
+        "minor_faults": 269926,
+        "background_cpus": 13.1366494,
+        "pressure": 0.584229,
+        "worker_send": 0.0474987,
+        "worker_join": 1.51e-05,
+        "worker_optimize": 0.3297301,
+        "worker_backend": 0.9089255,
+        "life_send": 0.1166886,
+        "life_wait": 0.2189184,
+        "life_local": 0.145688,
+        "life_remote": 0.401123,
+        "life_split": 0.4812951,
+        "parse": 0.1120866,
+        "typecheck": 2.024002,
+        "lifetime": 1.5141141,
+        "optimize": 2e-07,
+        "backend": 0.0159832
+      }
+    }
+  ],
+  "spawns": {
+    "stock": [
+      {
+        "packet": 108416880,
+        "tables": 0,
+        "direct": 0,
+        "copied": 0,
+        "reused": 0
+      },
+      {
+        "packet": 152616583,
+        "tables": 0,
+        "direct": 0,
+        "copied": 0,
+        "reused": 0
+      },
+      {
+        "packet": 152616583,
+        "tables": 0,
+        "direct": 0,
+        "copied": 0,
+        "reused": 0
+      },
+      {
+        "packet": 152616583,
+        "tables": 0,
+        "direct": 0,
+        "copied": 0,
+        "reused": 0
+      }
+    ],
+    "copy": [
+      {
+        "packet": 1741,
+        "tables": 19,
+        "direct": 0,
+        "copied": 108415291,
+        "reused": 0
+      },
+      {
+        "packet": 1911,
+        "tables": 88,
+        "direct": 0,
+        "copied": 152615376,
+        "reused": 0
+      },
+      {
+        "packet": 1911,
+        "tables": 88,
+        "direct": 0,
+        "copied": 152615376,
+        "reused": 0
+      },
+      {
+        "packet": 1911,
+        "tables": 88,
+        "direct": 0,
+        "copied": 152615376,
+        "reused": 0
+      }
+    ],
+    "snapshot": [
+      {
+        "packet": 1741,
+        "tables": 19,
+        "direct": 0,
+        "copied": 108415291,
+        "reused": 0
+      },
+      {
+        "packet": 1911,
+        "tables": 88,
+        "direct": 0,
+        "copied": 100914528,
+        "reused": 51700848
+      },
+      {
+        "packet": 1911,
+        "tables": 88,
+        "direct": 0,
+        "copied": 8134716,
+        "reused": 144480660
+      },
+      {
+        "packet": 1911,
+        "tables": 88,
+        "direct": 0,
+        "copied": 8134716,
+        "reused": 144480660
+      }
+    ],
+    "direct": [
+      {
+        "packet": 1741,
+        "tables": 19,
+        "direct": 107132784,
+        "copied": 1282507,
+        "reused": 0
+      },
+      {
+        "packet": 1911,
+        "tables": 88,
+        "direct": 37337764,
+        "copied": 63576764,
+        "reused": 51700848
+      },
+      {
+        "packet": 1911,
+        "tables": 88,
+        "direct": 0,
+        "copied": 8134716,
+        "reused": 144480660
+      },
+      {
+        "packet": 1911,
+        "tables": 88,
+        "direct": 0,
+        "copied": 8134716,
+        "reused": 144480660
+      }
+    ]
+  }
+}

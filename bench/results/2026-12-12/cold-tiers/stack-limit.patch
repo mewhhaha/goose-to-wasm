@@ -1,0 +1,76 @@
+--- a/tools/wtime-aot/src/x64/compile/stream.rs
++++ b/tools/wtime-aot/src/x64/compile/stream.rs
+@@ -1,6 +1,8 @@
+ // Private experiment. The only caller is the single-use Goose x64 driver.
+ use super::*;
++use crate::x64::ir::Op;
+ use crate::x64::ir::{IrFunc, OptIrScratch, lower_wasm_to_ir_with_budget_and_scratch};
++use crate::x64::module::X64ConstVal;
+ use crate::x64::module::{CompileBudget, X64Module, x64_validate_features, x64_validate_limits};
+ use crate::x64::opt;
+ use wtime_validate::Immediate;
+@@ -29,8 +31,20 @@
+         let v = wtime_validate::validate(&bytes, &x64_validate_features(), &limits).ok()?;
+         let d = v.decoded();
+         let budget = CompileBudget::with_limits(None, Default::default());
+-        let m = module::admit_x64_module_for_target(d, X64Target::StandaloneExec, Some(&budget))
+-            .ok()?;
++        let mut m =
++            module::admit_x64_module_for_target(d, X64Target::StandaloneExec, Some(&budget))
++                .ok()?;
++        // Defer only the i64 stack limit read. Preserve the lowering-time
++        // folds of all other globals, especially the region table address.
++        if m.global_consts.len() > 64 {
++            return None;
++        }
++        if let Some(slot) = m.global_consts.get_mut(10) {
++            if !matches!(*slot, Some(X64ConstVal::I64(_))) {
++                return None;
++            }
++            *slot = None;
++        }
+         let stable = std::env::var_os("GOOSE_STABLE").is_some();
+         let mut order: Vec<_> = (0..n.min(d.code.len())).collect();
+         order.sort_unstable_by_key(|&i| std::cmp::Reverse(d.code[i].instructions.len()));
+@@ -48,7 +62,8 @@
+             let mut skip = false;
+             for ins in &b.instructions {
+                 match (ins.opcode, &ins.immediate) {
+-                    (0x23 | 0x24, Immediate::Index(g)) if *g < 64 => used |= 1u64 << g,
++                    (0x23, Immediate::Index(g)) if *g < 64 => used |= 1u64 << g,
++                    (0x24, Immediate::Index(g)) if *g < 64 && *g != 10 => used |= 1u64 << g,
+                     (0x11 | 0x13..=0x15 | 0x23 | 0x24, _) => {
+                         skip = true;
+                         break;
+@@ -120,19 +135,29 @@
+         .take(64)
+         .enumerate()
+     {
+-        if x != y {
++        if i != 10 && x != y {
+             dirty |= 1 << i;
+         }
+     }
+     let count = batch.entries.len();
+     let mut bytes = 0;
+     let mut out = vec![];
+-    for (i, raw, ir, used) in batch.entries {
++    'body: for (i, raw, mut ir, used) in batch.entries {
+         if valid
+             && used & dirty == 0
+             && let Some(b) = d.code.get(i)
+             && raw == d.bytes[b.span.start..b.span.end]
+         {
++            if used & (1 << 10) != 0 {
++                let Some(X64ConstVal::I64(k)) = m.global_consts[10] else {
++                    continue 'body;
++                };
++                for inst in ir.blocks.iter_mut().flat_map(|b| &mut b.insts) {
++                    if matches!(inst.op, Op::GlobalGet(10)) {
++                        inst.op = Op::ConstI64(k);
++                    }
++                }
++            }
+             bytes += raw.len();
+             out.push((i, ir));
+         }

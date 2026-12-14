@@ -213,6 +213,33 @@ fn main() {
 """
         self.check_matches_native(source, "24 -1 255 false 1049 1049 19\n")
 
+    def test_outlined_wide_record_preserves_old_fields(self):
+        # The right side needs the original values even as fields swap.
+        # Exercise the last scalar slot, a default, and the memory fallback.
+        for count in (16, 17):
+            fields = ", ".join(f"v{i}: i64 = 0" for i in range(count))
+            last = f"v{count-1}"
+            source = f"""struct Record {{ {fields} }}
+fn rotate(value: i64, steps: i64) -> Record {{
+    var rec = Record {{ v0: value, v5: 9, {last}: value + 1 }};
+    var at: i64 = 0;
+    while at < steps {{
+        rec = Record {{ v0: rec.{last}, {last}: rec.v0 + 2 }};
+        at++;
+    }}
+    return rec;
+}}
+fn main() {{
+    let a = rotate(20, 3);
+    print(a.v0, " ", a.{last}, " ", a.v5);
+}}
+"""
+            for memory in ((), ("--wasm-memory64",)):
+                with self.subTest(count=count, memory=memory):
+                    wasm = self.emit_wasm(source, "--wasm-outline", *memory)
+                    run = run_wasm(wasm)
+                    self.assertEqual((run.returncode, run.stdout), (0, b"23 24 0\n"), run.stderr)
+
     def test_slice_and_ref_fields_sroa(self):
         source = """struct Cursor { data: const u8[:], pos: i64 }
 struct RefBox { r: i64&, tag: i64 }

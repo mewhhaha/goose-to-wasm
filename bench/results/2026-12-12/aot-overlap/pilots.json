@@ -1,0 +1,259 @@
+{
+  "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+  "elf": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa",
+  "sha256": {
+    "stock": "95db9bb34b1473fe8d75926952a7528b2cc976e7e6a9907bae3e1e9bd7108ce5",
+    "stock.so": "ee0af88b3f8f2ceaa1737e5f13b151b19b114a5e240b043496ca9e90b99d2dec",
+    "overlap": "b4d255d2616409081fe78528c1db83508bd86aeb03d1117973b55e9192dcb128",
+    "ffi/target/release/libgoose_wtime_aot.so": "53f6c27f215f02ad61fc612426ff80ce35a642653d9ac6a4f5a2697a1ad61105"
+  },
+  "runs": [
+    {
+      "round": 1,
+      "mode": "stock",
+      "wall": 1.7984727029979695,
+      "cpu": 6.300987,
+      "other_cpus": 9.04045581173007,
+      "instructions": 41438458626,
+      "maxrss_kib": 1136316,
+      "trace_ms": {}
+    },
+    {
+      "round": 1,
+      "mode": "off",
+      "wall": 1.8933456819795538,
+      "cpu": 6.3483920000000005,
+      "other_cpus": 9.544801127466307,
+      "instructions": 41429034898,
+      "maxrss_kib": 1154644,
+      "trace_ms": {
+        "aot": 699.72
+      }
+    },
+    {
+      "round": 1,
+      "mode": "stream",
+      "wall": 1.9385724909952842,
+      "cpu": 6.379488,
+      "other_cpus": 9.631062076229567,
+      "instructions": 41418770676,
+      "maxrss_kib": 1201320,
+      "trace_ms": {
+        "pack": 731.062,
+        "aot": 787.856,
+        "decoded": 2913.0
+      }
+    },
+    {
+      "round": 1,
+      "mode": "overlap2",
+      "wall": 1.755338474002201,
+      "cpu": 6.332265,
+      "other_cpus": 10.566472093393767,
+      "instructions": 41170154792,
+      "maxrss_kib": 873284,
+      "trace_ms": {
+        "parent": 5.655,
+        "child": 5.723,
+        "aot": 304.701,
+        "checked": 721.34,
+        "ready": 1400.09,
+        "used": 1457.335
+      }
+    },
+    {
+      "round": 1,
+      "mode": "both2",
+      "wall": 2.1153803280030843,
+      "cpu": 6.42919,
+      "other_cpus": 10.892041348291515,
+      "instructions": 41416105417,
+      "maxrss_kib": 1189620,
+      "trace_ms": {
+        "pack": 898.296,
+        "aot": 950.806,
+        "decoded": 2913.0,
+        "fallback": true
+      }
+    },
+    {
+      "round": 1,
+      "mode": "overlap1",
+      "wall": 2.145523568004137,
+      "cpu": 6.444234,
+      "other_cpus": 11.314611669614273,
+      "instructions": 41438409747,
+      "maxrss_kib": 1122524,
+      "trace_ms": {
+        "aot": 781.506,
+        "fallback": true
+      }
+    },
+    {
+      "round": 2,
+      "mode": "overlap1",
+      "wall": 2.0242217729974072,
+      "cpu": 6.376722,
+      "other_cpus": 11.092301396753552,
+      "instructions": 41429006201,
+      "maxrss_kib": 1108608,
+      "trace_ms": {
+        "aot": 774.077,
+        "fallback": true
+      }
+    },
+    {
+      "round": 2,
+      "mode": "both2",
+      "wall": 2.136821049003629,
+      "cpu": 6.414631,
+      "other_cpus": 11.383905550412507,
+      "instructions": 41418577977,
+      "maxrss_kib": 1192304,
+      "trace_ms": {
+        "pack": 871.617,
+        "aot": 955.623,
+        "decoded": 2913.0,
+        "fallback": true
+      }
+    },
+    {
+      "round": 2,
+      "mode": "overlap2",
+      "wall": 2.0094011919863988,
+      "cpu": 6.289049,
+      "other_cpus": 10.70017828484636,
+      "instructions": 41434264277,
+      "maxrss_kib": 1125760,
+      "trace_ms": {
+        "aot": 793.794,
+        "fallback": true
+      }
+    },
+    {
+      "round": 2,
+      "mode": "stream",
+      "wall": 2.207895538012963,
+      "cpu": 6.462543999999999,
+      "other_cpus": 10.773814064322975,
+      "instructions": 41414098414,
+      "maxrss_kib": 1208404,
+      "trace_ms": {
+        "pack": 713.979,
+        "aot": 798.035,
+        "decoded": 2913.0
+      }
+    },
+    {
+      "round": 2,
+      "mode": "off",
+      "wall": 2.7510925510141533,
+      "cpu": 6.760274,
+      "other_cpus": 12.685769508978272,
+      "instructions": 41435088007,
+      "maxrss_kib": 1148140,
+      "trace_ms": {
+        "aot": 940.92
+      }
+    },
+    {
+      "round": 2,
+      "mode": "stock",
+      "wall": 2.328917865001131,
+      "cpu": 6.587704,
+      "other_cpus": 11.585765391538224,
+      "instructions": 41429114864,
+      "maxrss_kib": 1142768,
+      "trace_ms": {}
+    },
+    {
+      "round": 3,
+      "mode": "off",
+      "wall": 2.1322854799800552,
+      "cpu": 6.270227,
+      "other_cpus": 10.913066387459015,
+      "instructions": 41438543129,
+      "maxrss_kib": 1141152,
+      "trace_ms": {
+        "aot": 789.11
+      }
+    },
+    {
+      "round": 3,
+      "mode": "stream",
+      "wall": 2.4468295660044532,
+      "cpu": 6.367266,
+      "other_cpus": 12.368141377914663,
+      "instructions": 41422907041,
+      "maxrss_kib": 1199852,
+      "trace_ms": {
+        "pack": 889.393,
+        "aot": 955.266,
+        "decoded": 2913.0
+      }
+    },
+    {
+      "round": 3,
+      "mode": "overlap2",
+      "wall": 1.8482704119815025,
+      "cpu": 6.074235,
+      "other_cpus": 11.630205656380927,
+      "instructions": 41158619652,
+      "maxrss_kib": 876644,
+      "trace_ms": {
+        "parent": 5.041,
+        "child": 5.105,
+        "aot": 329.566,
+        "checked": 752.771,
+        "ready": 1492.687,
+        "used": 1566.934
+      }
+    },
+    {
+      "round": 3,
+      "mode": "both2",
+      "wall": 1.9337969630141743,
+      "cpu": 6.183631,
+      "other_cpus": 12.005587682648924,
+      "instructions": 41141717994,
+      "maxrss_kib": 941868,
+      "trace_ms": {
+        "parent": 5.262,
+        "child": 6.067,
+        "pack": 345.198,
+        "aot": 397.076,
+        "decoded": 2913.0,
+        "checked": 716.32,
+        "ready": 1561.256,
+        "used": 1640.956
+      }
+    },
+    {
+      "round": 3,
+      "mode": "overlap1",
+      "wall": 1.784734226996079,
+      "cpu": 5.98382,
+      "other_cpus": 11.786729744867968,
+      "instructions": 39957711225,
+      "maxrss_kib": 898244,
+      "trace_ms": {
+        "parent": 4.561,
+        "child": 4.603,
+        "aot": 334.049,
+        "checked": 710.092,
+        "ready": 1363.614,
+        "used": 1479.173
+      }
+    },
+    {
+      "round": 3,
+      "mode": "stock",
+      "wall": 2.1294684130116366,
+      "cpu": 6.1276530000000005,
+      "other_cpus": 11.849129503781066,
+      "instructions": 41434469846,
+      "maxrss_kib": 1124028,
+      "trace_ms": {}
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+--- a/selfhost/checker_lifetimes.goose
++++ b/selfhost/checker_lifetimes.goose
+@@ -6718,8 +6718,6 @@
+                 if entry.all || entry.frame == l.frame && entry.fhash == fh.fhash { return; }
+             } else if entry.frame == l.frame && entry.act == cur_sh_act {
+                 if entry.all || life_future_hash_match(fh, entry.fhash, entry.outer_fhash, entry.top_seq, entry.top_step, entry.top_last, entry.top_frame, entry.top_scope, entry.top_loop) { return; }
+-                // The same activation and growth epochs keep every checked
+-                // holder safe. A different branch can read an unchecked one.
+                 let omitted = entry.omitted;
+                 let pending = entry.pending_globals;
+                 if omitted >= -1 && (omitted < 0 || !life_used_after(p, l, l.cells[omitted])) {
+@@ -6776,7 +6774,7 @@
+         if any_live_g == 0 {
+             fast_future_globals = false;
+             skip_globals = true;
+-            globals_all_safe = true; tracked = true;
++            globals_all_safe = true;
+             index = life_next_local_holder(l, -1);
+         } else {
+             life_mark_future_globals(p, l); marked_globals = true;
+@@ -6843,11 +6841,11 @@
+         if is_glob && (p.symbols[symbol].flags & S_CAPTURE) == 0 {
+             if !marked_globals { life_mark_future_globals(p, l); marked_globals = true; }
+             if l.holder_glob_words <= 0 || symbol >= l.ro.holder_glob_idx.len {
+-                tracked = false; all_checked = false; all_glob_checked = false; continue;
++                all_checked = false; all_glob_checked = false; continue;
+             }
+             let hidx = l.ro.holder_glob_idx[symbol] as i64;
+             if hidx < 0 || (l.future_glob_bits[hidx >> 6] & ((1 as u64) << (hidx & 63))) == 0 {
+-                tracked = false; all_checked = false; all_glob_checked = false; continue;
++                all_checked = false; all_glob_checked = false; continue;
+             }
+         } else if !life_used_after(p, l, l.cells[candidate]) {
+             omitted = if omitted == -1 { candidate } else { -2 };

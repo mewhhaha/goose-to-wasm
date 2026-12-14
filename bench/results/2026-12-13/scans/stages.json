@@ -1,0 +1,123 @@
+{
+  "builders": {
+    "stage45g": "503f7f7d31a3e611bad98923bdf46129c8be3c6c4f308ddf37261dbcc6b8521f",
+    "stage78g": "8e9e5eef5d5a67345df2bca09185ced0d003b12d844295df96673c764044e37c",
+    "plain74": "9b6e63d718e2763ce75dd23e87d0e48ed0ff6edf7f867116e12c4f13ba1268e5",
+    "hash74": "9b6e63d718e2763ce75dd23e87d0e48ed0ff6edf7f867116e12c4f13ba1268e5",
+    "stage68g": "9b6e63d718e2763ce75dd23e87d0e48ed0ff6edf7f867116e12c4f13ba1268e5",
+    "stage62noguard": "5af4e7236fa16fa6e1ba5976ae50fa2d1f216efe9ef10b91738ce31a3e316186",
+    "stage62g": "2fa122c2f57cf7f6ee2b687891c873ec6356c881858a03b556a88a487cbd327c"
+  },
+  "experiment_builder": "5af4e7236fa16fa6e1ba5976ae50fa2d1f216efe9ef10b91738ce31a3e316186",
+  "runner": "3fa87135ccf51090ad85f63369d2c8a2e3440342f52aa4ab612f34ed1d70263f",
+  "cases": {
+    "stage45g": {
+      "parse": 744036188,
+      "type": 1773695522,
+      "lifetime": 3623183081,
+      "send": 5173135,
+      "opt": 1617934019,
+      "emit": 2747078233,
+      "sha256": "5cf9c1ab1568d7f1e226775957ee752214d0b51f2263c391f6b772ffda4a8f79"
+    },
+    "plain74": {
+      "parse": 744036002,
+      "type": 1711434901,
+      "lifetime": 3623183044,
+      "send": 5174605,
+      "opt": 1557336770,
+      "emit": 2657175009,
+      "sha256": "fc1a21f3c5fe9fa5e60c271063ba4101a03a3c99f51ba421a1126a9192db368e"
+    },
+    "hash74": {
+      "parse": 728617758,
+      "type": 1711423083,
+      "lifetime": 3623182986,
+      "send": 5173185,
+      "opt": 1557336737,
+      "emit": 2657183576,
+      "sha256": "8bf117dc33cb3f32c1495280acbda94d84fdadf7098c207ad71b52c38f623970"
+    },
+    "stage68g": {
+      "parse": 702684099,
+      "type": 1711376587,
+      "lifetime": 3623207796,
+      "send": 5337158,
+      "opt": 1557358068,
+      "emit": 2657227947,
+      "sha256": "297ebe77076c30e7e071a5dd8c8d4406929f04590e10af7e9b2189b8b31d95f6"
+    },
+    "stage78g": {
+      "parse": 728619375,
+      "type": 1711430472,
+      "lifetime": 3623192585,
+      "send": 5191161,
+      "opt": 1557348354,
+      "emit": 2657213897,
+      "sha256": "d826182021bdd4b2bb8dae2622dab8e76253d105ba13fa79cee5dbf67c3698a9"
+    },
+    "stage62noguard": {
+      "parse": 702664919,
+      "type": 1711355191,
+      "lifetime": 3623183666,
+      "send": 5172637,
+      "opt": 1557336878,
+      "emit": 2657252172,
+      "sha256": "dcc6284578d15cc60d25b452f405382b2e5a732dff2b213b00691264571ebcf7"
+    },
+    "stage62g": {
+      "parse": 693647938,
+      "type": 1678945704,
+      "lifetime": 3566517031,
+      "send": 5171474,
+      "opt": 1531403475,
+      "emit": 2640973285,
+      "sha256": "49f8d7d92b988cf0f46a11be61c60f08cc91f40b5c30cfb44034c1980ee1b633"
+    },
+    "f57base": {
+      "parse": 744036439,
+      "type": 1773695261,
+      "lifetime": 3623182948,
+      "send": 5205579,
+      "opt": 1617933976,
+      "emit": 2747058889,
+      "sha256": "5cf9c1ab1568d7f1e226775957ee752214d0b51f2263c391f6b772ffda4a8f79"
+    },
+    "f57check": {
+      "parse": 735023620,
+      "type": 1741286010,
+      "lifetime": 3566516290,
+      "send": 5174019,
+      "opt": 1587731846,
+      "emit": 2729682610,
+      "sha256": "b047ba39f29258da9e715774661e488fae000b5a5ad966de05ab907766e3761a"
+    },
+    "f57high": {
+      "parse": 733244784,
+      "type": 1735677510,
+      "lifetime": 3557442623,
+      "send": 5172583,
+      "opt": 1582509985,
+      "emit": 2727246823,
+      "sha256": "6467cc56f9b79a1e05181414706dddee6bf621a0812692d68510e7160d578bf2"
+    },
+    "i58inline0": {
+      "parse": 732964923,
+      "type": 1796242282,
+      "lifetime": 3616867095,
+      "send": 5175045,
+      "opt": 1565635951,
+      "emit": 2758855733,
+      "sha256": "91df61ff86d4be64f59628b7411aec188ffa9a17fb22f4713fc6a5cdcfdc72e9"
+    },
+    "i58inline128": {
+      "parse": 725299096,
+      "type": 1772346288,
+      "lifetime": 3581281048,
+      "send": 5213131,
+      "opt": 1586848402,
+      "emit": 2754675806,
+      "sha256": "70bcf1f795614a6850f9c090555e61232ea56ecb3f936305dfa81a2c99582104"
+    }
+  }
+}

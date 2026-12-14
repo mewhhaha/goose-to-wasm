@@ -1,0 +1,147 @@
+{
+  "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+  "idle": false,
+  "sha256": {
+    "wtime-aot": "daa6351a527aa985920c9863e6ce9fbcc4bdf22dc220e15dc4ba49c723e74bcb",
+    "old/libgoose_wtime_aot.so": "df096d19c3dbcab236f6c2cc9ea62b3a3eda6008528c3affd6ee6766a6bdd7dc",
+    "goosew": "2e0b472013307def7a24eec6fe37f90b8cc86ac3a0461b42d57517b22abbc004",
+    "new/libgoose_wtime_aot.so": "ee0af88b3f8f2ceaa1737e5f13b151b19b114a5e240b043496ca9e90b99d2dec",
+    "lto/libgoose_wtime_aot.so": "ccdda0d95b730a311ee5d8b9d0c382db9de61f9e1baa9bc9d2ac2848adc13d4d"
+  },
+  "runs": [
+    {
+      "round": 1,
+      "mode": "old",
+      "wall": 1.6669926110189408,
+      "cpu": 5.70352,
+      "instructions": 42017415561,
+      "other_cpus": 6.8125556916021885,
+      "rss_kib": 1130296,
+      "output": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa",
+      "pre_cpus": 6.777929600175586,
+      "pre_pressure": 0.028422318061030603
+    },
+    {
+      "round": 1,
+      "mode": "new",
+      "wall": 1.7448973080026917,
+      "cpu": 5.866535000000001,
+      "instructions": 41411326549,
+      "other_cpus": 7.985263623333569,
+      "rss_kib": 1143284,
+      "output": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa",
+      "pre_cpus": 6.6581811780393965,
+      "pre_pressure": 0.0336957952840026
+    },
+    {
+      "round": 1,
+      "mode": "lto",
+      "wall": 1.4431242780119646,
+      "cpu": 4.859782,
+      "instructions": 39962712086,
+      "other_cpus": 5.904008497273731,
+      "rss_kib": 1141320,
+      "output": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa",
+      "pre_cpus": 7.2079676991604495,
+      "pre_pressure": 0.05342093786161995
+    },
+    {
+      "round": 1,
+      "mode": "cli",
+      "wall": 1.4940184720035177,
+      "cpu": 5.2656849999999995,
+      "instructions": 39510228332,
+      "other_cpus": 6.656085708728606,
+      "rss_kib": 624976,
+      "output": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa",
+      "pre_cpus": 5.548873345704338,
+      "pre_pressure": 0.027840347241077194
+    },
+    {
+      "round": 1,
+      "mode": "direct",
+      "wall": 0.8155426080047619,
+      "cpu": 1.3843539999999999,
+      "instructions": 9597518779,
+      "other_cpus": 7.302679150679801,
+      "rss_kib": 636420,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c",
+      "pre_cpus": 7.339077683405358,
+      "pre_pressure": 0.05649490017242631
+    }
+  ],
+  "excluded": [
+    {
+      "round": 2,
+      "mode": "direct",
+      "wall": 1.0463958469917998,
+      "cpu": 1.722083,
+      "instructions": 9597478038,
+      "other_cpus": 9.96555656244743,
+      "rss_kib": 637472,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c",
+      "pre_cpus": 6.728671349982685,
+      "pre_pressure": 0.044018308101160204
+    },
+    {
+      "round": 2,
+      "mode": "direct",
+      "wall": 0.9288068129972089,
+      "cpu": 1.525066,
+      "instructions": 9597246592,
+      "other_cpus": 9.447534059026045,
+      "rss_kib": 627768,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c",
+      "pre_cpus": 6.269096742193082,
+      "pre_pressure": 0.04148202322689937
+    },
+    {
+      "round": 2,
+      "mode": "direct",
+      "wall": 0.9824306030059233,
+      "cpu": 1.542485,
+      "instructions": 9597403451,
+      "other_cpus": 8.934488576691718,
+      "rss_kib": 623208,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c",
+      "pre_cpus": 7.618970600933086,
+      "pre_pressure": 0.057756196558110116
+    },
+    {
+      "round": 2,
+      "mode": "direct",
+      "wall": 0.9725824579945765,
+      "cpu": 1.60135,
+      "instructions": 9597581205,
+      "other_cpus": 9.108379374052154,
+      "rss_kib": 637840,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c",
+      "pre_cpus": 7.979014503955085,
+      "pre_pressure": 0.05569012165659145
+    },
+    {
+      "round": 2,
+      "mode": "direct",
+      "wall": 1.1113682840077672,
+      "cpu": 1.69023,
+      "instructions": 9597527314,
+      "other_cpus": 10.77030015356505,
+      "rss_kib": 622460,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c",
+      "pre_cpus": 7.808982567671623,
+      "pre_pressure": 0.0536370116338631
+    }
+  ],
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "cpu_limit": 8,
+  "pressure_limit": 0.06
+}

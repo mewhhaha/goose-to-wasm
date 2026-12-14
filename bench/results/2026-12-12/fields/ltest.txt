@@ -1,0 +1,35 @@
+deferred graph 7.311979ms, 2960
+wait 8.295432ms id=2926 assigned=true done=1
+resume 48.938359ms id=2926 bytes=185783 done=249
+wait 53.332168ms id=61 assigned=true done=257
+resume 113.39544ms id=61 bytes=268031 done=966
+wait 117.195943ms id=237 assigned=false done=977
+resume 119.786945ms id=237 bytes=800 done=996
+wait 122.112189ms id=244 assigned=false done=1025
+resume 123.861327ms id=244 bytes=3842 done=1033
+wait 125.290876ms id=242 assigned=true done=1041
+resume 125.396706ms id=242 bytes=4011 done=1048
+wait 125.638684ms id=241 assigned=false done=1057
+resume 127.336073ms id=241 bytes=447 done=1059
+wait 127.411632ms id=240 assigned=false done=1073
+resume 128.967821ms id=240 bytes=1132 done=1087
+wait 128.998721ms id=232 assigned=false done=1089
+resume 133.856357ms id=232 bytes=2966 done=1112
+wait 133.890887ms id=255 assigned=false done=1121
+resume 135.629615ms id=255 bytes=2649 done=1324
+wait 135.660864ms id=256 assigned=false done=1329
+resume 138.505444ms id=256 bytes=2428 done=1353
+wait 140.896668ms id=261 assigned=false done=1361
+resume 143.300041ms id=261 bytes=12878 done=1367
+wait 144.280494ms id=262 assigned=false done=1377
+resume 151.383035ms id=262 bytes=24498 done=1437
+wait 153.279981ms id=260 assigned=false done=1473
+resume 154.305724ms id=260 bytes=1939 done=1484
+wait 160.434292ms id=259 assigned=false done=1521
+resume 161.342225ms id=259 bytes=2494 done=1715
+wait 161.372505ms id=235 assigned=false done=1729
+resume 161.659573ms id=235 bytes=837 done=1758
+wait 162.11871ms id=238 assigned=true done=1777
+resume 162.545397ms id=238 bytes=532 done=1790
+published 2960 functions, 16 waits
+deferred finished 191.870382ms in 185 batches

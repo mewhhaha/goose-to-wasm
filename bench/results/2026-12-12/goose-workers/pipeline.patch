@@ -1,0 +1,225 @@
+--- a/selfhost/driver.goose
++++ b/selfhost/driver.goose
+@@ -602,6 +602,10 @@
+         out.append(",\"reused_chk_bodies\":"); out.format(watch_reused_chk_bodies);
+         out.append(",\"reused_batch_bodies\":0");
+         out.append(",\"reused_wasm_bodies\":"); out.format(watch_reused_wasm_bodies); }
++    if worker_lifetime >= 0 {
++        out.append(",\"worker_lifetime_ns\":"); out.format(worker_lifetime);
++        out.append(",\"worker_join_ns\":"); out.format(worker_join);
++    }
+     out.append(",\"parse_ns\":"); out.format(parsing);
+     out.append(",\"typecheck_ns\":"); out.format(checking);
+     out.append(",\"lifetime_ns\":"); out.format(p.lifetime_ns);
+@@ -1831,8 +1835,19 @@
+                 if o.target == 1 { p.pointer_bytes = 8; }
+                 else if o.memory64 { p.pointer_bytes = 8; p.wide = true; p.control_bytes = 48; p.control_align = 8; }
+                 initialize_types(p);
++                // Only single-shot Direct Wasm builds. The speculative instance must never publish before the join.
++                let split = o.jobs == 2 && hardware_threads() >= 2 && o.target == 0 && !seed_ws && !cache_active &&
++                    !o.watch && !daemon_serve && !o.shared && o.profile_arg < 0 &&
++                    !o.check && !o.parse && !o.tokens && !o.dump && !o.dump_ir && !o.run;
++                var tid: i64 = -1;
++                if split {
++                    var src: u8[>..] = []; src.append(paths[source_start..source_end]);
++                    var lib: u8[>..] = []; lib.append(paths[stdlib_start..stdlib_end]);
++                    tid = thread_spawn(validate_build, copy(src), copy(lib), o);
++                    build_sender = true;
++                }
+                 let started = clock_ns(); load_sources(p, paths[source_start..source_end], paths[stdlib_start..stdlib_end], o.tokens); let parsed = clock_ns();
+-                if p.diagnostics.len > 0 { driver_diagnostics(p, o); code = 1; break; }
++                if p.diagnostics.len > 0 { emission_error(p, o, split, tid); code = 1; break; }
+                 if o.tokens {
+                     driver_tokens(p);
+                     code = 0; break;
+@@ -1861,7 +1876,11 @@
+                         }
+                     }
+                 } else {
+-                    check_program(p);
++                    if split { check_for_emission(p); } else { check_program(p); }
++                }
++                if split {
++                    build_sender = false;
++                    qput(ProbeResult { ok: true, kind: -1 });
+                 }
+                 let checked = clock_ns();
+                 if o.dump_ir {
+@@ -1870,7 +1889,7 @@
+                     if p.warnings.len > 0 { driver_diagnostics(p, o); }
+                     code = 0; break;
+                 }
+-                if p.diagnostics.len > 0 { driver_diagnostics(p, o); code = 1; break; }
++                if p.diagnostics.len > 0 { emission_error(p, o, split, tid); code = 1; break; }
+                 // Checkfree promises are checked after bounds analysis, including in check mode.
+                 if o.check {
+                     if p.has_checked_checkfree { optimize_program(p); }
+@@ -1898,7 +1917,7 @@
+                     code = 0; break;
+                 }
+                 optimize_program(p); let optimized = clock_ns();
+-                if p.diagnostics.len > 0 { driver_diagnostics(p, o); code = 1; break; }
++                if p.diagnostics.len > 0 { emission_error(p, o, split, tid); code = 1; break; }
+                 var pre_sym_flags: i64[>..] = [];
+                 var pre_node_flags: i64[>..] = [];
+                 if seed_ws && p.optimization == 0 && !p.saw_inline_checkfree && !p.has_checked_checkfree {
+@@ -1936,6 +1955,14 @@
+                     cg_ws_want_capture = false;
+                 }
+                 let generated = clock_ns();
++                if split {
++                    thread_wait(tid);
++                    let result = receive_verdict();
++                    worker_lifetime = result.lifetime;
++                    worker_join = clock_ns() - generated;
++                    if !result.valid { code = 1; break; }
++                    if proof_read { driver_error("requires lifetime proofs"); code = 1; break; }
++                }
+                 if p.diagnostics.len > 0 { driver_diagnostics(p, o); code = 1; break; }
+                 var c_path: u8[>..] = [];
+                 if link_shared { c_path.append(paths[output_start..output_end]); c_path.append(".goose.c"); }
+@@ -2087,3 +2114,75 @@
+         }
+     }
+ }
++
++var worker_lifetime: i64 = -1;
++var worker_join: i64 = 0;
++struct Verdict { valid: bool, lifetime: i64 }
++thread_fn validate_build(source: u8[>..], library_path: u8[>..], o: DriverOptions) {
++    var text: u8[>..] = []; var messages: u8[>..] = []; var sources: Source[>..] = [];
++    var tokens: Token[>..] = []; var nodes: Node[>..] = []; var types: Type[>..] = [];
++    var symbols: Symbol[>..] = []; var diagnostics: Diagnostic[>..] = []; var warnings: Diagnostic[>..] = [];
++    var type_properties: i8[>..] = []; var builtin_symbols: i64[>..] = [];
++    var type_buckets: TypeBucket[>..] = []; var type_links: TypeLink[>..] = []; var type_scan_marks: i64[>..] = []; var type_holds: i64[>..] = []; var enum_fixed_cache: i8[>..] = [];
++    var inline_sites: InlineSite[>..] = []; var instantiation_stack: InstantiationSite[>..] = []; var region_profile: i64[>..] = [];
++    var ident_table: i32[>..] = [];
++    var node_extra_slots: i32[>..] = []; var node_extra_direct: i32[>..] = []; var node_extras: NodeExtra[>..] = [];
++    var token_columns: TokenColumn[>..] = [];
++    var cache_probes: CacheProbe[>..] = []; var cache_probe_text: u8[>..] = [];
++    var coro_data = CoroData {};
++    var p = Program {
++        text: text, messages: messages, sources: sources, tokens: tokens,
++        nodes: nodes, types: types, node_extra_slots: node_extra_slots, node_extra_direct: node_extra_direct, node_extras: node_extras,
++        token_columns: token_columns, symbols: symbols, diagnostics: diagnostics, warnings: warnings,
++        type_properties: type_properties, builtin_symbols: builtin_symbols,
++        type_buckets: type_buckets, type_links: type_links, type_scan_marks: type_scan_marks, type_holds: type_holds, enum_fixed_cache: enum_fixed_cache,
++        inline_sites: inline_sites, instantiation_stack: instantiation_stack, region_profile: region_profile, ident_table: ident_table,
++        cache_probes: cache_probes, cache_probe_text: cache_probe_text, coro: coro_data,
++    };
++
++    p.dump_ir = o.dump_ir; p.optimization = o.optimization; p.jobs = gp_effective_jobs(o.jobs); p.debug = o.debug; p.library = o.library;
++    p.check_only = o.check || o.parse; p.reachable_program = o.reachable_program; p.expansion_limit = o.expansion_limit; p.stack_reserve = o.stack_reserve;
++    p.initial_pages = o.initial_pages; p.maximum_pages = o.maximum_pages; p.region_stats = o.region_stats; p.bundled_host = o.bundled_host;
++    if o.memory64 { p.pointer_bytes = 8; p.wide = true; p.control_bytes = 48; p.control_align = 8; }
++    initialize_types(p);
++    build_receiver = true;
++    load_sources(p, source, library_path);
++    if p.diagnostics.len == 0 { check_program(p); }
++    let done = qget<ProbeResult>();
++    assert(done.kind == -1);
++    if p.diagnostics.len > 0 {
++        // Worker stderr is private on V8. The driver owns all output.
++        var rendered: u8[>..] = [];
++        driver_render_diagnostics(p, o, rendered);
++        qput(rendered);
++    }
++    qput(Verdict { valid: p.diagnostics.len == 0, lifetime: p.lifetime_ns });
++}
++
++fn check_for_emission(p: Program&) {
++    var parents: i64[>..] = []; var depths: i64[>..] = [];
++    var functions: i64[>..] = []; var refs: i64[>..] = [];
++    check_program_types(p, false, parents, depths, functions, refs);
++}
++
++fn emission_error(p: Program&, o: const DriverOptions&, split: bool, tid: i64) {
++    if build_sender {
++        build_sender = false;
++        qput(ProbeResult { ok: true, kind: -1 });
++    }
++    if split {
++        thread_wait(tid);
++        let result = receive_verdict();
++        if !result.valid { return; }
++    }
++    driver_diagnostics(p, o);
++}
++
++fn receive_verdict() -> Verdict {
++    let v = qget<Verdict>();
++    if !v.valid {
++        let diagnostic = qget<u8[>..]>();
++        write_stderr(diagnostic);
++    }
++    return v;
++}
+--- a/selfhost/checker_lifetimes.goose
++++ b/selfhost/checker_lifetimes.goose
+@@ -12922,7 +12922,7 @@
+             if n.symbol == candidate { return true; }
+             let symbol: const Symbol& = p.symbols[n.symbol];
+             if (symbol.flags & (S_GLOBAL | S_PARAMETER | S_FUNCTION | S_BUILTIN | S_TYPE)) == 0 && (life_is_ref(p, symbol.type_id) || life_holds(p, symbol.type_id)) {
+-                var proof = symbol.provenance; if proof == -1 { return true; }
++                proof_read = true; var proof = symbol.provenance; if proof == -1 { return true; }
+                 while proof >= 0 { if p.nodes[proof].symbol == candidate { return true; } proof = p.nodes[proof].next; }
+             }
+         }
+@@ -23209,3 +23209,5 @@
+     }
+     return 0;
+ }
++
++var proof_read = false;
+--- a/selfhost/watch.goose
++++ b/selfhost/watch.goose
+@@ -47,12 +47,22 @@
+ }
+ fn watch_read(path: const u8[:], bytes: u8[>..]&) -> bool {
+     let start = bytes.len;
++    if build_receiver {
++        if !receive_probe(path, 0) { return false; }
++        let payload = qget<u8[>..]>();
++        bytes.append(payload);
++        return true;
++    }
+     let ok = read_file(path, bytes);
++    if build_sender { send_probe(path, 0, ok, bytes[start..]); }
+     if watch_active { watch_note(path, 0, ok, bytes[start..]); }
+     return ok;
+ }
+ fn watch_exists(path: const u8[:], directory: bool = false) -> bool {
++    let kind = if directory { 2 } else { 1 };
++    if build_receiver { return receive_probe(path, kind); }
+     let ok = if directory { is_dir(path) } else { file_exists(path) };
++    if build_sender { send_probe(path, kind, ok, ""); }
+     if watch_active { watch_note(path, if directory { 2 } else { 1 }, ok, ""); }
+     return ok;
+ }
+@@ -313,3 +323,26 @@
+     watch_spelling_index.clear();
+     return true;
+ }
++
++// Both front ends traverse the same imports. The main instance owns file I/O.
++// Mirror each read and existence test, including negative probes and embeds.
++var build_sender = false;
++var build_receiver = false;
++struct ProbeResult { ok: bool, kind: i64 }
++fn send_probe(path: const u8[:], kind: i64, ok: bool, data: const u8[:]) {
++    var name: u8[>..] = [];
++    name.append(path);
++    qput(ProbeResult { ok: ok, kind: kind });
++    qput(name);
++    if kind == 0 && ok {
++        var payload: u8[>..] = [];
++        payload.append(data);
++        qput(payload);
++    }
++}
++fn receive_probe(path: const u8[:], kind: i64) -> bool {
++    let result = qget<ProbeResult>();
++    let name = qget<u8[>..]>();
++    assert(result.kind == kind && same_bytes(path, name));
++    return result.ok;
++}

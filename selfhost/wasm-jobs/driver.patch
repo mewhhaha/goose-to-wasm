@@ -1,0 +1,84 @@
+--- a/selfhost/driver.goose
++++ b/selfhost/driver.goose
+@@ -3,6 +3,7 @@
+ import parallel;
+ import sources;
+ import checker;
++import checker_validation;
+ import optimizer;
+ import codegen;
+ import codegen_c;
+@@ -604,6 +605,13 @@
+         out.append(",\"reused_chk_bodies\":"); out.format(watch_reused_chk_bodies);
+         out.append(",\"reused_batch_bodies\":0");
+         out.append(",\"reused_wasm_bodies\":"); out.format(watch_reused_wasm_bodies); }
++    if emission.attempted {
++        out.append(",\"worker_used\":"); out.append(if emission.used { "true" } else { "false" });
++        out.append(",\"worker_send_ns\":"); out.format(emission.send);
++        out.append(",\"worker_join_ns\":"); out.format(emission.wait);
++        out.append(",\"worker_optimize_ns\":"); out.format(emission.optimize);
++        out.append(",\"worker_backend_ns\":"); out.format(emission.backend);
++    }
+     out.append(",\"parse_ns\":"); out.format(parsing);
+     out.append(",\"typecheck_ns\":"); out.format(checking);
+     out.append(",\"lifetime_ns\":"); out.format(p.lifetime_ns);
+@@ -1848,6 +1856,7 @@
+                     if p.diagnostics.len > 0 { driver_diagnostics(p, o); code = 1; break; }
+                     code = 0; break;
+                 }
++                emission = EmissionStats {};
+                 var native_ov_used = false;
+                 var native_ov_aot = false;
+                 var native_ov_out = NativeOverlapOut {};
+@@ -1914,6 +1923,30 @@
+                             }
+                         }
+                     }
++                } else if !daemon_serve && !cache_active && emission_allowed(p, o) {
++                    var parents: i64[>..] = []; var depths: i64[>..] = [];
++                    var functions: i64[>..] = []; var refs: i64[>..] = [];
++                    if check_program_types(p, false, parents, depths, functions, refs) && p.diagnostics.len == 0 {
++                        var tid: i64 = -1;
++                        if p.coro.decls.len == 0 && !p.has_checked_checkfree && !p.saw_inline_checkfree {
++                            // Omit unused checker hash tables and sparse node_extra_direct
++                            // (reconstructed from node_extras on the worker).
++                            let sent = clock_ns();
++                            tid = thread_spawn_contained(emit_checked, o, EmitHeader {
++                                entry: p.entry, first_source: p.first_decl_source, node_extra_neg: p.node_extra_neg,
++                                node_extra_direct_len: node_extra_direct.len, type_scan_stamp: p.type_scan_stamp,
++                                any_linear_type: p.any_linear_type
++                            }, text, sources, tokens, nodes, types, symbols, type_properties,
++                            builtin_symbols, type_holds, enum_fixed_cache, node_extras, inline_sites);
++                            emission.send = clock_ns() - sent;
++                            emission.attempted = true;
++                        }
++                        let start = clock_ns();
++                        check_lifetimes(p, parents, depths, functions, refs);
++                        p.lifetime_ns = clock_ns() - start;
++                        if p.diagnostics.len == 0 { check_validate_thread_globals(p); }
++                        if tid >= 0 { finish_emission(tid); }
++                    }
+                 } else {
+                     check_program(p);
+                 }
+@@ -2002,7 +2035,7 @@
+                 let use_cloned_opt = seed_ws && p.optimization > 0 && p.coro.decls.len == 0 && !p.saw_inline_checkfree && !p.has_checked_checkfree;
+                 var cloned_opt_ns: i64 = 0;
+                 var cloned_gen_ns: i64 = 0;
+-                if !native_ov_used && !use_cloned_opt { optimize_program(p); }
++                if !native_ov_used && !use_cloned_opt && !emission.used { optimize_program(p); }
+                 let optimized = clock_ns();
+                 if p.diagnostics.len > 0 { driver_diagnostics(p, o); code = 1; break; }
+                 var pre_sym_flags: i64[>..] = [];
+@@ -1995,7 +2028,10 @@
+                     if seed_ws && p.optimization == 0 && !p.saw_inline_checkfree && !p.has_checked_checkfree {
+                         cg_ws_want_capture = true;
+                     }
+-                    generate_wasm(p, output, cg_store);
++                    if emission.used {
++                        let bytes = qget<u8[>..]>();
++                        output.append(bytes);
++                    } else { generate_wasm(p, output, cg_store); }
+                     cg_ws_want_capture = false;
+                 }
+                 let generated = clock_ns();

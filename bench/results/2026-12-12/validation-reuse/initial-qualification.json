@@ -1,0 +1,73 @@
+{
+  "schema": "goose-qualification-v1",
+  "started": "2026-12-12T12:58:58+0100",
+  "head": "b89e7f330d55c9962adb20c4772101b66575433a",
+  "dirty": true,
+  "since": "b89e7f3",
+  "units_pass": false,
+  "stages": [
+    {
+      "stage": "bootstrap",
+      "exit": 0,
+      "seconds": 253.6
+    },
+    {
+      "stage": "conformance",
+      "exit": 0,
+      "seconds": 179.5,
+      "summary": "{'selected': 11719, 'passed': 11717, 'failed': 2}",
+      "gaps": "{'open_gaps': 2, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+      "native_cache": "{'native_builds': 3822, 'cache_hits': 3758}"
+    },
+    {
+      "stage": "native-checks",
+      "exit": 0,
+      "seconds": 16.5,
+      "summary": "54 steps ok"
+    },
+    {
+      "stage": "conformance-memory64",
+      "exit": 0,
+      "seconds": 65.4,
+      "summary": "{'selected': 4779, 'passed': 4773, 'failed': 6}",
+      "gaps": "{'open_gaps': 6, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+      "native_cache": "{'native_builds': 0, 'cache_hits': 0}"
+    },
+    {
+      "stage": "equivalence",
+      "exit": 0,
+      "seconds": 77.2,
+      "summary": "{\"compared\": 10721, \"differing\": 0, \"seconds\": {\"baseline\": 76.438, \"candidate\": 72.448}}",
+      "differing": []
+    },
+    {
+      "stage": "unit-tests",
+      "exit": 1,
+      "seconds": 144.6,
+      "result": [
+        "Ran 247 tests in 144.375s",
+        "",
+        "FAILED (failures=1, skipped=7)"
+      ],
+      "failure": "FAIL: test_watch_recovers_and_reuses_unchanged_modules (tests.test_incremental_cache.IncrementalCache.test_watch_recovers_and_reuses_unchanged_modules)"
+    }
+  ],
+  "bootstrap": {
+    "fixed_point": true,
+    "generated_c_sha256": "48c5385f44ca015202eb4a6a0c26b976a26573cab71c0a8f673fda18f5289dbd",
+    "next_generation_c_sha256": "c38d33fcd17d2b7cf58c2b20e439018088381911f6c39d7c7a81b04e24e5fdee",
+    "third_generation_c_sha256": "c38d33fcd17d2b7cf58c2b20e439018088381911f6c39d7c7a81b04e24e5fdee",
+    "executable_sha256": "2e0b472013307def7a24eec6fe37f90b8cc86ac3a0461b42d57517b22abbc004",
+    "profile_used": false,
+    "cached": {
+      "build-seed": true,
+      "build-goose": false,
+      "build-next-generation": false
+    }
+  },
+  "seconds": 433.2,
+  "status": "failed",
+  "failed": [
+    "unit-tests"
+  ]
+}

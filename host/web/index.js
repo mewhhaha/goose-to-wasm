@@ -215,9 +215,9 @@ export async function loadGoose(source, options = {}) {
           return {
             currentRunId: null,
             currentContained: false,
-            run(runId, workerId, payload, contained) {
+            run(runId, workerId, payload, contained, arrays) {
               const owned = ensureOwnedBytes(payload);
-              const xfer = transferListFor(owned);
+              const xfer = transferListFor(owned, arrays);
               const msg = {
                 type: "run_worker",
                 runId,
@@ -226,6 +226,7 @@ export async function loadGoose(source, options = {}) {
                 memory64,
                 workerId,
                 packet: owned,
+                arrays,
                 contained,
                 hardwareThreads: threadCoordinator.hardwareThreads,
                 hostOptions: workerHostOptions,
@@ -243,12 +244,13 @@ export async function loadGoose(source, options = {}) {
             },
           };
         } : null,
-        runLocalWorker: async (runId, workerId, payload, contained) => {
+        runLocalWorker: async (runId, workerId, payload, contained, arrays) => {
           let wInst = null;
           const wThreadImports = createThreadImports(threadCoordinator, {
             getMemory: () => wInst.exports.memory,
             getPacketAlloc: () => wInst.exports["goose.packet_alloc"],
             selfRunId: runId,
+            arrays,
             onFatal: (fatal) => {
               if (fatal.kind === "exit") throw new GooseExitError(fatal.code);
               throw new GooseAbortError(fatal.message, 0);

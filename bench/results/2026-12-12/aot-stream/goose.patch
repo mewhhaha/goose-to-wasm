@@ -1,0 +1,273 @@
+--- a/selfhost/codegen.goose
++++ b/selfhost/codegen.goose
+@@ -11292,6 +11292,7 @@
+     let functions = m.functions.len;
+     // Region-heavy bodies benefit from a second bucket per participant.
+     var count = p.jobs; if m.regions_enabled { count *= 2; }
++    if cg_stream > 0 { count = p.jobs * cg_stream; }
+     count = min(functions, count);
+     predicted_hit.clear();
+     if use_watch_cache { predicted_hit.resize(functions, 0); }
+@@ -11407,7 +11408,13 @@
+         let ctx = WasmBatchCtx { program: p, module: m, watch_cache: if use_watch_cache { wc } else { null } };
+         cg_warm_wasm_memos(p);
+         cg_type_memos_frozen = true;
+-        dispatched = gp_wasm_dispatch(p.jobs, ctx, buckets);
++        if cg_stream >= 2 && buckets.len > p.jobs && !use_watch_cache {
++            dispatched = gp_wasm_dispatch(p.jobs, ctx, buckets[..p.jobs]);
++            if dispatched {
++                cg_stream_first(p, m, buckets[..p.jobs], body_count);
++                dispatched = gp_wasm_dispatch(p.jobs - 1, ctx, buckets[p.jobs..]);
++            }
++        } else { dispatched = gp_wasm_dispatch(p.jobs, ctx, buckets); }
+         cg_type_memos_frozen = false;
+     }
+     var cache_fixup_vals: i64[>..] = [];
+@@ -15228,3 +15235,209 @@
+     wb_byte(out, 0x0b); wb_byte(out, 0x0b);
+     wb_op(out, 0x20, 0); wb_byte(out, 0x0b);
+ }
++
++fn gp_wtime_aot_emit(arch: i64, opt_level: i64, jobs: i64, cache_dir: const u8[:], wasm: const u8[:], out_path: const u8[:]) -> i64 { return -1; }
++var cg_stream: i64 = 0;
++fn cg_stream_first(p: Program&, original: CgModule&, buckets: WasmBatchOut[:], body_count: i64) {
++    var signatures: CgSignature[>..] = []; signatures.append(original.signatures[..]);
++    var signature_bytes: u8[>..] = []; signature_bytes.append(original.signature_bytes[..]);
++    var signature_slots: i64[>..] = []; signature_slots.append(original.signature_slots[..]);
++    var segments: CgSegment[>..] = []; segments.append(original.segments[..]);
++    var segment_slots: i64[>..] = []; segment_slots.append(original.segment_slots[..]);
++    var data: u8[>..] = []; data.append(original.data[..]);
++    var region_functions: RegionFunction[>..] = []; region_functions.append(original.region_functions[..]);
++    var region_calls: RegionCall[>..] = []; region_calls.append(original.region_calls[..]);
++    var abort_helpers: CgAbortHelper[>..] = []; abort_helpers.append(original.abort_helpers[..]);
++    var m = CgModule {
++        batch: original.batch,
++        functions: original.functions,
++        functions_by_symbol: original.functions_by_symbol,
++        captures: original.captures,
++        imports: original.imports,
++        capture_rows: original.capture_rows,
++        capture_row_by_node: original.capture_row_by_node,
++        capture_pair_slots: original.capture_pair_slots,
++        signatures: signatures,
++        signature_bytes: signature_bytes,
++        signature_slots: signature_slots,
++        segments: segments,
++        segment_slots: segment_slots,
++        data: data,
++        globals: original.globals,
++        global_symbols: original.global_symbols,
++        symbol_next: original.symbol_next,
++        start_binding: original.start_binding,
++        start_binding_count: original.start_binding_count,
++        ref_cast_scan: original.ref_cast_scan,
++        global_regions: original.global_regions,
++        region_functions: region_functions,
++        region_calls: region_calls,
++        region_memo: original.region_memo,
++        abort_helpers: abort_helpers,
++        thread_workers: original.thread_workers,
++        next_data: original.next_data,
++        stack_limit: original.stack_limit,
++        thunk_count: original.thunk_count,
++        abort_base: original.abort_base,
++        region_count: original.region_count,
++        global_region_count: original.global_region_count,
++        regions_enabled: original.regions_enabled,
++        nonlocal_returns: original.nonlocal_returns,
++        ordinary_owners: original.ordinary_owners,
++        safe_refs: original.safe_refs,
++        omit_publications: original.omit_publications,
++        publication_required: original.publication_required,
++        region_table_address: original.region_table_address,
++        host_reserve: original.host_reserve,
++        host_reserve_type: original.host_reserve_type,
++        start: original.start,
++        allocator: original.allocator,
++        float_wrap: original.float_wrap,
++        resolver: original.resolver,
++        forward_helper: original.forward_helper,
++        copy_both_helper: original.copy_both_helper,
++        copy_src_helper: original.copy_src_helper,
++        copy_dst_helper: original.copy_dst_helper,
++        resolve_slice_helper: original.resolve_slice_helper,
++        header_helper: original.header_helper,
++        prefix_helper: original.prefix_helper,
++        pool_global: original.pool_global,
++        span_scratch: original.span_scratch,
++        pool_state_fn: original.pool_state_fn,
++        spans_newnode: original.spans_newnode,
++        spans_fix: original.spans_fix,
++        spans_delete: original.spans_delete,
++        spans_insert: original.spans_insert,
++        spans_near: original.spans_near,
++        spans_release: original.spans_release,
++        spans_alloc: original.spans_alloc,
++        spans_free: original.spans_free,
++        spans_regrow: original.spans_regrow,
++        spc_nodes_type: original.spc_nodes_type,
++        spc_push: original.spc_push,
++        spc_newnode: original.spc_newnode,
++        spc_fix: original.spc_fix,
++        spc_delete: original.spc_delete,
++        spc_insert: original.spc_insert,
++        spc_near: original.spc_near,
++        spc_release: original.spc_release,
++        spc_place: original.spc_place,
++        spc_free: original.spc_free,
++        spc_regrow: original.spc_regrow,
++        spc_trim: original.spc_trim,
++        owner_view: original.owner_view,
++        update_length: original.update_length,
++        format_f32: original.format_f32,
++        format_f64: original.format_f64,
++        raw_append: original.raw_append,
++        raw_append_type: original.raw_append_type,
++        has_threads: original.has_threads,
++        imp_hw_threads: original.imp_hw_threads,
++        imp_thread_spawn: original.imp_thread_spawn,
++        imp_thread_wait: original.imp_thread_wait,
++        imp_qput: original.imp_qput,
++        imp_qget: original.imp_qget,
++        imp_qpoll: original.imp_qpoll,
++        imp_qlimit: original.imp_qlimit,
++        packet_alloc: original.packet_alloc,
++        worker_entry: original.worker_entry,
++        worker_region_fn: original.worker_region_fn,
++    };
++
++    var out: u8[>..] = []; var bodies: u8[>..] = [];
++    var patched: u8[>..] = []; var resolved: i64[>..] = [];
++    var ready = 0;
++    for bucket in buckets {
++        var cursor = WasmBatchCursor {};
++        for r, i in bucket.results {
++            if r.status != WASM_OK || r.from_cache || (m.omit_publications && r.publishes) { return; }
++            cg_replay_wasm_body(p, m, bucket, bucket.first + i, r, cursor, bodies, patched, resolved);
++            ready++;
++        }
++    }
++    let total_bodies = body_count + m.abort_helpers.len;
++    let start_signature = cg_sig_str(m, ">");
++    let allocator_signature = cg_sig_str(m, "a>a");
++    let wrap_signature = cg_sig_str(m, "f>6");
++    let forward_signature = if m.forward_helper >= 0 { cg_sig_str(m, "aaa>") } else { -1 };
++    let header_signature = if m.header_helper >= 0 { cg_sig_str(m, "aa>") } else { -1 };
++    let prefix_signature = if m.prefix_helper >= 0 { cg_sig_str(m, "aa>a") } else { -1 };
++    let append_signature = if m.raw_append >= 0 { cg_sig_str(m, "aaai>") } else { -1 };
++    let view_signature = if m.owner_view >= 0 { cg_sig_str(m, "ai>s") } else { -1 };
++    let update_signature = if m.update_length >= 0 { cg_sig_str(m, "aai>") } else { -1 };
++    var sp_new_sig = -1; var sp_fix_sig = -1; var sp_del_sig = -1; var sp_near_sig = -1; var sp_alloc_sig = -1; var sp_regrow_sig = -1;
++    if m.spans_alloc >= 0 {
++        sp_new_sig = cg_sig_str(m, "a>6"); sp_fix_sig = cg_sig_str(m, "aa6666>");
++        sp_del_sig = cg_sig_str(m, "aa66>"); sp_near_sig = cg_sig_str(m, "a66>");
++        sp_alloc_sig = cg_sig_str(m, "a66>6"); sp_regrow_sig = cg_sig_str(m, "a6666>6");
++    }
++    var spc_push_sig = -1; var spc_new_sig = -1; var spc_fix_sig = -1; var spc_del_sig = -1; var spc_ins_sig = -1;
++    var spc_near_sig = -1; var spc_place_sig = -1; var spc_regrow_sig = -1; var spc_trim_sig = -1;
++    if m.spc_place >= 0 {
++        spc_push_sig = cg_sig_str(m, "ai>6"); spc_new_sig = cg_sig_str(m, "aai>6");
++        spc_fix_sig = cg_sig_str(m, "aa6666i>"); spc_del_sig = cg_sig_str(m, "aaa66i>");
++        spc_ins_sig = cg_sig_str(m, "aaa6666i>"); spc_near_sig = cg_sig_str(m, "aa66i>");
++        spc_place_sig = cg_sig_str(m, "aa66i>6"); spc_regrow_sig = cg_sig_str(m, "aa6666i>6");
++        spc_trim_sig = cg_sig_str(m, "aas6i>i");
++    }
++    let reserve_signature = if m.host_reserve >= 0 { cg_sig_str(m, "aa>a") } else { -1 };
++    let packet_alloc_signature = if m.has_threads { cg_sig_str(m, "i>a") } else { -1 };
++    let worker_entry_signature = if m.has_threads { cg_sig_str(m, "iai>") } else { -1 };
++    let resolve_slice_signature = if m.resolve_slice_helper >= 0 { cg_sig_str(m, "s>s") } else { -1 };
++    let abort_signature = if m.abort_helpers.len > 0 { cg_sig_str(m, "i>") } else { -1 };
++    let out_mark = out.len;
++    for b in [0, 97, 115, 109, 1, 0, 0, 0] { out.push(b as u8); }
++    var section: u8[>..] = [];
++    wb_u(section, m.signatures.len);
++    for sig in m.signatures { wb_raw(section, m.signature_bytes[sig.start..sig.start + sig.count]); } wb_section(out, 1, section); section.clear();
++    wb_u(section, m.imports.len);
++    for item in m.imports {
++        if item.host >= 0 { wb_import(section, "goose", cg_host_name(item.host), item.signature); }
++        else { wb_import(section, "env", external_name(p, p.symbols[item.symbol].node), item.signature); }
++    }
++    wb_section(out, 2, section); section.clear();
++    wb_u(section, total_bodies); for item in m.functions { wb_u(section, item.signature); }
++    wb_u(section, start_signature);
++    wb_u(section, allocator_signature); wb_u(section, wrap_signature); if m.resolver >= 0 { wb_u(section, allocator_signature); wb_u(section, forward_signature); } if m.copy_both_helper >= 0 { wb_u(section, forward_signature); wb_u(section, forward_signature); wb_u(section, forward_signature); } if m.resolve_slice_helper >= 0 { wb_u(section, resolve_slice_signature); } if m.header_helper >= 0 { wb_u(section, header_signature); } if m.prefix_helper >= 0 { wb_u(section, prefix_signature); } if m.raw_append >= 0 { wb_u(section, append_signature); } if m.owner_view >= 0 { wb_u(section, view_signature); } if m.update_length >= 0 { wb_u(section, update_signature); } if m.spans_alloc >= 0 { wb_u(section, allocator_signature); wb_u(section, sp_new_sig); wb_u(section, sp_fix_sig); wb_u(section, sp_del_sig); wb_u(section, sp_fix_sig); wb_u(section, sp_near_sig); wb_u(section, sp_near_sig); wb_u(section, sp_alloc_sig); wb_u(section, sp_near_sig); wb_u(section, sp_regrow_sig); } if m.spc_place >= 0 { wb_u(section, spc_push_sig); wb_u(section, spc_new_sig); wb_u(section, spc_fix_sig); wb_u(section, spc_del_sig); wb_u(section, spc_ins_sig); wb_u(section, spc_near_sig); wb_u(section, spc_near_sig); wb_u(section, spc_place_sig); wb_u(section, spc_near_sig); wb_u(section, spc_regrow_sig); wb_u(section, spc_trim_sig); } for item in m.functions { if item.table_index >= 0 { wb_u(section, item.closure_signature); } } if m.host_reserve >= 0 { wb_u(section, reserve_signature); } if m.has_threads { wb_u(section, packet_alloc_signature); wb_u(section, worker_entry_signature); } for _ in m.abort_helpers { wb_u(section, abort_signature); }
++    wb_section(out, 3, section); section.clear();
++    wb_u(section, 1); wb_byte(section, 0x70); wb_byte(section, 0); wb_u(section, m.thunk_count); wb_section(out, 4, section); section.clear();
++    var initial_pages = p.initial_pages; let static_pages = (m.next_data + 65535) / 65536;
++    if initial_pages < static_pages { initial_pages = static_pages; }
++    // Limits with a maximum (0x01), of an i64-indexed memory (0x04) when wide.
++    var memory_limits = 1; if cg_wide { memory_limits = 5; }
++    wb_u(section, 1); wb_byte(section, memory_limits); wb_u(section, initial_pages); wb_u(section, p.maximum_pages); wb_section(out, 5, section); section.clear();
++    cg_module_globals(p, m, section); wb_section(out, 6, section); section.clear();
++    var export_count = 2; for item in m.functions { if (p.nodes[item.node].flags & F_EXPORT) != 0 { export_count++; } }
++    // For a host: goose.reserve, which a host appends to a growable byte
++    // array with, and, with --wasm-region-stats, the region table's address
++    // and the number of regions, to report what each region held.
++    let region_words = m.regions_enabled && cg_region_stats;
++    if region_words { export_count += 2; } if m.host_reserve >= 0 { export_count += 1; }
++    if m.has_threads { export_count += 2; }
++    wb_u(section, export_count); wb_export(section, "memory", 2, 0); wb_export(section, "_start", 0, m.start);
++    if region_words { wb_export(section, "goose.region_table", 3, 9); wb_export(section, "goose.region_count", 3, 8); }
++    if m.host_reserve >= 0 { wb_export(section, "goose.reserve", 0, m.host_reserve); }
++    if m.has_threads {
++        wb_export(section, "goose.packet_alloc", 0, m.packet_alloc);
++        wb_export(section, "goose.worker", 0, m.worker_entry);
++    }
++    for item in m.functions {
++        if (p.nodes[item.node].flags & F_EXPORT) != 0 {
++            if item.capture_count > 0 { cg_fail(p, item.node, "wasm: public entrypoints cannot capture local storage"); }
++            cg_exportable(p, item.node); wb_export(section, external_name(p, item.node), 0, item.index);
++        }
++    }
++    wb_section(out, 7, section); section.clear();
++    if m.thunk_count > 0 {
++        wb_u(section, 1); wb_u(section, 0); wb_i32(section, 0); wb_byte(section, 0x0b); wb_u(section, m.thunk_count);
++        for item in m.functions { if item.table_index >= 0 { wb_u(section, item.thunk); } } wb_section(out, 9, section); section.clear();
++    }
++
++    // Structurally valid placeholders for signatures with pending bodies.
++    for _ in ready..total_bodies {
++        wb_byte(bodies, 3); wb_byte(bodies, 0); wb_byte(bodies, 0); wb_byte(bodies, 11);
++    }
++    wb_counted_section_header(out, 10, total_bodies, bodies.len);
++    wb_raw(out, bodies);
++    let status = gp_wtime_aot_emit(-5, ready, p.jobs, "", out, "");
++}
+--- a/selfhost/driver.goose
++++ b/selfhost/driver.goose
+@@ -1063,7 +1063,7 @@
+     }
+     return driver_exec(command, win);
+ }
+-fn gp_wtime_aot_emit(arch: i64, opt_level: i64, jobs: i64, cache_dir: const u8[:], wasm: const u8[:], out_path: const u8[:]) -> i64 { return -1; }
++
+ fn driver_aot_cache_copy(src: const u8[:], dst: const u8[:], make_exec: bool, win: bool) -> bool {
+     if win {
+         var bytes: u8[>..] = [];
+@@ -2185,6 +2185,7 @@
+ 
+     var bytes: u8[>..] = [];
+     emission_needs_proof = false;
++    cg_stream = gp_wtime_aot_emit(-4, 0, h.jobs, "", "", "");
+     let start = clock_ns();
+     optimize_program(p);
+     let optimized = clock_ns();
+--- a/native/compiler_wtime_aot.h
++++ b/native/compiler_wtime_aot.h
+@@ -116,6 +116,16 @@
+         finish = (Finish)dlsym(g_wtime_aot_handle, "goose_wtime_finish_x64");
+         return prepare && finish && !image;
+     }
++    if (arch == -4) {
++        const char *v = getenv("GOOSE_STREAM");
++        return v ? atoi(v) : 0;
++    }
++    if (arch == -5) {
++        typedef void (*Early)(const uint8_t *, size_t, size_t, size_t);
++        Early early = (Early)dlsym(g_wtime_aot_handle, "early");
++        if (early) early(g_address(wasm.base), (size_t)wasm.len, (size_t)opt_level, (size_t)jobs);
++        return 0;
++    }
+     if (arch == -2) {
+         if (!prepare || image || wasm.len <= 0) return 1;
+         image = prepare(g_wtime_aot_session, (int32_t)jobs, g_address(wasm.base), (size_t)wasm.len);

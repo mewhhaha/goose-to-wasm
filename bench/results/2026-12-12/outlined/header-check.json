@@ -1,0 +1,20 @@
+[
+  {
+    "source": "selfhost/main.goose",
+    "mode": "native0",
+    "original": "bfb2930af922e55035199df0f69b674bc035693e119c9a27f89df6ad5fc9fe49",
+    "candidate": "9a0a11896ef9d929282e0221479b57d98ee7e8042d4d053a2a1850ae02ece410",
+    "replaced_header": "9a0a11896ef9d929282e0221479b57d98ee7e8042d4d053a2a1850ae02ece410",
+    "old_header": "4acb570ed5b0feeeaceb33196a329cf8f249eb90e12f2c4efd3e5352c1b2f780",
+    "new_header": "e4989487360870352e75a3c418ab7d9cfd69dac7dc555a166f859c83876e9eab"
+  },
+  {
+    "source": "selfhost/main.goose",
+    "mode": "native2",
+    "original": "939c3e7145cea13fdf71476578588d0008dd366dc7c8ec9601468a6259be68fd",
+    "candidate": "01a68b3546ce1d3616c72c73aac23e155bdb64cbe33d648bc73726b44fb59e20",
+    "replaced_header": "01a68b3546ce1d3616c72c73aac23e155bdb64cbe33d648bc73726b44fb59e20",
+    "old_header": "4acb570ed5b0feeeaceb33196a329cf8f249eb90e12f2c4efd3e5352c1b2f780",
+    "new_header": "e4989487360870352e75a3c418ab7d9cfd69dac7dc555a166f859c83876e9eab"
+  }
+]

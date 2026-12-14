@@ -1,0 +1,138 @@
+{
+  "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+  "idle": false,
+  "sha256": {
+    "new/runner": "dacd6d3c7e773fd0ba271fc90d770a6795afb8eabd8b0db1ab97d56eb3c1cbbb",
+    "worker.wasm": "7c049bd9947d46356469a5270b63d7dad6dfda9c0231af5cb1d8aab273b5b39f",
+    "new/cold": "e8552fb45df48815fe1be7821b97393afde9f4ac53f792e26b6750d0d99d56d4"
+  },
+  "runs": [
+    {
+      "round": 1,
+      "mode": "host-new",
+      "wall": 3.9235907020047307,
+      "cpu": 7.845319,
+      "instructions": 54502488434,
+      "other_cpus": 12.09980464465254,
+      "rss_kib": 1510152,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+      "round": 1,
+      "mode": "host-cold",
+      "wall": 3.240967765043024,
+      "cpu": 6.258546,
+      "instructions": 46823631065,
+      "other_cpus": 12.06474634578273,
+      "rss_kib": 1354812,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+      "round": 2,
+      "mode": "host-cold",
+      "wall": 4.185842048958875,
+      "cpu": 6.560051,
+      "instructions": 46829146641,
+      "other_cpus": 13.743936901391912,
+      "rss_kib": 1467596,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+      "round": 2,
+      "mode": "host-new",
+      "wall": 3.8481617320212536,
+      "cpu": 7.663358,
+      "instructions": 54502335852,
+      "other_cpus": 13.777134562399935,
+      "rss_kib": 1546304,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+      "round": 3,
+      "mode": "host-cold",
+      "wall": 5.605932081001811,
+      "cpu": 6.867481,
+      "instructions": 46831169039,
+      "other_cpus": 14.590351402420026,
+      "rss_kib": 1450584,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+      "round": 3,
+      "mode": "host-new",
+      "wall": 4.2251670870464295,
+      "cpu": 7.701679,
+      "instructions": 54504421928,
+      "other_cpus": 13.984848358113688,
+      "rss_kib": 1562340,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+      "round": 4,
+      "mode": "host-new",
+      "wall": 3.861088372010272,
+      "cpu": 7.831211000000001,
+      "instructions": 54492910005,
+      "other_cpus": 13.716026129759749,
+      "rss_kib": 1576060,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+      "round": 4,
+      "mode": "host-cold",
+      "wall": 5.442947216972243,
+      "cpu": 7.017364,
+      "instructions": 46818527730,
+      "other_cpus": 14.604704552734724,
+      "rss_kib": 1458152,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+      "round": 5,
+      "mode": "host-new",
+      "wall": 3.748404481972102,
+      "cpu": 7.634833,
+      "instructions": 54498973435,
+      "other_cpus": 13.825927070895137,
+      "rss_kib": 1559784,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+      "round": 5,
+      "mode": "host-cold",
+      "wall": 7.65871824498754,
+      "cpu": 6.938165,
+      "instructions": 46817402251,
+      "other_cpus": 15.091537683301558,
+      "rss_kib": 1385140,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+      "round": 6,
+      "mode": "host-cold",
+      "wall": 4.300056228006724,
+      "cpu": 6.4668730000000005,
+      "instructions": 46818679835,
+      "other_cpus": 12.647073460549198,
+      "rss_kib": 1466116,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+      "round": 6,
+      "mode": "host-new",
+      "wall": 3.1578494519926608,
+      "cpu": 7.033328,
+      "instructions": 54498016794,
+      "other_cpus": 10.062757101990476,
+      "rss_kib": 1576036,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    }
+  ],
+  "excluded": [],
+  "affinity": [
+    0,
+    1,
+    2,
+    3
+  ]
+}

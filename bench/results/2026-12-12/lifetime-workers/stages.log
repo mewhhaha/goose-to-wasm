@@ -1,0 +1,84 @@
+Trial 2
+prep 148 1 0
+bodies 425 1 0
+mod 494 1 0
+pass 513 1 0
+pass 2130 3293 2965
+pass 2360 3293 2965
+disc 2361 3293 2965
+waves 2362 3293 2965
+tail 2362 3293 2965
+final 4950 3293 2965
+end 5021 3293 2965
+Trial 3
+prep 671 1 0
+bodies 924 1 0
+mod 980 1 0
+pass 997 1 0
+pass 4660 3293 2965
+pass 5136 3293 2965
+disc 5147 3293 2965
+waves 5147 3293 2965
+wave 0 1219
+bucket 0 230 708
+bucket 1 48 585
+wave 1 783
+bucket 0 294 373
+bucket 1 275 457
+wave 2 427
+bucket 0 282 238
+bucket 1 184 193
+wave 3 240
+bucket 0 248 111
+bucket 1 334 128
+wave 4 209
+bucket 0 224 124
+bucket 1 124 167
+wave 5 86
+bucket 0 219 84
+bucket 1 281 84
+tail 7972 3293 2965
+final 8040 3293 2965
+end 8087 3293 2965
+Trial 5
+prep 386 1 0
+bodies 524 1 0
+mod 558 1 0
+pass 562 1 0
+pass 2341 3293 2965
+pass 2562 3293 2965
+disc 2567 3293 2965
+waves 2568 3293 2965
+wave 0 1219
+bucket 0 103 302
+bucket 1 109 322
+bucket 2 142 316
+bucket 3 108 404
+wave 1 783
+bucket 0 106 239
+bucket 1 64 230
+bucket 2 28 239
+bucket 3 43 163
+wave 2 427
+bucket 0 276 124
+bucket 1 180 124
+bucket 2 35 76
+bucket 3 53 115
+wave 3 240
+bucket 0 46 107
+bucket 1 24 67
+bucket 2 34 54
+bucket 3 62 126
+wave 4 209
+bucket 0 47 81
+bucket 1 71 81
+bucket 2 32 34
+bucket 3 73 181
+wave 5 75
+bucket 0 72 30
+bucket 1 67 30
+bucket 2 28 15
+bucket 3 27 22
+tail 4448 3293 2965
+final 4496 3293 2965
+end 4513 3293 2965

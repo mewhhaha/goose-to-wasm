@@ -1,0 +1,32 @@
+{
+  "origin_main_3542a91": {
+    "parse": 728619375,
+    "type": 1711430472,
+    "lifetime": 3623192585,
+    "send": 5191161,
+    "opt": 1557348354,
+    "emit": 2657213897,
+    "critical_main": 6068433593,
+    "guest_sha256": "d826182021bdd4b2bb8dae2622dab8e76253d105ba13fa79cee5dbf67c3698a9"
+  },
+  "batch_360_prep_fusion": {
+    "parse": 573667813,
+    "type": 1367684744,
+    "lifetime": 2503023771,
+    "send": 5376073,
+    "opt": 1204791307,
+    "emit": 2470639337,
+    "critical_main": 4449757127,
+    "guest_sha256": "159f86846473314f160d4496d69569c194d56c824b76257ef7bd26131c370f5a"
+  },
+  "batch_361_frame_dispatch": {
+    "parse": 550732664,
+    "type": 1285139253,
+    "lifetime": 2356123138,
+    "send": 5174068,
+    "opt": 1129420593,
+    "emit": 2578406322,
+    "critical_main": 4197173851,
+    "guest_sha256": "56c9d3c88a63577948e02913332b29c6bb267d2a908d9e6d97edaea744aa758b"
+  }
+}

@@ -55,6 +55,9 @@ class OrdinaryOwnerModes(unittest.TestCase):
         reads = 'print(rows.len," ",rows[0]," ",rows[1]);'
         cases = [
             ("bundled stdout", "import os;\n" + ROWS + 'fn main(){write_stdout("");' + reads + "}", True),
+            ("bundled file operations", "import os;\n" + ROWS +
+             'fn main(){print(make_dir("d"), write_file_atomic("d/a","x"), delete_file("d/a"));' + reads + "}", True),
+            ("foreign file import", FOREIGN.format("gs_os_make_dir") + ROWS + "fn main(){let x=inspect(rows);" + reads + "}", False),
             ("unknown symbol", FOREIGN.format("observer") + ROWS + "fn main(){let x=inspect(rows);" + reads + "}", False),
             ("wrong system signature", FOREIGN.format("system") + ROWS + "fn main(){let x=inspect(rows);" + reads + "}", False),
             ("user declared stdlib symbol", FOREIGN.format("gs_os_arg") + ROWS + "fn main(){let x=inspect(rows);" + reads + "}", False),

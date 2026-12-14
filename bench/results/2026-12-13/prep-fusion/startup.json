@@ -1,0 +1,58 @@
+[
+  {
+    "host": "stock",
+    "sha256": "c371343ef183d12a83c9902236923836ce318bb605556f82b038681055664bc8",
+    "instructions": 14079992458,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 timings: validate=66.72ms admit=16.03ms ssa_opt=8932.52ms(cpu) [l5a=3341.84+o5c=5590.68] inline_eff=58.17ms regalloc=2645.61ms(cpu) elide=3.98ms emit=791.46ms(cpu) link=38.30ms total=1080.18ms (fns=3078 reused=0 workers=16 text=10747644B guest_text=10290812B rodata=700528B)"
+  },
+  {
+    "host": "quick",
+    "sha256": "50ff523f9b51ec4a8a85558e1ac3d3642ff32728724732d98658cb3322b028f9",
+    "instructions": 8378437535,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 baseline: direct=0/3078 ops=0/2633358 hot=0 fallback=3078\nwtime-aot x64 timings: validate=225.03ms admit=11.23ms compile=299.46ms link=36.02ms total=584.19ms (fns=3078 workers=16 text=12150956B guest_text=11694124B rodata=699680B)"
+  },
+  {
+    "host": "quick",
+    "sha256": "50ff523f9b51ec4a8a85558e1ac3d3642ff32728724732d98658cb3322b028f9",
+    "instructions": 8379375713,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 baseline: direct=0/3078 ops=0/2633358 hot=0 fallback=3078\nwtime-aot x64 timings: validate=173.19ms admit=19.06ms compile=313.62ms link=30.30ms total=551.27ms (fns=3078 workers=16 text=12150956B guest_text=11694124B rodata=699680B)"
+  },
+  {
+    "host": "stock",
+    "sha256": "c371343ef183d12a83c9902236923836ce318bb605556f82b038681055664bc8",
+    "instructions": 14079837427,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 timings: validate=76.78ms admit=12.89ms ssa_opt=8475.75ms(cpu) [l5a=2954.86+o5c=5520.89] inline_eff=103.69ms regalloc=2285.54ms(cpu) elide=0.85ms emit=650.43ms(cpu) link=23.25ms total=1024.48ms (fns=3078 reused=0 workers=16 text=10747644B guest_text=10290812B rodata=700528B)"
+  },
+  {
+    "host": "stock",
+    "sha256": "c371343ef183d12a83c9902236923836ce318bb605556f82b038681055664bc8",
+    "instructions": 14081088666,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 timings: validate=58.67ms admit=10.46ms ssa_opt=8608.44ms(cpu) [l5a=3247.14+o5c=5361.29] inline_eff=172.70ms regalloc=2236.20ms(cpu) elide=0.63ms emit=1059.73ms(cpu) link=30.47ms total=1166.49ms (fns=3078 reused=0 workers=16 text=10747644B guest_text=10290812B rodata=700528B)"
+  },
+  {
+    "host": "quick",
+    "sha256": "50ff523f9b51ec4a8a85558e1ac3d3642ff32728724732d98658cb3322b028f9",
+    "instructions": 8378489622,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 baseline: direct=0/3078 ops=0/2633358 hot=0 fallback=3078\nwtime-aot x64 timings: validate=177.17ms admit=13.83ms compile=416.84ms link=17.35ms total=632.54ms (fns=3078 workers=16 text=12150956B guest_text=11694124B rodata=699680B)"
+  },
+  {
+    "host": "quick",
+    "sha256": "50ff523f9b51ec4a8a85558e1ac3d3642ff32728724732d98658cb3322b028f9",
+    "instructions": 8374938384,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 baseline: direct=0/3078 ops=0/2633358 hot=0 fallback=3078\nwtime-aot x64 timings: validate=153.55ms admit=13.23ms compile=360.42ms link=27.45ms total=557.73ms (fns=3078 workers=16 text=12150956B guest_text=11694124B rodata=699680B)"
+  },
+  {
+    "host": "stock",
+    "sha256": "c371343ef183d12a83c9902236923836ce318bb605556f82b038681055664bc8",
+    "instructions": 14081634782,
+    "stdout": "77695053b7cdd1f5ade13f2f40137bc7ab76c7edd228fda035b4e45214eadafd",
+    "stages": "wtime-aot x64 timings: validate=109.41ms admit=17.30ms ssa_opt=9886.21ms(cpu) [l5a=2457.62+o5c=7428.59] inline_eff=227.63ms regalloc=2570.45ms(cpu) elide=2.20ms emit=965.34ms(cpu) link=34.12ms total=1441.30ms (fns=3078 reused=0 workers=16 text=10747644B guest_text=10290812B rodata=700528B)"
+  }
+]

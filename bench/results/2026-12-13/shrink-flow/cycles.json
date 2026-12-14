@@ -1,0 +1,17 @@
+{
+  "sha256": [
+    "abec433f26daa35efe598d7ce192c1f3cd18702a9ac58cac83c35df8054df666",
+    "422cd7517e48b92bd3fd1b4ba139a2bc6b3e750bc1e80aa59fd4fa0608409d84"
+  ],
+  "counts": {
+    "0": 568,
+    "1": 1232
+  },
+  "cases": "edb080ffd92c740e9a50073b2c651fabd90a83582e020e0ba3f39fea616488b4",
+  "responses": "7348895012bb058d7b7c4a33a5dac4945bb5de53186955783b77d39b27853658",
+  "paths": {
+    "0/normal": 568,
+    "1/normal": 1232
+  },
+  "back_edges": {}
+}

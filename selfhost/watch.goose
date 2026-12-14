@@ -7,6 +7,7 @@ import expansion_bind;
 import os;
 
 var watch_active = false;
+fn watch_set_active(active: bool) { watch_active = active; }
 struct WatchProbe { path: i64, length: i64, kind: i64, present: bool, data: i64, size: i64, source_id: i32 = -1 }
 var watch_probes: WatchProbe[>..] = [];
 var watch_probe_bytes: u8[>..] = [];
@@ -121,9 +122,23 @@ fn watch_daemon_check_dirty(dirty_probes: i32[>..]&, dirty_bytes: u8[>..]&, dirt
     watch_scan_probes(fast, dirty_probes, dirty_bytes, dirty_starts, dirty_lens);
 }
 fn watch_wait_dirty(events: bool, dirty_probes: i32[>..]&, dirty_bytes: u8[>..]&, dirty_starts: i64[>..]&, dirty_lens: i64[>..]& ) {
+    // Without notifications, respond quickly to a burst of edits. Budget
+    // about ten sleep ticks per tick spent scanning, then resume idle polling.
+    var delay: i64 = 2;
+    var waited: i64 = 0;
     while dirty_probes.len == 0 {
-        if !events || !gp_watch_probe_events("", false) { sleep_ms(100); }
+        if events {
+            if !gp_watch_probe_events("", false) { sleep_ms(100); }
+        } else {
+            sleep_ms(delay);
+        }
+        let start = if !events && delay < 100 { clock_ns() } else { 0 };
         watch_scan_probes(events, dirty_probes, dirty_bytes, dirty_starts, dirty_lens);
+        if !events && delay < 100 {
+            waited += delay;
+            let scan_delay = (clock_ns() - start) / 100000;
+            delay = min(100, max(scan_delay, if waited >= 250 { delay * 2 } else { delay }));
+        }
     }
 }
 fn watch_wait() {
@@ -209,7 +224,7 @@ fn watch_parse(p: Program&, sid: i64) -> i64, bool {
         for spelling in watch_spellings[m.spellings..m.spellings + m.spelling_count] {
             let id = tb + spelling.first;
             let old = p.tokens[id].text_start;
-            intern_ident(p, id, p.tokens[id].integer as u32);
+            intern_ident_token(p, id);
             let canonical = p.tokens[id].text_start;
             if canonical == old { continue; }
             var next = watch_next_ident[m.tokens + spelling.first];

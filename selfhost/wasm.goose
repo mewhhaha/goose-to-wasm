@@ -81,56 +81,59 @@ inline fn wb_slice_s(out: u8[:], at: i64&, value: i64) {
 }
 
 inline fn wb_pair(out: u8[>..]&, first: u8, second: u8) {
-    let bytes: u8[2] = [first, second];
-    out.append(bytes);
+    out.append([first, second]);
 }
 inline fn wb_triplet(out: u8[>..]&, first: u8, second: u8, third: u8) {
-    let bytes: u8[3] = [first, second, third];
-    out.append(bytes);
+    out.append([first, second, third]);
 }
-inline fn wb_op(out: u8[>..]&, opcode: i64, argument: i64) {
+inline fn wb_op<Sink>(out: Sink&, opcode: i64, argument: i64) {
     let op = (opcode & 255) as u8;
     if (argument as! u64) < 128 { wb_pair(out, op, argument as u8); }
     else if (argument as! u64) < 16384 { wb_triplet(out, op, ((argument & 127) | 128) as u8, (argument >> 7) as u8); }
-    else { out.push(op); wb_u(out, argument); }
+    else { wb_byte(out, op); wb_u(out, argument); }
+}
+fn wb_signed_op_wide(out: u8[>..]&, opcode: u8, value: i64) {
+    var bytes: u8[11] = [0; 11];
+    bytes[0] = opcode;
+    var at = 1;
+    wb_slice_s(bytes, at, value);
+    out.append(bytes[..at]);
 }
 fn wb_signed_op(out: u8[>..]&, opcode: u8, value: i64) {
     if value >= -8192 && value < 8192 {
         wb_triplet(out, opcode, ((value & 127) | 128) as u8, ((value >> 7) & 127) as u8);
+    } else if value >= -1048576 && value < 1048576 {
+        out.append([opcode, ((value & 127) | 128) as u8, (((value >> 7) & 127) | 128) as u8, ((value >> 14) & 127) as u8]);
     } else {
-        var bytes: u8[11] = [0; 11];
-        bytes[0] = opcode;
-        var at = 1;
-        wb_slice_s(bytes, at, value);
-        out.append(bytes[..at]);
+        wb_signed_op_wide(out, opcode, value);
     }
 }
-inline fn wb_i32(out: u8[>..]&, value: i64) {
+inline fn wb_i32<Sink>(out: Sink&, value: i64) {
     // Wasm's i32 immediate is signed even when its value is an address.
     let v = (value as! u32) as! i32;
     if v >= -64 && v < 64 { wb_pair(out, 0x41, (v & 127) as u8); }
     else { wb_signed_op(out, 0x41, v); }
 }
-inline fn wb_i64(out: u8[>..]&, value: i64) {
+inline fn wb_i64<Sink>(out: Sink&, value: i64) {
     if value >= -64 && value < 64 { wb_pair(out, 0x42, (value & 127) as u8); }
     else { wb_signed_op(out, 0x42, value); }
 }
 
-fn wb_f32(out: u8[>..]&, value: f64) {
+fn wb_f32<Sink>(out: Sink&, value: f64) {
     wb_byte(out, 0x43);
     let values: f32[1] = [value as f32];
     let bytes = bytes_of(values);
     wb_raw(out, bytes);
 }
 
-fn wb_f64(out: u8[>..]&, value: f64) {
+fn wb_f64<Sink>(out: Sink&, value: f64) {
     wb_byte(out, 0x44);
     let values: f64[1] = [value];
     let bytes = bytes_of(values);
     wb_raw(out, bytes);
 }
 
-inline fn wb_mem(out: u8[>..]&, opcode: i64, alignment: i64, offset: i64) {
+inline fn wb_mem<Sink>(out: Sink&, opcode: i64, alignment: i64, offset: i64) {
     let op = (opcode & 255) as u8;
     let align = (alignment & 127) as u8;
     if (offset as! u64) < 128 { wb_triplet(out, op, align, offset as u8); }
@@ -162,7 +165,7 @@ fn wb_copy(out: u8[>..]&) {
     let bytes: u8[4] = [0xfc, 10, 0, 0];
     out.append(bytes);
 }
-fn wb_fill(out: u8[>..]&) { wb_triplet(out, 0xfc, 11, 0); }
+fn wb_fill<Sink>(out: Sink&) { wb_triplet(out, 0xfc, 11, 0); }
 fn wb_body(out: u8[>..]&, locals: i64[:], code: u8[:]) {
     var groups = 0; var previous = -1;
     for kind in locals { if kind != previous { groups++; previous = kind; } }
@@ -184,10 +187,82 @@ inline fn wb_read_unsigned(bytes: u8[:], at: i64&) -> i64 {
     }
 }
 
+// Buffer small instruction writes so a growable array append usually
+// handles a whole block. Offsets include pending bytes. Flush before
+// inspecting the backing array or switching from body to prelude.
+let WB_CODE_CAP: i64 = 512;
+struct WbCode {
+    buf: u8[WB_CODE_CAP] = [0; WB_CODE_CAP],
+    pos: i64 = 0, base: i64 = 0, backing: u8[>..]&,
+}
+fn wb_code_flush(out: WbCode&) {
+    if out.pos > 0 { out.backing.append(out.buf[..out.pos]); out.base += out.pos; out.pos = 0; }
+}
+inline fn wb_code_len(out: WbCode&) -> i64 { return out.base + out.pos; }
+
+inline fn wb_byte(out: WbCode&, value: i64) {
+    var n = out.pos; if n >= WB_CODE_CAP { wb_code_flush(out); n = 0; }
+    out.buf[n] = (value & 255) as u8; out.pos = n + 1;
+}
+inline fn wb_pair(out: WbCode&, first: u8, second: u8) {
+    var n = out.pos; if n > WB_CODE_CAP - 2 { wb_code_flush(out); n = 0; }
+    out.buf[n] = first; out.buf[n + 1] = second; out.pos = n + 2;
+}
+inline fn wb_triplet(out: WbCode&, first: u8, second: u8, third: u8) {
+    var n = out.pos; if n > WB_CODE_CAP - 3 { wb_code_flush(out); n = 0; }
+    out.buf[n] = first; out.buf[n + 1] = second; out.buf[n + 2] = third; out.pos = n + 3;
+}
+fn wb_u(out: WbCode&, value: i64) {
+    if (value as! u64) < 128 { wb_byte(out, value); return; }
+    if (value as! u64) < 16384 { wb_pair(out, ((value & 127) | 128) as u8, (value >> 7) as u8); return; }
+    var n = out.pos; if n > WB_CODE_CAP - 10 { wb_code_flush(out); n = 0; }
+    wb_slice_u(out.buf, n, value); out.pos = n;
+}
+fn wb_raw(out: WbCode&, bytes: u8[:]) {
+    if bytes.len <= WB_CODE_CAP - out.pos {
+        copy_from(out.buf[out.pos..out.pos + bytes.len], bytes);
+        out.pos += bytes.len;
+        return;
+    }
+    wb_code_flush(out); out.backing.append(bytes); out.base += bytes.len;
+}
+fn wb_signed_op(out: WbCode&, opcode: u8, value: i64) {
+    if value >= -8192 && value < 8192 {
+        wb_triplet(out, opcode, ((value & 127) | 128) as u8, ((value >> 7) & 127) as u8); return;
+    }
+    if value >= -1048576 && value < 1048576 {
+        var n = out.pos; if n > WB_CODE_CAP - 4 { wb_code_flush(out); n = 0; }
+        out.buf[n] = opcode;
+        out.buf[n + 1] = ((value & 127) | 128) as u8;
+        out.buf[n + 2] = (((value >> 7) & 127) | 128) as u8;
+        out.buf[n + 3] = ((value >> 14) & 127) as u8;
+        out.pos = n + 4; return;
+    }
+    var n = out.pos; if n > WB_CODE_CAP - 11 { wb_code_flush(out); n = 0; }
+    out.buf[n] = opcode; n += 1;
+    wb_slice_s(out.buf, n, value); out.pos = n;
+}
+inline fn wb_copy(out: WbCode&) {
+    var n = out.pos; if n > WB_CODE_CAP - 4 { wb_code_flush(out); n = 0; }
+    out.buf[n] = 0xfc; out.buf[n + 1] = 10; out.buf[n + 2] = 0; out.buf[n + 3] = 0; out.pos = n + 4;
+}
+
+let WB_KEEP: u8 = 0;
+let WB_TEE: u8 = 1;
+let WB_OMIT: u8 = 2;
+let WB_DROP: u8 = 3;
+
 // An event is a non-parameter local access or control instruction. Its
 // offset is relative to the emitted body or prelude. Branch table targets
 // stay in the bytecode.
-struct WbEvent { start: i32, operand: i32, opcode: u8 }
+struct WbEvent { start: i32, operand: i32, opcode: u8, action: u8 = WB_KEEP }
+
+// These fields are read together in the liveness and slot assignment passes.
+// The first write in an arm is undone at the matching else or end.
+struct WbLocal {
+    first: i32 = -1, last: i32 = -1, written: i32 = 0, reads: i32 = 0,
+    arm: i32 = 0, stamp: i32 = 0, next: i32 = -1,
+}
 
 // A block, loop or if being read by wb_reuse_body: where it began (a loop),
 // where its definite assignments start on the undo stack, and whether a
@@ -210,21 +285,24 @@ struct WbFrame { at: i32, looping: bool = false, conditional: bool = false, alte
 // Reusable scratch buffers for wb_reuse_body so per-function emission avoids
 // acquiring fresh growable regions on every function body.
 struct WbReuseScratch {
-    first: i32[>..]&, last: i32[>..]&, written: i32[>..]&, arm: i32[>..]&, stamp: i32[>..]&,
+    locals: WbLocal[>..]&,
     loop_end: i32[>..]&, active_loops: i32[>..]&,
     frames: WbFrame[>..]&, undo: i32[>..]&, covers: i32[>..]&,
-    head: i32[>..]&, next: i32[>..]&, kinds: i64[>..]&, ends: i32[>..]&,
-    reads: i32[>..]&, action: u8[>..]&,
+    head: i32[>..]&, kinds: i64[>..]&, ends: i32[>..]&,
     epoch: i32 = 1,
+}
+
+fn wb_local_len_wide(index: i64) -> i64 {
+    var length = 2;
+    var remaining = index >> 7;
+    while remaining > 0 { length++; remaining >>= 7; }
+    return length;
 }
 
 inline fn wb_local_len(index: i64) -> i64 {
     if index < 128 { return 2; }
     if index < 16384 { return 3; }
-    var length = 2;
-    var remaining = index >> 7;
-    while remaining > 0 { length++; remaining >>= 7; }
-    return length;
+    return wb_local_len_wide(index);
 }
 
 inline fn wb_patch_local_index(bytes: u8[:], start: i64, index: i64, width: i64) {
@@ -246,88 +324,111 @@ inline fn wb_relocate_fixups(fixups: CgFixup[:], next: i64&, limit: i64, delta: 
         next++;
     }
 }
+inline fn wb_compact_run(bytes: u8[:], write: i64&, copied: i64, start: i64, out_base: i64, fixups: CgFixup[:], next: i64&) {
+    let run = start - copied;
+    if run <= 0 { return; }
+    if next < fixups.len { wb_relocate_fixups(fixups, next, start, out_base + write - copied); }
+    if write != copied { bytes[write..write + run].move_from(bytes[copied..start]); }
+    write += run;
+}
 inline fn wb_copy_body_run(out: u8[>..]&, bytes: u8[:], start: i64, end: i64, fixups: CgFixup[:], next: i64&) {
     if start >= end { return; }
     if next < fixups.len { wb_relocate_fixups(fixups, next, end, out.len - start); }
     wb_raw(out, bytes[start..end]);
 }
 
+// Follow a local.get through contiguous omitted instructions and tees
+// that write the same slot. A final local.set consumes the original get.
+// Events describe only selected instructions, so always check byte offsets.
+fn wb_fold_local(events: WbEvent[:], first: i64, limit: i64, end_offset: i64,
+                 info: const WbLocal[:], mapped: i64) -> bool {
+    var cursor = end_offset;
+    for i in first..limit {
+        let e: WbEvent& = events[i];
+        if e.start != cursor { break; }
+        if e.action != WB_OMIT {
+            if !(e.opcode == 0x21 && e.action <= WB_TEE || e.opcode == 0x22 && e.action == WB_KEEP) { break; }
+            if info[e.operand].first != mapped { break; }
+            let consume = e.opcode == 0x21 && e.action == WB_KEEP;
+            e.action = WB_OMIT;
+            if consume { return true; }
+        }
+        cursor += wb_local_len(e.operand);
+    }
+    return false;
+}
+
 fn wb_reuse_body(out: u8[>..]&, locals: i64[>..]&, code: u8[>..]&, params: i64, events: WbEvent[:], body_event_count: i64, prelude_bytes: i64, no_regions: bool, s: WbReuseScratch&, fixups: CgFixup[:]) {
     var next_fixup = 0;
-    if locals.len == 0 {
+    let locals_count = locals.len;
+    if locals_count == 0 {
         wb_body(out, locals, code);
         wb_relocate_fixups(fixups, next_fixup, code.len, out.len - code.len);
         return;
     }
-    let total = params + locals.len;
+    let total = params + locals_count;
     if s.epoch > 1000000000 {
-        s.arm.clear(); s.stamp.clear(); s.epoch = 1;
+        for i in 0..s.locals.len { s.locals[i].arm = 0; s.locals[i].stamp = 0; }
+        s.epoch = 1;
     }
     let epoch = s.epoch;
-    if s.first.len < total { s.first.resize(total, -1); }
-    if s.last.len < total { s.last.resize(total, -1); }
-    if s.written.len < total { s.written.resize(total, 0); }
-    if s.arm.len < total { s.arm.resize(total, 0); }
-    if s.stamp.len < total { s.stamp.resize(total, 0); }
-    if s.next.len < total { s.next.resize(total, -1); }
+    if s.locals.len < total { s.locals.resize(total, WbLocal {}); }
     if s.undo.len < total { s.undo.resize(total, 0); }
     if s.ends.len < total { s.ends.resize(total, 0); }
-    if s.reads.len < total { s.reads.resize(total, 0); }
-    // Ensure loop_end, head, and action have room for all event positions without shrinking.
+    // The prelude and the end marker may each need an extra position.
     let max_pos = events.len + 2;
     if s.loop_end.len < max_pos { s.loop_end.resize(max_pos, -1); }
     if s.head.len < max_pos { s.head.resize(max_pos, -1); }
-    if s.action.len < events.len { s.action.resize(events.len, 0); }
     s.covers.clear();
     var frame_len: i64 = 0; var loop_depth: i64 = 0;
     let bytes: u8[:] = code;
-    let first: i32[:] = s.first[0..total];
-    let reads: i32[:] = s.reads[0..total];
-    for i in params..total { first[i] = -1; reads[i] = 0; }
-    let last: i32[:] = s.last[0..total];
-    let written: i32[:] = s.written[0..total];
-    let arm: i32[:] = s.arm[0..total];
-    let stamp: i32[:] = s.stamp[0..total];
-    let undo: i32[:] = s.undo[0..total];
-    let ends: i32[:] = s.ends[0..total];
-    let loop_end: i32[:] = s.loop_end[0..max_pos];
-    let action: u8[:] = s.action[0..events.len];
-    // Action codes: 0 = keep, 1 = local.set -> local.tee, 2 = omit, 3 = local.set -> drop.
-    // Fuse action zeroing, optional no_regions folding, and Pass 0 read counting into one scan.
-    var any_folded = false;
+    let linfo: WbLocal[:] = s.locals[0..total];
+    for i in params..total { let li: WbLocal& = linfo[i]; li.first = -1; li.reads = 0; }
+    var max_frames: i64 = 1; var max_loops: i64 = 1;
     if no_regions {
         // When the function never acquires a data region, any cg_restore_regions
-        // (local.get mark; global.set 3) is dead; omitting it lets pass 2 drop the mark too.
+        // (local.get mark; global.set 3) is dead; match rare global.set 3 backward
+        // instead of probing ahead on every local.get.
         for segment in 0..2 {
             var first_event = body_event_count; var limit = events.len;
             if segment != 0 { first_event = 0; limit = body_event_count; }
-            var ei = first_event;
-            while ei < limit {
-                let e1: const WbEvent& = events[ei];
-                let op1 = e1.opcode as i64;
-                if op1 == 0x20 && ei + 1 < limit {
-                    let e2: const WbEvent& = events[ei + 1];
-                    if (e2.opcode as i64) == 0x24 && (e2.operand as i64) == 3 &&
-                       (e1.start as i64) + wb_local_len(e1.operand as i64) == (e2.start as i64) {
-                        action[ei] = 2; action[ei + 1] = 2;
-                        any_folded = true;
-                        ei += 2;
-                        continue;
+            for ei in first_event..limit {
+                let e: WbEvent& = events[ei];
+                let op = e.opcode as i64;
+                if op == 0x20 {
+                    linfo[e.operand as i64].reads++;
+                } else if op <= 0x04 {
+                    max_frames++;
+                    if op == 0x03 { max_loops++; }
+                } else if op == 0x24 && (e.operand as i64) == 3 && ei > first_event {
+                    let prev: WbEvent& = events[ei - 1];
+                    if (prev.opcode as i64) == 0x20 && prev.action == WB_KEEP &&
+                       (prev.start as i64) + wb_local_len(prev.operand as i64) == (e.start as i64) {
+                        prev.action = WB_OMIT; e.action = WB_OMIT;
+                        linfo[prev.operand as i64].reads--;
                     }
                 }
-                action[ei] = 0;
-                if op1 == 0x20 { reads[e1.operand as i64]++; }
-                ei++;
             }
         }
     } else {
         for event_index in 0..events.len {
-            action[event_index] = 0;
             let event: const WbEvent& = events[event_index];
-            if (event.opcode as i64) == 0x20 { reads[event.operand as i64]++; }
+            let op = event.opcode as i64;
+            if op == 0x20 { linfo[event.operand as i64].reads++; }
+            else if op <= 0x04 {
+                max_frames++;
+                if op == 0x03 { max_loops++; }
+            }
         }
     }
-    // Peephole pass 1: fold adjacent (including nested) local.set L; local.get L
+    if s.frames.len < max_frames { s.frames.resize(max_frames, WbFrame { at: 0 }); }
+    if s.active_loops.len < max_loops { s.active_loops.resize(max_loops, 0); }
+    let undo: i32[:] = s.undo[0..total];
+    let ends: i32[:] = s.ends[0..total];
+    let loop_end: i32[:] = s.loop_end[0..max_pos];
+    let frames: WbFrame[:] = s.frames[0..max_frames];
+    let active_loops: i32[:] = s.active_loops[0..max_loops];
+    // Fold adjacent (including nested) local.set L and local.get L
     // pairs into empty (when L has only this read) or local.tee L (when L has more reads).
     for segment in 0..2 {
         var first_event = body_event_count; var limit = events.len;
@@ -335,28 +436,43 @@ fn wb_reuse_body(out: u8[>..]&, locals: i64[>..]&, code: u8[>..]&, params: i64, 
         var stack_len: i64 = 0;
         var chain_end: i64 = -1;
         for ei in first_event..limit {
-            if (action[ei] as i64) == 2 { continue; }
-            let e: const WbEvent& = events[ei];
-            let estart = e.start as i64;
-            if stack_len > 0 && estart != chain_end { stack_len = 0; }
+            let e: WbEvent& = events[ei];
             let op = e.opcode as i64;
+            if stack_len == 0 {
+                if op != 0x21 { continue; }
+                if e.action != WB_OMIT {
+                    loop_end[0] = ei as i32;
+                    stack_len = 1;
+                    chain_end = (e.start as i64) + wb_local_len(e.operand as i64);
+                }
+                continue;
+            }
+            if e.action == WB_OMIT { continue; }
+            let estart = e.start as i64;
+            if estart != chain_end {
+                if op == 0x21 {
+                    loop_end[0] = ei as i32; stack_len = 1;
+                    chain_end = estart + wb_local_len(e.operand as i64);
+                } else { stack_len = 0; }
+                continue;
+            }
             if op == 0x21 {
                 loop_end[stack_len] = ei as i32;
                 stack_len++;
                 chain_end = estart + wb_local_len(e.operand as i64);
-            } else if op == 0x20 && stack_len > 0 {
+            } else if op == 0x20 {
                 let top_ei = loop_end[stack_len - 1] as i64;
                 let loc = e.operand as i64;
                 if (events[top_ei].operand as i64) == loc {
-                    if reads[loc] == 1 {
-                        action[top_ei] = 2; action[ei] = 2; reads[loc] = 0;
+                    let li: WbLocal& = linfo[loc];
+                    if li.reads == 1 {
+                        events[top_ei].action = WB_OMIT; e.action = WB_OMIT; li.reads = 0;
                         stack_len--;
                         chain_end = estart + wb_local_len(loc);
                     } else {
-                        action[top_ei] = 1; action[ei] = 2; reads[loc]--;
+                        events[top_ei].action = WB_TEE; e.action = WB_OMIT; li.reads--;
                         stack_len = 0;
                     }
-                    any_folded = true;
                 } else {
                     stack_len = 0;
                 }
@@ -378,52 +494,60 @@ fn wb_reuse_body(out: u8[>..]&, locals: i64[>..]&, code: u8[>..]&, params: i64, 
         var first_event = body_event_count; var limit = events.len; var base = 0;
         if segment != 0 { first_event = 0; limit = body_event_count; base = prelude_bytes; }
         for event_index in first_event..limit {
-            let act = action[event_index];
-            if act >= 2 { continue; }
-            let event: const WbEvent& = events[event_index];
+            let event: WbEvent& = events[event_index];
+            let act = event.action;
+            if act >= WB_OMIT { continue; }
             let op = event.opcode as i64;
-            if op >= 0x23 { continue; }
-            let index = event.operand as i64;
-            if op >= 0x20 && reads[index] == 0 {
-                any_folded = true;
-                action[event_index] = 2;
-                if op == 0x21 && act == 0 {
-                    action[event_index] = 3;
-                    if event_index > first_event {
-                        let prior: const WbEvent& = events[event_index - 1];
-                        if prior.opcode == 0x23 && prior.start + wb_local_len(prior.operand) == event.start {
-                            action[event_index - 1] = 2;
-                            action[event_index] = 2;
-                        }
+            if op == 0x20 {
+                position++;
+                let local = event.operand as i64;
+                let li: WbLocal& = linfo[local];
+                if li.first < 0 { li.first = position; }
+                li.last = position;
+                var depth = (li.written as i64) - 1;
+                if depth < 0 { li.first = 0; depth = 0; }
+                if depth < loop_depth {
+                    let loop_at = active_loops[depth];
+                    let tag = epoch + loop_at;
+                    if li.stamp != tag {
+                        li.stamp = tag; s.covers.push(local as i32); s.covers.push(loop_at);
                     }
                 }
                 continue;
             }
-            position++;
-            if op >= 0x20 {
-                let local = index;
-                if first[local] < 0 { first[local] = position; }
-                last[local] = position;
-                if op == 0x20 {
-                    // The outermost loop entered since the write, or of all.
-                    var depth = (written[local] as i64) - 1;
-                    if depth < 0 { first[local] = 0; depth = 0; }
-                    if depth < loop_depth {
-                        let loop_at = s.active_loops[depth];
-                        let tag = epoch + loop_at;
-                        if stamp[local] != tag {
-                            stamp[local] = tag; s.covers.push(local as i32); s.covers.push(loop_at);
+            if op >= 0x23 { continue; }
+            let index = event.operand as i64;
+            if op >= 0x21 {
+                let li: WbLocal& = linfo[index];
+                if li.reads == 0 {
+                    event.action = WB_OMIT;
+                    if op == 0x21 && act == WB_KEEP {
+                        event.action = WB_DROP;
+                        if event_index > first_event {
+                            let prior: WbEvent& = events[event_index - 1];
+                            if prior.opcode == 0x23 && prior.start + wb_local_len(prior.operand) == event.start {
+                                prior.action = WB_OMIT;
+                                event.action = WB_OMIT;
+                            }
                         }
                     }
-                } else if written[local] == 0 {
-                    written[local] = (loop_depth + 1) as i32;
-                    undo[undo_len] = local as i32;
+                    continue;
+                }
+                position++;
+                if li.first < 0 { li.first = position; }
+                li.last = position;
+                if li.written == 0 {
+                    li.written = (loop_depth + 1) as i32;
+                    undo[undo_len] = index as i32;
                     undo_len++;
                 }
-            } else if op == 0x0b {
+                continue;
+            }
+            position++;
+            if op == 0x0b {
                 if frame_len == 0 { break; }
                 frame_len--;
-                let frame = s.frames[frame_len];
+                let frame: const WbFrame& = frames[frame_len];
                 let fmark = frame.undo as i64;
                 let can_merge = frame.conditional && frame.alternative && !frame.branched;
                 let tag = epoch + frame.at;
@@ -437,63 +561,65 @@ fn wb_reuse_body(out: u8[>..]&, locals: i64[>..]&, code: u8[>..]&, params: i64, 
                 // Each local appears only once in the arm's undo range.
                 for ui in fmark..undo_end {
                     let local = undo[ui] as i64;
-                    if can_merge && arm[local] == tag {
-                        written[local] = new_depth;
+                    let li: WbLocal& = linfo[local];
+                    if can_merge && li.arm == tag {
+                        li.written = new_depth;
                         undo[undo_len] = local as i32;
                         undo_len++;
-                    } else { written[local] = 0; }
+                    } else { li.written = 0; }
                 }
             } else if op == 0x02 || op == 0x03 || op == 0x04 {
                 if op == 0x03 {
-                    if loop_depth == s.active_loops.len { s.active_loops.push(position); }
-                    else { s.active_loops[loop_depth] = position; }
+                    active_loops[loop_depth] = position;
                     loop_depth++;
                 }
-                let nf = WbFrame { at: position, looping: op == 0x03, conditional: op == 0x04, undo: undo_len as i32 };
-                if frame_len == s.frames.len { s.frames.push(nf); } else { s.frames[frame_len] = nf; }
+                let nf: WbFrame& = frames[frame_len];
+                nf.at = position; nf.looping = op == 0x03; nf.conditional = op == 0x04;
+                nf.alternative = false; nf.branched = false; nf.undo = undo_len as i32;
                 frame_len++;
             } else if op == 0x05 {
                 // The then arm ends: remember what it wrote, then forget it.
-                let depth = frame_len - 1; let mark = s.frames[depth].undo as i64;
-                let tag = epoch + s.frames[depth].at;
+                let depth = frame_len - 1; let mark = frames[depth].undo as i64;
+                let tag = epoch + frames[depth].at;
                 for ui in mark..undo_len {
-                    let loc = undo[ui] as i64;
-                    arm[loc] = tag; written[loc] = 0;
+                    let li: WbLocal& = linfo[undo[ui] as i64];
+                    li.arm = tag; li.written = 0;
                 }
-                undo_len = mark; s.frames[depth].alternative = true;
+                undo_len = mark; frames[depth].alternative = true;
             } else if op == 0x0c || op == 0x0d {
-                if index < frame_len { s.frames[frame_len - 1 - index].branched = true; }
+                if index < frame_len { frames[frame_len - 1 - index].branched = true; }
             } else if op == 0x0e {
                 var cursor = base + (event.start as i64) + 1; let count = wb_read_unsigned(bytes, cursor);
                 for target in 0..count + 1 {
                     let label = wb_read_unsigned(bytes, cursor);
-                    if label < frame_len { s.frames[frame_len - 1 - label].branched = true; }
+                    if label < frame_len { frames[frame_len - 1 - label].branched = true; }
                 }
             }
         }
     }
     // Restore remaining top-level written entries to 0 for the next function.
-    for ui in 0..undo_len { written[undo[ui] as i64] = 0; }
+    for ui in 0..undo_len { linfo[undo[ui] as i64].written = 0; }
     s.epoch = epoch + position + 2;
     var pair = 0;
     while pair < s.covers.len {
         let local = s.covers[pair] as i64; let start = s.covers[pair + 1]; pair += 2;
-        if start < first[local] { first[local] = start; }
+        let li: WbLocal& = linfo[local];
+        if start < li.first { li.first = start; }
         let lend = loop_end[start as i64];
-        if lend > last[local] { last[local] = lend; }
+        if lend > li.last { li.last = lend; }
     }
     // Take the locals in the order their spans start; give each the first
     // index of its type that is free again. s.head is kept at -1 between calls.
     let head_len = (position as i64) + 1;
     let head: i32[:] = s.head[0..head_len];
-    let next: i32[:] = s.next[0..total];
     var local = total - 1;
     var max_first: i64 = -1;
     while local >= params {
-        let fpos = first[local] as i64;
+        let li: WbLocal& = linfo[local];
+        let fpos = li.first as i64;
         if fpos >= 0 {
             if fpos > max_first { max_first = fpos; }
-            next[local] = head[fpos]; head[fpos] = local as i32;
+            li.next = head[fpos]; head[fpos] = local as i32;
         }
         local--;
     }
@@ -506,22 +632,24 @@ fn wb_reuse_body(out: u8[>..]&, locals: i64[>..]&, code: u8[>..]&, params: i64, 
         if member < 0 { continue; }
         head[hi] = -1;
         while member >= 0 {
-            let following = next[member] as i64; let kind = locals[member - params];
+            let li: WbLocal& = linfo[member];
+            let following = li.next as i64; let kind = locals[member - params];
             let slot = (0x7f - kind) & 7;
             if tail[slot] < 0 { s.kinds.push(kind); begin[slot] = member as i32; }
-            else { next[tail[slot] as i64] = member as i32; }
-            tail[slot] = member as i32; next[member] = -1; member = following;
+            else { linfo[tail[slot] as i64].next = member as i32; }
+            tail[slot] = member as i32; li.next = -1; member = following;
         }
     }
     wb_u(out, s.kinds.len);
     var slot_count = 0;
-    var changed = false;
+    var can_grow = false;
     for kind in s.kinds {
         var ends_len: i64 = 0; var skip: i64 = 0; var until: i32 = -1;
         var member = begin[(0x7f - kind) & 7] as i64;
         let base_slot = params + slot_count;
         while member >= 0 {
-            let start = first[member];
+            let li: WbLocal& = linfo[member];
+            let start = li.first;
             if until < start { skip = 0; until = head_len as i32; }
             while skip < ends_len {
                 let end = ends[skip];
@@ -530,112 +658,94 @@ fn wb_reuse_body(out: u8[>..]&, locals: i64[>..]&, code: u8[>..]&, params: i64, 
                 skip++;
             }
             if skip == ends_len {
-                ends[ends_len] = last[member];
+                ends[ends_len] = li.last;
                 ends_len++;
-            } else { ends[skip] = last[member]; }
+            } else { ends[skip] = li.last; }
             // Once this span is placed, reuse its start slot for the final local index.
-            let mapped = (base_slot + skip) as i32;
-            first[member] = mapped;
-            if mapped != member as i32 { changed = true; }
-            member = next[member] as i64;
+            let mapped = base_slot + skip;
+            li.first = mapped as i32;
+            if mapped >= 128 && wb_local_len(mapped) > wb_local_len(member) { can_grow = true; }
+            member = li.next as i64;
         }
         slot_count += ends_len;
         wb_u(out, ends_len); wb_byte(out, kind);
     }
 
-    // Peephole pass 2: after slot reuse maps two locals to the same slot,
-    // drop adjacent self-copies (`local.get X; local.set X`) and redundant
-    // self-tees (`local.get X; local.tee X` -> `local.get X`).
-    for segment in 0..2 {
-        var first_event = body_event_count; var limit = events.len;
-        if segment != 0 { first_event = 0; limit = body_event_count; }
-        var prev_ei: i64 = -1;
-        var prev_end: i64 = -1;
-        for ei in first_event..limit {
-            let act = action[ei] as i64;
-            let e: const WbEvent& = events[ei];
-            let estart = e.start as i64;
-            let op = e.opcode as i64;
-            if act == 2 {
-                if prev_ei >= 0 && estart == prev_end { prev_end = estart + wb_local_len(e.operand as i64); }
-                else { prev_ei = -1; }
-                continue;
-            }
-            if prev_ei >= 0 && estart == prev_end && (op == 0x21 && act <= 1 || op == 0x22 && act == 0) {
-                let a = first[events[prev_ei].operand as i64] as i64;
-                let b = first[e.operand as i64] as i64;
-                if a == b {
-                    any_folded = true;
-                    if op == 0x21 && act == 0 {
-                        action[prev_ei] = 2; action[ei] = 2;
-                        prev_ei = -1;
-                    } else {
-                        action[ei] = 2;
-                        prev_end = estart + wb_local_len(e.operand as i64);
-                    }
-                    continue;
-                }
-            }
-            if op == 0x20 && act == 0 {
-                prev_ei = ei; prev_end = estart + wb_local_len(e.operand as i64);
-            } else {
-                prev_ei = -1;
-            }
-        }
-    }
-
+    // After slot assignment, adjacent reads and writes may refer to the
+    // same physical local. Fold those pairs while rewriting local indices.
+    // When no local widens (!can_grow), write <= copied holds everywhere so
+    // compact in-place in `bytes` and append once to `out` at the end.
+    let out_base = out.len;
+    var write = 0;
     var copied = 0;
-    if !any_folded && changed && total < 128 {
-        // All indexes fit in a single byte and every instruction stays in place.
-        for segment in 0..2 {
-            var first_event = body_event_count; var limit = events.len; var base = 0;
-            if segment != 0 { first_event = 0; limit = body_event_count; base = prelude_bytes; }
-            for ei in first_event..limit {
-                let event: const WbEvent& = events[ei];
-                let op = event.opcode as i64;
-                if op < 0x20 || op >= 0x23 { continue; }
-                let old = event.operand as i64;
-                let mapped = first[old] as i64;
-                if old != mapped { bytes[base + (event.start as i64) + 1] = mapped as u8; }
-            }
-        }
-    } else if any_folded || changed {
-        // Patch equal-width replacements and append runs around edits that change length.
-        for segment in 0..2 {
-            var first_event = body_event_count; var limit = events.len; var base = 0;
-            if segment != 0 { first_event = 0; limit = body_event_count; base = prelude_bytes; }
-            for ei in first_event..limit {
-                let event: const WbEvent& = events[ei];
-                let op = event.opcode as i64;
-                if op < 0x20 { continue; }
-                let act = action[ei] as i64;
-                if op >= 0x23 && act != 2 { continue; }
-                let old = event.operand as i64;
-                let start = base + (event.start as i64);
-                if act <= 1 {
-                    let mapped = first[old] as i64;
+    for segment in 0..2 {
+        var first_event = body_event_count; var limit = events.len; var base = 0;
+        if segment != 0 { first_event = 0; limit = body_event_count; base = prelude_bytes; }
+        for ei in first_event..limit {
+            let event: WbEvent& = events[ei];
+            let op = event.opcode as i64;
+            if op < 0x20 { continue; }
+            var act = event.action;
+            if op >= 0x23 && act != WB_OMIT { continue; }
+            let old = event.operand as i64;
+            let estart = event.start as i64;
+            let start = base + estart;
+            if act <= WB_TEE {
+                let mapped = linfo[old].first as i64;
+                if op == 0x20 && ei + 1 < limit {
+                    let after: const WbEvent& = events[ei + 1];
+                    if after.opcode == 0x21 || after.opcode == 0x22 || after.action == WB_OMIT {
+                        if wb_fold_local(events, ei + 1, limit, estart + wb_local_len(old), linfo, mapped) {
+                            act = WB_OMIT;
+                        }
+                    }
+                }
+                if act <= WB_TEE {
                     if old == mapped {
-                        if act == 1 { bytes[start] = 0x22; }
+                        if act == WB_TEE { bytes[start] = 0x22; }
+                        continue;
+                    }
+                    if old < 128 && mapped < 128 {
+                        if act == WB_TEE { bytes[start] = 0x22; }
+                        bytes[start + 1] = mapped as u8;
                         continue;
                     }
                     var opcode = op;
-                    if act == 1 { opcode = 0x22; }
+                    if act == WB_TEE { opcode = 0x22; }
                     let length = wb_local_len(old);
-                    if length == wb_local_len(mapped) {
-                        if act == 1 { bytes[start] = opcode as u8; }
+                    let new_len = wb_local_len(mapped);
+                    if length == new_len {
+                        if act == WB_TEE { bytes[start] = opcode as u8; }
                         wb_patch_local_index(bytes, start + 1, mapped, length - 1);
                         continue;
                     }
-                    wb_copy_body_run(out, bytes, copied, start, fixups, next_fixup);
-                    wb_op(out, opcode, mapped);
+                    if !can_grow {
+                        wb_compact_run(bytes, write, copied, start, out_base, fixups, next_fixup);
+                        bytes[write] = opcode as u8;
+                        if mapped < 128 { bytes[write + 1] = mapped as u8; write += 2; }
+                        else { wb_patch_local_index(bytes, write + 1, mapped, new_len - 1); write += new_len; }
+                    } else {
+                        wb_copy_body_run(out, bytes, copied, start, fixups, next_fixup);
+                        wb_op(out, opcode, mapped);
+                    }
                     copied = start + length;
-                } else {
-                    wb_copy_body_run(out, bytes, copied, start, fixups, next_fixup);
-                    if act == 3 { wb_byte(out, 0x1a); }
-                    copied = start + wb_local_len(old);
+                    continue;
                 }
             }
+            if !can_grow {
+                wb_compact_run(bytes, write, copied, start, out_base, fixups, next_fixup);
+                if act == WB_DROP { bytes[write] = 0x1a; write++; }
+            } else {
+                wb_copy_body_run(out, bytes, copied, start, fixups, next_fixup);
+                if act == WB_DROP { wb_byte(out, 0x1a); }
+            }
+            copied = start + wb_local_len(old);
         }
     }
-    wb_copy_body_run(out, bytes, copied, bytes.len, fixups, next_fixup);
+    if !can_grow {
+        wb_compact_run(bytes, write, copied, bytes.len, out_base, fixups, next_fixup);
+        wb_raw(out, bytes[0..write]);
+    } else {
+        wb_copy_body_run(out, bytes, copied, bytes.len, fixups, next_fixup);
+    }
 }

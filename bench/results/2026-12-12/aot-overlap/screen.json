@@ -1,0 +1,37 @@
+{
+  "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+  "elf": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa",
+  "sha256": {
+    "stock.so": "ee0af88b3f8f2ceaa1737e5f13b151b19b114a5e240b043496ca9e90b99d2dec",
+    "overlap": "b4d255d2616409081fe78528c1db83508bd86aeb03d1117973b55e9192dcb128",
+    "ffi/target/release/libgoose_wtime_aot.so": "53f6c27f215f02ad61fc612426ff80ce35a642653d9ac6a4f5a2697a1ad61105"
+  },
+  "runs": [
+    {
+      "round": 1,
+      "mode": "off",
+      "wall": 2.9460791750170756,
+      "cpu": 6.883748,
+      "other_cpus": 13.348674514063191,
+      "instructions": 41450418488,
+      "maxrss_kib": 1126564,
+      "trace_ms": {
+        "aot": 1102.691
+      }
+    },
+    {
+      "round": 1,
+      "mode": "stream",
+      "wall": 2.7628825880237855,
+      "cpu": 6.722682,
+      "other_cpus": 13.15557822019032,
+      "instructions": 41426129383,
+      "maxrss_kib": 1200260,
+      "trace_ms": {
+        "pack": 1221.695,
+        "aot": 1308.335,
+        "decoded": 2913.0
+      }
+    }
+  ]
+}

@@ -21,7 +21,7 @@ fn ffi_fingerprint() -> [u8; 32] {
             concat!(
                 "goose-wtime-aot-ffi-v1:",
                 env!("CARGO_PKG_VERSION"),
-                ":dd42e745d32f1d63ec9139d58401c9d80f8826b3"
+                ":d318013ea4863676addffbe58f77108d2a53c314"
             )
             .as_bytes(),
         )
@@ -125,6 +125,44 @@ pub extern "C" fn goose_wtime_emit_elf(
             return 1;
         }
     };
+    let compiled = compile_elf(
+        sess,
+        arch,
+        opt_level,
+        jobs,
+        inc_cache_ptr,
+        inc_cache_len,
+        wasm,
+    );
+
+    let elf_bytes = match compiled {
+        Ok(img) => img,
+        Err(X64CompileError::AdmissionRejected(msg)) => {
+            write_err(err_buf, err_cap, &msg);
+            return 2;
+        }
+        Err(X64CompileError::Failed(msg)) => {
+            write_err(err_buf, err_cap, &msg);
+            return 1;
+        }
+    };
+
+    if let Err(msg) = write_output_atomic(Path::new(out_str), &elf_bytes) {
+        write_err(err_buf, err_cap, &msg);
+        return 1;
+    }
+    0
+}
+
+fn compile_elf(
+    sess: &WtimeAotSession,
+    arch: i32,
+    opt_level: i32,
+    jobs: i32,
+    inc_cache_ptr: *const u8,
+    inc_cache_len: usize,
+    wasm: &[u8],
+) -> Result<Vec<u8>, X64CompileError> {
     let inc_root = if !inc_cache_ptr.is_null() && inc_cache_len > 0 {
         let dir_bytes = unsafe { slice::from_raw_parts(inc_cache_ptr, inc_cache_len) };
         match std::str::from_utf8(dir_bytes) {
@@ -140,7 +178,7 @@ pub extern "C" fn goose_wtime_emit_elf(
     let opt_size = opt_level == 1;
     let fp = ffi_fingerprint();
 
-    let compiled = if arch == 1 {
+    if arch == 1 {
         let inc_dir = inc_root.map(|root| {
             let sub = root.join("wtime-aot").join("a64-inc");
             let _ = fs::create_dir_all(&sub);
@@ -163,38 +201,80 @@ pub extern "C" fn goose_wtime_emit_elf(
             let _ = fs::create_dir_all(&sub);
             sub
         });
-        let isa = x64::resolve_x64_isa("native")
-            .map(|(_, isa)| isa)
-            .unwrap_or_else(|_| X64CompileOptions::default().isa);
-        let opts = X64CompileOptions {
-            target: x64::module::X64Target::StandaloneExec,
-            isa,
-            opt,
-            optimize_for_size: opt_size,
-            verify: false,
-            jobs: jobs_usize,
-            inc_cache_dir: inc_dir,
-            cache_key_salt: Some(fp),
-            ..Default::default()
-        };
+        let mut opts = x64_options(jobs_usize, opt_level);
+        opts.inc_cache_dir = inc_dir;
+        opts.cache_key_salt = Some(fp);
         sess.compile_x64(wasm, &opts)
-    };
+    }
+}
 
-    let elf_bytes = match compiled {
-        Ok(img) => img,
-        Err(X64CompileError::AdmissionRejected(msg)) => {
-            write_err(err_buf, err_cap, &msg);
-            return 2;
-        }
-        Err(X64CompileError::Failed(msg)) => {
-            write_err(err_buf, err_cap, &msg);
-            return 1;
-        }
-    };
+fn x64_options(jobs: usize, level: i32) -> X64CompileOptions {
+    let isa = x64::resolve_x64_isa("native")
+        .map(|(_, isa)| isa)
+        .unwrap_or_else(|_| X64CompileOptions::default().isa);
+    X64CompileOptions {
+        target: x64::module::X64Target::StandaloneExec,
+        isa,
+        opt: level > 0,
+        optimize_for_size: level == 1,
+        verify: false,
+        jobs,
+        ..Default::default()
+    }
+}
 
-    if let Err(msg) = write_output_atomic(Path::new(out_str), &elf_bytes) {
-        write_err(err_buf, err_cap, &msg);
+// One speculative build per session. The worker compiles to an in-memory ELF
+// image via WtimeAotSession (reusing its cached rayon pool & optional x64/a64
+// incremental cache) without touching the output path; the parent publishes or
+// drops it only after semantic and lifetime checks succeed.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn goose_wtime_prepare_opt(
+    session: *mut c_void,
+    arch: i32,
+    opt_level: i32,
+    jobs: i32,
+    inc_cache_ptr: *const u8,
+    inc_cache_len: usize,
+    wasm: *const u8,
+    len: usize,
+) -> *mut c_void {
+    if session.is_null() || wasm.is_null() || len == 0 {
+        return std::ptr::null_mut();
+    }
+    let sess = unsafe { &*(session as *const WtimeAotSession) };
+    let bytes = unsafe { slice::from_raw_parts(wasm, len) };
+    match compile_elf(sess, arch, opt_level, jobs, inc_cache_ptr, inc_cache_len, bytes) {
+        Ok(img) => Box::into_raw(Box::new(img)).cast(),
+        Err(_) => std::ptr::null_mut(),
+    }
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn goose_wtime_prepare_x64_opt(
+    session: *mut c_void,
+    opt_level: i32,
+    jobs: i32,
+    wasm: *const u8,
+    len: usize,
+) -> *mut c_void {
+    unsafe { goose_wtime_prepare_opt(session, 0, opt_level, jobs, std::ptr::null(), 0, wasm, len) }
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn goose_wtime_finish_x64(
+    image: *mut c_void,
+    output: *const u8,
+    len: usize,
+) -> i32 {
+    if image.is_null() {
         return 1;
     }
-    0
+    let bytes = unsafe { Box::from_raw(image.cast::<Vec<u8>>()) };
+    if output.is_null() || len == 0 {
+        return 0;
+    }
+    let Ok(path) = std::str::from_utf8(unsafe { slice::from_raw_parts(output, len) }) else {
+        return 1;
+    };
+    i32::from(write_output_atomic(Path::new(path), &bytes).is_err())
 }

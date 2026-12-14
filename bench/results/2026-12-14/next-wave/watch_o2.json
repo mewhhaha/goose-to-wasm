@@ -1,0 +1,22 @@
+{
+  "before": {
+    "o2_cold_ms": 463.3,
+    "o2_zero_median_ms": 273.41,
+    "o2_edit_median_ms": 292.82,
+    "o2_revert_median_ms": 269.17,
+    "check_cold_ms": 269.46,
+    "check_zero_median_ms": 201.56,
+    "check_edit_median_ms": 210.62,
+    "check_revert_median_ms": 219.85
+  },
+  "after": {
+    "o2_cold_ms": 494.94,
+    "o2_zero_median_ms": 1.93,
+    "o2_edit_median_ms": 94.22,
+    "o2_revert_median_ms": 96.41,
+    "check_cold_ms": 344.03,
+    "check_zero_median_ms": 1.85,
+    "check_edit_median_ms": 3.15,
+    "check_revert_median_ms": 2.36
+  }
+}

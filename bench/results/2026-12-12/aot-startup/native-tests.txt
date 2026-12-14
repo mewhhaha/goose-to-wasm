@@ -1,0 +1,11 @@
+     Running unittests src/lib.rs (OUT/native-target/debug/deps/wtime_aot-abb0c19d5a7f57ee)
+test x64::tests_unit::admission::verify_ir_and_alloc_pass_on_unopt_and_opt_for_gdev_if_present ... ignored, requires external gdev game.wasm
+test x64::tests_unit::gc_store::x64_store_probe_scriptw_real_r_and_p ... ignored, requires dumped Scriptw smoke.wasm + smoke.wasm.runtime.wasm
+test result: ok. 253 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 50.36s
+     Running unittests src/main.rs (OUT/native-target/debug/deps/wtime_aot-627b4622b96075a1)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/aarch64_native.rs (OUT/native-target/debug/deps/aarch64_native-b8f7522bbf43510a)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/x64_cli.rs (OUT/native-target/debug/deps/x64_cli-abc2dc749271636c)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

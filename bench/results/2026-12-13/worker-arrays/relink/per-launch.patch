@@ -1,0 +1,67 @@
+--- a/host/wtime-aot/src/main.rs
++++ b/host/wtime-aot/src/main.rs
+@@ -27,7 +27,7 @@
+ 
+ use wtime_aot_host::{
+     Cache, CacheConfig, Caller, Config, Engine, Error, Extern, ExternType, Func, Linker, Memory,
+-    InstancePre, Module, OptLevel, Store, StoreLimits, StoreLimitsBuilder, Val, ValType,
++    Module, OptLevel, Store, StoreLimits, StoreLimitsBuilder, Val, ValType,
+ };
+ 
+ const USAGE: &str = "\
+@@ -1599,22 +1599,15 @@
+     args.extend_from_slice(&opts.program_args);
+     let has_worker = module.exports().any(|e| e.name() == "goose.worker");
+     let memory_limit = opts.memory_limit;
+-    let linker = build_linker(engine, &module)?;
+     let thread_rt = if has_worker {
+-        // Only the import definitions are common. Each launch still registers
+-        // them in a new Store with its own instance, state and linear memory.
+-        let worker_plan = linker.instantiate_pre(&module)
+-            .map_err(|e| format!("wtime-aot worker link error: {e}"))?;
+         let rt = threads::ThreadRuntime::new(opts.threads);
+         let eng_c = engine.clone();
+-        let rt_c = Arc::downgrade(&rt);
++        let mod_c = module.clone();
++        let rt_c = Arc::clone(&rt);
+         let args_c = args.clone();
+         let rdir_c = resource_dir.clone();
+         rt.set_runner(Arc::new(move |run_id, worker_id, packet, contained| {
+-            let Some(runtime) = rt_c.upgrade() else {
+-                return threads::WorkerOutcome::Abort("worker runtime has shut down (line 0)".into());
+-            };
+-            run_worker_wtime_aot(&eng_c, &worker_plan, runtime, args_c.clone(), rdir_c.clone(), memory_limit, run_id, worker_id, packet, contained)
++            run_worker_wtime_aot(&eng_c, &mod_c, Arc::clone(&rt_c), args_c.clone(), rdir_c.clone(), memory_limit, run_id, worker_id, packet, contained)
+         }));
+         Some(rt)
+     } else {
+@@ -1624,6 +1617,7 @@
+     host_state.threads = thread_rt.clone();
+     let mut store = Store::new(engine, host_state);
+     store.limiter(|s| &mut s.limits);
++    let linker = build_linker(engine, &module)?;
+ 
+     let t1 = Instant::now();
+     let instance = linker
+@@ -1784,7 +1778,7 @@
+ #[allow(clippy::too_many_arguments)]
+ fn run_worker_wtime_aot(
+     engine: &Engine,
+-    worker_plan: &InstancePre<HostState>,
++    module: &Module,
+     rt: Arc<threads::ThreadRuntime>,
+     args: Vec<Vec<u8>>,
+     resource_dir: Option<Vec<u8>>,
+@@ -1801,7 +1795,11 @@
+     host_state.contained = contained;
+     let mut store = Store::new(engine, host_state);
+     store.limiter(|s| &mut s.limits);
+-    let instance = match worker_plan.instantiate(&mut store) {
++    let linker = match build_linker(engine, module) {
++        Ok(l) => l,
++        Err(e) => return threads::WorkerOutcome::Abort(format!("{e} (line 0)")),
++    };
++    let instance = match linker.instantiate(&mut store, module) {
+         Ok(inst) => inst,
+         Err(e) => return threads::WorkerOutcome::Abort(format!("wtime-aot worker instantiate error: {e} (line 0)")),
+     };

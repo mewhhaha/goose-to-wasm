@@ -1,0 +1,82 @@
+[
+  {
+    "wt": {
+      "engine": "wtime-aot-host",
+      "optimization": "wtime-aot x64 O2",
+      "compile_ns": 25605433,
+      "instantiate_ns": 399018,
+      "run_ns": 3125816461,
+      "compile_instantiate_ns": 26004451,
+      "start_function_ns": 3125816461,
+      "engine_total_ns": 3151820912
+    },
+    "wm": {
+      "engine": "Wasmtime",
+      "wasmtime": "50.0.1",
+      "optimization": "cranelift speed",
+      "compile_instantiate_ns": 25825511,
+      "start_function_ns": 4011408548,
+      "engine_total_ns": 4037234059
+    }
+  },
+  {
+    "wm": {
+      "engine": "Wasmtime",
+      "wasmtime": "50.0.1",
+      "optimization": "cranelift speed",
+      "compile_instantiate_ns": 26578807,
+      "start_function_ns": 4376924930,
+      "engine_total_ns": 4403503737
+    },
+    "wt": {
+      "engine": "wtime-aot-host",
+      "optimization": "wtime-aot x64 O2",
+      "compile_ns": 24869187,
+      "instantiate_ns": 280088,
+      "run_ns": 3304216158,
+      "compile_instantiate_ns": 25149275,
+      "start_function_ns": 3304216158,
+      "engine_total_ns": 3329365433
+    }
+  },
+  {
+    "wt": {
+      "engine": "wtime-aot-host",
+      "optimization": "wtime-aot x64 O2",
+      "compile_ns": 76164081,
+      "instantiate_ns": 413917,
+      "run_ns": 4015415071,
+      "compile_instantiate_ns": 76577998,
+      "start_function_ns": 4015415071,
+      "engine_total_ns": 4091993069
+    },
+    "wm": {
+      "engine": "Wasmtime",
+      "wasmtime": "50.0.1",
+      "optimization": "cranelift speed",
+      "compile_instantiate_ns": 92193839,
+      "start_function_ns": 5787747416,
+      "engine_total_ns": 5879941255
+    }
+  },
+  {
+    "wm": {
+      "engine": "Wasmtime",
+      "wasmtime": "50.0.1",
+      "optimization": "cranelift speed",
+      "compile_instantiate_ns": 27688220,
+      "start_function_ns": 5759209982,
+      "engine_total_ns": 5786898202
+    },
+    "wt": {
+      "engine": "wtime-aot-host",
+      "optimization": "wtime-aot x64 O2",
+      "compile_ns": 23997972,
+      "instantiate_ns": 389038,
+      "run_ns": 5400162196,
+      "compile_instantiate_ns": 24387010,
+      "start_function_ns": 5400162196,
+      "engine_total_ns": 5424549206
+    }
+  }
+]

@@ -1,0 +1,169 @@
+diff --git a/selfhost/wasm.goose b/selfhost/wasm.goose
+index 2e4bc59..35639c5 100644
+--- a/selfhost/wasm.goose
++++ b/selfhost/wasm.goose
+@@ -227,15 +227,6 @@ inline fn wb_local_len(index: i64) -> i64 {
+     return length;
+ }
+
+-inline fn wb_patch_local_index(bytes: u8[:], start: i64, index: i64, width: i64) {
+-    var remaining = index;
+-    for offset in 0..width - 1 {
+-        bytes[start + offset] = ((remaining & 127) | 128) as u8;
+-        remaining >>= 7;
+-    }
+-    bytes[start + width - 1] = remaining as u8;
+-}
+-
+ // Offset of a deferred immediate, relative to the byte stream currently
+ // being copied. The request number is stable through every body rewrite.
+ struct CgFixup { raw_off: i64, dummy_len: u8, req_idx: i64, enc_kind: u8 }
+@@ -246,10 +237,12 @@ inline fn wb_relocate_fixups(fixups: CgFixup[:], next: i64&, limit: i64, delta:
+         next++;
+     }
+ }
+-inline fn wb_copy_body_run(out: u8[>..]&, bytes: u8[:], start: i64, end: i64, fixups: CgFixup[:], next: i64&) {
++inline fn wb_copy_body_run(out: u8[:], at: i64&, bytes: u8[:], start: i64, end: i64, fixups: CgFixup[:], next: i64&) {
+     if start >= end { return; }
+-    if next < fixups.len { wb_relocate_fixups(fixups, next, end, out.len - start); }
+-    wb_raw(out, bytes[start..end]);
++    if next < fixups.len { wb_relocate_fixups(fixups, next, end, at - start); }
++    let limit = at + (end - start);
++    out[at..limit].move_from(bytes[start..end]);
++    at = limit;
+ }
+
+ fn wb_reuse_body(out: u8[>..]&, locals: i64[>..]&, code: u8[>..]&, params: i64, events: WbEvent[:], body_event_count: i64, prelude_bytes: i64, no_regions: bool, s: WbReuseScratch&, fixups: CgFixup[:]) {
+@@ -543,6 +536,9 @@ fn wb_reuse_body(out: u8[>..]&, locals: i64[>..]&, code: u8[>..]&, params: i64,
+         wb_u(out, ends_len); wb_byte(out, kind);
+     }
+
++    // Compute the exact encoded size during the last peephole pass. Every
++    // unedited run and rewritten instruction can then use one output slice.
++    var size = bytes.len;
+     // Peephole pass 2: after slot reuse maps two locals to the same slot,
+     // drop adjacent self-copies (`local.get X; local.set X`) and redundant
+     // self-tees (`local.get X; local.tee X` -> `local.get X`).
+@@ -557,6 +553,7 @@ fn wb_reuse_body(out: u8[>..]&, locals: i64[>..]&, code: u8[>..]&, params: i64,
+             let estart = e.start as i64;
+             let op = e.opcode as i64;
+             if act == 2 {
++                size -= wb_local_len(e.operand as i64);
+                 if prev_ei >= 0 && estart == prev_end { prev_end = estart + wb_local_len(e.operand as i64); }
+                 else { prev_ei = -1; }
+                 continue;
+@@ -566,7 +563,10 @@ fn wb_reuse_body(out: u8[>..]&, locals: i64[>..]&, code: u8[>..]&, params: i64,
+                 let b = first[e.operand as i64] as i64;
+                 if a == b {
+                     any_folded = true;
++                    size -= wb_local_len(e.operand as i64);
+                     if op == 0x21 && act == 0 {
++                        // The earlier get already contributed its remapped width.
++                        size -= wb_local_len(a);
+                         action[prev_ei] = 2; action[ei] = 2;
+                         prev_ei = -1;
+                     } else {
+@@ -576,6 +576,11 @@ fn wb_reuse_body(out: u8[>..]&, locals: i64[>..]&, code: u8[>..]&, params: i64,
+                     continue;
+                 }
+             }
++            if act == 3 { size += 1 - wb_local_len(e.operand as i64); }
++            else if op >= 0x20 && op <= 0x22 {
++                let old = e.operand as i64;
++                size += wb_local_len(first[old] as i64) - wb_local_len(old);
++            }
+             if op == 0x20 && act == 0 {
+                 prev_ei = ei; prev_end = estart + wb_local_len(e.operand as i64);
+             } else {
+@@ -584,58 +589,41 @@ fn wb_reuse_body(out: u8[>..]&, locals: i64[>..]&, code: u8[>..]&, params: i64,
+         }
+     }
+
++    if !any_folded && !changed {
++        wb_relocate_fixups(fixups, next_fixup, bytes.len, out.len);
++        wb_raw(out, bytes);
++        return;
++    }
++    var at = out.len;
++    out.resize(at + size, 0);
++    let dst: u8[:] = out;
++    let actions: u8[:] = s.action[0..events.len];
++    let source: u8[:] = code;
+     var copied = 0;
+-    if !any_folded && changed && total < 128 {
+-        // All indexes fit in a single byte and every instruction stays in place.
+-        for segment in 0..2 {
+-            var first_event = body_event_count; var limit = events.len; var base = 0;
+-            if segment != 0 { first_event = 0; limit = body_event_count; base = prelude_bytes; }
+-            for ei in first_event..limit {
+-                let event: const WbEvent& = events[ei];
+-                let op = event.opcode as i64;
+-                if op < 0x20 || op >= 0x23 { continue; }
+-                let old = event.operand as i64;
+-                let mapped = first[old] as i64;
+-                if old != mapped { bytes[base + (event.start as i64) + 1] = mapped as u8; }
+-            }
+-        }
+-    } else if any_folded || changed {
+-        // Patch equal-width replacements and append runs around edits that change length.
+-        for segment in 0..2 {
+-            var first_event = body_event_count; var limit = events.len; var base = 0;
+-            if segment != 0 { first_event = 0; limit = body_event_count; base = prelude_bytes; }
+-            for ei in first_event..limit {
+-                let event: const WbEvent& = events[ei];
+-                let op = event.opcode as i64;
+-                if op < 0x20 { continue; }
+-                let act = action[ei] as i64;
+-                if op >= 0x23 && act != 2 { continue; }
+-                let old = event.operand as i64;
+-                let start = base + (event.start as i64);
+-                if act <= 1 {
+-                    let mapped = first[old] as i64;
+-                    if old == mapped {
+-                        if act == 1 { bytes[start] = 0x22; }
+-                        continue;
+-                    }
+-                    var opcode = op;
+-                    if act == 1 { opcode = 0x22; }
+-                    let length = wb_local_len(old);
+-                    if length == wb_local_len(mapped) {
+-                        if act == 1 { bytes[start] = opcode as u8; }
+-                        wb_patch_local_index(bytes, start + 1, mapped, length - 1);
+-                        continue;
+-                    }
+-                    wb_copy_body_run(out, bytes, copied, start, fixups, next_fixup);
+-                    wb_op(out, opcode, mapped);
+-                    copied = start + length;
+-                } else {
+-                    wb_copy_body_run(out, bytes, copied, start, fixups, next_fixup);
+-                    if act == 3 { wb_byte(out, 0x1a); }
+-                    copied = start + wb_local_len(old);
+-                }
++    for segment in 0..2 {
++        var first_event = body_event_count; var limit = events.len; var base = 0;
++        if segment != 0 { first_event = 0; limit = body_event_count; base = prelude_bytes; }
++        for ei in first_event..limit {
++            let event: const WbEvent& = events[ei];
++            let op = event.opcode as i64;
++            if op < 0x20 { continue; }
++            let act = actions[ei] as i64;
++            if op >= 0x23 && act != 2 { continue; }
++            let old = event.operand as i64;
++            let start = base + (event.start as i64);
++            var mapped = 0;
++            if act <= 1 {
++                mapped = first[old] as i64;
++                if old == mapped && act == 0 { continue; }
+             }
++            wb_copy_body_run(dst, at, source, copied, start, fixups, next_fixup);
++            copied = start + wb_local_len(old);
++            if act <= 1 {
++                dst[at] = if act == 1 { 0x22 } else { event.opcode }; at++;
++                wb_slice_u(dst, at, mapped);
++            } else if act == 3 { dst[at] = 0x1a; at++; }
+         }
+     }
+-    wb_copy_body_run(out, bytes, copied, bytes.len, fixups, next_fixup);
++    wb_copy_body_run(dst, at, source, copied, source.len, fixups, next_fixup);
++    assert(at == dst.len);
+ }

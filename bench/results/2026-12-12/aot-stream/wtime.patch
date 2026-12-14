@@ -1,0 +1,198 @@
+--- a/tools/wtime-aot/src/x64/compile/mod.rs
++++ b/tools/wtime-aot/src/x64/compile/mod.rs
+@@ -767,3 +767,5 @@
+     });
+     Some(body_hashes)
+ }
++mod stream;
++pub use stream::start_prefix;
+--- a/tools/wtime-aot/src/x64/compile/pipeline.rs
++++ b/tools/wtime-aot/src/x64/compile/pipeline.rs
+@@ -781,9 +781,17 @@
+             admit_summaries = sums_full;
+         }
+         let decoded = validated.decoded();
++        let prefix = super::stream::take_prefix(decoded,&module);
++        let mut done = vec![false;n_defs];
++        let mut early = vec![];
++        for (bi,ir) in prefix {
++            done[bi] = true;
++            let pre = opt::try_collect_pre_inline_summary(&ir,n_imports,n_defs);
++            early.push((bi,ir,pre));
++        }
+         // Phase 5a (parallel, LPT-ordered biggest bodies first): Wasm -> initial SSA IR,
+         // fused with scratch-reused early block-param pruning AND L1-hot pre-inline summary collection.
+-        let mut order_5a: Vec<(u32, u32)> = (0..n_defs)
++        let mut order_5a: Vec<(u32, u32)> = (0..n_defs).filter(|&i|!done[i])
+             .map(|i| {
+                 (
+                     u32::MAX - decoded.code[i].instructions.len().min(u32::MAX as usize) as u32,
+@@ -797,6 +805,7 @@
+         let first_err: Mutex<Option<(usize, String)>> = Mutex::new(None);
+         type Phase5aItem = (usize, IrFunc, Option<(usize, bool, Vec<(u32, u32)>)>);
+         let worker_irs: Mutex<Vec<Vec<Phase5aItem>>> = Mutex::new(Vec::with_capacity(n_workers));
++        worker_irs.lock().unwrap().push(early);
+         let run_5a = || {
+             let mut local_out: Vec<Phase5aItem> = Vec::new();
+             let mut opt_scratch = OptIrScratch::default();
+@@ -809,7 +818,7 @@
+                     break;
+                 }
+                 let pos = next_pos.fetch_add(1, Ordering::Relaxed);
+-                if pos >= n_defs {
++                if pos >= order_5a.len() {
+                     break;
+                 }
+                 let bi = order_5a[pos].1 as usize;
+--- /dev/null
++++ b/tools/wtime-aot/src/x64/compile/stream.rs
+@@ -0,0 +1,149 @@
++// Private experiment. The only caller is the single-use Goose x64 driver.
++use super::*;
++use crate::x64::ir::{IrFunc, OptIrScratch, lower_wasm_to_ir_with_budget_and_scratch};
++use crate::x64::module::{CompileBudget, X64Module, x64_validate_features, x64_validate_limits};
++use crate::x64::opt;
++use wtime_validate::Immediate;
++
++struct Batch {
++    module: X64Module,
++    entries: Vec<(usize, Vec<u8>, IrFunc, u64)>,
++}
++type Task = (
++    Arc<AtomicBool>,
++    std::thread::JoinHandle<Option<Batch>>,
++    Instant,
++);
++thread_local! {
++    static ACTIVE: std::cell::RefCell<Option<Task>> = const { std::cell::RefCell::new(None) };
++}
++
++/// Start speculative SSA construction for the first n definitions.
++pub fn start_prefix(bytes: Vec<u8>, n: usize) {
++    let now = Instant::now();
++    let stop = Arc::new(AtomicBool::new(false));
++    let flag = stop.clone();
++    let handle = std::thread::spawn(move || {
++        let mut limits = x64_validate_limits();
++        limits.compile_threads = 1;
++        let v = wtime_validate::validate(&bytes, &x64_validate_features(), &limits).ok()?;
++        let d = v.decoded();
++        let budget = CompileBudget::with_limits(None, Default::default());
++        let m = module::admit_x64_module_for_target(d, X64Target::StandaloneExec, Some(&budget))
++            .ok()?;
++        let stable = std::env::var_os("GOOSE_STABLE").is_some();
++        let mut order: Vec<_> = (0..n.min(d.code.len())).collect();
++        order.sort_unstable_by_key(|&i| std::cmp::Reverse(d.code[i].instructions.len()));
++        let mut entries = vec![];
++        let mut sc = OptIrScratch::default();
++        let mut dom = opt::CfgDom::default();
++        let mut cfg = opt::CfgScratch::default();
++        let mut prune = opt::PruneScratch::default();
++        for i in order {
++            if flag.load(Ordering::Relaxed) {
++                break;
++            }
++            let b = &d.code[i];
++            let mut used = 0u64;
++            let mut skip = false;
++            for ins in &b.instructions {
++                match (ins.opcode, &ins.immediate) {
++                    (0x23 | 0x24, Immediate::Index(g)) if *g < 64 => used |= 1u64 << g,
++                    (0x11 | 0x13..=0x15 | 0x23 | 0x24, _) => {
++                        skip = true;
++                        break;
++                    }
++                    _ => {}
++                }
++            }
++            if skip || (stable && used != 0) {
++                continue;
++            }
++            let mut ir = lower_wasm_to_ir_with_budget_and_scratch(
++                d,
++                &m,
++                m.imports.len() + i,
++                true,
++                Some(&budget),
++                &mut sc,
++            )
++            .ok()?;
++            opt::prune_early_block_params_with_scratch(
++                &mut ir,
++                Some(&budget),
++                &mut dom,
++                &mut cfg,
++                &mut prune,
++            )
++            .ok()?;
++            entries.push((i, bytes[b.span.start..b.span.end].to_vec(), ir, used));
++        }
++        Some(Batch { module: m, entries })
++    });
++    ACTIVE.set(Some((stop, handle, now)));
++}
++
++pub(super) fn take_prefix(d: &DecodedModule, m: &X64Module) -> Vec<(usize, IrFunc)> {
++    let Some((stop, h, start)) = ACTIVE.take() else {
++        return vec![];
++    };
++    let join = Instant::now();
++    stop.store(true, Ordering::Relaxed);
++    let Some(batch) = h.join().ok().flatten() else {
++        return vec![];
++    };
++    let a = batch.module;
++    let valid = a.imports == m.imports
++        && a.globals == m.globals
++        && a.memory64 == m.memory64
++        && a.fixed32 == m.fixed32
++        && a.memory_page_size_log2 == m.memory_page_size_log2
++        && a.func_type_idx.len() <= m.func_type_idx.len()
++        && (0..a.func_type_idx.len()).all(|i| a.func_type(i) == m.func_type(i))
++        && a.module_types
++            .iter()
++            .zip(&m.module_types)
++            .all(|(x, y)| x == y)
++        && a.module_types.len() <= m.module_types.len()
++        && [&a, m].iter().all(|x| {
++            !x.needs_safepoints()
++                && x.tags.is_empty()
++                && x.extra_memories.is_empty()
++                && x.dyn_tables.is_empty()
++                && x.mut_extern_tables.is_empty()
++        });
++    let mut dirty = 0u64;
++    for (i, (x, y)) in a
++        .global_consts
++        .iter()
++        .zip(&m.global_consts)
++        .take(64)
++        .enumerate()
++    {
++        if x != y {
++            dirty |= 1 << i;
++        }
++    }
++    let count = batch.entries.len();
++    let mut bytes = 0;
++    let mut out = vec![];
++    for (i, raw, ir, used) in batch.entries {
++        if valid
++            && used & dirty == 0
++            && let Some(b) = d.code.get(i)
++            && raw == d.bytes[b.span.start..b.span.end]
++        {
++            bytes += raw.len();
++            out.push((i, ir));
++        }
++    }
++    if std::env::var_os("GOOSEW_JOB_TRACE").is_some() {
++        eprintln!(
++            "job prefix {count} accepted {} bytes {bytes} valid {valid} dirty {dirty:x} elapsed {:?} join {:?}",
++            out.len(),
++            start.elapsed(),
++            join.elapsed()
++        );
++    }
++    out
++}

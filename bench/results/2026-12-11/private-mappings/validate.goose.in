@@ -1,0 +1,47 @@
+extern fn val_run(ctx: i64, out: i64, count: i64, jobs: i64) -> bool;
+extern fn val_return(data: const u8[:]);
+extern fn val_sizes(data: const u8[:]);
+extern fn val_size(index: i64) -> i64;
+
+fn gp_life_val_dispatch(jobs: i64, ctx: const LifeParValCtx&, out: LifeParValOut[:]) -> bool {
+    if jobs == -2 { val_batch(ctx, out, 0, out.len); return true; }
+    if jobs > 1 && out.len > 1 && val_run(21001132, 21001133, 21001134, jobs) {
+        for j in 0..out.len {
+            let at = j * 9;
+            out[j].frame_len = val_size(at);
+            out[j].typed_len = val_size(at+1);
+            out[j].eff_len = val_size(at+2);
+            out[j].as_len = val_size(at+3);
+            out[j].gshr_len = val_size(at+4);
+            out[j].alt_len = val_size(at+5);
+            out[j].set_len = val_size(at+6);
+            out[j].tup_len = val_size(at+7);
+            out[j].overflow = val_size(at+8) != 0;
+        }
+        return true;
+    }
+    gp_life_val_range(ctx, out, 0, out.len);
+    return true;
+}
+
+fn val_batch(ctx: const LifeParValCtx&, out: LifeParValOut[:], begin: i64, end: i64) {
+    gp_life_val_range(ctx, out, begin, end);
+    for j in begin..end {
+        let b = out[j];
+        var sizes: i64[9] = [b.frame_len, b.typed_len, b.eff_len, b.as_len, b.gshr_len,
+                             b.alt_len, b.set_len, b.tup_len, 0];
+        if b.overflow { sizes[8] = 1; }
+        val_sizes(bytes_of(sizes[..]));
+        // Even a full bucket can have a valid prefix of completed frames.
+        {
+            val_return(bytes_of(b.frames[..b.frame_len]));
+            val_return(bytes_of(b.typed[..b.typed_len]));
+            val_return(bytes_of(b.effs[..b.eff_len]));
+            val_return(bytes_of(b.assumes[..b.as_len]));
+            val_return(bytes_of(b.gshrs[..b.gshr_len]));
+            val_return(bytes_of(b.alts[..b.alt_len]));
+            val_return(bytes_of(b.sets[..b.set_len]));
+            val_return(bytes_of(b.tuples[..b.tup_len]));
+        }
+    }
+}

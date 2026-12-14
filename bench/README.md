@@ -1,5 +1,7 @@
 # Reproducible backend measurements
 
+[Current charts and source data](RESULTS.md) · [Benchmark and release archive](ARCHIVE.md)
+
 Run the frozen source and output contracts before collecting performance results.
 Then, with a native C compiler, Node and Wasmtime installed:
 
@@ -86,9 +88,8 @@ alongside comparisons. Engine tiering, compiler optimizations, CPU frequency,
 host-boundary costs, and background load affect results. A result from this
 suite does not justify a universal claim that one backend is faster.
 
-This suite does not measure unchanged-build or edited-source latency. The
-incremental session mode that `bench/incremental.py` measured belonged to the
-C++ compiler; the Goose compiler has none, and that script was removed.
+For edited sources, see the [watch and daemon measurements](results/2026-12-08/compile-speed-campaign/README.md).
+Those runs keep the compiler resident between edits. This suite launches a fresh process for each build.
 
 ## Paired compiler changes
 

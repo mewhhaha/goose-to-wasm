@@ -1,0 +1,126 @@
+diff --git a/selfhost/checker_lifetimes.goose b/selfhost/checker_lifetimes.goose
+index 32f8610..563d454 100644
+--- a/selfhost/checker_lifetimes.goose
++++ b/selfhost/checker_lifetimes.goose
+@@ -202,6 +202,9 @@ struct LifeShrinkClean {
+     frame: i64 = -1, fhash: u64 = 0, outer_fhash: u64 = 0,
+     top_seq: i64 = 0, top_step: i32 = 0, top_last: i64 = -1, top_frame: i64 = -1, top_scope: i64 = -1, top_loop: i64 = -1,
+     all: bool = false,
++    // A changed continuation needs only the holders omitted by the last
++    // successful scan. -1 means no omitted local, -2 requires a full scan.
++    omitted: i64 = -2, pending_globals: u64 = 0,
+ }
+ struct LifeGlobalShrinkClean {
+     place: i64 = -1, type_id: i64 = -1, epoch: i64 = -1, island_act: i64 = -1,
+@@ -6603,26 +6606,18 @@ struct LifeFutureHash {
+ fn life_future_hash(l: Lifetimes&) -> LifeFutureHash {
+     var out = LifeFutureHash {};
+     var top_fi: i64 = -1;
+-    for fi in l.future_floor..l.future_count {
+-        let f: const LifeFuture& = l.futures[fi];
+-        if life_future_reachable(l, fi, f) { top_fi = fi; }
+-    }
+     for fi in l.future_floor..l.future_count {
+         let f: const LifeFuture& = l.futures[fi];
+         if !life_future_reachable(l, fi, f) { continue; }
+-        if fi == top_fi { break; }
+-        out.outer_fhash = life_hash_step(out.outer_fhash, f.node);
+-        out.outer_fhash = life_hash_step(out.outer_fhash, f.last);
+-        out.outer_fhash = life_hash_step(out.outer_fhash, f.frame);
+-        out.outer_fhash = life_hash_step(out.outer_fhash, f.loop_scope);
++        top_fi = fi;
++        out.outer_fhash = out.fhash;
++        out.fhash = life_hash_step(out.fhash, f.node);
++        out.fhash = life_hash_step(out.fhash, f.last);
++        out.fhash = life_hash_step(out.fhash, f.frame);
++        out.fhash = life_hash_step(out.fhash, f.loop_scope);
+     }
+-    out.fhash = out.outer_fhash;
+     if top_fi >= 0 {
+         let tf: const LifeFuture& = l.futures[top_fi];
+-        out.fhash = life_hash_step(out.fhash, tf.node);
+-        out.fhash = life_hash_step(out.fhash, tf.last);
+-        out.fhash = life_hash_step(out.fhash, tf.frame);
+-        out.fhash = life_hash_step(out.fhash, tf.loop_scope);
+         out.top_seq = tf.seq_id; out.top_step = tf.step; out.top_last = tf.last;
+         out.top_frame = tf.frame; out.top_scope = tf.scope; out.top_loop = tf.loop_scope;
+     }
+@@ -6721,9 +6716,17 @@ fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver
+         if entry.place == receiver.place && entry.type_id == receiver.type_id && entry.epoch == cur_sh_ep && entry.g_epoch == cur_sh_gep {
+             if !in_isl_sh {
+                 if entry.all || entry.frame == l.frame && entry.fhash == fh.fhash { return; }
+-            } else if entry.frame == l.frame && entry.act == cur_sh_act &&
+-                      (entry.all || life_future_hash_match(fh, entry.fhash, entry.outer_fhash, entry.top_seq, entry.top_step, entry.top_last, entry.top_frame, entry.top_scope, entry.top_loop)) {
+-                return;
++            } else if entry.frame == l.frame && entry.act == cur_sh_act {
++                if entry.all || life_future_hash_match(fh, entry.fhash, entry.outer_fhash, entry.top_seq, entry.top_step, entry.top_last, entry.top_frame, entry.top_scope, entry.top_loop) { return; }
++                // The same activation and growth epochs keep every checked
++                // holder safe. A different branch can read an unchecked one.
++                let omitted = entry.omitted;
++                let pending = entry.pending_globals;
++                if omitted >= -1 && (omitted < 0 || !life_used_after(p, l, l.cells[omitted])) {
++                    if pending == 0 { return; }
++                    life_mark_future_globals(p, l);
++                    if (pending & l.future_glob_bits[0]) == 0 { return; }
++                }
+             }
+         }
+     }
+@@ -6757,6 +6760,9 @@ fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver
+     }
+     l.shrink_safe_gen += 1; l.shrink_safe_count = 0; l.shrink_safe_global = true;
+     var marked_globals = false;
++    var omitted: i64 = -1;
++    var pending: u64 = 0;
++    var tracked = globals_all_safe;
+     var any_into = false; var all_checked = true;
+     var any_glob_into = false; var all_glob_checked = true; var all_glob_walks_global = true;
+     var fast_future_globals = !skip_globals && !l.has_global_capture;
+@@ -6770,13 +6776,18 @@ fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver
+         if any_live_g == 0 {
+             fast_future_globals = false;
+             skip_globals = true;
+-            globals_all_safe = true;
++            globals_all_safe = true; tracked = true;
+             index = life_next_local_holder(l, -1);
+         } else {
+             life_mark_future_globals(p, l); marked_globals = true;
+             var any_fg: u64 = 0;
+             for wi in 0..w { any_fg |= l.live_glob_holder_bits[wi] & l.future_glob_bits[wi]; }
+             all_checked = false; all_glob_checked = false;
++            // Only the single-word global filter has a compact exact complement.
++            if w == 1 {
++                tracked = true;
++                pending = l.live_glob_holder_bits[0] & ~any_fg;
++            }
+             if any_fg == 0 {
+                 fast_future_globals = false;
+                 skip_globals = true;
+@@ -6832,13 +6843,16 @@ fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver
+         if is_glob && (p.symbols[symbol].flags & S_CAPTURE) == 0 {
+             if !marked_globals { life_mark_future_globals(p, l); marked_globals = true; }
+             if l.holder_glob_words <= 0 || symbol >= l.ro.holder_glob_idx.len {
+-                all_checked = false; all_glob_checked = false; continue;
++                tracked = false; all_checked = false; all_glob_checked = false; continue;
+             }
+             let hidx = l.ro.holder_glob_idx[symbol] as i64;
+             if hidx < 0 || (l.future_glob_bits[hidx >> 6] & ((1 as u64) << (hidx & 63))) == 0 {
+-                all_checked = false; all_glob_checked = false; continue;
++                tracked = false; all_checked = false; all_glob_checked = false; continue;
+             }
+-        } else if !life_used_after(p, l, l.cells[candidate]) { all_checked = false; continue; }
++        } else if !life_used_after(p, l, l.cells[candidate]) {
++            omitted = if omitted == -1 { candidate } else { -2 };
++            all_checked = false; continue;
++        }
+         let place = life_root_set(l, root);
+         var a = cell_type; var b = place; var c = -2;
+         if reference { a = p.types[cell_type].element; b = l.cells[candidate].live_refs; }
+@@ -6893,6 +6907,7 @@ fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver
+             frame: l.frame, fhash: fh.fhash, outer_fhash: fh.outer_fhash,
+             top_seq: fh.top_seq, top_step: fh.top_step, top_last: fh.top_last, top_frame: fh.top_frame, top_scope: fh.top_scope, top_loop: fh.top_loop,
+             all: all_checked && (!skip_globals || globals_all_safe),
++            omitted: if tracked { omitted } else { -2 }, pending_globals: pending,
+         };
+     }
+ }
