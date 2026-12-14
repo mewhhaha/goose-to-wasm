@@ -30,7 +30,7 @@ use crate::pytext::{normalized_path, parse_float, parse_int};
 /// What a run keeps outside the module: its input, its output so far, and its
 /// program arguments.
 pub struct Host {
-    input: Vec<u8>,
+    input: Option<Vec<u8>>,
     /// Where the next whitespace-separated token of `input` starts.
     token_at: usize,
     /// Where `fd_read` continues.
@@ -55,6 +55,10 @@ pub struct Host {
 
 impl Host {
     pub fn new(input: Vec<u8>, arguments: Vec<Vec<u8>>) -> Host {
+        Self::with_input(Some(input), arguments)
+    }
+
+    pub(crate) fn with_input(input: Option<Vec<u8>>, arguments: Vec<Vec<u8>>) -> Host {
         Host {
             input,
             token_at: 0,
@@ -92,19 +96,28 @@ impl Host {
         }
     }
 
+    fn read_input(&mut self) -> Result<&[u8]> {
+        if self.input.is_none() {
+            let mut input = Vec::new();
+            std::io::stdin().lock().read_to_end(&mut input).map_err(|e| failure(e.to_string()))?;
+            self.input = Some(input);
+        }
+        Ok(self.input.as_deref().unwrap())
+    }
+
     /// The next token of the input, split on ASCII whitespace.
     fn token(&mut self) -> Result<&[u8]> {
         let space = |byte: &u8| matches!(byte, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c);
-        let rest = &self.input[self.token_at..];
+        let offset = self.token_at;
+        let rest = &self.read_input()?[offset..];
         let Some(start) = rest.iter().position(|byte| !space(byte)) else {
-            self.token_at = self.input.len();
+            self.token_at = offset + rest.len();
             // What Python makes of the exhausted token generator.
             return Err(failure("generator raised StopIteration"));
         };
-        let start = self.token_at + start;
-        let end = self.input[start..].iter().position(space).map_or(self.input.len(), |length| start + length);
+        let end = rest[start..].iter().position(space).map_or(rest.len(), |length| start + length) + offset;
         self.token_at = end;
-        Ok(&self.input[start..end])
+        Ok(&self.read_input()?[offset + start..end])
     }
 }
 
@@ -855,10 +868,12 @@ fn os_read_line(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
     let control = integer(values, 0)?;
     let line = {
         let host = caller.data_mut();
-        if host.input_position >= host.input.len() {
+        let position = host.input_position;
+        let input = host.read_input()?;
+        if position >= input.len() {
             return Ok(Out::Integer(0));
         }
-        let rest = &host.input[host.input_position..];
+        let rest = &input[position..];
         let (mut slice, consumed) = match rest.iter().position(|&b| b == b'\n') {
             Some(at) => (&rest[..at], at + 1),
             None => (rest, rest.len()),
@@ -878,11 +893,13 @@ fn os_read_stdin(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
     let control = integer(values, 0)?;
     let rest = {
         let host = caller.data_mut();
-        if host.input_position >= host.input.len() {
+        let position = host.input_position;
+        let input = host.read_input()?;
+        if position >= input.len() {
             return Ok(Out::Nothing);
         }
-        let owned = host.input[host.input_position..].to_vec();
-        host.input_position = host.input.len();
+        let owned = input[position..].to_vec();
+        host.input_position = input.len();
         owned
     };
     append_bytes(caller, control, &rest)?;
@@ -897,11 +914,13 @@ fn os_read_stdin_max(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Ou
     }
     let chunk = {
         let host = caller.data_mut();
-        if host.input_position >= host.input.len() {
+        let position = host.input_position;
+        let input = host.read_input()?;
+        if position >= input.len() {
             return Ok(Out::Integer(0));
         }
-        let end = host.input.len().min(host.input_position.saturating_add(limit as usize));
-        let owned = host.input[host.input_position..end].to_vec();
+        let end = input.len().min(position.saturating_add(limit as usize));
+        let owned = input[position..end].to_vec();
         host.input_position = end;
         owned
     };
@@ -1088,7 +1107,9 @@ fn fd_read(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
     let mut total = 0;
     for (start, size) in iovecs(caller, pointer, count)? {
         let (data, host) = memory(caller)?.data_and_store_mut(&mut *caller);
-        let rest = &host.input[host.input_position..];
+        let position = host.input_position;
+        let input = host.read_input()?;
+        let rest = &input[position..];
         let taken = rest.len().min(usize::try_from(size).unwrap_or(usize::MAX));
         let range = span(data.len(), start.into(), taken as i128)?;
         data[range].copy_from_slice(&rest[..taken]);

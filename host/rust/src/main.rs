@@ -6,7 +6,7 @@
 //! an abort or a host error).
 
 use std::ffi::OsString;
-use std::io::{Read, Write};
+use std::io::Write;
 use std::os::unix::ffi::OsStringExt;
 use std::path::PathBuf;
 use std::process::exit;
@@ -107,12 +107,6 @@ fn options() -> Options {
     Options { module: path(module), entry, fast_jit, threads, timing_json: timing_json.map(path), cache: cache.map(path), arguments }
 }
 
-fn read_stdin() -> Result<Vec<u8>, String> {
-    let mut input = Vec::new();
-    std::io::stdin().lock().read_to_end(&mut input).map_err(|error| error.to_string())?;
-    Ok(input)
-}
-
 fn module_resource_dir(module: &PathBuf) -> Option<Vec<u8>> {
     let resolved = std::fs::canonicalize(module).ok()?;
     let parent = resolved.parent()?;
@@ -129,7 +123,7 @@ fn run(options: &Options) -> Result<i64, String> {
         let data = read_file(&options.module)?;
         run_module_entry_with_hosted_options(
             &data,
-            read_stdin()?,
+            None,
             vec![b"program".to_vec()],
             false,
             options.cache.as_deref(),
@@ -147,7 +141,7 @@ fn run(options: &Options) -> Result<i64, String> {
             }
             run_module_entry_with_hosted_options(
                 &data,
-                read_stdin()?,
+                None,
                 program,
                 true,
                 options.cache.as_deref(),

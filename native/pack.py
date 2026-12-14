@@ -55,7 +55,8 @@ def runtime_sections():
                 if local not in FILES:
                     raise ValueError(f"unknown local runtime include: {local}")
             content = re.sub(r'^\s*#\s*include\s*"[^"]+"[^\n]*\n', '', content, flags=re.M)
-            pieces.append(f"/* native/runtime/{name} */\n" + content)
+            # What follows a section may be a directive: it needs a line of its own.
+            pieces.append(f"/* native/runtime/{name} */\n" + content.rstrip("\n") + "\n")
         return "\n".join(pieces)
 
     return {

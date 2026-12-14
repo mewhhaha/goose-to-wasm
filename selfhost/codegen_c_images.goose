@@ -407,6 +407,8 @@ fn cc_index_lengths(p: Program&, out: u8[>..]&, used_types: const i32[:], defini
         if t.kind != TY_INT || !ci_index_global(p, tid) || seen[t.pool] { continue; } seen[t.pool] = true;
         out.format("static int64_t g_image_bound_", t.pool, "(void)");
         if !definitions { out.append(";\n"); continue; }
+        let fixed = type_index_length(p, tid);
+        if fixed >= 0 { out.format("{return ", fixed, ";}\n"); continue; }
         out.format("{GRef base=g_ref(&g_s", t.pool, ");\n"); var array = p.symbols[t.pool].type_id; var direct = true;
         while cc_kind(p, array) == TY_REF { out.append("memcpy(&base,g_address(base),sizeof base);\n"); array = p.types[array].element; direct = false; }
         if direct && cc_image_type(p, array) { out.append("base=g_ref(((GImage*)g_address(base))->base);\n"); }

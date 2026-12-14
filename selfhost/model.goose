@@ -1363,6 +1363,16 @@ fn add_type(p: Program&, ty: Type) -> i64 {
     if (ty.flags & TF_LINEAR) != 0 || ty.holds_linear { p.any_linear_type = true; }
     let id = p.types.len; p.types.push(ty); return id;
 }
+// The compile-time length of the fixed-size global array an index or bound
+// type names, or -1 when it names a resizable one.
+fn type_index_length(p: const Program&, ty: i64) -> i64 {
+    if ty < 0 { return -1; }
+    let t: const Type& = p.types[ty];
+    if t.kind != TY_INT || t.index_type < 0 || t.pool < 0 || t.pool >= p.symbols.len { return -1; }
+    let array = p.symbols[t.pool].type_id;
+    if array < 0 || p.types[array].kind != TY_ARRAY || p.types[array].array_kind != A_FIXED { return -1; }
+    return p.types[array].count;
+}
 inline fn type_is_linear(p: const Program&, ty: i64) -> bool {
     return p.any_linear_type && ty > TYPE_STRING && ty < p.types.len && (p.types[ty].flags & TF_LINEAR) != 0;
 }

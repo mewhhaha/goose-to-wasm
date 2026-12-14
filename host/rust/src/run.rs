@@ -156,12 +156,13 @@ pub fn run_module_entry_with_options(
     fast_jit: bool,
 ) -> std::result::Result<Outcome, String> {
     let winch_config = fast_jit.then(|| create_winch_config(false));
-    run_module_entry_inner(data, stdin, arguments, config, winch_config.as_ref(), cache, entry, resource_dir, fast_jit)
+    run_module_entry_inner(data, Some(stdin), arguments, config, winch_config.as_ref(), cache, entry, resource_dir, fast_jit)
 }
 
+/// With no supplied input, read process stdin on the first guest request.
 pub fn run_module_entry_with_hosted_options(
     data: &[u8],
-    stdin: Vec<u8>,
+    stdin: impl Into<Option<Vec<u8>>>,
     arguments: Vec<Vec<u8>>,
     hosted: bool,
     cache: Option<&Path>,
@@ -171,12 +172,12 @@ pub fn run_module_entry_with_hosted_options(
 ) -> std::result::Result<Outcome, String> {
     let config = create_config_with_options(hosted, fast_jit);
     let winch_config = fast_jit.then(|| create_winch_config(hosted));
-    run_module_entry_inner(data, stdin, arguments, &config, winch_config.as_ref(), cache, entry, resource_dir, fast_jit)
+    run_module_entry_inner(data, stdin.into(), arguments, &config, winch_config.as_ref(), cache, entry, resource_dir, fast_jit)
 }
 
 fn run_module_entry_inner(
     data: &[u8],
-    stdin: Vec<u8>,
+    stdin: Option<Vec<u8>>,
     arguments: Vec<Vec<u8>>,
     config: &Config,
     winch_config: Option<&Config>,
@@ -185,7 +186,7 @@ fn run_module_entry_inner(
     resource_dir: Option<Vec<u8>>,
     fast_jit: bool,
 ) -> std::result::Result<Outcome, String> {
-    let mut initial = Host::new(stdin, arguments.clone());
+    let mut initial = Host::with_input(stdin, arguments.clone());
     initial.resource_dir = resource_dir.clone();
     let mut host = Some(initial);
     let mut store: Option<Store<Host>> = None;

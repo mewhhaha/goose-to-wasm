@@ -169,8 +169,10 @@ class ProgramExit extends Error {
 // latin1 view, split on ASCII whitespace as the C++ host splits them.
 // `programArguments` are what the program's os.arg sees, the program first.
 export async function runModule(bytes, input = "", programArguments = ["program"], resourceDir = null, options = {}) {
-  const stdin = Buffer.from(input);
-  const tokens = stdin.toString("latin1").split(/[ \t\n\r\f\v]+/).filter(Boolean);
+  // The CLI passes null. Only a guest read should wait for stdin to close.
+  let buffer = input === null ? null : Buffer.from(input);
+  const readInput = () => buffer ??= readFileSync(0);
+  let tokens;
   let cursor = 0;
   let instance;
   let sink = 0n;
@@ -188,6 +190,7 @@ export async function runModule(bytes, input = "", programArguments = ["program"
   };
   const contained = Boolean(options.contained);
   const token = () => {
+    tokens ??= readInput().toString("latin1").split(/[ \t\n\r\f\v]+/).filter(Boolean);
     if (cursor >= tokens.length) throw new Error("host input exhausted");
     return tokens[cursor++];
   };
@@ -382,6 +385,7 @@ export async function runModule(bytes, input = "", programArguments = ["program"
         return true;
       })),
       gs_os_read_line: (control) => {
+        const stdin = readInput();
         if (stdinPosition >= stdin.length) return 0;
         const nl = stdin.indexOf(10, stdinPosition);
         let line;
@@ -397,6 +401,7 @@ export async function runModule(bytes, input = "", programArguments = ["program"
         return 1;
       },
       gs_os_read_stdin: (control) => {
+        const stdin = readInput();
         if (stdinPosition < stdin.length) {
           appendBytes(control, stdin.subarray(stdinPosition));
           stdinPosition = stdin.length;
@@ -404,7 +409,9 @@ export async function runModule(bytes, input = "", programArguments = ["program"
       },
       gs_os_read_stdin_max: (control, max) => {
         const limit = Number(BigInt.asIntN(64, max));
-        if (limit <= 0 || stdinPosition >= stdin.length) return 0;
+        if (limit <= 0) return 0;
+        const stdin = readInput();
+        if (stdinPosition >= stdin.length) return 0;
         const end = Math.min(stdin.length, stdinPosition + limit);
         appendBytes(control, stdin.subarray(stdinPosition, end));
         stdinPosition = end;
@@ -598,6 +605,7 @@ export async function runModule(bytes, input = "", programArguments = ["program"
       },
       fd_read: (fd, pointer, count, read) => {
         if (fd !== 0) return 8;
+        const stdin = readInput();
         let total = 0;
         for (const [start, length] of iovecs(pointer, count)) {
           const size = Math.min(address(length), stdin.length - stdinPosition);
@@ -829,9 +837,9 @@ async function main() {
     if (hosted || timingPath) throw new Error("--batch cannot be combined with -- or --timing-json");
     return runBatch(module, resourceDir, threadsOpt);
   }
-  const result = !hosted ? await runModule(readFileSync(module), readFileSync(0), programArguments, resourceDir, { threads: threadsOpt }) : await new Promise((resolve, reject) => {
+  const result = !hosted ? await runModule(readFileSync(module), null, programArguments, resourceDir, { threads: threadsOpt }) : await new Promise((resolve, reject) => {
     const worker = new Worker(new URL(import.meta.url), {
-      workerData: { module, input: readFileSync(0), programArguments, resourceDir, threads: threadsOpt },
+      workerData: { module, programArguments, resourceDir, threads: threadsOpt },
       resourceLimits: { stackSizeMb: STACK_MB },
     });
     worker.once("message", resolve);
@@ -897,7 +905,7 @@ if (!isMainThread && workerData && workerData.gooseThreadWorker) {
     }
   }
 } else if (!isMainThread && workerData && workerData.module) {
-  runModule(readFileSync(workerData.module), Buffer.from(workerData.input), workerData.programArguments, workerData.resourceDir, { threads: workerData.threads })
+  runModule(readFileSync(workerData.module), null, workerData.programArguments, workerData.resourceDir, { threads: workerData.threads })
     .then((result) => parentPort.postMessage(result));
 } else if (isMainThread && process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((error) => { process.stderr.write(`direct Wasm host: ${error.message}\n`); process.exitCode = 1; });

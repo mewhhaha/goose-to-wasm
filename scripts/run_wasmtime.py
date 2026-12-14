@@ -263,7 +263,7 @@ def prepare_module(data: bytes, artifact: Path) -> PreparedModule:
                            "module_deserialize_count": 1, "serialized_path": str(artifact)})
 
 
-def run_module(data: bytes, stdin: bytes | str, *, timing: bool = True,
+def run_module(data: bytes, stdin: bytes | str | None, *, timing: bool = True,
                prepared: PreparedModule | None = None, arguments: list[str] | None = None,
                config=None, cache: Path | None = None, invoke_start=None,
                resource_dir: Path | None = None) -> dict:
@@ -283,8 +283,20 @@ def run_module(data: bytes, stdin: bytes | str, *, timing: bool = True,
 
     if prepared is not None and hashlib.sha256(data).hexdigest() != prepared.source_sha256:
         raise ValueError("prepared module does not match source bytes")
-    input_bytes = stdin.encode() if isinstance(stdin, str) else bytes(stdin)
-    tokens = (token.decode("latin-1") for token in input_bytes.split())
+    # The CLI passes None. Only a guest read should wait for stdin to close.
+    data_in = stdin.encode() if isinstance(stdin, str) else stdin
+
+    def read_input():
+        nonlocal data_in
+        if data_in is None:
+            data_in = sys.stdin.buffer.read()
+        return data_in
+
+    def scalar_tokens():
+        for token in read_input().split():
+            yield token.decode("latin-1")
+
+    tokens = scalar_tokens()
     chunks: list[bytes] = []
     errors: list[bytes] = []
     input_position = 0
@@ -432,6 +444,7 @@ def run_module(data: bytes, stdin: bytes | str, *, timing: bool = True,
 
     def read_line(caller, control):
         nonlocal input_position
+        input_bytes = read_input()
         if input_position >= len(input_bytes):
             return 0
         nl = input_bytes.find(b"\n", input_position)
@@ -448,13 +461,17 @@ def run_module(data: bytes, stdin: bytes | str, *, timing: bool = True,
 
     def read_stdin(caller, control):
         nonlocal input_position
+        input_bytes = read_input()
         if input_position < len(input_bytes):
             append_bytes(caller, control, input_bytes[input_position:])
             input_position = len(input_bytes)
 
     def read_stdin_max(caller, control, limit):
         nonlocal input_position
-        if limit <= 0 or input_position >= len(input_bytes):
+        if limit <= 0:
+            return 0
+        input_bytes = read_input()
+        if input_position >= len(input_bytes):
             return 0
         end = min(len(input_bytes), input_position + limit)
         append_bytes(caller, control, input_bytes[input_position:end])
@@ -618,6 +635,7 @@ def run_module(data: bytes, stdin: bytes | str, *, timing: bool = True,
         nonlocal input_position
         if fd != 0:
             return 8
+        input_bytes = read_input()
         total = 0
         for start, size in iovecs(caller, pointer, count):
             selected = input_bytes[input_position:input_position + size]
@@ -916,7 +934,7 @@ def main() -> int:
     try:
         mod_dir = args.module.resolve().parent
         if program_arguments is None:
-            result = run_module(args.module.read_bytes(), sys.stdin.buffer.read(), timing=args.timing_json is not None,
+            result = run_module(args.module.read_bytes(), None, timing=args.timing_json is not None,
                                 cache=args.cache, resource_dir=mod_dir)
         else:
             # On a thread whose stack holds the Wasm stack the config allows.
@@ -925,7 +943,7 @@ def main() -> int:
             def hosted():
                 try:
                     outcome["result"] = run_module(
-                        args.module.read_bytes(), sys.stdin.buffer.read(), timing=args.timing_json is not None,
+                        args.module.read_bytes(), None, timing=args.timing_json is not None,
                         arguments=[str(args.module)] + program_arguments, config=create_hosted_config(),
                         cache=args.cache, resource_dir=mod_dir)
                 except BaseException as failure:
