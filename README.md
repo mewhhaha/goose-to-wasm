@@ -2,7 +2,7 @@
 
 `goosew` compiles [Goose](https://github.com/aardappel/goose) directly to WebAssembly. Write a program once, run it in a browser or on the command line, and build a native executable or a C library from the same source. The compiler itself is written in Goose.
 
-**[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-2](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-2) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Benchmarks](#benchmarks)
+**[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-3](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-3) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Benchmarks](#benchmarks)
 
 ![Building goosew at -O2 took 0.39 s for Direct Wasm64 (664×), 0.84 s for native x64 via wtime-aot (311×) and 260.51 s with upstream Goose and Clang (1×)](bench/charts/selfhost_speed.svg)
 
@@ -10,13 +10,13 @@ On this self-build, `goosew` produced a native Linux x64 executable through wtim
 
 ## Install
 
-Download the [release archive](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-2) for Linux x64, macOS Apple silicon or Intel, or Windows x64. Keep the extracted directory together. It contains the compiler, standard libraries and JavaScript host. Building Wasm requires only `goosew`.
+Download the [release archive](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-3) for Linux x64, macOS Apple silicon or Intel, or Windows x64. Keep the extracted directory together. It contains the compiler, standard libraries and JavaScript host. Building Wasm requires only `goosew`.
 
 On Linux, run these commands from your downloads directory. On macOS, replace `linux-x64` in both commands with `macos-arm64` or `macos-x64`.
 
 ```sh
-tar -xzf goose-to-wasm-v2026.6-2-linux-x64.tar.gz
-cd goose-to-wasm-v2026.6-2-linux-x64
+tar -xzf goose-to-wasm-v2026.6-3-linux-x64.tar.gz
+cd goose-to-wasm-v2026.6-3-linux-x64
 export PATH="$PWD/bin:$PATH"
 goosew --version
 ```
@@ -25,8 +25,8 @@ goosew --version
 <summary>Windows PowerShell</summary>
 
 ```powershell
-Expand-Archive goose-to-wasm-v2026.6-2-windows-x64.zip -DestinationPath .
-Set-Location goose-to-wasm-v2026.6-2-windows-x64
+Expand-Archive goose-to-wasm-v2026.6-3-windows-x64.zip -DestinationPath .
+Set-Location goose-to-wasm-v2026.6-3-windows-x64
 $env:PATH = "$PWD\bin;$env:PATH"
 goosew --version
 ```
@@ -43,7 +43,7 @@ python3 scripts/bootstrap.py --verify
 export PATH="$PWD/build/bin:$PATH"
 ```
 
-The [portable Wasm64 bundle](https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-2/goose-to-wasm-v2026.6-2-wasm.tar.gz) lets you run the compiler itself in a Wasm engine. From the extracted bundle, with a memory64-capable Node installation, run `node scripts/run_wasm.mjs bin/goosew.wasm -- --version`.
+The [portable Wasm64 bundle](https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-3/goose-to-wasm-v2026.6-3-wasm.tar.gz) lets you run the compiler itself in a Wasm engine. From the extracted bundle, with a memory64-capable Node installation, run `node scripts/run_wasm.mjs bin/goosew.wasm -- --version`.
 
 For large builds from a source checkout, the [optional parallel Wasm compiler](selfhost/wasm-jobs/README.md) can run lifetime checks and code generation at the same time on wtime-aot and V8.
 
@@ -139,7 +139,7 @@ These benchmarks used an unprofiled compiler on a Ryzen 7 7800X3D running Linux.
 
 `goosew` tracks [upstream Goose v2026.6](docs/FEATURES.md), including coroutines, linear handles, trusted functions and compile-time assertions. The name lets you keep upstream `goose` installed alongside it. `goosew fmt` and `goosew lsp` call upstream `goose` on your path or the executable specified by `GOOSE_UPSTREAM`.
 
-[Release v2026.6-2](selfhost/results/2026-12-08/snapshot-91/README.md) passed all 3,961 upstream test rows and all 6,940 split-native rows. The wider suite has two known [Wasm32 failures](tests/conformance/known-gaps.json) and six [memory64 failures](tests/conformance/known-gaps-memory64.json) across three capacity tests.
+[Release v2026.6-3](selfhost/results/2026-12-14/snapshot-92/README.md) passed all 3,961 upstream test rows and all 6,940 split-native rows. The wider suite has two known [Wasm32 failures](tests/conformance/known-gaps.json) and six [memory64 failures](tests/conformance/known-gaps-memory64.json) across three capacity tests.
 
 ## Documentation
 
