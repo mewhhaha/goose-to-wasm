@@ -1925,14 +1925,11 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                             let can_aot_prepare = (o.target == 2 && aot_probe >= 1) || (o.target == 3 && aot_probe >= 2);
                             var back_jobs: i64 = 1;
                             if is_aot {
-                                if orig_jobs > 2 {
-                                    let f_share = if orig_jobs / 4 > 1 { orig_jobs / 4 } else { 1 };
-                                    back_jobs = orig_jobs - f_share;
-                                }
-                            } else if o.target == 1 {
-                                back_jobs = if orig_jobs <= 2 { 1 } else if orig_jobs == 3 { 2 } else if orig_jobs / 2 > 8 { 8 } else { orig_jobs / 2 };
+                                back_jobs = if orig_jobs <= 2 { 1 } else { orig_jobs - 1 };
                             } else {
-                                back_jobs = if orig_jobs <= 2 { 1 } else if orig_jobs <= 4 { 2 } else if orig_jobs / 3 + 1 > 6 { 6 } else { orig_jobs / 3 + 1 };
+                                let f_share: i64 = if orig_jobs >= 8 { 2 } else { 1 };
+                                back_jobs = orig_jobs - f_share;
+                                if back_jobs < 1 { back_jobs = 1; }
                             }
                             front_jobs = orig_jobs - back_jobs;
                             if front_jobs < 1 { front_jobs = 1; }
