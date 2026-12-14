@@ -4,6 +4,7 @@
 
 ## December 14, 2026
 
+- [Higher-concurrency compilation scaling: dual native pools, 16-core `auto`, `--target c` & `aot-aarch64` overlap, deferred validation, and multi-worker portable Wasm64 emission](results/2026-12-14/higher-concurrency/README.md)
 - [Next-wave compilation speedups: native overlap, speculative AOT, `opt7`, `safecheck7`, portable `overlap8`/`--slim`, and resident `-O2` daemon](results/2026-12-14/next-wave/README.md)
 
 ## December 13, 2026

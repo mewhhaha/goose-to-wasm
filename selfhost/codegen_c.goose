@@ -5284,7 +5284,9 @@ fn cc_local_initialized(p: Program&, f: CcBody&, id: i64) -> bool {
     if cc_region_width(p, type_id) > 0 || cc_needs_clone(p, type_id, 0) { return false; }
     for receiving in f.receiving { if receiving.symbol == id { return false; } }
     if symbol.scope >= 0 { return true; }
-    return !life_may_reach_local(p, declaration.right, id);
+    var work: i64[>..] = [];
+    var needs_proof = false;
+    return !life_may_reach_local_with(p, declaration.right, id, work, needs_proof) && !needs_proof;
 }
 fn cc_compiler_parallel_used(p: Program&) -> bool {
     for s in p.symbols {
@@ -5312,6 +5314,9 @@ fn cc_parallel_builtin_kind(p: Program&, function: i64, needs_env: const bool[:]
         if same_bytes(name, "gp_overlap_wait") && result == TYPE_BOOL { return 17; }
         if same_bytes(name, "gp_overlap_drop_stashed") && cc_kind(p, result) == TY_VOID { return 21; }
         return 0;
+    }
+    if result == TYPE_I64 && p.nodes[n.first].next < 0 && p.nodes[n.first].type_id == TYPE_I64 && same_bytes(name, "gp_spmd_claim") {
+        return 22;
     }
     if result == TYPE_BOOL && p.nodes[n.first].next < 0 {
         let a = p.nodes[n.first].type_id;
@@ -5442,7 +5447,9 @@ fn cc_parallel_is_spmd(p: Program&, function: i64) -> bool {
     let n: const Node& = p.nodes[function];
     if n.symbol < 0 { return false; }
     let tok = p.symbols[n.symbol].name_token;
-    return tok >= 0 && tok < p.tokens.len && same_bytes(token_text(p, tok), "gp_parse_spmd_dispatch");
+    if tok < 0 || tok >= p.tokens.len { return false; }
+    let name = token_text(p, tok);
+    return same_bytes(name, "gp_parse_spmd_dispatch");
 }
 fn cc_parallel_is_overlap(p: Program&, function: i64) -> bool {
     let n: const Node& = p.nodes[function];
@@ -5547,6 +5554,7 @@ fn cc_emit_function(program: Program, out: u8[>..]&, function: i64, function_ind
             else if pb == 19 { cc_text(out, "return g_cpool_overlap_write("); cc_param(p, out, function, 0); cc_text(out, ");"); }
             else if pb == 20 { cc_text(out, "return g_cpool_overlap_take("); cc_param(p, out, function, 0); cc_text(out, ");"); }
             else if pb == 21 { cc_text(out, "g_cpool_overlap_drop();"); }
+            else if pb == 22 { cc_text(out, "return g_cpool_spmd_claim("); cc_param(p, out, function, 0); cc_text(out, ");"); }
             else {
                 let cname = if pb == 6 { "g_sha256_blocks" } else if pb == 7 { "g_watch_events" } else if pb == 9 { "g_wtime_aot_emit" } else if pb == 10 { "g_watch_write_spliced" } else if pb == 12 { "g_watch_output_matches" } else if pb == 13 { "g_daemon_client" } else if pb == 14 { "g_daemon_serve_next" } else { "g_os_write_atomic" };
                 let argc = if pb == 6 || pb == 13 { 3 } else if pb == 9 { 6 } else if pb == 10 { 8 } else if pb == 12 { 1 } else if pb == 14 { 5 } else { 2 };
@@ -7280,4 +7288,33 @@ fn cc_capture_call(p: Program&, function: i64, callee: i64) -> bool {
         if cc_add_capture(p, function, p.nodes[capture].symbol) { changed = true; } capture = p.nodes[capture].next;
     }
     return changed;
+}
+fn cc_has_thread_functions(p: Program&) -> bool {
+    for s in p.symbols {
+        if (s.flags & S_FUNCTION) != 0 && s.node >= 0 && (p.nodes[s.node].flags & F_THREAD) != 0 { return true; }
+    }
+    return false;
+}
+// Speculative --target c overlap runs before lifetime provenance export.
+// Only threaded programs inspect symbol.provenance (via cc_static_global).
+fn cc_speculate_static_globals(p: Program&) -> bool {
+    if !cc_has_thread_functions(p) { return false; }
+    var assumed = false;
+    for i in 0..p.symbols.len {
+        let s = p.symbols[i];
+        if (s.flags & (S_GLOBAL | S_MUTABLE)) == S_GLOBAL && s.type_id >= 0 && cc_frame_borrows(p, s.type_id) {
+            p.symbols[i].provenance = -2;
+            assumed = true;
+        }
+    }
+    return assumed;
+}
+fn cc_verify_static_globals(p: Program&) -> bool {
+    for i in 0..p.symbols.len {
+        let s = p.symbols[i];
+        if (s.flags & (S_GLOBAL | S_MUTABLE)) == S_GLOBAL && s.type_id >= 0 && cc_frame_borrows(p, s.type_id) {
+            if s.provenance != -2 { return false; }
+        }
+    }
+    return true;
 }

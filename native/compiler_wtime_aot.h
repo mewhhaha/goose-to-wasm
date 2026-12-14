@@ -104,23 +104,37 @@ static int64_t g_wtime_aot_emit(int64_t arch, int64_t opt_level, int64_t jobs,
     if (override_bin && *override_bin) return -1;
     g_wtime_aot_load();
     if (g_wtime_aot_state != 1) return -1;
-    // Speculative AOT overlap hooks: arch=-1 probes support, arch=-2 prepares
-    // an ELF image on the overlap worker, arch=-3 writes or frees it on main.
+    // Speculative AOT overlap hooks: arch=-1 probes support, arch=-2 (x64) or
+    // arch=-4 (aarch64) prepares an ELF image on the overlap worker using the
+    // cached WtimeAotSession, arch=-3 writes or frees it on main.
     static void *g_wtime_prepared_image;
+    typedef void *(*GWtimePrepareFullFn)(void *, int32_t, int32_t, int32_t, const uint8_t *, size_t, const uint8_t *, size_t);
     typedef void *(*GWtimePrepareOptFn)(void *, int32_t, int32_t, const uint8_t *, size_t);
     typedef int32_t (*GWtimeFinishFn)(void *, const uint8_t *, size_t);
+    static GWtimePrepareFullFn g_wtime_prepare_full_fn;
     static GWtimePrepareOptFn g_wtime_prepare_fn;
     static GWtimeFinishFn g_wtime_finish_fn;
     if (arch == -1) {
+        g_wtime_prepare_full_fn = (GWtimePrepareFullFn)dlsym(g_wtime_aot_handle, "goose_wtime_prepare_opt");
         g_wtime_prepare_fn = (GWtimePrepareOptFn)dlsym(g_wtime_aot_handle, "goose_wtime_prepare_x64_opt");
         g_wtime_finish_fn = (GWtimeFinishFn)dlsym(g_wtime_aot_handle, "goose_wtime_finish_x64");
+        if (g_wtime_prepare_full_fn && g_wtime_finish_fn && !g_wtime_prepared_image) return 2;
         return (g_wtime_prepare_fn && g_wtime_finish_fn && !g_wtime_prepared_image) ? 1 : 0;
     }
-    if (arch == -2) {
-        if (!g_wtime_prepare_fn || g_wtime_prepared_image || wasm.len <= 0) return 1;
-        g_wtime_prepared_image = g_wtime_prepare_fn(
-            g_wtime_aot_session, (int32_t)opt_level, (int32_t)jobs,
-            (const uint8_t *)g_address(wasm.base), (size_t)wasm.len);
+    if (arch == -2 || arch == -4) {
+        if (g_wtime_prepared_image || wasm.len <= 0) return 1;
+        int32_t target_arch = (arch == -4) ? 1 : 0;
+        const uint8_t *cptr = cache_dir.len > 0 ? (const uint8_t *)g_address(cache_dir.base) : NULL;
+        size_t clen = (size_t)(cache_dir.len > 0 ? cache_dir.len : 0);
+        if (g_wtime_prepare_full_fn) {
+            g_wtime_prepared_image = g_wtime_prepare_full_fn(
+                g_wtime_aot_session, target_arch, (int32_t)opt_level, (int32_t)jobs,
+                cptr, clen, (const uint8_t *)g_address(wasm.base), (size_t)wasm.len);
+        } else if (target_arch == 0 && g_wtime_prepare_fn) {
+            g_wtime_prepared_image = g_wtime_prepare_fn(
+                g_wtime_aot_session, (int32_t)opt_level, (int32_t)jobs,
+                (const uint8_t *)g_address(wasm.base), (size_t)wasm.len);
+        }
         return g_wtime_prepared_image ? 0 : 1;
     }
     if (arch == -3) {

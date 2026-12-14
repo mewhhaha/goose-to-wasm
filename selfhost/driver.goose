@@ -1915,46 +1915,76 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                 } else if native_overlap_allowed(p, o, daemon_serve, session_mode) {
                     var sp: i64[>..] = []; var sd: i64[>..] = [];
                     var sf: i64[>..] = []; var pr: i64[>..] = [];
-                    if check_program_types(p, false, sp, sd, sf, pr) && p.diagnostics.len == 0 {
+                    if check_program_types(p, false, sp, sd, sf, pr, true) && p.diagnostics.len == 0 {
                         let pure = p.coro.decls.len == 0 && life_try_pure_fast_path(p, pr);
                         var ov_started = false;
-                        if !pure && p.coro.decls.len == 0 && !p.has_checked_checkfree && !p.saw_inline_checkfree {
-                            let can_aot_prepare = o.target == 2 && !cache_active && gp_wtime_aot_emit(-1, 0, 0, "", "", "") == 1;
+                        let orig_jobs = p.jobs;
+                        var front_jobs = orig_jobs;
+                        if !pure && p.coro.decls.len == 0 && !p.saw_inline_checkfree {
+                            let aot_probe = if is_aot && !cache_active { gp_wtime_aot_emit(-1, 0, 0, "", "", "") } else { 0 };
+                            let can_aot_prepare = (o.target == 2 && aot_probe >= 1) || (o.target == 3 && aot_probe >= 2);
+                            var back_jobs: i64 = 1;
+                            if is_aot {
+                                back_jobs = if orig_jobs <= 2 { 1 } else { orig_jobs - 1 };
+                            } else {
+                                back_jobs = if orig_jobs <= 2 { 1 } else if orig_jobs <= 4 { 2 } else if orig_jobs <= 8 { 3 } else { 4 };
+                            }
+                            front_jobs = orig_jobs - back_jobs;
+                            if front_jobs < 1 { front_jobs = 1; }
+                            let aot_jobs = if o.jobs > 0 { o.jobs } else { orig_jobs };
                             {
                                 let ov_ctx = NativeOverlapCtx {
-                                    o: o, jobs: p.jobs - 1, do_aot: can_aot_prepare,
+                                    o: o, jobs: back_jobs, aot_jobs: aot_jobs, do_aot: can_aot_prepare,
+                                    cache_dir: paths[cache_start..cache_end],
                                     entry: p.entry, first_source: p.first_decl_source, node_extra_neg: p.node_extra_neg,
-                                    type_indexed: p.type_indexed, type_scan_stamp: p.type_scan_stamp,
                                     any_linear_type: p.any_linear_type,
-                                    text: text[..], messages: messages[..], sources: sources[..],
-                                    tokens: tokens[..], nodes: nodes[..], types: types[..], symbols: symbols[..],
+                                    text: text, sources: sources, tokens: tokens,
+                                    nodes: nodes[..], types: types[..], symbols: symbols[..],
                                     type_properties: type_properties[..], builtin_symbols: builtin_symbols[..],
-                                    type_buckets: type_buckets[..], type_links: type_links[..],
-                                    type_scan_marks: type_scan_marks[..], type_holds: type_holds[..],
-                                    enum_fixed_cache: enum_fixed_cache[..],
                                     node_extra_slots: node_extra_slots[..], node_extra_direct: node_extra_direct[..],
-                                    node_extras: node_extras[..], token_columns: token_columns[..],
-                                    inline_sites: inline_sites[..],
+                                    node_extras: node_extras[..], inline_sites: inline_sites[..],
                                 };
                                 ov_started = gp_overlap_start(ov_ctx, native_ov_out);
                             }
                         }
-                        let orig_jobs = p.jobs;
-                        if ov_started { p.jobs = 1; }
-                        if !pure {
-                            let lt_start = clock_ns();
-                            check_lifetimes_full(p, sp, sd, sf, pr);
-                            p.lifetime_ns = clock_ns() - lt_start;
+                        if !ov_started {
+                            if !check_validate_parallel(p) { check_validate_program(p); }
                         }
-                        if p.diagnostics.len == 0 { check_validate_thread_globals(p); }
-                        p.jobs = orig_jobs;
-                        if ov_started {
-                            let ov_ok = gp_overlap_wait();
-                            native_ov_used = ov_ok && native_ov_out.valid && p.diagnostics.len == 0;
-                            native_ov_aot = native_ov_used && native_ov_out.aot_prepared;
-                            if !native_ov_used {
-                                if ov_ok && native_ov_out.aot_prepared { gp_wtime_aot_emit(-3, 0, 0, "", "", ""); }
-                                else { gp_overlap_drop_stashed(); }
+                        if p.diagnostics.len == 0 {
+                            let msg0 = p.messages.len;
+                            if ov_started { p.jobs = front_jobs; }
+                            if !pure {
+                                let lt_start = clock_ns();
+                                check_lifetimes_full(p, sp, sd, sf, pr);
+                                p.lifetime_ns = clock_ns() - lt_start;
+                            }
+                            p.jobs = orig_jobs;
+                            if ov_started {
+                                let ov_ok = gp_overlap_wait();
+                                if !ov_ok || !native_ov_out.validated {
+                                    if ov_ok && native_ov_out.aot_prepared { gp_wtime_aot_emit(-3, 0, 0, "", "", ""); }
+                                    else { gp_overlap_drop_stashed(); }
+                                    // Preserve exact serial diagnostic order: validate before reporting lifetime errors.
+                                    p.diagnostics.clear(); p.messages.resize(msg0);
+                                    if !check_validate_parallel(p) { check_validate_program(p); }
+                                    if p.diagnostics.len == 0 && !pure {
+                                        let lt_start2 = clock_ns();
+                                        check_lifetimes_full(p, sp, sd, sf, pr);
+                                        p.lifetime_ns = clock_ns() - lt_start2;
+                                    }
+                                    if p.diagnostics.len == 0 { check_validate_thread_globals(p); }
+                                } else {
+                                    if p.diagnostics.len == 0 { check_validate_thread_globals(p); }
+                                    let static_ok = o.target != 1 || !native_ov_out.assumed_static_globs || cc_verify_static_globals(p);
+                                    native_ov_used = native_ov_out.valid && p.diagnostics.len == 0 && static_ok;
+                                    native_ov_aot = native_ov_used && native_ov_out.aot_prepared;
+                                    if !native_ov_used {
+                                        if native_ov_out.aot_prepared { gp_wtime_aot_emit(-3, 0, 0, "", "", ""); }
+                                        else { gp_overlap_drop_stashed(); }
+                                    }
+                                }
+                            } else if p.diagnostics.len == 0 {
+                                check_validate_thread_globals(p);
                             }
                         }
                     }
@@ -2023,7 +2053,15 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                 var output: u8[>..] = [];
                 var did_c_split = false;
                 if o.target == 1 {
-                    if o.c_split_dir_arg >= 0 {
+                    if native_ov_used {
+                        if cache_active {
+                            if !gp_overlap_take_stashed(output) {
+                                native_ov_used = false;
+                                optimize_program(p);
+                                if p.diagnostics.len == 0 { generate_c(p, output); }
+                            }
+                        }
+                    } else if o.c_split_dir_arg >= 0 {
                         did_c_split = generate_c_split(p, output, arguments[o.c_split_dir_arg], o.c_units);
                     } else if use_run_split {
                         did_c_split = generate_c_split(p, output, run_split_dir, o.c_units);
@@ -2221,20 +2259,23 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
 struct NativeOverlapCtx {
     o: DriverOptions,
     jobs: i64,
+    aot_jobs: i64,
     do_aot: bool,
+    cache_dir: const u8[:],
     entry: i64, first_source: i64, node_extra_neg: i64,
-    type_indexed: i64, type_scan_stamp: i64, any_linear_type: bool,
-    text: const u8[:], messages: const u8[:], sources: const Source[:],
-    tokens: const Token[:], nodes: const Node[:], types: const Type[:], symbols: const Symbol[:],
+    any_linear_type: bool,
+    // Read-only after typechecking: borrowed directly by gp_overlap_worker until gp_overlap_wait().
+    text: u8[>..]&, sources: Source[>..]&, tokens: Token[>..]&,
+    nodes: const Node[:], types: const Type[:], symbols: const Symbol[:],
     type_properties: const i8[:], builtin_symbols: const i64[:],
-    type_buckets: const TypeBucket[:], type_links: const TypeLink[:],
-    type_scan_marks: const i64[:], type_holds: const i64[:], enum_fixed_cache: const i8[:],
     node_extra_slots: const i32[:], node_extra_direct: const i32[:],
-    node_extras: const NodeExtra[:], token_columns: const TokenColumn[:], inline_sites: const InlineSite[:],
+    node_extras: const NodeExtra[:], inline_sites: const InlineSite[:],
 }
 struct NativeOverlapOut {
     valid: bool = false,
+    validated: bool = false,
     aot_prepared: bool = false,
+    assumed_static_globs: bool = false,
     optimize_ns: i64 = 0,
     backend_ns: i64 = 0,
     aot_ns: i64 = 0,
@@ -2242,11 +2283,11 @@ struct NativeOverlapOut {
 }
 
 fn native_overlap_allowed(p: const Program&, o: const DriverOptions&, daemon_serve: bool, session_mode: bool) -> bool {
-    return gp_native_available() && p.jobs >= 3 && p.nodes.len >= 32768 &&
+    return gp_native_available() && p.jobs >= 2 && p.nodes.len >= 32768 &&
            !daemon_serve && !session_mode && !o.watch && !o.check && !o.dump_ir &&
            !o.shared && !o.library && !o.debug && !o.region_stats &&
            o.profile_arg < 0 && o.header_arg < 0 && o.emit_runtime_arg < 0 &&
-           o.c_split_dir_arg < 0 && (o.target == 0 || o.target == 2);
+           o.c_split_dir_arg < 0 && (o.target == 0 || (o.target == 1 && !o.run) || o.target == 2 || o.target == 3);
 }
 
 fn gp_overlap_copied() {}
@@ -2259,41 +2300,33 @@ fn gp_overlap_drop_stashed() {}
 fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
     let o = ctx.o;
     let jobs = ctx.jobs;
+    let aot_jobs = ctx.aot_jobs;
     let do_aot = ctx.do_aot;
     let h_entry = ctx.entry;
     let h_first_source = ctx.first_source;
     let h_node_extra_neg = ctx.node_extra_neg;
-    let h_type_indexed = ctx.type_indexed;
-    let h_type_scan_stamp = ctx.type_scan_stamp;
     let h_any_linear_type = ctx.any_linear_type;
-    var text: u8[>..] = []; text.append(ctx.text);
-    var messages: u8[>..] = []; messages.append(ctx.messages);
-    var sources: Source[>..] = []; sources.append(ctx.sources);
-    var tokens: Token[>..] = []; tokens.append(ctx.tokens);
+    var cache_dir: u8[>..] = []; cache_dir.append(ctx.cache_dir);
     var nodes: Node[>..] = []; nodes.append(ctx.nodes);
     var types: Type[>..] = []; types.append(ctx.types);
     var symbols: Symbol[>..] = []; symbols.append(ctx.symbols);
     var type_properties: i8[>..] = []; type_properties.append(ctx.type_properties);
     var builtin_symbols: i64[>..] = []; builtin_symbols.append(ctx.builtin_symbols);
-    var type_buckets: TypeBucket[>..] = []; type_buckets.append(ctx.type_buckets);
-    var type_links: TypeLink[>..] = []; type_links.append(ctx.type_links);
-    var type_scan_marks: i64[>..] = []; type_scan_marks.append(ctx.type_scan_marks);
-    var type_holds: i64[>..] = []; type_holds.append(ctx.type_holds);
-    var enum_fixed_cache: i8[>..] = []; enum_fixed_cache.append(ctx.enum_fixed_cache);
     var node_extra_slots: i32[>..] = []; node_extra_slots.append(ctx.node_extra_slots);
     var node_extra_direct: i32[>..] = []; node_extra_direct.append(ctx.node_extra_direct);
     var node_extras: NodeExtra[>..] = []; node_extras.append(ctx.node_extras);
-    var token_columns: TokenColumn[>..] = []; token_columns.append(ctx.token_columns);
     var inline_sites: InlineSite[>..] = []; inline_sites.append(ctx.inline_sites);
-    gp_overlap_copied();
-
+    var messages: u8[>..] = [];
+    var type_buckets: TypeBucket[>..] = []; var type_links: TypeLink[>..] = [];
+    var type_scan_marks: i64[>..] = []; var type_holds: i64[>..] = [];
+    var enum_fixed_cache: i8[>..] = []; var token_columns: TokenColumn[>..] = [];
     var diagnostics: Diagnostic[>..] = []; var warnings: Diagnostic[>..] = [];
     var instantiation_stack: InstantiationSite[>..] = []; var region_profile: i64[>..] = [];
     var idents = IdentPool {};
     var cache_probes: CacheProbe[>..] = []; var cache_probe_text: u8[>..] = [];
     var coro_data = CoroData {};
     var wp = Program {
-        text: text, messages: messages, sources: sources, tokens: tokens,
+        text: ctx.text, messages: messages, sources: ctx.sources, tokens: ctx.tokens,
         nodes: nodes, types: types, node_extra_slots: node_extra_slots, node_extra_direct: node_extra_direct,
         node_extras: node_extras, token_columns: token_columns, symbols: symbols,
         diagnostics: diagnostics, warnings: warnings, type_properties: type_properties, builtin_symbols: builtin_symbols,
@@ -2302,30 +2335,46 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
         inline_sites: inline_sites, instantiation_stack: instantiation_stack, region_profile: region_profile,
         idents: idents, cache_probes: cache_probes, cache_probe_text: cache_probe_text, coro: coro_data,
     };
+    gp_overlap_copied();
     wp.entry = h_entry; wp.first_decl_source = h_first_source;
-    wp.node_extra_neg = h_node_extra_neg; wp.type_indexed = h_type_indexed;
-    wp.type_scan_stamp = h_type_scan_stamp; wp.any_linear_type = h_any_linear_type;
+    wp.node_extra_neg = h_node_extra_neg; wp.type_indexed = 0;
+    wp.type_scan_stamp = 0; wp.any_linear_type = h_any_linear_type;
     wp.jobs = jobs; wp.stack_reserve = o.stack_reserve;
     wp.optimization = o.optimization; wp.debug = o.debug; wp.library = o.library;
     wp.reachable_program = o.reachable_program; wp.expansion_limit = o.expansion_limit;
-    if o.memory64 { wp.pointer_bytes = 8; wp.wide = true; wp.control_bytes = 48; wp.control_align = 8; }
+    if o.target == 1 { wp.pointer_bytes = 8; }
+    else if o.memory64 { wp.pointer_bytes = 8; wp.wide = true; wp.control_bytes = 48; wp.control_align = 8; }
     wp.wasm_outline = o.wasm_outline; wp.worker_arrays = o.worker_arrays;
     wp.initial_pages = o.initial_pages; wp.maximum_pages = o.maximum_pages;
     wp.region_stats = o.region_stats; wp.bundled_host = o.bundled_host;
     wp.emission_needs_proof = false;
 
+    let val_clean = check_validate_parallel(wp);
+    out.validated = val_clean && wp.diagnostics.len == 0 && !wp.has_checked_checkfree;
+    if !out.validated { out.valid = false; return; }
+
     var bytes: u8[>..] = [];
     let t0 = clock_ns();
     optimize_program(wp);
     let t1 = clock_ns();
-    if wp.diagnostics.len == 0 && !wp.emission_needs_proof { generate_wasm(wp, bytes); }
+    var assumed_static = false;
+    if wp.diagnostics.len == 0 && !wp.emission_needs_proof {
+        if o.target == 1 {
+            assumed_static = cc_speculate_static_globals(wp);
+            generate_c(wp, bytes);
+        } else {
+            generate_wasm(wp, bytes);
+        }
+    }
     let t2 = clock_ns();
     let ok = !wp.emission_needs_proof && wp.diagnostics.len == 0 && wp.warnings.len == 0 && bytes.len > 0;
+    out.assumed_static_globs = assumed_static;
     out.optimize_ns = t1 - t0;
     out.backend_ns = t2 - t1;
     out.wasm_len = bytes.len;
     if ok && do_aot {
-        let prepared = gp_wtime_aot_emit(-2, o.optimization, jobs, "", bytes, "") == 0;
+        let aot_mode: i64 = if o.target == 3 { -4 } else { -2 };
+        let prepared = gp_wtime_aot_emit(aot_mode, o.optimization, aot_jobs, cache_dir[..], bytes, "") == 0;
         out.aot_ns = clock_ns() - t2;
         out.aot_prepared = prepared;
         out.valid = prepared;

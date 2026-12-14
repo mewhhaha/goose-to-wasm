@@ -1391,7 +1391,8 @@ fn opt_is_parallel_hook(p: Program&, symbol: i64) -> bool {
     if len > 8 && same_bytes(name[..8], "gp_grow_") { return true; }
     if len > 11 && same_bytes(name[..11], "gp_overlap_") { return true; }
     return same_bytes(name, "gp_native_available") || same_bytes(name, "gp_default_jobs") ||
-           same_bytes(name, "gp_barrier") || same_bytes(name, "gp_editor_tool") || same_bytes(name, "gp_sha256_blocks") ||
+           same_bytes(name, "gp_barrier") || same_bytes(name, "gp_spmd_claim") ||
+           same_bytes(name, "gp_editor_tool") || same_bytes(name, "gp_sha256_blocks") ||
            same_bytes(name, "gp_watch_probe_events") || same_bytes(name, "gp_watch_write_spliced") ||
            same_bytes(name, "gp_watch_daemon_check") || same_bytes(name, "gp_watch_output_matches") ||
            same_bytes(name, "gp_daemon_client") || same_bytes(name, "gp_daemon_serve_next") || same_bytes(name, "gp_daemon_serve_finish") ||
@@ -1400,8 +1401,8 @@ fn opt_is_parallel_hook(p: Program&, symbol: i64) -> bool {
            same_bytes(name, "gp_parse_dispatch") || same_bytes(name, "gp_parse_spmd_dispatch") ||
            same_bytes(name, "gp_wasm_dispatch") || same_bytes(name, "gp_cgen_dispatch") ||
            same_bytes(name, "gp_opt_collect_dispatch") || same_bytes(name, "gp_opt_body_dispatch") ||
-           same_bytes(name, "gp_check_dispatch") || same_bytes(name, "gp_life_dispatch") ||
-           same_bytes(name, "gp_life_val_dispatch");
+           same_bytes(name, "gp_check_dispatch") ||
+           same_bytes(name, "gp_life_dispatch") || same_bytes(name, "gp_life_val_dispatch");
 }
 fn opt_is_rec_pure_type(p: Program&, tid: i64) -> bool {
     if tid < 0 || tid >= p.types.len { return false; }

@@ -71,42 +71,6 @@
      } else if !packed {
          var patched: u8[>..] = []; var resolved: i64[>..] = [];
          for b in 0..buckets.len {
---- a/selfhost/checker.goose
-+++ b/selfhost/checker.goose
-@@ -17812,7 +17812,7 @@
- // Type checking, with its work tables. They are released before lifetime
- // analysis runs, which then reuses their storage.
- fn check_program_types_into(p: Program&, c: Checker&, declarations_only: bool, scope_parents: i64[>..]&, scope_depths: i64[>..]&,
--                            scope_functions: i64[>..]&, pool_references: i64[>..]&) -> bool {
-+                            scope_functions: i64[>..]&, pool_references: i64[>..]&, defer_validation: bool = false) -> bool {
-     if p.types.len == 0 { initialize_types(p); }
-     // One table per full check. A watch edit can change the member list in place.
-     if !watch_active && p.tokens.len >= 8192 { c.members.resize(8192, CheckMember {}); }
-@@ -17924,7 +17924,11 @@
-     }
-     check_finish_components(p, c);
-     check_validate_types(p);
--    if !check_validate_parallel(p) { check_validate_program(p); }
-+    // Only the one-shot pipeline can defer this pass. Report earlier errors
-+    // using the usual serial path, even if a worker was requested.
-+    if !defer_validation || p.diagnostics.len > 0 {
-+        if !check_validate_parallel(p) { check_validate_program(p); }
-+    }
-     let scope_count = c.scopes.len;
-     gp_grow_check_scope_column(scope_parents, scope_count);
-     gp_grow_check_scope_column(scope_depths, scope_count);
-@@ -17951,9 +17955,9 @@
-     return true;
- }
- fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[>..]&, scope_depths: i64[>..]&,
--                       scope_functions: i64[>..]&, pool_references: i64[>..]&) -> bool {
-+                       scope_functions: i64[>..]&, pool_references: i64[>..]&, defer_validation: bool = false) -> bool {
-     var c = Checker {};
--    return check_program_types_into(p, c, declarations_only, scope_parents, scope_depths, scope_functions, pool_references);
-+    return check_program_types_into(p, c, declarations_only, scope_parents, scope_depths, scope_functions, pool_references, defer_validation);
- }
- fn check_program(p: Program&, declarations_only: bool = false) {
-     var scope_parents: i64[>..] = []; var scope_depths: i64[>..] = []; var scope_functions: i64[>..] = [];
 --- a/selfhost/driver.goose
 +++ b/selfhost/driver.goose
 @@ -606,6 +606,7 @@
@@ -201,13 +165,14 @@
      var messages: u8[>..] = [];
      var type_buckets: TypeBucket[>..] = []; var type_links: TypeLink[>..] = [];
      var type_scan_marks: i64[>..] = []; var token_columns: TokenColumn[>..] = [];
-@@ -2410,15 +2434,22 @@
+@@ -2410,15 +2434,23 @@
      p.region_stats = o.region_stats; p.bundled_host = o.bundled_host;
  
      var bytes: u8[>..] = [];
 +    let hw = hardware_threads();
-+    cg_pipeline_allowed = o.jobs >= 3 && hw >= 3;
-+    cg_split_budget = if o.jobs >= 3 && hw >= 3 { min(o.jobs, hw) - 2 } else { 0 };
++    let eff_jobs = if o.jobs == 0 && p.nodes.len >= 32768 { min(hw, 6) } else { o.jobs };
++    cg_pipeline_allowed = eff_jobs >= 3 && hw >= 3;
++    cg_split_budget = if eff_jobs >= 3 && hw >= 3 { min(eff_jobs, hw) - 2 } else { 0 };
 +    opt_defer_bounds_allowed = cg_split_budget >= 1;
      p.emission_needs_proof = false;
      let start = clock_ns();

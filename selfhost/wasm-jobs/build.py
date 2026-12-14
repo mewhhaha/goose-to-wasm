@@ -37,7 +37,7 @@ def v8_layout(path):
     path.write_bytes(data.replace(old, struct.pack(fmt, *offsets, limit)))
 
 
-def stage_sources(root, source=ROOT, pipeline=False, slim=False):
+def stage_sources(root, source=ROOT, pipeline=False, slim=False, v8=False):
     stage = root / "selfhost"
     stage.mkdir()
     for path in (source / "selfhost").glob("*.goose"):
@@ -59,6 +59,15 @@ def stage_sources(root, source=ROOT, pipeline=False, slim=False):
                        cwd=root, check=True)
         with (stage / "codegen.goose").open("a") as codegen:
             codegen.write((HERE / "finalize.goose").read_text())
+        if v8:
+            # Node/V8 worker_threads create a separate V8 isolate per streaming worker,
+            # so keep --jobs auto on Emit-0 only (explicit --jobs >= 3 still fans out).
+            drv = stage / "driver.goose"
+            src = drv.read_text()
+            old = "let eff_jobs = if o.jobs == 0 && p.nodes.len >= 32768 { min(hw, 6) } else { o.jobs };"
+            if old not in src:
+                raise ValueError("Expected pipeline auto-jobs hook in driver.goose")
+            drv.write_text(src.replace(old, "let eff_jobs = o.jobs;", 1))
     if slim:
         _slim_driver(stage / "driver.goose")
 
@@ -120,7 +129,7 @@ def build(native, output, v8, source=ROOT, pipeline=False, outline=False, bundle
     output.parent.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=output.parent) as tmp:
         root = Path(tmp)
-        stage_sources(root, source, pipeline, slim=slim)
+        stage_sources(root, source, pipeline, slim=slim, v8=v8)
         guest = root / "compiler.wasm"
         subprocess.run([native.resolve(strict=True), "selfhost/main.goose", "--stdlib", "stdlib",
                         "--wasm-memory64", "--wasm-max-pages", "262144" if v8 else "4194304",

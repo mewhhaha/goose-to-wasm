@@ -19,3 +19,11 @@ fn generate_c_runtime(out: u8[>..]&) {
 fn generate_c_header(p: Program&, out: u8[>..]&) {
     diagnose_at(p, 0, 0, 0, "c: slim Wasm-only build does not include the C backend");
 }
+
+fn cc_speculate_static_globals(p: Program&) -> bool {
+    return false;
+}
+
+fn cc_verify_static_globals(p: Program&) -> bool {
+    return true;
+}

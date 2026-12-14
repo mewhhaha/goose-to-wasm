@@ -224,8 +224,31 @@ fn x64_options(jobs: usize, level: i32) -> X64CompileOptions {
 }
 
 // One speculative build per session. The worker compiles to an in-memory ELF
-// image without touching the output path; the parent publishes or drops it
-// only after semantic and lifetime checks succeed.
+// image via WtimeAotSession (reusing its cached rayon pool & optional x64/a64
+// incremental cache) without touching the output path; the parent publishes or
+// drops it only after semantic and lifetime checks succeed.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn goose_wtime_prepare_opt(
+    session: *mut c_void,
+    arch: i32,
+    opt_level: i32,
+    jobs: i32,
+    inc_cache_ptr: *const u8,
+    inc_cache_len: usize,
+    wasm: *const u8,
+    len: usize,
+) -> *mut c_void {
+    if session.is_null() || wasm.is_null() || len == 0 {
+        return std::ptr::null_mut();
+    }
+    let sess = unsafe { &*(session as *const WtimeAotSession) };
+    let bytes = unsafe { slice::from_raw_parts(wasm, len) };
+    match compile_elf(sess, arch, opt_level, jobs, inc_cache_ptr, inc_cache_len, bytes) {
+        Ok(img) => Box::into_raw(Box::new(img)).cast(),
+        Err(_) => std::ptr::null_mut(),
+    }
+}
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn goose_wtime_prepare_x64_opt(
     session: *mut c_void,
@@ -234,15 +257,7 @@ pub unsafe extern "C" fn goose_wtime_prepare_x64_opt(
     wasm: *const u8,
     len: usize,
 ) -> *mut c_void {
-    if session.is_null() || wasm.is_null() || len == 0 {
-        return std::ptr::null_mut();
-    }
-    let bytes = unsafe { slice::from_raw_parts(wasm, len) };
-    let opts = x64_options(jobs.max(0) as usize, opt_level);
-    match x64::compile_wasm_to_x64_so(bytes, &opts) {
-        Ok(img) => Box::into_raw(Box::new(img)).cast(),
-        Err(_) => std::ptr::null_mut(),
-    }
+    unsafe { goose_wtime_prepare_opt(session, 0, opt_level, jobs, std::ptr::null(), 0, wasm, len) }
 }
 
 #[unsafe(no_mangle)]

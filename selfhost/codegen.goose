@@ -13386,8 +13386,8 @@ struct WasmBatchPlan { first: i64, end: i64, body: i64, calls: i64, reqs: i64, p
 
 fn cg_plan_wasm_batches(p: Program&, m: CgModule&, plan: WasmBatchPlan[>..]&, total: WasmBatchCursor&, predicted_hit: u8[>..]&, use_watch_cache: bool = false) {
     let functions = m.functions.len;
-    // Region-heavy bodies benefit from a second bucket per participant.
-    var count = p.jobs; if m.regions_enabled { count *= 2; }
+    // Finer buckets let guided dynamic stealing balance skewed functions across 4-16 cores.
+    var count = if p.jobs >= 4 || m.regions_enabled { p.jobs * 2 } else { p.jobs };
     count = min(functions, count);
     predicted_hit.clear();
     if use_watch_cache { predicted_hit.resize(functions, 0); }
