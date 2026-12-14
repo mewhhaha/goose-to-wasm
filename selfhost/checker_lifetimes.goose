@@ -23846,8 +23846,24 @@ fn life_par_new_class_frame(p: const Program&, wl: Lifetimes&, ctx: const LifePa
     return life_class_new(p, wl, sf.function_node, sf.call, sf.selected_result, sf.result_class < 0, c);
 }
 
-fn life_par_sync_typed_roots(wl: Lifetimes&, ctx: const LifeParValCtx&, st: LifeParValState&, target: i64, sfid: i64, taint_on_fail: bool) {
+fn life_par_copy_class_roots(wl: Lifetimes&, ctx: const LifeParValCtx&, st: LifeParValState&, target: i64, sfid: i64, taint_on_fail: bool) {
     let sf: const LifeFrame& = ctx.frames[sfid];
+    let base = sf.class_base;
+    let wl_classes = wl.frames[target].classes;
+    let src_classes = sf.classes;
+    for i in 0..3 * base {
+        let sr_i = src_classes + i;
+        let wr_i = wl_classes + i;
+        life_par_sr_set(st, sr_i, wr_i);
+        life_par_set_wl_r2s(st, wr_i, sr_i);
+        let sr: const LifeRoot& = ctx.roots[sr_i];
+        let scr: const LifeClassRoot& = ctx.class_roots[sr.class_root];
+        let wcr = wl.roots[wr_i].class_root;
+        wl.roots[wr_i].flags = (wl.roots[wr_i].flags & ~(RF_CLASS_ONE | RF_CLASS_EMPTY)) | (sr.flags & (RF_CLASS_ONE | RF_CLASS_EMPTY));
+        wl.class_roots[wcr].class_pointee = scr.class_pointee;
+        wl.class_roots[wcr].class_holder = scr.class_holder;
+        wl.class_roots[wcr].class_mask = scr.class_mask;
+    }
     let tbase = st.tmp_i64.len;
     var cur_tr = sf.typed_first;
     while cur_tr >= 0 { st.tmp_i64.push(cur_tr); cur_tr = ctx.class_roots[ctx.roots[cur_tr].class_root].class_next; }
@@ -23868,27 +23884,6 @@ fn life_par_sync_typed_roots(wl: Lifetimes&, ctx: const LifeParValCtx&, st: Life
         wl.roots[wl_tr].flags = (wl.roots[wl_tr].flags & ~RF_CLASS_EMPTY) | (str_r.flags & RF_CLASS_EMPTY);
     }
     st.tmp_i64.resize(tbase);
-}
-
-fn life_par_copy_class_roots(wl: Lifetimes&, ctx: const LifeParValCtx&, st: LifeParValState&, target: i64, sfid: i64, taint_on_fail: bool) {
-    let sf: const LifeFrame& = ctx.frames[sfid];
-    let base = sf.class_base;
-    let wl_classes = wl.frames[target].classes;
-    let src_classes = sf.classes;
-    for i in 0..3 * base {
-        let sr_i = src_classes + i;
-        let wr_i = wl_classes + i;
-        life_par_sr_set(st, sr_i, wr_i);
-        life_par_set_wl_r2s(st, wr_i, sr_i);
-        let sr: const LifeRoot& = ctx.roots[sr_i];
-        let scr: const LifeClassRoot& = ctx.class_roots[sr.class_root];
-        let wcr = wl.roots[wr_i].class_root;
-        wl.roots[wr_i].flags = (wl.roots[wr_i].flags & ~(RF_CLASS_ONE | RF_CLASS_EMPTY)) | (sr.flags & (RF_CLASS_ONE | RF_CLASS_EMPTY));
-        wl.class_roots[wcr].class_pointee = scr.class_pointee;
-        wl.class_roots[wcr].class_holder = scr.class_holder;
-        wl.class_roots[wcr].class_mask = scr.class_mask;
-    }
-    life_par_sync_typed_roots(wl, ctx, st, target, sfid, taint_on_fail);
 }
 
 recursive fn life_par_copy_assumes(p: const Program&, wl: Lifetimes&, ctx: const LifeParValCtx&, st: LifeParValState&, target: i64, sfid: i64, stub_only: bool) {
@@ -24343,52 +24338,12 @@ recursive fn life_par_enc_val(wl: const Lifetimes&, st: const LifeParValState&, 
     return r;
 }
 
-fn life_par_sync_validated(p: const Program&, wl: Lifetimes&, ctx: const LifeParValCtx&, st: LifeParValState&, target: i64, sfid: i64) {
-    let saved_pvw = wl.par_val_worker;
-    wl.par_val_worker = false;
-    life_par_sync_typed_roots(wl, ctx, st, target, sfid, false);
-    let sf: const LifeFrame& = ctx.frames[sfid];
-    if sf.validated {
-        if !wl.frames[target].validated {
-            let lr = life_par_map_val(p, wl, ctx, st, sf.live_result);
-            wl.frames[target].live_result = lr;
-            var ve = sf.first_effect;
-            var last_eff: i64 = -1;
-            while ve >= 0 {
-                let ef: const LifeEffect& = ctx.effects[ve];
-                if ef.kind != 0 {
-                    let places = life_par_map_set(p, wl, ctx, st, ef.places as i64);
-                    let val = life_par_map_val(p, wl, ctx, st, ef.value);
-                    let idx = wl.effects.len;
-                    wl.effects.push(LifeEffect {
-                        kind: ef.kind, node: ef.node, value: val, places: places as i32,
-                        cell: -1, field: ef.field, next: -1, owner: target as i32,
-                    });
-                    if last_eff >= 0 { wl.effects[last_eff].next = idx as i32; }
-                    else { wl.frames[target].first_effect = idx; }
-                    last_eff = idx;
-                }
-                ve = ef.next as i64;
-            }
-            wl.frames[target].last_effect = last_eff;
-            life_compact_effects(wl, target);
-            life_par_copy_assumes(p, wl, ctx, st, target, sfid, false);
-            wl.frames[target].ran_with_unknown_stores = sf.ran_with_unknown_stores;
-            wl.frames[target].validated = true;
-            wl.frames[target].validated_global_epoch = wl.gcell_any_val_epoch;
-            wl.frames[target].capture_inputs = -1;
-        }
-        wl.frames[target].par_from_prev_wave = true;
-    }
-    wl.par_val_worker = saved_pvw;
-}
-
 fn life_par_export_frame(wl: const Lifetimes&, ctx: const LifeParValCtx&, st: const LifeParValState&, out_b: LifeParValOut&, wfid: i64,
-                         new_tr_ids: i32[>..]&, enc_gen: i32[>..]&, enc_id: i32[>..]&, cur_gen: i32) -> bool {
-    if out_b.overflow || out_b.frame_len >= out_b.frames.len { out_b.overflow = true; return false; }
+                         new_tr_ids: i32[>..]&, enc_gen: i32[>..]&, enc_id: i32[>..]&, cur_gen: i32) {
+    if out_b.overflow || out_b.frame_len >= out_b.frames.len { out_b.overflow = true; return; }
     let f: const LifeFrame& = wl.frames[wfid];
     let sfid = f.src_fid as i64;
-    if sfid < 0 || !f.validated || f.par_tainted || f.par_from_prev_wave { return false; }
+    if sfid < 0 || !f.validated || f.par_tainted || f.par_from_prev_wave { return; }
     let typed0 = out_b.typed_len;
     let eff0 = out_b.eff_len;
     let as0 = out_b.as_len;
@@ -24492,7 +24447,7 @@ fn life_par_export_frame(wl: const Lifetimes&, ctx: const LifeParValCtx&, st: co
         out_b.alt_len = alt0;
         out_b.set_len = set0;
         out_b.tup_len = tup0;
-        return false;
+        return;
     }
 
     out_b.frames[out_b.frame_len] = LifeParFrameOut {
@@ -24506,11 +24461,14 @@ fn life_par_export_frame(wl: const Lifetimes&, ctx: const LifeParValCtx&, st: co
         overwrite: if ctx.frames[sfid].validated { 1 } else { 0 },
     };
     out_b.frame_len += 1;
-    return true;
 }
 
-fn life_par_val_init_frame0(p: const Program&, wl: Lifetimes&, ctx: const LifeParValCtx&, st: LifeParValState&,
-                            f0_cells: const i32[>..]&) -> i64 {
+fn life_par_val_run_bucket(p: const Program&, wl: Lifetimes&, ctx: const LifeParValCtx&, st: LifeParValState&,
+                           tfirst: i64, tcount: i64, out_b: LifeParValOut&) {
+    // Hydrate frame-0 cells (globals & global-init captures) in creation order.
+    var f0_cells: i32[>..] = [];
+    var f0c = ctx.frames[0].first_cell;
+    while f0c >= 0 { f0_cells.push(f0c as i32); f0c = ctx.cells[f0c].next_frame as i64; }
     var fi0 = f0_cells.len;
     while fi0 > 0 {
         fi0 -= 1;
@@ -24569,12 +24527,9 @@ fn life_par_val_init_frame0(p: const Program&, wl: Lifetimes&, ctx: const LifePa
     wl.gcell_val_epoch.clear();
     wl.dirty_gcells.clear(); wl.dirty_groots.clear();
     wl.par_val_worker = true;
-    return init_groot_c;
-}
 
-fn life_par_val_run_tasks(p: const Program&, wl: Lifetimes&, ctx: const LifeParValCtx&, st: LifeParValState&,
-                          f0_cells: const i32[>..]&, init_groot_c: i64, tfirst: i64, tcount: i64, out_b: LifeParValOut&,
-                          anc_wfids: i32[>..]&, new_tr_ids: i32[>..]&, enc_gen: i32[>..]&, enc_id: i32[>..]&, cur_gen: i32&) {
+    // Validate each assigned task root with its own first_call_sig (rmbase) + lightweight 1-level stub parent.
+    var anc_wfids: i32[>..] = [];
     for ti in tfirst..tfirst + tcount {
         if wl.unknown_stores != ctx.unknown_stores { break; }
         let root_sfid = ctx.task_fids[ti] as i64;
@@ -24638,39 +24593,26 @@ fn life_par_val_run_tasks(p: const Program&, wl: Lifetimes&, ctx: const LifeParV
         }
     }
 
-    // Export every newly validated clean class frame in deterministic creation order.
+    // Export every clean validated class frame in deterministic creation order.
+    var new_tr_ids: i32[>..] = [];
+    var enc_gen: i32[>..] = [];
+    var enc_id: i32[>..] = [];
+    var cur_gen: i32 = 0;
     for wfid in wl.class_list {
         if out_b.overflow { break; }
         let f: const LifeFrame& = wl.frames[wfid];
         if f.src_fid < 0 || !f.validated || f.par_tainted || f.par_from_prev_wave { continue; }
         cur_gen += 1;
-        if life_par_export_frame(wl, ctx, st, out_b, wfid, new_tr_ids, enc_gen, enc_id, cur_gen) {
-            wl.frames[wfid].par_from_prev_wave = true;
-        }
+        life_par_export_frame(wl, ctx, st, out_b, wfid, new_tr_ids, enc_gen, enc_id, cur_gen);
     }
 }
 
-struct LifeParValSpmd {
-    ctx: const LifeParValCtx&,
-    l: Lifetimes&,
-    wave_cnt: i64 = 0,
-    max_buckets: i64 = 0,
-    actual_buckets: i64 = 0,
-    total_merged: i64 = 0,
-    last_assumes_len: i64 = 0,
-    prev_merged_len: i64 = 0,
-    e_first: const i32[>..]&, e_cnt: const i32[>..]&, e_to: const i32[>..]&,
-    scc_id: const i32[>..]&, scc_head: const i32[>..]&, scc_next: const i32[>..]&,
-    scc_h: const i32[>..]&, own_w: const i64[>..]&, h_wave: const i32[>..]&, scc_serial: const u8[>..]&,
-    fa_first: i32[>..]&, fa_count: i32[>..]&, fa_ids: i32[>..]&,
-    bt_first: i32[>..]&, bt_count: i32[>..]&, task_fids: i32[>..]&,
-    prev_merged_sfids: i32[>..]&,
-    f0_cells: const i32[>..]&,
-}
-
-fn gp_life_val_spmd_range(spmd: LifeParValSpmd&, out: LifeParValOut[:], tid: i64, nthreads: i64) {
-    let ctx: const LifeParValCtx& = spmd.ctx;
+fn life_par_val_worker(ctx: const LifeParValCtx&, out_b: LifeParValOut&) {
     let p: const Program& = ctx.program;
+    let bi = out_b.bucket;
+    let tfirst = ctx.bucket_task_first[bi] as i64;
+    let tcount = ctx.bucket_task_count[bi] as i64;
+    if tcount <= 0 { return; }
 
     var isl = LifeIslState {};
     var st = LifeParValState {};
@@ -24686,10 +24628,10 @@ fn gp_life_val_spmd_range(spmd: LifeParValSpmd&, out: LifeParValOut[:], tid: i64
         nodes_prepared: true, has_captures: ctx.has_captures, has_byteview: ctx.has_byteview, has_readonly: ctx.has_readonly, any_byteview_contents: ctx.any_byteview_contents,
         discovery: false, omit_construct_reads: ctx.omit_construct_reads, any_defer: ctx.any_defer,
         full_reads: ctx.full_reads,
-        summary_l1_mask: 2047, assume_l1_mask: 4095, list_l1_mask: 1023, list2_l1_mask: 511, atom_l1_mask: 511, typed_held_mask: 8191,
+        summary_l1_mask: 511, assume_l1_mask: 2047, list_l1_mask: 1023, list2_l1_mask: 511, atom_l1_mask: 511, typed_held_mask: 4095,
         has_global_capture: ctx.has_global_capture,
         holder_glob_words: ctx.holder_glob_words,
-        any_make_mask: 4095, alias_q4_mask: 2047, overlay_mask: 4095,
+        any_make_mask: 2047, alias_q4_mask: 1023, overlay_mask: 2047,
         par_typed_pressure: ctx.typed_pressure,
         par_ctx: ctx, par_state: st, isl: isl,
     };
@@ -24712,81 +24654,22 @@ fn gp_life_val_spmd_range(spmd: LifeParValSpmd&, out: LifeParValOut[:], tid: i64
     wl.holder_ref_start.append(ctx.holder_ref_start); wl.holder_ref_count.append(ctx.holder_ref_count);
     wl.holder_ref_flags.append(ctx.holder_ref_flags); wl.holder_ref_elems.append(ctx.holder_ref_elems);
     wl.gs_start.append(ctx.gs_start); wl.gs_count.append(ctx.gs_count); wl.gs_elems.append(ctx.gs_elems);
-    wl.summary_l1.resize(2048, LifeSummarySlot {}); wl.assume_l1.resize(4096, LifeAssumeSlot {});
+    wl.summary_l1.resize(512, LifeSummarySlot {}); wl.assume_l1.resize(2048, LifeAssumeSlot {});
     wl.list_l1.resize(1024, LifeListSlot {}); wl.list2_l1.resize(512, LifeList2Slot {}); wl.atom_l1.resize(512, LifeAtomL1 {});
-    wl.typed_held_memo.resize(8192, LifeTypedHeldMemo {}); wl.any_make_memo.resize(4096, LifeTypedHeldMemo {});
-    wl.alias_q4_memo.resize(2048, LifeAliasQ4Memo {}); wl.overlay_memo.resize(4096, LifeOverlayMemo {});
+    wl.typed_held_memo.resize(4096, LifeTypedHeldMemo {}); wl.any_make_memo.resize(2048, LifeTypedHeldMemo {});
+    wl.alias_q4_memo.resize(1024, LifeAliasQ4Memo {}); wl.overlay_memo.resize(2048, LifeOverlayMemo {});
     wl.live_contents_memo.resize(1024, LifeContents {});
-    let init_groot_c = life_par_val_init_frame0(p, wl, ctx, st, spmd.f0_cells);
+    life_par_val_run_bucket(p, wl, ctx, st, tfirst, tcount, out_b);
+}
 
-    var anc_wfids: i32[>..] = [];
-    var new_tr_ids: i32[>..] = [];
-    var enc_gen: i32[>..] = [];
-    var enc_id: i32[>..] = [];
-    var cur_gen: i32 = 0;
-
-    gp_barrier();
-    for wi in 0..spmd.wave_cnt {
-        let nb = spmd.actual_buckets;
-        if nb >= 2 {
-            let need_sr = (ctx.roots.len >> 10) + 1;
-            if st.sr_dir.len < need_sr { st.sr_dir.resize(need_sr, -1); }
-            let need_ss = (ctx.sets.len >> 10) + 1;
-            if st.ss_dir.len < need_ss { st.ss_dir.resize(need_ss, -1); }
-            if wi > 0 {
-                for mi in 0..spmd.prev_merged_len {
-                    let sfid = spmd.prev_merged_sfids[mi] as i64;
-                    let wf = st.src_frame_to_wl[sfid] as i64;
-                    if wf >= 0 && wl.frames[wf].discovered {
-                        life_par_sync_validated(p, wl, ctx, st, wf, sfid);
-                    }
-                }
-            }
-            var ser_bi: i64 = 0;
-            loop {
-                let bi = if nthreads > 1 { gp_spmd_claim(nb) } else { ser_bi };
-                ser_bi += 1;
-                if bi < 0 || bi >= nb { break; }
-                let tfirst = ctx.bucket_task_first[bi] as i64;
-                let tcount = ctx.bucket_task_count[bi] as i64;
-                if tcount > 0 {
-                    life_par_val_run_tasks(p, wl, ctx, st, spmd.f0_cells, init_groot_c, tfirst, tcount, out[bi],
-                                           anc_wfids, new_tr_ids, enc_gen, enc_id, cur_gen);
-                }
-            }
-        }
-        gp_barrier();
-        if tid == 0 {
-            spmd.prev_merged_len = 0;
-            if nb >= 2 {
-                let wm = life_par_val_merge(spmd.l, out[0..nb], spmd.prev_merged_sfids, spmd.prev_merged_len);
-                spmd.total_merged += wm;
-                if spmd.l.assumes.len != spmd.last_assumes_len {
-                    life_par_build_assume_csr(spmd.l, spmd.l.frames.len, spmd.fa_first, spmd.fa_count, spmd.fa_ids);
-                    spmd.last_assumes_len = spmd.l.assumes.len;
-                }
-            }
-            if wi + 1 < spmd.wave_cnt {
-                let next_nb = life_par_build_wave_buckets(spmd.l, wi + 1, spmd.max_buckets,
-                                                          spmd.e_first, spmd.e_cnt, spmd.e_to,
-                                                          spmd.scc_id, spmd.scc_head, spmd.scc_next,
-                                                          spmd.scc_h, spmd.own_w, spmd.h_wave, spmd.scc_serial,
-                                                          spmd.bt_first, spmd.bt_count, spmd.task_fids);
-                spmd.actual_buckets = next_nb;
-                for b_i in 0..next_nb {
-                    out[b_i].bucket = b_i;
-                    out[b_i].frame_len = 0; out[b_i].typed_len = 0; out[b_i].eff_len = 0;
-                    out[b_i].as_len = 0; out[b_i].gshr_len = 0; out[b_i].alt_len = 0;
-                    out[b_i].set_len = 0; out[b_i].tup_len = 0; out[b_i].overflow = false;
-                }
-            }
-        }
-        gp_barrier();
+fn gp_life_val_range(ctx: const LifeParValCtx&, out: LifeParValOut[:], begin: i64, end: i64) {
+    for bi in begin..end {
+        life_par_val_worker(ctx, out[bi]);
     }
 }
 
-fn gp_life_val_spmd_dispatch(jobs: i64, spmd: LifeParValSpmd&, out: LifeParValOut[:]) -> bool {
-    gp_life_val_spmd_range(spmd, out, 0, 1);
+fn gp_life_val_dispatch(jobs: i64, ctx: const LifeParValCtx&, out: LifeParValOut[:]) -> bool {
+    gp_life_val_range(ctx, out, 0, out.len);
     return true;
 }
 
@@ -24851,9 +24734,8 @@ recursive fn life_par_dec_val(l: Lifetimes&, out_b: const LifeParValOut&, v: Lif
     return out;
 }
 
-fn life_par_val_merge(l: Lifetimes&, out: const LifeParValOut[:], merged_sfids: i32[>..]&, merged_len: i64&) -> i64 {
+fn life_par_val_merge(l: Lifetimes&, out: const LifeParValOut[:]) -> i64 {
     var merged: i64 = 0;
-    merged_len = 0;
     var new_tr: i64[>..] = [];
     var dec_gen: i32[>..] = [];
     var dec_id: i32[>..] = [];
@@ -24927,9 +24809,6 @@ fn life_par_val_merge(l: Lifetimes&, out: const LifeParValOut[:], merged_sfids: 
             l.frames[sfid].par_val_settled_globs = true;
             l.frames[sfid].validated_global_epoch = -1;
             l.frames[sfid].capture_inputs = -2;
-            if merged_len < merged_sfids.len { merged_sfids[merged_len] = sfid as i32; }
-            else { merged_sfids.push(sfid as i32); }
-            merged_len += 1;
             merged += 1;
         }
     }
@@ -24938,8 +24817,7 @@ fn life_par_val_merge(l: Lifetimes&, out: const LifeParValOut[:], merged_sfids: 
 
 fn life_par_build_assume_csr(l: const Lifetimes&, n_frames: i64,
                              fa_first: i32[>..]&, fa_count: i32[>..]&, fa_ids: i32[>..]&) {
-    if fa_count.len < n_frames { fa_count.resize(n_frames, 0); }
-    for fi in 0..n_frames { fa_count[fi] = 0; }
+    fa_count.resize(n_frames, 0);
     var total_closed: i64 = 0;
     for ai in 0..l.assumes.len {
         let a: const LifeAssume& = l.assumes[ai];
@@ -24948,11 +24826,11 @@ fn life_par_build_assume_csr(l: const Lifetimes&, n_frames: i64,
             total_closed += 1;
         }
     }
-    if fa_first.len < n_frames { fa_first.resize(n_frames, 0); }
+    fa_first.resize(n_frames, 0);
     var fa_cur: i32[>..] = []; fa_cur.resize(n_frames, 0);
     var acc: i32 = 0;
     for fi in 0..n_frames { fa_first[fi] = acc; fa_cur[fi] = acc; acc += fa_count[fi]; }
-    if fa_ids.len < total_closed { fa_ids.resize(total_closed, 0); }
+    fa_ids.resize(total_closed, 0);
     for ai in 0..l.assumes.len {
         let a: const LifeAssume& = l.assumes[ai];
         if a.open == 0 && a.frame >= 0 && (a.frame as i64) < n_frames {
@@ -25251,19 +25129,14 @@ fn life_par_build_wave_buckets(l: const Lifetimes&, wi: i64, max_buckets: i64,
         while j > 0 && b_loads[b_ord[j - 1] as i64] < kl { b_ord[j] = b_ord[j - 1]; j -= 1; }
         b_ord[j] = kb;
     }
-    if bt_first.len < actual_buckets { bt_first.resize(actual_buckets, 0); }
-    if bt_count.len < actual_buckets { bt_count.resize(actual_buckets, 0); }
-    var tot_t: i64 = 0;
-    for nb in 0..actual_buckets { tot_t += raw_count[b_ord[nb] as i64] as i64; }
-    if task_fids.len < tot_t { task_fids.resize(tot_t, 0); }
-    var tpos: i64 = 0;
+    bt_first.clear(); bt_count.clear(); task_fids.clear();
     for nb in 0..actual_buckets {
         let ob_i = b_ord[nb] as i64;
         let rf = raw_first[ob_i] as i64;
         let rc = raw_count[ob_i] as i64;
-        bt_first[nb] = tpos as i32;
-        bt_count[nb] = rc as i32;
-        for k in rf..rf + rc { task_fids[tpos] = raw_fids[k]; tpos += 1; }
+        bt_first.push(task_fids.len as i32);
+        bt_count.push(rc as i32);
+        for k in rf..rf + rc { task_fids.push(raw_fids[k]); }
     }
     return actual_buckets;
 }
@@ -25272,6 +25145,7 @@ fn life_par_validate(p: const Program&, l: Lifetimes&) -> i64 {
     let n_cls = l.class_list.len;
     let n_frames = l.frames.len;
     if p.jobs <= 1 || n_cls < 128 { return 0; }
+
 
     var cycle_head: i32[>..] = []; var is_cyclic: u8[>..] = [];
     var e_first: i32[>..] = []; var e_cnt: i32[>..] = []; var e_to: i32[>..] = [];
@@ -25283,23 +25157,16 @@ fn life_par_validate(p: const Program&, l: Lifetimes&) -> i64 {
     var fa_first: i32[>..] = []; var fa_count: i32[>..] = []; var fa_ids: i32[>..] = [];
     life_par_build_assume_csr(l, n_frames, fa_first, fa_count, fa_ids);
 
-    // Pre-collect frame-0 cells once for all persistent SPMD workers.
-    var f0_cells: i32[>..] = [];
-    var f0c = l.frames[0].first_cell;
-    while f0c >= 0 { f0_cells.push(f0c as i32); f0c = l.cells[f0c].next_frame as i64; }
-
-    // Allocate compact flat output buffers once across all waves.
-    var max_buckets = p.jobs * 2;
-    if max_buckets > 24 { max_buckets = 24; }
-    if max_buckets < p.jobs { max_buckets = p.jobs; }
-    let f_cap = (n_cls * 2) / max_buckets + 256;
-    let t_cap = f_cap * 2 + 128;
-    let e_cap = (l.effects.len * 2) / max_buckets + 1024;
-    let a_cap: i64 = 2048;
-    let g_cap: i64 = 1024;
-    let s_cap = e_cap + 2048;
-    let al_cap = s_cap * 2 + 4096;
-    let tp_cap: i64 = 512;
+    // Allocate right-sized flat output buffers once across all waves.
+    let max_buckets = p.jobs;
+    let f_cap = (n_cls * 2) / max_buckets + 512;
+    let t_cap = f_cap * 2 + 256;
+    let e_cap = (l.effects.len * 3) / (max_buckets * 2) + 4096;
+    let a_cap: i64 = 8192;
+    let g_cap: i64 = 8192;
+    let s_cap = e_cap + 6144;
+    let al_cap = s_cap * 2 + 12288;
+    let tp_cap: i64 = 2048;
     var out_frames: LifeParFrameOut[>..] = []; out_frames.resize(max_buckets * f_cap, LifeParFrameOut {});
     var out_typed: LifeIslTyped[>..] = []; out_typed.resize(max_buckets * t_cap, LifeIslTyped {});
     var out_effs: LifeParEff[>..] = []; out_effs.resize(max_buckets * e_cap, LifeParEff {});
@@ -25324,48 +25191,48 @@ fn life_par_validate(p: const Program&, l: Lifetimes&) -> i64 {
     }
 
     var bt_first: i32[>..] = []; var bt_count: i32[>..] = []; var task_fids: i32[>..] = [];
-    var prev_merged_sfids: i32[>..] = [];
-    let init_nb = life_par_build_wave_buckets(l, 0, max_buckets, e_first, e_cnt, e_to, scc_id, scc_head, scc_next, scc_h, own_w, h_wave, scc_serial, bt_first, bt_count, task_fids);
-    let ctx = LifeParValCtx {
-        program: p,
-        ro: l.ro,
-        roots: l.roots, class_roots: l.class_roots, sets: l.sets, alts: l.alts,
-        cells: l.cells, frames: l.frames, items: l.items,
-        effects: l.effects, assumes: l.assumes,
-        class_heads: l.class_heads, class_keys: l.class_keys,
-        call_sigs: l.call_sigs, call_sig_data: l.call_sig_data,
-        holder_starts: l.holder_starts, holder_counts: l.holder_counts, holder_refs: l.holder_refs,
-        closure_start: l.closure_start, closure_count: l.closure_count, closure_data: l.closure_data,
-        holder_ref_start: l.holder_ref_start, holder_ref_count: l.holder_ref_count, holder_ref_flags: l.holder_ref_flags, holder_ref_elems: l.holder_ref_elems,
-        gs_start: l.gs_start, gs_count: l.gs_count, gs_elems: l.gs_elems,
-        capture_reads: l.capture_reads, contained: l.contained,
-        node_body: l.node_body, bodies: l.bodies, body_globals: l.body_globals,
-        body_calls: l.body_calls, body_owners: l.body_owners, body_captures: l.body_captures,
-        body_glob_bits: l.body_glob_bits,
-        reads: l.reads, read_heads: l.read_heads, span_slots: l.span_slots,
-        frame_assume_first: fa_first, frame_assume_count: fa_count, frame_assume_ids: fa_ids,
-        is_cyclic: is_cyclic, cycle_head: cycle_head,
-        bucket_task_first: bt_first, bucket_task_count: bt_count, task_fids: task_fids,
-        globals_root: l.globals_root, unknown_stores: l.unknown_stores, full_reads: l.full_reads,
-        omit_construct_reads: l.omit_construct_reads, any_defer: l.any_defer, has_captures: l.has_captures, has_byteview: l.has_byteview, has_readonly: l.has_readonly, any_byteview_contents: l.any_byteview_contents,
-        has_global_capture: l.has_global_capture, holder_glob_words: l.holder_glob_words,
-        holder_glob_count: l.holder_glob_cells.len,
-        typed_pressure: l.alts.len > LIFE_TYPED_PRESSURE,
-    };
-    var spmd = LifeParValSpmd {
-        ctx: ctx, l: l,
-        wave_cnt: wave_cnt, max_buckets: max_buckets, actual_buckets: init_nb,
-        last_assumes_len: l.assumes.len,
-        e_first: e_first, e_cnt: e_cnt, e_to: e_to,
-        scc_id: scc_id, scc_head: scc_head, scc_next: scc_next,
-        scc_h: scc_h, own_w: own_w, h_wave: h_wave, scc_serial: scc_serial,
-        fa_first: fa_first, fa_count: fa_count, fa_ids: fa_ids,
-        bt_first: bt_first, bt_count: bt_count, task_fids: task_fids,
-        prev_merged_sfids: prev_merged_sfids,
-        f0_cells: f0_cells,
-    };
-    gp_life_val_spmd_dispatch(p.jobs, spmd, out[..]);
-    return spmd.total_merged;
+    var total_merged: i64 = 0;
+    for wi in 0..wave_cnt {
+        let actual_buckets = life_par_build_wave_buckets(l, wi, max_buckets, e_first, e_cnt, e_to, scc_id, scc_head, scc_next, scc_h, own_w, h_wave, scc_serial, bt_first, bt_count, task_fids);
+        if actual_buckets < 2 { continue; }
+        for nb in 0..actual_buckets {
+            out[nb].bucket = nb;
+            out[nb].frame_len = 0; out[nb].typed_len = 0; out[nb].eff_len = 0;
+            out[nb].as_len = 0; out[nb].gshr_len = 0; out[nb].alt_len = 0;
+            out[nb].set_len = 0; out[nb].tup_len = 0; out[nb].overflow = false;
+        }
+        {
+            let ctx = LifeParValCtx {
+                program: p,
+                ro: l.ro,
+                roots: l.roots, class_roots: l.class_roots, sets: l.sets, alts: l.alts,
+                cells: l.cells, frames: l.frames, items: l.items,
+                effects: l.effects, assumes: l.assumes,
+                class_heads: l.class_heads, class_keys: l.class_keys,
+                call_sigs: l.call_sigs, call_sig_data: l.call_sig_data,
+                holder_starts: l.holder_starts, holder_counts: l.holder_counts, holder_refs: l.holder_refs,
+                closure_start: l.closure_start, closure_count: l.closure_count, closure_data: l.closure_data,
+                holder_ref_start: l.holder_ref_start, holder_ref_count: l.holder_ref_count, holder_ref_flags: l.holder_ref_flags, holder_ref_elems: l.holder_ref_elems,
+                gs_start: l.gs_start, gs_count: l.gs_count, gs_elems: l.gs_elems,
+                capture_reads: l.capture_reads, contained: l.contained,
+                node_body: l.node_body, bodies: l.bodies, body_globals: l.body_globals,
+                body_calls: l.body_calls, body_owners: l.body_owners, body_captures: l.body_captures,
+                body_glob_bits: l.body_glob_bits,
+                reads: l.reads, read_heads: l.read_heads, span_slots: l.span_slots,
+                frame_assume_first: fa_first, frame_assume_count: fa_count, frame_assume_ids: fa_ids,
+                is_cyclic: is_cyclic, cycle_head: cycle_head,
+                bucket_task_first: bt_first, bucket_task_count: bt_count, task_fids: task_fids,
+                globals_root: l.globals_root, unknown_stores: l.unknown_stores, full_reads: l.full_reads,
+                omit_construct_reads: l.omit_construct_reads, any_defer: l.any_defer, has_captures: l.has_captures, has_byteview: l.has_byteview, has_readonly: l.has_readonly, any_byteview_contents: l.any_byteview_contents,
+                has_global_capture: l.has_global_capture, holder_glob_words: l.holder_glob_words,
+                holder_glob_count: l.holder_glob_cells.len,
+                typed_pressure: l.alts.len > LIFE_TYPED_PRESSURE,
+            };
+            gp_life_val_dispatch(p.jobs, ctx, out[0..actual_buckets]);
+        }
+        total_merged += life_par_val_merge(l, out[0..actual_buckets]);
+    }
+    return total_merged;
 }
 
 // Discovery joins shrink sites by array type. For arrays with fixed-size

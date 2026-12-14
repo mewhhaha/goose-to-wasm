@@ -1401,9 +1401,8 @@ fn opt_is_parallel_hook(p: Program&, symbol: i64) -> bool {
            same_bytes(name, "gp_parse_dispatch") || same_bytes(name, "gp_parse_spmd_dispatch") ||
            same_bytes(name, "gp_wasm_dispatch") || same_bytes(name, "gp_cgen_dispatch") ||
            same_bytes(name, "gp_opt_collect_dispatch") || same_bytes(name, "gp_opt_body_dispatch") ||
-           same_bytes(name, "gp_check_dispatch") || same_bytes(name, "gp_check_spmd_dispatch") ||
-           same_bytes(name, "gp_life_dispatch") || same_bytes(name, "gp_life_val_dispatch") ||
-           same_bytes(name, "gp_life_val_spmd_dispatch");
+           same_bytes(name, "gp_check_dispatch") ||
+           same_bytes(name, "gp_life_dispatch") || same_bytes(name, "gp_life_val_dispatch");
 }
 fn opt_is_rec_pure_type(p: Program&, tid: i64) -> bool {
     if tid < 0 || tid >= p.types.len { return false; }
