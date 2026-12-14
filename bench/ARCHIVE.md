@@ -2,6 +2,10 @@
 
 [Current charts](RESULTS.md) · [Benchmark methods](README.md) · [All benchmark files](results/) · [All release files](../selfhost/results/)
 
+## December 14, 2026
+
+- [Next-wave compilation speedups: native overlap, speculative AOT, `opt7`, `safecheck7`, portable `overlap8`/`--slim`, and resident `-O2` daemon](results/2026-12-14/next-wave/README.md)
+
 ## December 13, 2026
 
 - [Lazy activation frames, SROA alias forwarding, and `br_table` dispatch in Direct Wasm](results/2026-12-13/frame-dispatch/README.md)

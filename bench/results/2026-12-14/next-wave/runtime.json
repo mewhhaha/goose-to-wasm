@@ -1,0 +1,66 @@
+{
+  "sorting": {
+    "before_bytes": 69754,
+    "after_bytes": 69754,
+    "wasm_byte_identical": true,
+    "before_insns": 1812621841,
+    "after_insns": 1812622608,
+    "stdout_sha256": "cfed1a4061c2db63"
+  },
+  "sudoku": {
+    "before_bytes": 19406,
+    "after_bytes": 19406,
+    "wasm_byte_identical": true,
+    "before_insns": 47844528,
+    "after_insns": 47843278,
+    "stdout_sha256": "33843957751f7201"
+  },
+  "life": {
+    "before_bytes": 23054,
+    "after_bytes": 23054,
+    "wasm_byte_identical": true,
+    "before_insns": 39879307,
+    "after_insns": 39879451,
+    "stdout_sha256": "f04a69f7117a62b3"
+  },
+  "sieve": {
+    "before_bytes": 16842,
+    "after_bytes": 16842,
+    "wasm_byte_identical": true,
+    "before_insns": 5724127,
+    "after_insns": 5724009,
+    "stdout_sha256": "08895a562abaddd9"
+  },
+  "maze": {
+    "before_bytes": 30812,
+    "after_bytes": 30812,
+    "wasm_byte_identical": true,
+    "before_insns": 1880813,
+    "after_insns": 1880466,
+    "stdout_sha256": "b1b00eaf76b55400"
+  },
+  "vm": {
+    "before_bytes": 23947,
+    "after_bytes": 23947,
+    "wasm_byte_identical": true,
+    "before_insns": 1590797,
+    "after_insns": 1590180,
+    "stdout_sha256": "c0a05690abc2741f"
+  },
+  "tour": {
+    "before_bytes": 23683,
+    "after_bytes": 23683,
+    "wasm_byte_identical": true,
+    "before_insns": 1681551,
+    "after_insns": 1683295,
+    "stdout_sha256": "884fee23ddb2ec4e"
+  },
+  "squares": {
+    "before_bytes": 1018,
+    "after_bytes": 1018,
+    "wasm_byte_identical": true,
+    "before_insns": 1290734,
+    "after_insns": 1291099,
+    "stdout_sha256": "fb4b7bb75a4ba6d1"
+  }
+}

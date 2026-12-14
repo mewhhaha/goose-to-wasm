@@ -1,0 +1,113 @@
+{
+  "pgo_matched": true,
+  "elf_bytes": 19555336,
+  "elf_sha256": "a94e27d92343172876f685c5bd0a3ec50e11e66be200da59b7973957dc4ed65b",
+  "summary": {
+    "before_aot_x64_j8": {
+      "rounds": 5,
+      "median_wall_s": 0.9139,
+      "min_wall_s": 0.8734,
+      "max_wall_s": 0.9445,
+      "median_cpu_s": 4.217,
+      "median_instructions": 36324220057,
+      "median_rss_mib": 1058.1,
+      "median_other_cpus": 2.43
+    },
+    "after_aot_x64_j8": {
+      "rounds": 5,
+      "median_wall_s": 0.7308,
+      "min_wall_s": 0.7229,
+      "max_wall_s": 0.7536,
+      "median_cpu_s": 3.8031,
+      "median_instructions": 34505729850,
+      "median_rss_mib": 1042.6,
+      "median_other_cpus": 2.51
+    }
+  },
+  "runs": {
+    "before_aot_x64_j8": [
+      {
+        "wall": 0.8734,
+        "cpu": 4.0722,
+        "instructions": 36311480605,
+        "rss_kib": 1084816,
+        "other_cpus": 1.93,
+        "round": 1
+      },
+      {
+        "wall": 0.9149,
+        "cpu": 4.217,
+        "instructions": 36325130456,
+        "rss_kib": 1077740,
+        "other_cpus": 2.42,
+        "round": 2
+      },
+      {
+        "wall": 0.9445,
+        "cpu": 4.2265,
+        "instructions": 36322349519,
+        "rss_kib": 1086080,
+        "other_cpus": 3.15,
+        "round": 3
+      },
+      {
+        "wall": 0.9139,
+        "cpu": 4.1979,
+        "instructions": 36327073110,
+        "rss_kib": 1078264,
+        "other_cpus": 2.49,
+        "round": 4
+      },
+      {
+        "wall": 0.9112,
+        "cpu": 4.2251,
+        "instructions": 36324220057,
+        "rss_kib": 1083500,
+        "other_cpus": 2.43,
+        "round": 5
+      }
+    ],
+    "after_aot_x64_j8": [
+      {
+        "wall": 0.7308,
+        "cpu": 3.8031,
+        "instructions": 34501897703,
+        "rss_kib": 1067648,
+        "other_cpus": 2.51,
+        "round": 1
+      },
+      {
+        "wall": 0.7244,
+        "cpu": 3.7395,
+        "instructions": 34501373533,
+        "rss_kib": 1068168,
+        "other_cpus": 2.18,
+        "round": 2
+      },
+      {
+        "wall": 0.7536,
+        "cpu": 3.9305,
+        "instructions": 34510349170,
+        "rss_kib": 1061448,
+        "other_cpus": 2.91,
+        "round": 3
+      },
+      {
+        "wall": 0.7229,
+        "cpu": 3.7162,
+        "instructions": 34516009940,
+        "rss_kib": 1060392,
+        "other_cpus": 2.16,
+        "round": 4
+      },
+      {
+        "wall": 0.7416,
+        "cpu": 3.8486,
+        "instructions": 34505729850,
+        "rss_kib": 1068064,
+        "other_cpus": 2.63,
+        "round": 5
+      }
+    ]
+  }
+}
