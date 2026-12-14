@@ -71,7 +71,7 @@
 +                            scope_functions: i64[>..]&, pool_references: i64[>..]&, defer_validation: bool = false) -> bool {
      if p.types.len == 0 { initialize_types(p); }
      // One table per full check. A watch edit can change the member list in place.
-     if !watch_active && p.tokens.len >= 8192 { c.members.resize(2048, CheckMember {}); }
+     if !watch_active && p.tokens.len >= 8192 { c.members.resize(8192, CheckMember {}); }
 @@ -17598,7 +17598,11 @@
      }
      check_finish_components(p, c);

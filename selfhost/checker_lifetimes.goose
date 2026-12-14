@@ -209,6 +209,8 @@ struct LifeShrinkClean {
     // successful scan. -1 means no omitted local, -2 requires a full scan.
     omitted: i64 = -2, pending_globals: u64 = 0,
 }
+// Immutable AST index: sorted local N_NAME symbols reachable in one statement subtree.
+struct LifeStmtSym { key: i32 = -1, start: i32 = 0, count: i32 = 0 }
 struct LifeGlobalShrinkClean {
     place: i64 = -1, type_id: i64 = -1, epoch: i64 = -1, island_act: i64 = -1,
     frame: i64 = -1, fhash: u64 = 0, outer_fhash: u64 = 0,
@@ -741,6 +743,7 @@ root struct Lifetimes {
     member_read: LifeMemberRead = LifeMemberRead {},
     symbol_last_cell: i32[>..] = [],
     cell_used_gen: i32[>..] = [], cell_used_val: u8[>..] = [], used_after_gen: i32 = 0,
+    stmt_syms: LifeStmtSym[>..] = [], stmt_sym_data: i32[>..] = [], stmt_sym_used: i64 = 0,
 }
 
 fn life_same_effect(l: Lifetimes&, old: const LifeEffect&, effect: const LifeEffect&) -> bool {
@@ -3733,11 +3736,79 @@ fn life_reads_rehash(l: Lifetimes&) {
         l.reads[index].next = l.read_heads[slot]; l.read_heads[slot] = index as i32;
     }
 }
+fn life_stmt_syms_rehash(l: Lifetimes&) {
+    var sz: i64 = 2048; while sz <= 2 * (l.stmt_sym_used + 1) { sz <<= 1; }
+    var old: LifeStmtSym[>..] = []; old.append(l.stmt_syms);
+    l.stmt_syms.clear(); l.stmt_syms.resize(sz, LifeStmtSym {}); let mask = sz - 1;
+    for e in old {
+        if e.key < 0 { continue; }
+        let h = ((e.key as i64) as! u64) * 11400714819323198485;
+        var sl = ((h ^ (h >> 29)) as! i64) & mask;
+        while l.stmt_syms[sl].key >= 0 { sl = (sl + 1) & mask; }
+        l.stmt_syms[sl] = e;
+    }
+}
+fn life_stmt_has_local_sym(p: const Program&, l: Lifetimes&, stmt: i64, sym: i64) -> bool {
+    if 2 * (l.stmt_sym_used + 1) >= l.stmt_syms.len { life_stmt_syms_rehash(l); }
+    let mask = l.stmt_syms.len - 1; let h = (stmt as! u64) * 11400714819323198485;
+    var sl = ((h ^ (h >> 29)) as! i64) & mask; let st32 = stmt as i32; var start: i64 = 0; var cnt: i64 = 0;
+    loop {
+        let e = l.stmt_syms[sl];
+        if e.key < 0 {
+            start = l.stmt_sym_data.len;
+            if l.visited.len < p.nodes.len { l.visited.resize(p.nodes.len, 0); }
+            l.visit += 1; let wbase = l.body_work.len; let rn: const Node& = p.nodes[stmt];
+            if rn.kind == N_NAME {
+                if rn.symbol >= 0 && (p.symbols[rn.symbol].flags & (S_GLOBAL | S_CAPTURE | S_FUNCTION | S_TYPE | S_BUILTIN)) == 0 {
+                    l.stmt_sym_data.push(rn.symbol as i32);
+                }
+            } else if rn.kind != N_FUNCTION && rn.kind != N_FUNCTION_VALUE && rn.kind != N_IMPORT {
+                l.visited[stmt] = l.visit as i32;
+                life_read_child(l, rn.first); life_read_child(l, rn.left); life_read_child(l, rn.right); life_read_child(l, rn.third);
+                var at = wbase;
+                while at < l.body_work.len {
+                    let cur = l.body_work[at]; at += 1; let cn: const Node& = p.nodes[cur]; let ck = cn.kind;
+                    if ck == N_NAME && cn.symbol >= 0 && (p.symbols[cn.symbol].flags & (S_GLOBAL | S_CAPTURE | S_FUNCTION | S_TYPE | S_BUILTIN)) == 0 {
+                        l.stmt_sym_data.push(cn.symbol as i32);
+                    }
+                    life_read_child(l, cn.next);
+                    if ck == N_FUNCTION || ck == N_FUNCTION_VALUE || ck == N_IMPORT { continue; }
+                    life_read_child(l, cn.first); life_read_child(l, cn.left); life_read_child(l, cn.right); life_read_child(l, cn.third);
+                }
+                l.body_work.resize(wbase);
+            }
+            if l.stmt_sym_data.len - start > 1 {
+                l.stmt_sym_data[start..l.stmt_sym_data.len].sort(); var kept = start;
+                for idx in start..l.stmt_sym_data.len {
+                    if idx == start || l.stmt_sym_data[idx] != l.stmt_sym_data[kept - 1] { l.stmt_sym_data[kept] = l.stmt_sym_data[idx]; kept += 1; }
+                }
+                l.stmt_sym_data.resize(kept, 0);
+            }
+            cnt = l.stmt_sym_data.len - start;
+            l.stmt_syms[sl] = LifeStmtSym { key: st32, start: start as i32, count: cnt as i32 };
+            l.stmt_sym_used += 1; break;
+        }
+        if e.key == st32 { start = e.start as i64; cnt = e.count as i64; break; }
+        sl = (sl + 1) & mask;
+    }
+    let s32 = sym as i32;
+    if cnt <= 8 { for i in start..start + cnt { if l.stmt_sym_data[i] == s32 { return true; } } return false; }
+    var lo = start; var hi = start + cnt;
+    while lo < hi { let mid = (lo + hi) >> 1; let v = l.stmt_sym_data[mid]; if v == s32 { return true; } if v < s32 { lo = mid + 1; } else { hi = mid; } }
+    return false;
+}
 fn life_reads_miss(p: const Program&, l: Lifetimes&, node: i64, symbol: i64, bucket: i64, last: i64 = -1) -> bool {
     var answer = false;
     if (p.symbols[symbol].flags & S_CAPTURE) != 0 { answer = life_reads_captured(p, l, life_body_span(p, l, node, last), symbol); }
     else if (p.symbols[symbol].flags & S_GLOBAL) != 0 { answer = life_reads_global(p, l, life_body_span(p, l, node, last), symbol); }
-    else {
+    else if !l.par_val_worker {
+        var cur = node;
+        while cur >= 0 {
+            if life_stmt_has_local_sym(p, l, cur, symbol) { answer = true; break; }
+            if cur == last { break; }
+            cur = p.nodes[cur].next;
+        }
+    } else {
         if l.par_val_worker { life_par_vis_begin(l); }
         else if l.visited.len < p.nodes.len { l.visited.resize(p.nodes.len, 0); }
         l.visit += 1;
@@ -24474,6 +24545,8 @@ fn life_par_val_worker(ctx: const LifeParValCtx&, out_b: LifeParValOut&) {
     };
     let tc = p.types.len;
     wl.symbol_cells.resize(p.symbols.len, -1);
+    wl.symbol_last_cell.resize(p.symbols.len, -1);
+    wl.contains_l1.resize(4096, LifePairSlot {});
     wl.effect_heads.resize(1024, -1);
     wl.holder_glob_cells.resize(ctx.holder_glob_count, -1);
     wl.live_glob_holder_bits.resize(ctx.holder_glob_words, 0);

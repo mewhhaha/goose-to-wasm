@@ -29,7 +29,7 @@ fn ws_program_clear(p: Program&) {
     p.region_profile.clear(); ident_pool_reset(p.idents); p.ident_count = 0;
     p.cache_probes.clear(); p.cache_probe_text.clear();
     p.entry = -1; p.first_decl_source = -1;
-    p.saw_inline_checkfree = false; p.has_checked_checkfree = false;
+    p.saw_inline_checkfree = false; p.has_checked_checkfree = false; p.any_linear_type = false;
     p.lifetime_ns = 0; p.unwinding = false; p.leaving_marked = false;
     p.record_cache_deps = false;
     p.cache_dir_start = 0; p.cache_dir_len = 0;
