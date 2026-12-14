@@ -165,13 +165,14 @@
      var messages: u8[>..] = [];
      var type_buckets: TypeBucket[>..] = []; var type_links: TypeLink[>..] = [];
      var type_scan_marks: i64[>..] = []; var token_columns: TokenColumn[>..] = [];
-@@ -2410,15 +2434,22 @@
+@@ -2410,15 +2434,23 @@
      p.region_stats = o.region_stats; p.bundled_host = o.bundled_host;
  
      var bytes: u8[>..] = [];
 +    let hw = hardware_threads();
-+    cg_pipeline_allowed = o.jobs >= 3 && hw >= 3;
-+    cg_split_budget = if o.jobs >= 3 && hw >= 3 { min(o.jobs, hw) - 2 } else { 0 };
++    let eff_jobs = if o.jobs == 0 && p.nodes.len >= 32768 { min(hw, 6) } else { o.jobs };
++    cg_pipeline_allowed = eff_jobs >= 3 && hw >= 3;
++    cg_split_budget = if eff_jobs >= 3 && hw >= 3 { min(eff_jobs, hw) - 2 } else { 0 };
 +    opt_defer_bounds_allowed = cg_split_budget >= 1;
      p.emission_needs_proof = false;
      let start = clock_ns();

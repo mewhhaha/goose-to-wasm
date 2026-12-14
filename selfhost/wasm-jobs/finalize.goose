@@ -112,9 +112,11 @@ fn cg_spawn_fin0() -> i64 { return thread_spawn_contained(cg_finalize_bodies); }
 var cg_split_budget: i64 = 0;
 let CG_SPLIT_BLOCK: i64 = 16;
 
-inline fn cg_cs_block_owner(blk: i64, mode: i64) -> i64 {
-    if mode == 2 { return blk & 1; }
-    return if ((blk * 8) % 15) >= 7 { 1 } else { 0 };
+inline fn cg_cs_block_owner(blk: i64, n_workers: i64) -> i64 {
+    if n_workers <= 1 { return if ((blk * 8) % 15) >= 7 { 1 } else { 0 }; }
+    if n_workers == 2 { return if (blk & 3) != 0 { 1 } else { 0 }; }
+    if n_workers == 3 { return if (blk % 6) != 0 { 1 } else { 0 }; }
+    return if (blk % 10) != 0 { 1 } else { 0 };
 }
 
 struct CgCsModHdr {
@@ -510,18 +512,23 @@ fn cg_emit_patched_body_direct(bodies: u8[>..]&, body: u8[:], fixups: const CgFi
     if copied < body.len { wb_raw(bodies, body[copied..]); }
 }
 
-fn cg_cs_replay_chunk(p: Program&, m: CgModule&, chunk: const CgCsChunk&, bodies: u8[>..]&,
-                      resolved: i64[>..]&, fix_vals: i64[>..]&, cur: i64&) -> bool {
-    let data = chunk.data[..];
-    var results, ok1 = from_bytes<WasmBodyResult[>..]>(data[..chunk.e_res]);
-    let body_all = data[chunk.e_res..chunk.e_body];
-    var calls, ok2 = from_bytes<RegionCall[>..]>(data[chunk.e_body..chunk.e_calls]);
-    var reqs_all, ok3 = from_bytes<CgDeferredReq[>..]>(data[chunk.e_calls..chunk.e_reqs]);
-    let pay_all = data[chunk.e_reqs..chunk.e_pay];
-    var fix_all, ok4 = from_bytes<CgFixup[>..]>(data[chunk.e_pay..]);
+struct CgCsPending {
+    first: i64 = 0, start: i64 = 0, len: i64 = 0,
+    publishes: bool = false, failed: bool = false,
+    e_res: i64 = 0, e_body: i64 = 0, e_calls: i64 = 0, e_reqs: i64 = 0, e_pay: i64 = 0,
+}
+
+fn cg_cs_replay_raw(p: Program&, m: CgModule&, first: i64, e_res: i64, e_body: i64, e_calls: i64, e_reqs: i64, e_pay: i64,
+                    data: const u8[:], bodies: u8[>..]&, resolved: i64[>..]&, fix_vals: i64[>..]&, cur: i64&) -> bool {
+    var results, ok1 = from_bytes<WasmBodyResult[>..]>(data[..e_res]);
+    let body_all = data[e_res..e_body];
+    var calls, ok2 = from_bytes<RegionCall[>..]>(data[e_body..e_calls]);
+    var reqs_all, ok3 = from_bytes<CgDeferredReq[>..]>(data[e_calls..e_reqs]);
+    let pay_all = data[e_reqs..e_pay];
+    var fix_all, ok4 = from_bytes<CgFixup[>..]>(data[e_pay..]);
     if !ok1 || !ok2 || !ok3 || !ok4 { return false; }
     if results.len == 0 { return true; }
-    if chunk.first != cur { return false; }
+    if first != cur { return false; }
     var b_off: i64 = 0; var c_off: i64 = 0; var r_off: i64 = 0; var p_off: i64 = 0; var f_off: i64 = 0;
     for result in results {
         let index = cur;
@@ -549,15 +556,48 @@ fn cg_cs_replay_chunk(p: Program&, m: CgModule&, chunk: const CgCsChunk&, bodies
 }
 
 fn cg_cs_recv_and_replay(p: Program&, m: CgModule&, bodies: u8[>..]&,
+                         pending_hdrs: CgCsPending[>..]&, pending_data: u8[>..]&, w_inflight: i64&,
                          resolved: i64[>..]&, fix_vals: i64[>..]&, cur: i64&, b_end: i64) -> bool {
-    let chunk, got = cg_cs_recv_chunk();
-    if !got { return false; }
-    let ok = cg_cs_replay_chunk(p, m, chunk, bodies, resolved, fix_vals, cur);
-    if !ok || chunk.failed || chunk.publishes || cur != b_end {
-        if chunk.publishes && m.omit_publications { m.publication_required = true; }
-        return false;
+    var pi: i64 = -1;
+    for i in 0..pending_hdrs.len {
+        if pending_hdrs[i].first == cur { pi = i; break; }
     }
-    return true;
+    if pi >= 0 {
+        let ph = pending_hdrs[pi];
+        let ok = cg_cs_replay_raw(p, m, ph.first, ph.e_res, ph.e_body, ph.e_calls, ph.e_reqs, ph.e_pay,
+                                  pending_data[ph.start..ph.start + ph.len], bodies, resolved, fix_vals, cur);
+        let last = pending_hdrs.len - 1;
+        if pi != last { pending_hdrs[pi] = pending_hdrs[last]; }
+        pending_hdrs.resize(last, CgCsPending {});
+        if pending_hdrs.len == 0 { pending_data.clear(); }
+        if !ok || ph.failed || ph.publishes || cur != b_end {
+            if ph.publishes && m.omit_publications { m.publication_required = true; }
+            return false;
+        }
+        return true;
+    }
+    while true {
+        let chunk, got = cg_cs_recv_chunk();
+        if !got { return false; }
+        w_inflight -= 1;
+        if chunk.first == cur {
+            let ok = cg_cs_replay_raw(p, m, chunk.first, chunk.e_res, chunk.e_body, chunk.e_calls, chunk.e_reqs, chunk.e_pay,
+                                      chunk.data[..], bodies, resolved, fix_vals, cur);
+            if !ok || chunk.failed || chunk.publishes || cur != b_end {
+                if chunk.publishes && m.omit_publications { m.publication_required = true; }
+                return false;
+            }
+            return true;
+        }
+        let dstart = pending_data.len;
+        pending_data.append(chunk.data);
+        pending_hdrs.push(CgCsPending {
+            first: chunk.first, start: dstart, len: chunk.data.len,
+            publishes: chunk.publishes, failed: chunk.failed,
+            e_res: chunk.e_res, e_body: chunk.e_body, e_calls: chunk.e_calls, e_reqs: chunk.e_reqs, e_pay: chunk.e_pay,
+        });
+    }
+    return false;
 }
 
 inline fn cg_cs_map_lookup(keys: const i32[:], vals: const i32[:], mask: i64, old: i64) -> i64 {
@@ -1022,10 +1062,10 @@ fn cg_cs_pack_and_send_batch(p: const Program&, m: const CgModule&,
 }
 
 // Scoped helper: builds compact declaration stubs (~2.7 MB) and compact stub_text (~20 KB),
-// spawning Worker-1 with p.symbols/p.types/m.functions directly via --wasm-worker-arrays.
-fn cg_cs_build_and_spawn(p: Program&, m: const CgModule&, run_bounds: bool,
-                         stub_remap: i32[>..]&, src_info: i64[>..]&,
-                         out_stub_len: i64&, out_stub_tok_len: i64&, out_stub_text_len: i64&) -> i64 {
+// spawning n_workers work-stealing instances of cg_cs_worker sharing the MPMC batch/chunk queues.
+fn cg_cs_build_and_spawn(p: Program&, m: const CgModule&, run_bounds: bool, n_workers: i64,
+                         stub_remap: i32[>..]&, src_info: i64[>..]&, tids: i64[>..]&,
+                         out_stub_len: i64&, out_stub_tok_len: i64&, out_stub_text_len: i64&) {
     var src_max_line: i32[>..] = []; src_max_line.resize(p.sources.len, 0);
     var max_src_tok: i64 = 0;
     for s in 0..p.sources.len {
@@ -1217,24 +1257,28 @@ fn cg_cs_build_and_spawn(p: Program&, m: const CgModule&, run_bounds: bool,
     cg_pack_raw(meta, sym_dummy);
 
     if !run_bounds { opt_deferred_clear(); }
-    return thread_spawn_contained(cg_cs_worker,
-        meta, stub_nodes, p.symbols, p.types, stub_text, m.functions, opt_deferred_facts);
+    for _wi in 0..n_workers {
+        let tid = thread_spawn_contained(cg_cs_worker,
+            meta, stub_nodes, p.symbols, p.types, stub_text, m.functions, opt_deferred_facts);
+        if tid < 0 { break; }
+        tids.push(tid);
+    }
 }
 
-fn cg_cs_prefetch(p: const Program&, m: const CgModule&, mode: i64, n_fns: i64, n_blocks: i64,
-                  pack_blk: i64&, w1_inflight: i64&, stub_remap: i32[>..]&, src_info: const i64[:],
+fn cg_cs_prefetch(p: const Program&, m: const CgModule&, n_workers: i64, prefetch_lim: i64, n_fns: i64, n_blocks: i64,
+                  pack_blk: i64&, w_inflight: i64&, pending_cnt: i64, stub_remap: i32[>..]&, src_info: const i64[:],
                   b_nodes: Node[>..]&, b_reg: u8[>..]&, b_src_old: i32[>..]&, b_old_ids: i32[>..]&,
                   b_extras: NodeExtra[>..]&, b_tokens: Token[>..]&, b_text: u8[>..]&, b_sites: InlineSite[>..]&,
                   b_snext: i32[>..]&, b_has_break: i32[>..]&, b_ints: i32[>..]&,
                   stub_len: i64, stub_tok_len: i64, stub_text_len: i64, site_min_node: i64, run_bounds: bool) -> bool {
-    while pack_blk < n_blocks && w1_inflight < 2 {
-        if cg_cs_block_owner(pack_blk, mode) == 1 {
+    while pack_blk < n_blocks && w_inflight + pending_cnt < prefetch_lim {
+        if cg_cs_block_owner(pack_blk, n_workers) == 1 {
             let ps = pack_blk * CG_SPLIT_BLOCK;
             let pe = min(n_fns, ps + CG_SPLIT_BLOCK);
             if !cg_cs_pack_and_send_batch(p, m, stub_remap, src_info,
                 b_nodes, b_reg, b_src_old, b_old_ids, b_extras, b_tokens, b_text, b_sites, b_snext, b_has_break, b_ints,
                 stub_len, stub_tok_len, stub_text_len, site_min_node, ps, pe, run_bounds) { return false; }
-            w1_inflight += 1;
+            w_inflight += 1;
         }
         pack_blk += 1;
     }
@@ -1243,25 +1287,24 @@ fn cg_cs_prefetch(p: const Program&, m: const CgModule&, mode: i64, n_fns: i64, 
 
 fn cg_cs_emit_bodies(p: Program&, m: CgModule&, bodies: u8[>..]&, slots: CgSlot[>..]&, emit_scratch: CgEmitScratch&) {
     let n_fns = m.functions.len;
-    let use_fin0 = cg_split_budget >= 2;
-    let mode: i64 = if use_fin0 { 2 } else { 1 };
+    let want_workers: i64 = if cg_split_budget >= 4 { 4 } else if cg_split_budget >= 1 { cg_split_budget } else { 1 };
     let run_bounds = opt_deferred_active;
 
     var stub_remap: i32[>..] = []; stub_remap.resize(p.nodes.len, -1);
     var src_info: i64[>..] = [];
+    var tids: i64[>..] = [];
     var stub_len: i64 = 0; var stub_tok_len: i64 = 0; var stub_text_len: i64 = 0;
-    let tid1 = cg_cs_build_and_spawn(p, m, run_bounds, stub_remap, src_info,
-                                     stub_len, stub_tok_len, stub_text_len);
+    cg_cs_build_and_spawn(p, m, run_bounds, want_workers, stub_remap, src_info, tids,
+                          stub_len, stub_tok_len, stub_text_len);
+    let n_workers = tids.len;
     var var_elems: bool[>..] = [];
     if run_bounds { opt_build_variable_elements(p, var_elems); }
     var e0_tasks: i64[>..] = [];
     let body: u8[>..]& = emit_scratch.body;
 
     var cur: i64 = 0;
-    var fallback = tid1 < 0;
-    var w1_finalized: i64 = 0;
-    var fin0_received: i64 = 0;
-    var fin0_tid: i64 = -1;
+    var fallback = n_workers == 0;
+    var w_finalized: i64 = 0;
 
     if !fallback {
         var b_nodes: Node[>..] = []; var b_reg: u8[>..] = []; var b_extras: NodeExtra[>..] = [];
@@ -1272,30 +1315,24 @@ fn cg_cs_emit_bodies(p: Program&, m: CgModule&, bodies: u8[>..]&, slots: CgSlot[
         b_src_old.resize(12288, 0); b_old_ids.resize(12288, 0);
         let site_min_node: i64 = if p.inline_sites.len > 0 { p.inline_sites[0].first } else { 4611686018427387903 };
 
-        fin0_tid = if use_fin0 { cg_spawn_fin0() } else { -1 };
-        emit_scratch.pipeline = fin0_tid >= 0;
-        cg_fin_clear();
-        var deferred_bodies: u8[>..] = [];
-
         let n_blocks = (n_fns + CG_SPLIT_BLOCK - 1) / CG_SPLIT_BLOCK;
+        let prefetch_lim = n_workers * 2;
         var pack_blk: i64 = 0;
-        var w1_inflight: i64 = 0;
+        var w_inflight: i64 = 0;
+        var pending_hdrs: CgCsPending[>..] = [];
+        var pending_data: u8[>..] = [];
         var resolved: i64[>..] = []; var fix_vals: i64[>..] = [];
 
-        if !cg_cs_prefetch(p, m, mode, n_fns, n_blocks, pack_blk, w1_inflight, stub_remap, src_info[..],
+        if !cg_cs_prefetch(p, m, n_workers, prefetch_lim, n_fns, n_blocks, pack_blk, w_inflight, pending_hdrs.len, stub_remap, src_info[..],
                            b_nodes, b_reg, b_src_old, b_old_ids, b_extras, b_tokens, b_text, b_sites, b_snext, b_has_break, b_ints,
                            stub_len, stub_tok_len, stub_text_len, site_min_node, run_bounds) { fallback = true; }
 
         for blk in 0..n_blocks {
             if fallback { break; }
-            let owner = cg_cs_block_owner(blk, mode);
+            let owner = cg_cs_block_owner(blk, n_workers);
             let b_start = blk * CG_SPLIT_BLOCK;
             let b_end = min(n_fns, b_start + CG_SPLIT_BLOCK);
             if owner == 0 {
-                if fin0_tid >= 0 {
-                    while cg_fin_inflight > 0 { fin0_received += cg_receive_bodies(bodies); cg_fin_inflight -= 1; }
-                    if deferred_bodies.len > 0 { bodies.append(deferred_bodies); deferred_bodies.clear(); }
-                }
                 if run_bounds {
                     e0_tasks.clear();
                     for index in b_start..b_end {
@@ -1316,47 +1353,35 @@ fn cg_cs_emit_bodies(p: Program&, m: CgModule&, bodies: u8[>..]&, slots: CgSlot[
                         fallback = true;
                         break;
                     }
-                    if fin0_tid < 0 { wb_u(bodies, body.len); wb_raw(bodies, body); }
-                    else if cg_fin_inflight >= 2 { fin0_received += cg_receive_bodies(bodies); cg_fin_inflight -= 1; }
+                    wb_u(bodies, body.len); wb_raw(bodies, body);
                     cur = index + 1;
                 }
-                if !fallback && fin0_tid >= 0 { cg_fin_flush(); }
             } else {
-                w1_inflight -= 1;
                 let pre_cur = cur;
-                let ok = if fin0_tid >= 0 {
-                    cg_cs_recv_and_replay(p, m, deferred_bodies, resolved, fix_vals, cur, b_end)
-                } else {
-                    cg_cs_recv_and_replay(p, m, bodies, resolved, fix_vals, cur, b_end)
-                };
-                w1_finalized += cur - pre_cur;
+                let ok = cg_cs_recv_and_replay(p, m, bodies, pending_hdrs, pending_data, w_inflight, resolved, fix_vals, cur, b_end);
+                w_finalized += cur - pre_cur;
                 if !ok { fallback = true; break; }
-                if !cg_cs_prefetch(p, m, mode, n_fns, n_blocks, pack_blk, w1_inflight, stub_remap, src_info[..],
+                if !cg_cs_prefetch(p, m, n_workers, prefetch_lim, n_fns, n_blocks, pack_blk, w_inflight, pending_hdrs.len, stub_remap, src_info[..],
                                    b_nodes, b_reg, b_src_old, b_old_ids, b_extras, b_tokens, b_text, b_sites, b_snext, b_has_break, b_ints,
                                    stub_len, stub_tok_len, stub_text_len, site_min_node, run_bounds) { fallback = true; break; }
             }
         }
 
-        // Cleanly shut down Fin-0 and Worker-1.
-        if fin0_tid >= 0 {
-            emit_scratch.pipeline = false;
-            cg_fin_flush();
-            assert(qput(CgFinBatch {}));
-            var ferr: u8[>..] = [];
-            assert(thread_wait(fin0_tid, ferr));
-            while cg_fin_inflight > 0 { fin0_received += cg_receive_bodies(bodies); cg_fin_inflight -= 1; }
-            if deferred_bodies.len > 0 { bodies.append(deferred_bodies); deferred_bodies.clear(); }
-        }
-        while w1_inflight > 0 {
+        // Cleanly drain in-flight chunks and shut down Worker-1..K.
+        while w_inflight > 0 {
             let _, got = cg_cs_recv_chunk();
-            w1_inflight -= 1;
             if !got { break; }
+            w_inflight -= 1;
         }
-        let _ = cg_cs_pack_and_send_batch(p, m, stub_remap, src_info[..],
-            b_nodes, b_reg, b_src_old, b_old_ids, b_extras, b_tokens, b_text, b_sites, b_snext, b_has_break, b_ints,
-            stub_len, stub_tok_len, stub_text_len, site_min_node, -1, -1, false);
-        var werr: u8[>..] = [];
-        let _ = thread_wait(tid1, werr);
+        for _wi in 0..tids.len {
+            let _ = cg_cs_pack_and_send_batch(p, m, stub_remap, src_info[..],
+                b_nodes, b_reg, b_src_old, b_old_ids, b_extras, b_tokens, b_text, b_sites, b_snext, b_has_break, b_ints,
+                stub_len, stub_tok_len, stub_text_len, site_min_node, -1, -1, false);
+        }
+        for tid in tids {
+            var werr: u8[>..] = [];
+            let _ = thread_wait(tid, werr);
+        }
     }
 
     if fallback && !m.publication_required {
@@ -1383,6 +1408,6 @@ fn cg_cs_emit_bodies(p: Program&, m: CgModule&, bodies: u8[>..]&, slots: CgSlot[
     if !m.publication_required { opt_deferred_clear(); }
     if !m.publication_required && !fallback {
         assert(cur == n_fns);
-        cg_finalized = if fin0_tid >= 0 { fin0_received + w1_finalized } else { w1_finalized };
+        cg_finalized = w_finalized;
     }
 }
