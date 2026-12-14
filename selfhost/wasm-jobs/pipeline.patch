@@ -8,10 +8,10 @@
      events: WbEvent[>..]&,
      code: u8[>..]&, body: u8[>..]&, locals: i64[>..]&, addresses: CgFrameAddress[>..]&,
      labels: i64[>..]&, exits: CgExit[>..]&, results: i64[>..]&, destinations: i64[>..]&,
-@@ -8143,6 +8144,13 @@
-         }
+@@ -9605,6 +9606,13 @@
+         scratch.code.append(scratch.body); scratch.body.clear();
      }
-     scratch.code.append(scratch.body); scratch.body.clear();
+     // Both branches above already merged scratch.body into scratch.code.
 +    if scratch.pipeline {
 +        // Only the sequential emitter can hand off fully resolved bodies.
 +        assert(!m.batch.active && m.batch.fixups_len == 0);

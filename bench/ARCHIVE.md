@@ -4,6 +4,8 @@
 
 ## December 13, 2026
 
+- [Lazy activation frames, SROA alias forwarding, and `br_table` dispatch in Direct Wasm](results/2026-12-13/frame-dispatch/README.md)
+
 - [Faster parser, type checking, lifetime prep fusion, and Wasm emission](results/2026-12-13/prep-fusion/README.md)
 
 - [Fewer repeated walks in the compiler](results/2026-12-13/scans/README.md)

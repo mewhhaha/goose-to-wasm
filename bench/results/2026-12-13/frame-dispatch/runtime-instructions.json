@@ -1,0 +1,87 @@
+{
+  "note": "Deterministic perf_event_open user-mode instructions via pre-cached dr20 (wtime-aot) at -O2 --wasm-memory64 --wasm-outline --wasm-max-pages 4096. All 10 programs matched pinned output SHA-256.",
+  "before_compiler_sha256": "93bcb8624c5f214a44214eab872544d6008b44df42689c0ac363575c2b36a6ea",
+  "after_compiler_sha256": "5f098e160fcc5f5eff6f383ea2992c911248668473e2d6667fad14b15b275de6",
+  "cases": {
+    "squares": {
+      "before_ins": 988659,
+      "after_ins": 994597,
+      "delta_pct": 0.601,
+      "before_bytes": 923,
+      "after_bytes": 1021,
+      "output_sha256": "fb4b7bb75a4ba6d156b72b0438797bcf302022d5f69a07c3c82561dfe98b9bbc"
+    },
+    "sieve": {
+      "before_ins": 5417218,
+      "after_ins": 5431028,
+      "delta_pct": 0.255,
+      "before_bytes": 16719,
+      "after_bytes": 16842,
+      "output_sha256": "08895a562abaddd9d176a6466d508dfc034521cf8c32815a1d6b85cc0851c446"
+    },
+    "sudoku": {
+      "before_ins": 49716504,
+      "after_ins": 47563657,
+      "delta_pct": -4.33,
+      "before_bytes": 19725,
+      "after_bytes": 19409,
+      "output_sha256": "33843957751f720192c57d9ca0ad5d0d811213faf261308cce54c54dbfb3dfcf"
+    },
+    "vm": {
+      "before_ins": 1291961,
+      "after_ins": 1303458,
+      "delta_pct": 0.89,
+      "before_bytes": 23775,
+      "after_bytes": 23947,
+      "output_sha256": "c0a05690abc2741f2065959a2b5edb63ed66b6c714b7dca7aaa542e553436561"
+    },
+    "life": {
+      "before_ins": 39594280,
+      "after_ins": 39711782,
+      "delta_pct": 0.297,
+      "before_bytes": 22972,
+      "after_bytes": 23054,
+      "output_sha256": "f04a69f7117a62b3c8db5c5fc276dfca51886de77662206d502f26de3ef78008"
+    },
+    "tour": {
+      "before_ins": 1380054,
+      "after_ins": 1390025,
+      "delta_pct": 0.723,
+      "before_bytes": 23448,
+      "after_bytes": 23683,
+      "output_sha256": "884fee23ddb2ec4e79a2fae5d2fab27ada0c58add3827a969cdcb0a500234ccf"
+    },
+    "maze": {
+      "before_ins": 1577160,
+      "after_ins": 1606458,
+      "delta_pct": 1.858,
+      "before_bytes": 30929,
+      "after_bytes": 30812,
+      "output_sha256": "b1b00eaf76b55400c358a12718c6128d683302226631943e7b00bebd6e5fe46e"
+    },
+    "sorting": {
+      "before_ins": 1812389432,
+      "after_ins": 1812357502,
+      "delta_pct": -0.002,
+      "before_bytes": 71118,
+      "after_bytes": 69754,
+      "output_sha256": "cfed1a4061c2db639e7fad2c677cf6444b96d4a42740426746e34d1bd1be9341"
+    },
+    "push": {
+      "before_ins": 141982579,
+      "after_ins": 142008799,
+      "delta_pct": 0.018,
+      "before_bytes": 1254,
+      "after_bytes": 1334,
+      "output_sha256": "24013858c8060aa6472e03741b28b236b84489c95cc5453777ba35eb4c0b6822"
+    },
+    "bytes": {
+      "before_ins": 150251590,
+      "after_ins": 150260303,
+      "delta_pct": 0.006,
+      "before_bytes": 1702,
+      "after_bytes": 1778,
+      "output_sha256": "6aace03269533a0e15ea69cf931cea0f5f661aa66f50a0ed584571d0eb74dc3f"
+    }
+  }
+}
