@@ -1,6 +1,8 @@
 /* Native thread pool for deterministic parallel compiler stages.
    Built over the pinned Goose runtime thread API (gs_thread_start,
-   gs_thread_wait, gs_hardware_threads) so native/runtime files stay untouched. */
+   gs_thread_wait, gs_hardware_threads) so native/runtime files stay untouched.
+   Supports two independent pools (pool 0: main/frontend/lifetimes,
+   pool 1: overlap backend) so both sides can run multi-core simultaneously. */
 #if GS_NEED_THREADS
 #ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
@@ -39,11 +41,17 @@ typedef pthread_cond_t GPoolCond;
 #endif
 
 #define G_CPOOL_MAX_WORKERS 31
+#define G_CPOOL_COUNT 2
 
 typedef struct {
     GRef ctx;
     GSlice out;
 } GPoolCall2;
+
+typedef struct {
+    int64_t pool_id;
+    int64_t slot;
+} GPoolWorkerArg;
 
 typedef void (*GPoolRangeFn)(int64_t g_base, const void *pkt, int64_t begin, int64_t end);
 
@@ -55,8 +63,8 @@ typedef struct {
     GPoolCond barrier_cv;
     uint64_t barrier_gen;
     int64_t barrier_arrived;
+    int64_t spmd_next;
     int initialized;
-    int shutdown_registered;
     int stop;
     int in_flight;
     int spmd_mode;
@@ -78,42 +86,74 @@ typedef struct {
     void *main_gl;
 } GCompilerPool;
 
-G_SHARED GCompilerPool g_cpool;
+G_SHARED GCompilerPool g_cpools[G_CPOOL_COUNT];
+G_SHARED int g_cpool_shutdown_registered;
+G_SHARED GS_TLS int g_cpool_id;
 
 static int64_t g_cpool_default_jobs(void) {
     int64_t n = gs_hardware_threads();
     if (n < 1) n = 1;
-    if (n > 8) n = 8;
+    if (n > 16) n = 16;
     if (n > G_CPOOL_MAX_WORKERS + 1) n = G_CPOOL_MAX_WORKERS + 1;
     return n;
 }
 
+static void g_cpool_init_one(GCompilerPool *pool, int64_t worker_regions) {
+    if (pool->initialized) return;
+    g_cp_mutex_init(&pool->lock);
+    g_cp_cond_init(&pool->work_cv);
+    g_cp_cond_init(&pool->done_cv);
+    g_cp_mutex_init(&pool->barrier_lock);
+    g_cp_cond_init(&pool->barrier_cv);
+    pool->worker_regions = worker_regions;
+    pool->initialized = 1;
+}
+
+static void g_cpool_shutdown(void);
+
 static void g_cpool_init(int64_t worker_regions) {
-    if (g_cpool.initialized) return;
-    g_cp_mutex_init(&g_cpool.lock);
-    g_cp_cond_init(&g_cpool.work_cv);
-    g_cp_cond_init(&g_cpool.done_cv);
-    g_cp_mutex_init(&g_cpool.barrier_lock);
-    g_cp_cond_init(&g_cpool.barrier_cv);
-    g_cpool.worker_regions = worker_regions;
-    g_cpool.initialized = 1;
+    for (int i = 0; i < G_CPOOL_COUNT; i++) {
+        g_cpool_init_one(&g_cpools[i], worker_regions);
+    }
+    g_cpool_id = 0;
+    if (!g_cpool_shutdown_registered) {
+        g_cpool_shutdown_registered = 1;
+        atexit(g_cpool_shutdown);
+    }
 }
 
 static void g_cpool_barrier(void) {
-    if (!g_cpool.initialized || !g_cpool.spmd_mode || g_cpool.spmd_count <= 1) return;
-    g_cp_mutex_lock(&g_cpool.barrier_lock);
-    uint64_t gen = g_cpool.barrier_gen;
-    g_cpool.barrier_arrived++;
-    if (g_cpool.barrier_arrived == g_cpool.spmd_count) {
-        g_cpool.barrier_arrived = 0;
-        g_cpool.barrier_gen = gen + 1;
-        g_cp_cond_broadcast(&g_cpool.barrier_cv);
+    int pid = g_cpool_id;
+    if (pid < 0 || pid >= G_CPOOL_COUNT) pid = 0;
+    GCompilerPool *pool = &g_cpools[pid];
+    if (!pool->initialized || !pool->spmd_mode || pool->spmd_count <= 1) return;
+    g_cp_mutex_lock(&pool->barrier_lock);
+    uint64_t gen = pool->barrier_gen;
+    pool->barrier_arrived++;
+    if (pool->barrier_arrived == pool->spmd_count) {
+        pool->barrier_arrived = 0;
+        pool->spmd_next = 0;
+        pool->barrier_gen = gen + 1;
+        g_cp_cond_broadcast(&pool->barrier_cv);
     } else {
-        while (g_cpool.barrier_gen == gen) {
-            g_cp_cond_wait(&g_cpool.barrier_cv, &g_cpool.barrier_lock);
+        while (pool->barrier_gen == gen) {
+            g_cp_cond_wait(&pool->barrier_cv, &pool->barrier_lock);
         }
     }
-    g_cp_mutex_unlock(&g_cpool.barrier_lock);
+    g_cp_mutex_unlock(&pool->barrier_lock);
+}
+
+static int64_t g_cpool_spmd_claim(int64_t total) {
+    int pid = g_cpool_id;
+    if (pid < 0 || pid >= G_CPOOL_COUNT) pid = 0;
+    GCompilerPool *pool = &g_cpools[pid];
+    if (!pool->initialized || !pool->spmd_mode || total <= 0) return -1;
+#if defined(_MSC_VER) && !defined(__clang__)
+    int64_t idx = InterlockedExchangeAdd64(&pool->spmd_next, 1);
+#else
+    int64_t idx = __atomic_fetch_add(&pool->spmd_next, 1, __ATOMIC_ACQ_REL);
+#endif
+    return idx < total ? idx : -1;
 }
 
 #ifdef __linux__
@@ -178,21 +218,21 @@ static void g_cpool_grow_array(GRef ref, int64_t width, int64_t new_len) {
 #endif
 }
 
-static int64_t g_cpool_take_chunk(int64_t *out_end) {
-    int64_t begin = g_cpool.next_index;
-    int64_t total = g_cpool.total;
+static int64_t g_cpool_take_chunk(GCompilerPool *pool, int64_t *out_end) {
+    int64_t begin = pool->next_index;
+    int64_t total = pool->total;
     if (begin >= total) {
         *out_end = begin;
         return begin;
     }
     int64_t rem = total - begin;
-    int64_t denom = g_cpool.participants * 2;
+    int64_t denom = pool->participants * 2;
     int64_t step = denom > 0 ? rem / denom : 1;
     if (step < 1) step = 1;
-    if (step > g_cpool.chunk_size) step = g_cpool.chunk_size;
+    if (step > pool->chunk_size) step = pool->chunk_size;
     int64_t end = begin + step;
     if (end > total) end = total;
-    g_cpool.next_index = end;
+    pool->next_index = end;
     *out_end = end;
     return begin;
 }
@@ -203,46 +243,51 @@ static void g_cpool_worker_release(void) {
 }
 
 static void g_cpool_worker_entry(uint8_t *arg) {
-    int64_t slot = 0;
-    memcpy(&slot, arg, sizeof slot);
+    GPoolWorkerArg warg;
+    memcpy(&warg, arg, sizeof warg);
+    int pid = (int)warg.pool_id;
+    int64_t slot = warg.slot;
+    g_cpool_id = pid;
+    GCompilerPool *pool = &g_cpools[pid];
     g_stack_check_init();
-    g_region_pool_begin(g_cpool.worker_regions);
+    g_region_pool_begin(pool->worker_regions);
     uint64_t seen_gen = 0;
     for (;;) {
-        g_cp_mutex_lock(&g_cpool.lock);
-        while (!g_cpool.stop &&
-               (!g_cpool.in_flight || g_cpool.generation == seen_gen ||
-                slot >= g_cpool.max_workers ||
-                (!g_cpool.spmd_mode && g_cpool.next_index >= g_cpool.total))) {
-            g_cp_cond_wait(&g_cpool.work_cv, &g_cpool.lock);
+        g_cp_mutex_lock(&pool->lock);
+        while (!pool->stop &&
+               (!pool->in_flight || pool->generation == seen_gen ||
+                slot >= pool->max_workers ||
+                (!pool->spmd_mode && pool->next_index >= pool->total))) {
+            g_cp_cond_wait(&pool->work_cv, &pool->lock);
         }
-        if (g_cpool.stop) {
-            g_cp_mutex_unlock(&g_cpool.lock);
+        if (pool->stop) {
+            gs_gl = NULL;
+            g_cp_mutex_unlock(&pool->lock);
             break;
         }
-        seen_gen = g_cpool.generation;
-        gs_gl = g_cpool.main_gl;
-        GPoolRangeFn fn = g_cpool.fn;
-        const void *pkt = g_cpool.pkt;
-        int spmd = g_cpool.spmd_mode;
-        int64_t spmd_count = g_cpool.spmd_count;
-        g_cpool.active++;
+        seen_gen = pool->generation;
+        gs_gl = pool->main_gl;
+        GPoolRangeFn fn = pool->fn;
+        const void *pkt = pool->pkt;
+        int spmd = pool->spmd_mode;
+        int64_t spmd_count = pool->spmd_count;
+        pool->active++;
         if (spmd) {
-            g_cp_mutex_unlock(&g_cpool.lock);
+            g_cp_mutex_unlock(&pool->lock);
             fn(0, pkt, slot + 1, spmd_count);
-            g_cp_mutex_lock(&g_cpool.lock);
-            g_cpool.active--;
-            g_cpool.spmd_done++;
-            if (g_cpool.spmd_done >= g_cpool.max_workers && g_cpool.active == 0) {
-                g_cp_cond_broadcast(&g_cpool.done_cv);
+            g_cp_mutex_lock(&pool->lock);
+            pool->active--;
+            pool->spmd_done++;
+            if (pool->spmd_done >= pool->max_workers && pool->active == 0) {
+                g_cp_cond_broadcast(&pool->done_cv);
             }
 #ifdef __linux__
             if (g_cpool_scratch_count) {
-                g_cpool.spmd_discard = 1;
+                pool->spmd_discard = 1;
                 // Let all workers finish installing before invalidating pages.
-                while (g_cpool.in_flight && g_cpool.generation == seen_gen)
-                    g_cp_cond_wait(&g_cpool.work_cv, &g_cpool.lock);
-                g_cp_mutex_unlock(&g_cpool.lock);
+                while (pool->in_flight && pool->generation == seen_gen)
+                    g_cp_cond_wait(&pool->work_cv, &pool->lock);
+                g_cp_mutex_unlock(&pool->lock);
                 g_cpool_discard_scratch();
                 continue;
             }
@@ -250,156 +295,165 @@ static void g_cpool_worker_entry(uint8_t *arg) {
         } else {
             for (;;) {
                 int64_t end = 0;
-                int64_t begin = g_cpool_take_chunk(&end);
+                int64_t begin = g_cpool_take_chunk(pool, &end);
                 if (begin >= end) break;
-                g_cp_mutex_unlock(&g_cpool.lock);
+                g_cp_mutex_unlock(&pool->lock);
                 fn(0, pkt, begin, end);
-                g_cp_mutex_lock(&g_cpool.lock);
+                g_cp_mutex_lock(&pool->lock);
             }
-            g_cpool.active--;
-            if (g_cpool.active == 0 && g_cpool.next_index >= g_cpool.total) {
-                g_cp_cond_broadcast(&g_cpool.done_cv);
+            pool->active--;
+            if (pool->active == 0 && pool->next_index >= pool->total) {
+                g_cp_cond_broadcast(&pool->done_cv);
             }
         }
-        g_cp_mutex_unlock(&g_cpool.lock);
+        g_cp_mutex_unlock(&pool->lock);
     }
 }
 
-static void g_cpool_shutdown(void) {
-    if (!g_cpool.initialized) return;
+static void g_cpool_shutdown_one(GCompilerPool *pool) {
+    if (!pool->initialized) return;
     int64_t ids[G_CPOOL_MAX_WORKERS];
     int64_t count = 0;
-    g_cp_mutex_lock(&g_cpool.lock);
-    count = g_cpool.spawned;
+    g_cp_mutex_lock(&pool->lock);
+    count = pool->spawned;
     if (count == 0) {
-        g_cp_mutex_unlock(&g_cpool.lock);
+        g_cp_mutex_unlock(&pool->lock);
         return;
     }
-    for (int64_t i = 0; i < count; i++) ids[i] = g_cpool.worker_ids[i];
-    g_cpool.stop = 1;
-    g_cp_cond_broadcast(&g_cpool.work_cv);
-    g_cp_mutex_unlock(&g_cpool.lock);
+    for (int64_t i = 0; i < count; i++) ids[i] = pool->worker_ids[i];
+    pool->stop = 1;
+    g_cp_cond_broadcast(&pool->work_cv);
+    g_cp_mutex_unlock(&pool->lock);
     for (int64_t i = 0; i < count; i++) {
         gs_thread_wait(ids[i], NULL, NULL, "<cpool>", 0);
     }
-    g_cp_mutex_lock(&g_cpool.lock);
-    g_cpool.spawned = 0;
-    g_cpool.stop = 0;
-    g_cp_mutex_unlock(&g_cpool.lock);
+    g_cp_mutex_lock(&pool->lock);
+    pool->spawned = 0;
+    pool->stop = 0;
+    g_cp_mutex_unlock(&pool->lock);
 }
 
-static void g_cpool_ensure_workers_locked(int64_t want_workers) {
-    // Publish the current dispatch owner's globals along with its work.
-    g_cpool.main_gl = gs_gl;
-    if (!g_cpool.shutdown_registered) {
-        g_cpool.shutdown_registered = 1;
-        atexit(g_cpool_shutdown);
+static void g_cpool_shutdown(void) {
+    for (int i = 0; i < G_CPOOL_COUNT; i++) {
+        g_cpool_shutdown_one(&g_cpools[i]);
     }
-    while (g_cpool.spawned < want_workers) {
-        int64_t slot = g_cpool.spawned;
+}
+
+static void g_cpool_ensure_workers_locked(int pid, GCompilerPool *pool, int64_t want_workers) {
+    // Publish the current dispatch owner's globals along with its work.
+    pool->main_gl = gs_gl;
+    while (pool->spawned < want_workers) {
+        GPoolWorkerArg warg = { (int64_t)pid, pool->spawned };
         int64_t id = gs_thread_start(g_worker_run, g_cpool_worker_release,
-                                     g_cpool_worker_entry, &slot, (int64_t)sizeof slot, 0);
-        g_cpool.worker_ids[slot] = id;
-        g_cpool.spawned++;
+                                     g_cpool_worker_entry, &warg, (int64_t)sizeof warg, 0);
+        pool->worker_ids[warg.slot] = id;
+        pool->spawned++;
     }
 }
 
 static uint8_t g_cpool_run(int64_t jobs, int64_t total, int64_t main_base,
                            GPoolRangeFn fn, const void *pkt) {
-    if (!g_cpool.initialized || jobs <= 1 || total <= 1 || g_cpool.in_flight) return 0;
+    int pid = g_cpool_id;
+    if (pid < 0 || pid >= G_CPOOL_COUNT) pid = 0;
+    GCompilerPool *pool = &g_cpools[pid];
+    if (!pool->initialized || jobs <= 1 || total <= 1 || pool->in_flight) return 0;
     int64_t participants = jobs;
     if (participants > G_CPOOL_MAX_WORKERS + 1) participants = G_CPOOL_MAX_WORKERS + 1;
     if (participants > total) participants = total;
     if (participants <= 1) return 0;
     int64_t want_workers = participants - 1;
 
-    g_cp_mutex_lock(&g_cpool.lock);
-    if (g_cpool.in_flight || g_cpool.stop) {
-        g_cp_mutex_unlock(&g_cpool.lock);
+    g_cp_mutex_lock(&pool->lock);
+    if (pool->in_flight || pool->stop) {
+        g_cp_mutex_unlock(&pool->lock);
         return 0;
     }
-    g_cpool_ensure_workers_locked(want_workers);
-    g_cpool.spmd_mode = 0;
-    g_cpool.spmd_count = 0;
-    g_cpool.spmd_done = 0;
-    g_cpool.in_flight = 1;
-    g_cpool.fn = fn;
-    g_cpool.pkt = pkt;
-    g_cpool.next_index = 0;
-    g_cpool.total = total;
-    g_cpool.participants = participants;
-    g_cpool.max_workers = want_workers;
+    g_cpool_ensure_workers_locked(pid, pool, want_workers);
+    pool->spmd_mode = 0;
+    pool->spmd_count = 0;
+    pool->spmd_done = 0;
+    pool->in_flight = 1;
+    pool->fn = fn;
+    pool->pkt = pkt;
+    pool->next_index = 0;
+    pool->total = total;
+    pool->participants = participants;
+    pool->max_workers = want_workers;
     int64_t max_chunk = total / (participants * 4);
     if (max_chunk < 1) max_chunk = 1;
     if (max_chunk > 64) max_chunk = 64;
-    g_cpool.chunk_size = max_chunk;
-    g_cpool.generation++;
-    g_cp_cond_broadcast(&g_cpool.work_cv);
+    pool->chunk_size = max_chunk;
+    pool->generation++;
+    g_cp_cond_broadcast(&pool->work_cv);
 
     for (;;) {
         int64_t end = 0;
-        int64_t begin = g_cpool_take_chunk(&end);
+        int64_t begin = g_cpool_take_chunk(pool, &end);
         if (begin >= end) break;
-        g_cp_mutex_unlock(&g_cpool.lock);
+        g_cp_mutex_unlock(&pool->lock);
         fn(main_base, pkt, begin, end);
-        g_cp_mutex_lock(&g_cpool.lock);
+        g_cp_mutex_lock(&pool->lock);
     }
-    while (g_cpool.active > 0) {
-        g_cp_cond_wait(&g_cpool.done_cv, &g_cpool.lock);
+    while (pool->active > 0) {
+        g_cp_cond_wait(&pool->done_cv, &pool->lock);
     }
-    g_cpool.in_flight = 0;
-    g_cpool.fn = NULL;
-    g_cpool.pkt = NULL;
-    g_cpool.max_workers = 0;
-    g_cp_mutex_unlock(&g_cpool.lock);
+    pool->in_flight = 0;
+    pool->fn = NULL;
+    pool->pkt = NULL;
+    pool->max_workers = 0;
+    g_cp_mutex_unlock(&pool->lock);
     return 1;
 }
 
 static uint8_t g_cpool_run_spmd(int64_t jobs, int64_t max_threads, int64_t main_base,
                                 GPoolRangeFn fn, const void *pkt) {
-    if (!g_cpool.initialized || jobs <= 1 || max_threads <= 1 || g_cpool.in_flight) return 0;
+    int pid = g_cpool_id;
+    if (pid < 0 || pid >= G_CPOOL_COUNT) pid = 0;
+    GCompilerPool *pool = &g_cpools[pid];
+    if (!pool->initialized || jobs <= 1 || max_threads <= 1 || pool->in_flight) return 0;
     int64_t participants = jobs;
     if (participants > G_CPOOL_MAX_WORKERS + 1) participants = G_CPOOL_MAX_WORKERS + 1;
     if (participants > max_threads) participants = max_threads;
     if (participants <= 1) return 0;
     int64_t want_workers = participants - 1;
 
-    g_cp_mutex_lock(&g_cpool.lock);
-    if (g_cpool.in_flight || g_cpool.stop) {
-        g_cp_mutex_unlock(&g_cpool.lock);
+    g_cp_mutex_lock(&pool->lock);
+    if (pool->in_flight || pool->stop) {
+        g_cp_mutex_unlock(&pool->lock);
         return 0;
     }
-    g_cpool_ensure_workers_locked(want_workers);
-    g_cpool.spmd_mode = 1;
-    g_cpool.spmd_count = participants;
-    g_cpool.spmd_done = 0;
-    g_cpool.spmd_discard = 0;
-    g_cpool.barrier_arrived = 0;
-    g_cpool.in_flight = 1;
-    g_cpool.fn = fn;
-    g_cpool.pkt = pkt;
-    g_cpool.next_index = 0;
-    g_cpool.total = 1;
-    g_cpool.participants = participants;
-    g_cpool.max_workers = want_workers;
-    g_cpool.generation++;
-    g_cp_cond_broadcast(&g_cpool.work_cv);
-    g_cp_mutex_unlock(&g_cpool.lock);
+    g_cpool_ensure_workers_locked(pid, pool, want_workers);
+    pool->spmd_mode = 1;
+    pool->spmd_count = participants;
+    pool->spmd_done = 0;
+    pool->spmd_discard = 0;
+    pool->spmd_next = 0;
+    pool->barrier_arrived = 0;
+    pool->in_flight = 1;
+    pool->fn = fn;
+    pool->pkt = pkt;
+    pool->next_index = 0;
+    pool->total = 1;
+    pool->participants = participants;
+    pool->max_workers = want_workers;
+    pool->generation++;
+    g_cp_cond_broadcast(&pool->work_cv);
+    g_cp_mutex_unlock(&pool->lock);
 
     fn(main_base, pkt, 0, participants);
 
-    g_cp_mutex_lock(&g_cpool.lock);
-    while (g_cpool.spmd_done < want_workers || g_cpool.active > 0) {
-        g_cp_cond_wait(&g_cpool.done_cv, &g_cpool.lock);
+    g_cp_mutex_lock(&pool->lock);
+    while (pool->spmd_done < want_workers || pool->active > 0) {
+        g_cp_cond_wait(&pool->done_cv, &pool->lock);
     }
-    g_cpool.in_flight = 0;
-    g_cpool.spmd_mode = 0;
-    g_cpool.spmd_count = 0;
-    g_cpool.fn = NULL;
-    g_cpool.pkt = NULL;
-    g_cpool.max_workers = 0;
-    if (g_cpool.spmd_discard) g_cp_cond_broadcast(&g_cpool.work_cv);
-    g_cp_mutex_unlock(&g_cpool.lock);
+    pool->in_flight = 0;
+    pool->spmd_mode = 0;
+    pool->spmd_count = 0;
+    pool->fn = NULL;
+    pool->pkt = NULL;
+    pool->max_workers = 0;
+    if (pool->spmd_discard) g_cp_cond_broadcast(&pool->work_cv);
+    g_cp_mutex_unlock(&pool->lock);
     return 1;
 }
 
@@ -438,8 +492,9 @@ static void g_cpool_overlap_release(void) {
 
 static void g_cpool_overlap_entry(uint8_t *arg) {
     (void)arg;
+    g_cpool_id = 1;
     g_stack_check_init();
-    g_region_pool_begin(g_cpool.worker_regions);
+    g_region_pool_begin(g_cpools[1].worker_regions);
     g_in_goose = 1;
     g_cpool_overlap.fn(0, g_cpool_overlap.ctx, g_cpool_overlap.out);
     g_in_goose = 0;
@@ -452,7 +507,7 @@ static void g_cpool_overlap_drop(void) {
 }
 
 static uint8_t g_cpool_overlap_start(GOverlapWorkerFn fn, GRef ctx, GRef out) {
-    if (!g_cpool.initialized || g_cpool_overlap.active) return 0;
+    if (!g_cpools[0].initialized || g_cpool_overlap.active) return 0;
     if (!g_cpool_overlap.initialized) {
         g_cp_mutex_init(&g_cpool_overlap.lock);
         g_cp_cond_init(&g_cpool_overlap.cv);

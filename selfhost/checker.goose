@@ -17812,7 +17812,7 @@ fn check_unlink_symbols_since(p: Program&, c: Checker&, w0_linked: i64, w0_name_
 // Type checking, with its work tables. They are released before lifetime
 // analysis runs, which then reuses their storage.
 fn check_program_types_into(p: Program&, c: Checker&, declarations_only: bool, scope_parents: i64[>..]&, scope_depths: i64[>..]&,
-                            scope_functions: i64[>..]&, pool_references: i64[>..]&) -> bool {
+                            scope_functions: i64[>..]&, pool_references: i64[>..]&, defer_validation: bool = false) -> bool {
     if p.types.len == 0 { initialize_types(p); }
     // One table per full check. A watch edit can change the member list in place.
     if !watch_active && p.tokens.len >= 8192 { c.members.resize(8192, CheckMember {}); }
@@ -17924,7 +17924,11 @@ fn check_program_types_into(p: Program&, c: Checker&, declarations_only: bool, s
     }
     check_finish_components(p, c);
     check_validate_types(p);
-    if !check_validate_parallel(p) { check_validate_program(p); }
+    // Only the one-shot pipeline can defer this pass. Report earlier errors
+    // using the usual serial path, even if a worker was requested.
+    if !defer_validation || p.diagnostics.len > 0 {
+        if !check_validate_parallel(p) { check_validate_program(p); }
+    }
     let scope_count = c.scopes.len;
     gp_grow_check_scope_column(scope_parents, scope_count);
     gp_grow_check_scope_column(scope_depths, scope_count);
@@ -17951,9 +17955,9 @@ fn check_program_types_into(p: Program&, c: Checker&, declarations_only: bool, s
     return true;
 }
 fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[>..]&, scope_depths: i64[>..]&,
-                       scope_functions: i64[>..]&, pool_references: i64[>..]&) -> bool {
+                       scope_functions: i64[>..]&, pool_references: i64[>..]&, defer_validation: bool = false) -> bool {
     var c = Checker {};
-    return check_program_types_into(p, c, declarations_only, scope_parents, scope_depths, scope_functions, pool_references);
+    return check_program_types_into(p, c, declarations_only, scope_parents, scope_depths, scope_functions, pool_references, defer_validation);
 }
 fn check_program(p: Program&, declarations_only: bool = false) {
     var scope_parents: i64[>..] = []; var scope_depths: i64[>..] = []; var scope_functions: i64[>..] = [];
