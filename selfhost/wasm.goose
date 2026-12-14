@@ -92,15 +92,20 @@ inline fn wb_op<Sink>(out: Sink&, opcode: i64, argument: i64) {
     else if (argument as! u64) < 16384 { wb_triplet(out, op, ((argument & 127) | 128) as u8, (argument >> 7) as u8); }
     else { wb_byte(out, op); wb_u(out, argument); }
 }
+fn wb_signed_op_wide(out: u8[>..]&, opcode: u8, value: i64) {
+    var bytes: u8[11] = [0; 11];
+    bytes[0] = opcode;
+    var at = 1;
+    wb_slice_s(bytes, at, value);
+    out.append(bytes[..at]);
+}
 fn wb_signed_op(out: u8[>..]&, opcode: u8, value: i64) {
     if value >= -8192 && value < 8192 {
         wb_triplet(out, opcode, ((value & 127) | 128) as u8, ((value >> 7) & 127) as u8);
+    } else if value >= -1048576 && value < 1048576 {
+        out.append([opcode, ((value & 127) | 128) as u8, (((value >> 7) & 127) | 128) as u8, ((value >> 14) & 127) as u8]);
     } else {
-        var bytes: u8[11] = [0; 11];
-        bytes[0] = opcode;
-        var at = 1;
-        wb_slice_s(bytes, at, value);
-        out.append(bytes[..at]);
+        wb_signed_op_wide(out, opcode, value);
     }
 }
 inline fn wb_i32<Sink>(out: Sink&, value: i64) {
@@ -225,6 +230,14 @@ fn wb_signed_op(out: WbCode&, opcode: u8, value: i64) {
     if value >= -8192 && value < 8192 {
         wb_triplet(out, opcode, ((value & 127) | 128) as u8, ((value >> 7) & 127) as u8); return;
     }
+    if value >= -1048576 && value < 1048576 {
+        var n = out.pos; if n > WB_CODE_CAP - 4 { wb_code_flush(out); n = 0; }
+        out.buf[n] = opcode;
+        out.buf[n + 1] = ((value & 127) | 128) as u8;
+        out.buf[n + 2] = (((value >> 7) & 127) | 128) as u8;
+        out.buf[n + 3] = ((value >> 14) & 127) as u8;
+        out.pos = n + 4; return;
+    }
     var n = out.pos; if n > WB_CODE_CAP - 11 { wb_code_flush(out); n = 0; }
     out.buf[n] = opcode; n += 1;
     wb_slice_s(out.buf, n, value); out.pos = n;
@@ -310,6 +323,13 @@ inline fn wb_relocate_fixups(fixups: CgFixup[:], next: i64&, limit: i64, delta: 
         fixups[next].raw_off += delta;
         next++;
     }
+}
+inline fn wb_compact_run(bytes: u8[:], write: i64&, copied: i64, start: i64, out_base: i64, fixups: CgFixup[:], next: i64&) {
+    let run = start - copied;
+    if run <= 0 { return; }
+    if next < fixups.len { wb_relocate_fixups(fixups, next, start, out_base + write - copied); }
+    if write != copied { bytes[write..write + run].move_from(bytes[copied..start]); }
+    write += run;
 }
 inline fn wb_copy_body_run(out: u8[>..]&, bytes: u8[:], start: i64, end: i64, fixups: CgFixup[:], next: i64&) {
     if start >= end { return; }
@@ -622,6 +642,7 @@ fn wb_reuse_body(out: u8[>..]&, locals: i64[>..]&, code: u8[>..]&, params: i64, 
     }
     wb_u(out, s.kinds.len);
     var slot_count = 0;
+    var can_grow = false;
     for kind in s.kinds {
         var ends_len: i64 = 0; var skip: i64 = 0; var until: i32 = -1;
         var member = begin[(0x7f - kind) & 7] as i64;
@@ -643,6 +664,7 @@ fn wb_reuse_body(out: u8[>..]&, locals: i64[>..]&, code: u8[>..]&, params: i64, 
             // Once this span is placed, reuse its start slot for the final local index.
             let mapped = base_slot + skip;
             li.first = mapped as i32;
+            if mapped >= 128 && wb_local_len(mapped) > wb_local_len(member) { can_grow = true; }
             member = li.next as i64;
         }
         slot_count += ends_len;
@@ -651,8 +673,10 @@ fn wb_reuse_body(out: u8[>..]&, locals: i64[>..]&, code: u8[>..]&, params: i64, 
 
     // After slot assignment, adjacent reads and writes may refer to the
     // same physical local. Fold those pairs while rewriting local indices.
-    // Patch runs of equal-width instructions in place. Copy up to each
-    // change in width and adjust deferred immediates as we go.
+    // When no local widens (!can_grow), write <= copied holds everywhere so
+    // compact in-place in `bytes` and append once to `out` at the end.
+    let out_base = out.len;
+    var write = 0;
     var copied = 0;
     for segment in 0..2 {
         var first_event = body_event_count; var limit = events.len; var base = 0;
@@ -695,16 +719,33 @@ fn wb_reuse_body(out: u8[>..]&, locals: i64[>..]&, code: u8[>..]&, params: i64, 
                         wb_patch_local_index(bytes, start + 1, mapped, length - 1);
                         continue;
                     }
-                    wb_copy_body_run(out, bytes, copied, start, fixups, next_fixup);
-                    wb_op(out, opcode, mapped);
+                    if !can_grow {
+                        wb_compact_run(bytes, write, copied, start, out_base, fixups, next_fixup);
+                        bytes[write] = opcode as u8;
+                        if mapped < 128 { bytes[write + 1] = mapped as u8; write += 2; }
+                        else { wb_patch_local_index(bytes, write + 1, mapped, new_len - 1); write += new_len; }
+                    } else {
+                        wb_copy_body_run(out, bytes, copied, start, fixups, next_fixup);
+                        wb_op(out, opcode, mapped);
+                    }
                     copied = start + length;
                     continue;
                 }
             }
-            wb_copy_body_run(out, bytes, copied, start, fixups, next_fixup);
-            if act == WB_DROP { wb_byte(out, 0x1a); }
+            if !can_grow {
+                wb_compact_run(bytes, write, copied, start, out_base, fixups, next_fixup);
+                if act == WB_DROP { bytes[write] = 0x1a; write++; }
+            } else {
+                wb_copy_body_run(out, bytes, copied, start, fixups, next_fixup);
+                if act == WB_DROP { wb_byte(out, 0x1a); }
+            }
             copied = start + wb_local_len(old);
         }
     }
-    wb_copy_body_run(out, bytes, copied, bytes.len, fixups, next_fixup);
+    if !can_grow {
+        wb_compact_run(bytes, write, copied, bytes.len, out_base, fixups, next_fixup);
+        wb_raw(out, bytes[0..write]);
+    } else {
+        wb_copy_body_run(out, bytes, copied, bytes.len, fixups, next_fixup);
+    }
 }

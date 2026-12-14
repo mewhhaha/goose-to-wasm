@@ -650,7 +650,9 @@ struct Program {
     // GOOSE_REACHABLE_PROGRAM build, squid-lang upstream-32a4f44 patch 03).
     check_only: bool = false, reachable_program: bool = false,
     dump_ir: bool = false,
-    saw_inline_checkfree: bool = false, has_checked_checkfree: bool = false,
+    saw_inline_checkfree: bool = false, has_checked_checkfree: bool = false, any_linear_type: bool = false,
+    // Set during speculative emission if named-result analysis reads symbol.provenance.
+    emission_needs_proof: bool = false,
     // Time the lifetime pass took, reported apart from type checking.
     lifetime_ns: i64 = 0,
     // The program's total const for expansion size (upstream ExpansionClone,
@@ -1245,11 +1247,12 @@ fn node_extra_ensure(p: Program&, id: i64) -> i64 {
     }
     return index;
 }
+recursive fn node_copy_extra_slow(p: Program&, dest: i64, source: i64) {
+    let extra = node_extra_get(p, source);
+    node_extra_put(p, dest, extra);
+}
 inline fn node_copy_extra(p: Program&, dest: i64, source: i64, flags: i64) {
-    if (flags & F_HAS_EXTRA) != 0 && dest != source {
-        let extra = node_extra_get(p, source);
-        node_extra_put(p, dest, extra);
-    }
+    if (flags & F_HAS_EXTRA) != 0 && dest != source { node_copy_extra_slow(p, dest, source); }
 }
 inline fn node_copy(p: Program&, dest: i64, source: i64) {
     let value = p.nodes[source];
@@ -1357,12 +1360,17 @@ fn append_child(p: Program&, parent: i64, child: i64) {
     pnode.last = last as i32;
 }
 fn add_type(p: Program&, ty: Type) -> i64 {
+    if (ty.flags & TF_LINEAR) != 0 || ty.holds_linear { p.any_linear_type = true; }
     let id = p.types.len; p.types.push(ty); return id;
 }
 inline fn type_is_linear(p: const Program&, ty: i64) -> bool {
-    return ty >= 0 && ty < p.types.len && (p.types[ty].flags & TF_LINEAR) != 0;
+    return p.any_linear_type && ty > TYPE_STRING && ty < p.types.len && (p.types[ty].flags & TF_LINEAR) != 0;
 }
-recursive fn type_holds_linear(p: const Program&, ty: i64) -> bool {
+inline fn type_holds_linear(p: const Program&, ty: i64) -> bool {
+    if !p.any_linear_type || ty <= TYPE_STRING { return false; }
+    return type_holds_linear_slow(p, ty);
+}
+recursive fn type_holds_linear_slow(p: const Program&, ty: i64) -> bool {
     if ty < 0 || ty >= p.types.len { return false; }
     let t: const Type& = p.types[ty];
     if (t.flags & TF_LINEAR) != 0 { return true; }
@@ -1374,7 +1382,7 @@ recursive fn type_holds_linear(p: const Program&, ty: i64) -> bool {
         }
         return false;
     }
-    if t.kind == TY_ARRAY { return t.element >= 0 && type_holds_linear(p, t.element); }
+    if t.kind == TY_ARRAY { return t.element >= 0 && type_holds_linear_slow(p, t.element); }
     return false;
 }
 fn type_linear_tracked(p: const Program&, ty: i64) -> bool {

@@ -40,10 +40,10 @@ recursive fn validation_size_class(p: Program&, type_id: i64, depth: i64 = 0) ->
     }
     return result;
 }
-fn validation_optional(p: Program&, node: i64) -> bool {
-    if node < 0 || p.nodes[node].type_id < 0 { return false; }
-    let t: const Type& = p.types[p.nodes[node].type_id];
-    return t.kind == TY_REF && (t.flags & TF_OPTIONAL) != 0;
+inline fn validation_optional(p: Program&, node: i64) -> bool {
+    if node < 0 { return false; }
+    let tid = p.nodes[node].type_id as i64;
+    return tid > TYPE_STRING && p.types[tid].kind == TY_REF && (p.types[tid].flags & TF_OPTIONAL) != 0;
 }
 fn validation_builtin(p: Program&, node: i64, index: i64) -> bool {
     if node < 0 || p.nodes[node].kind != N_CALL { return false; }
@@ -693,12 +693,15 @@ fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const
     // Keep a small incremental check independent of the total type count.
     var size_cache: u8[>..] = [];
     if end - first > 4096 { size_cache.resize(p.types.len, 0); }
+    var any_elem_bad = false; for b in elem_bad { if b { any_elem_bad = true; break; } }
+    var active_mask: u64 = ((1 as u64) << (N_FUNCTION as! u64)) | ((1 as u64) << (N_FUNCTION_VALUE as! u64)) | ((1 as u64) << (N_TYPE_FN as! u64)) | ((1 as u64) << (N_BLOCK as! u64)) | ((1 as u64) << (N_IF as! u64)) | ((1 as u64) << (N_LOOP as! u64)) | ((1 as u64) << (N_MATCH as! u64)) | ((1 as u64) << (N_CALL as! u64)) | ((1 as u64) << (N_INDEX as! u64)) | ((1 as u64) << (N_ASSIGN as! u64)) | ((1 as u64) << (N_VARIABLE as! u64)) | ((1 as u64) << (N_FIELD as! u64)) | ((1 as u64) << (N_FOR as! u64)) | ((1 as u64) << (N_CAST as! u64)) | ((1 as u64) << (N_BREAK as! u64)) | ((1 as u64) << (N_RETURN as! u64)) | ((1 as u64) << (N_ARRAY as! u64)) | ((1 as u64) << (N_FILL as! u64));
+    if any_elem_bad { active_mask |= (1 as u64) << (N_TYPE_ARRAY as! u64); }
+    if has_optional { active_mask |= ((1 as u64) << (N_BINARY as! u64)) | ((1 as u64) << (N_UNARY as! u64)) | ((1 as u64) << (N_MEMBER as! u64)) | ((1 as u64) << (N_SLICE as! u64)); }
     for node in first..end {
         if stop_on_diag && p.diagnostics.len != 0 { return false; }
         let n: const Node& = p.nodes[node];
-        let kind = n.kind;
-        let flags = n.flags;
-        let tid = n.type_id;
+        let kind = n.kind; let flags = n.flags; let tid = n.type_id;
+        if (kind as! u64) < 64 && ((active_mask >> (kind as! u64)) & 1) == 0 && (flags & F_ARRAY_JOIN) == 0 && !any_elem_bad { continue; }
         let tok = n.token;
         if kind == N_FUNCTION || kind == N_FUNCTION_VALUE || kind == N_TYPE_FN {
             if kind == N_FUNCTION && (flags & F_THREAD) != 0 { validation_thread_signature(p, node); }
@@ -714,25 +717,29 @@ fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const
         if (flags & F_ARRAY_JOIN) != 0 {
             diagnose(p, tok, "control-flow branches produce incompatible array types without a slice destination");
         }
-        if tid < elem_bad.len && elem_bad[tid] { validation_element_layout(p, tid, tok); }
-        if kind == N_NAME || kind == N_INTEGER || kind == N_BOOL || kind == N_STRING { continue; }
-        if (kind == N_BLOCK || kind == N_IF || kind == N_LOOP || kind == N_MATCH) &&
+        if any_elem_bad && tid < elem_bad.len && elem_bad[tid] { validation_element_layout(p, tid, tok); }
+        if (kind as! u64) < 64 && ((active_mask >> (kind as! u64)) & 1) == 0 { continue; }
+        if tid > TYPE_STRING && (kind == N_BLOCK || kind == N_IF || kind == N_LOOP || kind == N_MATCH) &&
            p.types[tid].kind == TY_FN {
             diagnose(p, tok, "a function value must be a function name or block literal");
         }
         if kind == N_CALL {
             let sym = n.symbol;
             let builtin = if sym >= 0 && (p.symbols[sym].flags & S_BUILTIN) != 0 { p.symbols[sym].index } else { -1 };
-            if builtin >= 0 { validation_array_operation(p, node, size_cache[..]); }
-            validation_thread_call(p, node, builtin);
-            if builtin == 23 { validation_index_of(p, node); }
+            if builtin >= 0 {
+                if builtin == 24 || builtin == 26 || builtin == 27 || builtin == 30 || builtin == 31 { validation_array_operation(p, node, size_cache[..]); }
+                if (flags & F_DISPATCH) != 0 || builtin == 7 || builtin == 8 || builtin >= 10 && builtin <= 13 { validation_thread_call(p, node, builtin); }
+                if builtin == 23 { validation_index_of(p, node); }
+            } else if (flags & F_DISPATCH) != 0 || sym >= 0 && (p.symbols[sym].flags & S_FUNCTION) != 0 && p.symbols[sym].node >= 0 && (p.nodes[p.symbols[sym].node].flags & F_THREAD) != 0 {
+                validation_thread_call(p, node, builtin);
+            }
         } else if kind == N_INDEX {
-            validation_array_operation(p, node, size_cache[..]);
+            if (flags & F_SYNTHETIC) == 0 { validation_array_operation(p, node, size_cache[..]); }
             if has_optional && validation_optional(p, n.left) { diagnose(p, tok, "optional reference must be narrowed before access"); }
         } else if kind == N_ASSIGN {
-            validation_assignment(p, node);
+            if n.left >= 0 && (p.nodes[n.left].kind != N_NAME || p.nodes[n.left].type_id > TYPE_STRING) { validation_assignment(p, node); }
         } else if kind == N_VARIABLE {
-            validation_value_type(p, tid, tok);
+            if tid > TYPE_STRING { validation_value_type(p, tid, tok); }
             var binding = n.first;
             while binding >= 0 {
                 validation_value_type(p, p.nodes[binding].type_id, p.nodes[binding].token);
@@ -751,6 +758,7 @@ fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const
         } else if kind == N_CAST && n.right >= 0 && validation_varint(p, p.nodes[n.right].type_id) {
             diagnose(p, tok, "cannot cast to varint (varints are written at construction only)");
         } else if kind == N_BINARY && has_optional {
+            if !validation_optional(p, n.left) && !validation_optional(p, n.right) { continue; }
             var inspect = true;
             if n.integer == T_DOTEQ || n.integer == T_DOTNEQ || n.integer == T_ANDAND || n.integer == T_OROR { inspect = false; }
             if (n.integer == T_EQ || n.integer == T_NEQ) && n.left >= 0 && n.right >= 0 &&
@@ -766,7 +774,7 @@ fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const
         } else if has_optional && (kind == N_MEMBER || kind == N_SLICE) {
             if validation_optional(p, n.left) { diagnose(p, tok, "optional reference must be narrowed before access"); }
         } else if kind == N_BLOCK {
-            if n.last >= 0 && (p.nodes[n.last].flags & F_TAIL) != 0 && p.nodes[n.last].kind != N_RETURN {
+            if tid != TYPE_VOID && (flags & F_REFERENCE_CONTEXT) == 0 && n.last >= 0 && (p.nodes[n.last].flags & F_TAIL) != 0 && p.nodes[n.last].kind != N_RETURN {
                 validation_control_value(p, n.last, node);
             }
         } else if kind == N_MATCH {

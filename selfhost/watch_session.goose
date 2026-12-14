@@ -29,7 +29,7 @@ fn ws_program_clear(p: Program&) {
     p.region_profile.clear(); ident_pool_reset(p.idents); p.ident_count = 0;
     p.cache_probes.clear(); p.cache_probe_text.clear();
     p.entry = -1; p.first_decl_source = -1;
-    p.saw_inline_checkfree = false; p.has_checked_checkfree = false;
+    p.saw_inline_checkfree = false; p.has_checked_checkfree = false; p.any_linear_type = false;
     p.lifetime_ns = 0; p.unwinding = false; p.leaving_marked = false;
     p.record_cache_deps = false;
     p.cache_dir_start = 0; p.cache_dir_len = 0;
@@ -344,9 +344,10 @@ fn ws_seed_baseline(p: Program&, c: Checker&, ws: WatchSession&,
                     scope_parents_len: i64, pool_refs_len: i64, check_only: bool) {
     ws.active = false; ws.has_patch = false; ws.patch_sid = -1;
     if p.diagnostics.len > 0 { return; }
-    if p.optimization != 0 || p.saw_inline_checkfree || p.has_checked_checkfree { return; }
+    if p.saw_inline_checkfree || p.has_checked_checkfree { return; }
+    if p.optimization > 0 && p.coro.decls.len > 0 { return; }
     if p.dump_ir { return; }
-    if !check_only && (!opt_ws_valid || !opt_ws_can_flip) { return; }
+    if !check_only && p.optimization == 0 && (!opt_ws_valid || !opt_ws_can_flip) { return; }
     ws.cg_sym_ids.clear(); ws.cg_sym_pre.clear(); ws.cg_sym_post.clear();
     ws.cg_fallback_used = false; ws.last_any_line_shift = false;
     ws.undo_cg_fb_sym_ids.clear(); ws.undo_cg_fb_sym_pre.clear(); ws.undo_cg_fb_sym_post.clear();

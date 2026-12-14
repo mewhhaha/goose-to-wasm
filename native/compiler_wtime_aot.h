@@ -104,6 +104,33 @@ static int64_t g_wtime_aot_emit(int64_t arch, int64_t opt_level, int64_t jobs,
     if (override_bin && *override_bin) return -1;
     g_wtime_aot_load();
     if (g_wtime_aot_state != 1) return -1;
+    // Speculative AOT overlap hooks: arch=-1 probes support, arch=-2 prepares
+    // an ELF image on the overlap worker, arch=-3 writes or frees it on main.
+    static void *g_wtime_prepared_image;
+    typedef void *(*GWtimePrepareOptFn)(void *, int32_t, int32_t, const uint8_t *, size_t);
+    typedef int32_t (*GWtimeFinishFn)(void *, const uint8_t *, size_t);
+    static GWtimePrepareOptFn g_wtime_prepare_fn;
+    static GWtimeFinishFn g_wtime_finish_fn;
+    if (arch == -1) {
+        g_wtime_prepare_fn = (GWtimePrepareOptFn)dlsym(g_wtime_aot_handle, "goose_wtime_prepare_x64_opt");
+        g_wtime_finish_fn = (GWtimeFinishFn)dlsym(g_wtime_aot_handle, "goose_wtime_finish_x64");
+        return (g_wtime_prepare_fn && g_wtime_finish_fn && !g_wtime_prepared_image) ? 1 : 0;
+    }
+    if (arch == -2) {
+        if (!g_wtime_prepare_fn || g_wtime_prepared_image || wasm.len <= 0) return 1;
+        g_wtime_prepared_image = g_wtime_prepare_fn(
+            g_wtime_aot_session, (int32_t)opt_level, (int32_t)jobs,
+            (const uint8_t *)g_address(wasm.base), (size_t)wasm.len);
+        return g_wtime_prepared_image ? 0 : 1;
+    }
+    if (arch == -3) {
+        if (!g_wtime_finish_fn || !g_wtime_prepared_image) return 1;
+        void *owned = g_wtime_prepared_image;
+        g_wtime_prepared_image = NULL;
+        return (int64_t)g_wtime_finish_fn(
+            owned, out_path.len > 0 ? (const uint8_t *)g_address(out_path.base) : NULL,
+            (size_t)(out_path.len > 0 ? out_path.len : 0));
+    }
     const uint8_t *cptr = cache_dir.len > 0 ? (const uint8_t *)g_address(cache_dir.base) : NULL;
     const uint8_t *wptr = wasm.len > 0 ? (const uint8_t *)g_address(wasm.base) : NULL;
     const uint8_t *optr = out_path.len > 0 ? (const uint8_t *)g_address(out_path.base) : NULL;

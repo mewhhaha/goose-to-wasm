@@ -70,6 +70,7 @@ struct OptBoundState {
     mlen: i64 = 0,
     elen: i64 = 0,
     snap_depth: i64 = 0,
+    unsaved_snaps: i64 = 0,
     sglen: i64 = 0,
     snlen: i64 = 0,
     salen: i64 = 0,
@@ -104,42 +105,15 @@ let OPT_SDEP_KNOWN: u8 = 16;
 let OPT_SDEP_BAD: u8 = 32;
 let OPT_HAS_INDEX: u8 = 64;
 let OPT_HAS_BREAK: u8 = 128;
+let OPT_META_SPECIAL: u8 = 1; let OPT_META_SCANNED: u8 = 2; let OPT_META_HAS_CALL: u8 = 4; let OPT_META_HAS_INDEX: u8 = 8;
+let OPT_META_NOT_HOOK: u8 = 16; let OPT_META_RP_KNOWN: u8 = 32; let OPT_META_RP_OK: u8 = 64; let OPT_META_HAS_TMPL: u8 = 128;
+struct OptTmpl { n0: i64 = 0, n1: i64 = 0, r0: i64 = 0, r1: i64 = 0, f0: i64 = 0, f1: i64 = 0, nf0: i64 = 0, nf1: i64 = 0, all_lib: bool = false }
+struct OptTmplFix { rel: i32, kind: i32, val: i32 }
 struct OptDependencyQuery { owner: i64, strict: bool, epoch: u32 }
 struct OptDepEvent { kind: i64, key: i64 }
 struct OptDepSummary { first: i64, end: i64 = 0, valid: bool = true }
 struct OptDepSummarySlots { normal: i64 = -1, strict: i64 = -1 }
 struct OptDepWatch { summary: i64, next: i64 }
-// Only cache the first complete, caller-independent copy of a body.
-// Stop adding entries after 4 MiB of nodes. Keep unusually large bodies
-// on the ordinary path even if a single inline request was explicit.
-let OPT_COPY_NODES: i64 = 65536;
-let OPT_COPY_FIRST: i32 = 1;
-let OPT_COPY_LAST: i32 = 2;
-let OPT_COPY_NEXT: i32 = 4;
-let OPT_COPY_LEFT: i32 = 8;
-let OPT_COPY_RIGHT: i32 = 16;
-let OPT_COPY_THIRD: i32 = 32;
-let OPT_COPY_LINKS: i32 = 63;
-let OPT_COPY_EXIT: i32 = 64;
-let OPT_COPY_JUMP: i32 = 128;
-let OPT_COPY_LOCAL: i32 = 256;
-let OPT_COPY_EXTRA: i32 = 512;
-let OPT_COPY_EARLY: i32 = 1024;
-
-struct OptInlineBody {
-    base: i64, old_symbol: i64, start: i64, end: i64,
-    patch: i64, patch_end: i64, extra: i64,
-}
-struct OptInlinePatch { at: i32, mask: i32, local: i32 = -1 }
-root struct OptInlineCopies {
-    // A zero slot is untried, -1 is unsuitable and a positive slot is body index + 1.
-    slots: i32[>..] = [],
-    bodies: OptInlineBody[>..] = [],
-    nodes: Node[>..] = [],
-    patches: OptInlinePatch[>..] = [],
-    extras: NodeExtra[>..] = [],
-}
-
 root struct OptDependencyCache {
     slots: OptDepSummarySlots[>..] = [],
     summaries: OptDepSummary[>..] = [],
@@ -148,27 +122,55 @@ root struct OptDependencyCache {
     watches: OptDepWatch[>..] = [],
 }
 struct OptBodyResult { first: i64 = 0, end: i64 = 0, needs_serial: bool = true }
+fn opt_grow_fill<T>(dst: T[>..]&, n: i64, val: T) {
+    let need = n - dst.len; if need <= 0 { return; }
+    if need <= 256 { while dst.len < n { dst.push(val); } return; }
+    var c0: T[>..] = []; for _ in 0..256 { c0.push(val); } var c1: T[>..] = [];
+    if need >= 8192 { for i in 0..32 { c1.append(c0[..]); } }
+    let chunk = if c1.len > 0 { c1[..] } else { c0[..] };
+    while dst.len + chunk.len <= n { dst.append(chunk); }
+    let rem = n - dst.len; if rem > 0 { dst.append(chunk[0..rem]); }
+}
 struct Optimizer {
-    copies: OptInlineCopies&,
     first_free_slots: const i64[:], inline_calls: bool, track_bounds: bool,
     facts: OptFact[>..]&, function_states: u8[>..]&, fn_inline_cost: i16[>..]&, maps: OptMap[>..]&, node_maps: OptNodeMap[>..]&, dependency_seen: u32[>..]&, proof_old: i64[>..]&, proof_new: i64[>..]&,
     inlined_blocks: i64[>..]&,
-    dependency_cache: OptDependencyCache&, dependency_epoch: u32 = 0,
+    fn_to_idx: i32[>..]&, scc_id: i32[>..]&, scc_unk: u8[>..]&, scc_sbad: u8[>..]&, ext_owner: u8[>..]&,
+    fn_meta: u8[>..]&, sym_remap: i32[>..]&, node_remap: i32[>..]&, pending_captures: i64[>..]&,
+    pending_captures_len: i64 = 0,
+    fn_tmpl: OptTmpl[>..]&, tmpl_nodes: Node[>..]&, tmpl_relocs: u32[>..]&, tmpl_fix: OptTmplFix[>..]&, tmpl_nfx: u32[>..]&, tmpl_extras: NodeExtra[>..]&, tmpl_smap: i32[>..]&,
+    fn_count: i64 = 0, pre_fn_count: i64 = 0, dependency_cache: OptDependencyCache&, dependency_epoch: u32 = 0,
     maps_len: i64 = 0, node_maps_len: i64 = 0, proof_len: i64 = 0,
     current_function: i64 = -1, next_slot: i64 = 0, has_index: bool = false, has_break: bool = false,
     loop_depth: i64 = 0, cold_depth: i64 = 0,
     // While a library body is copied into the program's code, the call its
     // library nodes report at (opt_note_site); -1 otherwise.
-    site: i64 = -1,
-    full_exit_walk: bool = false,
-    flat_body: bool = false,
+    site: i64 = -1, has_sites: bool = false,
+    clone_has_pos_prov: bool = false, clone_has_cap: bool = false, clone_tmpl_ok: bool = false, clone_all_lib: bool = false,
+    scan_meta: bool = false, clone_meta: u8 = 0, hit_depth_limit: bool = false,
+}
+fn opt_mark_special(o: Optimizer&, fn_node: i64) {
+    if fn_node < 0 { return; }
+    let fi = opt_fn_index(o, fn_node);
+    if fi >= o.fn_meta.len { opt_grow_fill<u8>(o.fn_meta, o.fn_count, 0); }
+    o.fn_meta[fi] |= OPT_META_SPECIAL;
+}
+fn opt_fn_index(o: Optimizer&, fn_node: i64) -> i64 {
+    if fn_node < 0 { return -1; }
+    if fn_node >= o.fn_to_idx.len {
+        var cap = o.fn_to_idx.len * 2; if cap <= fn_node { cap = fn_node + 1024; }
+        opt_grow_fill<i32>(o.fn_to_idx, cap, -1);
+    }
+    var idx = o.fn_to_idx[fn_node] as i64;
+    if idx < 0 { idx = o.fn_count; o.fn_count = idx + 1; o.fn_to_idx[fn_node] = idx as i32; }
+    return idx;
 }
 fn opt_fact(o: Optimizer&, symbol: i64) {
-    while o.facts.len <= symbol { o.facts.push(OptFact {}); }
+    if o.facts.len <= symbol { var cap = o.facts.len + 1024; if cap <= symbol { cap = symbol + 1024; } opt_grow_fill<OptFact>(o.facts, cap, OptFact {}); }
 }
 fn opt_mark_break(o: Optimizer&, target: i64) {
     if target < 0 { o.has_break = true; return; }
-    while o.function_states.len <= target { o.function_states.push(0); }
+    if o.function_states.len <= target { var cap = o.function_states.len * 2; if cap <= target { cap = target + 4096; } opt_grow_fill<u8>(o.function_states, cap, 0); }
     o.function_states[target] |= OPT_HAS_BREAK;
 }
 fn opt_branch_cold(p: Program&, node: i64) -> bool {
@@ -285,6 +287,11 @@ recursive fn opt_ws_note_retarget_walk(p: const Program&, node: i64, previous: i
     }
 }
 
+inline fn opt_type_may_need_nr(p: Program&, ty: i64) -> bool {
+    if ty < 0 || ty >= p.types.len { return false; }
+    let k = p.types[ty].kind;
+    return k == TY_ARRAY || k == TY_STRUCT || k == TY_ENUM || k == TY_TUPLE || k == TY_REF && p.types[ty].length_storage >= 0;
+}
 fn opt_replace(p: Program&, o: Optimizer&, destination: i64, source: i64, preserve_type: bool = false, exits_ready: bool = false) {
     opt_ws_note_node(p, destination);
     let old: const Node& = p.nodes[destination];
@@ -319,7 +326,7 @@ fn opt_replace(p: Program&, o: Optimizer&, destination: i64, source: i64, preser
     if preserve_type { replacement.type_id = old.type_id; }
     opt_invalidate_dependencies(o, destination);
     p.nodes[destination] = replacement;
-    if inlined { o.inlined_blocks.push(destination); }
+    if inlined && opt_type_may_need_nr(p, replacement.type_id) { o.inlined_blocks.push(destination); }
     if retarget {
         check_retarget_exits(p, destination, source, destination);
         if o.track_bounds && source < o.function_states.len && (o.function_states[source] & OPT_HAS_BREAK) != 0 {
@@ -377,19 +384,19 @@ let OPT_PRE_SELF_LOOP: u8 = 4;
 
 struct OptFactDelta { symbol: i64 = -1, flags: u32 = 0, calls: i32 = 0 }
 fn gp_grow_opt_fact_deltas(arr: OptFactDelta[>..]&, new_len: i64) {
-    while arr.len < new_len { arr.push(OptFactDelta {}); }
+    opt_grow_fill<OptFactDelta>(arr, new_len, OptFactDelta {});
 }
 fn gp_grow_opt_i32(arr: i32[>..]&, new_len: i64) {
-    while arr.len < new_len { arr.push(0); }
+    opt_grow_fill<i32>(arr, new_len, 0);
 }
 fn gp_grow_opt_u8(arr: u8[>..]&, new_len: i64) {
-    while arr.len < new_len { arr.push(0); }
+    opt_grow_fill<u8>(arr, new_len, 0);
 }
 struct OptCollector {
     track_bounds: bool, count_calls: bool, track_deps: bool = false,
     facts: OptFact[:], nodes: const Node[:],
     entries: OptFactDelta[:], slots: i32[:],
-    fn_to_idx: const i32[:],
+    fn_to_idx: const i32[:], sym_owner_idx: const i32[:],
     dep_edges: i32[:], dep_edges_vec: i32[>..]&,
     cur_fn: i64 = -1, cur_fn_idx: i64 = -1, cur_fn_sym: i64 = -1,
     cur_flags: u8 = 0, last_dep: i32 = -2147483648,
@@ -408,22 +415,11 @@ inline fn opt_collect_dep_val(c: OptCollector&, val: i32) {
     c.dep_used++;
 }
 inline fn opt_collect_name_owner(p: Program&, c: OptCollector&, sym: i64) {
-    if sym < 0 || sym >= p.symbols.len { return; }
-    let owner = p.symbols[sym].owner;
-    if owner >= 0 && owner != c.cur_fn && owner < c.fn_to_idx.len {
-        let oi = c.fn_to_idx[owner];
-        if oi >= 0 { opt_collect_dep_val(c, (-1 - (oi as i64)) as i32); }
-    }
+    if sym < 0 || sym >= c.sym_owner_idx.len { return; }
+    let oi = c.sym_owner_idx[sym] as i64;
+    if oi >= 0 && oi != c.cur_fn_idx { opt_collect_dep_val(c, (-1 - oi) as i32); }
 }
-inline fn opt_collect_fact(c: OptCollector&, symbol: i64, flags: u32, calls: i32) {
-    if c.slots.len == 0 {
-        c.facts[symbol].flags |= flags;
-        c.facts[symbol].calls += calls;
-        return;
-    }
-    opt_collect_delta(c, symbol, flags, calls);
-}
-fn opt_collect_delta(c: OptCollector&, symbol: i64, flags: u32, calls: i32) {
+fn opt_collect_fact_table(c: OptCollector&, symbol: i64, flags: u32, calls: i32) {
     let mask = c.slots.len - 1;
     var slot = (symbol ^ (symbol >> 11)) & mask;
     while c.slots[slot] >= 0 {
@@ -440,6 +436,10 @@ fn opt_collect_delta(c: OptCollector&, symbol: i64, flags: u32, calls: i32) {
     c.entries[c.used] = OptFactDelta { symbol: symbol, flags: flags, calls: calls };
     c.used++;
 }
+inline fn opt_collect_fact(c: OptCollector&, symbol: i64, flags: u32, calls: i32) {
+    if c.slots.len == 0 { c.facts[symbol].flags |= flags; c.facts[symbol].calls += calls; return; }
+    opt_collect_fact_table(c, symbol, flags, calls);
+}
 recursive fn opt_mark_index_vars(c: OptCollector&, node: i64) {
     if node < 0 { return; }
     let n: const Node& = c.nodes[node];
@@ -451,20 +451,26 @@ recursive fn opt_mark_index_vars(c: OptCollector&, node: i64) {
     if k == N_CAST || k == N_MEMBER || k == N_UNARY { opt_mark_index_vars(c, n.left); return; }
     if k == N_BINARY { opt_mark_index_vars(c, n.left); opt_mark_index_vars(c, n.right); }
 }
-fn opt_mark_inline_index_vars(p: Program&, o: Optimizer&, node: i64) {
-    opt_fact(o, p.symbols.len - 1);
-    var empty_entries: OptFactDelta[0] = []; var empty_slots: i32[0] = [];
-    var empty_i32: i32[0] = []; var empty_dep_vec: i32[>..] = [];
-    var collector = OptCollector { track_bounds: true, count_calls: false, facts: o.facts[..], nodes: p.nodes[..],
-                                   entries: empty_entries[..], slots: empty_slots[..],
-                                   fn_to_idx: empty_i32[..], dep_edges: empty_i32[..], dep_edges_vec: empty_dep_vec };
-    opt_mark_index_vars(collector, node);
+recursive fn opt_mark_inline_index_vars(p: Program&, o: Optimizer&, node: i64) {
+    if node < 0 { return; }
+    let n: const Node& = p.nodes[node];
+    let k = n.kind;
+    if k == N_NAME {
+        if n.symbol >= 0 { opt_fact(o, n.symbol); o.facts[n.symbol].flags |= OPT_FACT_INDEX_VAR; }
+        return;
+    }
+    if k == N_CAST || k == N_MEMBER || k == N_UNARY { opt_mark_inline_index_vars(p, o, n.left); return; }
+    if k == N_BINARY { opt_mark_inline_index_vars(p, o, n.left); opt_mark_inline_index_vars(p, o, n.right); }
 }
+let OPT_COLLECT_SPECIAL: u64 = (1 as u64) << N_YIELD | (1 as u64) << N_FOR | (1 as u64) << N_RETURN |
+    (1 as u64) << N_VARIABLE | (1 as u64) << N_BREAK | (1 as u64) << N_INDEX | (1 as u64) << N_SLICE |
+    (1 as u64) << N_BINARY | (1 as u64) << N_ASSIGN | (1 as u64) << N_MULTI_ASSIGN | (1 as u64) << N_UNARY | (1 as u64) << N_CALL;
 inline fn opt_collect_name(p: Program&, c: OptCollector&, node: i64, deps_only: bool) {
     let n: const Node& = c.nodes[node];
-    if c.track_deps || deps_only { opt_collect_name_owner(p, c, n.symbol); }
-    if !deps_only && (n.flags & F_LINEAR_MOVE) != 0 && n.symbol >= 0 {
-        opt_collect_fact(c, n.symbol, OPT_FACT_WRITTEN | OPT_FACT_DIRECT_WRITTEN, 0);
+    let sym = n.symbol;
+    if c.track_deps || deps_only { opt_collect_name_owner(p, c, sym); }
+    if !deps_only && (n.flags & F_LINEAR_MOVE) != 0 && sym >= 0 {
+        opt_collect_fact(c, sym, OPT_FACT_WRITTEN | OPT_FACT_DIRECT_WRITTEN, 0);
     }
 }
 recursive fn opt_collect(p: Program&, c: OptCollector&, node: i64, deps_only: bool = false) {
@@ -477,114 +483,128 @@ recursive fn opt_collect(p: Program&, c: OptCollector&, node: i64, deps_only: bo
     }
     if kind >= N_INTEGER && kind <= N_NULL || kind == N_EMPTY || kind == N_CONTINUE ||
        kind == N_FUNCTION || kind == N_FUNCTION_VALUE { return; }
-    if kind == N_YIELD {
-        if c.track_deps || deps_only { c.cur_flags |= OPT_PRE_STRICT_BAD; }
-        if n.left >= 0 { opt_collect(p, c, n.left, deps_only); }
-        if !deps_only && n.aux >= 0 && n.aux < p.coro.yields.len {
-            let cy = p.coro.yields[n.aux];
-            for ki in (cy.kept_start as i64)..(cy.kept_start as i64) + (cy.kept_len as i64) {
-                let kp = p.coro.kept[ki];
-                if kp.sym >= 0 { opt_collect_fact(c, kp.sym, OPT_FACT_WRITTEN | OPT_FACT_DIRECT_WRITTEN, 0); }
-                if kp.store_node >= 0 { opt_collect(p, c, kp.store_node, false); }
-                if kp.load_node >= 0 { opt_collect(p, c, kp.load_node, false); }
-            }
+    if kind == N_MEMBER || kind == N_EXPR_STMT { if n.left >= 0 { opt_collect(p, c, n.left, deps_only); } return; }
+    if kind == N_BLOCK {
+        var child = n.first;
+        while child >= 0 {
+            if c.nodes[child].kind == N_NAME { opt_collect_name(p, c, child, deps_only); } else { opt_collect(p, c, child, deps_only); }
+            child = c.nodes[child].next;
         }
         return;
     }
-    if kind == N_FOR && (n.flags & F_CORO) != 0 && !deps_only {
-        let fi = coro_for_find(p, node);
-        if fi >= 0 {
-            let info = p.coro.for_loops[fi];
-            if info.ctr_sym >= 0 { opt_collect_fact(c, info.ctr_sym, OPT_FACT_WRITTEN | OPT_FACT_DIRECT_WRITTEN, 0); }
-            if info.end_sym >= 0 { opt_collect_fact(c, info.end_sym, OPT_FACT_WRITTEN | OPT_FACT_DIRECT_WRITTEN, 0); }
-        }
-    }
-    if c.track_deps || deps_only {
-        if kind == N_RETURN {
-            if n.symbol >= 0 && n.symbol < p.symbols.len {
-                let ret_fn = p.symbols[n.symbol].node;
-                if ret_fn >= 0 && ret_fn != c.cur_fn && ret_fn < c.fn_to_idx.len {
-                    let oi = c.fn_to_idx[ret_fn];
-                    if oi >= 0 { opt_collect_dep_val(c, (-1 - (oi as i64)) as i32); }
+    if ((OPT_COLLECT_SPECIAL >> (kind as u64)) & 1) != 0 {
+        if kind == N_YIELD {
+            if c.track_deps || deps_only { c.cur_flags |= OPT_PRE_STRICT_BAD; }
+            if n.left >= 0 { opt_collect(p, c, n.left, deps_only); }
+            if !deps_only && n.aux >= 0 && n.aux < p.coro.yields.len {
+                let cy = p.coro.yields[n.aux];
+                for ki in (cy.kept_start as i64)..(cy.kept_start as i64) + (cy.kept_len as i64) {
+                    let kp = p.coro.kept[ki];
+                    if kp.sym >= 0 { opt_collect_fact(c, kp.sym, OPT_FACT_WRITTEN | OPT_FACT_DIRECT_WRITTEN, 0); }
+                    if kp.store_node >= 0 { opt_collect(p, c, kp.store_node, false); }
+                    if kp.load_node >= 0 { opt_collect(p, c, kp.load_node, false); }
                 }
             }
-        } else if !deps_only && kind == N_VARIABLE {
-            if n.right >= 0 && c.nodes[n.right].next >= 0 { c.cur_flags |= OPT_PRE_STRICT_BAD; }
-        } else if !deps_only && kind == N_BREAK {
-            if n.left >= 0 && c.nodes[n.left].next >= 0 { c.cur_flags |= OPT_PRE_STRICT_BAD; }
+            return;
         }
-    }
-    if !deps_only {
-        if c.track_bounds && kind == N_INDEX {
-            opt_mark_index_vars(c, n.right);
-        } else if c.track_bounds && kind == N_SLICE {
-            opt_mark_index_vars(c, n.right);
-            opt_mark_index_vars(c, n.third);
-        } else if c.track_bounds && kind == N_BINARY && (n.integer == T_DIV || n.integer == T_MOD) &&
-                  n.right >= 0 && c.nodes[n.right].kind == N_INTEGER && c.nodes[n.right].integer > 0 {
-            opt_mark_index_vars(c, n.left);
-        } else if c.track_bounds && kind == N_FOR && n.left >= 0 && c.nodes[n.left].kind == N_RANGE {
-            opt_mark_index_vars(c, c.nodes[n.left].left);
-        } else if c.track_bounds && kind == N_BINARY && (n.integer == T_LT || n.integer == T_LTEQ || n.integer == T_GT || n.integer == T_GTEQ) {
-            if n.right >= 0 && c.nodes[n.right].kind == N_CALL && c.nodes[n.right].symbol >= 0 &&
-               (p.symbols[c.nodes[n.right].symbol].flags & S_BUILTIN) != 0 && p.symbols[c.nodes[n.right].symbol].index == 21 {
-                opt_mark_index_vars(c, n.left);
-            } else if n.left >= 0 && c.nodes[n.left].kind == N_CALL && c.nodes[n.left].symbol >= 0 &&
-                      (p.symbols[c.nodes[n.left].symbol].flags & S_BUILTIN) != 0 && p.symbols[c.nodes[n.left].symbol].index == 21 {
+        if kind == N_FOR && (n.flags & F_CORO) != 0 && !deps_only {
+            let fi = coro_for_find(p, node);
+            if fi >= 0 {
+                let info = p.coro.for_loops[fi];
+                if info.ctr_sym >= 0 { opt_collect_fact(c, info.ctr_sym, OPT_FACT_WRITTEN | OPT_FACT_DIRECT_WRITTEN, 0); }
+                if info.end_sym >= 0 { opt_collect_fact(c, info.end_sym, OPT_FACT_WRITTEN | OPT_FACT_DIRECT_WRITTEN, 0); }
+            }
+        }
+        if c.track_deps || deps_only {
+            if kind == N_RETURN {
+                if n.symbol >= 0 && n.symbol < p.symbols.len {
+                    let ret_fn = p.symbols[n.symbol].node;
+                    if ret_fn >= 0 && ret_fn != c.cur_fn && ret_fn < c.fn_to_idx.len {
+                        let oi = c.fn_to_idx[ret_fn];
+                        if oi >= 0 { opt_collect_dep_val(c, (-1 - (oi as i64)) as i32); }
+                    }
+                }
+            } else if !deps_only && kind == N_VARIABLE {
+                if n.right >= 0 && c.nodes[n.right].next >= 0 { c.cur_flags |= OPT_PRE_STRICT_BAD; }
+            } else if !deps_only && kind == N_BREAK {
+                if n.left >= 0 && c.nodes[n.left].next >= 0 { c.cur_flags |= OPT_PRE_STRICT_BAD; }
+            }
+        }
+        if !deps_only {
+            if c.track_bounds && kind == N_INDEX {
                 opt_mark_index_vars(c, n.right);
-            }
-        } else if kind == N_ASSIGN || kind == N_MULTI_ASSIGN {
-            var target = n.left; if kind == N_MULTI_ASSIGN { target = n.first; }
-            while target >= 0 {
-                let direct = c.nodes[target].kind == N_NAME;
-                let symbol = if direct { c.nodes[target].symbol } else { check_place_root(p, target) };
-                if symbol >= 0 {
-                    opt_collect_fact(c, symbol, if direct { OPT_FACT_WRITTEN | OPT_FACT_DIRECT_WRITTEN } else { OPT_FACT_WRITTEN }, 0);
+            } else if c.track_bounds && kind == N_SLICE {
+                opt_mark_index_vars(c, n.right);
+                opt_mark_index_vars(c, n.third);
+            } else if c.track_bounds && kind == N_BINARY {
+                let op = n.integer;
+                if (op == T_DIV || op == T_MOD) && n.right >= 0 && c.nodes[n.right].kind == N_INTEGER && c.nodes[n.right].integer > 0 {
+                    opt_mark_index_vars(c, n.left);
+                } else if op == T_LT || op == T_LTEQ || op == T_GT || op == T_GTEQ {
+                    if n.right >= 0 && c.nodes[n.right].kind == N_CALL && c.nodes[n.right].symbol >= 0 &&
+                       (p.symbols[c.nodes[n.right].symbol].flags & S_BUILTIN) != 0 && p.symbols[c.nodes[n.right].symbol].index == 21 {
+                        opt_mark_index_vars(c, n.left);
+                    } else if n.left >= 0 && c.nodes[n.left].kind == N_CALL && c.nodes[n.left].symbol >= 0 &&
+                              (p.symbols[c.nodes[n.left].symbol].flags & S_BUILTIN) != 0 && p.symbols[c.nodes[n.left].symbol].index == 21 {
+                        opt_mark_index_vars(c, n.right);
+                    }
                 }
-                if kind != N_MULTI_ASSIGN { break; }
-                target = c.nodes[target].next;
-            }
-        } else if kind == N_UNARY && n.integer == T_BITAND {
-            let symbol = check_place_root(p, n.left);
-            if symbol >= 0 { opt_collect_fact(c, symbol, OPT_FACT_ADDRESSED, 0); }
-        } else if kind == N_CALL && n.symbol >= 0 {
-            if c.count_calls { opt_collect_fact(c, n.symbol, 0, 1); }
-            let s: const Symbol& = p.symbols[n.symbol];
-            if (s.flags & S_BUILTIN) != 0 && (s.index == 2 || s.index >= 24) && n.first >= 0 {
-                let root = check_place_root(p, n.first);
-                if root >= 0 { opt_collect_fact(c, root, OPT_FACT_WRITTEN, 0); }
+            } else if c.track_bounds && kind == N_FOR && n.left >= 0 && c.nodes[n.left].kind == N_RANGE {
+                opt_mark_index_vars(c, c.nodes[n.left].left);
+            } else if kind == N_ASSIGN || kind == N_MULTI_ASSIGN {
+                var target = n.left; if kind == N_MULTI_ASSIGN { target = n.first; }
+                while target >= 0 {
+                    let direct = c.nodes[target].kind == N_NAME;
+                    let symbol = if direct { c.nodes[target].symbol } else { check_place_root(p, target) };
+                    if symbol >= 0 {
+                        opt_collect_fact(c, symbol, if direct { OPT_FACT_WRITTEN | OPT_FACT_DIRECT_WRITTEN } else { OPT_FACT_WRITTEN }, 0);
+                    }
+                    if kind != N_MULTI_ASSIGN { break; }
+                    target = c.nodes[target].next;
+                }
+            } else if kind == N_UNARY && n.integer == T_BITAND {
+                let symbol = check_place_root(p, n.left);
+                if symbol >= 0 { opt_collect_fact(c, symbol, OPT_FACT_ADDRESSED, 0); }
+            } else if kind == N_CALL && n.symbol >= 0 {
+                if c.count_calls { opt_collect_fact(c, n.symbol, 0, 1); }
+                let s: const Symbol& = p.symbols[n.symbol];
+                if (s.flags & S_BUILTIN) != 0 && (s.index == 2 || s.index >= 24) && n.first >= 0 {
+                    let root = check_place_root(p, n.first);
+                    if root >= 0 { opt_collect_fact(c, root, OPT_FACT_WRITTEN, 0); }
+                }
             }
         }
-    }
-    if kind == N_CALL && (c.track_deps || deps_only) {
-        if (n.flags & F_DISPATCH) != 0 || n.symbol < 0 || n.symbol >= p.symbols.len {
-            c.cur_flags |= OPT_PRE_STRICT_BAD;
-        } else {
-            let cs: const Symbol& = p.symbols[n.symbol];
-            if (cs.flags & S_BUILTIN) != 0 {
-                if cs.index < 0 || cs.index > 35 || cs.index == 7 || cs.index == 8 || cs.index == 33 || cs.index == 34 {
-                    c.cur_flags |= OPT_PRE_STRICT_BAD;
-                }
-            } else if (cs.flags & S_EXTERN) != 0 {
+        if kind == N_CALL && (c.track_deps || deps_only) {
+            if (n.flags & F_DISPATCH) != 0 || n.symbol < 0 || n.symbol >= p.symbols.len {
                 c.cur_flags |= OPT_PRE_STRICT_BAD;
             } else {
-                let callee = cs.node;
-                if callee < 0 || callee >= c.nodes.len || (cs.flags & S_FUNCTION) == 0 ||
-                   (c.nodes[callee].kind != N_FUNCTION && c.nodes[callee].kind != N_FUNCTION_VALUE) ||
-                   c.nodes[callee].right < 0 {
+                let cs: const Symbol& = p.symbols[n.symbol];
+                if (cs.flags & S_BUILTIN) != 0 {
+                    if cs.index < 0 || cs.index > 35 || cs.index == 7 || cs.index == 8 || cs.index == 33 || cs.index == 34 {
+                        c.cur_flags |= OPT_PRE_STRICT_BAD;
+                        if n.aux >= 0 && (cs.index == 33 || cs.index == 34) { c.cur_flags |= OPT_PRE_UNKNOWN; }
+                    }
+                } else if (cs.flags & S_EXTERN) != 0 {
                     c.cur_flags |= OPT_PRE_STRICT_BAD;
-                    if callee >= 0 { c.cur_flags |= OPT_PRE_UNKNOWN; }
                 } else {
-                    let ci = if callee < c.fn_to_idx.len { c.fn_to_idx[callee] as i64 } else { -1 };
-                    if ci < 0 { c.cur_flags |= OPT_PRE_STRICT_BAD | OPT_PRE_UNKNOWN; }
-                    else if ci == c.cur_fn_idx { c.cur_flags |= OPT_PRE_SELF_LOOP; }
-                    else { opt_collect_dep_val(c, ci as i32); }
+                    let callee = cs.node;
+                    if callee < 0 || callee >= c.nodes.len || (cs.flags & S_FUNCTION) == 0 ||
+                       (c.nodes[callee].kind != N_FUNCTION && c.nodes[callee].kind != N_FUNCTION_VALUE) ||
+                       c.nodes[callee].right < 0 {
+                        c.cur_flags |= OPT_PRE_STRICT_BAD;
+                        if callee >= 0 { c.cur_flags |= OPT_PRE_UNKNOWN; }
+                    } else {
+                        let ci = if callee < c.fn_to_idx.len { c.fn_to_idx[callee] as i64 } else { -1 };
+                        if ci < 0 { c.cur_flags |= OPT_PRE_STRICT_BAD | OPT_PRE_UNKNOWN; }
+                        else if ci == c.cur_fn_idx { c.cur_flags |= OPT_PRE_SELF_LOOP; }
+                        else { opt_collect_dep_val(c, ci as i32); }
+                    }
                 }
             }
-        }
-        if !deps_only && n.third >= 0 {
-            var arm = n.third;
-            while arm >= 0 { opt_collect(p, c, arm, true); arm = c.nodes[arm].next; }
+            if !deps_only && n.third >= 0 {
+                var arm = n.third;
+                while arm >= 0 { opt_collect(p, c, arm, true); arm = c.nodes[arm].next; }
+            }
         }
     }
     var child = n.first;
@@ -631,7 +651,7 @@ fn opt_collect_fn_range(p: Program&, c: OptCollector&, functions: const i64[:], 
 }
 struct OptCollectCtx {
     program: Program&, functions: const i64[:], track_bounds: bool, count_calls: bool,
-    track_deps: bool = false, fn_to_idx: const i32[:],
+    track_deps: bool = false, fn_to_idx: const i32[:], sym_owner_idx: const i32[:],
 }
 struct OptCollectOut {
     entries: OptFactDelta[:], dep_edges: i32[:], edge_first: i32[:], edge_count: i32[:], fn_flags: u8[:],
@@ -652,7 +672,7 @@ fn gp_opt_collect_range(ctx: const OptCollectCtx&, out: OptCollectOut[:], begin:
         if bucket > begin { for slot in 0..slots.len { slots[slot] = -1; } }
         var c = OptCollector { track_bounds: ctx.track_bounds, count_calls: ctx.count_calls, track_deps: ctx.track_deps,
                                facts: empty_facts[..], nodes: nodes, entries: out[bucket].entries, slots: slots[..],
-                               fn_to_idx: ctx.fn_to_idx, dep_edges: out[bucket].dep_edges, dep_edges_vec: empty_dep_vec };
+                               fn_to_idx: ctx.fn_to_idx, sym_owner_idx: ctx.sym_owner_idx, dep_edges: out[bucket].dep_edges, dep_edges_vec: empty_dep_vec };
         let first = bucket * ctx.functions.len / out.len;
         let stop = (bucket + 1) * ctx.functions.len / out.len;
         opt_collect_fn_range(ctx.program, c, ctx.functions, first, stop, out[bucket].edge_first, out[bucket].edge_count, out[bucket].fn_flags, first);
@@ -698,7 +718,7 @@ fn opt_collect_parallel(p: Program&, c: OptCollector&, functions: const i64[:],
         }
     }
     let ctx = OptCollectCtx { program: p, functions: functions, track_bounds: c.track_bounds, count_calls: c.count_calls,
-                              track_deps: c.track_deps, fn_to_idx: c.fn_to_idx };
+                              track_deps: c.track_deps, fn_to_idx: c.fn_to_idx, sym_owner_idx: c.sym_owner_idx };
     let dispatched = gp_opt_collect_dispatch(p.jobs, ctx, results[..]);
     var fallbacks = 0;
     for b in 0..buckets {
@@ -731,28 +751,18 @@ fn opt_collect_parallel(p: Program&, c: OptCollector&, functions: const i64[:],
 
 // Precompute exact sound inline-dependency safety bits via one Tarjan SCC pass.
 // Functions proven safe skip O(N) call-graph summarization and watch-list tracking.
-fn opt_precompute_inline_deps(p: Program&, o: Optimizer&, reachable: const i64[:], fn_to_idx: const i32[:],
+fn opt_precompute_inline_deps(p: Program&, o: Optimizer&, reachable: const i64[:],
                               dep_edges: const i32[:], edge_first: const i32[:], edge_count: const i32[:],
-                              fn_flags: const u8[:], symbol_count: i64) {
+                              fn_flags: const u8[:]) {
     let n = reachable.len;
     if n == 0 { return; }
-    var ext_owner: u8[>..] = []; ext_owner.resize(n, 0);
-    for s in 0..symbol_count {
-        let sym: const Symbol& = p.symbols[s];
-        if (sym.flags & S_CAPTURE) != 0 && sym.owner >= 0 && sym.owner < fn_to_idx.len {
-            let oi = fn_to_idx[sym.owner];
-            if oi >= 0 { ext_owner[oi] = 1; }
-        }
-    }
     for e in dep_edges {
-        if e < 0 { ext_owner[-1 - (e as i64)] = 1; }
+        if e < 0 { o.ext_owner[-1 - (e as i64)] = 1; }
     }
     var disc: i32[>..] = []; disc.resize(n, -1);
     var low: i32[>..] = []; low.resize(n, 0);
     var on_stack: u8[>..] = []; on_stack.resize(n, 0);
-    var scc_id: i32[>..] = []; scc_id.resize(n, -1);
-    var scc_unk: u8[>..] = [];
-    var scc_sbad: u8[>..] = [];
+    opt_grow_fill<i32>(o.scc_id, n, -1);
     var tarjan_stack: i32[>..] = [];
     var scc_members: i32[>..] = [];
     var dfs_node: i32[>..] = [];
@@ -786,12 +796,12 @@ fn opt_precompute_inline_deps(p: Program&, o: Optimizer&, reachable: const i64[:
                     if low[u] < low[par] { low[par] = low[u]; }
                 }
                 if low[u] == disc[u] {
-                    let cid = scc_unk.len as i32;
+                    let cid = o.scc_unk.len as i32;
                     scc_members.clear();
                     loop {
                         let w = tarjan_stack.pop() as i64;
                         on_stack[w] = 0;
-                        scc_id[w] = cid;
+                        o.scc_id[w] = cid;
                         scc_members.push(w as i32);
                         if w == u { break; }
                     }
@@ -808,19 +818,19 @@ fn opt_precompute_inline_deps(p: Program&, o: Optimizer&, reachable: const i64[:
                         for ei in f0..f1 {
                             let v = dep_edges[ei] as i64;
                             if v < 0 { continue; }
-                            let sv = scc_id[v];
+                            let sv = o.scc_id[v];
                             if sv >= 0 && sv != cid {
-                                if scc_unk[sv] != 0 { unk = true; }
-                                if scc_sbad[sv] != 0 { sbad = true; }
+                                if o.scc_unk[sv] != 0 { unk = true; }
+                                if o.scc_sbad[sv] != 0 { sbad = true; }
                             }
                         }
                     }
-                    scc_unk.push(if unk { 1 } else { 0 });
-                    scc_sbad.push(if sbad { 1 } else { 0 });
+                    o.scc_unk.push(if unk { 1 } else { 0 });
+                    o.scc_sbad.push(if sbad { 1 } else { 0 });
                     if !in_cycle && !unk {
                         for wm in scc_members {
                             let w = wm as i64;
-                            if ext_owner[w] == 0 {
+                            if o.ext_owner[w] == 0 {
                                 let fn_node = reachable[w];
                                 var bits = OPT_DEP_KNOWN;
                                 if !sbad { bits |= OPT_SDEP_KNOWN; }
@@ -833,6 +843,10 @@ fn opt_precompute_inline_deps(p: Program&, o: Optimizer&, reachable: const i64[:
         }
     }
 }
+inline fn opt_leaf_cost(p: Program&, id: i64) -> bool {
+    let n: const Node& = p.nodes[id]; let k = n.kind;
+    return k >= N_INTEGER && k <= N_NULL || k == N_NAME && n.first < 0 && n.left < 0 && n.right < 0 && n.third < 0;
+}
 // Callers only need the exact cost up to their remaining inlining budget.
 recursive fn opt_inline_cost(p: Program&, node: i64, budget: i64, exact: bool) -> i64 {
     if node < 0 { return 0; }
@@ -844,38 +858,34 @@ recursive fn opt_inline_cost(p: Program&, node: i64, budget: i64, exact: bool) -
     if !exact && (kind == N_EXPR_STMT || kind == N_EMPTY || kind == N_BLOCK || kind == N_BINDING) { cost = 0; }
     var child = n.first;
     while child >= 0 && cost <= budget {
-        let ck = p.nodes[child].kind;
-        if ck >= N_INTEGER && ck <= N_NULL { cost += 1; }
+        if opt_leaf_cost(p, child) { cost += 1; }
         else { cost += opt_inline_cost(p, child, budget - cost, exact); }
         child = p.nodes[child].next;
     }
     if cost <= budget && n.left >= 0 && kind != N_VARIABLE && kind != N_PARAM && kind != N_FIELD && kind != N_RECORD {
-        let lk = p.nodes[n.left].kind;
-        if lk >= N_INTEGER && lk <= N_NULL { cost += 1; }
+        if opt_leaf_cost(p, n.left) { cost += 1; }
         else { cost += opt_inline_cost(p, n.left, budget - cost, exact); }
     }
     if cost <= budget && n.right >= 0 {
-        let rk = p.nodes[n.right].kind;
-        if rk >= N_INTEGER && rk <= N_NULL { cost += 1; }
+        if opt_leaf_cost(p, n.right) { cost += 1; }
         else { cost += opt_inline_cost(p, n.right, budget - cost, exact); }
     }
     if cost <= budget && n.third >= 0 && (kind != N_CALL || (n.flags & F_DISPATCH) != 0) {
-        let tk = p.nodes[n.third].kind;
-        if tk >= N_INTEGER && tk <= N_NULL { cost += 1; }
+        if opt_leaf_cost(p, n.third) { cost += 1; }
         else { cost += opt_inline_cost(p, n.third, budget - cost, exact); }
     }
     return cost;
 }
-fn opt_inline_cost_cached(p: Program&, o: Optimizer&, fn_node: i64, budget: i64) -> i64 {
-    if fn_node >= o.fn_inline_cost.len { o.fn_inline_cost.resize(p.nodes.len, 0); }
-    let cached = o.fn_inline_cost[fn_node] as i64;
+fn opt_inline_cost_cached(p: Program&, o: Optimizer&, fn_node: i64, fi: i64, budget: i64) -> i64 {
+    if fi >= o.fn_inline_cost.len { opt_grow_fill<i16>(o.fn_inline_cost, o.fn_count, 0); }
+    let cached = o.fn_inline_cost[fi] as i64;
     if cached > 0 { return cached - 1; }
     if cached < 0 && -cached > budget { return -cached; }
     let cost = opt_inline_cost(p, p.nodes[fn_node].right, budget, (p.nodes[fn_node].flags & F_INLINE) != 0);
     if cost <= budget {
-        o.fn_inline_cost[fn_node] = (cost + 1) as i16;
+        o.fn_inline_cost[fi] = (cost + 1) as i16;
     } else if cost < 32767 {
-        o.fn_inline_cost[fn_node] = -(cost as i16);
+        o.fn_inline_cost[fi] = -(cost as i16);
     }
     return cost;
 }
@@ -943,11 +953,11 @@ recursive fn opt_summarize_dependency_tree(p: Program&, cache: OptDependencyCach
 
 fn opt_dependency_summary(p: Program&, cache: OptDependencyCache&, function_node: i64, strict: bool) -> OptDepSummary {
     if function_node >= cache.slots.len {
-        while cache.slots.len < p.nodes.len { cache.slots.push(OptDepSummarySlots {}); }
+        opt_grow_fill<OptDepSummarySlots>(cache.slots, p.nodes.len, OptDepSummarySlots {});
     }
     let cached = if strict { cache.slots[function_node].strict } else { cache.slots[function_node].normal };
     if cached >= 0 && cache.summaries[cached].valid { return cache.summaries[cached]; }
-    while cache.watch_heads.len < p.nodes.len { cache.watch_heads.push(-1); }
+    if cache.watch_heads.len < p.nodes.len { opt_grow_fill<i64>(cache.watch_heads, p.nodes.len, -1); }
     let summary = cache.summaries.len;
     let first = cache.events.len;
     opt_watch_dependency(cache, function_node, summary);
@@ -1039,19 +1049,29 @@ recursive fn opt_separate_call(p: Program&, o: Optimizer&, symbol: i64, query: c
         if (function.kind != N_FUNCTION && function.kind != N_FUNCTION_VALUE) || function.right < 0 { return true; }
     }
     if function_node == query.owner { return true; }
-    if function_node >= o.dependency_seen.len { o.dependency_seen.resize(p.nodes.len, 0); }
-    if o.dependency_seen[function_node] == query.epoch { return false; }
-    o.dependency_seen[function_node] = query.epoch;
+    let fi = opt_fn_index(o, function_node);
+    if fi >= o.dependency_seen.len { opt_grow_fill<u32>(o.dependency_seen, o.fn_count, 0); }
+    if o.dependency_seen[fi] == query.epoch { return false; }
+    o.dependency_seen[fi] = query.epoch;
+    if fi < o.pre_fn_count && query.owner >= 0 && query.owner < o.fn_to_idx.len {
+        let oi = o.fn_to_idx[query.owner] as i64;
+        if oi >= 0 && oi < o.pre_fn_count && o.ext_owner[oi] == 0 {
+            let vcid = o.scc_id[fi] as i64;
+            if vcid >= 0 && vcid < (o.scc_id[oi] as i64) && o.scc_unk[vcid] == 0 && (!query.strict || o.scc_sbad[vcid] == 0) {
+                return false;
+            }
+        }
+    }
     return opt_separate_tree(p, o, function_node, query);
 }
 fn opt_inline_dependencies_cached(p: Program&, o: Optimizer&, fn_node: i64, strict: bool) -> bool {
-    if fn_node >= o.function_states.len { o.function_states.resize(p.nodes.len, 0); }
+    if fn_node >= o.function_states.len { opt_grow_fill<u8>(o.function_states, p.nodes.len, 0); }
     let known_bit = if strict { OPT_SDEP_KNOWN } else { OPT_DEP_KNOWN };
     let bad_bit = if strict { OPT_SDEP_BAD } else { OPT_DEP_BAD };
     let st = o.function_states[fn_node];
     if (st & known_bit) != 0 { return (st & bad_bit) != 0; }
     if o.dependency_epoch == 4294967295 {
-        o.dependency_seen.clear();
+        for i in 0..o.dependency_seen.len { o.dependency_seen[i] = 0; }
         o.dependency_epoch = 1;
     } else { o.dependency_epoch++; }
     // The walk is read-only, so all calls in this query share the same marks.
@@ -1079,193 +1099,266 @@ inline fn opt_push_map(o: Optimizer&, from: i64, to: i64) {
     if at < o.maps.len { o.maps[at] = OptMap { from: from, to: to }; }
     else { o.maps.push(OptMap { from: from, to: to }); }
     o.maps_len = at + 1;
+    if from >= 0 {
+        if from >= o.sym_remap.len {
+            var cap = o.sym_remap.len * 2; if cap <= from { cap = from + 4096; }
+            opt_grow_fill<i32>(o.sym_remap, cap, -1);
+        }
+        o.sym_remap[from] = to as i32;
+    }
 }
 inline fn opt_push_node_map(o: Optimizer&, from: i64, to: i64) {
     let at = o.node_maps_len;
     if at < o.node_maps.len { o.node_maps[at] = OptNodeMap { from: from, to: to }; }
     else { o.node_maps.push(OptNodeMap { from: from, to: to }); }
     o.node_maps_len = at + 1;
+    if from >= o.node_remap.len {
+        var cap = o.node_remap.len * 2; if cap <= from { cap = from + 8192; }
+        opt_grow_fill<i32>(o.node_remap, cap, -1);
+    }
+    o.node_remap[from] = to as i32;
 }
-fn opt_mapped_symbol(o: Optimizer&, symbol: i64, map_start: i64) -> i64 {
-    for index in map_start..o.maps_len { if o.maps[index].from == symbol { return o.maps[index].to; } }
-    return symbol;
+inline fn opt_copy_fact(o: Optimizer&, from: i64, to: i64) {
+    if from >= o.facts.len { opt_fact(o, from); }
+    if to >= o.facts.len { opt_fact(o, to); }
+    o.facts[to] = o.facts[from]; o.facts[to].literal = -1;
 }
-fn opt_copy_fact(o: Optimizer&, from: i64, to: i64) {
-    opt_fact(o, from); opt_fact(o, to); o.facts[to] = o.facts[from]; o.facts[to].literal = -1;
+fn opt_call_may_hot_inline(p: Program&, o: Optimizer&, n: const Node&) -> bool {
+    if p.optimization <= 0 || (n.flags & F_DISPATCH) != 0 || n.symbol < 0 || n.symbol >= p.symbols.len { return false; }
+    let s: const Symbol& = p.symbols[n.symbol];
+    if (s.flags & (S_BUILTIN | S_EXTERN)) != 0 || s.node < 0 || p.nodes[s.node].right < 0 ||
+       (p.nodes[s.node].flags & (F_INLINE | F_RECURSIVE | F_CORO_RESUME_FN)) != 0 || opt_is_parallel_hook(p, n.symbol) { return false; }
+    let threshold = if p.optimization >= 2 { 16 } else { 8 }; let ut = if p.optimization >= 2 { 96 } else { 48 };
+    var uses: i64 = if n.symbol < o.facts.len && o.facts[n.symbol].calls > 0 { o.facts[n.symbol].calls } else { 1 };
+    var base_b = threshold; if ut / uses > base_b { base_b = ut / uses; } if uses == 1 && base_b < 200 { base_b = 200; }
+    var hot_b = threshold; if (ut * 4) / uses > hot_b { hot_b = (ut * 4) / uses; } if uses == 1 && hot_b < 200 { hot_b = 200; }
+    if hot_b <= base_b { return false; }
+    if s.node < o.fn_to_idx.len {
+        let gi = o.fn_to_idx[s.node] as i64;
+        if gi >= 0 && gi < o.fn_inline_cost.len {
+            let c = o.fn_inline_cost[gi] as i64;
+            if c > 0 && c - 1 > hot_b || c < 0 && -c > hot_b { return false; }
+        }
+    }
+    return true;
 }
-fn opt_clone_local(p: Program&, o: Optimizer&, result: i64, original: i64) {
+fn opt_clone_local_sym(p: Program&, o: Optimizer&, result: i64, original: i64) -> i64 {
     var symbol = p.symbols[original];
+    if symbol.provenance >= 0 { o.clone_has_pos_prov = true; }
     symbol.node = result; symbol.owner = o.current_function; symbol.scope = -2;
     symbol.slot = o.next_slot; o.next_slot++; symbol.next = -1; symbol.flags &= ~(S_PARAMETER | S_GLOBAL | S_CAPTURE);
     let id = p.symbols.len; p.symbols.push(symbol); p.nodes[result].symbol = id as i32;
-    opt_push_map(o, original, id); opt_copy_fact(o, original, id);
+    opt_copy_fact(o, original, id);
+    return id;
 }
-// Freeze a completed callee's first copy before optimizing it in the caller.
-// Its temporary symbols and body nodes are consecutive. Only the block exit,
-// instance-local references, fields with extras and local slots need patching.
-fn opt_remember_body(p: Program&, o: Optimizer&, symbol: i64, body: i64,
-                     target: i64, old_symbol: i64, locals: i64) {
-    let c: OptInlineCopies& = o.copies;
-    if symbol >= c.slots.len { c.slots.resize(p.symbols.len, 0); }
-    c.slots[symbol] = -1;
-    let start = c.nodes.len; let patch = c.patches.len; let extra = c.extras.len;
-    let count = p.nodes.len - body;
-    if count > 1024 || c.nodes.len + count > OPT_COPY_NODES { return; }
-    var next = locals; var ok = true;
-    for id in body..p.nodes.len {
-        let n: const Node& = p.nodes[id];
-        let k = n.kind; let sym = n.symbol;
-        // Nonlocal exits and inlined library locations can depend on
-        // the caller. A record's right link refers to its declaration.
-        if k == N_RETURN || library_token(p, n.token) { ok = false; break; }
-        var flags: i32 = 0; var local: i32 = -1;
-        if n.first >= 0 { flags |= OPT_COPY_FIRST; }
-        if n.last >= 0 { flags |= OPT_COPY_LAST; }
-        if n.next >= 0 { flags |= OPT_COPY_NEXT; }
-        if n.left >= 0 { flags |= OPT_COPY_LEFT; }
-        if n.right >= 0 && k != N_RECORD { flags |= OPT_COPY_RIGHT; }
-        if n.third >= 0 { flags |= OPT_COPY_THIRD; }
-        if k == N_BREAK || k == N_CONTINUE {
-            if sym == target { flags |= OPT_COPY_EXIT; }
-            else if sym >= body { flags |= OPT_COPY_JUMP; }
-            else { ok = false; break; }
-        } else if k == N_NAME || k == N_BINDING || k == N_VARIABLE {
-            // A field initializer uses the field node ID in its symbol
-            // slot. Relocate a binding only when it defines that symbol.
-            // A destructuring variable refers to one of its child bindings.
-            if sym >= old_symbol && sym < p.symbols.len &&
-               (k != N_BINDING || p.symbols[sym].node == id) {
-                flags |= OPT_COPY_LOCAL;
-                if k != N_NAME && p.symbols[sym].node == id {
-                    if next >= o.maps_len || o.maps[next].to != sym { ok = false; break; }
-                    local = o.maps[next].from as i32; next++;
-                }
-            } else if k == N_NAME && sym >= 0 && sym < p.symbols.len {
-                let v: const Symbol& = p.symbols[sym];
-                if v.owner >= 0 && (v.flags & (S_FUNCTION | S_TYPE | S_GLOBAL)) == 0 { ok = false; break; }
-            }
-        }
-        if (n.flags & F_HAS_EXTRA) != 0 {
-            flags |= OPT_COPY_EXTRA; c.extras.push(node_extra_get(p, id));
-            if k == N_BLOCK && (n.flags & F_EARLY) != 0 && node_origin(p, id) >= 0 { flags |= OPT_COPY_EARLY; }
-        }
-        if flags != 0 {
-            c.patches.push(OptInlinePatch { at: (id - body) as i32, mask: flags, local: local });
-        }
-    }
-    if !ok || next != o.maps_len {
-        c.patches.resize(patch, OptInlinePatch { at: 0, mask: 0 });
-        c.extras.resize(extra, NodeExtra {}); return;
-    }
-    c.nodes.append(p.nodes[body..]);
-    c.bodies.push(OptInlineBody { base: body, old_symbol: old_symbol, start: start, end: c.nodes.len,
-                                  patch: patch, patch_end: c.patches.len, extra: extra });
-    c.slots[symbol] = c.bodies.len as i32;
-}
-// As in opt_clone, allocate fresh locals in definition order and
-// reinstall extras before re-running the caller's optimization pass.
-fn opt_apply_body(p: Program&, o: Optimizer&, index: i64, target: i64, first_symbol: i64) -> i64 {
-    let c: OptInlineCopies& = o.copies;
-    let t = c.bodies[index];
-    let base = p.nodes.len; let offset = (base - t.base) as i32;
-    let symbol_offset = (first_symbol - t.old_symbol) as i32;
-    p.nodes.append(c.nodes[t.start..t.end]);
-    var e = t.extra;
-    for patch in c.patches[t.patch..t.patch_end] {
-        let id = base + patch.at; let m = patch.mask;
-        let n: Node& = p.nodes[id];
-        if (m & OPT_COPY_LINKS) != 0 {
-            if (m & OPT_COPY_FIRST) != 0 { n.first += offset; }
-            if (m & OPT_COPY_LAST) != 0 { n.last += offset; }
-            if (m & OPT_COPY_NEXT) != 0 { n.next += offset; }
-            if (m & OPT_COPY_LEFT) != 0 { n.left += offset; }
-            if (m & OPT_COPY_RIGHT) != 0 { n.right += offset; }
-            if (m & OPT_COPY_THIRD) != 0 { n.third += offset; }
-        }
-        if m <= OPT_COPY_LINKS { continue; }
-        if (m & (OPT_COPY_EXIT | OPT_COPY_JUMP)) != 0 {
-            if (m & OPT_COPY_EXIT) != 0 { n.symbol = target as i32; }
-            else { n.symbol += offset; }
-            if o.track_bounds && n.kind == N_BREAK { opt_mark_break(o, n.symbol); }
-        }
-        if (m & OPT_COPY_LOCAL) != 0 {
-            n.symbol += symbol_offset;
-            if patch.local >= 0 { opt_clone_local(p, o, id, patch.local); }
-        }
-        if (m & OPT_COPY_EXTRA) != 0 {
-            node_extra_put(p, id, c.extras[e]); e++;
-            if (m & OPT_COPY_EARLY) != 0 { o.inlined_blocks.push(id); }
-        }
-    }
-    return base;
-}
-
-recursive fn opt_clone(p: Program&, o: Optimizer&, node: i64, map_start: i64) -> i64 {
+recursive fn opt_clone(p: Program&, o: Optimizer&, node: i64, callee: i64, target: i64, in_fix: bool) -> i64 {
     if node < 0 { return -1; }
-    var n = p.nodes[node]; let first = n.first; let left = n.left; let right = n.right; let third = n.third;
-    n.first = -1; n.last = -1; n.left = -1; n.right = -1; n.third = -1; n.next = -1;
-    if n.kind == N_FUNCTION || n.kind == N_FUNCTION_VALUE {
+    var n = p.nodes[node];
+    let kind = n.kind;
+    if kind == N_FUNCTION || kind == N_FUNCTION_VALUE {
+        o.clone_meta |= OPT_META_SPECIAL; o.clone_has_cap = true; o.clone_tmpl_ok = false;
         let empty = new_node(p, N_EMPTY, n.token); p.nodes[empty].flags = F_CHECKED; p.nodes[empty].type_id = TYPE_VOID as i32; return empty;
     }
-    let result = p.nodes.len; p.nodes.push(n);
-    node_copy_extra(p, result, node, n.flags);
-    if n.kind == N_BLOCK || n.kind == N_LOOP || n.kind == N_WHILE || n.kind == N_FOR {
-        opt_push_node_map(o, node, result);
+    let first = n.first; let left = n.left; let right = n.right; let third = n.third;
+    n.first = -1; n.last = -1; n.left = -1; n.right = -1; n.third = -1; n.next = -1;
+    let is_ret_callee = in_fix && kind == N_RETURN && n.symbol == callee;
+    if kind == N_NAME && in_fix {
+        let sym = n.symbol as i64;
+        if sym >= 0 && sym < o.sym_remap.len && o.sym_remap[sym] >= 0 {
+            n.symbol = o.sym_remap[sym];
+        } else if sym >= 0 && sym < p.symbols.len {
+            let s: const Symbol& = p.symbols[sym];
+            if s.owner >= 0 && (s.flags & (S_FUNCTION | S_TYPE | S_GLOBAL)) == 0 {
+                if s.owner != o.current_function {
+                    let at = o.pending_captures_len;
+                    if at < o.pending_captures.len { o.pending_captures[at] = sym; }
+                    else { o.pending_captures.push(sym); }
+                    o.pending_captures_len = at + 1;
+                }
+                o.clone_has_cap = true;
+            }
+        }
+    } else if is_ret_callee {
+        n.kind = N_BREAK as i32; n.symbol = target as i32; n.flags &= ~F_NONLOCAL;
+        if o.track_bounds { opt_mark_break(o, target); }
+    } else if in_fix && kind == N_RETURN && o.current_function >= 0 && n.symbol == p.nodes[o.current_function].symbol {
+        n.flags &= ~F_NONLOCAL;
+    } else if in_fix && (kind == N_BREAK || kind == N_CONTINUE) {
+        let cur_sym = n.symbol as i64;
+        if cur_sym >= 0 && cur_sym < o.node_remap.len && o.node_remap[cur_sym] >= 0 { n.symbol = o.node_remap[cur_sym]; }
+        if kind == N_BREAK && o.track_bounds { opt_mark_break(o, n.symbol); }
     }
-    if (o.site >= 0 || p.inline_sites.len > 0 && node >= p.inline_sites[0].first) && library_token(p, n.token) {
+    let result = p.nodes.len; p.nodes.push(n);
+    if (n.flags & F_HAS_EXTRA) != 0 { node_copy_extra(p, result, node, n.flags); }
+    if o.has_sites && (o.site >= 0 || node >= p.inline_sites[0].first) && library_token(p, n.token) {
         opt_note_site(p, o, node, result);
     }
-    if n.kind >= N_INTEGER && n.kind <= N_NULL || n.kind == N_NAME && first < 0 && left < 0 && right < 0 && third < 0 { return result; }
-    // A clone is in preorder. Retain the tree walk if any part of
-    // this order differs from the children opt_fix_inline visits.
-    if n.kind == N_RECORD || n.kind == N_NAME || n.kind == N_EMPTY || n.kind == N_PATTERN && first >= 0 ||
-       n.kind == N_CALL && third >= 0 && (n.flags & F_DISPATCH) == 0 ||
-       (n.kind == N_VARIABLE || n.kind == N_PARAM || n.kind == N_FIELD || n.kind == N_RETURN) && left >= 0 {
-        o.flat_body = false;
+    if o.clone_tmpl_ok {
+        let is_lt = library_token(p, n.token);
+        if o.clone_all_lib {
+            if !is_lt || location_token(p, node) != n.token { o.clone_tmpl_ok = false; }
+        } else if is_lt { o.clone_tmpl_ok = false; }
     }
-    if n.kind == N_BLOCK && (n.flags & F_EARLY) != 0 && node_origin(p, node) >= 0 { o.inlined_blocks.push(result); }
-    if (n.kind == N_BINDING || n.kind == N_VARIABLE) && n.symbol >= 0 && n.symbol < p.symbols.len && p.symbols[n.symbol].node == node {
-        opt_clone_local(p, o, result, n.symbol);
+    if kind >= N_INTEGER && kind <= N_NULL || kind == N_NAME && first < 0 && left < 0 && right < 0 && third < 0 { return result; }
+    if o.scan_meta {
+        if kind == N_INDEX || kind == N_SLICE ||
+           kind == N_BINARY && (n.integer == T_DIV || n.integer == T_MOD) && right >= 0 && p.nodes[right].kind == N_INTEGER && p.nodes[right].integer > 0 {
+            o.clone_meta |= OPT_META_HAS_INDEX;
+        } else if kind == N_ASSIGN && left >= 0 {
+            var tid = left as i64;
+            while tid >= 0 && p.nodes[tid].kind == N_MEMBER { tid = p.nodes[tid].left; }
+            if tid >= 0 && p.nodes[tid].kind == N_INDEX { o.clone_meta |= OPT_META_HAS_INDEX; }
+        } else if kind == N_CALL && opt_call_may_hot_inline(p, o, n) {
+            o.clone_meta |= OPT_META_HAS_CALL;
+        }
     }
-    var child = first;
-    // Each clone has next == -1. Link the children in source order.
-    if child >= 0 {
-        var head: i32 = -1; var previous: i64 = -1;
+    if kind == N_BLOCK || kind == N_LOOP || kind == N_WHILE || kind == N_FOR {
+        opt_push_node_map(o, node, result);
+        if kind == N_BLOCK && (n.flags & F_EARLY) != 0 && (n.flags & F_HAS_EXTRA) != 0 && node_origin(p, node) >= 0 &&
+           opt_type_may_need_nr(p, n.type_id) {
+            o.inlined_blocks.push(result);
+        }
+    } else if (kind == N_BINDING || kind == N_VARIABLE) && n.symbol >= 0 && n.symbol < p.symbols.len {
+        if p.symbols[n.symbol].node == node {
+            opt_push_map(o, n.symbol as i64, opt_clone_local_sym(p, o, result, n.symbol as i64));
+        } else if in_fix && kind == N_VARIABLE {
+            let sym = n.symbol as i64;
+            if sym < o.sym_remap.len && o.sym_remap[sym] >= 0 { p.nodes[result].symbol = o.sym_remap[sym]; }
+        }
+    }
+    let child_fix = in_fix && kind != N_NAME && kind != N_EMPTY;
+    if first >= 0 {
+        let first_fix = child_fix && kind != N_PATTERN;
+        var child = first; var head: i32 = -1; var previous: i64 = -1;
         while child >= 0 {
-            let copy = opt_clone(p, o, child, map_start);
+            let copy = opt_clone(p, o, child, callee, target, first_fix);
             if previous < 0 { head = copy as i32; } else { p.nodes[previous].next = copy as i32; }
             previous = copy;
             child = p.nodes[child].next;
         }
-        p.nodes[result].first = head; p.nodes[result].last = previous as i32;
+        if is_ret_callee { p.nodes[result].left = head; }
+        else { p.nodes[result].first = head; p.nodes[result].last = previous as i32; }
     }
     if left >= 0 {
-        p.nodes[result].left = opt_clone(p, o, left, map_start) as i32;
-        if n.kind == N_BREAK {
-            var previous: i64 = p.nodes[result].left; var old = p.nodes[left].next;
-            while old >= 0 { let copy = opt_clone(p, o, old, map_start); p.nodes[previous].next = copy as i32; previous = copy; old = p.nodes[old].next; }
+        if is_ret_callee {
+            o.clone_tmpl_ok = false; opt_clone(p, o, left, callee, target, false);
+        } else {
+            let left_fix = child_fix && kind != N_RECORD && kind != N_VARIABLE && kind != N_PARAM && kind != N_FIELD;
+            p.nodes[result].left = opt_clone(p, o, left, callee, target, left_fix) as i32;
+            if kind == N_BREAK {
+                var previous: i64 = p.nodes[result].left; var old = p.nodes[left].next;
+                while old >= 0 { let copy = opt_clone(p, o, old, callee, target, left_fix); p.nodes[previous].next = copy as i32; previous = copy; old = p.nodes[old].next; }
+            }
         }
     }
-    if n.kind == N_RECORD { p.nodes[result].right = right; }
+    if kind == N_RECORD { p.nodes[result].right = right; }
     else if right >= 0 {
-        p.nodes[result].right = opt_clone(p, o, right, map_start) as i32;
-        if n.kind == N_VARIABLE {
+        p.nodes[result].right = opt_clone(p, o, right, callee, target, child_fix) as i32;
+        if kind == N_VARIABLE {
             var previous: i64 = p.nodes[result].right; var old = p.nodes[right].next;
-            if old >= 0 { o.full_exit_walk = true; }
-            while old >= 0 { let copy = opt_clone(p, o, old, map_start); p.nodes[previous].next = copy as i32; previous = copy; old = p.nodes[old].next; }
+            while old >= 0 { let copy = opt_clone(p, o, old, callee, target, child_fix); p.nodes[previous].next = copy as i32; previous = copy; old = p.nodes[old].next; }
         }
     }
-    if third >= 0 && (n.kind != N_CALL || (n.flags & F_DISPATCH) != 0) {
-        p.nodes[result].third = opt_clone(p, o, third, map_start) as i32;
-        if n.kind == N_CALL && (n.flags & F_DISPATCH) != 0 {
+    if third >= 0 && (kind != N_CALL || (n.flags & F_DISPATCH) != 0) {
+        p.nodes[result].third = opt_clone(p, o, third, callee, target, child_fix) as i32;
+        if kind == N_CALL && (n.flags & F_DISPATCH) != 0 {
             var previous: i64 = p.nodes[result].third; var old = p.nodes[third].next;
-            if old >= 0 { o.full_exit_walk = true; }
-            while old >= 0 { let copy = opt_clone(p, o, old, map_start); p.nodes[previous].next = copy as i32; previous = copy; old = p.nodes[old].next; }
+            while old >= 0 { let copy = opt_clone(p, o, old, callee, target, child_fix); p.nodes[previous].next = copy as i32; previous = copy; old = p.nodes[old].next; }
         }
     }
-    let def_node = opt_call_default(p, n);
-    if def_node >= 0 { o.full_exit_walk = true; p.nodes[result].aux = opt_clone(p, o, def_node, map_start) as i32; }
+    if kind == N_CALL && n.aux >= 0 {
+        let def_node = opt_call_default(p, n);
+        if def_node >= 0 { o.clone_tmpl_ok = false; p.nodes[result].aux = opt_clone(p, o, def_node, callee, target, child_fix) as i32; }
+    }
     return result;
+}
+inline fn opt_set_new_origin(p: Program&, id: i64, origin: i64) {
+    if id < p.node_extra_direct.len && p.node_extra_direct[id] == 0 {
+        let idx = p.node_extras.len; p.node_extra_direct[id] = (idx + 1) as i32;
+        p.node_extras.push(NodeExtra { node: id as i32, origin: origin as i32 });
+        p.nodes[id].flags |= F_HAS_EXTRA; return;
+    }
+    set_node_origin(p, id, origin);
+}
+fn opt_tmpl_snapshot(p: Program&, o: Optimizer&, fi: i64, body: i64, end: i64, target: i64, map_start: i64, nformals: i64, sym_start: i64) {
+    let total_maps = o.maps_len - map_start;
+    if total_maps > 32 || end <= body || end - body > 65535 { return; }
+    var t_nodes: Node[>..] = []; var t_relocs: u32[>..] = []; var t_fix: OptTmplFix[>..] = [];
+    var t_nfx: u32[>..] = []; var t_extras: NodeExtra[>..] = [];
+    let e0 = o.tmpl_extras.len;
+    let b32 = body as i32; var ok = true; var lcheck = nformals;
+    for ri in 0..(end - body) {
+        let cur = body + ri; var cn = p.nodes[cur]; var m: u32 = 0;
+        if cn.first >= b32 { cn.first -= b32; m |= 1; }   if cn.last >= b32 { cn.last -= b32; m |= 2; }
+        if cn.next >= b32 { cn.next -= b32; m |= 4; }     if cn.left >= b32 { cn.left -= b32; m |= 8; }
+        if cn.right >= b32 { cn.right -= b32; m |= 16; }  if cn.third >= b32 { cn.third -= b32; m |= 32; }
+        t_nodes.push(cn);
+        if m != 0 { t_relocs.push(((ri as u32) << 6) | m); }
+        if (cn.flags & F_HAS_EXTRA) != 0 {
+            let ex_idx = (e0 + t_extras.len) as i32; t_extras.push(node_extra_get(p, cur));
+            let is_nr = cn.kind == N_BLOCK && (cn.flags & F_EARLY) != 0 && node_origin(p, cur) >= 0 && opt_type_may_need_nr(p, cn.type_id);
+            t_fix.push(OptTmplFix { rel: ri as i32, kind: if is_nr { 4 } else { 3 }, val: ex_idx });
+        }
+        let ck = cn.kind; let csym = cn.symbol as i64;
+        if ck == N_NAME {
+            if csym >= sym_start {
+                var found = -1;
+                for s in 0..total_maps { if o.maps[map_start + s].to == csym { found = s; break; } }
+                if found < 0 { ok = false; break; }
+                t_nfx.push(((ri as u32) << 5) | (found as u32));
+            }
+        } else if (ck == N_BINDING || ck == N_VARIABLE) && csym >= sym_start {
+            if csym < p.symbols.len && p.symbols[csym].node == cur && lcheck < total_maps && o.maps[map_start + lcheck].to == csym {
+                t_fix.push(OptTmplFix { rel: ri as i32, kind: 5, val: o.maps[map_start + lcheck].from as i32 }); lcheck++;
+            } else { ok = false; break; }
+        } else if ck == N_BREAK || ck == N_CONTINUE {
+            if csym == target { t_fix.push(OptTmplFix { rel: ri as i32, kind: 1, val: 0 }); }
+            else if cn.symbol >= b32 { t_fix.push(OptTmplFix { rel: ri as i32, kind: 2, val: cn.symbol - b32 }); }
+            else { ok = false; break; }
+        } else if ck == N_RETURN { ok = false; break; }
+    }
+    if ok && lcheck == total_maps {
+        let n0 = o.tmpl_nodes.len; let r0 = o.tmpl_relocs.len; let f0 = o.tmpl_fix.len; let nf0 = o.tmpl_nfx.len;
+        o.tmpl_nodes.append(t_nodes); o.tmpl_relocs.append(t_relocs);
+        o.tmpl_fix.append(t_fix); o.tmpl_nfx.append(t_nfx); o.tmpl_extras.append(t_extras);
+        if fi >= o.fn_tmpl.len { opt_grow_fill<OptTmpl>(o.fn_tmpl, o.fn_count, OptTmpl {}); }
+        o.fn_tmpl[fi] = OptTmpl { n0: n0, n1: o.tmpl_nodes.len, r0: r0, r1: o.tmpl_relocs.len, f0: f0, f1: o.tmpl_fix.len, nf0: nf0, nf1: o.tmpl_nfx.len, all_lib: o.clone_all_lib };
+        o.fn_meta[fi] |= OPT_META_HAS_TMPL;
+    }
+}
+fn opt_tmpl_apply(p: Program&, o: Optimizer&, fi: i64, target: i64, nformals: i64) -> i64 {
+    let t = o.fn_tmpl[fi];
+    let base = p.nodes.len; let b32 = base as i32; let ncount = t.n1 - t.n0;
+    p.nodes.append(o.tmpl_nodes[t.n0..t.n1]);
+    if t.all_lib && o.site >= 0 {
+        let last = p.inline_sites.len - 1;
+        if last >= 0 && p.inline_sites[last].end == base && p.inline_sites[last].site == o.site { p.inline_sites[last].end = base + ncount; }
+        else { p.inline_sites.push(InlineSite { first: base, end: base + ncount, site: o.site }); }
+    }
+    for r in o.tmpl_relocs[t.r0..t.r1] {
+        let m = r & 63; let d: Node& = p.nodes[base + ((r >> 6) as i64)];
+        if m == 4 { d.next += b32; continue; }
+        if (m & 1) != 0 { d.first += b32; }   if (m & 2) != 0 { d.last += b32; }
+        if (m & 4) != 0 { d.next += b32; }    if (m & 8) != 0 { d.left += b32; }
+        if (m & 16) != 0 { d.right += b32; }  if (m & 32) != 0 { d.third += b32; }
+    }
+    var lslot = nformals;
+    for fi2 in t.f0..t.f1 {
+        let fx = o.tmpl_fix[fi2]; let dst = base + (fx.rel as i64); let fk = fx.kind;
+        if fk == 5 { o.tmpl_smap[lslot] = opt_clone_local_sym(p, o, dst, fx.val as i64) as i32; lslot++; }
+        else if fk == 1 { p.nodes[dst].symbol = target as i32; if o.track_bounds { opt_mark_break(o, target); } }
+        else if fk == 2 {
+            let tgt = base + (fx.val as i64); p.nodes[dst].symbol = tgt as i32;
+            if p.nodes[dst].kind == N_BREAK && o.track_bounds { opt_mark_break(o, tgt); }
+        } else {
+            node_extra_put(p, dst, o.tmpl_extras[fx.val]);
+            if fk == 4 { o.inlined_blocks.push(dst); }
+        }
+    }
+    for nf in o.tmpl_nfx[t.nf0..t.nf1] {
+        p.nodes[base + ((nf >> 5) as i64)].symbol = o.tmpl_smap[(nf & 31) as i64];
+    }
+    return base;
 }
 fn opt_capture(p: Program&, o: Optimizer&, function_node: i64, symbol: i64) {
     if function_node < 0 || symbol < 0 || symbol >= p.symbols.len { return; }
@@ -1278,90 +1371,6 @@ fn opt_capture(p: Program&, o: Optimizer&, function_node: i64, symbol: i64) {
     if last < 0 { set_node_captures(p, function_node, capture); }
     else { opt_invalidate_dependencies(o, last); p.nodes[last].next = capture as i32; }
     p.nodes[function_node].flags |= F_CAPTURE; p.symbols[symbol].flags |= S_CAPTURE;
-}
-// Only these node kinds can refer to a renamed symbol or a new jump target.
-let OPT_INLINE_REFS: u64 =
-    (1 as u64) << N_NAME | (1 as u64) << N_BINDING | (1 as u64) << N_VARIABLE |
-    (1 as u64) << N_RETURN | (1 as u64) << N_BREAK | (1 as u64) << N_CONTINUE;
-inline fn opt_fix_needed(kind: i64) -> bool {
-    return kind >= 0 && kind < 64 && ((OPT_INLINE_REFS >> (kind as u64)) & 1) != 0;
-}
-fn opt_fix_symbol(p: Program&, o: Optimizer&, node: i64, callee: i64, target: i64, map_start: i64, node_start: i64) {
-    var kind: i64 = p.nodes[node].kind;
-    let sym = p.nodes[node].symbol;
-    if kind == N_NAME {
-        let mapped = opt_mapped_symbol(o, sym, map_start);
-        if mapped != sym { opt_invalidate_dependencies(o, node); p.nodes[node].symbol = mapped as i32; }
-        opt_capture(p, o, o.current_function, mapped);
-        return;
-    }
-    if kind == N_VARIABLE || kind == N_BINDING && sym >= 0 && sym < p.symbols.len && p.symbols[sym].node == node {
-        p.nodes[node].symbol = opt_mapped_symbol(o, sym, map_start) as i32;
-    }
-    if kind == N_RETURN && sym == callee {
-        opt_invalidate_dependencies(o, node);
-        p.nodes[node].kind = N_BREAK as i32; p.nodes[node].symbol = target as i32; p.nodes[node].left = p.nodes[node].first;
-        p.nodes[node].first = -1; p.nodes[node].last = -1; p.nodes[node].flags &= ~F_NONLOCAL; kind = N_BREAK;
-    } else if kind == N_RETURN && o.current_function >= 0 && sym == p.nodes[o.current_function].symbol { p.nodes[node].flags &= ~F_NONLOCAL; }
-    if kind == N_BREAK || kind == N_CONTINUE {
-        let cur_sym = p.nodes[node].symbol;
-        for index in node_start..o.node_maps_len { let map: const OptNodeMap& = o.node_maps[index]; if cur_sym == map.from { p.nodes[node].symbol = map.to as i32; break; } }
-        if kind == N_BREAK && o.track_bounds { opt_mark_break(o, p.nodes[node].symbol); }
-    }
-}
-recursive fn opt_fix_inline(p: Program&, o: Optimizer&, node: i64, callee: i64, target: i64, map_start: i64, node_start: i64) {
-    if node < 0 { return; }
-    var kind: i64 = p.nodes[node].kind;
-    if kind == N_INTEGER || kind == N_FLOAT || kind == N_BOOL || kind == N_NULL || kind == N_STRING || kind == N_EMPTY || kind == N_FUNCTION || kind == N_FUNCTION_VALUE { return; }
-    if opt_fix_needed(kind) {
-        opt_fix_symbol(p, o, node, callee, target, map_start, node_start);
-        if kind == N_NAME { return; }
-        kind = p.nodes[node].kind;
-    }
-    let first = p.nodes[node].first; let left = p.nodes[node].left;
-    let right = p.nodes[node].right; let third = p.nodes[node].third;
-    let flags = p.nodes[node].flags;
-    var child = first; if kind == N_PATTERN { child = -1; }
-    while child >= 0 {
-        let ck = p.nodes[child].kind;
-        if ck < N_INTEGER || ck > N_STRING { opt_fix_inline(p, o, child, callee, target, map_start, node_start); }
-        child = p.nodes[child].next;
-    }
-    if kind == N_BREAK {
-        child = left;
-        while child >= 0 {
-            let ck = p.nodes[child].kind;
-            if ck < N_INTEGER || ck > N_STRING { opt_fix_inline(p, o, child, callee, target, map_start, node_start); }
-            child = p.nodes[child].next;
-        }
-    } else if left >= 0 && kind != N_RECORD && kind != N_VARIABLE && kind != N_PARAM && kind != N_FIELD {
-        let lk = p.nodes[left].kind;
-        if lk < N_INTEGER || lk > N_STRING { opt_fix_inline(p, o, left, callee, target, map_start, node_start); }
-    }
-    if kind == N_VARIABLE {
-        child = right;
-        while child >= 0 {
-            let ck = p.nodes[child].kind;
-            if ck < N_INTEGER || ck > N_STRING { opt_fix_inline(p, o, child, callee, target, map_start, node_start); }
-            child = p.nodes[child].next;
-        }
-    } else if right >= 0 {
-        let rk = p.nodes[right].kind;
-        if rk < N_INTEGER || rk > N_STRING { opt_fix_inline(p, o, right, callee, target, map_start, node_start); }
-    }
-    if kind == N_CALL && (flags & F_DISPATCH) != 0 {
-        child = third;
-        while child >= 0 {
-            let ck = p.nodes[child].kind;
-            if ck < N_INTEGER || ck > N_STRING { opt_fix_inline(p, o, child, callee, target, map_start, node_start); }
-            child = p.nodes[child].next;
-        }
-    } else if third >= 0 && kind != N_CALL {
-        let tk = p.nodes[third].kind;
-        if tk < N_INTEGER || tk > N_STRING { opt_fix_inline(p, o, third, callee, target, map_start, node_start); }
-    }
-    let def_node = opt_call_default(p, p.nodes[node]);
-    if def_node >= 0 { opt_fix_inline(p, o, def_node, callee, target, map_start, node_start); }
 }
 
 fn opt_temporary(p: Program&, o: Optimizer&, owner: i64, scope: i64, token: i64, ty: i64, value: i64) -> i64 {
@@ -1380,6 +1389,7 @@ fn opt_is_parallel_hook(p: Program&, symbol: i64) -> bool {
     if len < 10 || p.text[t.start] != 'g' || p.text[t.start + 1] != 'p' || p.text[t.start + 2] != '_' { return false; }
     let name = p.text[t.start..t.end];
     if len > 8 && same_bytes(name[..8], "gp_grow_") { return true; }
+    if len > 11 && same_bytes(name[..11], "gp_overlap_") { return true; }
     return same_bytes(name, "gp_native_available") || same_bytes(name, "gp_default_jobs") ||
            same_bytes(name, "gp_barrier") || same_bytes(name, "gp_editor_tool") || same_bytes(name, "gp_sha256_blocks") ||
            same_bytes(name, "gp_watch_probe_events") || same_bytes(name, "gp_watch_write_spliced") ||
@@ -1447,7 +1457,12 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
     let callee_node = p.symbols[call_symbol].node;
     if (sym_flags & (S_BUILTIN | S_EXTERN)) != 0 || callee_node < 0 { return false; }
     if (p.nodes[callee_node].flags & F_CORO_RESUME_FN) != 0 { return false; }
-    if opt_is_parallel_hook(p, call_symbol) { return false; }
+    let fi = opt_fn_index(o, callee_node);
+    if fi >= o.fn_meta.len { opt_grow_fill<u8>(o.fn_meta, o.fn_count, 0); }
+    if (o.fn_meta[fi] & OPT_META_NOT_HOOK) == 0 || p.nodes[callee_node].symbol != call_symbol {
+        if opt_is_parallel_hook(p, call_symbol) { return false; }
+        if p.nodes[callee_node].symbol == call_symbol { o.fn_meta[fi] |= OPT_META_NOT_HOOK; }
+    }
     // Inlining small or explicitly inline helpers lets the same bounds analysis
     // use the caller's length facts at every optimization level when checkfree runs.
     if p.optimization <= 0 {
@@ -1455,7 +1470,7 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
         if (p.nodes[callee_node].flags & F_INLINE) == 0 && validation_checkfree(p, callee_node) { return false; }
     }
     let state: u8 = if callee_node < o.function_states.len { o.function_states[callee_node] } else { 0 };
-    if (state & OPT_ACTIVE) != 0 { return false; }
+    if (state & OPT_ACTIVE) != 0 { opt_mark_special(o, o.current_function); return false; }
     let rec_pure_only = strict && (p.nodes[callee_node].flags & F_INLINE) == 0;
     if rec_pure_only && p.optimization < 2 { return false; }
     // Preserve the visit order for new callees. Once a body is complete,
@@ -1467,9 +1482,6 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
     let callee_flags = p.nodes[callee_node].flags;
     let callee_right = p.nodes[callee_node].right;
     if (callee_flags & F_RECURSIVE) != 0 || callee_right < 0 { return false; }
-    let callee_first = p.nodes[callee_node].first;
-    let call_first = p.nodes[node].first;
-    if check_list_count(p, callee_first) != check_list_count(p, call_first) { return false; }
     var budget = 200;
     if (callee_flags & F_INLINE) == 0 {
         if p.optimization <= 0 {
@@ -1478,92 +1490,130 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
             var threshold = 8; var use_threshold = 48;
             if p.optimization >= 2 { threshold = 16; use_threshold = 96; }
             if o.loop_depth > 0 && o.cold_depth == 0 { use_threshold *= 4; }
-            opt_fact(o, call_symbol); var uses: i64 = o.facts[call_symbol].calls; if uses < 1 { uses = 1; }
+            if call_symbol >= o.facts.len { opt_fact(o, call_symbol); }
+            var uses: i64 = o.facts[call_symbol].calls; if uses < 1 { uses = 1; }
             budget = threshold;
             if use_threshold / uses > budget { budget = use_threshold / uses; }
             if uses == 1 && budget < 200 { budget = 200; }
             if rec_pure_only && budget > 96 { budget = 96; }
         }
     }
-    let cost = opt_inline_cost_cached(p, o, callee_node, budget);
+    let cost = opt_inline_cost_cached(p, o, callee_node, fi, budget);
     if cost > budget { return false; }
-    if rec_pure_only && !opt_callee_rec_pure(p, callee_node) { return false; }
-    if opt_inline_dependencies_cached(p, o, callee_node, strict) { return false; }
-    let call_tok = p.nodes[node].token; let call_ty = p.nodes[node].type_id; let call_scope = p.nodes[node].scope;
+    let callee_first = p.nodes[callee_node].first;
+    let call_first = p.nodes[node].first;
+    if check_list_count(p, callee_first) != check_list_count(p, call_first) { return false; }
+    if rec_pure_only {
+        if (o.fn_meta[fi] & OPT_META_RP_KNOWN) == 0 {
+            let rp = opt_callee_rec_pure(p, callee_node);
+            o.fn_meta[fi] |= OPT_META_RP_KNOWN | (if rp { OPT_META_RP_OK } else { 0 });
+        }
+        if (o.fn_meta[fi] & OPT_META_RP_OK) == 0 { return false; }
+    }
+    if opt_inline_dependencies_cached(p, o, callee_node, strict) { opt_mark_special(o, o.current_function); return false; }
+    let call_tok = p.nodes[node].token; let call_ty = p.nodes[node].type_id; let call_scope = p.nodes[node].scope; let call_next = p.nodes[node].next;
     let map_start = o.maps_len; let node_start = o.node_maps_len;
     // A library body copied into the program's code, but into a checkfree
     // function, has its library nodes report at the call (upstream AtCallSite).
-    let site = location_token(p, node); let outer_site = o.site; o.site = -1;
-    if library_node(p, callee_node) && !library_token(p, site) && (p.nodes[o.current_function].flags & F_CHECKFREE) == 0 { o.site = site; }
-    let inline_body = new_node(p, N_BLOCK, call_tok); p.nodes[inline_body].flags = F_CHECKED | F_EARLY | (call_flags & F_DIVERGES);
-    p.nodes[inline_body].type_id = call_ty; p.nodes[inline_body].scope = call_scope;
-    set_node_origin(p, inline_body, callee_node); p.nodes[inline_body].symbol = call_symbol;
-    let first_symbol = p.symbols.len;
+    let outer_site = o.site; o.site = -1;
+    let callee_is_lib = library_node(p, callee_node);
+    if callee_is_lib && (p.nodes[o.current_function].flags & F_CHECKFREE) == 0 {
+        let site = location_token(p, node);
+        if !library_token(p, site) { o.site = site; }
+    }
+    o.has_sites = o.site >= 0 || p.inline_sites.len > 0;
+    o.clone_has_pos_prov = false; o.clone_has_cap = false;
+    let use_tmpl = !opt_ws_recording && (o.fn_meta[fi] & OPT_META_HAS_TMPL) != 0;
+    o.scan_meta = (o.fn_meta[fi] & OPT_META_SCANNED) == 0; o.clone_meta = 0;
+    o.clone_all_lib = callee_is_lib;
+    o.clone_tmpl_ok = o.scan_meta && !opt_ws_recording && (call_symbol < o.facts.len && o.facts[call_symbol].calls > 1 || (callee_flags & F_INLINE) != 0);
+    let sym_start = p.symbols.len;
+    var any_lit_arg = false;
+    var f_head: i32 = -1; var f_tail: i64 = -1; var nformals: i64 = 0;
     var formal = callee_first; var argument = call_first;
     while formal >= 0 {
         let next = p.nodes[argument].next;
         if next >= 0 { opt_invalidate_dependencies(o, argument); p.nodes[argument].next = -1; }
-        let local = opt_temporary(p, o, o.current_function, call_scope, p.nodes[formal].token, p.nodes[formal].type_id, argument);
-        set_node_origin(p, local, formal); opt_note_site(p, o, formal, local);
-        append_child(p, inline_body, local);
-        opt_push_map(o, p.nodes[formal].symbol, p.nodes[local].symbol); opt_copy_fact(o, p.nodes[formal].symbol, p.nodes[local].symbol);
-        if o.track_bounds && (o.facts[p.nodes[formal].symbol].flags & OPT_FACT_INDEX_VAR) != 0 {
+        let f_tok = p.nodes[formal].token; let f_ty = p.nodes[formal].type_id; let f_sym = p.nodes[formal].symbol as i64;
+        let f_prov = p.symbols[f_sym].provenance;
+        if f_prov >= 0 { o.clone_has_pos_prov = true; }
+        let local = p.nodes.len; let lsym = p.symbols.len; let slot = o.next_slot; o.next_slot++;
+        p.symbols.push(Symbol { name_token: f_tok, type_id: f_ty, node: local, scope: -2, slot: slot, owner: o.current_function, provenance: f_prov });
+        p.nodes.push(Node { flags: F_CHECKED, kind: N_VARIABLE as i32, token: f_tok, right: argument as i32, type_id: f_ty, symbol: lsym as i32, scope: call_scope });
+        opt_set_new_origin(p, local, formal);
+        if o.has_sites && library_token(p, f_tok) { opt_note_site(p, o, formal, local); }
+        if f_tail < 0 { f_head = local as i32; } else { p.nodes[f_tail].next = local as i32; }
+        f_tail = local;
+        if use_tmpl { o.tmpl_smap[nformals] = lsym as i32; } else { opt_push_map(o, f_sym, lsym); }
+        nformals++;
+        opt_copy_fact(o, f_sym, lsym);
+        if (o.facts[lsym].flags & (OPT_FACT_WRITTEN | OPT_FACT_ADDRESSED)) == 0 && opt_literal(p, argument) {
+            o.facts[lsym].literal = argument; any_lit_arg = true;
+        }
+        if o.track_bounds && (o.facts[f_sym].flags & OPT_FACT_INDEX_VAR) != 0 {
             opt_mark_inline_index_vars(p, o, argument);
         }
         formal = p.nodes[formal].next; argument = next;
     }
-    o.full_exit_walk = opt_ws_recording; o.flat_body = !opt_ws_recording;
-    var body = -1; var exits_ready = true;
-    let saved = if call_symbol >= 0 && call_symbol < o.copies.slots.len { o.copies.slots[call_symbol] } else { 0 };
-    if saved > 0 && !opt_ws_recording {
-        body = opt_apply_body(p, o, saved - 1, node, first_symbol);
-        o.site = outer_site;
+    var body: i64 = -1;
+    if use_tmpl {
+        body = opt_tmpl_apply(p, o, fi, node, nformals);
     } else {
-        let locals = o.maps_len;
-        body = opt_clone(p, o, callee_right, map_start);
-        let end = p.nodes.len; o.site = outer_site;
-        // Only the returns rewritten by opt_fix_inline can target the new
-        // wrapper. Send them directly to its final location when both walks
-        // cover the same returns. Preserve the full walk for watch rollback,
-        // implicit arguments and lists that are not simple expression trees.
-        exits_ready = !o.full_exit_walk;
-        let target = if exits_ready { node } else { inline_body };
-        if o.flat_body && body >= 0 {
-            // The entire map is ready now, even for forward references.
-            // Capture processing can append more nodes after this slice.
-            for at in body..end {
-                if opt_fix_needed(p.nodes[at].kind) {
-                    opt_fix_symbol(p, o, at, call_symbol, target, map_start, node_start);
-                }
+        body = opt_clone(p, o, callee_right, call_symbol, node, true);
+        let clone_end = p.nodes.len;
+        if o.scan_meta { o.fn_meta[fi] |= o.clone_meta | OPT_META_SCANNED; }
+        if o.clone_tmpl_ok && !o.clone_has_cap && !o.clone_has_pos_prov {
+            opt_tmpl_snapshot(p, o, fi, body, clone_end, node, map_start, nformals, sym_start);
+        }
+        if o.pending_captures_len > 0 {
+            for pci in 0..o.pending_captures_len { opt_capture(p, o, o.current_function, o.pending_captures[pci]); }
+            o.pending_captures_len = 0;
+        }
+        if o.clone_has_pos_prov {
+            let proof_start = o.proof_len;
+            for index in map_start..o.maps_len {
+                let at = o.proof_len;
+                if at < o.proof_old.len { o.proof_old[at] = o.maps[index].from; o.proof_new[at] = o.maps[index].to; }
+                else { o.proof_old.push(o.maps[index].from); o.proof_new.push(o.maps[index].to); }
+                o.proof_len = at + 1;
             }
-        } else {
-            opt_fix_inline(p, o, body, call_symbol, target, map_start, node_start);
+            life_clone_provenance(p, o.proof_old[proof_start..o.proof_len], o.proof_new[proof_start..o.proof_len]);
+            o.proof_len = proof_start;
         }
-        // Every callee here is OPT_DONE. No default arguments, extra
-        // exits, watch records or appended captures may need a second walk.
-        if saved == 0 && exits_ready && body >= 0 && call_symbol >= 0 && end == p.nodes.len &&
-           ((callee_flags & F_INLINE) != 0 || call_symbol < o.facts.len && o.facts[call_symbol].calls > 1) {
-            opt_remember_body(p, o, call_symbol, body, node, first_symbol, locals);
-        }
+        for index in map_start..o.maps_len { let f = o.maps[index].from; if f >= 0 { o.sym_remap[f] = -1; } }
+        for index in node_start..o.node_maps_len { o.node_remap[o.node_maps[index].from] = -1; }
+        o.maps_len = map_start; o.node_maps_len = node_start;
     }
-    let first = p.nodes[body].first;
-    if first >= 0 {
-        let last = p.nodes[inline_body].last;
-        if last >= 0 { p.nodes[last].next = first; }
-        else { p.nodes[inline_body].first = first; }
-        p.nodes[inline_body].last = p.nodes[body].last;
+    o.site = outer_site;
+    let b_first = p.nodes[body].first;
+    if b_first >= 0 {
+        if f_tail >= 0 { p.nodes[f_tail].next = b_first; f_tail = p.nodes[body].last as i64; }
+        else { f_head = b_first; f_tail = p.nodes[body].last as i64; }
     }
-    let proof_start = o.proof_len;
-    for index in map_start..o.maps_len {
-        let at = o.proof_len;
-        if at < o.proof_old.len { o.proof_old[at] = o.maps[index].from; o.proof_new[at] = o.maps[index].to; }
-        else { o.proof_old.push(o.maps[index].from); o.proof_new.push(o.maps[index].to); }
-        o.proof_len = at + 1;
+    if opt_ws_recording {
+        opt_ws_note_node(p, node);
+        if (call_flags & F_HAS_EXTRA) != 0 { opt_ws_extra_ids.push(node as i32); opt_ws_extra_pre.push(node_extra_get(p, node)); }
     }
-    life_clone_provenance(p, o.proof_old[proof_start..o.proof_len], o.proof_new[proof_start..o.proof_len]);
-    o.maps_len = map_start; o.node_maps_len = node_start; o.proof_len = proof_start;
-    opt_replace(p, o, node, inline_body, false, exits_ready);
-    opt_node(p, o, node, 1); return true;
+    let coerced = if (call_flags & F_HAS_EXTRA) != 0 { node_coerced_type(p, node) } else { -1 };
+    opt_invalidate_dependencies(o, node);
+    p.nodes[node] = Node {
+        flags: F_CHECKED | F_EARLY | F_HAS_EXTRA | (call_flags & (F_DIVERGES | F_TAIL)), kind: N_BLOCK as i32,
+        token: call_tok, first: f_head, last: f_tail as i32, next: call_next,
+        type_id: call_ty, symbol: call_symbol as i32, scope: call_scope,
+    };
+    node_extra_put(p, node, NodeExtra { origin: callee_node as i32, coerced_type: coerced as i32 });
+    if opt_type_may_need_nr(p, call_ty) { o.inlined_blocks.push(node); }
+    let meta = o.fn_meta[fi];
+    let needs_reopt = any_lit_arg || o.clone_has_cap || (meta & OPT_META_SPECIAL) != 0 || o.hit_depth_limit ||
+                      (meta & OPT_META_HAS_CALL) != 0 && o.loop_depth > 0 && o.cold_depth == 0;
+    if !needs_reopt {
+        if p.optimization > 0 && (meta & OPT_META_HAS_INDEX) != 0 { o.has_index = true; }
+    } else if !o.hit_depth_limit {
+        var stmt: i64 = b_first as i64;
+        while stmt >= 0 { let snext = p.nodes[stmt].next as i64; if opt_descend(p, o, stmt, 2) { opt_node(p, o, stmt, 2); } stmt = snext; }
+        opt_clean_block(p, o, node);
+    } else { opt_node(p, o, node, 1); }
+    return true;
 }
 
 fn opt_fold_binary(p: Program&, o: Optimizer&, node: i64, n: const Node&) {
@@ -1642,19 +1692,14 @@ fn opt_fold_binary(p: Program&, o: Optimizer&, node: i64, n: const Node&) {
     }
 }
 
+let OPT_NODE_SKIP: u64 = (1 as u64) << N_INTEGER | (1 as u64) << N_STRING | (1 as u64) << N_BOOL | (1 as u64) << N_NULL |
+    (1 as u64) << N_EMPTY | (1 as u64) << N_CONTINUE | (1 as u64) << N_FUNCTION | (1 as u64) << N_FUNCTION_VALUE |
+    (1 as u64) << N_STRUCT | (1 as u64) << N_ENUM | (1 as u64) << N_ALIAS | (1 as u64) << N_PATTERN;
 inline fn opt_name(p: Program&, o: Optimizer&, node: i64, sym: i64) {
     if sym >= 0 && sym < o.facts.len {
         let literal = o.facts[sym].literal;
         if literal >= 0 && (o.facts[sym].flags & (OPT_FACT_WRITTEN | OPT_FACT_ADDRESSED)) == 0 { opt_replace(p, o, node, literal, true); }
     }
-}
-let OPT_NODE_DONE: u64 =
-    (1 as u64) << N_INTEGER | (1 as u64) << N_STRING | (1 as u64) << N_BOOL |
-    (1 as u64) << N_NULL | (1 as u64) << N_EMPTY | (1 as u64) << N_CONTINUE |
-    (1 as u64) << N_FUNCTION | (1 as u64) << N_FUNCTION_VALUE | (1 as u64) << N_STRUCT |
-    (1 as u64) << N_ENUM | (1 as u64) << N_ALIAS | (1 as u64) << N_PATTERN;
-inline fn opt_finished(k: i64) -> bool {
-    return k >= 0 && k < 64 && ((OPT_NODE_DONE >> (k as u64)) & 1) != 0;
 }
 // Names can be folded immediately, before setting up recursion for
 // non-leaves. Apply the same depth limit as opt_node.
@@ -1662,23 +1707,69 @@ inline fn opt_descend(p: Program&, o: Optimizer&, node: i64, depth: i64) -> bool
     let n: const Node& = p.nodes[node];
     let k = n.kind;
     if k == N_NAME {
-        if depth <= 512 { opt_name(p, o, node, n.symbol); }
+        if depth <= 512 { opt_name(p, o, node, n.symbol); } else { o.hit_depth_limit = true; }
         return false;
     }
-    return !opt_finished(k);
+    return ((OPT_NODE_SKIP >> (k as u64)) & 1) == 0;
+}
+fn opt_clean_block(p: Program&, o: Optimizer&, node: i64) {
+    var first = p.nodes[node].first; var last = -1; var current = first; var leaves = false;
+    while current >= 0 {
+        let statement: const Node& = p.nodes[current];
+        let next = statement.next;
+        if leaves {
+            if last >= 0 { opt_set_next(p, o, last, -1); }
+            break;
+        }
+        if statement.kind == N_EMPTY {
+            if last < 0 { first = next; } else { opt_set_next(p, o, last, next); }
+        } else {
+            last = current;
+            let sk = statement.kind;
+            leaves = sk == N_RETURN || sk == N_BREAK || sk == N_CONTINUE;
+            if sk == N_CALL && statement.symbol >= 0 {
+                let s: const Symbol& = p.symbols[statement.symbol];
+                leaves = (s.flags & S_BUILTIN) != 0 && (s.index == 4 || s.index == 5);
+            }
+        }
+        current = next;
+    }
+    if p.nodes[node].first != first || p.nodes[node].last != last {
+        if p.nodes[node].first != first { opt_invalidate_dependencies(o, node); }
+        p.nodes[node].first = first as i32; p.nodes[node].last = last as i32;
+    }
 }
 recursive fn opt_node(p: Program&, o: Optimizer&, node: i64, depth: i64) {
-    if node < 0 || depth > 512 { return; }
+    if node < 0 { return; }
+    if depth > 512 { o.hit_depth_limit = true; return; }
     let entry: const Node& = p.nodes[node];
     let kind = entry.kind;
     if kind == N_NAME { opt_name(p, o, node, entry.symbol); return; }
-    if kind == N_MEMBER && entry.first < 0 && entry.right < 0 && entry.third < 0 {
-        let receiver = entry.left;
-        if receiver >= 0 && opt_descend(p, o, receiver, depth + 1) { opt_node(p, o, receiver, depth + 1); }
+    // Checked float literals keep their value when propagation widens their type.
+    if ((OPT_NODE_SKIP >> (kind as u64)) & 1) != 0 { return; }
+    if kind == N_MEMBER || kind == N_EXPR_STMT {
+        let left = entry.left;
+        if left >= 0 && opt_descend(p, o, left, depth + 1) { opt_node(p, o, left, depth + 1); }
         return;
     }
-    if opt_finished(kind) { return; }
-    // Checked float literals keep their value when propagation widens their type.
+    if kind == N_BLOCK {
+        var child = entry.first; var prev: i64 = -1; var leaves = false; var dirty = false;
+        while child >= 0 {
+            let next = p.nodes[child].next;
+            if opt_descend(p, o, child, depth + 1) { opt_node(p, o, child, depth + 1); }
+            let sn: const Node& = p.nodes[child]; let sk = sn.kind;
+            if leaves || sk == N_EMPTY { dirty = true; }
+            else {
+                prev = child;
+                leaves = sk == N_RETURN || sk == N_BREAK || sk == N_CONTINUE ||
+                         sk == N_CALL && sn.symbol >= 0 && (p.symbols[sn.symbol].flags & S_BUILTIN) != 0 &&
+                         (p.symbols[sn.symbol].index == 4 || p.symbols[sn.symbol].index == 5);
+            }
+            child = next;
+        }
+        if dirty || prev != p.nodes[node].last { opt_clean_block(p, o, node); }
+        return;
+    }
     if kind == N_FLOAT {
         opt_ws_note_node(p, node);
         set_node_float(p.nodes[node], opt_float_value(p, entry.type_id, node_float(entry)));
@@ -1737,15 +1828,16 @@ recursive fn opt_node(p: Program&, o: Optimizer&, node: i64, depth: i64) {
             opt_node(p, o, p.nodes[target_id].right, depth + 1);
         }
     }
-    // Classify both arms before either can be rewritten or inlined.
+    let in_loop = kind == N_FOR || kind == N_WHILE || kind == N_LOOP;
     var right_cold = false; var third_cold = false;
-    if kind == N_IF {
-        let r = opt_branch_cold(p, right); let t = opt_branch_cold(p, third);
-        right_cold = r && !t; third_cold = t && !r;
+    if kind == N_IF && o.inline_calls {
+        let rc = opt_branch_cold(p, right);
+        let tc = third >= 0 && opt_branch_cold(p, third);
+        right_cold = rc && !tc;
+        third_cold = tc && !rc;
     }
     if right >= 0 {
         if opt_descend(p, o, right, depth + 1) {
-            let in_loop = kind == N_FOR || kind == N_WHILE || kind == N_LOOP;
             if in_loop { o.loop_depth += 1; }
             if right_cold { o.cold_depth += 1; }
             opt_node(p, o, right, depth + 1);
@@ -1772,7 +1864,8 @@ recursive fn opt_node(p: Program&, o: Optimizer&, node: i64, depth: i64) {
            p.nodes[n.right].kind == N_INTEGER && p.nodes[n.right].integer > 0 && p.optimization > 0 {
             o.has_index = true;
         }
-        opt_fold_binary(p, o, node, n);
+        let lk = p.nodes[n.left].kind;
+        if (lk == N_INTEGER || lk == N_BOOL || lk == N_FLOAT) && lk == p.nodes[n.right].kind { opt_fold_binary(p, o, node, n); }
     }
     else if n.kind == N_UNARY && n.left >= 0 {
         let value: const Node& = p.nodes[n.left];
@@ -1828,7 +1921,9 @@ recursive fn opt_node(p: Program&, o: Optimizer&, node: i64, depth: i64) {
                 while item >= 0 { if !opt_literal(p, item) { length = -1; } item = p.nodes[item].next; }
             }
             if length >= 0 { opt_set_integer(p, o, node, length, N_INTEGER); }
-        } else if o.inline_calls { opt_try_inline(p, o, node); }
+        } else if o.inline_calls && (n.flags & F_DISPATCH) == 0 && (symbol.flags & (S_BUILTIN | S_EXTERN)) == 0 && symbol.node >= 0 {
+            opt_try_inline(p, o, node);
+        }
     } else if n.kind == N_WHILE && n.left >= 0 && p.nodes[n.left].kind == N_BOOL && p.nodes[n.left].integer == 0 {
         opt_empty(p, o, node);
     } else if n.kind == N_FOR && n.left >= 0 && p.nodes[n.left].kind == N_RANGE {
@@ -1851,32 +1946,6 @@ recursive fn opt_node(p: Program&, o: Optimizer&, node: i64, depth: i64) {
         }
     } else if n.kind == N_SLICE {
         if p.optimization > 0 { o.has_index = true; }
-    } else if n.kind == N_BLOCK {
-        var first = p.nodes[node].first; var last = -1; var current = first; var leaves = false;
-        while current >= 0 {
-            let statement: const Node& = p.nodes[current];
-            let next = statement.next;
-            if leaves {
-                if last >= 0 { opt_set_next(p, o, last, -1); }
-                break;
-            }
-            if statement.kind == N_EMPTY {
-                if last < 0 { first = next; } else { opt_set_next(p, o, last, next); }
-            } else {
-                last = current;
-                let sk = statement.kind;
-                leaves = sk == N_RETURN || sk == N_BREAK || sk == N_CONTINUE;
-                if sk == N_CALL && statement.symbol >= 0 {
-                    let s: const Symbol& = p.symbols[statement.symbol];
-                    leaves = (s.flags & S_BUILTIN) != 0 && (s.index == 4 || s.index == 5);
-                }
-            }
-            current = next;
-        }
-        if p.nodes[node].first != first || p.nodes[node].last != last {
-            if p.nodes[node].first != first { opt_invalidate_dependencies(o, node); }
-            p.nodes[node].first = first as i32; p.nodes[node].last = last as i32;
-        }
     }
 }
 recursive fn opt_tail_rewrite(p: Program&, o: Optimizer&, node: i64, function_symbol: i64, loop_node: i64) -> i64 {
@@ -1955,6 +2024,7 @@ fn opt_tail_function(p: Program&, o: Optimizer&, node: i64) {
     p.nodes[loop_node].flags = F_CHECKED; p.nodes[loop_node].right = n_right; p.nodes[loop_node].scope = n_scope;
     let changed = opt_tail_rewrite(p, o, n_right, n_sym, loop_node);
     if changed == 0 { return; }
+    opt_mark_special(o, node);
     let body = new_node(p, N_BLOCK, n_tok); p.nodes[body].type_id = TYPE_VOID as i32;
     p.nodes[body].flags = F_CHECKED; p.nodes[body].scope = n_scope; append_child(p, body, loop_node);
     opt_invalidate_dependencies(o, node);
@@ -1965,7 +2035,7 @@ fn opt_tail_function(p: Program&, o: Optimizer&, node: i64) {
 // early-exit guards, loops, length aliases, constant bounds, bitmasks,
 // unsigned modulo, and repeated verified accesses.
 
-fn opt_unwrap_deref(p: Program&, node: i64) -> i64 {
+inline fn opt_unwrap_deref(p: Program&, node: i64) -> i64 {
     var cur = node;
     while cur >= 0 && p.nodes[cur].kind == N_UNARY && p.nodes[cur].integer == T_MUL {
         cur = p.nodes[cur].left;
@@ -2020,13 +2090,13 @@ fn opt_len_target_into(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&
     return false;
 }
 
-fn opt_index_safe(p: Program&, o: const OptBoundsFacts&, sym: i64) -> bool {
+inline fn opt_index_safe(p: Program&, o: const OptBoundsFacts&, sym: i64) -> bool {
     if sym < 0 || sym >= p.symbols.len { return false; }
     if (p.symbols[sym].flags & (S_GLOBAL | S_CAPTURE)) != 0 { return false; }
     return sym < o.facts.len && (o.facts[sym].flags & OPT_FACT_ADDRESSED) == 0;
 }
 
-fn opt_unwrap_wide_cast(p: Program&, node: i64) -> i64 {
+inline fn opt_unwrap_wide_cast(p: Program&, node: i64) -> i64 {
     var cur = node;
     while cur >= 0 && p.nodes[cur].kind == N_CAST && p.nodes[cur].left >= 0 {
         let dst = p.nodes[cur].type_id;
@@ -2073,18 +2143,18 @@ fn opt_may_contain_array(p: Program&, ty: i64) -> bool {
     return k == TY_ARRAY || k == TY_SLICE || k == TY_STRUCT || k == TY_REF || k == TY_ENUM;
 }
 
-fn opt_type_unsigned(p: Program&, ty: i64) -> bool {
+inline fn opt_type_unsigned(p: Program&, ty: i64) -> bool {
     return ty >= 0 && ty < p.types.len && p.types[ty].kind == TY_INT && (p.types[ty].flags & TF_UNSIGNED) != 0;
 }
 
-fn opt_key_unsigned_raw(p: Program&, ksym: i64, kfield: i64) -> bool {
+inline fn opt_key_unsigned_raw(p: Program&, ksym: i64, kfield: i64) -> bool {
     if ksym < 0 { return false; }
     if kfield < 0 { return opt_type_unsigned(p, p.symbols[ksym].type_id); }
     if kfield < p.nodes.len { return opt_type_unsigned(p, p.nodes[kfield].type_id); }
     return false;
 }
 
-fn opt_has_nonneg(bs: OptBoundState&, sym: i64) -> bool {
+inline fn opt_has_nonneg(bs: OptBoundState&, sym: i64) -> bool {
     var i = bs.nlen - 1;
     while i >= 0 {
         if bs.nonneg[i] == sym { return true; }
@@ -2114,7 +2184,9 @@ fn opt_add_guard_raw(bs: OptBoundState&, ksym: i64, kfield: i64, kref: bool, asy
 fn opt_mark_guard_pos(bs: OptBoundState&, sym: i64) {
     if sym < 0 || bs.glen == 0 { return; }
     for i in 0..bs.glen {
-        if bs.guards[i].index_sym == sym && bs.guards[i].index_field < 0 { bs.guards[i].pos = true; }
+        if bs.guards[i].index_sym == sym && bs.guards[i].index_field < 0 && !bs.guards[i].pos {
+            opt_snap_cow(bs); bs.guards[i].pos = true;
+        }
     }
 }
 
@@ -2122,7 +2194,7 @@ fn opt_add_alias_raw(bs: OptBoundState&, sym: i64, asym: i64, afield: i64, aimm:
     if sym < 0 || asym < 0 || bs.alen >= 16 { return; }
     let alias = OptLenAlias { sym: sym, arr_sym: asym, arr_field: afield, arr_imm_slice: aimm, delta: delta, le_only: le_only };
     for i in 0..bs.alen {
-        if bs.aliases[i].sym == sym { bs.aliases[i] = alias; return; }
+        if bs.aliases[i].sym == sym { opt_snap_cow(bs); bs.aliases[i] = alias; return; }
     }
     opt_vec_put(bs.aliases, bs.alen, alias);
 }
@@ -2131,7 +2203,7 @@ fn opt_add_len_min_raw(bs: OptBoundState&, asym: i64, afield: i64, aimm: bool, m
     if asym < 0 || min_len <= 0 { return; }
     for i in 0..bs.mlen {
         if bs.mins[i].arr_sym == asym && bs.mins[i].arr_field == afield {
-            if min_len > bs.mins[i].min_len { bs.mins[i].min_len = min_len; }
+            if min_len > bs.mins[i].min_len { opt_snap_cow(bs); bs.mins[i].min_len = min_len; }
             return;
         }
     }
@@ -2173,25 +2245,30 @@ inline fn opt_snap_load<T>(dst: T[>..]&, dst_len: i64&, src: const T[:], start: 
     dst_len = count;
     for i in 0..count { dst[i] = src[start + i]; }
 }
+fn opt_snap_materialize(bs: OptBoundState&) {
+    for si in (bs.snap_depth - bs.unsaved_snaps)..bs.snap_depth {
+        var s = bs.snaps[si];
+        s.sg0 = bs.sglen; s.sn0 = bs.snlen; s.sa0 = bs.salen; s.sm0 = bs.smlen; s.se0 = bs.selen;
+        opt_snap_save(bs.guards[..], s.glen, bs.snap_guards, bs.sglen);
+        opt_snap_save(bs.nonneg[..], s.nlen, bs.snap_nonneg, bs.snlen);
+        opt_snap_save(bs.aliases[..], s.alen, bs.snap_aliases, bs.salen);
+        opt_snap_save(bs.mins[..], s.mlen, bs.snap_mins, bs.smlen);
+        opt_snap_save(bs.eqs[..], s.elen, bs.snap_eqs, bs.selen);
+        bs.snaps[si] = s;
+    }
+    bs.unsaved_snaps = 0;
+}
+inline fn opt_snap_cow(bs: OptBoundState&) { if bs.unsaved_snaps > 0 { opt_snap_materialize(bs); } }
 fn opt_snap_push(bs: OptBoundState&) -> i64 {
     if bs.glen == 0 && bs.nlen == 0 && bs.alen == 0 && bs.mlen == 0 && bs.elen == 0 { return -1; }
     let idx = bs.snap_depth;
-    let snap = OptBoundSnap {
-        sg0: bs.sglen, sn0: bs.snlen, sa0: bs.salen, sm0: bs.smlen, se0: bs.selen,
-        glen: bs.glen, nlen: bs.nlen, alen: bs.alen, mlen: bs.mlen, elen: bs.elen,
-    };
-    opt_vec_put(bs.snaps, bs.snap_depth, snap);
-    opt_snap_save(bs.guards[..], bs.glen, bs.snap_guards, bs.sglen);
-    opt_snap_save(bs.nonneg[..], bs.nlen, bs.snap_nonneg, bs.snlen);
-    opt_snap_save(bs.aliases[..], bs.alen, bs.snap_aliases, bs.salen);
-    opt_snap_save(bs.mins[..], bs.mlen, bs.snap_mins, bs.smlen);
-    opt_snap_save(bs.eqs[..], bs.elen, bs.snap_eqs, bs.selen);
-    return idx;
+    opt_vec_put(bs.snaps, bs.snap_depth, OptBoundSnap { sg0: -1, sn0: 0, sa0: 0, sm0: 0, se0: 0, glen: bs.glen, nlen: bs.nlen, alen: bs.alen, mlen: bs.mlen, elen: bs.elen });
+    bs.unsaved_snaps++; return idx;
 }
-
 fn opt_snap_restore(bs: OptBoundState&, snap_id: i64) {
-    if snap_id < 0 { bs.glen = 0; bs.nlen = 0; bs.alen = 0; bs.mlen = 0; bs.elen = 0; return; }
+    if snap_id < 0 { opt_snap_cow(bs); bs.glen = 0; bs.nlen = 0; bs.alen = 0; bs.mlen = 0; bs.elen = 0; return; }
     let s = bs.snaps[snap_id];
+    if s.sg0 < 0 { bs.glen = s.glen; bs.nlen = s.nlen; bs.alen = s.alen; bs.mlen = s.mlen; bs.elen = s.elen; return; }
     opt_snap_load(bs.guards, bs.glen, bs.snap_guards[..], s.sg0, s.glen);
     opt_snap_load(bs.nonneg, bs.nlen, bs.snap_nonneg[..], s.sn0, s.nlen);
     opt_snap_load(bs.aliases, bs.alen, bs.snap_aliases[..], s.sa0, s.alen);
@@ -2203,7 +2280,8 @@ fn opt_snap_discard(bs: OptBoundState&, snap_id: i64) {
     if snap_id < 0 { return; }
     let s = bs.snaps[snap_id];
     bs.snap_depth--;
-    bs.sglen = s.sg0; bs.snlen = s.sn0; bs.salen = s.sa0; bs.smlen = s.sm0; bs.selen = s.se0;
+    if s.sg0 < 0 { bs.unsaved_snaps--; }
+    else { bs.sglen = s.sg0; bs.snlen = s.sn0; bs.salen = s.sa0; bs.smlen = s.sm0; bs.selen = s.se0; }
     if bs.snap_depth == 0 { bs.mut_slen = 0; bs.mut_flen = 0; }
 }
 
@@ -2345,6 +2423,14 @@ recursive fn opt_is_nonneg(p: Program&, o: const OptBoundsFacts&, bs: OptBoundSt
     return false;
 }
 
+inline fn opt_maybe_len_expr(p: Program&, bs: OptBoundState&, node: i64) -> bool {
+    let n: const Node& = p.nodes[node];
+    let k = n.kind;
+    if k == N_MEMBER { return n.symbol < 0; }
+    if k == N_NAME { return bs.alen > 0; }
+    if k == N_CALL { return n.symbol >= 0 && (p.symbols[n.symbol].flags & S_BUILTIN) != 0 && p.symbols[n.symbol].index == 21; }
+    return k == N_CAST || k == N_BINARY && n.integer == T_MINUS;
+}
 recursive fn opt_len_expr_into(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&, node: i64) -> bool {
     if node < 0 { bs.path_sym = -1; bs.path_le_only = false; return false; }
     let kind = p.nodes[node].kind;
@@ -2410,31 +2496,31 @@ fn opt_kill_sym_only(bs: OptBoundState&, sym: i64) {
     var gi = 0;
     while gi < bs.glen {
         if bs.guards[gi].index_sym == sym || bs.guards[gi].arr_sym == sym {
-            bs.glen--; bs.guards[gi] = bs.guards[bs.glen];
+            opt_snap_cow(bs); bs.glen--; bs.guards[gi] = bs.guards[bs.glen];
         } else { gi++; }
     }
     var ni = 0;
     while ni < bs.nlen {
         if bs.nonneg[ni] == sym {
-            bs.nlen--; bs.nonneg[ni] = bs.nonneg[bs.nlen];
+            opt_snap_cow(bs); bs.nlen--; bs.nonneg[ni] = bs.nonneg[bs.nlen];
         } else { ni++; }
     }
     var ai = 0;
     while ai < bs.alen {
         if bs.aliases[ai].sym == sym || bs.aliases[ai].arr_sym == sym {
-            bs.alen--; bs.aliases[ai] = bs.aliases[bs.alen];
+            opt_snap_cow(bs); bs.alen--; bs.aliases[ai] = bs.aliases[bs.alen];
         } else { ai++; }
     }
     var mi = 0;
     while mi < bs.mlen {
         if bs.mins[mi].arr_sym == sym {
-            bs.mlen--; bs.mins[mi] = bs.mins[bs.mlen];
+            opt_snap_cow(bs); bs.mlen--; bs.mins[mi] = bs.mins[bs.mlen];
         } else { mi++; }
     }
     var ei = 0;
     while ei < bs.elen {
         if bs.eqs[ei].a_sym == sym || bs.eqs[ei].b_sym == sym {
-            bs.elen--; bs.eqs[ei] = bs.eqs[bs.elen];
+            opt_snap_cow(bs); bs.elen--; bs.eqs[ei] = bs.eqs[bs.elen];
         } else { ei++; }
     }
 }
@@ -2446,14 +2532,14 @@ fn opt_kill_sym(bs: OptBoundState&, sym: i64) {
         if bs.mut_slen < bs.mut_syms.len { bs.mut_syms[bs.mut_slen] = sym; } else { bs.mut_syms.push(sym); }
         bs.mut_slen++;
     }
-    opt_kill_sym_only(bs, sym);
+    if bs.glen != 0 || bs.nlen != 0 || bs.alen != 0 || bs.mlen != 0 || bs.elen != 0 { opt_kill_sym_only(bs, sym); }
 }
 
 fn opt_kill_eq_mutable_only(bs: OptBoundState&) {
     var ei = 0;
     while ei < bs.elen {
         if !bs.eqs[ei].stable && (!bs.eqs[ei].a_imm || !bs.eqs[ei].b_imm) {
-            bs.elen--; bs.eqs[ei] = bs.eqs[bs.elen];
+            opt_snap_cow(bs); bs.elen--; bs.eqs[ei] = bs.eqs[bs.elen];
         } else { ei++; }
     }
 }
@@ -2462,19 +2548,19 @@ fn opt_kill_mutable_arrays_only(bs: OptBoundState&) {
     var gi = 0;
     while gi < bs.glen {
         if !bs.guards[gi].arr_imm_slice || bs.guards[gi].index_is_ref {
-            bs.glen--; bs.guards[gi] = bs.guards[bs.glen];
+            opt_snap_cow(bs); bs.glen--; bs.guards[gi] = bs.guards[bs.glen];
         } else { gi++; }
     }
     var ai = 0;
     while ai < bs.alen {
         if !bs.aliases[ai].arr_imm_slice {
-            bs.alen--; bs.aliases[ai] = bs.aliases[bs.alen];
+            opt_snap_cow(bs); bs.alen--; bs.aliases[ai] = bs.aliases[bs.alen];
         } else { ai++; }
     }
     var mi = 0;
     while mi < bs.mlen {
         if !bs.mins[mi].arr_imm_slice {
-            bs.mlen--; bs.mins[mi] = bs.mins[bs.mlen];
+            opt_snap_cow(bs); bs.mlen--; bs.mins[mi] = bs.mins[bs.mlen];
         } else { mi++; }
     }
     opt_kill_eq_mutable_only(bs);
@@ -2482,7 +2568,7 @@ fn opt_kill_mutable_arrays_only(bs: OptBoundState&) {
 
 fn opt_kill_mutable_arrays(bs: OptBoundState&) {
     bs.mut_any_gen++; bs.mut_arrays_gen++; bs.mut_refs_gen++; bs.mut_grow_gen++;
-    opt_kill_mutable_arrays_only(bs);
+    if bs.glen != 0 || bs.alen != 0 || bs.mlen != 0 || bs.elen != 0 { opt_kill_mutable_arrays_only(bs); }
 }
 
 fn opt_kill_field_only(bs: OptBoundState&, field_sym: i64) {
@@ -2490,25 +2576,25 @@ fn opt_kill_field_only(bs: OptBoundState&, field_sym: i64) {
     var gi = 0;
     while gi < bs.glen {
         if bs.guards[gi].index_field == field_sym || !bs.guards[gi].arr_imm_slice && bs.guards[gi].arr_field == field_sym {
-            bs.glen--; bs.guards[gi] = bs.guards[bs.glen];
+            opt_snap_cow(bs); bs.glen--; bs.guards[gi] = bs.guards[bs.glen];
         } else { gi++; }
     }
     var ai = 0;
     while ai < bs.alen {
         if !bs.aliases[ai].arr_imm_slice && bs.aliases[ai].arr_field == field_sym {
-            bs.alen--; bs.aliases[ai] = bs.aliases[bs.alen];
+            opt_snap_cow(bs); bs.alen--; bs.aliases[ai] = bs.aliases[bs.alen];
         } else { ai++; }
     }
     var mi = 0;
     while mi < bs.mlen {
         if !bs.mins[mi].arr_imm_slice && bs.mins[mi].arr_field == field_sym {
-            bs.mlen--; bs.mins[mi] = bs.mins[bs.mlen];
+            opt_snap_cow(bs); bs.mlen--; bs.mins[mi] = bs.mins[bs.mlen];
         } else { mi++; }
     }
     var ei = 0;
     while ei < bs.elen {
         if !bs.eqs[ei].a_imm && bs.eqs[ei].a_field == field_sym || !bs.eqs[ei].b_imm && bs.eqs[ei].b_field == field_sym {
-            bs.elen--; bs.eqs[ei] = bs.eqs[bs.elen];
+            opt_snap_cow(bs); bs.elen--; bs.eqs[ei] = bs.eqs[bs.elen];
         } else { ei++; }
     }
 }
@@ -2520,26 +2606,26 @@ fn opt_kill_field(bs: OptBoundState&, field_sym: i64) {
         if bs.mut_flen < bs.mut_fields.len { bs.mut_fields[bs.mut_flen] = field_sym; } else { bs.mut_fields.push(field_sym); }
         bs.mut_flen++;
     }
-    opt_kill_field_only(bs, field_sym);
+    if bs.glen != 0 || bs.alen != 0 || bs.mlen != 0 || bs.elen != 0 { opt_kill_field_only(bs, field_sym); }
 }
 
 fn opt_kill_ref_indices_only(bs: OptBoundState&) {
     var gi = 0;
     while gi < bs.glen {
         if bs.guards[gi].index_is_ref {
-            bs.glen--; bs.guards[gi] = bs.guards[bs.glen];
+            opt_snap_cow(bs); bs.glen--; bs.guards[gi] = bs.guards[bs.glen];
         } else { gi++; }
     }
 }
 
 fn opt_kill_ref_indices(bs: OptBoundState&) {
     bs.mut_any_gen++; bs.mut_refs_gen++;
-    opt_kill_ref_indices_only(bs);
+    if bs.glen != 0 { opt_kill_ref_indices_only(bs); }
 }
 
 // Conservative fallback when a loop body exceeds the bounded scan budget:
 // preserves only function-wide immutable locals and immutable-slice guards.
-fn opt_sym_immutable(o: const OptBoundsFacts&, sym: i64) -> bool {
+inline fn opt_sym_immutable(o: const OptBoundsFacts&, sym: i64) -> bool {
     return sym >= 0 && sym < o.facts.len && (o.facts[sym].flags & (OPT_FACT_DIRECT_WRITTEN | OPT_FACT_ADDRESSED)) == 0;
 }
 
@@ -2549,19 +2635,19 @@ fn opt_kill_mutable_all(o: const OptBoundsFacts&, bs: OptBoundState&) {
     while gi < bs.glen {
         let g: const OptBoundGuard& = bs.guards[gi];
         if g.index_field >= 0 || !opt_sym_immutable(o, g.index_sym) {
-            bs.glen--; bs.guards[gi] = bs.guards[bs.glen];
+            opt_snap_cow(bs); bs.glen--; bs.guards[gi] = bs.guards[bs.glen];
         } else { gi++; }
     }
     var ni = 0;
     while ni < bs.nlen {
         if !opt_sym_immutable(o, bs.nonneg[ni]) {
-            bs.nlen--; bs.nonneg[ni] = bs.nonneg[bs.nlen];
+            opt_snap_cow(bs); bs.nlen--; bs.nonneg[ni] = bs.nonneg[bs.nlen];
         } else { ni++; }
     }
     var ai = 0;
     while ai < bs.alen {
         if !opt_sym_immutable(o, bs.aliases[ai].sym) {
-            bs.alen--; bs.aliases[ai] = bs.aliases[bs.alen];
+            opt_snap_cow(bs); bs.alen--; bs.aliases[ai] = bs.aliases[bs.alen];
         } else { ai++; }
     }
     var mi = 0;
@@ -2569,7 +2655,7 @@ fn opt_kill_mutable_all(o: const OptBoundsFacts&, bs: OptBoundState&) {
         let asym = bs.mins[mi].arr_sym;
         if bs.mins[mi].arr_field >= 0 || asym < 0 || asym >= o.facts.len ||
            (o.facts[asym].flags & (OPT_FACT_WRITTEN | OPT_FACT_DIRECT_WRITTEN | OPT_FACT_ADDRESSED)) != 0 {
-            bs.mlen--; bs.mins[mi] = bs.mins[bs.mlen];
+            opt_snap_cow(bs); bs.mlen--; bs.mins[mi] = bs.mins[bs.mlen];
         } else { mi++; }
     }
 }
@@ -2595,10 +2681,10 @@ fn opt_replay_delta(bs: OptBoundState&, d: OptMutDelta) {
 fn opt_snap_pop_replay(bs: OptBoundState&, snap: i64, m: OptMutMark) {
     let d = opt_mut_finish(bs, m);
     opt_snap_pop(bs, snap);
-    if snap >= 0 { opt_replay_delta(bs, d); }
+    if snap >= 0 && d.anyd { opt_replay_delta(bs, d); }
 }
 
-fn opt_is_index_var(o: const OptBoundsFacts&, sym: i64) -> bool {
+inline fn opt_is_index_var(o: const OptBoundsFacts&, sym: i64) -> bool {
     return sym >= 0 && sym < o.facts.len && (o.facts[sym].flags & OPT_FACT_INDEX_VAR) != 0;
 }
 
@@ -2628,19 +2714,19 @@ fn opt_invalidate_assign_target(p: Program&, bs: OptBoundState&, target: i64) {
                 var gi = 0;
                 while gi < bs.glen {
                     if !bs.guards[gi].arr_imm_slice && bs.guards[gi].arr_field < 0 && bs.guards[gi].arr_sym == root {
-                        bs.glen--; bs.guards[gi] = bs.guards[bs.glen];
+                        opt_snap_cow(bs); bs.glen--; bs.guards[gi] = bs.guards[bs.glen];
                     } else { gi++; }
                 }
                 var ai = 0;
                 while ai < bs.alen {
                     if !bs.aliases[ai].arr_imm_slice && bs.aliases[ai].arr_field < 0 && bs.aliases[ai].arr_sym == root {
-                        bs.alen--; bs.aliases[ai] = bs.aliases[bs.alen];
+                        opt_snap_cow(bs); bs.alen--; bs.aliases[ai] = bs.aliases[bs.alen];
                     } else { ai++; }
                 }
                 var mi = 0;
                 while mi < bs.mlen {
                     if !bs.mins[mi].arr_imm_slice && bs.mins[mi].arr_field < 0 && bs.mins[mi].arr_sym == root {
-                        bs.mlen--; bs.mins[mi] = bs.mins[bs.mlen];
+                        opt_snap_cow(bs); bs.mlen--; bs.mins[mi] = bs.mins[bs.mlen];
                     } else { mi++; }
                 }
             }
@@ -2714,6 +2800,9 @@ fn opt_invalidate_call(p: Program&, bs: OptBoundState&, node: i64) {
     }
 }
 
+let OPT_BOUNDS_LEAF: u64 = (1 as u64) << N_INTEGER | (1 as u64) << N_FLOAT | (1 as u64) << N_STRING | (1 as u64) << N_BOOL |
+    (1 as u64) << N_NULL | (1 as u64) << N_EMPTY | (1 as u64) << N_CONTINUE | (1 as u64) << N_FUNCTION | (1 as u64) << N_FUNCTION_VALUE;
+
 recursive fn opt_invalidate_subtree(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&, node: i64) {
     if node < 0 || bs.snap_depth == 0 && bs.glen == 0 && bs.nlen == 0 && bs.alen == 0 && bs.mlen == 0 && bs.elen == 0 { return; }
     if bs.scan_budget <= 0 { opt_kill_mutable_all(o, bs); return; }
@@ -2726,8 +2815,13 @@ recursive fn opt_invalidate_subtree(p: Program&, o: const OptBoundsFacts&, bs: O
         }
         return;
     }
-    if kind == N_INTEGER || kind == N_FLOAT || kind == N_BOOL || kind == N_NULL || kind == N_STRING ||
-       kind == N_EMPTY || kind == N_CONTINUE || kind == N_FUNCTION || kind == N_FUNCTION_VALUE { return; }
+    if ((OPT_BOUNDS_LEAF >> (kind as u64)) & 1) != 0 { return; }
+    if kind == N_MEMBER || kind == N_EXPR_STMT || kind == N_CAST { if p.nodes[node].left >= 0 { opt_invalidate_subtree(p, o, bs, p.nodes[node].left); } return; }
+    if kind == N_BLOCK {
+        var child = p.nodes[node].first;
+        while child >= 0 && bs.scan_budget > 0 { opt_invalidate_subtree(p, o, bs, child); child = p.nodes[child].next; }
+        return;
+    }
     let first = p.nodes[node].first; let left = p.nodes[node].left;
     let right = p.nodes[node].right; let third = p.nodes[node].third;
     let tint = p.nodes[node].integer;
@@ -2779,8 +2873,7 @@ recursive fn opt_subtree_modifies_sym(p: Program&, bs: OptBoundState&, node: i64
     if bs.scan_budget <= 0 { return true; }
     bs.scan_budget--;
     let kind = p.nodes[node].kind;
-    if kind == N_INTEGER || kind == N_FLOAT || kind == N_BOOL || kind == N_NULL || kind == N_STRING ||
-       kind == N_EMPTY || kind == N_CONTINUE || kind == N_FUNCTION || kind == N_FUNCTION_VALUE { return false; }
+    if ((OPT_BOUNDS_LEAF >> (kind as u64)) & 1) != 0 { return false; }
     if kind == N_NAME {
         return p.nodes[node].symbol == sym && (p.nodes[node].flags & F_REFERENCE_CONTEXT) != 0;
     }
@@ -2828,8 +2921,7 @@ recursive fn opt_subtree_may_shrink_arr(p: Program&, bs: OptBoundState&, node: i
     if bs.scan_budget <= 0 { return true; }
     bs.scan_budget--;
     let kind = p.nodes[node].kind;
-    if kind == N_NAME || kind == N_INTEGER || kind == N_FLOAT || kind == N_BOOL || kind == N_NULL || kind == N_STRING ||
-       kind == N_EMPTY || kind == N_CONTINUE || kind == N_FUNCTION || kind == N_FUNCTION_VALUE { return false; }
+    if kind == N_NAME || ((OPT_BOUNDS_LEAF >> (kind as u64)) & 1) != 0 { return false; }
     let first = p.nodes[node].first; let left = p.nodes[node].left;
     let right = p.nodes[node].right; let third = p.nodes[node].third;
     let tint = p.nodes[node].integer;
@@ -2912,7 +3004,7 @@ recursive fn opt_count_unit_steps(p: Program&, o: const OptBoundsFacts&, bs: Opt
     bs.scan_budget--;
     let n: const Node& = p.nodes[node];
     let kind = n.kind;
-    if kind >= N_INTEGER && kind <= N_STRING || kind == N_EMPTY || kind == N_CONTINUE || kind == N_FUNCTION || kind == N_FUNCTION_VALUE { return 0; }
+    if ((OPT_BOUNDS_LEAF >> (kind as u64)) & 1) != 0 { return 0; }
     if kind == N_NAME {
         if n.symbol == sym && (n.flags & F_REFERENCE_CONTEXT) != 0 { return -1; }
         return 0;
@@ -3072,7 +3164,7 @@ recursive fn opt_cond_bounds_sym(p: Program&, o: const OptBoundsFacts&, bs: OptB
     let op = p.nodes[cond].integer;
     let left = p.nodes[cond].left;
     let right = p.nodes[cond].right;
-    if kind != N_BINARY { return false; }
+    if kind != N_BINARY || left < 0 || right < 0 { return false; }
     if op == T_ANDAND {
         return opt_cond_bounds_sym(p, o, bs, left, sym) || opt_cond_bounds_sym(p, o, bs, right, sym);
     }
@@ -3080,8 +3172,8 @@ recursive fn opt_cond_bounds_sym(p: Program&, o: const OptBoundsFacts&, bs: OptB
         let lhs = if op == T_LT || op == T_LTEQ { left } else { right };
         let rhs = if op == T_LT || op == T_LTEQ { right } else { left };
         let strict = op == T_LT || op == T_GT;
-        if opt_index_key_into(p, o, bs, lhs) && bs.key_sym == sym && bs.key_field < 0 &&
-           opt_len_expr_into(p, o, bs, rhs) && (strict && bs.path_delta <= 0 || !strict && bs.path_delta <= -1) { return true; }
+        if opt_maybe_len_expr(p, bs, rhs) && opt_len_expr_into(p, o, bs, rhs) && (strict && bs.path_delta <= 0 || !strict && bs.path_delta <= -1) &&
+           opt_index_key_into(p, o, bs, lhs) && bs.key_sym == sym && bs.key_field < 0 { return true; }
     }
     return false;
 }
@@ -3153,21 +3245,21 @@ fn opt_note_len_order(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&,
     opt_add_len_eq_raw(bs, a, af, ai, b, bf, bi, true, stable);
 }
 
-recursive fn opt_harvest_cond_pass(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&, cond: i64, truthy: bool, pass: i64, cond_mutated: bool) {
+recursive fn opt_harvest_cond_pass(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&, cond: i64, truthy: bool, pass: i64, cond_mutated: bool, need_p1: bool&) {
     if cond < 0 { return; }
     let kind = p.nodes[cond].kind;
     let op = p.nodes[cond].integer;
     let left = p.nodes[cond].left;
     let right = p.nodes[cond].right;
     if kind == N_UNARY && op == T_NOT {
-        opt_harvest_cond_pass(p, o, bs, left, !truthy, pass, cond_mutated);
+        opt_harvest_cond_pass(p, o, bs, left, !truthy, pass, cond_mutated, need_p1);
         return;
     }
     if kind != N_BINARY || left < 0 || right < 0 { return; }
     if truthy && op == T_ANDAND || !truthy && op == T_OROR {
-        opt_harvest_cond_pass(p, o, bs, left, truthy, pass, cond_mutated);
-        if cond_mutated { bs.scan_budget = 64; opt_invalidate_subtree(p, o, bs, right); }
-        opt_harvest_cond_pass(p, o, bs, right, truthy, pass, cond_mutated);
+        opt_harvest_cond_pass(p, o, bs, left, truthy, pass, cond_mutated, need_p1);
+        if cond_mutated { need_p1 = true; bs.scan_budget = 64; opt_invalidate_subtree(p, o, bs, right); }
+        opt_harvest_cond_pass(p, o, bs, right, truthy, pass, cond_mutated, need_p1);
         return;
     }
     var cmp = op;
@@ -3186,33 +3278,35 @@ recursive fn opt_harvest_cond_pass(p: Program&, o: const OptBoundsFacts&, bs: Op
     }
     if pass == 0 {
         let lk = p.nodes[left].kind; let rk = p.nodes[right].kind;
+        if bs.checkfree >= 0 { need_p1 = true; }
         if rk == N_INTEGER || lk == N_INTEGER {
+            if !need_p1 && ((cmp == T_LT || cmp == T_LTEQ) && rk == N_INTEGER || (cmp == T_GT || cmp == T_GTEQ) && lk == N_INTEGER) { need_p1 = true; }
             let expr = if rk == N_INTEGER { left } else { right };
             let ek = if rk == N_INTEGER { lk } else { rk };
             let ncmp = if rk == N_INTEGER { cmp } else { opt_flip_cmp(cmp) };
             let val = p.nodes[if rk == N_INTEGER { right } else { left }].integer;
             if (ncmp == T_GTEQ && val >= 0 || ncmp == T_GT && val >= -1) &&
-               (ek == N_NAME || ek == N_CAST) &&
+               (ek == N_NAME && opt_is_index_var(o, p.nodes[expr].symbol) || ek == N_CAST) &&
                opt_index_key_into(p, o, bs, expr) && bs.key_field < 0 && opt_is_index_var(o, bs.key_sym) {
                 opt_add_nonneg(bs, bs.key_sym);
                 if ncmp == T_GT && val >= 0 || ncmp == T_GTEQ && val >= 1 { opt_mark_guard_pos(bs, bs.key_sym); }
             }
             if (ncmp == T_GT && val >= 0 && val < 1048576 || (ncmp == T_GTEQ || ncmp == T_EQ) && val >= 1 && val <= 1048576 || ncmp == T_NEQ && val == 0) &&
-               (ek == N_CALL || ek == N_MEMBER || ek == N_NAME && bs.alen > 0 || ek == N_CAST || ek == N_BINARY && p.nodes[expr].integer == T_MINUS) &&
-               opt_len_expr_into(p, o, bs, expr) && bs.path_delta == 0 {
+               opt_maybe_len_expr(p, bs, expr) && opt_len_expr_into(p, o, bs, expr) && bs.path_delta == 0 {
                 let mn = if ncmp == T_GT { val + 1 } else if ncmp == T_NEQ { 1 } else { val };
                 opt_add_len_min_raw(bs, bs.path_sym, bs.path_field, bs.path_imm, mn);
             }
             return;
         }
-        if cmp == T_EQ &&
-           (lk == N_CALL || lk == N_MEMBER || lk == N_NAME && bs.alen > 0 || lk == N_CAST) &&
-           (rk == N_CALL || rk == N_MEMBER || rk == N_NAME && bs.alen > 0 || rk == N_CAST) &&
+        if cmp == T_EQ && opt_maybe_len_expr(p, bs, left) && opt_maybe_len_expr(p, bs, right) &&
            opt_len_expr_into(p, o, bs, left) && !bs.path_le_only && bs.path_delta == 0 {
             let a_sym = bs.path_sym; let a_field = bs.path_field; let a_imm = bs.path_imm;
             if opt_len_expr_into(p, o, bs, right) && !bs.path_le_only && bs.path_delta == 0 {
                 opt_add_len_eq_raw(bs, a_sym, a_field, a_imm, bs.path_sym, bs.path_field, bs.path_imm);
             }
+        } else if !need_p1 && (cmp == T_LT || cmp == T_LTEQ || cmp == T_GT || cmp == T_GTEQ) &&
+                  opt_maybe_len_expr(p, bs, if cmp == T_LT || cmp == T_LTEQ { right } else { left }) {
+            need_p1 = true;
         }
         return;
     }
@@ -3225,19 +3319,18 @@ recursive fn opt_harvest_cond_pass(p: Program&, o: const OptBoundsFacts&, bs: Op
         c_expr = right; c_ub = p.nodes[left].integer + (if cmp == T_GTEQ { 1 } else { 0 });
     }
     if c_expr >= 0 && c_ub > 0 && c_ub <= 1048577 {
+        let cn: const Node& = p.nodes[c_expr];
+        if cn.kind == N_NAME && bs.nlen == 0 && cn.symbol >= 0 && !opt_type_unsigned(p, p.symbols[cn.symbol].type_id) { return; }
         if opt_index_key_into(p, o, bs, c_expr) {
             let nonneg = opt_key_unsigned_raw(p, bs.key_sym, bs.key_field) || (bs.key_field < 0 && opt_has_nonneg(bs, bs.key_sym));
             if nonneg { opt_add_guard_raw(bs, bs.key_sym, bs.key_field, bs.key_ref, -2, c_ub, true); }
-        } else {
-            let en: const Node& = p.nodes[c_expr];
-            if en.kind == N_BINARY && en.integer == T_MUL && en.type_id == TYPE_I64 && en.left >= 0 && en.right >= 0 &&
-               p.nodes[en.left].kind == N_NAME && p.nodes[en.right].kind == N_NAME &&
-               p.nodes[en.left].symbol >= 0 && p.nodes[en.left].symbol == p.nodes[en.right].symbol {
-                let msym = p.nodes[en.left].symbol;
-                let pre_ub = opt_sym_const_ub(bs, msym);
-                if opt_has_nonneg(bs, msym) && pre_ub >= 0 && pre_ub <= 1048577 {
-                    opt_add_guard_raw(bs, msym, -1, false, -2, opt_isqrt_lt(c_ub) + 1, true);
-                }
+        } else if cn.kind == N_BINARY && cn.integer == T_MUL && cn.type_id == TYPE_I64 && cn.left >= 0 && cn.right >= 0 &&
+                  p.nodes[cn.left].kind == N_NAME && p.nodes[cn.right].kind == N_NAME &&
+                  p.nodes[cn.left].symbol >= 0 && p.nodes[cn.left].symbol == p.nodes[cn.right].symbol {
+            let msym = p.nodes[cn.left].symbol;
+            let pre_ub = opt_sym_const_ub(bs, msym);
+            if opt_has_nonneg(bs, msym) && pre_ub >= 0 && pre_ub <= 1048577 {
+                opt_add_guard_raw(bs, msym, -1, false, -2, opt_isqrt_lt(c_ub) + 1, true);
             }
         }
         return;
@@ -3245,9 +3338,7 @@ recursive fn opt_harvest_cond_pass(p: Program&, o: const OptBoundsFacts&, bs: Op
     let lhs = if cmp == T_LT || cmp == T_LTEQ { left } else { right };
     let rhs = if cmp == T_LT || cmp == T_LTEQ { right } else { left };
     let strict = cmp == T_LT || cmp == T_GT;
-    let rkind = p.nodes[rhs].kind;
-    if (rkind == N_CALL || rkind == N_MEMBER || rkind == N_NAME && bs.alen > 0 || rkind == N_CAST || rkind == N_BINARY && p.nodes[rhs].integer == T_MINUS) &&
-       opt_index_key_into(p, o, bs, lhs) && opt_len_expr_into(p, o, bs, rhs) {
+    if opt_maybe_len_expr(p, bs, rhs) && opt_len_expr_into(p, o, bs, rhs) && opt_index_key_into(p, o, bs, lhs) {
         if strict && bs.path_delta <= 0 || !strict && bs.path_delta <= -1 {
             if opt_key_unsigned_raw(p, bs.key_sym, bs.key_field) || (bs.key_field < 0 && opt_has_nonneg(bs, bs.key_sym)) {
                 opt_add_guard_raw(bs, bs.key_sym, bs.key_field, bs.key_ref, bs.path_sym, bs.path_field, bs.path_imm);
@@ -3259,47 +3350,42 @@ recursive fn opt_harvest_cond_pass(p: Program&, o: const OptBoundsFacts&, bs: Op
     }
 }
 
-fn opt_harvest_cond(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&, cond: i64, truthy: bool, cond_mutated: bool) {
-    if cond < 0 { return; }
-    let cn: const Node& = p.nodes[cond];
-    let ck = cn.kind;
-    if ck != N_BINARY && ck != N_UNARY { return; }
+fn opt_harvest_cond(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&, cond: i64, truthy_in: bool, cond_mutated: bool) {
+    var cur = cond; var truthy = truthy_in;
+    while cur >= 0 && p.nodes[cur].kind == N_UNARY && p.nodes[cur].integer == T_NOT {
+        cur = p.nodes[cur].left; truthy = !truthy;
+    }
+    if cur < 0 { return; }
+    let cn: const Node& = p.nodes[cur];
+    if cn.kind != N_BINARY || cn.left < 0 || cn.right < 0 { return; }
     let cop = cn.integer;
-    if ck == N_BINARY {
-        if cop == T_ANDAND {
-            if !truthy { return; }
-            opt_harvest_cond_pass(p, o, bs, cond, true, 0, cond_mutated);
-            opt_harvest_cond_pass(p, o, bs, cond, true, 1, cond_mutated);
-            return;
-        }
-        if cop == T_OROR {
-            if truthy { return; }
-            opt_harvest_cond_pass(p, o, bs, cond, false, 0, cond_mutated);
-            opt_harvest_cond_pass(p, o, bs, cond, false, 1, cond_mutated);
-            return;
-        }
-        if cn.left < 0 || cn.right < 0 { return; }
-        let lk = p.nodes[cn.left].kind;
-        let rk = p.nodes[cn.right].kind;
-        if lk == N_INTEGER || rk == N_INTEGER {
-            opt_harvest_cond_pass(p, o, bs, cond, truthy, 0, cond_mutated);
-            if cop != T_EQ && cop != T_NEQ {
-                opt_harvest_cond_pass(p, o, bs, cond, truthy, 1, cond_mutated);
-            }
-            return;
-        }
-        if cop == T_EQ || cop == T_NEQ {
-            if truthy && cop == T_EQ || !truthy && cop == T_NEQ {
-                opt_harvest_cond_pass(p, o, bs, cond, truthy, 0, cond_mutated);
-            }
-            return;
-        }
-        opt_harvest_cond_pass(p, o, bs, cond, truthy, 1, cond_mutated);
+    var need_p1 = false;
+    if cop == T_ANDAND || cop == T_OROR {
+        if cop == T_ANDAND && !truthy || cop == T_OROR && truthy { return; }
+        opt_harvest_cond_pass(p, o, bs, cur, truthy, 0, cond_mutated, need_p1);
+        if need_p1 { opt_harvest_cond_pass(p, o, bs, cur, truthy, 1, cond_mutated, need_p1); }
         return;
     }
-    if cop != T_NOT { return; }
-    opt_harvest_cond_pass(p, o, bs, cond, truthy, 0, cond_mutated);
-    opt_harvest_cond_pass(p, o, bs, cond, truthy, 1, cond_mutated);
+    let lk = p.nodes[cn.left].kind;
+    let rk = p.nodes[cn.right].kind;
+    if lk == N_INTEGER || rk == N_INTEGER {
+        opt_harvest_cond_pass(p, o, bs, cur, truthy, 0, cond_mutated, need_p1);
+        if need_p1 { opt_harvest_cond_pass(p, o, bs, cur, truthy, 1, cond_mutated, need_p1); }
+        return;
+    }
+    if cop == T_EQ || cop == T_NEQ {
+        if (truthy && cop == T_EQ || !truthy && cop == T_NEQ) &&
+           opt_maybe_len_expr(p, bs, cn.left) && opt_maybe_len_expr(p, bs, cn.right) {
+            opt_harvest_cond_pass(p, o, bs, cur, truthy, 0, cond_mutated, need_p1);
+        }
+        return;
+    }
+    if cop != T_LT && cop != T_LTEQ && cop != T_GT && cop != T_GTEQ { return; }
+    if bs.checkfree < 0 {
+        let is_lt = if truthy { cop == T_LT || cop == T_LTEQ } else { cop == T_GT || cop == T_GTEQ };
+        if !opt_maybe_len_expr(p, bs, if is_lt { cn.right } else { cn.left }) { return; }
+    }
+    opt_harvest_cond_pass(p, o, bs, cur, truthy, 1, cond_mutated, need_p1);
 }
 
 recursive fn opt_bound_expr(p: Program&, node: i64, out: u8[>..]&) {
@@ -3566,16 +3652,11 @@ fn opt_check_index(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&, si
             }
         }
         // 2. Constant / u8 / u16 / constant-bitmask / div-mod-shift / bounded-arithmetic upper bound against fixed array or LenMin.
-        if !proven && (rk == N_INTEGER || rk == N_BINARY || rk == N_CAST || rk == N_BLOCK || rty == TYPE_U8 || rty == TYPE_U16) {
+        if !proven && (fixed_count > 0 || has_path && bs.mlen > 0) &&
+           (rk == N_INTEGER || rk == N_BINARY || rk == N_CAST || rk == N_BLOCK || rty == TYPE_U8 || rty == TYPE_U16) {
             let ub = opt_upper_bound_const_bs(p, bs, right);
-            if ub >= 0 {
-                var sty: i64 = p.nodes[left].type_id;
-                if sty >= 0 && p.types[sty].kind == TY_REF { sty = p.types[sty].element; }
-                if sty >= 0 && p.types[sty].kind == TY_ARRAY && p.types[sty].array_kind == A_FIXED && ub < p.types[sty].count {
-                    proven = true;
-                } else if has_path && bs.mlen > 0 && opt_has_len_min_raw(bs, psym, pfield, ub + 1) {
-                    proven = true;
-                }
+            if ub >= 0 && (fixed_count > 0 && ub < fixed_count || has_path && bs.mlen > 0 && opt_has_len_min_raw(bs, psym, pfield, ub + 1)) {
+                proven = true;
             }
         }
         // 3. `arr[arr.len - k]` when `arr.len >= k`.
@@ -3776,7 +3857,7 @@ recursive fn opt_prove_for(p: Program&, o: const OptBoundsFacts&, bs: OptBoundSt
             bind_nonneg = opt_is_nonneg(p, o, bs, rlo);
             bind_pos = rlo >= 0 && p.nodes[rlo].kind == N_INTEGER && p.nodes[rlo].integer >= 1;
             if bind_nonneg &&
-               (opt_len_expr_into(p, o, bs, rhi) && (!inclusive && bs.path_delta <= 0 || inclusive && bs.path_delta <= -1) ||
+               (rhi >= 0 && opt_maybe_len_expr(p, bs, rhi) && opt_len_expr_into(p, o, bs, rhi) && (!inclusive && bs.path_delta <= 0 || inclusive && bs.path_delta <= -1) ||
                 opt_index_pool_path(p, bs, rhi, inclusive)) {
                 bind_asym = bs.path_sym; bind_afield = bs.path_field; bind_aimm = bs.path_imm;
             } else if bind_nonneg && rhi >= 0 && p.nodes[rhi].kind == N_INTEGER {
@@ -3799,7 +3880,7 @@ recursive fn opt_prove_for(p: Program&, o: const OptBoundsFacts&, bs: OptBoundSt
         } else if p.nodes[first].symbol >= 0 && opt_index_safe(p, o, p.nodes[first].symbol) {
             bind_sym = p.nodes[first].symbol;
             bind_nonneg = true;
-            if opt_len_expr_into(p, o, bs, left) && bs.path_delta <= 0 {
+            if opt_maybe_len_expr(p, bs, left) && opt_len_expr_into(p, o, bs, left) && bs.path_delta <= 0 {
                 bind_asym = bs.path_sym; bind_afield = bs.path_field; bind_aimm = bs.path_imm;
             } else if lk == N_INTEGER && p.nodes[left].integer > 0 {
                 bind_asym = -2; bind_afield = p.nodes[left].integer; bind_aimm = true;
@@ -3808,7 +3889,7 @@ recursive fn opt_prove_for(p: Program&, o: const OptBoundsFacts&, bs: OptBoundSt
     }
     var ks: i64[4] = [-1; 4];
     var keep_count: i64 = 0;
-    if bs.nlen > 0 && (bind_asym >= 0 || bind_asym == -2) {
+    if bs.nlen > 0 && bs.glen > 0 && (bind_asym >= 0 || bind_asym == -2) {
         var seq_bounded = bind_aimm;
         if !seq_bounded && lk != N_RANGE {
             var lt2: i64 = p.nodes[left].type_id;
@@ -3890,51 +3971,56 @@ recursive fn opt_prove_while(p: Program&, o: const OptBoundsFacts&, bs: OptBound
     // `while j <= K { ... j += step; }`, or `while i * i <= K { ... i++; }`.
     var ks: i64[4] = [-1; 4]; var ksq: bool[4] = [false; 4];
     var keep_count: i64 = 0;
-    for ni in 0..bs.nlen {
-        let nsym = bs.nonneg[ni];
-        if keep_count < 4 && nsym >= 0 && p.symbols[nsym].type_id == TYPE_I64 {
-            let cbound = opt_cond_const_bound(p, o, bs, left, nsym);
-            let pre_ub = if cbound == 2 { opt_sym_const_ub(bs, nsym) } else { -1 };
-            let bounded = opt_cond_bounds_sym(p, o, bs, left, nsym) || cbound == 1 || cbound == 2 && pre_ub >= 0 && pre_ub <= 1048576;
-            if bounded {
-                var ok = opt_sym_immutable(o, nsym);
-                if !ok {
-                    bs.scan_budget = 64;
-                    if !opt_subtree_modifies_sym(p, bs, left, nsym) {
-                        bs.scan_budget = 128;
-                        let incs = opt_count_unit_steps(p, o, bs, right, nsym, false, cbound == 1, right);
-                        ok = incs >= 0 && incs <= 1;
-                    }
-                }
-                if ok { ks[keep_count] = nsym; ksq[keep_count] = cbound == 2; keep_count++; }
-            }
-        }
-    }
-    // Descending unit-step induction: `var j = i; while j > 0 && ... { ... j--; }`
     var dg: OptBoundGuard[2] = [OptBoundGuard {}; 2];
     var dg_count: i64 = 0;
-    for gi in 0..bs.glen {
-        if dg_count >= 2 { break; }
-        let g: const OptBoundGuard& = bs.guards[gi];
-        if g.index_field < 0 && g.index_sym >= 0 && p.symbols[g.index_sym].type_id == TYPE_I64 &&
-           opt_cond_requires_pos(p, o, bs, left, g.index_sym) {
-            bs.scan_budget = 64;
-            if !opt_subtree_modifies_sym(p, bs, left, g.index_sym) {
-                bs.scan_budget = 128;
-                let decs = opt_count_unit_steps(p, o, bs, right, g.index_sym, true);
-                if decs >= 0 && decs <= 1 {
-                    var arr_ok = g.arr_imm_slice;
-                    if !arr_ok {
+    if left >= 0 && p.nodes[left].kind == N_BINARY {
+        let lop = p.nodes[left].integer;
+        if lop == T_ANDAND || lop == T_LT || lop == T_LTEQ || lop == T_GT || lop == T_GTEQ {
+        for ni in 0..bs.nlen {
+            let nsym = bs.nonneg[ni];
+            if keep_count < 4 && nsym >= 0 && p.symbols[nsym].type_id == TYPE_I64 {
+                let cbound = opt_cond_const_bound(p, o, bs, left, nsym);
+                let pre_ub = if cbound == 2 { opt_sym_const_ub(bs, nsym) } else { -1 };
+                let bounded = opt_cond_bounds_sym(p, o, bs, left, nsym) || cbound == 1 || cbound == 2 && pre_ub >= 0 && pre_ub <= 1048576;
+                if bounded {
+                    var ok = opt_sym_immutable(o, nsym);
+                    if !ok {
                         bs.scan_budget = 64;
-                        arr_ok = !opt_subtree_may_shrink_arr(p, bs, left, g.arr_sym, g.arr_field, g.arr_imm_slice);
-                        if arr_ok {
+                        if !opt_subtree_modifies_sym(p, bs, left, nsym) {
                             bs.scan_budget = 128;
-                            arr_ok = !opt_subtree_may_shrink_arr(p, bs, right, g.arr_sym, g.arr_field, g.arr_imm_slice);
+                            let incs = opt_count_unit_steps(p, o, bs, right, nsym, false, cbound == 1, right);
+                            ok = incs >= 0 && incs <= 1;
                         }
                     }
-                    if arr_ok { dg[dg_count] = g; dg_count++; }
+                    if ok { ks[keep_count] = nsym; ksq[keep_count] = cbound == 2; keep_count++; }
                 }
             }
+        }
+        // Descending unit-step induction: `var j = i; while j > 0 && ... { ... j--; }`
+        for gi in 0..bs.glen {
+            if dg_count >= 2 { break; }
+            let g: const OptBoundGuard& = bs.guards[gi];
+            if g.index_field < 0 && g.index_sym >= 0 && p.symbols[g.index_sym].type_id == TYPE_I64 &&
+               opt_cond_requires_pos(p, o, bs, left, g.index_sym) {
+                bs.scan_budget = 64;
+                if !opt_subtree_modifies_sym(p, bs, left, g.index_sym) {
+                    bs.scan_budget = 128;
+                    let decs = opt_count_unit_steps(p, o, bs, right, g.index_sym, true);
+                    if decs >= 0 && decs <= 1 {
+                        var arr_ok = g.arr_imm_slice;
+                        if !arr_ok {
+                            bs.scan_budget = 64;
+                            arr_ok = !opt_subtree_may_shrink_arr(p, bs, left, g.arr_sym, g.arr_field, g.arr_imm_slice);
+                            if arr_ok {
+                                bs.scan_budget = 128;
+                                arr_ok = !opt_subtree_may_shrink_arr(p, bs, right, g.arr_sym, g.arr_field, g.arr_imm_slice);
+                            }
+                        }
+                        if arr_ok { dg[dg_count] = g; dg_count++; }
+                    }
+                }
+            }
+        }
         }
     }
     let lmark = opt_mut_mark(bs);
@@ -4001,11 +4087,14 @@ recursive fn opt_prove_assign(p: Program&, o: const OptBoundsFacts&, bs: OptBoun
 
 recursive fn opt_prove_var(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&, sink: OptBoundsSink&, node: i64) {
     let n: const Node& = p.nodes[node];
-    let first = n.first; let right = n.right; let sym = n.symbol; let origin = node_origin(p, node);
+    let first = n.first; let right = n.right; let sym = n.symbol; let has_extra = (n.flags & F_HAS_EXTRA) != 0;
     let saved = bs.checkfree; let saved_body = bs.body;
-    if origin >= 0 && p.nodes[origin].kind == N_PARAM && bs.inline_parent_body >= 0 {
-        // Arguments to an inlined call still execute as the caller's text.
-        bs.checkfree = bs.inline_parent; bs.body = bs.inline_parent_body;
+    if has_extra && bs.inline_parent_body >= 0 {
+        let origin = node_origin(p, node);
+        if origin >= 0 && p.nodes[origin].kind == N_PARAM {
+            // Arguments to an inlined call still execute as the caller's text.
+            bs.checkfree = bs.inline_parent; bs.body = bs.inline_parent_body;
+        }
     }
     if right >= 0 {
         let rk0 = p.nodes[right].kind;
@@ -4018,19 +4107,20 @@ recursive fn opt_prove_var(p: Program&, o: const OptBoundsFacts&, bs: OptBoundSt
         }
     }
     bs.checkfree = saved; bs.body = saved_body;
-    if sym < 0 || first >= 0 || right < 0 || !opt_index_safe(p, o, sym) { return; }
-    let rk = p.nodes[right].kind;
-    if (rk == N_CALL || rk == N_MEMBER || rk == N_BINARY && p.nodes[right].integer == T_MINUS || rk == N_CAST || rk == N_NAME && bs.alen > 0) &&
-       opt_len_expr_into(p, o, bs, right) && bs.path_delta <= 0 {
+    if sym < 0 || first >= 0 || right < 0 { return; }
+    let rk = p.nodes[right].kind; let is_idx = opt_is_index_var(o, sym);
+    if !is_idx && !has_extra && (rk == N_INTEGER || rk == N_BOOL || rk == N_FLOAT || rk == N_NULL || rk == N_NAME && bs.alen == 0) { return; }
+    if !opt_index_safe(p, o, sym) { return; }
+    if opt_maybe_len_expr(p, bs, right) && opt_len_expr_into(p, o, bs, right) && bs.path_delta <= 0 {
         opt_add_alias_raw(bs, sym, bs.path_sym, bs.path_field, bs.path_imm, bs.path_delta, bs.path_le_only);
-        if bs.path_delta == 0 && opt_is_index_var(o, sym) { opt_add_nonneg(bs, sym); }
+        if bs.path_delta == 0 && is_idx { opt_add_nonneg(bs, sym); }
     } else if rk == N_BINARY && p.nodes[right].integer == T_DIV && p.nodes[right].left >= 0 && p.nodes[right].right >= 0 &&
               p.nodes[p.nodes[right].right].kind == N_INTEGER && p.nodes[p.nodes[right].right].integer >= 1 &&
               opt_len_expr_into(p, o, bs, p.nodes[right].left) && bs.path_delta == 0 {
         opt_add_alias_raw(bs, sym, bs.path_sym, bs.path_field, bs.path_imm, 0, true);
-        if opt_is_index_var(o, sym) { opt_add_nonneg(bs, sym); }
+        if is_idx { opt_add_nonneg(bs, sym); }
     }
-    if opt_is_index_var(o, sym) {
+    if is_idx {
         if (rk == N_BINARY && (p.nodes[right].integer == T_BITAND || p.nodes[right].integer == T_MOD) || rk == N_CAST) &&
            opt_match_inbounds_into(p, o, bs, right) {
             opt_add_guard_raw(bs, sym, -1, false, bs.path_sym, bs.path_field, bs.path_imm);
@@ -4105,8 +4195,8 @@ recursive fn opt_prove_var(p: Program&, o: const OptBoundsFacts&, bs: OptBoundSt
             opt_add_len_min_raw(bs, sym, -1, sym_imm, bcount);
         }
     }
-    if origin >= 0 && (bs.glen > 0 || bs.mlen > 0 || bs.elen > 0) &&
-       (rk == N_NAME || rk == N_MEMBER || rk == N_UNARY && p.nodes[right].integer == T_MUL) {
+    if has_extra && (bs.glen > 0 || bs.mlen > 0 || bs.elen > 0) &&
+       (rk == N_NAME || rk == N_MEMBER || rk == N_UNARY && p.nodes[right].integer == T_MUL) && node_origin(p, node) >= 0 {
         let raw_sty = p.symbols[sym].type_id;
         var inner_sty = raw_sty;
         if inner_sty >= 0 && p.types[inner_sty].kind == TY_REF { inner_sty = p.types[inner_sty].element; }
@@ -4127,6 +4217,7 @@ fn opt_receiver_stable(p: Program&, o: const OptBoundsFacts&, sym: i64, field: i
 fn opt_prove_call_post(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&, node: i64, sym: i64, first: i64, args_pure: bool) {
     if sym >= 0 && (p.symbols[sym].flags & S_BUILTIN) != 0 {
         let b = p.symbols[sym].index;
+        if b == 4 || b == 5 || b == 6 || b == 21 || b == 22 || b == 38 || b == 39 { return; }
         if b == 3 && first >= 0 {
             opt_harvest_cond(p, o, bs, first, true, false);
             return;
@@ -4184,6 +4275,7 @@ fn opt_prove_call_post(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&
 recursive fn opt_prove_defer(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&, sink: OptBoundsSink&, node: i64) {
     if bs.checkfree >= 0 {
         let snap = opt_snap_push(bs);
+        opt_snap_cow(bs);
         bs.glen = 0; bs.nlen = 0; bs.alen = 0; bs.mlen = 0; bs.elen = 0;
         opt_prove_bounds(p, o, bs, sink, node);
         opt_snap_pop(bs, snap);
@@ -4221,7 +4313,7 @@ recursive fn opt_prove_bounds(p: Program&, o: const OptBoundsFacts&, bs: OptBoun
     if opt_bound_stopped(sink) || node < 0 { return; }
     let n: const Node& = p.nodes[node];
     let kind = n.kind;
-    if kind >= N_INTEGER && kind <= N_NAME || kind == N_EMPTY || kind == N_CONTINUE || kind == N_FUNCTION || kind == N_FUNCTION_VALUE { return; }
+    if kind == N_NAME || ((OPT_BOUNDS_LEAF >> (kind as u64)) & 1) != 0 { return; }
     if kind == N_MEMBER || kind == N_CAST || kind == N_EXPR_STMT {
         let left = n.left;
         if left >= 0 { let lk = p.nodes[left].kind; if lk < N_INTEGER || lk > N_NAME { opt_prove_bounds(p, o, bs, sink, left); } }
@@ -4248,6 +4340,7 @@ recursive fn opt_prove_bounds(p: Program&, o: const OptBoundsFacts&, bs: OptBoun
             let rn: const Node& = p.nodes[right];
             let rk = rn.kind;
             if rk >= N_INTEGER && rk <= N_NAME { return; }
+            if rk == N_UNARY && rn.integer != T_BITAND && rn.left >= 0 && p.nodes[rn.left].kind >= N_INTEGER && p.nodes[rn.left].kind <= N_NAME { return; }
             if rk == N_BINARY && rn.integer != T_ANDAND && rn.integer != T_OROR && rn.left >= 0 && rn.right >= 0 {
                 let rlk = p.nodes[rn.left].kind; let rrk = p.nodes[rn.right].kind;
                 if rlk >= N_INTEGER && rlk <= N_NAME && rrk >= N_INTEGER && rrk <= N_NAME { return; }
@@ -4261,13 +4354,44 @@ recursive fn opt_prove_bounds(p: Program&, o: const OptBoundsFacts&, bs: OptBoun
         }
         return;
     }
-    if kind == N_SLICE {
-        opt_prove_bounds(p, o, bs, sink, n.left);
-        opt_prove_bounds(p, o, bs, sink, n.right);
-        opt_prove_bounds(p, o, bs, sink, n.third);
-        opt_check_slice(p, o, bs, sink, node);
+    if kind == N_CALL {
+        let first = n.first; let left = n.left; let sym = n.symbol;
+        var arg = first; var receiver_mut_gen: i64 = bs.mut_any_gen; var first_done = false;
+        while arg >= 0 {
+            let ak = p.nodes[arg].kind;
+            if ak < N_INTEGER || ak > N_NAME { opt_prove_bounds(p, o, bs, sink, arg); }
+            if !first_done { receiver_mut_gen = bs.mut_any_gen; first_done = true; }
+            arg = p.nodes[arg].next;
+        }
+        if left >= 0 { let lk = p.nodes[left].kind; if lk < N_INTEGER || lk > N_NAME { opt_prove_bounds(p, o, bs, sink, left); } }
+        if bs.snap_depth == 0 && bs.glen == 0 && bs.nlen == 0 && bs.alen == 0 && bs.mlen == 0 && bs.elen == 0 {
+            if sym < 0 || (p.symbols[sym].flags & S_BUILTIN) == 0 { bs.mut_any_gen++; return; }
+            let bi = p.symbols[sym].index;
+            if bi != 3 && bi != 24 && bi != 28 { bs.mut_any_gen++; return; }
+        }
+        opt_prove_call_post(p, o, bs, node, sym, first, bs.mut_any_gen == receiver_mut_gen);
         return;
     }
+    if kind == N_RETURN {
+        var child = n.first;
+        while child >= 0 { let ck = p.nodes[child].kind; if ck < N_INTEGER || ck > N_NAME { opt_prove_bounds(p, o, bs, sink, child); } child = p.nodes[child].next; }
+        return;
+    }
+    if kind == N_BLOCK {
+        if (n.flags & (F_EARLY | F_HAS_EXTRA)) == (F_EARLY | F_HAS_EXTRA) && (bs.checkfree >= 0 || p.has_checked_checkfree || p.saw_inline_checkfree) {
+            let saved = bs.checkfree; let saved_body = bs.body; let parent = bs.inline_parent; let parent_body = bs.inline_parent_body;
+            let origin = node_origin(p, node);
+            if origin >= 0 && (validation_checkfree(p, origin) || saved >= 0) {
+                bs.inline_parent = saved; bs.inline_parent_body = saved_body; bs.checkfree = origin; bs.body = node;
+            }
+            opt_prove_block(p, o, bs, sink, node);
+            bs.checkfree = saved; bs.body = saved_body; bs.inline_parent = parent; bs.inline_parent_body = parent_body;
+        } else { opt_prove_block(p, o, bs, sink, node); }
+        return;
+    }
+    if kind == N_IF && n.left >= 0 { opt_prove_if(p, o, bs, sink, node); return; }
+    if kind == N_VARIABLE { opt_prove_var(p, o, bs, sink, node); return; }
+    if kind == N_ASSIGN { opt_prove_assign(p, o, bs, sink, node); return; }
     if kind == N_INDEX {
         let left = n.left; let right = n.right;
         if left >= 0 { let lk = p.nodes[left].kind; if lk < N_INTEGER || lk > N_NAME { opt_prove_bounds(p, o, bs, sink, left); } }
@@ -4275,54 +4399,22 @@ recursive fn opt_prove_bounds(p: Program&, o: const OptBoundsFacts&, bs: OptBoun
         opt_check_index(p, o, bs, sink, node);
         return;
     }
-    if kind == N_BLOCK {
-        let saved = bs.checkfree; let saved_body = bs.body;
-        let parent = bs.inline_parent; let parent_body = bs.inline_parent_body;
-        let origin = node_origin(p, node);
-        if origin >= 0 && (n.flags & F_EARLY) != 0 && (validation_checkfree(p, origin) || saved >= 0) {
-            bs.inline_parent = saved; bs.inline_parent_body = saved_body;
-            bs.checkfree = origin; bs.body = node;
-        }
-        opt_prove_block(p, o, bs, sink, node);
-        bs.checkfree = saved; bs.body = saved_body;
-        bs.inline_parent = parent; bs.inline_parent_body = parent_body;
-        return;
-    }
-    if kind == N_IF && n.left >= 0 { opt_prove_if(p, o, bs, sink, node); return; }
-    if kind == N_ASSIGN { opt_prove_assign(p, o, bs, sink, node); return; }
-    if kind == N_VARIABLE { opt_prove_var(p, o, bs, sink, node); return; }
-    if kind == N_CALL {
-        let first = n.first; let left = n.left; let sym = n.symbol;
-        var arg = first;
-        var receiver_mut_gen: i64 = bs.mut_any_gen;
-        var first_done = false;
-        while arg >= 0 {
-            let ak = p.nodes[arg].kind;
-            if ak < N_INTEGER || ak > N_NAME { opt_prove_bounds(p, o, bs, sink, arg); }
-            if !first_done { receiver_mut_gen = bs.mut_any_gen; first_done = true; }
-            arg = p.nodes[arg].next;
-        }
-        if left >= 0 {
-            let lk = p.nodes[left].kind;
-            if lk < N_INTEGER || lk > N_NAME { opt_prove_bounds(p, o, bs, sink, left); }
-        }
-        opt_prove_call_post(p, o, bs, node, sym, first, bs.mut_any_gen == receiver_mut_gen);
-        return;
-    }
-    if kind == N_FOR && n.left >= 0 { opt_prove_for(p, o, bs, sink, node); return; }
-    if kind == N_YIELD {
-        if n.left >= 0 { opt_prove_bounds(p, o, bs, sink, n.left); }
-        opt_kill_mutable_all(o, bs);
-        return;
-    }
-    if kind == N_WHILE && n.left >= 0 { opt_prove_while(p, o, bs, sink, node); return; }
     if kind == N_UNARY {
         let left = n.left; let op = n.integer;
         if left >= 0 { let lk = p.nodes[left].kind; if lk < N_INTEGER || lk > N_NAME { opt_prove_bounds(p, o, bs, sink, left); } }
-        if op == T_BITAND {
-            let root = check_place_root(p, left);
-            if root >= 0 { opt_kill_sym(bs, root); }
-        }
+        if op == T_BITAND { let root = check_place_root(p, left); if root >= 0 { opt_kill_sym(bs, root); } }
+        return;
+    }
+    if kind == N_FOR && n.left >= 0 { opt_prove_for(p, o, bs, sink, node); return; }
+    if kind == N_WHILE && n.left >= 0 { opt_prove_while(p, o, bs, sink, node); return; }
+    if kind == N_SLICE {
+        opt_prove_bounds(p, o, bs, sink, n.left); opt_prove_bounds(p, o, bs, sink, n.right);
+        opt_prove_bounds(p, o, bs, sink, n.third); opt_check_slice(p, o, bs, sink, node);
+        return;
+    }
+    if kind == N_YIELD {
+        if n.left >= 0 { opt_prove_bounds(p, o, bs, sink, n.left); }
+        opt_kill_mutable_all(o, bs);
         return;
     }
     let first = n.first; let left = n.left; let right = n.right; let third = n.third;
@@ -4440,7 +4532,7 @@ fn opt_run_bounds(p: Program&, o: const OptBoundsFacts&, tasks: const i64[:],
         let task = tasks[i];
         let function = if task < 0 { -task - 1 } else { task };
         bs.glen = 0; bs.nlen = 0; bs.alen = 0; bs.mlen = 0; bs.elen = 0;
-        bs.snap_depth = 0; bs.sglen = 0; bs.snlen = 0; bs.salen = 0; bs.smlen = 0; bs.selen = 0;
+        bs.snap_depth = 0; bs.unsaved_snaps = 0; bs.sglen = 0; bs.snlen = 0; bs.salen = 0; bs.smlen = 0; bs.selen = 0;
         bs.mut_slen = 0; bs.mut_flen = 0;
         bs.checkfree = if task < 0 { function } else { -1 };
         bs.body = p.nodes[function].right;
@@ -4516,12 +4608,12 @@ recursive fn opt_scan_checkfree_calls(p: Program&, node: i64, active_cf: i64, ow
 }
 
 fn opt_prove_bounds_program(p: Program&, o: Optimizer&, count: i64) -> i64 {
-    while o.facts.len < p.symbols.len { o.facts.push(OptFact {}); }
+    if o.facts.len < p.symbols.len { opt_grow_fill<OptFact>(o.facts, p.symbols.len, OptFact {}); }
     var cf_prev: i32[>..] = [];
     var has_inlined_cf: bool[>..] = [];
     if p.has_checked_checkfree {
-        cf_prev.resize(p.nodes.len, -1);
-        has_inlined_cf.resize(p.nodes.len, false);
+        opt_grow_fill<i32>(cf_prev, p.nodes.len, -1);
+        opt_grow_fill<bool>(has_inlined_cf, p.nodes.len, false);
         var todo: i64[>..] = [];
         for i in 0..count {
             let s: const Symbol& = p.symbols[i];
@@ -4567,6 +4659,15 @@ fn opt_prove_bounds_program(p: Program&, o: Optimizer&, count: i64) -> i64 {
         }
     }
     if tasks.len == 0 { return 0; }
+    if opt_defer_bounds_allowed && !p.has_checked_checkfree && p.coro.decls.len == 0 &&
+       p.optimization >= 2 && p.nodes.len >= 32768 && tasks.len >= 256 && !watch_active {
+        opt_deferred_clear();
+        opt_deferred_facts.append(o.facts);
+        opt_deferred_states.append(o.function_states);
+        opt_deferred_tasks.append(tasks);
+        opt_deferred_active = true;
+        return 0;
+    }
     // Size-class queries can fill the checker's type cache. Precompute the
     // ones used by checkfree length stability before publishing the snapshot.
     var variable_elements: bool[>..] = [];
@@ -4587,7 +4688,7 @@ fn opt_prove_bounds_program(p: Program&, o: Optimizer&, count: i64) -> i64 {
 
 recursive fn opt_function(p: Program&, o: Optimizer&, node: i64) {
     if node < 0 { return; }
-    if node >= o.function_states.len { o.function_states.resize(p.nodes.len, 0); }
+    if node >= o.function_states.len { opt_grow_fill<u8>(o.function_states, p.nodes.len, 0); }
     if (o.function_states[node] & (OPT_ACTIVE | OPT_DONE)) != 0 { return; }
     o.function_states[node] |= OPT_ACTIVE;
     var done_bits: u8 = OPT_DONE;
@@ -4597,7 +4698,10 @@ recursive fn opt_function(p: Program&, o: Optimizer&, node: i64) {
         let saved_loop = o.loop_depth; let saved_cold = o.cold_depth;
         o.current_function = node; o.next_slot = 0; o.has_index = false; o.has_break = false;
         o.loop_depth = 0; o.cold_depth = 0;
-        if node < o.first_free_slots.len { o.next_slot = o.first_free_slots[node]; }
+        if node < o.fn_to_idx.len {
+            let fi = o.fn_to_idx[node] as i64;
+            if fi >= 0 && fi < o.first_free_slots.len { o.next_slot = o.first_free_slots[fi]; }
+        }
         opt_node(p, o, body, 0); opt_tail_function(p, o, node);
         if o.has_index { done_bits |= OPT_HAS_INDEX; }
         if o.has_break { done_bits |= OPT_HAS_BREAK; }
@@ -4610,10 +4714,10 @@ struct OptBodyCtx { program: Program&, facts: OptBoundsFacts, functions: const i
 struct OptBodyOut { functions: OptBodyResult[:], proofs: i64[:] }
 
 fn gp_grow_opt_body_results(arr: OptBodyResult[>..]&, new_len: i64) {
-    while arr.len < new_len { arr.push(OptBodyResult {}); }
+    opt_grow_fill<OptBodyResult>(arr, new_len, OptBodyResult {});
 }
 fn gp_grow_opt_proofs(arr: i64[>..]&, new_len: i64) {
-    while arr.len < new_len { arr.push(0); }
+    opt_grow_fill<i64>(arr, new_len, 0);
 }
 
 fn gp_opt_body_range(ctx: const OptBodyCtx&, out: OptBodyOut[:], begin: i64, end: i64) {
@@ -4659,8 +4763,8 @@ fn opt_bounds_parallel(p: Program&, facts: const OptBoundsFacts&, tasks: const i
 
 fn optimize_program(p: Program&) {
     if p.diagnostics.len > 0 { return; }
-    var optimizer_facts: OptFact[>..] = []; optimizer_facts.resize(p.symbols.len, OptFact {});
-    var function_states: u8[>..] = []; function_states.resize(p.nodes.len, 0);
+    var optimizer_facts: OptFact[>..] = []; opt_grow_fill<OptFact>(optimizer_facts, p.symbols.len, OptFact {});
+    var function_states: u8[>..] = []; opt_grow_fill<u8>(function_states, p.nodes.len, 0);
     var fn_inline_cost: i16[>..] = [];
     var optimizer_maps: OptMap[>..] = []; var optimizer_node_maps: OptNodeMap[>..] = [];
     var optimizer_dependencies: u32[>..] = []; var optimizer_proof_old: i64[>..] = []; var optimizer_proof_new: i64[>..] = [];
@@ -4669,25 +4773,6 @@ fn optimize_program(p: Program&) {
     // Each function is optimized once. Inlining and tail calls allocate their
     // temporaries from next_slot while that function is active.
     let inline_calls = p.optimization > 0 || p.saw_inline_checkfree || p.has_checked_checkfree;
-    var slots: i64[>..] = [];
-    if inline_calls {
-        for s_id in 0..p.symbols.len {
-            let symbol: const Symbol& = p.symbols[s_id];
-            if symbol.owner < 0 || symbol.slot < 0 { continue; }
-            if symbol.owner >= slots.len { slots.resize(symbol.owner + 1, 0); }
-            if symbol.slot >= slots[symbol.owner] { slots[symbol.owner] = symbol.slot + 1; }
-        }
-    }
-    var copies = OptInlineCopies {};
-    var o = Optimizer {
-        copies: copies,
-        first_free_slots: slots[..], inline_calls: inline_calls,
-        track_bounds: p.optimization > 0 || p.has_checked_checkfree,
-        facts: optimizer_facts, function_states: function_states, fn_inline_cost: fn_inline_cost, maps: optimizer_maps,
-        node_maps: optimizer_node_maps, dependency_seen: optimizer_dependencies, proof_old: optimizer_proof_old,
-        proof_new: optimizer_proof_new, inlined_blocks: optimizer_inlined_blocks,
-        dependency_cache: dependency_cache,
-    };
     let count = p.symbols.len;
     var reachable: i64[>..] = [];
     var globals: i64[>..] = [];
@@ -4698,33 +4783,67 @@ fn optimize_program(p: Program&) {
             reachable.push(s.node);
         }
     }
-    var fn_to_idx: i32[>..] = [];
-    var edge_first: i32[>..] = [];
-    var edge_count: i32[>..] = [];
-    var fn_flags: u8[>..] = [];
+    var fn_to_idx: i32[>..] = []; var sym_owner_idx: i32[>..] = [];
+    var edge_first: i32[>..] = []; var edge_count: i32[>..] = []; var fn_flags: u8[>..] = [];
+    var scc_id: i32[>..] = []; var scc_unk: u8[>..] = []; var scc_sbad: u8[>..] = []; var ext_owner: u8[>..] = [];
+    var slots: i64[>..] = []; var extra_slot_syms: i64[>..] = []; var fn_count = reachable.len;
     let track_deps = inline_calls && reachable.len > 0;
-    if track_deps {
-        fn_to_idx.resize(p.nodes.len, -1);
+    if inline_calls {
+        opt_grow_fill<i32>(fn_to_idx, p.nodes.len, -1);
         for i in 0..reachable.len { fn_to_idx[reachable[i]] = i as i32; }
-        edge_first.resize(reachable.len, 0);
-        edge_count.resize(reachable.len, 0);
-        fn_flags.resize(reachable.len, 0);
+        slots.resize(fn_count, 0);
+        if track_deps {
+            edge_first.resize(reachable.len, 0); edge_count.resize(reachable.len, 0);
+            fn_flags.resize(reachable.len, 0); ext_owner.resize(reachable.len, 0);
+            opt_grow_fill<i32>(sym_owner_idx, count, -1);
+        }
+        for s_id in 0..count {
+            let symbol: const Symbol& = p.symbols[s_id];
+            if symbol.owner < 0 { continue; }
+            let fi = fn_to_idx[symbol.owner] as i64;
+            if fi >= 0 {
+                if track_deps { sym_owner_idx[s_id] = fi as i32; if (symbol.flags & S_CAPTURE) != 0 { ext_owner[fi] = 1; } }
+                if symbol.slot >= slots[fi] { slots[fi] = symbol.slot + 1; }
+            } else if symbol.slot >= 0 { extra_slot_syms.push(s_id); }
+        }
     }
-    var empty_entries: OptFactDelta[0] = []; var empty_slots: i32[0] = [];
-    var empty_i32: i32[0] = [];
     var dep_edges_vec: i32[>..] = [];
-    var collector = OptCollector { track_bounds: o.track_bounds, count_calls: p.optimization > 0, track_deps: false,
-                                   facts: o.facts[..], nodes: p.nodes[..], entries: empty_entries[..], slots: empty_slots[..],
-                                   fn_to_idx: fn_to_idx[..], dep_edges: empty_i32[..], dep_edges_vec: dep_edges_vec };
-    // Collection only ORs flags and adds counts, so globals can be
-    // collected first without changing the facts used by optimization.
-    for node in globals { opt_collect(p, collector, node); }
-    collector.track_deps = track_deps;
-    if p.jobs > 1 && reachable.len >= 64 { opt_collect_parallel(p, collector, reachable[..], edge_first, edge_count, fn_flags); }
-    else { opt_collect_fn_range(p, collector, reachable[..], 0, reachable.len, edge_first[..], edge_count[..], fn_flags[..], 0); }
-    if collector.track_deps {
-        opt_precompute_inline_deps(p, o, reachable[..], fn_to_idx[..], collector.dep_edges_vec[..],
-                                   edge_first[..], edge_count[..], fn_flags[..], count);
+    {
+        var empty_entries: OptFactDelta[0] = []; var empty_slots: i32[0] = [];
+        var empty_i32: i32[0] = [];
+        var collector = OptCollector { track_bounds: p.optimization > 0 || p.has_checked_checkfree, count_calls: p.optimization > 0, track_deps: false,
+                                       facts: optimizer_facts[..], nodes: p.nodes[..], entries: empty_entries[..], slots: empty_slots[..],
+                                       fn_to_idx: fn_to_idx[..], sym_owner_idx: sym_owner_idx[..], dep_edges: empty_i32[..], dep_edges_vec: dep_edges_vec };
+        // Collection only ORs flags and adds counts, so globals can be
+        // collected first without changing the facts used by optimization.
+        for node in globals { opt_collect(p, collector, node); }
+        collector.track_deps = track_deps;
+        if p.jobs > 1 && reachable.len >= 64 { opt_collect_parallel(p, collector, reachable[..], edge_first, edge_count, fn_flags); }
+        else { opt_collect_fn_range(p, collector, reachable[..], 0, reachable.len, edge_first[..], edge_count[..], fn_flags[..], 0); }
+    }
+    for s_id in extra_slot_syms {
+        let symbol: const Symbol& = p.symbols[s_id];
+        var fi = fn_to_idx[symbol.owner] as i64;
+        if fi < 0 { fi = fn_count; fn_count += 1; fn_to_idx[symbol.owner] = fi as i32; slots.push(0); }
+        if symbol.slot >= slots[fi] { slots[fi] = symbol.slot + 1; }
+    }
+    var fn_meta: u8[>..] = []; var sym_remap: i32[>..] = []; var node_remap: i32[>..] = []; var pending_captures: i64[>..] = [];
+    var fn_tmpl: OptTmpl[>..] = []; var tmpl_nodes: Node[>..] = []; var tmpl_relocs: u32[>..] = []; var tmpl_fix: OptTmplFix[>..] = []; var tmpl_nfx: u32[>..] = []; var tmpl_extras: NodeExtra[>..] = [];
+    var tmpl_smap: i32[>..] = []; tmpl_smap.resize(32, -1);
+    var o = Optimizer {
+        first_free_slots: slots[..], inline_calls: inline_calls,
+        track_bounds: p.optimization > 0 || p.has_checked_checkfree,
+        facts: optimizer_facts, function_states: function_states, fn_inline_cost: fn_inline_cost, maps: optimizer_maps,
+        node_maps: optimizer_node_maps, dependency_seen: optimizer_dependencies, proof_old: optimizer_proof_old,
+        proof_new: optimizer_proof_new, inlined_blocks: optimizer_inlined_blocks,
+        fn_to_idx: fn_to_idx, scc_id: scc_id, scc_unk: scc_unk, scc_sbad: scc_sbad, ext_owner: ext_owner,
+        fn_meta: fn_meta, sym_remap: sym_remap, node_remap: node_remap, pending_captures: pending_captures,
+        fn_tmpl: fn_tmpl, tmpl_nodes: tmpl_nodes, tmpl_relocs: tmpl_relocs, tmpl_fix: tmpl_fix, tmpl_nfx: tmpl_nfx, tmpl_extras: tmpl_extras, tmpl_smap: tmpl_smap,
+        fn_count: fn_count, pre_fn_count: reachable.len,
+        dependency_cache: dependency_cache,
+    };
+    if track_deps {
+        opt_precompute_inline_deps(p, o, reachable[..], dep_edges_vec[..], edge_first[..], edge_count[..], fn_flags[..]);
     }
     let record_ws = watch_active && p.optimization == 0 && !inline_calls && !o.track_bounds;
     if record_ws {
@@ -4757,6 +4876,52 @@ fn optimize_program(p: Program&) {
     life_refresh_named_results_for(p, o.inlined_blocks[..]);
 }
 
+// Staged worker-path handoff: allows codegen to prove bounds lazily per-function
+// or inside streaming compact worker batches without copying the full Program.
+var opt_defer_bounds_allowed: bool = false;
+var opt_deferred_active: bool = false;
+var opt_deferred_facts: OptFact[>..] = [];
+var opt_deferred_states: u8[>..] = [];
+var opt_deferred_tasks: i64[>..] = [];
+
+fn opt_deferred_clear() {
+    opt_deferred_active = false;
+    opt_deferred_facts.clear();
+    opt_deferred_states.clear();
+    opt_deferred_tasks.clear();
+}
+
+fn opt_build_variable_elements(p: Program&, out: bool[>..]&) {
+    out.clear();
+    while out.len < p.types.len { out.push(false); }
+    for ty in 0..p.types.len {
+        if p.types[ty].kind == TY_ARRAY {
+            out[ty] = check_size_class(p, p.types[ty].element, 0) > 0;
+        }
+    }
+}
+
+fn opt_prove_tasks_inplace(p: Program&, facts_arr: const OptFact[:], states_arr: const u8[:],
+                           var_elems: const bool[:], tasks_arr: const i64[:]) {
+    if tasks_arr.len == 0 { return; }
+    var empty_cf: i32[0] = [];
+    let facts = OptBoundsFacts {
+        facts: facts_arr, function_states: states_arr,
+        variable_elements: var_elems, checkfree_prev: empty_cf[..],
+    };
+    var empty_results: OptBodyResult[0] = [];
+    var empty_proofs: i64[0] = [];
+    opt_run_bounds(p, facts, tasks_arr, empty_results[..], empty_proofs[..], false);
+}
+
+fn opt_finish_deferred_bounds_serial(p: Program&) {
+    if !opt_deferred_active { return; }
+    var variable_elements: bool[>..] = [];
+    opt_build_variable_elements(p, variable_elements);
+    opt_prove_tasks_inplace(p, opt_deferred_facts[..], opt_deferred_states[..], variable_elements[..], opt_deferred_tasks[..]);
+    opt_deferred_clear();
+}
+
 fn opt_ws_collect_tree_sparse(p: Program&, root: i64, entries: OptFactDelta[>..]&, used: i64&) -> bool {
     entries.resize(1024, OptFactDelta {});
     var slots: i32[>..] = []; slots.resize(2048, -1);
@@ -4766,7 +4931,7 @@ fn opt_ws_collect_tree_sparse(p: Program&, root: i64, entries: OptFactDelta[>..]
     var c = OptCollector { track_bounds: false, count_calls: false, track_deps: false,
                            facts: empty_facts[..], nodes: p.nodes[..],
                            entries: entries[..], slots: slots[..],
-                           fn_to_idx: empty_i32[..], dep_edges: empty_i32[..], dep_edges_vec: dep_vec };
+                           fn_to_idx: empty_i32[..], sym_owner_idx: empty_i32[..], dep_edges: empty_i32[..], dep_edges_vec: dep_vec };
     opt_collect(p, c, root);
     if c.overflow { return false; }
     used = c.used;
@@ -4826,14 +4991,19 @@ fn opt_ws_try_single_fn(p: Program&, fn_node: i64, old_body: i64, new_body: i64,
     var empty_maps: OptMap[>..] = []; var empty_nmaps: OptNodeMap[>..] = [];
     var empty_deps: u32[>..] = []; var empty_po: i64[>..] = []; var empty_pn: i64[>..] = [];
     var empty_inl: i64[>..] = [];
+    var empty_f2i: i32[>..] = []; var empty_scc: i32[>..] = [];
+    var empty_u1: u8[>..] = []; var empty_u2: u8[>..] = []; var empty_u3: u8[>..] = []; var empty_fm: u8[>..] = [];
+    var empty_sr: i32[>..] = []; var empty_nr: i32[>..] = []; var empty_pc: i64[>..] = [];
+    var empty_ft: OptTmpl[>..] = []; var empty_tn: Node[>..] = []; var empty_tr: u32[>..] = []; var empty_tf: OptTmplFix[>..] = []; var empty_tnf: u32[>..] = []; var empty_te: NodeExtra[>..] = []; var empty_tsm: i32[>..] = [];
     var dep_cache = OptDependencyCache {};
-    var copies = OptInlineCopies {};
     var o = Optimizer {
-        copies: copies,
         first_free_slots: empty_slots[..], inline_calls: false, track_bounds: false,
         facts: opt_ws_facts, function_states: empty_states, fn_inline_cost: empty_cost, maps: empty_maps,
         node_maps: empty_nmaps, dependency_seen: empty_deps, proof_old: empty_po, proof_new: empty_pn,
-        inlined_blocks: empty_inl, dependency_cache: dep_cache,
+        inlined_blocks: empty_inl, fn_to_idx: empty_f2i, scc_id: empty_scc, scc_unk: empty_u1, scc_sbad: empty_u2, ext_owner: empty_u3,
+        fn_meta: empty_fm, sym_remap: empty_sr, node_remap: empty_nr, pending_captures: empty_pc,
+        fn_tmpl: empty_ft, tmpl_nodes: empty_tn, tmpl_relocs: empty_tr, tmpl_fix: empty_tf, tmpl_nfx: empty_tnf, tmpl_extras: empty_te, tmpl_smap: empty_tsm,
+        dependency_cache: dep_cache,
     };
     let rec_start = opt_ws_ids.len;
     let extra_start = opt_ws_extra_ids.len;
