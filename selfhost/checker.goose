@@ -409,12 +409,6 @@ fn check_interval_push(c: Checker&, list: CheckList&, value: CheckInterval) {
     if list.last < 0 { list.first = id; } else { c.interval_work[list.last].next = id; }
     list.last = id; list.count += 1;
 }
-fn check_interval_at(c: Checker&, list: CheckList&, index: i64) -> CheckInterval {
-    var item = list.first; var at = 0;
-    while item >= 0 && at < index { item = c.interval_work[item].next; at += 1; }
-    return c.interval_work[item];
-}
-
 fn check_enter(c: Checker&, function_node: i64) -> i64 {
     let saved = c.scope;
     let id = c.scopes.len; let parent: const CheckScope& = c.scopes[saved];
@@ -4759,6 +4753,63 @@ fn check_init_field_safe(p: Program&, c: Checker&, record: i64, field: i64) -> b
     return check_init_store_safe(p, c, value, p.nodes[field].type_id) && check_init_safe(p, c, value, visiting);
 }
 
+struct InitField {
+    node: i64, supplied: bool = false, next_omitted: i64 = -1,
+    safety: i64 = 0, reported: bool = false,
+}
+// Only inverted literals need scratch space. Visit the two supplied endpoints
+// and omitted defaults strictly between them in the original diagnostic order.
+fn check_record_inversions(p: Program&, c: Checker&, node: i64, first: i64, source_order: i64, n_tok: i64) {
+    var fields: InitField[>..] = [];
+    var field = first;
+    while field >= 0 {
+        fields.push(InitField { node: field });
+        field = p.nodes[field].next;
+    }
+    var a = source_order;
+    while a >= 0 {
+        let ordinal = p.nodes[a].integer;
+        if ordinal >= 0 && ordinal < fields.len { fields[ordinal].supplied = true; }
+        a = p.nodes[a].next;
+    }
+    var next_omitted = fields.len;
+    var i = fields.len;
+    while i > 0 {
+        i -= 1;
+        fields[i].next_omitted = next_omitted;
+        if !fields[i].supplied { next_omitted = i; }
+    }
+    a = source_order;
+    while a >= 0 {
+        let high = p.nodes[a].integer;
+        var b = p.nodes[a].next;
+        while b >= 0 {
+            let low = p.nodes[b].integer;
+            b = p.nodes[b].next;
+            if high <= low || low < 0 || high >= fields.len || fields[low].reported { continue; }
+            var ordinal = low;
+            loop {
+                let current = fields[ordinal].node;
+                if fields[ordinal].safety == 0 {
+                    let safe = (p.nodes[current].flags & F_PAD) != 0 || check_init_field_safe(p, c, node, current);
+                    fields[ordinal].safety = if safe { 1 } else { -1 };
+                }
+                if fields[ordinal].safety < 0 {
+                    let init = check_init_binding(p, node, fields[low].node);
+                    let token = if init >= 0 { p.nodes[init].token } else { n_tok };
+                    diagnose(p, token, "field initializers must follow declaration order: reordering may cross a side effect, runtime check, or nonlocal exit");
+                    fields[low].reported = true;
+                    break;
+                }
+                if ordinal == high { break; }
+                ordinal = fields[ordinal].next_omitted;
+                if ordinal > high { ordinal = high; }
+            }
+        }
+        a = p.nodes[a].next;
+    }
+}
+
 recursive fn check_record(p: Program&, c: Checker&, node: i64, expected: i64) -> i64 {
     check_expand_children(p, c, node);
     let n_left = p.nodes[node].left; let n_type_id = p.nodes[node].type_id;
@@ -4941,35 +4992,7 @@ recursive fn check_record(p: Program&, c: Checker&, node: i64, expected: i64) ->
         coro_path_pop(c, cp);
         check_copy_roots(c, node, p.nodes[binding].right); binding = b_next; rec_idx += 1;
     }
-    // Every inverted supplied pair also crosses omitted declaration-position
-    // defaults between it. An unrelated effect outside these spans is allowed.
-    var a = source_order;
-    while a >= 0 {
-        var b = p.nodes[a].next;
-        while b >= 0 {
-            let high = p.nodes[a].integer; let low = p.nodes[b].integer;
-            if high > low {
-                var safe = true; var field = first; var ordinal = 0; var low_field = -1;
-                while field >= 0 && ordinal <= high {
-                    var test = ordinal == low || ordinal == high;
-                    if ordinal > low && ordinal < high {
-                        var supplied = false; var source = source_order;
-                        while source >= 0 { if p.nodes[source].integer == ordinal { supplied = true; break; } source = p.nodes[source].next; }
-                        test = !supplied;
-                    }
-                    if ordinal == low { low_field = field; }
-                    if test && (p.nodes[field].flags & F_PAD) == 0 && !check_init_field_safe(p, c, node, field) { safe = false; }
-                    field = p.nodes[field].next; ordinal += 1;
-                }
-                if !safe {
-                    let init = check_init_binding(p, node, low_field); var token = n_tok; if init >= 0 { token = p.nodes[init].token; }
-                    diagnose(p, token, "field initializers must follow declaration order: reordering may cross a side effect, runtime check, or nonlocal exit");
-                }
-            }
-            b = p.nodes[b].next;
-        }
-        a = p.nodes[a].next;
-    }
+    if source_order >= 0 { check_record_inversions(p, c, node, first, source_order, n_tok); }
     return result_type;
 }
 
@@ -9883,8 +9906,10 @@ fn check_interval_covered(c: Checker&, intervals: CheckList&, low: i64, high: i6
     var reached = low; var started = false; var progress = true;
     while progress {
         progress = false;
-        for index in 0..intervals.count {
-            let interval = check_interval_at(c, intervals, index);
+        var cursor = intervals.first;
+        while cursor >= 0 {
+            let interval = c.interval_work[cursor];
+            cursor = interval.next;
             if !started {
                 if interval.low <= low && interval.high >= low { reached = interval.high; started = true; progress = true; }
             } else if reached < high && interval.low <= reached + 1 && interval.high > reached {
@@ -10031,8 +10056,10 @@ recursive fn check_match(p: Program&, c: Checker&, node: i64, expected: i64) -> 
                     if !valid { diagnose(p, pat.token, "empty range in match pattern"); }
                     else {
                         if check_interval_covered(c, intervals, low.value, high.value) { diagnose(p, pat.token, "match pattern never matches: earlier arms cover all of its values"); }
-                        for previous_index in 0..arm_intervals.count {
-                            let previous = check_interval_at(c, arm_intervals, previous_index);
+                        var cursor = arm_intervals.first;
+                        while cursor >= 0 {
+                            let previous = c.interval_work[cursor];
+                            cursor = previous.next;
                             if low.value <= previous.high && previous.low <= high.value {
                                 if check_pattern_spelling(p, token_first, token_last, previous) { diagnose(p, pat.token, "match pattern is listed twice in one arm"); }
                                 else if literal && previous.literal { diagnose(p, pat.token, "literal match patterns overlap within one arm"); }
@@ -10051,7 +10078,13 @@ recursive fn check_match(p: Program&, c: Checker&, node: i64, expected: i64) -> 
             item = pat.next;
         }
         if a.third < 0 {
-            for index in 0..arm_intervals.count { check_interval_push(c, intervals, check_interval_at(c, arm_intervals, index)); }
+            // The arm's nodes already live in the same arena. Link them in order.
+            if arm_intervals.first >= 0 {
+                if intervals.last < 0 { intervals.first = arm_intervals.first; }
+                else { c.interval_work[intervals.last].next = arm_intervals.first; }
+                intervals.last = arm_intervals.last;
+                intervals.count += arm_intervals.count;
+            }
             for index in 0..arm_tags.count { check_list_push(c, tags, check_list_at(c, arm_tags, index)); }
         }
         if pattern.left >= 0 {

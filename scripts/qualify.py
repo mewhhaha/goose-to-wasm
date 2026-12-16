@@ -33,7 +33,7 @@ VENV = ROOT / '.venv/bin/python'
 # rows as split units.
 NATIVE_PATHS = ['selfhost/codegen_c.goose', 'selfhost/codegen_c_images.goose', 'selfhost/codegen_c_storage.goose',
                 'selfhost/codegen_c_threads.goose', 'native', 'tests/conformance.py']
-UNIT_TESTS = ['tests.test_conformance_runner', 'tests.test_bootstrap_optimization', 'tests.test_native_units',
+UNIT_TESTS = ['tests.test_frontend_scaling', 'tests.test_conformance_runner', 'tests.test_bootstrap_optimization', 'tests.test_native_units',
               'tests.test_driver_outputs', 'tests.test_cli_outputs', 'tests.test_root_struct_backends',
               'tests.test_slice_pool_backends',
               # Optimizer statistics: an optimization that stops firing changes no output.

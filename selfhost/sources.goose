@@ -53,24 +53,61 @@ fn source_normalize(path: const u8[:], out: u8[>..]&) {
     }
     if out.len == 0 { out.append("."); }
 }
-fn source_request(p: Program&, pending: SourceRequest[>..]&, seen: SourceRequest[>..]&,
+// Keep traversal order in the existing arrays. Both serial requests and the
+// parallel closure append one offset per ID into their own path pool.
+struct SourcePath { start: i64, length: i64, hash: i64 }
+root struct SourcePathIndex {
+    paths: SourcePath[>..] = [],
+    slots: i32[>..] = [],
+}
+fn source_path_insert(index: SourcePathIndex&, id: i64) {
+    let mask = index.slots.len - 1;
+    var slot = index.paths[id].hash & mask;
+    while index.slots[slot] >= 0 { slot = (slot + 1) & mask; }
+    index.slots[slot] = id as i32;
+}
+fn source_path_add(index: SourcePathIndex&, start: i64, path: const u8[:]) {
+    if (index.paths.len + 1) * 2 > index.slots.len {
+        let size = if index.slots.len == 0 { 16 } else { index.slots.len * 2 };
+        index.slots.clear(); index.slots.resize(size, -1);
+        for id in 0..index.paths.len { source_path_insert(index, id); }
+    }
+    index.paths.push(SourcePath { start: start, length: path.len, hash: bytes_hash(path) });
+    source_path_insert(index, index.paths.len - 1);
+}
+fn source_path_find(index: const SourcePathIndex&, pool: const u8[:], path: const u8[:]) -> i64 {
+    if index.slots.len == 0 { return -1; }
+    let mask = index.slots.len - 1;
+    let hash = bytes_hash(path);
+    var slot = hash & mask;
+    while index.slots[slot] >= 0 {
+        let id = index.slots[slot];
+        let entry = index.paths[id];
+        if entry.hash == hash && entry.length == path.len &&
+           same_bytes(pool[entry.start..entry.start + entry.length], path) { return id; }
+        slot = (slot + 1) & mask;
+    }
+    return -1;
+}
+
+fn source_request(p: Program&, pending: SourceRequest[>..]&, seen: SourceRequest[>..]&, seen_index: SourcePathIndex&,
                   path: const u8[:], token: i64, package: i64 = -1, library: bool = false) {
     var normalized: u8[>..] = [];
     source_normalize(path, normalized);
-    source_request_normalized(p, pending, seen, normalized, token, package, library);
+    source_request_normalized(p, pending, seen, seen_index, normalized, token, package, library);
 }
-fn source_request_normalized(p: Program&, pending: SourceRequest[>..]&, seen: SourceRequest[>..]&,
+fn source_request_normalized(p: Program&, pending: SourceRequest[>..]&, seen: SourceRequest[>..]&, seen_index: SourcePathIndex&,
                              normalized: const u8[:], token: i64, package: i64, library: bool) {
-    for request in seen {
-        if same_bytes(p.text[request.start..request.start + request.length], normalized) {
-            // A queued shared dependency must run before its new importer.
-            if request.source == -1 { pending.push(request); }
-            return;
-        }
+    let id = source_path_find(seen_index, p.text, normalized);
+    if id >= 0 {
+        // A queued shared dependency must run before its new importer.
+        if seen[id].source == -1 { pending.push(seen[id]); }
+        return;
     }
     let start = p.text.len;
     p.text.append(normalized);
     let request = SourceRequest { start: start, length: normalized.len, token: token, package: package, index: seen.len, library: library };
+    source_path_add(seen_index, start, normalized);
     pending.push(request); seen.push(request);
 }
 fn source_package(p: Program&, packages: SourcePackage[>..]&, name: i64) -> i64 {
@@ -351,6 +388,7 @@ struct ParseSpmdCtx {
     p: Program&,
     pending: SourceRequest[>..]&,
     seen: SourceRequest[>..]&,
+    seen_index: SourcePathIndex&, file_index: SourcePathIndex&,
     root_dir: const u8[>..]&,
     stdlib_buf: const u8[>..]&,
     path_pool: u8[>..]&,
@@ -389,6 +427,7 @@ fn source_spmd_add_file(ctx: const ParseSpmdCtx&, path: const u8[:], library: bo
     if ctx.files.len >= PARSE_SPMD_MAX_FILES { return false; }
     let p_start = ctx.path_pool.len;
     ctx.path_pool.append(path);
+    source_path_add(ctx.file_index, p_start, path);
     ctx.files.push(ParseSpmdFile { path_start: p_start, path_len: path.len, library: library });
     return true;
 }
@@ -399,20 +438,6 @@ fn source_spmd_grow_metadata(ctx: const ParseSpmdCtx&) {
     gp_grow_parse_idents(ctx.ident_slab, count * PARSE_SPMD_IDENT_CAP);
     gp_grow_parse_imports(ctx.import_slab, count * PARSE_SPMD_IMPORT_CAP);
     gp_grow_u8(ctx.import_bytes, count * PARSE_SPMD_IMPORT_BYTES);
-}
-
-fn source_spmd_find_file(ctx: const ParseSpmdCtx&, normalized: const u8[:]) -> i64 {
-    for f, i in ctx.files {
-        if same_bytes(ctx.path_pool[f.path_start..f.path_start + f.path_len], normalized) { return i; }
-    }
-    return -1;
-}
-
-fn source_spmd_find_seen(p: Program&, seen: const SourceRequest[:], normalized: const u8[:]) -> i64 {
-    for req, i in seen {
-        if same_bytes(p.text[req.start..req.start + req.length], normalized) { return i; }
-    }
-    return -1;
 }
 
 fn source_spmd_midpoint(ctx: const ParseSpmdCtx&) {
@@ -431,9 +456,9 @@ fn source_spmd_midpoint(ctx: const ParseSpmdCtx&) {
             let rec = ctx.import_slab[fi * PARSE_SPMD_IMPORT_CAP + k];
             let start = fi * PARSE_SPMD_IMPORT_BYTES + rec.path_start;
             let path = ctx.import_bytes[start..start + rec.path_len];
-            let seen_i = source_spmd_find_seen(ctx.p, ctx.seen, path);
+            let seen_i = source_path_find(ctx.seen_index, ctx.p.text, path);
             if seen_i >= 0 && ctx.seen[seen_i].source != -1 { continue; }
-            let prior = source_spmd_find_file(ctx, path);
+            let prior = source_path_find(ctx.file_index, ctx.path_pool, path);
             if prior >= 0 {
                 // A path reached with different library modes needs the
                 // serial DFS to decide whether to defer its bodies.
@@ -479,7 +504,7 @@ fn source_spmd_midpoint(ctx: const ParseSpmdCtx&) {
         }
         if ctx.seen[request.index].source != -1 { continue; }
         let req_path = p.text[request.start..request.start + request.length];
-        let fi = source_spmd_find_file(ctx, req_path);
+        let fi = source_path_find(ctx.file_index, ctx.path_pool, req_path);
         if fi < 0 {
             // Should never happen because closure is complete; keep defensive guard.
             ctx.phase = PARSE_PHASE_ABORT;
@@ -523,7 +548,7 @@ fn source_spmd_midpoint(ctx: const ParseSpmdCtx&) {
             }
             let start = fi * PARSE_SPMD_IMPORT_BYTES + rec.path_start;
             let path = ctx.import_bytes[start..start + rec.path_len];
-            source_request_normalized(p, work, ctx.seen, path, tok_base + rec.tok_offset, -1, rec.library);
+            source_request_normalized(p, work, ctx.seen, ctx.seen_index, path, tok_base + rec.tok_offset, -1, rec.library);
         }
         var left = imports_start; var right = work.len - 1;
         while left < right {
@@ -837,7 +862,7 @@ fn source_spmd_install_tokens(ctx: const ParseSpmdCtx&, f: const ParseSpmdFile&,
     }
 }
 
-fn source_parse_wave_spmd(p: Program&, pending: SourceRequest[>..]&, seen: SourceRequest[>..]&,
+fn source_parse_wave_spmd(p: Program&, pending: SourceRequest[>..]&, seen: SourceRequest[>..]&, seen_index: SourcePathIndex&,
                           root: const u8[:], stdlib: const u8[:], last_source: i64&) -> bool {
     var path_pool: u8[>..] = [];
     var files: ParseSpmdFile[>..] = [];
@@ -853,7 +878,9 @@ fn source_parse_wave_spmd(p: Program&, pending: SourceRequest[>..]&, seen: Sourc
     if !gp_native_available() { participants = 1; }
     var root_dir: u8[>..] = []; source_directory(root, root_dir);
     var stdlib_buf: u8[>..] = []; stdlib_buf.append(stdlib);
+    var file_index = SourcePathIndex {};
     let ctx = ParseSpmdCtx {
+        seen_index: seen_index, file_index: file_index,
         p: p, pending: pending, seen: seen, root_dir: root_dir, stdlib_buf: stdlib_buf,
         path_pool: path_pool, files: files,
         ident_slab: ident_slab, import_slab: import_slab, import_bytes: import_bytes,
@@ -866,7 +893,7 @@ fn source_parse_wave_spmd(p: Program&, pending: SourceRequest[>..]&, seen: Sourc
         let req = pending[at];
         if req.source >= 0 || seen[req.index].source != -1 { continue; }
         let path = p.text[req.start..req.start + req.length];
-        if source_spmd_find_file(ctx, path) >= 0 { continue; }
+        if source_path_find(ctx.file_index, ctx.path_pool, path) >= 0 { continue; }
         if !source_spmd_add_file(ctx, path, req.library) { return false; }
     }
     if files.len < 2 { return false; }
@@ -908,9 +935,10 @@ fn source_parse_wave_spmd(p: Program&, pending: SourceRequest[>..]&, seen: Sourc
 fn load_sources(p: Program&, root: const u8[:], stdlib: const u8[:], tokens_only: bool = false) {
     var pending: SourceRequest[>..] = [];
     var seen: SourceRequest[>..] = [];
+    var seen_index = SourcePathIndex {};
     var packages: SourcePackage[>..] = [];
     var parallel = p.jobs > 1 && !tokens_only && !watch_active;
-    source_request(p, pending, seen, root, -1);
+    source_request(p, pending, seen, seen_index, root, -1);
     p.first_decl_source = -1; var last_source = -1;
     while pending.len > 0 {
         let request = pending.pop();
@@ -970,7 +998,7 @@ fn load_sources(p: Program&, root: const u8[:], stdlib: const u8[:], tokens_only
                 var package = request.package; var library = request.library;
                 if source_import_path(p, declaration, directory, package_root, stdlib, packages, source_id == 0,
                                       request.package, package, imported, library) {
-                    source_request(p, pending, seen, imported, p.nodes[declaration].token, package, library);
+                    source_request(p, pending, seen, seen_index, imported, p.nodes[declaration].token, package, library);
                 }
             }
             previous = declaration;
@@ -984,7 +1012,7 @@ fn load_sources(p: Program&, root: const u8[:], stdlib: const u8[:], tokens_only
             left += 1; right -= 1;
         }
         if parallel && packages.len == 0 && p.diagnostics.len == 0 && pending.len - imports_start >= 2 {
-            if !source_parse_wave_spmd(p, pending, seen, root, stdlib, last_source) { parallel = false; }
+            if !source_parse_wave_spmd(p, pending, seen, seen_index, root, stdlib, last_source) { parallel = false; }
         }
     }
 }
