@@ -331,7 +331,9 @@ static unsigned char *g_tail_prefix_begin(int64_t slot,int64_t prefix_bytes) {
     if(used>region->high_water)region->high_water=used;
     return hdr;
 }
-static GS_INLINE void g_mark_regions(int64_t base,int64_t count,GWatermark *marks) {
+/* A function can restore the same region range at many scope exits. Share
+   the watermark loops instead of expanding pool bookkeeping at every exit. */
+static GS_NOINLINE void g_mark_regions(int64_t base,int64_t count,GWatermark *marks) {
     if(__builtin_expect(base<0 || count<0 || base>g_region_count-count,0))g_panic("invalid native region watermark");
     for(int64_t i=0;i<count;i++) {
         GRegion *r=&g_regions[base+i];
@@ -342,7 +344,7 @@ static GS_INLINE void g_mark_regions(int64_t base,int64_t count,GWatermark *mark
         }
     }
 }
-static GS_INLINE void g_restore_regions(int64_t base,int64_t count,const GWatermark *marks) {
+static GS_NOINLINE void g_restore_regions(int64_t base,int64_t count,const GWatermark *marks) {
     for(int64_t i=0;i<count;i++) {
         GRegion *r=&g_regions[base+i];r->stack.top=marks[i].top;
         if(!r->stack.top)r->stack.top=r->base;
@@ -670,7 +672,8 @@ static GS_INLINE void g_append_fixed_nn(GRef dst,int kind,int64_t fixed,int pref
 static GS_INLINE void g_append_bytes(GRef r,int kind,int64_t fixed,int prefix,const void *data,int64_t count) {
     g_append_bytes_impl(r,kind,fixed,prefix,data,count,g_publication_top);
 }
-static GS_INLINE void g_bytes(GArray *out,const void *p,int64_t n) {
+/* Keep one buffer growth and copy path for all formatted values. */
+static GS_NOINLINE void g_bytes(GArray *out,const void *p,int64_t n) {
     if(__builtin_expect(n<=0,0)) return;
     GRegion *reg=out->region;
     if(__builtin_expect(reg!=NULL,1)) {

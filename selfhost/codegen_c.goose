@@ -4559,21 +4559,20 @@ recursive fn cc_builtin(p: Program&, f: CcBody&, node: i64, builtin: i64) -> i64
     if builtin == 0 || builtin == 1 || builtin == 2 {
         var output = -1; var start = 0; var builder = -1; var limited = -1;
         let raw = f.serial; f.serial++;
-        if builtin == 0 {
-            cc_raw_array(f, "g_output", raw);
-            builder = cc_ref_temp(f); cc_set(f, builder); cc_text(f.out, "g_ref(&"); cc_id(f.out, "g_output", raw); cc_text(f.out, ");\n");
-        }
+        // print owns a private, aligned buffer. Render directly into it. Only
+        // caller-visible destinations need to publish each updated header.
+        if builtin == 0 { cc_raw_array(f, "g_builder", raw); }
+        else { cc_id(f.out, "GArray g_builder", raw); cc_text(f.out, ";\n"); }
         if builtin == 1 { output = cc_result_temp(p, f, node, n.type_id); builder = cc_temporary_ref(f, output); cc_text(f.out, "g_begin_builder("); cc_id(f.out, "g_v", builder); cc_text(f.out, ");\n"); }
         if builtin == 2 {
             let receiver = f.work[args_start].value; builder = cc_base(p, f, receiver); start = 1;
             var array: i64 = p.nodes[receiver].type_id; while cc_kind(p, array) == TY_REF { array = p.types[array].element; }
             if cc_kind(p, array) == TY_ARRAY && p.types[array].array_kind == A_LIMITED { limited = array; }
         }
-        cc_id(f.out, "GArray g_builder", raw); cc_text(f.out, ";\n");
         for i in start..args_count {
             let value = cc_render_value(p, f, f.work[args_start + i].value); if value < 0 { return -1; }
             if limited >= 0 { let slot = cc_region_slot(f, 1); cc_id(f.out, "g_builder", raw); cc_text(f.out, "=g_array("); cc_region_argument(f, slot); cc_text(f.out, ");\n"); }
-            else {
+            else if builtin != 0 {
                 cc_text(f.out, "memcpy(&"); cc_id(f.out, "g_builder", raw); cc_text(f.out, ",g_address("); cc_id(f.out, "g_v", builder); cc_text(f.out, "),sizeof(GArray));\n");
             }
             cc_id(f.out, "g_print_", cc_render_type(p, p.nodes[f.work[args_start + i].value].type_id)); cc_text(f.out, "(&"); cc_id(f.out, "g_builder", raw);
@@ -4581,13 +4580,13 @@ recursive fn cc_builtin(p: Program&, f: CcBody&, node: i64, builtin: i64) -> i64
             if limited >= 0 {
                 cc_text(f.out, "g_append_bytes("); cc_id(f.out, "g_v", builder); cc_text(f.out, ","); cc_array_args(p, f.out, limited, false);
                 cc_text(f.out, ","); cc_id(f.out, "g_builder", raw); cc_text(f.out, ".data,"); cc_id(f.out, "g_builder", raw); cc_text(f.out, ".len);\n");
-            } else {
+            } else if builtin != 0 {
                 cc_text(f.out, "memcpy(g_address("); cc_id(f.out, "g_v", builder); cc_text(f.out, "),&"); cc_id(f.out, "g_builder", raw); cc_text(f.out, ",sizeof(GArray));g_header_changed("); cc_id(f.out, "g_v", builder); cc_text(f.out, ");\n");
             }
         }
         if builtin == 0 {
-            cc_text(f.out, "flockfile(stdout);g_print_bytes(NULL,"); cc_id(f.out, "g_output", raw); cc_text(f.out, ".data,");
-            cc_id(f.out, "g_output", raw); cc_text(f.out, ".len);g_print_text(NULL,\"\\n\");funlockfile(stdout);\n");
+            cc_text(f.out, "flockfile(stdout);g_print_bytes(NULL,"); cc_id(f.out, "g_builder", raw); cc_text(f.out, ".data,");
+            cc_id(f.out, "g_builder", raw); cc_text(f.out, ".len);g_print_text(NULL,\"\\n\");funlockfile(stdout);\n");
         }
         return output;
     }
