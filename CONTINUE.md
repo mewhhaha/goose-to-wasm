@@ -2,9 +2,10 @@
 
 Standing rules are in [AGENTS.md](AGENTS.md).
 
-## Where it stands (2026-12-14)
+## Where it stands (2026-12-16)
 
-- **Latest release: `v2026.6-4` (Snapshot 93, [record](selfhost/results/2026-12-14/snapshot-93/README.md)):**
+- **Latest release [`v2026.6-5`](selfhost/results/2026-12-16/snapshot-94/README.md) (Snapshot 94)** includes upstream compatibility fixes, lazy stdin in the Wasm hosts and less repeated C code. The [default Clang measurements](bench/results/2026-12-16/native-c/README.md) cover eight small programs and a compiler self-build with 60 program files compiled in parallel batches. With the runtime cached, that self-build took 2.12 s at `-O0` and 12.79 s at `-O2`.
+- **Previous release: `v2026.6-4` (Snapshot 93, [record](selfhost/results/2026-12-14/snapshot-93/README.md)):**
   - Consolidates PR #20 ([`next-wave`](bench/results/2026-12-14/next-wave/README.md)) and PR #21 ([`higher-concurrency`](bench/results/2026-12-14/higher-concurrency/README.md)): optimizer inline call templates, `CheckGlobalSlot` / `LifeStmtSym` / `u64` validation bitmask, resident `-O2` `--watch`/`--daemon` (`94.2 ms` warm edit / `1.93 ms` repeat), dual independent native thread pools (`g_cpools[2]`), 16-core `--jobs auto`, speculative overlap for `wasm-direct` / `--target c` (`1.17×–1.24×`) / `aot-x64` (`1.27×–1.30×` at `auto`) / `aot-aarch64`, deferred validation with zero-copy text/tokens (`-32 to -50 MiB` peak RSS), parallel `LifeBodyCol` prep fusion, and multi-worker work-stealing portable Wasm64 streaming emission (`--slim` `4.79 MB`).
   - Quiet `v2026.6-4` profiled self-build & 80-run reference benchmarks ([report](bench/results/2026-12-14/v2026.6-4/README.md)): **`0.269 s`** Direct Wasm64 (**`967×`** vs pinned `260.51 s` upstream Goose `v2026.6` + Clang), **`0.555 s`** native Linux x64 via in-process `wtime-aot` (**`470×`**), **`0.271 s`** native `--jobs auto` (`0.280 s` `j=8`), **`0.493 s`** cold FastCompile `--jobs auto` (`worker_join = 0.0 ms`), **`0.626 s`** regular `wtime-aot`, **`0.814 s`** V8, and **`0.421 s`** cached `wtime-aot` `--jobs auto`.
   - Qualified (`664.5 s`, `11,717 / 11,719` default conformance, `3,961 / 3,961` upstream `v2026.6` rows, `6,940 / 6,940` **100%** split-native, `4,773 / 4,779` memory64, `0` unexpected failures, `54` native checks ok, `254` unit tests ok, `8/8` `test_native_c_codegen` + `test_wasm_peephole`, `10/10` `host/rust` ok, `0` failed `wtime-aot-ffi`, plain upstream Goose `v2026.6 check` `rc=0`, verified profiled Clang 23 fixed-point seed + portable Wasm64 `goosew.wasm`).

@@ -2,23 +2,23 @@
 
 `goosew` compiles [Goose](https://github.com/aardappel/goose) directly to WebAssembly. Write a program once, run it in a browser or on the command line, and build a native executable or a C library from the same source. The compiler itself is written in Goose.
 
-**[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-4](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-4) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Benchmarks](#benchmarks)
+**[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-5](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-5) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Benchmarks](#benchmarks)
 
 ![Building goosew at -O2 took 0.27 s for Direct Wasm64, 0.55 s via wtime-aot, 12.79 s via goosew and Clang, and 260.51 s via upstream Goose and Clang in separate runs](bench/charts/selfhost_speed.svg)
 
-Building the same compiler sources at `-O2` took **12.79 s** with `goosew` and Clang and **260.51 s** with upstream Goose v2026.6 and Clang. The profiled `goosew` release took **0.555 s** to produce a Linux x64 executable via wtime-aot and **0.269 s** for a portable Wasm64 module.
+Building the same compiler sources at `-O2` took **12.79 s** with `goosew` and Clang and **260.51 s** with upstream Goose v2026.6 and Clang. The profiled `v2026.6-4` release took **0.555 s** to produce a Linux x64 executable via wtime-aot and **0.269 s** for a portable Wasm64 module.
 
 These are separate runs. The [goosew + Clang build](bench/results/2026-12-16/native-c/README.md#building-the-compiler) used an unprofiled compiler. At `-O0`, the same build took **2.12 s**. [Release measurements and reference runs](bench/results/2026-12-14/v2026.6-4/README.md#building-from-the-same-source-with-upstream-goose)
 
 ## Install
 
-Download the [release archive](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-4) for Linux x64, macOS Apple silicon or Intel, or Windows x64. Keep the extracted directory together. It contains the compiler, standard libraries and JavaScript host. Building Wasm requires only `goosew`.
+Download the [release archive](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-5) for Linux x64, macOS Apple silicon or Intel, or Windows x64. Keep the extracted directory together. It contains the compiler, standard libraries and JavaScript host. Building Wasm requires only `goosew`.
 
 On Linux, run these commands from your downloads directory. On macOS, replace `linux-x64` in both commands with `macos-arm64` or `macos-x64`.
 
 ```sh
-tar -xzf goose-to-wasm-v2026.6-4-linux-x64.tar.gz
-cd goose-to-wasm-v2026.6-4-linux-x64
+tar -xzf goose-to-wasm-v2026.6-5-linux-x64.tar.gz
+cd goose-to-wasm-v2026.6-5-linux-x64
 export PATH="$PWD/bin:$PATH"
 goosew --version
 ```
@@ -27,8 +27,8 @@ goosew --version
 <summary>Windows PowerShell</summary>
 
 ```powershell
-Expand-Archive goose-to-wasm-v2026.6-4-windows-x64.zip -DestinationPath .
-Set-Location goose-to-wasm-v2026.6-4-windows-x64
+Expand-Archive goose-to-wasm-v2026.6-5-windows-x64.zip -DestinationPath .
+Set-Location goose-to-wasm-v2026.6-5-windows-x64
 $env:PATH = "$PWD\bin;$env:PATH"
 goosew --version
 ```
@@ -45,7 +45,7 @@ python3 scripts/bootstrap.py --verify
 export PATH="$PWD/build/bin:$PATH"
 ```
 
-The [portable Wasm64 bundle](https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-4/goose-to-wasm-v2026.6-4-wasm.tar.gz) lets you run the compiler itself in a Wasm engine. From the extracted bundle, with a memory64-capable Node installation, run `node scripts/run_wasm.mjs bin/goosew.wasm -- --version`.
+The [portable Wasm64 bundle](https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-5/goose-to-wasm-v2026.6-5-wasm.tar.gz) lets you run the compiler itself in a Wasm engine. From the extracted bundle, with a memory64-capable Node installation, run `node scripts/run_wasm.mjs bin/goosew.wasm -- --version`.
 
 For large builds from a source checkout, the [optional parallel Wasm compiler](selfhost/wasm-jobs/README.md) can run lifetime checks and code generation at the same time on wtime-aot and V8.
 
@@ -145,7 +145,7 @@ All 16 logical CPUs were available on a Ryzen 7 7800X3D running Linux. [December
 
 `goosew` tracks [upstream Goose v2026.6](docs/FEATURES.md), including coroutines, linear handles, trusted functions and compile-time assertions. The name lets you keep upstream `goose` installed alongside it. `goosew fmt` and `goosew lsp` call upstream `goose` on your path or the executable specified by `GOOSE_UPSTREAM`.
 
-[Release v2026.6-4](selfhost/results/2026-12-14/snapshot-93/README.md) passed all 3,961 upstream test rows and all 6,940 split-native rows. The wider suite has two known [Wasm32 failures](tests/conformance/known-gaps.json) and six [memory64 failures](tests/conformance/known-gaps-memory64.json) across three capacity tests.
+[Release v2026.6-5](selfhost/results/2026-12-16/snapshot-94/README.md) passed all 3,961 upstream test rows and all 6,940 split-native rows. The wider suite has two known [Wasm32 failures](tests/conformance/known-gaps.json) and six [memory64 failures](tests/conformance/known-gaps-memory64.json) across three capacity tests.
 
 ## Documentation
 

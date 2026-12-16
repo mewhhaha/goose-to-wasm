@@ -14,7 +14,7 @@ Bootstrap builds the checked-in C seed, uses it to compile the Goose compiler to
 
 An optional Clang IR profile is used only when its C hash, target triple, Clang major version, C basename and base flags match, and its data checksum is valid. If the profile is missing, mismatched or fails to compile, bootstrap builds without it and records the reason. The supplied profile targets Clang 23 and `x86_64-pc-linux-gnu`; it was trained on non-timed compiler workloads and contract fixtures, excluding the timed benchmark programs.
 
-Snapshot 93 supplies the seed and Clang 23 profile for `v2026.6-4`. It adds dual independent native thread pools (`g_cpools[2]`), 16-core `--jobs auto`, speculative overlap across Direct Wasm, `--target c`, `aot-x64`, and `aot-aarch64`, deferred validation with zero-copy source/token borrowing (`-32 to -50 MiB` peak RSS), optimizer inline call templates, resident `-O2` `--watch`/`--daemon` sessions, and multi-worker work-stealing portable Wasm64 streaming emission (`--slim` `4.79 MB`, cutting profiled self-builds to `0.269 s` / `967×` Direct Wasm64, `0.555 s` / `470×` native x64 via in-process `wtime-aot`, and `0.493 s` cold FastCompile `--jobs auto`) while keeping full upstream **Goose `v2026.6`** (`052dc6ff`) parity (`11,717 / 11,719` default conformance, `6,940 / 6,940` split-native, `4,773 / 4,779` memory64, `0` unexpected, `254` unit tests ok, `10/10` `host/rust` ok). The Linux release job trains its own profile with the packaging compiler and verifies the executable digest. [Snapshot 93 evidence](results/2026-12-14/snapshot-93/README.md) · [Earlier Snapshot 92 (`v2026.6-3`)](results/2026-12-14/snapshot-92/README.md)
+[Snapshot 94](results/2026-12-16/snapshot-94/README.md) supplies the seed and Clang 23 profile for `v2026.6-5`. It includes upstream compatibility fixes, on-demand stdin in the Wasm hosts and a smaller C backend output for programs that print or manage regions.
 
 ## Development
 
@@ -27,7 +27,7 @@ python3 scripts/bootstrap.py --build-dir build/dev --jobs 8 \
   --cache-dir build/qualify-cache/bootstrap
 ```
 
-The development build compiles eight program units beside one runtime unit without the profile. The one unit default is the release build. The cache reuses seed C when the seed, options and staged input bytes match. With `--verify`, the resulting compiler generates fresh C for the fixed-point check on every run. Use `--source-dir` to build a separate copy of the compiler sources. Use the [snapshot 93 protocol](results/2026-12-14/snapshot-93/README.md) to freeze a seed and profile.
+The development build compiles eight program units beside one runtime unit without the profile. The one unit default is the release build. The cache reuses seed C when the seed, options and staged input bytes match. With `--verify`, the resulting compiler generates fresh C for the fixed-point check on every run. Use `--source-dir` to build a separate copy of the compiler sources. Use the [Snapshot 94 procedure](results/2026-12-16/snapshot-94/README.md#bootstrap) to freeze a seed and profile.
 
 For local edits, `python3 scripts/bootstrap.py --reuse-toolchain build/toolchain.json` starts with the previously verified local compiler. It checks that executable against its receipt and verifies the new C fixed point before installation. [Measurements](../bench/results/2026-11-17/local-bootstrap/README.md)
 
