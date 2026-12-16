@@ -179,6 +179,11 @@ export interface GooseHost {
 }
 
 export interface LoadOptions extends HostOptions {
+  threads?: number;
+  workers?: boolean;
+  sharedQueue?: boolean;
+  sharedQueueSlots?: number;
+  sharedQueueSlotBytes?: number;
   streaming?: boolean;
   throwOnError?: boolean;
 }
@@ -207,6 +212,7 @@ export interface LoadedGoose {
   instance: WebAssembly.Instance;
   exports: WebAssembly.Exports;
   host: GooseHost;
+  hasThreads: boolean;
   memory64: boolean;
   run(entry?: string, ...args: unknown[]): RunResult;
   runAsync(entry?: string, ...args: unknown[]): Promise<RunResult>;

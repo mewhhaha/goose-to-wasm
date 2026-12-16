@@ -34,6 +34,11 @@ F64_CASES = {
 
 
 class WebSources(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("tsc"), "TypeScript is required")
+    def test_web_options(self):
+        subprocess.run(["tsc", "--noEmit", "--strict", "--module", "NodeNext", "--target", "ES2022",
+                        "tests/web_options.mts"], cwd=ROOT, check=True, timeout=30)
+
     def test_no_node_dependencies(self):
         forbidden = re.compile(r"""["']node:|\brequire\(|\bBuffer\.|\bprocess\.|\bglobal\.""")
         for src in sorted(WEB.glob("*.js")):
@@ -108,6 +113,65 @@ class WebHostUnits(WebHostCase):
             assert.deepEqual(actual, {digits: new TextEncoder().encode(digits), point}, String(value));
           }
         """, json.dumps(list(F32_TEXT.items())), json.dumps(list(F64_CASES.items())))
+
+    def test_queue_backlog(self):
+        self.node(r"""
+          import assert from "node:assert/strict";
+          import {GooseThreadCoordinator} from "./host/web/threads.js";
+          for (const sharedQueue of [false, true]) {
+            const c = new GooseThreadCoordinator({sharedQueue, sharedQueueSlots: 8});
+            try {
+              assert.ok(c.qlimit(1, 1500));
+              let sent = 0, received = 0;
+              const put = () => assert.ok(c.qput(1, Uint8Array.of(sent++)));
+              for (let i = 0; i < 1500; ++i) put();
+              assert.ok(!c.qput(1, Uint8Array.of(42)));
+              for (let i = 0; i < 6000; ++i) {
+                const item = i % 2 ? c.qpoll(1) : await c.qget(1, false, 0);
+                assert.equal(item.data[0], received++ % 256);
+                put();
+              }
+              assert.ok(c.queues.get(1).items.length <= 3000);
+              while (received < sent) assert.equal(c.qpoll(1).data[0], received++ % 256);
+              assert.ok(!c.qpoll(1).ok);
+              const pending = c.qget(1, true, 1000);
+              put();
+              assert.equal((await pending).data[0], received % 256);
+              assert.ok(!c.qpoll(1).ok);
+            } finally {
+              c.dispose();
+            }
+          }
+        """)
+
+    def test_append_and_quota_rollback(self):
+        self.node(r"""
+          import assert from "node:assert/strict";
+          import {LocalStorageFS} from "./host/web/index.js";
+          let fail = false, saved;
+          const storage = {
+            getItem: () => saved,
+            setItem: (_, value) => {
+              if (fail) throw Error("quota");
+              saved = value;
+            },
+          };
+          const fs = new LocalStorageFS({storage});
+          const block = Uint8Array.of(0, 1, 255, 3);
+          assert.ok(fs.appendFile("/a", block));
+          const snapshot = fs.snapshot();
+          assert.ok(fs.appendFile("/a", "x"));
+          fail = true;
+          assert.equal(fs.appendFile("/a", "yz"), false);
+          assert.deepEqual([...fs.readFile("/a")], [...block, 120]);
+          fail = false;
+          assert.ok(fs.appendFile("/a", "!"));
+          assert.deepEqual([...fs.readFile("/a", 3, 10)], [3, 120, 33]);
+          assert.deepEqual([...new LocalStorageFS({storage}).readFile("/a")], [...block, 120, 33]);
+          assert.ok(fs.writeFile("/a", "z"));
+          assert.equal(fs.readText("/a"), "z");
+          assert.deepEqual(snapshot["/a"], block);
+        """)
 
     def test_persistent_filesystems(self):
         self.node(r"""
@@ -1106,6 +1170,9 @@ fn main() {
                 assert.deepEqual([...png.slice(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10], label);
 
                 if (supportsJspi()) {
+                  const oneShot = await runGoose(bytes, {asyncFrame: true});
+                  assert.equal(oneShot.stdout, result.stdout, label + " single-call jspi");
+                  assert.equal(oneShot.exitCode, 0, label);
                   let asyncFrames = 0;
                   const loaded = await loadGoose(bytes, {
                     asyncFrame: true,
@@ -1136,6 +1203,13 @@ fn main() {
                   } finally {
                     await stopLoaded.dispose();
                   }
+                }
+                const promising = WebAssembly.promising;
+                try {
+                  WebAssembly.promising = undefined;
+                  await assert.rejects(runGoose(bytes, {asyncFrame: true}), /asyncFrame requires WebAssembly JSPI/);
+                } finally {
+                  WebAssembly.promising = promising;
                 }
               }
             """, json.dumps(variants))

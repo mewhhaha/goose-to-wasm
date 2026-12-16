@@ -216,9 +216,19 @@ export class MemoryFS {
     if (!entry?.parent || entry.special || entry.node?.type === "dir") return false;
     const input = asBytes(data);
     const existing = append ? entry.node?.data : null;
-    const bytes = new Uint8Array((existing?.length ?? 0) + input.length);
-    if (existing) bytes.set(existing);
-    bytes.set(input, existing?.length ?? 0);
+    const offset = existing?.length ?? 0;
+    const length = offset + input.length;
+    let bytes;
+    if (existing && length <= existing.buffer.byteLength) {
+      // Only write past the old view so a failed persist can restore it unchanged.
+      bytes = new Uint8Array(existing.buffer, 0, length);
+    } else {
+      // Double small files, limiting unused space to 8 MiB per growing file.
+      const capacity = Math.max(length, offset + Math.min(offset, 8 * 1024 * 1024));
+      bytes = new Uint8Array(new ArrayBuffer(capacity), 0, length);
+      if (existing) bytes.set(existing);
+    }
+    bytes.set(input, offset);
     return this.#update([entry.parent.children, entry.name, { type: "file", data: bytes }]);
   }
 
