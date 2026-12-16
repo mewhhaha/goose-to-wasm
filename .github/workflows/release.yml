@@ -100,12 +100,14 @@ jobs:
           LINUX_DIR="goose-to-wasm-${TAG}-linux-x64"
           mkdir -p "/tmp/${LINUX_DIR}/bin" "/tmp/${LINUX_DIR}/host"
           cp build/bin/goosew "/tmp/${LINUX_DIR}/bin/goosew"
+          cp scripts/run_wasm.mjs "/tmp/${LINUX_DIR}/bin/"
           cp build/linux-build.json "/tmp/${LINUX_DIR}/build-info.json"
           cp -r build/bin/stdlib "/tmp/${LINUX_DIR}/bin/stdlib"
           cp -r stdlib-web "/tmp/${LINUX_DIR}/stdlib-web"
           cp -r host/web "/tmp/${LINUX_DIR}/host/web"
           cp LICENSE README.md "/tmp/${LINUX_DIR}/"
           tar -czf "dist/${LINUX_DIR}.tar.gz" -C /tmp "${LINUX_DIR}"
+          python3 scripts/check_native_archive.py "dist/${LINUX_DIR}.tar.gz"
 
           # Portable Wasm64 compiler bundle + standalone .wasm
           WASM_DIR="goose-to-wasm-${TAG}-wasm"
@@ -175,11 +177,13 @@ jobs:
           PKG="goose-to-wasm-${TAG}-macos-${ARCH}"
           mkdir -p "/tmp/${PKG}/bin" "/tmp/${PKG}/host"
           cp build/bin/goosew "/tmp/${PKG}/bin/goosew"
+          cp scripts/run_wasm.mjs "/tmp/${PKG}/bin/"
           cp -r build/bin/stdlib "/tmp/${PKG}/bin/stdlib"
           cp -r stdlib-web "/tmp/${PKG}/stdlib-web"
           cp -r host/web "/tmp/${PKG}/host/web"
           cp LICENSE README.md "/tmp/${PKG}/"
           tar -czf "dist/${PKG}.tar.gz" -C /tmp "${PKG}"
+          python3 scripts/check_native_archive.py "dist/${PKG}.tar.gz"
           ls -lh dist/
       - uses: actions/upload-artifact@v4
         with:
@@ -262,11 +266,13 @@ jobs:
           if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
           New-Item -ItemType Directory -Force -Path (Join-Path $stage "bin"), (Join-Path $stage "host") | Out-Null
           Copy-Item build\bin\goosew.exe (Join-Path $stage "bin\goosew.exe")
+          Copy-Item scripts\run_wasm.mjs (Join-Path $stage "bin\run_wasm.mjs")
           Copy-Item -Recurse build\bin\stdlib (Join-Path $stage "bin\stdlib")
           Copy-Item -Recurse stdlib-web (Join-Path $stage "stdlib-web")
           Copy-Item -Recurse host\web (Join-Path $stage "host\web")
           Copy-Item LICENSE, README.md $stage
           Compress-Archive -Path $stage -DestinationPath "dist\$pkg.zip" -Force
+          python scripts/check_native_archive.py "dist\$pkg.zip"
           Get-ChildItem dist
       - uses: actions/upload-artifact@v4
         with:

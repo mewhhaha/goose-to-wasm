@@ -16,6 +16,19 @@ Use `--filter corpus/`, `--levels 0`, `--targets native`, `--engine v8` or `--fr
 
 `--native-cache DIR` reuses successful GCC builds keyed by tool, flags and direct inputs. Cases with `native_sources` rebuild because their transitive headers are untracked. `--native-units N` builds program units beside a reusable runtime unit. `--prune-native-cache` removes entries the run did not use.
 
+## Smaller checkouts
+
+Qualification skips historical result payloads. To use the same source tree locally, start a fresh checkout with a blob filter so Git can skip downloading the excluded files.
+
+```sh
+git clone --filter=blob:none --no-checkout https://github.com/mewhhaha/goose-to-wasm.git
+cd goose-to-wasm
+git sparse-checkout set --no-cone '/*' '!/bench/results/' '!/selfhost/results/'
+git checkout
+```
+
+The [archive index](../bench/ARCHIVE.md) stays available. Run `git sparse-checkout disable` to fetch the full tree before reproducing archived experiments or building charts.
+
 ## Qualifying a change
 
 ```sh

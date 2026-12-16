@@ -64,17 +64,14 @@ goosew --check hello.goose
 goosew hello.goose -O2 -o hello.wasm
 ```
 
-The first command checks types and lifetimes. The second writes a Wasm module. To run it with Node (tested with Node 26), save this as `run.mjs` next to `hello.wasm`.
+The first command checks types and lifetimes. The second writes a Wasm module.
+With Node installed, the native release and source checkout can also build and run it in one step.
 
-```js
-import { readFile } from "node:fs/promises";
-import { runGoose } from "./host/web/index.js";
-
-const result = await runGoose(await readFile("hello.wasm"));
-process.stdout.write(result.stdout);
+```sh
+goosew hello.goose -O2 --run --runner node
 ```
 
-Run `node run.mjs` to print `Hello, Goose!`. From a source checkout you can also build and run in one command with `goosew hello.goose -O2 --run --runner node`.
+This prints `Hello, Goose!`. Compiling alone does not require Node.
 
 ## Choose a target
 

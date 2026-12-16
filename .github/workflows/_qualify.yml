@@ -11,7 +11,22 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out qualification sources
+        uses: actions/checkout@v4
+        with:
+          # Sparse patterns trigger a blobless fetch. Keep historical evidence
+          # in Git and available to release, Pages and reproduction jobs.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/bench/results/
+            !/selfhost/results/
+      - name: Report qualification checkout size
+        run: |
+          git count-objects -vH
+          du -sh --exclude=.git .
+          test ! -e bench/results
+          test ! -e selfhost/results
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -44,6 +59,12 @@ jobs:
       - name: Build Goose and verify self-hosting
         id: compiler
         run: python scripts/bootstrap.py --verify
+      - name: Check native driver on Python 3.12
+        run: |
+          for flags in "" "--jobs 3" "--c-split"; do
+            python scripts/goose_wasm.py build examples/squares.goose --backend native $flags -o build/squares-native
+            test "$(build/squares-native)" = "sum=140"
+          done
       - name: Build Wasmtime host
         run: python scripts/build_wasmtime_host.py --cxx "$CXX"
       - name: Native runtime checks
