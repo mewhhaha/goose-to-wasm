@@ -821,6 +821,49 @@ fn driver_split_build(command: u8[>..]&, cc: const u8[:], source: const u8[:], b
     command.append(" -o "); driver_quote(command, binary);
     command.append("; s=$?; rm -f"); command.append(temp_files); command.append("; exit $s");
 }
+struct DriverCompileTask {
+    start: i64, end: i64, bytes: i64, worker: i64 = 0,
+}
+
+// The manifest fixes link order, not compile order. Put large misses first
+// and give each to the least loaded worker. Each shell advances independently
+// so a slow file cannot hold up an entire batch of unrelated compilations.
+fn driver_compile_tasks(command: u8[>..]&, commands: const u8[:], tasks: DriverCompileTask[:], jobs: i64) {
+    if tasks.len == 0 { return; }
+    let workers = min(tasks.len, jobs);
+    if workers < tasks.len {
+        // At most 64 program units plus the runtime and entry.
+        var load: i64[>..] = []; load.resize(workers, 0);
+        for i in 0..tasks.len {
+            var next = i;
+            for k in i + 1..tasks.len { if tasks[k].bytes > tasks[next].bytes { next = k; } }
+            let task = tasks[next]; tasks[next] = tasks[i]; tasks[i] = task;
+            var worker = 0;
+            for k in 1..workers { if load[k] < load[worker] { worker = k; } }
+            tasks[i].worker = worker;
+            load[worker] += task.bytes;
+        }
+    }
+    for w in 0..workers {
+        if workers == tasks.len {
+            command.append(commands[tasks[w].start..tasks[w].end]);
+        } else {
+            command.append("( ");
+            var first = true;
+            for task in tasks {
+                if task.worker != w { continue; }
+                if !first { command.append(" && "); }
+                command.append(commands[task.start..task.end]);
+                first = false;
+            }
+            command.append(" )");
+        }
+        command.append(" & p"); command.format(w); command.append("=$!; ");
+    }
+    command.append("for p in");
+    for w in 0..workers { command.append(" $p"); command.format(w); }
+    command.append("; do wait $p || s=1; done; ");
+}
 // Compile content-addressed split C units from `split_dir` with a persistent c-obj/ .o cache.
 fn driver_split_dir_build(command: u8[>..]&, cc: const u8[:], split_dir: const u8[:], binary: const u8[:],
                           opt: i64, max_jobs: i64, cache_dir: const u8[:], mac: bool, use_lld: bool) -> bool {
@@ -864,7 +907,7 @@ fn driver_split_dir_build(command: u8[>..]&, cc: const u8[:], split_dir: const u
     var cpath: u8[>..] = [];
 
     command.append("s=0; ");
-    var in_batch: i64 = 0;
+    var commands: u8[>..] = []; var tasks: DriverCompileTask[>..] = [];
     var pos: i64 = 0;
     while pos < manifest.len {
         var end = pos;
@@ -887,32 +930,22 @@ fn driver_split_dir_build(command: u8[>..]&, cc: const u8[:], split_dir: const u
             } else {
                 opath.clear(); opath.append(upath); opath.append(".o");
                 link_objects.push(' '); driver_quote(link_objects, opath);
-                driver_quote(command, cc); command.append(" -std=gnu11"); driver_opt_flag(command, opt);
-                command.append(" -fno-strict-aliasing -ffp-contract=off -c ");
-                driver_quote(command, upath); command.append(" -o "); driver_quote(command, opath);
-                command.append(" & p"); command.format(in_batch); command.append("=$!; ");
-                in_batch += 1;
+                let start = commands.len;
+                driver_quote(commands, cc); commands.append(" -std=gnu11"); driver_opt_flag(commands, opt);
+                commands.append(" -fno-strict-aliasing -ffp-contract=off -c ");
+                driver_quote(commands, upath); commands.append(" -o "); driver_quote(commands, opath);
+                tasks.push(DriverCompileTask { start: start, end: commands.len, bytes: ubytes.len });
                 if can_store {
                     store_cmds.append("cp -f "); driver_quote(store_cmds, opath);
                     store_cmds.push(' '); driver_quote(store_cmds, cpath); store_cmds.append(".tmp.$$ && mv -f ");
                     driver_quote(store_cmds, cpath); store_cmds.append(".tmp.$$ "); driver_quote(store_cmds, cpath);
                     store_cmds.append(" 2>/dev/null || rm -f "); driver_quote(store_cmds, cpath); store_cmds.append(".tmp.$$; ");
                 }
-                if in_batch >= batch_lim {
-                    command.append("for p in");
-                    for pi in 0..in_batch { command.append(" $p"); command.format(pi); }
-                    command.append("; do wait $p || s=1; done; ");
-                    in_batch = 0;
-                }
             }
         }
         pos = end + 1;
     }
-    if in_batch > 0 {
-        command.append("for p in");
-        for pi in 0..in_batch { command.append(" $p"); command.format(pi); }
-        command.append("; do wait $p || s=1; done; ");
-    }
+    driver_compile_tasks(command, commands, tasks, batch_lim);
     if store_cmds.len > 0 {
         command.append("[ $s = 0 ] && { "); command.append(store_cmds); command.append("}; ");
     }

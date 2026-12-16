@@ -15125,22 +15125,27 @@ fn check_body_callees(p: Program&, root: i64, out: i64[>..]&) {
 // function it calls names of the variables outside it (captures).
 fn check_defers(p: Program&, c: Checker&) {
     if c.defers.count == 0 { return; }
-    let count = p.nodes.len;
-    var via: i64[>..] = []; via.resize(count, -1);
-    var functions: i64[>..] = []; var edge_start: i64[>..] = []; var edges: i64[>..] = [];
-    for n, id in p.nodes {
-        if n.kind != N_FUNCTION && n.kind != N_FUNCTION_VALUE || (n.flags & (F_CHECKED | F_GENERIC)) != F_CHECKED || n.right < 0 { continue; }
-        functions.push(id); edge_start.push(edges.len); check_body_callees(p, n.right, edges);
-    }
-    edge_start.push(edges.len);
-    for need in c.needs { if need.function_node >= 0 && need.function_node < count { via[need.function_node] = need.function_node; } }
-    var changed = true;
-    while changed {
-        changed = false;
-        for function_node, index in functions {
-            if via[function_node] >= 0 { continue; }
-            for at in edge_start[index]..edge_start[index + 1] {
-                if via[edges[at]] >= 0 { via[function_node] = edges[at]; changed = true; break; }
+    // Only long-distance returns seed the transitive call graph. Without
+    // a seed every entry would stay -1, even in recursive components.
+    var via: i64[>..] = [];
+    if c.needs.len > 0 {
+        let count = p.nodes.len;
+        via.resize(count, -1);
+        var functions: i64[>..] = []; var edge_start: i64[>..] = []; var edges: i64[>..] = [];
+        for n, id in p.nodes {
+            if n.kind != N_FUNCTION && n.kind != N_FUNCTION_VALUE || (n.flags & (F_CHECKED | F_GENERIC)) != F_CHECKED || n.right < 0 { continue; }
+            functions.push(id); edge_start.push(edges.len); check_body_callees(p, n.right, edges);
+        }
+        edge_start.push(edges.len);
+        for need in c.needs { if need.function_node >= 0 && need.function_node < count { via[need.function_node] = need.function_node; } }
+        var changed = true;
+        while changed {
+            changed = false;
+            for function_node, index in functions {
+                if via[function_node] >= 0 { continue; }
+                for at in edge_start[index]..edge_start[index + 1] {
+                    if via[edges[at]] >= 0 { via[function_node] = edges[at]; changed = true; break; }
+                }
             }
         }
     }
@@ -15166,6 +15171,7 @@ fn check_defers(p: Program&, c: Checker&) {
                 if ty >= 0 && check_size_class(p, ty, 0) != 0 { named.push(symbol); }
             }
         }
+        if via.len == 0 && named.len == 0 { continue; }
         // Each defer statement of the body as it now stands.
         var work: i64[>..] = [p.nodes[function_node].right]; let root = p.nodes[function_node].right;
         while work.len > 0 {
@@ -15178,7 +15184,7 @@ fn check_defers(p: Program&, c: Checker&) {
             var callees: i64[>..] = []; check_body_callees(p, n.right, callees);
             var message: u8[>..] = [];
             for callee in callees {
-                if via[callee] < 0 { continue; }
+                if via.len == 0 || via[callee] < 0 { continue; }
                 message.append("defer body calls "); render_nominal_name(p, callee, message); message.append(", which");
                 var step = callee;
                 while via[step] != step { message.append(" calls "); render_nominal_name(p, via[step], message); message.append(", which"); step = via[step]; }

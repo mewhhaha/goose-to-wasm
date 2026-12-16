@@ -1,0 +1,46 @@
+{
+  "base": "ece5e605af51f5d449adff33f1401d9ba17daad1",
+  "wasm": "6d225bef74d2764e4ca7ddcefaaed52dafeb4287640c52e5c503eb021f32ed15",
+  "tools": {
+    "before": "2cdaf78d88e254a8152c680fb8cfc55e53ddaab8eee7d32ce785ce5b3c835c44",
+    "after": "17b2546481e8f10097041c0e969003a66c23be9c78c1aa7f98ce2b6fd5275f96",
+    "clang-23": "45460daef8546755e061d5bdbcbe3e0c2bfdf37f5d3cf240cca8e442e7f585f7",
+    "ld.lld": "5632aabf6aafe326d84e4579deecc9537325dbe71bc5d4f6fe260e6122f078a3"
+  },
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "trials": [
+    {"mode": "clang2", "round": 0, "driver": "before", "instructions": 471684229377, "ms": 43167.98, "cpu_ms": 103338.446, "other_cpus": 13.6, "binary": "2cdaf78d88e254a8152c680fb8cfc55e53ddaab8eee7d32ce785ce5b3c835c44", "repeat": {"instructions": 9081136741, "ms": 4105.567, "cpu_ms": 1720.467, "other_cpus": 15.58}},
+    {"mode": "clang2", "round": 0, "driver": "after", "instructions": 471508422690, "ms": 49069.716, "cpu_ms": 114346.448, "other_cpus": 13.67, "binary": "2cdaf78d88e254a8152c680fb8cfc55e53ddaab8eee7d32ce785ce5b3c835c44", "repeat": {"instructions": 8893106908, "ms": 4690.788, "cpu_ms": 1648.852, "other_cpus": 15.65}},
+    {"mode": "clang0", "round": 0, "driver": "before", "instructions": 81955689120, "ms": 9924.893, "cpu_ms": 16252.514, "other_cpus": 14.36, "binary": "64836e7c31567cbc9c2a46ed4baa6e0b08ec2fcddf3b5da4ed6a0cd2e665b8c0", "repeat": {"instructions": 6750509811, "ms": 3414.087, "cpu_ms": 1312.08, "other_cpus": 15.62}},
+    {"mode": "clang0", "round": 0, "driver": "after", "instructions": 81753344138, "ms": 8883.114, "cpu_ms": 17405.281, "other_cpus": 14.04, "binary": "64836e7c31567cbc9c2a46ed4baa6e0b08ec2fcddf3b5da4ed6a0cd2e665b8c0", "repeat": {"instructions": 6562494950, "ms": 3429.7, "cpu_ms": 1335.209, "other_cpus": 15.61}},
+    {"mode": "clang2", "round": 1, "driver": "after", "instructions": 471264196537, "ms": 45942.683, "cpu_ms": 113537.512, "other_cpus": 13.53, "binary": "2cdaf78d88e254a8152c680fb8cfc55e53ddaab8eee7d32ce785ce5b3c835c44", "repeat": {"instructions": 8893373410, "ms": 4064.18, "cpu_ms": 1593.22, "other_cpus": 15.61}},
+    {"mode": "clang2", "round": 1, "driver": "before", "instructions": 471526730828, "ms": 70216.831, "cpu_ms": 111879.29, "other_cpus": 14.41, "binary": "2cdaf78d88e254a8152c680fb8cfc55e53ddaab8eee7d32ce785ce5b3c835c44", "repeat": {"instructions": 9081069961, "ms": 3627.008, "cpu_ms": 1615.972, "other_cpus": 15.56}},
+    {"mode": "clang0", "round": 1, "driver": "after", "instructions": 81792713186, "ms": 8753.676, "cpu_ms": 17142.781, "other_cpus": 14.04, "binary": "64836e7c31567cbc9c2a46ed4baa6e0b08ec2fcddf3b5da4ed6a0cd2e665b8c0", "repeat": {"instructions": 6562623803, "ms": 3329.61, "cpu_ms": 1359.135, "other_cpus": 15.6}},
+    {"mode": "clang0", "round": 1, "driver": "before", "instructions": 81983967596, "ms": 11246.166, "cpu_ms": 16905.032, "other_cpus": 14.5, "binary": "64836e7c31567cbc9c2a46ed4baa6e0b08ec2fcddf3b5da4ed6a0cd2e665b8c0", "repeat": {"instructions": 6750388617, "ms": 2962.062, "cpu_ms": 1355.519, "other_cpus": 15.54}},
+    {"mode": "clang2", "round": 2, "driver": "before", "instructions": 471667126614, "ms": 61698.992, "cpu_ms": 109738.458, "other_cpus": 14.22, "binary": "2cdaf78d88e254a8152c680fb8cfc55e53ddaab8eee7d32ce785ce5b3c835c44", "repeat": {"instructions": 9081132312, "ms": 3111.495, "cpu_ms": 1688.883, "other_cpus": 15.47}},
+    {"mode": "clang2", "round": 2, "driver": "after", "instructions": 471443097548, "ms": 44767.273, "cpu_ms": 116727.384, "other_cpus": 13.39, "binary": "2cdaf78d88e254a8152c680fb8cfc55e53ddaab8eee7d32ce785ce5b3c835c44", "repeat": {"instructions": 8893014329, "ms": 3168.605, "cpu_ms": 1606.504, "other_cpus": 15.49}},
+    {"mode": "clang0", "round": 2, "driver": "before", "instructions": 81953287121, "ms": 9792.659, "cpu_ms": 17112.246, "other_cpus": 14.25, "binary": "64836e7c31567cbc9c2a46ed4baa6e0b08ec2fcddf3b5da4ed6a0cd2e665b8c0", "repeat": {"instructions": 6750315825, "ms": 2788.262, "cpu_ms": 1365.422, "other_cpus": 15.52}},
+    {"mode": "clang0", "round": 2, "driver": "after", "instructions": 81773899754, "ms": 8392.614, "cpu_ms": 17023.984, "other_cpus": 13.97, "binary": "64836e7c31567cbc9c2a46ed4baa6e0b08ec2fcddf3b5da4ed6a0cd2e665b8c0", "repeat": {"instructions": 6562242515, "ms": 2978.4, "cpu_ms": 1294.437, "other_cpus": 15.56}},
+    {"mode": "clang2", "round": 3, "driver": "after", "instructions": 471308256264, "ms": 43153.972, "cpu_ms": 114783.288, "other_cpus": 13.34, "binary": "2cdaf78d88e254a8152c680fb8cfc55e53ddaab8eee7d32ce785ce5b3c835c44", "repeat": {"instructions": 8893630142, "ms": 3215.083, "cpu_ms": 1557.068, "other_cpus": 15.52}},
+    {"mode": "clang2", "round": 3, "driver": "before", "instructions": 471506872158, "ms": 69640.297, "cpu_ms": 112676.506, "other_cpus": 14.38, "binary": "2cdaf78d88e254a8152c680fb8cfc55e53ddaab8eee7d32ce785ce5b3c835c44", "repeat": {"instructions": 9081104523, "ms": 3144.528, "cpu_ms": 1636.018, "other_cpus": 15.49}},
+    {"mode": "clang0", "round": 3, "driver": "after", "instructions": 81733773023, "ms": 8563.513, "cpu_ms": 17387.913, "other_cpus": 13.97, "binary": "64836e7c31567cbc9c2a46ed4baa6e0b08ec2fcddf3b5da4ed6a0cd2e665b8c0", "repeat": {"instructions": 6562528143, "ms": 2645.544, "cpu_ms": 1284.124, "other_cpus": 15.52}},
+    {"mode": "clang0", "round": 3, "driver": "before", "instructions": 81938000327, "ms": 9241.515, "cpu_ms": 16873.524, "other_cpus": 14.17, "binary": "64836e7c31567cbc9c2a46ed4baa6e0b08ec2fcddf3b5da4ed6a0cd2e665b8c0", "repeat": {"instructions": 6750627389, "ms": 3346.129, "cpu_ms": 1390.75, "other_cpus": 15.58}}
+  ]
+}

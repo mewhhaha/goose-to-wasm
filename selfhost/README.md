@@ -16,6 +16,19 @@ An optional Clang IR profile is used only when its C hash, target triple, Clang 
 
 [Snapshot 94](results/2026-12-16/snapshot-94/README.md) supplies the seed and Clang 23 profile for `v2026.6-5`. It includes upstream compatibility fixes, on-demand stdin in the Wasm hosts and a smaller C backend output for programs that print or manage regions.
 
+## Profile-guided Wasm64 data regions
+
+For a portable compiler that can rebuild this source tree in Node, run the experimental builder after native bootstrap. It needs Python with the pinned Wasmtime package and a memory64-capable Node installation.
+
+```sh
+.venv/bin/python scripts/build_profiled_wasm.py
+node scripts/run_wasm.mjs build/goosew-profiled.wasm -- examples/squares.goose --stdlib stdlib -O2 -o build/squares.wasm
+```
+
+The builder uses Wasmtime to run a compiler with a large virtual address range and measure each data region’s peak use. It allocates more space to busy regions within a 2 GiB limit, then verifies a full self-build on Node against the native compiler before replacing the output. The memory limit describes linear address space, not resident memory.
+
+The layout is specific to the self-build. Programs with different allocation patterns may exhaust other regions. Increase the limit with `--pages 65536` (4 GiB) if needed. Rebuild the profile when changing the compiler. See the [capacity experiments](../bench/results/2026-12-16/throughput/README.md#wasm64-data-regions).
+
 ## Development
 
 The [experimental native compiler](aot-jobs/README.md) overlaps lifetime checking and Linux x64 code generation through wtime-aot in a single process.

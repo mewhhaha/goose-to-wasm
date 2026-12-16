@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -2404,6 +2405,48 @@ class ParallelJobsAndPool(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.work = Path(directory.name)
 
+    @unittest.skipUnless(sys.platform.startswith("linux") and shutil.which("clang"), "needs Linux and Clang")
+    def test_split_run_failure_and_cache(self):
+        import os
+        src = self.work / "main.goose"
+        src.write_text("".join(f"fn f{i}(x: i64) -> i64 {{ return x + {i}; }}\n" for i in range(32))
+                       + "fn main() { print(" + " + ".join(f"f{i}(1)" for i in range(32)) + "); }\n")
+        # Fail after producing a valid object so an ignored worker exit would
+        # still let the link succeed. No part of a failed build may be cached.
+        cc = self.work / "compiler's wrapper"
+        cc.write_text("""#!/bin/sh
+case " $* " in
+  *" -c "*)
+    echo compile >> "$TMPDIR/events"
+    clang "$@" || exit 1
+    test "$FAIL_COMPILE" != yes ;;
+  *) echo link >> "$TMPDIR/events"; exec clang "$@" ;;
+esac
+""")
+        cc.chmod(0o755)
+        log = self.work / "events"
+
+        def build(fail):
+            log.write_text("")
+            result = subprocess.run(
+                [COMPILER, src, "--stdlib", SOURCE_STDLIB, "--target", "c", "--run", "--cc", cc,
+                 "--jobs", "2", "--c-units", "8", "-O0", "-o", self.work / "output file"],
+                env=dict(os.environ, GOOSEW_DAEMON="0", TMPDIR=str(self.work), FAIL_COMPILE=fail),
+                stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
+            return result, log.read_text().splitlines()
+
+        failed, events = build("yes")
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn("compile", events)
+        self.assertNotIn("link", events)
+        self.assertFalse(list((self.work / "goosew-c-obj").glob("*.o")))
+        cold, events = build("no")
+        self.assertEqual((cold.returncode, cold.stdout.strip()), (0, "528"), cold.stderr)
+        self.assertGreater(events.count("compile"), 2)
+        warm, events = build("no")
+        self.assertEqual((warm.returncode, warm.stdout), (0, cold.stdout), warm.stderr)
+        self.assertEqual(events, ["link"])
+
     def test_jobs_cli_options(self):
         src = self.work / "main.goose"
         src.write_text("fn main() { print(42); }\n")
@@ -2636,7 +2679,9 @@ fn main() {
         mf = self.work / "multifile"
         mf.mkdir()
         (mf / "shared.goose").write_text("struct Pair { a: i64, b: i64 }\n")
-        imports = ["import shared;"]
+        # Leave shared out of the first round. File ownership must survive
+        # discovery of the common dependency and its additional parse round.
+        imports = []
         calls = []
         for idx in range(6):
             mod = f"m{idx}"
