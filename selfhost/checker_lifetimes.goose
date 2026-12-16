@@ -6619,6 +6619,18 @@ fn life_check_defer_named_results(p: const Program&, l: Lifetimes&, all_fns: con
     for fn_node in all_fns {
         let fn_n: const Node& = p.nodes[fn_node];
         if fn_n.kind != N_FUNCTION || (fn_n.flags & (F_CHECKED | F_GENERIC)) != F_CHECKED || fn_n.right < 0 || fn_n.type_id < 0 { continue; }
+        // A defer can only name a result built at its destination if
+        // some result position has nonfixed size. Tuples are classified
+        // per field below, not by the size of the tuple itself.
+        let ret_ty = p.types[fn_n.type_id].element;
+        if ret_ty < 0 { continue; }
+        if p.types[ret_ty].kind == TY_TUPLE {
+            var field = p.types[ret_ty].first;
+            while field >= 0 && life_cached_size_class(p, l, p.nodes[field].type_id) == 0 {
+                field = p.nodes[field].next;
+            }
+            if field < 0 { continue; }
+        } else if life_cached_size_class(p, l, ret_ty) == 0 { continue; }
         defers.clear();
         work.clear(); work.push(fn_n.right);
         let body_root = fn_n.right;
@@ -6633,7 +6645,6 @@ fn life_check_defer_named_results(p: const Program&, l: Lifetimes&, all_fns: con
         if defers.len == 0 { continue; }
         nr_syms.clear(); nr_ords.clear(); named.clear();
         life_named_results_of(p, fn_node, false, nr_syms, nr_ords);
-        let ret_ty = p.types[fn_n.type_id].element;
         for sym, idx in nr_syms {
             let ord = nr_ords[idx];
             var ty = ret_ty;
