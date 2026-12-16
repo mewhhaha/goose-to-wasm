@@ -10,11 +10,11 @@ Times are medians unless noted. Paired diagonal cuts mark a skipped range on an 
 
 ### Build speed against upstream Goose
 
-With profiled `v2026.6-4` `goosew` (`--jobs auto`, dual native thread pools and in-process `wtime-aot` speculative overlap), the native Linux x64 build took **0.555 s** including Wasm generation, compared with **260.51 s** for the pinned upstream Goose v2026.6 + Clang baseline. Direct Wasm64 took **0.269 s**. All three outputs rebuilt the exact same 9,892,635-byte Wasm64 compiler byte for byte.
+The [default C driver](results/2026-12-16/native-c/README.md#building-the-compiler) built the compiler in **47.38 s** with a cached runtime. Rebuilding unchanged sources with the object cache populated took **2.19 s**. Both resulting compilers reproduced the same 9,892,635-byte Wasm64 reference.
 
-![Building goosew at -O2 took 0.27 s for Direct Wasm64 (967×), 0.55 s for native x64 via wtime-aot (470×) and 260.51 s with upstream Goose and Clang (1×)](charts/selfhost_speed.svg)
+![Building goosew at -O2 took 0.27 s for Direct Wasm64, 0.55 s via wtime-aot, 47.38 s via goosew and Clang, and 260.51 s via upstream Goose and Clang in separate runs](charts/selfhost_speed.svg)
 
-Longer bars mean faster builds. The [comparison](results/2026-12-14/v2026.6-4/README.md#building-from-the-same-source-with-upstream-goose) compares five quiet profiled `goosew` runs per target (`0.0–0.5` background CPUs) against the separate pinned upstream run (`1.8` background CPUs; earlier unprofiled `v2026.6-3` runs took `0.393 s` / `664×` and `0.838 s` / `311×`).
+Longer bars mean faster builds. These measurements share the frozen `aeb051c` sources. The [release comparison](results/2026-12-14/v2026.6-4/README.md#building-from-the-same-source-with-upstream-goose) used five quiet runs per profiled target and one separate upstream run. The new Clang path used one unprofiled build on a busier machine. The speed ratios reflect these different conditions.
 
 ### Higher-concurrency scaling
 
@@ -86,7 +86,7 @@ With four workers, mapping saved **647 MiB** of sampled peak memory. Copying too
 
 ## Example builds
 
-The first bar measures time to produce a Wasm module. The other three measure time to produce a Linux executable. Each program was built six times on one logical CPU at `-O2` on December 16. The chart takes the median of the eight program medians.
+The first bar measures time to produce a Wasm module. The other three measure time to produce a Linux executable. Each example ran six times at `-O2` on December 16 with all 16 logical CPUs available. The chart takes the median of the eight program medians. Only runtime objects were cached on the Clang paths.
 
 ![Median build time for Direct Wasm, wtime-aot x64 and two Clang toolchains](charts/build_comparison.svg)
 
@@ -98,11 +98,17 @@ The native compiler emits Wasm directly. Producing the x64 executable adds a wti
 
 ### Native C
 
-Both compilers emit C and use Clang to compile and link the program. The runtime object caches were warm. The chart below shows CPU time because the host was busy. The median fell from **245.32 ms to 204.51 ms** with the new C backend. Upstream used **126.84 ms**. The elapsed times in the overview include scheduling delays.
+The default `goosew --target c --run --cc clang` driver compiles generated files concurrently and caches objects individually. Upstream Goose v2026.6 caches the runtime and recompiles program code on each build. All times include linking and exclude program execution.
 
-![Native build CPU time before and after the C backend changes and with upstream Goose v2026.6](charts/clang_builds.svg)
+![Clang build times with an empty cache, a cached runtime and unchanged sources](charts/clang_cache.svg)
 
-[December 16 build and runtime checks](results/2026-12-16/native-c/README.md) · [All trials](results/2026-12-16/native-c/results.json) · [December 12 reference](results/2026-12-12/self-compile/README.md#examples-and-runtime)
+The overview and per-program chart use a separate run with only the runtime cached. We rotated the examples to spread changes in load across the suite. In that run the median fell from **681.19 ms to 525.41 ms**. The first run above showed a 2.1% increase for the same cache state. Seven programs have two files to compile once the runtime is cached. `sorting` has five. The machine was busy, so the times include scheduling delays.
+
+![Default Clang build times for each program with only the runtime cached](charts/clang_default.svg)
+
+In a [separate single-CPU experiment](results/2026-12-16/native-c/README.md#single-cpu-comparison), the C changes reduced median CPU time from **245.32 ms to 204.51 ms** and elapsed time by **17.9%**. That experiment used one C translation unit.
+
+[December 16 methodology](results/2026-12-16/native-c/README.md) · [Interleaved builds](results/2026-12-16/native-c/interleaved.json) · [Cache trials](results/2026-12-16/native-c/driver.json) · [December 12 reference](results/2026-12-12/self-compile/README.md#examples-and-runtime)
 
 ## Portable compiler
 

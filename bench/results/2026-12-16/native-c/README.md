@@ -1,4 +1,56 @@
-# Small native builds with Clang, December 16
+# Default Clang builds, December 16
+
+## Building the compiler
+
+[Self-build measurements](selfbuild.json) · [Self-build script](selfbuild.py) · [Other three paths](../../2026-12-14/v2026.6-4/front.json)
+
+We rebuilt the 82,100 lines of Goose in `selfhost/` at `aeb051c`, including its frozen standard library and embedded native headers. All four bars in the opening chart use that input. The [upstream reference](../../2026-12-13/body-checks/front.json) used Goose v2026.6 and Clang 23.1.5. The [December 14 builds](../../2026-12-14/v2026.6-4/README.md#building-from-the-same-source-with-upstream-goose) used the profiled release compiler for Direct Wasm64 and wtime-aot.
+
+With only the runtime cached, the unprofiled compiler from this PR (`c941a32`) took **47.38 s** through Clang. It generated 61 C files, reusing the runtime and compiling 60 other files. The unchanged rebuild took **2.19 s** and reused every object. Both measurements include linking.
+
+Each Clang row is one build. The PR build ran with an estimated 13.9 logical CPUs occupied by other work, compared with 1.8 on the upstream reference and 0.0–0.5 on the two profiled paths. The estimate subtracts child CPU time from system busy time over the invocation and divides by elapsed seconds. The chart compares separate runs. Use it for scale, since compiler versions, profiling and CPU load differ.
+
+We primed the Clang runtime with `squares` and removed its program objects before building the compiler. We also deleted the executable before repeating the build with all objects cached. The driver runs the new compiler with no arguments, so we checked for its usage message and exit code 2. Outside the timer we used each new executable to rebuild the frozen sources with `--jobs 1 -O2 --wasm-memory64 --wasm-max-pages 4194304`. Both rebuilt the [reference module](../../2026-12-13/regions/native.py) byte for byte (9,892,635 bytes, SHA-256 `27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c`). This hash identifies the output of the rebuilt compiler, distinct from the initial module produced directly by the December 14 release.
+
+## Eight example programs
+
+[Interleaved timings](interleaved.json) · [Cache timings](driver.json) · [Driver script](driver.py) · [Tool and input hashes](results.json)
+
+With the runtime cached and fresh program code, the median for the default Clang driver fell **22.9%**, from **681.19 ms** to **525.41 ms**. Upstream took **306.29 ms**. Direct Wasm took **17.21 ms** and standalone x64 through wtime-aot took **51.32 ms**.
+
+The [headline comparison](interleaved.json) rotated the starting program each round and reversed direction on alternate rounds. The PR finished sooner in 31 of 48 paired builds. The one-minute load average went from 34.60 to 32.43 on 16 logical CPUs. These measurements include scheduling delays. Comparing them with the single-CPU experiment cannot establish the speedup from parallelism.
+
+![Default Clang build times by program](../../../charts/clang_default.svg)
+
+### Effect of the object cache
+
+In the [first run](driver.json), we built one example at a time in three cache states. Load rose from 22.98 to 35.52. With only the runtime cached, the PR finished sooner in 36 of 48 paired trials and had a lower median on seven of eight programs. The median across programs nevertheless rose 2.1% because different programs occupied the middle two positions. This motivated the interleaved comparison above. The empty-cache median also rose 8.1%. We kept both runs separate and included every sample.
+
+| Cache at launch | goosew before | goosew after | Upstream Goose v2026.6 |
+| --- | ---: | ---: | ---: |
+| Empty | 1,278.03 ms | 1,381.69 ms | 1,760.28 ms |
+| Runtime only | 682.34 ms | 696.62 ms | 368.80 ms |
+| Unchanged rebuild | 129.74 ms | 127.57 ms | 385.39 ms |
+
+Seven programs generated a runtime file, an entry file and one file for the program functions. `sorting` generated four function files. With the runtime cached, this left two or five files available for concurrent compilation.
+
+![Clang build time by cache state](../../../charts/clang_cache.svg)
+
+### Method
+
+We used the same two verified, unprofiled compilers as in the single-CPU experiment below, the same upstream release, Clang, standalone wtime-aot, examples and standard libraries. This time all 16 logical CPUs were available. Each build started a fresh process with `GOOSEW_DAEMON=0` and `-O2`. Each example ran six rounds, one for each ordering of the three Clang pipelines. Wasm and AOT alternated order. The interleaved comparison primed each runtime once with `squares` and removed program objects after every build. The JSON files store wall time in microseconds. The overview takes the median for each program first and then the median across those eight values.
+
+- **Empty cache** starts with a new object cache in a temporary directory for each compiler. The OS page cache can stay warm.
+- **Runtime only** keeps the compiled runtime and removes the program objects. We checked the runtime object's modification time to confirm reuse.
+- **Unchanged rebuild** removes the executable and keeps the cache. We checked that `goosew` reused every object. Upstream reuses the runtime and compiles the program again.
+
+We invoked the [native driver](../../../../selfhost/driver.goose) with `goosew SOURCE --target c --run --cc clang -O2 -o PROGRAM`. We let it choose the unit count, schedule Clang jobs and link with LLD. Linux inotify reports when the driver removes `PROGRAM.bin.units` after linking, just before it launches the binary. Wall time starts before launching the driver and stops when the observer receives this event. This includes temporary file cleanup and can include scheduling delay before the observer wakes. We then wait for execution and check stdout. The same timing boundary applies to the compiler build above.
+
+Upstream uses `goose build SOURCE --cc clang -O2`. For the two other bars we use `goosew --target wasm-direct` and `goosew --target aot-x64`, with `WTIME_AOT_BIN` selecting the same standalone compiler as the control. These three commands stop at process exit. We execute their native outputs separately. The 480 native outputs from the cache comparison and 192 from the interleaved run matched expected stdout. The 96 direct Wasm outputs matched the control hashes.
+
+## Single-CPU comparison
+
+This separate control measures what changed in the emitted C. It uses one translation unit, a cached runtime and CPU 7. It bypasses the normal split driver.
 
 On the eight README examples, median elapsed time for `goosew` plus Clang fell **17.9%**, from **265.05 ms to 217.72 ms**. Upstream Goose v2026.6 plus Clang took **135.74 ms**. The change closed **37%** of the elapsed-time gap. The candidate still took **1.60×** as long as upstream.
 
@@ -37,7 +89,7 @@ Every argument to `print` used to copy an array header to a temporary builder, r
 
 Clang also used to expand the region save and restore loops at every use, including repeated exits from the same scope. Buffer growth and copying repeated across formatters. These three helpers now compile once per C translation unit. Array indexing and push operations keep their inline fast paths.
 
-## Measurement
+## Single-CPU measurement method
 
 [Raw samples and tool hashes](results.json) · [Measurement script](measure.py)
 
@@ -74,7 +126,7 @@ A larger experiment would have the emitter select array operations by known layo
 
 ## Reproduce
 
-On Linux x86-64 with permission to count user-mode instructions, run the following from the candidate checkout. Set `UPSTREAM` to the unpacked v2026.6 directory and `WTIME_AOT` to the standalone compiler.
+Run these commands from the PR checkout on Linux x86-64 with Clang and LLD 23.1.5, GNU nm, Python 3 and permission to count user-mode instructions. The driver scripts use Linux inotify and pidfd to observe the end of compilation. Set `UPSTREAM` to the unpacked v2026.6 directory and `WTIME_AOT` to the standalone compiler.
 
 ```sh
 git worktree add --detach build/before 802074b
@@ -83,6 +135,11 @@ python3 scripts/bootstrap.py --verify
 dir=bench/results/2026-12-16/native-c
 python3 "$dir/measure.py" build/before/build/bin/goosew build/bin/goosew \
   "$UPSTREAM" "$WTIME_AOT" build/measurements.json
+python3 "$dir/driver.py" build/before/build/bin/goosew build/bin/goosew \
+  "$UPSTREAM" "$WTIME_AOT" build/driver.json --reference build/measurements.json
+python3 "$dir/driver.py" build/before/build/bin/goosew build/bin/goosew \
+  "$UPSTREAM" "$WTIME_AOT" build/interleaved.json --reference build/measurements.json --interleave
+python3 "$dir/selfbuild.py" build/bin/goosew build/selfbuild.json
 python3 bench/readme_charts.py --check
 ```
 

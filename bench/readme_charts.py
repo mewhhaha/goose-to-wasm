@@ -13,6 +13,7 @@ REBUILD = BENCH / "results/2026-12-12/self-compile"
 COLD = REBUILD.parent / "cold-tiers"
 CHECKS = BENCH / "results/2026-12-14/v2026.6-4"
 CONC = BENCH / "results/2026-12-14/higher-concurrency"
+NATIVE = BENCH / "results/2026-12-16/native-c"
 INK, MUTED, GRID = "#11273f", "#50647a", "#d9e2ec"
 # Green identifies goosew across toolchain comparisons, even where it takes longer.
 GREEN, JADE, LIME = "#16c46b", "#009c7a", "#97d638"
@@ -182,14 +183,19 @@ def scaling(title, counts, runs, maximum):
 
 def build_speed():
     builds = read(CHECKS / "front.json")
+    clang = read(NATIVE / "selfbuild.json")
+    if clang["source"] != builds["source"]:
+        raise ValueError("Different self-build inputs")
     upstream = builds["reference"]
     trials = builds["trials"]
     rows = [
         ("Direct Wasm64", "direct", (GREEN, False)),
         ("Native via wtime-aot", "aot", (GREEN, True)),
+        ("goosew + Clang", "clang", (JADE, False)),
         ("Upstream + Clang", "upstream", (BLUE, False)),
     ]
-    seconds = {"upstream": upstream["wall"]}
+    seconds = {"upstream": upstream["wall"],
+               "clang": median(t["wall"] for t in clang["trials"] if t["mode"] == "runtime")}
     for key in ("direct", "aot"):
         samples = [r["wall"] for r in trials if r["mode"] == key]
         if len(samples) != 5:
@@ -205,12 +211,14 @@ def build_speed():
     for i, (name, key, style) in enumerate(rows):
         y = 131 + i * 66
         ratio = seconds["upstream"] / seconds[key]
+        speed = f"{ratio:.1f}×" if key == "clang" else f"{ratio:.0f}×"
         body.extend([text(28, y + 6, name, 18, bold=True),
                      bar(left, y - 22, width, 44, ("#f0f5f9", False)),
                      bar(left, y - 22, width * fastest / seconds[key], 44, style),
-                     text(778, y + 7, f"{ratio:.0f}×", 22, LABEL[style[0]], True, "end"),
+                     text(778, y + 7, speed, 22, LABEL[style[0]], True, "end"),
                      text(924, y + 6, f"{seconds[key]:.2f} s", 18, bold=True, align="end")])
-    yield "selfhost_speed", svg("Building goosew from source at -O2", 306, body)
+    body.append(text(28, 381, "Separate runs on the same sources. The goosew + Clang run used a busier host.", 17, MUTED))
+    yield "selfhost_speed", svg("Building goosew from source at -O2", 402, body)
 
     folder = REBUILD.parent / "aot-jobs"
     stock, fork, worker = (("Standard", "stock", (BLUE, False)), ("Linux fork", "fork", (JADE, False)),
@@ -334,35 +342,56 @@ def cold_builds():
 
 
 def examples():
-    builds = read(BENCH / "results/2026-12-16/native-c/results.json")["examples"]
+    builds = read(NATIVE / "interleaved.json")["examples"]
+    caches = read(NATIVE / "driver.json")["examples"]
 
-    def build_ms(case, key, metric="wall_us"):
-        samples = case["builds"][key]
-        return median(sum(stage[metric] for stage in sample) for sample in samples) / 1000
+    def ms(case, key, phase="runtime"):
+        samples = case[key] if key in ("wasm", "aot") else case[key][phase]
+        return median(samples) / 1000
 
-    def rows(*keys, metric="wall_us"):
-        return [(name, [build_ms(case, key, metric) for key in keys]) for name, case in builds.items()]
+    def overall(key, phase="runtime", cases=builds):
+        return median(ms(case, key, phase) for case in cases.values())
+
+    def rows(*keys):
+        return [(name, [ms(case, key) for key in keys]) for name, case in builds.items()]
 
     yield "build_comparison", horizontal(
-        "Median build time across eight programs",
-        [(label, median(build_ms(case, key) for case in builds.values()), style) for label, key, style in [
+        "Median build time across eight programs · runtime cached",
+        [(label, overall(key), style) for label, key, style in [
             ("Direct Wasm", "wasm", (GREEN, False)),
             ("wtime-aot x64", "aot", (JADE, True)),
             ("goosew + Clang", "after", (LIME, False)),
             ("Upstream + Clang", "upstream", (MANGO, True)),
-        ]], range(0, 251, 50), "{:.2f} ms")
+        ]], range(0, 601, 100), "{:.2f} ms")
     yield "everyday_dev_loop", grouped(
         "Build time at -O2 (ms)", rows("wasm", "aot"),
-        [("Direct Wasm", (GREEN, False)), ("wtime-aot x64", (JADE, True))], range(0, 36, 5), "{:.1f}")
+        [("Direct Wasm", (GREEN, False)), ("wtime-aot x64", (JADE, True))], range(0, 121, 20), "{:.1f}")
+    keys = ["before", "after", "upstream"]
+    series = [("goosew before", (JADE, True)), ("goosew after", (LIME, False)),
+              ("Upstream Goose", (MANGO, True))]
+    yield "clang_cache", grouped(
+        "Clang build time by cache state at -O2 (ms)",
+        [(label, [overall(k, phase, caches) for k in keys]) for label, phase in [
+            ("Empty cache", "cold"), ("Runtime only", "runtime"), ("Unchanged rebuild", "repeat")]],
+        series, range(0, 2001, 400), "{:.1f}")
+    yield "clang_default", grouped(
+        "Clang build time at -O2 · runtime cached (ms)", rows(*keys),
+        series, range(0, 1001, 200), "{:.0f}")
+
+    # Keep the one-CPU control in the dated report.
+    control = read(NATIVE / "results.json")["examples"]
+
+    def cpu_ms(case, key):
+        return median(sum(stage["cpu_us"] for stage in sample) for sample in case["builds"][key]) / 1000
+
     yield "clang_builds", grouped(
         "CPU time for native builds through Clang at -O2 (ms)",
-        rows("before", "after", "upstream", metric="cpu_us"),
-        [("goosew before", (JADE, True)), ("goosew after", (LIME, False)),
-         ("Upstream Goose", (MANGO, True))], range(0, 501, 100), "{:.0f}")
+        [(name, [cpu_ms(case, key) for key in keys]) for name, case in control.items()],
+        series, range(0, 501, 100), "{:.0f}")
 
     runtime = read(REBUILD / "examples.json")["suite2_runtime"]
 
-    def ms(cases, keys):
+    def runtime_ms(cases, keys):
         return [(name, [case[k]["median_wall_s"] * 1000 for k in keys]) for name, case in cases.items()]
 
     clang = [("goosew + Clang", (LIME, False)), ("Upstream + Clang", (MANGO, True))]
@@ -370,7 +399,7 @@ def examples():
     keys = ["goosew_wtime_aot_x64", "goosew_native_o2", "upstream_v2026_6_native_o2", "goosew_wasmtime_cwasm"]
     small = {k: v for k, v in runtime.items() if k != "mandelbrot"}
     yield "program_runtime", grouped(
-        "Program runtime at -O2 (ms)", ms(small, keys), series,
+        "Program runtime at -O2 (ms)", runtime_ms(small, keys), series,
         [0, 2, 4, 6, 8, 34, 36, 38, 40, 42, 44, 46, 48], "{:.1f}", gap=(8, 34))
     yield "mandelbrot", horizontal(
         "Mandelbrot · 2048 × 2048 on one CPU",

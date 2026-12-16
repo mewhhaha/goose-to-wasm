@@ -4,7 +4,7 @@
 
 ## December 16, 2026
 
-- [Small C builds with Clang, runtime checks and a two-worker experiment](results/2026-12-16/native-c/README.md)
+- [Default Clang builds of the compiler and eight examples, cache comparisons and single-CPU controls](results/2026-12-16/native-c/README.md)
 
 ## December 14, 2026
 
