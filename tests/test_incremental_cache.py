@@ -2491,6 +2491,26 @@ class IncrementalCache(unittest.TestCase):
         self.assertEqual(hdr[:4], b"\x7fELF")
         self.assertEqual(hdr[18:20], b"\xb7\x00")
 
+    def test_split_units_ignore_comment_size_boundaries(self):
+        src = self.work / "main.goose"
+        program = "".join(f"fn add{i}(x:i64) -> i64 {{ return x + {i}; }}\n" for i in range(600))
+        program += "fn main() { var x:i64 = 0;\n"
+        program += "".join(f"x = add{i}(x);\n" for i in range(600)) + "print(x); }\n//"
+        for level in ("-O0", "-O2"):
+            reference = None
+            for size, jobs in ((47999, "1"), (48001, "4"), (96001, "1")):
+                src.write_text(program.ljust(size, "x"))
+                units = self.work / f"split-{level}-{size}"
+                result = self.run_goose(src, level, "--jobs", jobs, "--target", "c",
+                                        "--c-split-dir", units, "--c-units", "8")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                files = {path.name: path.read_bytes() for path in units.iterdir()}
+                if reference is None:
+                    reference = files
+                self.assertEqual(files.keys(), reference.keys())
+                for name in files:
+                    self.assertEqual(files[name], reference[name], (level, size, name))
+
     def test_c_split_dir_determinism_and_object_cache(self):
         """--c-split-dir emits --jobs-invariant units with stable IDs across edits and populates c-obj/."""
         helper_a = self.work / "split_a.goose"

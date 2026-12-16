@@ -6401,7 +6401,7 @@ fn cc_emit_split_units(p: Program&, split_dir: const u8[:], requested_units: i64
     }
 
     var tbl = CcSplitTable {};
-    cc_split_build_table(p, emittable, globals, needs_env, fn_bytes_total, requested_units, tbl);
+    cc_split_build_table(p, emittable, globals, needs_env, fn_start, fn_end, fn_bytes_total, requested_units, tbl);
 
     var physical: bool[>..] = [];
     if images {
