@@ -2,6 +2,10 @@
 
 [Current charts](RESULTS.md) · [Benchmark methods](README.md) · [All benchmark files](results/) · [All release files](../selfhost/results/)
 
+## December 16, 2026
+
+- [Default Clang builds of the compiler and eight examples, cache comparisons and single-CPU controls](results/2026-12-16/native-c/README.md)
+
 ## December 14, 2026
 
 - [Release `v2026.6-4` (Snapshot 93) self-build & 80-run reference benchmarks (`0.269 s` / `967×` Direct Wasm64, `0.555 s` / `470×` native x64, `0.493 s` cold FastCompile `--jobs auto`)](results/2026-12-14/v2026.6-4/README.md)

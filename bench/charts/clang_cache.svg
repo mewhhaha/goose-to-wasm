@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" aria-labelledby="title">
+<title id="title">Clang build time by cache state at -O2 (ms)</title>
+<defs><pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse">
+<path d="M-1 1L1 -1M0 10L10 0M9 11L11 9" stroke="white" stroke-opacity=".33" stroke-width="3"/>
+</pattern></defs>
+<rect x="1" y="1" width="958" height="458" rx="12" fill="white" stroke="#d9e2ec"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Clang build time by cache state at -O2 (ms)</text>
+<rect x="30.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#009c7a"/><rect x="30.00" y="62.00" width="26.00" height="17.00" rx="2" fill="url(#stripe)"/>
+<text x="65.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">goosew before</text>
+<rect x="244.50" y="62.00" width="26.00" height="17.00" rx="2" fill="#97d638"/>
+<text x="279.50" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">goosew after</text>
+<rect x="447.50" y="62.00" width="26.00" height="17.00" rx="2" fill="#ffae32"/><rect x="447.50" y="62.00" width="26.00" height="17.00" rx="2" fill="url(#stripe)"/>
+<text x="482.50" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Upstream Goose</text>
+<path d="M68.00 409.00 L938.00 409.00" stroke="#d9e2ec" stroke-width="1"/>
+<text x="58.00" y="415.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">0</text>
+<path d="M68.00 366.57 L938.00 366.57" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="372.57" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">100</text>
+<path d="M68.00 324.14 L938.00 324.14" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="330.14" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">200</text>
+<path d="M68.00 281.71 L938.00 281.71" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="287.71" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">300</text>
+<path d="M68.00 239.29 L938.00 239.29" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="245.29" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">400</text>
+<path d="M68.00 196.86 L938.00 196.86" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="202.86" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">500</text>
+<path d="M68.00 154.43 L938.00 154.43" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="160.43" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">600</text>
+<path d="M68.00 112.00 L938.00 112.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="118.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">700</text>
+<text x="213.00" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">Empty cache</text>
+<rect x="104.00" y="231.55" width="70.00" height="177.45" rx="2" fill="#009c7a"/><rect x="104.00" y="231.55" width="70.00" height="177.45" rx="2" fill="url(#stripe)"/>
+<text x="139.00" y="222.55" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">418.2</text>
+<rect x="178.00" y="230.70" width="70.00" height="178.30" rx="2" fill="#97d638"/>
+<text x="213.00" y="221.70" text-anchor="middle" font-size="16" font-weight="700" fill="#426900">420.2</text>
+<rect x="252.00" y="183.40" width="70.00" height="225.60" rx="2" fill="#ffae32"/><rect x="252.00" y="183.40" width="70.00" height="225.60" rx="2" fill="url(#stripe)"/>
+<text x="287.00" y="174.40" text-anchor="middle" font-size="16" font-weight="700" fill="#994800">531.7</text>
+<text x="503.00" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">Runtime only</text>
+<rect x="394.00" y="326.75" width="70.00" height="82.25" rx="2" fill="#009c7a"/><rect x="394.00" y="326.75" width="70.00" height="82.25" rx="2" fill="url(#stripe)"/>
+<text x="429.00" y="317.75" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">193.9</text>
+<rect x="468.00" y="337.08" width="70.00" height="71.92" rx="2" fill="#97d638"/>
+<text x="503.00" y="328.08" text-anchor="middle" font-size="16" font-weight="700" fill="#426900">169.5</text>
+<rect x="542.00" y="369.79" width="70.00" height="39.21" rx="2" fill="#ffae32"/><rect x="542.00" y="369.79" width="70.00" height="39.21" rx="2" fill="url(#stripe)"/>
+<text x="577.00" y="360.79" text-anchor="middle" font-size="16" font-weight="700" fill="#994800">92.4</text>
+<text x="793.00" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">Unchanged rebuild</text>
+<rect x="684.00" y="398.22" width="70.00" height="10.78" rx="2" fill="#009c7a"/><rect x="684.00" y="398.22" width="70.00" height="10.78" rx="2" fill="url(#stripe)"/>
+<text x="719.00" y="389.22" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">25.4</text>
+<rect x="758.00" y="397.41" width="70.00" height="11.59" rx="2" fill="#97d638"/>
+<text x="793.00" y="388.41" text-anchor="middle" font-size="16" font-weight="700" fill="#426900">27.3</text>
+<rect x="832.00" y="367.94" width="70.00" height="41.06" rx="2" fill="#ffae32"/><rect x="832.00" y="367.94" width="70.00" height="41.06" rx="2" fill="url(#stripe)"/>
+<text x="867.00" y="358.94" text-anchor="middle" font-size="16" font-weight="700" fill="#994800">96.8</text>
+</g>
+</svg>

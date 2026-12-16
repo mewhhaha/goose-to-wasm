@@ -120,6 +120,26 @@ fn main() {
                 self.assertEqual(run.returncode, 0, run.stderr)
                 self.assertEqual(run.stdout, "230 55\n")
 
+    def test_nested_print_keeps_earlier_arguments(self):
+        # The outer print buffers the original text. The format call must
+        # publish ':' before evaluating log.len for its next argument.
+        source = """
+fn record(log: u8[>..]&) -> i64 {
+    log.format(":", log.len);
+    print("inner ", log);
+    return log.len;
+}
+fn main() {
+    var log: u8[>..] = "a";
+    print("outer ", log, " ", record(log), " ", log);
+}
+"""
+        for cc in available_compilers():
+            with self.subTest(cc=cc):
+                run = self.build_and_run(source, cc, jobs=3, name="nested-print")
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertEqual(run.stdout, "inner a:2\nouter a 3 a:2\n")
+
     def test_closures_callbacks_nonlocal_and_defer(self):
         source = """
 fn apply(x: i64, f: fn(i64) -> i64) -> i64 {

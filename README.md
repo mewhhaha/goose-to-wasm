@@ -4,9 +4,11 @@
 
 **[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-4](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-4) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Benchmarks](#benchmarks)
 
-![Building goosew at -O2 took 0.27 s for Direct Wasm64 (967×), 0.55 s for native x64 via wtime-aot (470×) and 260.51 s with upstream Goose and Clang (1×)](bench/charts/selfhost_speed.svg)
+![Building goosew at -O2 took 0.27 s for Direct Wasm64, 0.55 s via wtime-aot, 12.79 s via goosew and Clang, and 260.51 s via upstream Goose and Clang in separate runs](bench/charts/selfhost_speed.svg)
 
-On this self-build, profiled `goosew` (`--jobs auto`, dual native thread pools and speculative in-process `wtime-aot` overlap) produced a native Linux x64 executable **470× faster** (`0.555 s`) than the pinned upstream Goose v2026.6 + Clang baseline (`260.51 s`), and a portable Wasm64 build **967× faster** (`0.269 s`). [Measurements and output checks](bench/results/2026-12-14/v2026.6-4/README.md#building-from-the-same-source-with-upstream-goose) cover five quiet runs per `goosew` target against the separate pinned upstream run; all three outputs rebuild the exact same Wasm64 compiler byte for byte.
+Building the same compiler sources at `-O2` took **12.79 s** with `goosew` and Clang and **260.51 s** with upstream Goose v2026.6 and Clang. The profiled `goosew` release took **0.555 s** to produce a Linux x64 executable via wtime-aot and **0.269 s** for a portable Wasm64 module.
+
+These are separate runs. The [goosew + Clang build](bench/results/2026-12-16/native-c/README.md#building-the-compiler) used an unprofiled compiler. At `-O0`, the same build took **2.12 s**. [Release measurements and reference runs](bench/results/2026-12-14/v2026.6-4/README.md#building-from-the-same-source-with-upstream-goose)
 
 ## Install
 
@@ -127,15 +129,15 @@ The chart splits engine translation from the rest of the comparison above. The [
 
 ### Building small programs
 
-Across eight examples at `-O2`, the median was **5.22 ms** for a Wasm module and **13.45 ms** for a standalone Linux x64 executable through wtime-aot. Both Clang paths produce Linux executables. Upstream refers to Goose v2026.6.
+Across eight examples at `-O2`, the median was **5.18 ms** for a Wasm module and **12.26 ms** for a Linux x64 executable via wtime-aot. With the runtime cached and fresh program code, `goosew` + Clang took **171.97 ms** and upstream Goose v2026.6 + Clang took **91.33 ms**.
 
 ![Median build times for Direct Wasm, wtime-aot x64 and the two Clang toolchains](bench/charts/build_comparison.svg)
 
-Here’s how much time each example took with the two fastest targets. The [per-program Clang comparison](bench/RESULTS.md#native-c) uses a separate scale.
+The default `goosew` driver compiles generated C files in parallel. In a separate cache comparison, an unchanged rebuild reused all compiled objects and took **27.32 ms**, including linking. [Empty caches, unchanged rebuilds and per-program Clang times](bench/RESULTS.md#native-c)
 
 ![Build times for eight examples as Wasm modules and standalone x64 executables](bench/charts/everyday_dev_loop.svg)
 
-These benchmarks used an unprofiled compiler on a Ryzen 7 7800X3D running Linux. [Raw timings, load and output checks](bench/results/2026-12-12/self-compile/README.md)
+All 16 logical CPUs were available on a Ryzen 7 7800X3D running Linux. [December 16 measurements and output checks](bench/results/2026-12-16/native-c/README.md#eight-example-programs)
 
 [**All performance charts**](bench/RESULTS.md) · [Program runtime](bench/RESULTS.md#program-runtime) · [V8 and wtime](bench/RESULTS.md#portable-compiler) · [Large projects](bench/RESULTS.md#large-projects) · [Thread scaling](bench/RESULTS.md#thread-scaling) · [Archive](bench/ARCHIVE.md)
 
