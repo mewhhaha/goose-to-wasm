@@ -67,12 +67,13 @@ fn source_path_insert(index: SourcePathIndex&, id: i64) {
     index.slots[slot] = id as i32;
 }
 fn source_path_add(index: SourcePathIndex&, start: i64, path: const u8[:]) {
+    let entry = SourcePath { start: start, length: path.len, hash: bytes_hash(path) };
     if (index.paths.len + 1) * 2 > index.slots.len {
         let size = if index.slots.len == 0 { 16 } else { index.slots.len * 2 };
         index.slots.clear(); index.slots.resize(size, -1);
         for id in 0..index.paths.len { source_path_insert(index, id); }
     }
-    index.paths.push(SourcePath { start: start, length: path.len, hash: bytes_hash(path) });
+    index.paths.push(entry);
     source_path_insert(index, index.paths.len - 1);
 }
 fn source_path_find(index: const SourcePathIndex&, pool: const u8[:], path: const u8[:]) -> i64 {
@@ -98,16 +99,24 @@ fn source_request(p: Program&, pending: SourceRequest[>..]&, seen: SourceRequest
 }
 fn source_request_normalized(p: Program&, pending: SourceRequest[>..]&, seen: SourceRequest[>..]&, seen_index: SourcePathIndex&,
                              normalized: const u8[:], token: i64, package: i64, library: bool) {
-    let id = source_path_find(seen_index, p.text, normalized);
-    if id >= 0 {
-        // A queued shared dependency must run before its new importer.
-        if seen[id].source == -1 { pending.push(seen[id]); }
-        return;
+    if seen.len > 0 {
+        // A single-file program never needs either index buffer. Insert the
+        // entry on the first import, before looking up a possible cycle.
+        if seen_index.paths.len == 0 {
+            let entry = seen[0];
+            source_path_add(seen_index, entry.start, p.text[entry.start..entry.start + entry.length]);
+        }
+        let id = source_path_find(seen_index, p.text, normalized);
+        if id >= 0 {
+            // A queued shared dependency must run before its new importer.
+            if seen[id].source == -1 { pending.push(seen[id]); }
+            return;
+        }
+        source_path_add(seen_index, p.text.len, normalized);
     }
     let start = p.text.len;
     p.text.append(normalized);
     let request = SourceRequest { start: start, length: normalized.len, token: token, package: package, index: seen.len, library: library };
-    source_path_add(seen_index, start, normalized);
     pending.push(request); seen.push(request);
 }
 fn source_package(p: Program&, packages: SourcePackage[>..]&, name: i64) -> i64 {
