@@ -44,7 +44,9 @@ struct CgCaptureRow { head: i64 = -1, tail: i64 = -1, count: i64 = 0 }
 struct CgCaptureEdge { function: i64, target: i64, cursor: i64 = -1 }
 struct CgText { data: i64, length: i64 }
 struct CgSegment { address: i64, start: i64, count: i64 }
-struct CgAbortHelper { address: i64, length: i64 }
+// Helpers discovered during lowering share the ordered tail of the function
+// index space. Workers defer requests so serial and parallel layouts agree.
+struct CgLateHelper { kind: u8, address: i64 = 0, length: i64 = 0 }
 // A private reference parameter can stay in its incoming Wasm local. Record
 // its initial store and direct slot loads until body emission has revealed
 // whether any operation requires the address of the parameter cell itself.
@@ -52,6 +54,8 @@ struct CgParameterUse { symbol: i64, start: i64, end: i64, initial: bool = false
 let CG_REQ_DATA: u8 = 0;
 let CG_REQ_ABORT: u8 = 1;
 let CG_REQ_SIGNATURE: u8 = 2;
+let CG_REQ_ALLOCATOR: u8 = 3;
+let CG_REQ_FLOAT_WRAP: u8 = 4;
 let CG_ENC_U32: u8 = 0;
 let CG_ENC_I32: u8 = 1;
 let CG_ENC_I64: u8 = 2;
@@ -86,11 +90,11 @@ struct CgModule {
     ref_cast_scan: i64 = 0,
     global_regions: i64[>..]&, region_functions: RegionFunction[>..]&, region_calls: RegionCall[>..]&,
     recent_segments: i64[64] = [0; 64],
-    region_memo: u8[>..]&, abort_helpers: CgAbortHelper[>..]&, thread_workers: i64[>..]&,
-    next_data: i64 = 1024, stack_limit: i64 = 0, thunk_count: i64 = 0, abort_base: i64 = -1,
+    region_memo: u8[>..]&, late_helpers: CgLateHelper[>..]&, thread_workers: i64[>..]&,
+    next_data: i64 = 1024, stack_limit: i64 = 0, thunk_count: i64 = 0, late_base: i64 = -1,
     region_count: i64 = 0, global_region_count: i64 = 0, regions_enabled: bool = false,
     nonlocal_returns: bool = false, ordinary_owners: bool = false, safe_refs: bool = false, omit_publications: bool = false,
-    publication_required: bool = false,
+    publication_required: bool = false, inline_aborts: bool = false,
     region_table_address: i64 = 0, host_reserve: i64 = -1, host_reserve_type: i64 = -1,
     start: i64 = -1, allocator: i64 = -1, float_wrap: i64 = -1, resolver: i64 = -1, forward_helper: i64 = -1,
     copy_both_helper: i64 = -1, copy_src_helper: i64 = -1, copy_dst_helper: i64 = -1, resolve_slice_helper: i64 = -1,
@@ -776,22 +780,34 @@ fn cg_line(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
 fn cg_diagnostic_line(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     if f.diagnostic_line >= 0 { cg_get(f, f.diagnostic_line); } else { cg_line(p, m, f, node); }
 }
-fn cg_abort_helper(m: CgModule&, address: i64, length: i64) -> i64 {
-    for item, i in m.abort_helpers {
-        if item.address == address && item.length == length { return m.abort_base + i; }
+fn cg_late_helper(m: CgModule&, kind: u8, address: i64 = 0, length: i64 = 0) -> i64 {
+    for item, i in m.late_helpers {
+        if item.kind == kind && item.address == address && item.length == length { return m.late_base + i; }
     }
-    let idx = m.abort_helpers.len;
-    m.abort_helpers.push(CgAbortHelper { address: address, length: length });
-    return m.abort_base + idx;
+    let idx = m.late_helpers.len;
+    m.late_helpers.push(CgLateHelper { kind: kind, address: address, length: length });
+    let id = m.late_base + idx;
+    if kind == CG_REQ_ALLOCATOR { m.allocator = id; }
+    if kind == CG_REQ_FLOAT_WRAP { m.float_wrap = id; }
+    return id;
+}
+fn cg_call_late_helper(m: CgModule&, f: CgBody&, kind: u8) {
+    if m.batch.active {
+        let request = cg_defer_bytes(m, kind, "");
+        wb_byte(f.code, 0x10);
+        cg_deferred_immediate(m, f, request, CG_ENC_U32);
+    } else {
+        wb_op(f.code, 0x10, cg_late_helper(m, kind));
+    }
 }
 fn cg_abort(p: Program&, m: CgModule&, f: CgBody&, node: i64, text: u8[:]) {
-    if m.abort_base >= 0 {
+    if m.late_base >= 0 && !m.inline_aborts {
         if m.batch.active {
             let request = cg_defer_bytes(m, CG_REQ_ABORT, text);
             cg_diagnostic_line(p, m, f, node); wb_byte(f.code, 0x10);
             cg_deferred_immediate(m, f, request, CG_ENC_U32);
         } else {
-            let helper = cg_abort_helper(m, cg_data(m, text), text.len);
+            let helper = cg_late_helper(m, CG_REQ_ABORT, cg_data(m, text), text.len);
             cg_diagnostic_line(p, m, f, node); wb_op(f.code, 0x10, helper);
         }
         cg_control(f, 0x00);
@@ -1036,7 +1052,7 @@ recursive fn cg_convert_slow(p: Program&, m: CgModule&, f: CgBody&, from: i64, t
     else if a == 0x7c && b == 0x7d { wb_byte(f.code, 0xb6); }
     else if (a == 0x7d || a == 0x7c) && (b == 0x7f || b == 0x7e) {
         if a == 0x7d { wb_byte(f.code, 0xbb); }
-        wb_op(f.code, 0x10, m.float_wrap);
+        cg_call_late_helper(m, f, CG_REQ_FLOAT_WRAP);
         if b == 0x7f { wb_byte(f.code, 0xa7); }
     } else if (a == 0x7f || a == 0x7e) && (b == 0x7d || b == 0x7c) {
         var opcode = 0xb2;
@@ -4604,6 +4620,7 @@ recursive fn cg_plain_declaration(p: Program&, m: CgModule&, f: CgBody&, node: i
     }
     cg_symbol_address(p, m, f, symbol, node); let address = cg_save(f, wa());
     if n.right < 0 { cg_default_storage(p, m, f, n.type_id, address, node); return; }
+    if (p.symbols[symbol].flags & S_GLOBAL) != 0 && cg_try_global_byte_fill(p, f, n.right, n.type_id, address) { return; }
     if cg_try_const_array_copy(p, m, f, n.right, n.type_id, address) { return; }
     if (p.symbols[symbol].flags & S_GLOBAL) == 0 && cg_plain_fixed_aggregate(p, n.type_id) {
         cg_emit_into_dest(p, m, f, n.right, n.type_id, address, true); return;
@@ -9590,7 +9607,66 @@ fn cg_slot_layout(p: Program&, m: CgModule&, function: i64, function_index: i64,
     if slot_base < 0 { while slot_count <= binding_count * 2 { slot_count *= 2; } }
     return slot_base, slot_count;
 }
+// Specialize only the compiler's built-in equality for two plain, live byte
+// slices. Keep checked, forwarded, user-defined and non-byte comparisons on
+// the ordinary lowering path.
+fn cg_byte_equality(p: Program&, m: CgModule&, function: i64, body: u8[>..]&) -> bool {
+    if function < 0 || p.optimization < 2 || p.debug || !m.safe_refs || m.nonlocal_returns { return false; }
+    let n: const Node& = p.nodes[function];
+    if (n.flags & F_SYNTHETIC) == 0 || n.aux != T_EQ || n.first < 0 || cg_result_type(p, function) != TYPE_BOOL { return false; }
+    let second = p.nodes[n.first].next;
+    if second < 0 || p.nodes[second].next >= 0 || cg_capture_count(m, function) != 0 { return false; }
+    for param in [n.first, second] {
+        let id = p.nodes[param].type_id;
+        if cg_type_kind(p, id) != TY_SLICE { return false; }
+        let t: const Type& = p.types[id];
+        if t.element != TYPE_U8 || t.storage != 0 || t.length_storage >= 0 || t.pool >= 0 ||
+           t.size != 2 * wa_bytes() || (t.flags & ~TF_CONST) != 0 { return false; }
+    }
+
+    // Locals 2 and 3 are the two pointers, 4 is the remaining byte count.
+    // Branch out of the outer block on any mismatch. Each load is guarded
+    // by the remaining length, including the unaligned final word.
+    body.clear();
+    wb_u(body, 1); wb_u(body, 3); wb_byte(body, wa());
+    wb_pair(body, 0x02, 0x40);
+    wb_op(body, 0x20, 0); ws_len(body); wb_op(body, 0x22, 4);
+    wb_op(body, 0x20, 1); ws_len(body); wa_op(body, 0x47); wb_op(body, 0x0d, 0);
+    wb_op(body, 0x20, 4); wa_op(body, 0x45); wb_pair(body, 0x04, 0x40);
+    wb_i32(body, 1); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
+    for i in 0..2 { wb_op(body, 0x20, i); ws_ptr(body); wb_op(body, 0x21, i + 2); }
+
+    // Only the eight-byte step loops. Each smaller load can occur at most
+    // once, so a seven-byte tail needs three comparisons instead of seven.
+    for step in [8, 4, 2, 1] {
+        let depth = if step == 8 { 1 } else { 0 };
+        wb_pair(body, 0x02, 0x40);
+        if step == 8 { wb_pair(body, 0x03, 0x40); }
+        wb_op(body, 0x20, 4);
+        if step == 1 { wa_op(body, 0x45); }
+        else { wa_const(body, step); wa_op(body, 0x49); }
+        wb_op(body, 0x0d, depth);
+        let load = if step == 8 { 0x29 } else if step == 4 { 0x28 } else if step == 2 { 0x2f } else { 0x2d };
+        for i in 2..4 { wb_op(body, 0x20, i); wb_mem(body, load, 0, 0); }
+        wb_byte(body, if step == 8 { 0x52 } else { 0x47 });
+        wb_op(body, 0x0d, depth + 1);
+        if step > 1 {
+            for i in 2..4 { wb_op(body, 0x20, i); wa_add(body, step); wb_op(body, 0x21, i); }
+            wb_op(body, 0x20, 4); wa_const(body, step); wa_op(body, 0x6b); wb_op(body, 0x21, 4);
+        }
+        if step == 8 { wb_op(body, 0x0c, 0); wb_byte(body, 0x0b); }
+        wb_byte(body, 0x0b);
+    }
+    wb_i32(body, 1); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
+    wb_i32(body, 0); wb_byte(body, 0x0b);
+    return true;
+}
 fn cg_emit_function(p: Program&, m: CgModule&, function: i64, function_index: i64, elements: bool, slots: CgSlot[>..]&, scratch: CgEmitScratch&) {
+    if !elements && cg_byte_equality(p, m, function, scratch.body) {
+        if m.batch.active { m.batch.failed = false; m.batch.publishes = false; m.batch.region_own = 0; }
+        else { m.region_functions[function_index].own = 0; }
+        return;
+    }
     let slot_base, slot_count = cg_slot_layout(p, m, function, function_index, elements);
     slots.clear(); slots.resize(slot_count, CgSlot {});
     m.batch.parameter_uses_len = 0;
@@ -10676,7 +10752,7 @@ fn cg_allocate(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
             cg_body_fail(p, f, node, "wasm: unexpected heap allocation in arena-local function without heap mark");
             return;
         }
-        wb_op(f.code, 0x10, m.allocator); return;
+        cg_call_late_helper(m, f, CG_REQ_ALLOCATOR); return;
     }
     cg_ensure_frame(f);
     // Takes an address-sized byte count, leaves an address.
@@ -12304,7 +12380,7 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool) {
     }
     cg_propagate_captures(p, m, capture_edges);
     for capture in m.captures { p.symbols[capture.symbol].flags |= CG_ADDRESS_TAKEN; }
-    m.start = m.imports.len + m.functions.len; m.allocator = m.start + 1; m.float_wrap = m.start + 2;
+    m.start = m.imports.len + m.functions.len;
     if m.pool_global < 0 { m.regions_enabled = ps.region_ok && ps.region_owns; }
     for index in 0..ordinary_count {
         if !m.functions[index].arena_local { continue; }
@@ -12335,12 +12411,12 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool) {
     if !m.regions_enabled {
         for ty in p.types {
             if ty.kind != TY_ARRAY || ty.array_kind != A_GROW && ty.array_kind != A_GROWSHRINK { continue; }
-            if !cg_unforwarded_module(p, m) { m.resolver = m.start + 3; m.forward_helper = m.start + 4; }
+            if !cg_unforwarded_module(p, m) { m.resolver = m.start + 1; m.forward_helper = m.start + 2; }
             break;
         }
     }
     if m.pool_global >= 0 { m.pool_global = 5; if m.resolver >= 0 { m.pool_global = 9; } }
-    var thunk_base = m.start + 3;
+    var thunk_base = m.start + 1;
     if m.resolver >= 0 {
         thunk_base += 2;
         if p.optimization == 0 {
@@ -12905,7 +12981,7 @@ fn cg_watch_module_hash(p: Program&, m: const CgModule&) -> u64, u64 {
                      (if p.region_stats { 256 } else { 0 }));
     cache_sp_i64(sp, p.initial_pages);
     cache_sp_i64(sp, p.maximum_pages);
-    cache_sp_i64(sp, m.stack_limit); cache_sp_i64(sp, m.thunk_count); cache_sp_i64(sp, m.abort_base);
+    cache_sp_i64(sp, m.stack_limit); cache_sp_i64(sp, m.thunk_count); cache_sp_i64(sp, m.late_base);
     cache_sp_i64(sp, m.region_count); cache_sp_i64(sp, m.global_region_count);
     cache_sp_i64(sp, m.region_table_address); cache_sp_i64(sp, m.host_reserve); cache_sp_i64(sp, m.host_reserve_type);
     cache_sp_i64(sp, m.start); cache_sp_i64(sp, m.allocator); cache_sp_i64(sp, m.float_wrap);
@@ -13050,9 +13126,10 @@ fn cg_resolve_wasm_requests(m: CgModule&, reqs: CgDeferredReq[:], payload: u8[:]
         let bytes = payload[start..start + req.payload_len];
         var value = 0;
         if req.kind == CG_REQ_SIGNATURE { value = cg_intern_signature(m, bytes); }
+        else if req.kind == CG_REQ_ALLOCATOR || req.kind == CG_REQ_FLOAT_WRAP { value = cg_late_helper(m, req.kind); }
         else {
             value = cg_data(m, bytes);
-            if req.kind == CG_REQ_ABORT { value = cg_abort_helper(m, value, bytes.len); }
+            if req.kind == CG_REQ_ABORT { value = cg_late_helper(m, CG_REQ_ABORT, value, bytes.len); }
         }
         resolved.push(value);
     }
@@ -13291,6 +13368,11 @@ fn cg_emit_batch_bodies(p: Program&, m: CgModule&, buckets: WasmBatchOut[:], beg
             }
             m.batch.reqs_len = 0; m.batch.payload_len = 0; m.batch.fixups_len = 0; m.batch.calls_len = 0; m.batch.parameter_uses_len = 0;
             m.batch.ext_line_cnt = 0; m.batch.ext_ovf_cnt = 0;
+            if !item.elements && cg_byte_equality(p, m, item.node, sc_body) {
+                m.batch.failed = false; m.batch.publishes = false; m.batch.region_own = 0;
+                cg_save_wasm_body(m.batch, bucket, i, cursor, sc_body);
+                continue;
+            }
             let slot_base, slot_count = cg_slot_layout(p, m, item.node, index, item.elements);
             slots.clear(); slots.resize(slot_count, CgSlot {});
             sc_events.clear(); sc_code.clear(); sc_locals.clear(); sc_addresses.clear();
@@ -13648,7 +13730,7 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
         var capture_rows: CgCaptureRow[>..] = []; var capture_row_by_node: i64[>..] = []; var capture_pair_slots: i64[>..] = [];
         var signatures: CgSignature[>..] = []; var signature_bytes: u8[>..] = []; var signature_slots: i64[>..] = [];
         var segments: CgSegment[>..] = []; var segment_slots: i64[>..] = []; var data: u8[>..] = []; var globals: i64[>..] = []; var global_symbols: i64[>..] = []; var global_regions: i64[>..] = []; var region_functions: RegionFunction[>..] = []; var region_calls: RegionCall[>..] = [];
-        var region_memo: u8[>..] = []; var abort_helpers: CgAbortHelper[>..] = [];
+        var region_memo: u8[>..] = []; var late_helpers: CgLateHelper[>..] = [];
         var thread_workers: i64[>..] = [];
         var binding_next: i64[>..] = [];
         var parameter_uses: CgParameterUse[>..] = [];
@@ -13656,17 +13738,17 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
         let batch = CgBatchScratch { parameter_uses: parameter_uses, reqs: reqs, payload: payload, fixups: fixups, calls: calls };
         var m = CgModule { batch: batch, functions: functions, functions_by_symbol: functions_by_symbol, captures: captures, imports: imports,
             capture_rows: capture_rows, capture_row_by_node: capture_row_by_node, capture_pair_slots: capture_pair_slots,
-            signatures: signatures, signature_bytes: signature_bytes, signature_slots: signature_slots, segments: segments, segment_slots: segment_slots, data: data, globals: globals, global_symbols: global_symbols, symbol_next: binding_next, global_regions: global_regions, region_functions: region_functions, region_calls: region_calls, region_memo: region_memo, abort_helpers: abort_helpers,
+            signatures: signatures, signature_bytes: signature_bytes, signature_slots: signature_slots, segments: segments, segment_slots: segment_slots, data: data, globals: globals, global_symbols: global_symbols, symbol_next: binding_next, global_regions: global_regions, region_functions: region_functions, region_calls: region_calls, region_memo: region_memo, late_helpers: late_helpers,
             thread_workers: thread_workers,
             stack_limit: (p.maximum_pages * 65536 / 2) & -8 };
         defer { cg_types.clear(); }
         cg_cur_allow_publications = allow_publications;
         cg_collect(p, m, allow_publications); if p.diagnostics.len > 0 { opt_deferred_clear(); return; }
         cg_compute_header_pure(p, m);
-        var body_count = m.functions.len + m.thunk_count + 3; if m.resolver >= 0 { body_count += 2; } if m.copy_both_helper >= 0 { body_count += 3; } if m.resolve_slice_helper >= 0 { body_count += 1; } if m.header_helper >= 0 { body_count++; } if m.prefix_helper >= 0 { body_count++; }
+        var body_count = m.functions.len + m.thunk_count + 1; if m.resolver >= 0 { body_count += 2; } if m.copy_both_helper >= 0 { body_count += 3; } if m.resolve_slice_helper >= 0 { body_count += 1; } if m.header_helper >= 0 { body_count++; } if m.prefix_helper >= 0 { body_count++; }
         if m.empty_region >= 0 { body_count++; } if m.append_bytes >= 0 { body_count++; } if m.extend_memory >= 0 { body_count++; } if m.frame_alloc >= 0 { body_count++; }
         if m.raw_append >= 0 { body_count++; } if m.owner_view >= 0 { body_count++; } if m.update_length >= 0 { body_count++; } if m.spans_alloc >= 0 { body_count += 10; } if m.spc_place >= 0 { body_count += 11; } if m.host_reserve >= 0 { body_count++; } if m.has_threads { body_count += 2; }
-        m.abort_base = m.imports.len + body_count;
+        m.late_base = m.imports.len + body_count;
         if (p.jobs > 1 && m.functions.len >= 64) || (cg_ws_want_capture && p.jobs >= 1 && m.functions.len >= 1) {
             if opt_deferred_active { opt_finish_deferred_bounds_serial(p); }
             if cg_emit_parallel(p, m, out, body_count, ws_store) && !retried_cache {
@@ -13692,8 +13774,9 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
 fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, bodies: u8[>..]&,
                     offsets: const i64[:], buckets: WasmBatchOut[:], cache_fixup_vals: const i64[:]) {
     var body: u8[>..] = [];
-    body.clear(); cg_allocator_body(body); wb_u(bodies, body.len); wb_raw(bodies, body);
-    body.clear(); cg_float_wrap_body(body); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // These hand-written bodies call the allocator directly, even when no
+    // user function needs it. Other helpers use the ordinary lowering path.
+    if m.resolver >= 0 || m.spans_alloc >= 0 { cg_late_helper(m, CG_REQ_ALLOCATOR); }
     if m.resolver >= 0 {
         body.clear(); cg_resolver_body(body); wb_u(bodies, body.len); wb_raw(bodies, body);
         body.clear(); cg_forward_helper_body(m, body); wb_u(bodies, body.len); wb_raw(bodies, body);
@@ -13722,7 +13805,7 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
         }
         if m.header_helper >= 0 { body.clear(); cg_header_publish_body(body); wb_u(bodies, body.len); wb_raw(bodies, body); }
         if m.prefix_helper >= 0 { body.clear(); cg_prefix_mapping_body(body); wb_u(bodies, body.len); wb_raw(bodies, body); }
-        let saved_abort = m.abort_base; m.abort_base = -1;
+        m.inline_aborts = true;
         if m.empty_region >= 0 { cg_emit_helper(p, m, bodies, body, 11, false, m.empty_region); }
         if m.append_bytes >= 0 { cg_emit_helper(p, m, bodies, body, 11, false, m.append_bytes); }
         if m.extend_memory >= 0 { cg_emit_helper(p, m, bodies, body, 11, false, m.extend_memory); }
@@ -13744,19 +13827,26 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
             cg_emit_packet_alloc(p, m, bodies, body);
             cg_emit_worker_entry(p, m, bodies, body);
         }
-        m.abort_base = saved_abort;
-    for ah in m.abort_helpers {
-        body.clear(); wb_u(body, 0); wa_const(body, ah.address); wb_i32(body, ah.length);
-        wb_op(body, 0x20, 0); wb_op(body, 0x10, CG_ABORT); wb_byte(body, 0); wb_byte(body, 0x0b);
+        m.inline_aborts = false;
+    var has_abort = false;
+    for ah in m.late_helpers {
+        body.clear();
+        if ah.kind == CG_REQ_ALLOCATOR { cg_allocator_body(body); }
+        else if ah.kind == CG_REQ_FLOAT_WRAP { cg_float_wrap_body(body); }
+        else {
+            has_abort = true;
+            wb_u(body, 0); wa_const(body, ah.address); wb_i32(body, ah.length);
+            wb_op(body, 0x20, 0); wb_op(body, 0x10, CG_ABORT); wb_byte(body, 0); wb_byte(body, 0x0b);
+        }
         wb_u(bodies, body.len); wb_raw(bodies, body);
     }
-    let total_bodies = body_count + m.abort_helpers.len;
+    let total_bodies = body_count + m.late_helpers.len;
     cg_bound_regions(p, m); cg_layout_regions(p, m);
     if m.next_data >= m.stack_limit { cg_fail(p, -1, "wasm: static storage overlaps the activation arena"); }
     if p.diagnostics.len > 0 { return; }
     let start_signature = cg_sig_str(m, ">");
-    let allocator_signature = cg_sig_str(m, "a>a");
-    let wrap_signature = cg_sig_str(m, "f>6");
+    let allocator_signature = if m.allocator >= 0 { cg_sig_str(m, "a>a") } else { -1 };
+    let wrap_signature = if m.float_wrap >= 0 { cg_sig_str(m, "f>6") } else { -1 };
     let forward_signature = if m.forward_helper >= 0 { cg_sig_str(m, "aaa>") } else { -1 };
     let header_signature = if m.header_helper >= 0 { cg_sig_str(m, "aa>") } else { -1 };
     let prefix_signature = if m.prefix_helper >= 0 { cg_sig_str(m, "aa>a") } else { -1 };
@@ -13785,7 +13875,7 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
     let packet_alloc_signature = if m.has_threads { cg_sig_str(m, "i>a") } else { -1 };
     let worker_entry_signature = if m.has_threads { cg_sig_str(m, "iai>") } else { -1 };
     let resolve_slice_signature = if m.resolve_slice_helper >= 0 { cg_sig_str(m, "s>s") } else { -1 };
-    let abort_signature = if m.abort_helpers.len > 0 { cg_sig_str(m, "i>") } else { -1 };
+    let abort_signature = if has_abort { cg_sig_str(m, "i>") } else { -1 };
     let out_mark = out.len;
     for b in [0, 97, 115, 109, 1, 0, 0, 0] { out.push(b as u8); }
     var section: u8[>..] = [];
@@ -13799,9 +13889,14 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
     wb_section(out, 2, section); section.clear();
     wb_u(section, total_bodies); for item in m.functions { wb_u(section, item.signature); }
     wb_u(section, start_signature);
-    wb_u(section, allocator_signature); wb_u(section, wrap_signature); if m.resolver >= 0 { wb_u(section, allocator_signature); wb_u(section, forward_signature); } if m.copy_both_helper >= 0 { wb_u(section, forward_signature); wb_u(section, forward_signature); wb_u(section, forward_signature); } if m.resolve_slice_helper >= 0 { wb_u(section, resolve_slice_signature); } if m.header_helper >= 0 { wb_u(section, header_signature); } if m.prefix_helper >= 0 { wb_u(section, prefix_signature); }
+    if m.resolver >= 0 { wb_u(section, allocator_signature); wb_u(section, forward_signature); } if m.copy_both_helper >= 0 { wb_u(section, forward_signature); wb_u(section, forward_signature); wb_u(section, forward_signature); } if m.resolve_slice_helper >= 0 { wb_u(section, resolve_slice_signature); } if m.header_helper >= 0 { wb_u(section, header_signature); } if m.prefix_helper >= 0 { wb_u(section, prefix_signature); }
     if m.empty_region >= 0 { wb_u(section, region_signature); } if m.append_bytes >= 0 { wb_u(section, append_bytes_signature); } if m.extend_memory >= 0 { wb_u(section, region_signature); } if m.frame_alloc >= 0 { wb_u(section, frame_alloc_signature); }
-    if m.raw_append >= 0 { wb_u(section, append_signature); } if m.owner_view >= 0 { wb_u(section, view_signature); } if m.update_length >= 0 { wb_u(section, update_signature); } if m.spans_alloc >= 0 { wb_u(section, allocator_signature); wb_u(section, sp_new_sig); wb_u(section, sp_fix_sig); wb_u(section, sp_del_sig); wb_u(section, sp_fix_sig); wb_u(section, sp_near_sig); wb_u(section, sp_near_sig); wb_u(section, sp_alloc_sig); wb_u(section, sp_near_sig); wb_u(section, sp_regrow_sig); } if m.spc_place >= 0 { wb_u(section, spc_push_sig); wb_u(section, spc_new_sig); wb_u(section, spc_fix_sig); wb_u(section, spc_del_sig); wb_u(section, spc_ins_sig); wb_u(section, spc_near_sig); wb_u(section, spc_near_sig); wb_u(section, spc_place_sig); wb_u(section, spc_near_sig); wb_u(section, spc_regrow_sig); wb_u(section, spc_trim_sig); } for item in m.functions { if item.table_index >= 0 { wb_u(section, item.closure_signature); } } if m.host_reserve >= 0 { wb_u(section, reserve_signature); } if m.has_threads { wb_u(section, packet_alloc_signature); wb_u(section, worker_entry_signature); } for _ in m.abort_helpers { wb_u(section, abort_signature); }
+    if m.raw_append >= 0 { wb_u(section, append_signature); } if m.owner_view >= 0 { wb_u(section, view_signature); } if m.update_length >= 0 { wb_u(section, update_signature); } if m.spans_alloc >= 0 { wb_u(section, allocator_signature); wb_u(section, sp_new_sig); wb_u(section, sp_fix_sig); wb_u(section, sp_del_sig); wb_u(section, sp_fix_sig); wb_u(section, sp_near_sig); wb_u(section, sp_near_sig); wb_u(section, sp_alloc_sig); wb_u(section, sp_near_sig); wb_u(section, sp_regrow_sig); } if m.spc_place >= 0 { wb_u(section, spc_push_sig); wb_u(section, spc_new_sig); wb_u(section, spc_fix_sig); wb_u(section, spc_del_sig); wb_u(section, spc_ins_sig); wb_u(section, spc_near_sig); wb_u(section, spc_near_sig); wb_u(section, spc_place_sig); wb_u(section, spc_near_sig); wb_u(section, spc_regrow_sig); wb_u(section, spc_trim_sig); } for item in m.functions { if item.table_index >= 0 { wb_u(section, item.closure_signature); } } if m.host_reserve >= 0 { wb_u(section, reserve_signature); } if m.has_threads { wb_u(section, packet_alloc_signature); wb_u(section, worker_entry_signature); }
+    for helper in m.late_helpers {
+        let sig = if helper.kind == CG_REQ_ALLOCATOR { allocator_signature }
+                  else if helper.kind == CG_REQ_FLOAT_WRAP { wrap_signature } else { abort_signature };
+        wb_u(section, sig);
+    }
     wb_section(out, 3, section); section.clear();
     wb_u(section, 1); wb_byte(section, 0x70); wb_byte(section, 0); wb_u(section, m.thunk_count); wb_section(out, 4, section); section.clear();
     var initial_pages = p.initial_pages; let static_pages = (m.next_data + 65535) / 65536;
@@ -13853,13 +13948,20 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
     }
     wb_section(out, 11, section); section.clear();
     if p.debug {
-        var name_count = m.imports.len + m.functions.len + 3; if m.host_reserve >= 0 { name_count++; } if m.has_threads { name_count += 2; }
+        var name_count = m.imports.len + m.functions.len + 1;
+        if m.allocator >= 0 { name_count++; }
+        if m.float_wrap >= 0 { name_count++; }
+        if m.host_reserve >= 0 { name_count++; } if m.has_threads { name_count += 2; }
         wb_name(section, "name"); var names: u8[>..] = []; wb_u(names, name_count);
         for item, i in m.imports { wb_u(names, i); if item.host >= 0 { wb_name(names, cg_host_name(item.host)); } else { wb_name(names, external_name(p, p.symbols[item.symbol].node)); } }
         for item in m.functions { wb_u(names, item.index); wb_name(names, token_text(p, p.nodes[item.node].token)); }
-        wb_u(names, m.start); wb_name(names, "_start"); wb_u(names, m.allocator); wb_name(names, "goose.allocate"); wb_u(names, m.float_wrap); wb_name(names, "goose.float_wrap");
+        wb_u(names, m.start); wb_name(names, "_start");
         if m.host_reserve >= 0 { wb_u(names, m.host_reserve); wb_name(names, "goose.reserve"); }
         if m.has_threads { wb_u(names, m.packet_alloc); wb_name(names, "goose.packet_alloc"); wb_u(names, m.worker_entry); wb_name(names, "goose.worker"); }
+        for helper, i in m.late_helpers {
+            if helper.kind == CG_REQ_ALLOCATOR { wb_u(names, m.late_base + i); wb_name(names, "goose.allocate"); }
+            if helper.kind == CG_REQ_FLOAT_WRAP { wb_u(names, m.late_base + i); wb_name(names, "goose.float_wrap"); }
+        }
         wb_byte(section, 1); wb_u(section, names.len); wb_raw(section, names); wb_section(out, 0, section);
     }
     if p.diagnostics.len > 0 { out.resize(out_mark, 0); }
@@ -13870,7 +13972,7 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
 // ============================================================================
 struct CgWsMeta {
     start_binding: i64 = -1, start_binding_count: i64 = 0, ref_cast_scan: i64 = 0,
-    next_data: i64 = 1024, stack_limit: i64 = 0, thunk_count: i64 = 0, abort_base: i64 = -1,
+    next_data: i64 = 1024, stack_limit: i64 = 0, thunk_count: i64 = 0, late_base: i64 = -1,
     region_count: i64 = 0, global_region_count: i64 = 0, regions_enabled: bool = false,
     nonlocal_returns: bool = false, ordinary_owners: bool = false, safe_refs: bool = false, omit_publications: bool = false,
     region_table_address: i64 = 0, host_reserve: i64 = -1, host_reserve_type: i64 = -1,
@@ -13941,7 +14043,7 @@ root struct CgWsModuleStore {
     global_regions: i64[>..] = [],
     region_functions: RegionFunction[>..] = [],
     region_memo: u8[>..] = [],
-    abort_helpers: CgAbortHelper[>..] = [],
+    late_helpers: CgLateHelper[>..] = [],
     type_reg: u8[>..] = [],
 }
 // Staging copy of ps.type_reg populated by cg_collect when cg_ws_want_capture is true.
@@ -13963,7 +14065,7 @@ var cg_ws_src_ext_ovf: u8[>..] = [];
 var cg_ws_ext_overflow: bool = false;
 
 var cg_ws_seg_first_fn: i32[>..] = [];
-var cg_ws_abort_first_fn: i32[>..] = [];
+var cg_ws_helper_first_fn: i32[>..] = [];
 var cg_ws_sig_first_fn: i32[>..] = [];
 var cg_ws_fn_res_off: i32[>..] = [];
 var cg_ws_fn_res_len: i32[>..] = [];
@@ -14034,14 +14136,14 @@ fn cg_ws_clear(store: CgWsModuleStore&) {
     store.segments.clear(); store.segment_slots.clear(); store.data.clear();
     store.globals.clear(); store.symbol_next.clear();
     store.global_regions.clear(); store.region_functions.clear();
-    store.region_memo.clear(); store.abort_helpers.clear(); store.type_reg.clear();
+    store.region_memo.clear(); store.late_helpers.clear(); store.type_reg.clear();
     cg_ws_type_reg.clear();
     cg_ws_fn_hflags.clear(); cg_ws_fn_off.clear(); cg_ws_fn_len.clear();
     cg_ws_fn_base_line.clear(); cg_ws_fn_has_line_fix.clear();
     cg_ws_by_node.clear(); cg_ws_elem_by_node.clear();
     cg_ws_src_fn_first.clear(); cg_ws_src_fn_cnt.clear(); cg_ws_src_fns.clear();
     cg_ws_ext_lines.clear(); cg_ws_src_ext_ovf.clear(); cg_ws_ext_overflow = false;
-    cg_ws_seg_first_fn.clear(); cg_ws_abort_first_fn.clear(); cg_ws_sig_first_fn.clear();
+    cg_ws_seg_first_fn.clear(); cg_ws_helper_first_fn.clear(); cg_ws_sig_first_fn.clear();
     cg_ws_fn_res_off.clear(); cg_ws_fn_res_len.clear(); cg_ws_res_ids.clear();
     cg_ws_fn_reg_own.clear(); cg_ws_fn_rcall_off.clear(); cg_ws_fn_rcall_len.clear();
     cg_ws_rcalls.clear(); cg_ws_start_rcalls.clear(); cg_ws_wasm.clear();
@@ -14103,7 +14205,7 @@ fn cg_ws_push_ext_line(tok: i32, orig_line: i32, sid: i32) {
 
 fn cg_ws_begin_pack_capture(p: const Program&, m: const CgModule&) {
     cg_ws_seg_first_fn.clear(); cg_ws_seg_first_fn.resize(m.segments.len, -1);
-    cg_ws_abort_first_fn.clear(); cg_ws_abort_first_fn.resize(m.abort_helpers.len, -1);
+    cg_ws_helper_first_fn.clear(); cg_ws_helper_first_fn.resize(m.late_helpers.len, -1);
     cg_ws_sig_first_fn.clear(); cg_ws_sig_first_fn.resize(m.signatures.len, -1);
     cg_ws_fn_res_off.clear(); cg_ws_fn_res_off.resize(m.functions.len, 0);
     cg_ws_fn_res_len.clear(); cg_ws_fn_res_len.resize(m.functions.len, 0);
@@ -14138,6 +14240,11 @@ fn cg_ws_resolve_capture(m: CgModule&, index: i64, reqs: CgDeferredReq[:], paylo
                 cg_ws_sig_first_fn.resize(value + 1, index as i32);
             }
             cg_ws_push_unique_res(cg_ws_res_ids, res_start, (value << 2) | 2);
+        } else if req.kind == CG_REQ_ALLOCATOR || req.kind == CG_REQ_FLOAT_WRAP {
+            value = cg_late_helper(m, req.kind);
+            let id = value - m.late_base;
+            if id >= cg_ws_helper_first_fn.len { cg_ws_helper_first_fn.resize(id + 1, index as i32); }
+            cg_ws_push_unique_res(cg_ws_res_ids, res_start, (id << 2) | 1);
         } else {
             let segs_before = m.segments.len;
             value = cg_data(m, bytes);
@@ -14147,10 +14254,10 @@ fn cg_ws_resolve_capture(m: CgModule&, index: i64, reqs: CgDeferredReq[:], paylo
             }
             cg_ws_push_unique_res(cg_ws_res_ids, res_start, (seg_id << 2) | 0);
             if req.kind == CG_REQ_ABORT {
-                value = cg_abort_helper(m, value, bytes.len);
-                let ah_id = value - m.abort_base;
-                if ah_id >= cg_ws_abort_first_fn.len {
-                    cg_ws_abort_first_fn.resize(ah_id + 1, index as i32);
+                value = cg_late_helper(m, CG_REQ_ABORT, value, bytes.len);
+                let ah_id = value - m.late_base;
+                if ah_id >= cg_ws_helper_first_fn.len {
+                    cg_ws_helper_first_fn.resize(ah_id + 1, index as i32);
                 }
                 cg_ws_push_unique_res(cg_ws_res_ids, res_start, (ah_id << 2) | 1);
             }
@@ -14167,7 +14274,7 @@ fn cg_ws_finalize_capture(p: const Program&, m: const CgModule&, store: CgWsModu
     cg_ws_meta.start_binding = m.start_binding; cg_ws_meta.start_binding_count = m.start_binding_count;
     cg_ws_meta.ref_cast_scan = m.ref_cast_scan;
     cg_ws_meta.next_data = m.next_data; cg_ws_meta.stack_limit = m.stack_limit;
-    cg_ws_meta.thunk_count = m.thunk_count; cg_ws_meta.abort_base = m.abort_base;
+    cg_ws_meta.thunk_count = m.thunk_count; cg_ws_meta.late_base = m.late_base;
     cg_ws_meta.region_count = m.region_count; cg_ws_meta.global_region_count = m.global_region_count;
     cg_ws_meta.regions_enabled = m.regions_enabled;
     cg_ws_meta.nonlocal_returns = m.nonlocal_returns; cg_ws_meta.ordinary_owners = m.ordinary_owners;
@@ -14207,14 +14314,14 @@ fn cg_ws_finalize_capture(p: const Program&, m: const CgModule&, store: CgWsModu
     store.global_regions.clear(); store.global_regions.append(m.global_regions);
     store.region_functions.clear(); store.region_functions.append(m.region_functions);
     store.region_memo.clear(); store.region_memo.append(m.region_memo);
-    store.abort_helpers.clear(); store.abort_helpers.append(m.abort_helpers);
+    store.late_helpers.clear(); store.late_helpers.append(m.late_helpers);
     store.type_reg.clear(); store.type_reg.append(cg_ws_type_reg);
     cg_ws_type_reg.clear();
 
-    // Any segments/aborts/signatures created by _start, helpers, or cg_layout_regions get first_fn = functions.len.
+    // Any segments/helpers/signatures created by _start, helpers, or cg_layout_regions get first_fn = functions.len.
     let tail_fn = m.functions.len as i32;
     if m.segments.len > cg_ws_seg_first_fn.len { cg_ws_seg_first_fn.resize(m.segments.len, tail_fn); }
-    if m.abort_helpers.len > cg_ws_abort_first_fn.len { cg_ws_abort_first_fn.resize(m.abort_helpers.len, tail_fn); }
+    if m.late_helpers.len > cg_ws_helper_first_fn.len { cg_ws_helper_first_fn.resize(m.late_helpers.len, tail_fn); }
     if m.signatures.len > cg_ws_sig_first_fn.len { cg_ws_sig_first_fn.resize(m.signatures.len, tail_fn); }
 
     // Ensure cg_ws_fn_hflags covers .elements twins too (twins aren't prescanned; hflags = 0).
@@ -14451,8 +14558,8 @@ fn cg_ws_commit_patch(p: const Program&, store: CgWsModuleStore&, cg_sym_ids: i3
 }
 
 // Read-only resolution of deferred requests against baseline CgModule tables.
-// Returns false if any request would require allocating a new segment, abort helper, or signature.
-fn cg_ws_resolve_ro(store: const CgWsModuleStore&, abort_base: i64, reqs: const CgDeferredReq[:], payload: const u8[:],
+// Returns false if any request would require allocating a new segment, helper, or signature.
+fn cg_ws_resolve_ro(store: const CgWsModuleStore&, late_base: i64, reqs: const CgDeferredReq[:], payload: const u8[:],
                     resolved: i64[>..]&, out_res: i64[>..]&) -> bool {
     resolved.clear();
     out_res.clear();
@@ -14473,6 +14580,11 @@ fn cg_ws_resolve_ro(store: const CgWsModuleStore&, abort_base: i64, reqs: const 
             let sig_id = found - 1;
             resolved.push(sig_id);
             cg_ws_push_unique_res(out_res, 0, (sig_id << 2) | 2);
+        } else if req.kind == CG_REQ_ALLOCATOR || req.kind == CG_REQ_FLOAT_WRAP {
+            let value = if req.kind == CG_REQ_ALLOCATOR { cg_ws_meta.allocator } else { cg_ws_meta.float_wrap };
+            if value < late_base { return false; }
+            resolved.push(value);
+            cg_ws_push_unique_res(out_res, 0, ((value - late_base) << 2) | 1);
         } else {
             if store.segment_slots.len == 0 { return false; }
             let mask = store.segment_slots.len - 1;
@@ -14489,11 +14601,11 @@ fn cg_ws_resolve_ro(store: const CgWsModuleStore&, abort_base: i64, reqs: const 
             cg_ws_push_unique_res(out_res, 0, (seg_id << 2) | 0);
             if req.kind == CG_REQ_ABORT {
                 var ah_id: i64 = -1;
-                for item, i in store.abort_helpers {
-                    if item.address == addr && item.length == bytes.len { ah_id = i; break; }
+                for item, i in store.late_helpers {
+                    if item.kind == CG_REQ_ABORT && item.address == addr && item.length == bytes.len { ah_id = i; break; }
                 }
                 if ah_id < 0 { return false; }
-                resolved.push(abort_base + ah_id);
+                resolved.push(late_base + ah_id);
                 cg_ws_push_unique_res(out_res, 0, (ah_id << 2) | 1);
             } else {
                 resolved.push(addr);
@@ -14507,7 +14619,7 @@ fn cg_ws_res_first_fn(packed: i64) -> i64 {
     let kind = packed & 3;
     let id = packed >> 2;
     if kind == 0 { return if id >= 0 && id < cg_ws_seg_first_fn.len { cg_ws_seg_first_fn[id] as i64 } else { 2147483647 }; }
-    if kind == 1 { return if id >= 0 && id < cg_ws_abort_first_fn.len { cg_ws_abort_first_fn[id] as i64 } else { 2147483647 }; }
+    if kind == 1 { return if id >= 0 && id < cg_ws_helper_first_fn.len { cg_ws_helper_first_fn[id] as i64 } else { 2147483647 }; }
     return if id >= 0 && id < cg_ws_sig_first_fn.len { cg_ws_sig_first_fn[id] as i64 } else { 2147483647 };
 }
 
@@ -14606,7 +14718,7 @@ fn cg_ws_splice_emit_bodies(p: Program&, store: const CgWsModuleStore&, edited_i
     var l_region_calls: RegionCall[>..] = [];
     var l_region_memo: u8[>..] = []; l_region_memo.append(store.region_memo);
     if cg_ws_meta.regions_enabled { while l_region_memo.len < p.nodes.len { l_region_memo.push(0); } }
-    var l_abort_helpers: CgAbortHelper[>..] = [];
+    var l_late_helpers: CgLateHelper[>..] = [];
     var l_thread_workers: i64[>..] = [];
     var l_type_reg: u8[>..] = []; l_type_reg.append(store.type_reg);
     var m = CgModule {
@@ -14617,11 +14729,11 @@ fn cg_ws_splice_emit_bodies(p: Program&, store: const CgWsModuleStore&, edited_i
         segments: l_segments, segment_slots: l_segment_slots, data: l_data,
         globals: l_globals, global_symbols: l_global_symbols, symbol_next: l_symbol_next,
         global_regions: l_global_regions, region_functions: l_region_functions, region_calls: l_region_calls,
-        region_memo: l_region_memo, abort_helpers: l_abort_helpers, thread_workers: l_thread_workers,
+        region_memo: l_region_memo, late_helpers: l_late_helpers, thread_workers: l_thread_workers,
         start_binding: cg_ws_meta.start_binding, start_binding_count: cg_ws_meta.start_binding_count,
         ref_cast_scan: cg_ws_meta.ref_cast_scan,
         next_data: cg_ws_meta.next_data, stack_limit: cg_ws_meta.stack_limit, thunk_count: cg_ws_meta.thunk_count,
-        abort_base: cg_ws_meta.abort_base, region_count: cg_ws_meta.region_count, global_region_count: cg_ws_meta.global_region_count,
+        late_base: cg_ws_meta.late_base, region_count: cg_ws_meta.region_count, global_region_count: cg_ws_meta.global_region_count,
         regions_enabled: cg_ws_meta.regions_enabled, nonlocal_returns: cg_ws_meta.nonlocal_returns,
         ordinary_owners: cg_ws_meta.ordinary_owners, safe_refs: cg_ws_meta.safe_refs, omit_publications: cg_ws_meta.omit_publications,
         region_table_address: cg_ws_meta.region_table_address, host_reserve: cg_ws_meta.host_reserve, host_reserve_type: cg_ws_meta.host_reserve_type,
@@ -14828,7 +14940,7 @@ fn cg_ws_splice_emit_bodies(p: Program&, store: const CgWsModuleStore&, edited_i
             let reqs_s = m.batch.reqs[..m.batch.reqs_len];
             let pay_s = m.batch.payload[..m.batch.payload_len];
             let fix_s = m.batch.fixups[..m.batch.fixups_len];
-            if !cg_ws_resolve_ro(store, m.abort_base, reqs_s, pay_s, resolved, new_res) { ok = false; break; }
+            if !cg_ws_resolve_ro(store, m.late_base, reqs_s, pay_s, resolved, new_res) { ok = false; break; }
             let old_ro = cg_ws_fn_res_off[idx] as i64;
             let old_rl = cg_ws_fn_res_len[idx] as i64;
             if !cg_ws_check_res_invariance(idx, cg_ws_res_ids[old_ro..old_ro + old_rl], new_res[..]) {
@@ -14915,7 +15027,7 @@ fn cg_ws_splice_emit_bodies(p: Program&, store: const CgWsModuleStore&, edited_i
                 let pay_u = watch_wasm_payload[ent.payload_off..ent.payload_off + r.payload_len];
                 let fix_u = watch_wasm_fixups[ent.fixups_off..ent.fixups_off + r.fixups_len];
                 let body_u = watch_wasm_body[ent.body_off..ent.body_off + r.body_len];
-                if !cg_ws_resolve_ro(store, m.abort_base, reqs_u, pay_u, resolved, new_res) { ok = false; break; }
+                if !cg_ws_resolve_ro(store, m.late_base, reqs_u, pay_u, resolved, new_res) { ok = false; break; }
                 let p_off = patch_buf.len;
                 let _, p_len = cg_ws_pack_single_body(body_u, fix_u, reqs_u, resolved[..], cur_line, patch_buf);
                 dirty_idxs.push(u_idx);
@@ -16651,6 +16763,19 @@ fn cg_numeric_const_divmod(p: Program&, f: CgBody&, op: i64, id: i64, node: i64,
     cg_get(f, rem); cg_const_integer(f, w, c); wb_byte(f.code, cg_numeric_opcode(T_PLUS, w, false));
     cg_get(f, rem); cg_const_integer(f, w, 0); wb_byte(f.code, cg_numeric_opcode(T_GTEQ, w, false));
     wb_byte(f.code, 0x1b);
+}
+// Only a complete literal u8 repeat can bypass the temporary without
+// changing evaluation order or exposing partially initialized storage.
+fn cg_try_global_byte_fill(p: Program&, f: CgBody&, node: i64, id: i64, dest: i64) -> bool {
+    let n: const Node& = p.nodes[node];
+    if n.kind != N_FILL || n.type_id != id || n.first < 0 || n.right < 0 || n.third >= 0 { return false; }
+    let t: const Type& = p.types[id];
+    if t.kind != TY_ARRAY || t.array_kind != A_FIXED || t.element != TYPE_U8 { return false; }
+    let value = p.nodes[n.first]; let count = p.nodes[n.right];
+    if value.kind != N_INTEGER || value.next >= 0 || value.integer < 0 || value.integer > 255 ||
+       count.kind != N_INTEGER || count.integer != t.count { return false; }
+    cg_get(f, dest); wb_i32(f.code, value.integer); wa_const(f.code, t.count); wb_fill(f.code);
+    return true;
 }
 fn cg_try_const_array_copy(p: Program&, m: CgModule&, f: CgBody&, node: i64, id: i64, dest: i64) -> bool {
     if node < 0 || id < 0 || id >= p.types.len { return false; }

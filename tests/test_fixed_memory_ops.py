@@ -55,6 +55,114 @@ def exported_body(wasm, name):
 
 
 class FixedMemoryOps(goose_stats.Compile, unittest.TestCase):
+    def test_large_global_byte_repeat_reinitializes_dirty_memory(self):
+        for wide in (False, True):
+            for value in (0, 7, 255):
+                with self.subTest(wide=wide, value=value):
+                    source = f"""
+var a: u8[5000000] = [{value}; 5000000];
+export fn dirty() {{ for i in a.len {{ a[i] = 123; }} }}
+export fn intact() -> bool {{
+    for i in a.len {{ if a[i] != {value} {{ return false; }} }}
+    true
+}}
+fn main() {{ print(a[0], " ", a[4999999]); }}
+"""
+                    flags = ("--wasm-memory64",) if wide else ()
+                    module, _ = self.compile(2, text=source, flags=flags)
+                    subprocess.run([goose_stats.NODE, "--input-type=module", "-e", """
+                        import assert from "node:assert/strict";
+                        import {readFileSync} from "node:fs";
+                        import {loadGoose} from "./host/web/index.js";
+                        const loaded = await loadGoose(readFileSync(process.argv[1]));
+                        try {
+                          for (let i = 0; i < 3; i++) {
+                            assert.equal(loaded.run().exitCode, 0);
+                            assert.equal(loaded.exports.intact(), 1);
+                            loaded.exports.dirty();
+                            assert.equal(loaded.exports.intact(), 0);
+                          }
+                        } finally { await loaded.dispose(); }
+                    """, module], cwd=goose_stats.ROOT, check=True, timeout=30)
+
+    def test_helper_demand(self):
+        for wide in (False, True):
+            flags = ("--wasm-memory64",) if wide else ()
+            for source, expected, allocate, wrap in (
+                ("fn main() {}", b"", False, False),
+                ("export fn wrap(x: f64) -> i64 { x as! i64 } fn main() { print(wrap(-2.75)); }",
+                 b"-2\n", False, True),
+                ("reusable var pool: i64[>..] = []; export fn add(x: i64) -> i64 { pool.alloc_index(x) } "
+                 "fn main() { print(add(7), add(12)); }", b"01\n", True, False),
+            ):
+                with self.subTest(wide=wide, source=source):
+                    module, _ = self.compile(2, debug=True, text=source, flags=flags)
+                    raw = module.read_bytes()
+                    self.assertEqual(b"goose.allocate" in raw, allocate)
+                    self.assertEqual(b"goose.float_wrap" in raw, wrap)
+                    if not allocate and not wrap:
+                        sections = dict(goose_stats.sections(raw))
+                        for section in (3, 10):
+                            self.assertEqual(goose_stats.uleb(sections[section], 0)[0], 2)
+                    out = subprocess.check_output([goose_stats.NODE, goose_stats.ROOT / "scripts/run_wasm.mjs",
+                                                   module], timeout=30)
+                    self.assertEqual(out, expected)
+
+    def test_byte_equality_tails_and_memory_boundary(self):
+        # The public Goose ABI accepts scalars. Exercise the compiler's actual
+        # private comparison body with slices that end at the last memory byte.
+        source = """
+var a: u8[40] = [0; 40];
+var b: u8[40] = [0; 40];
+export fn same(x: i64, y: i64) -> bool { a[1..x+1] == b[2..y+2] }
+fn main() {}
+"""
+        for wide in (False, True):
+            flags = ("--wasm-memory64",) if wide else ()
+            module, stats = self.compile(2, text=source, flags=flags)
+            raw = module.read_bytes()
+            engine = wasmtime.Engine()
+            wasmtime.Module.validate(engine, raw)
+            index, = [i for i, fn in enumerate(stats["function_names"])
+                      if fn["name"].startswith("__goose_operation")]
+            code = dict(goose_stats.sections(raw))[10]
+            _, offset = goose_stats.uleb(code, 0)
+            for _ in range(index + 1):
+                size, begin = goose_stats.uleb(code, offset)
+                offset = begin + size
+            body = code[begin:offset]
+            self.assertIn(b"\x29\0\0", body)  # i64.load align=1
+            shape = "v128" if wide else "i64"
+            def pack(ptr, count):
+                if wide:
+                    return f"local.get {ptr} i64x2.splat local.get {count} i64x2.replace_lane 1"
+                return f"local.get {ptr} local.get {count} i64.const 32 i64.shl i64.or"
+            harness = wasmtime.wat2wasm(f"""
+                (module (memory (export "memory") {'i64' if wide else ''} 1)
+                  (func $eq (param {shape} {shape}) (result i32) unreachable)
+                  (func (export "compare") (param i64 i64 i64 i64) (result i32)
+                    {pack(0, 1)} {pack(2, 3)} call $eq))
+            """)
+            def uleb(value):
+                return bytes([value]) if value < 128 else bytes([128 | (value & 127)]) + uleb(value >> 7)
+            binary = bytearray(harness[:8])
+            for section, payload in goose_stats.sections(harness):
+                if section == 10:
+                    count, start = goose_stats.uleb(payload, 0)
+                    length, start = goose_stats.uleb(payload, start)
+                    payload = uleb(count) + uleb(len(body)) + body + payload[start + length:]
+                binary += bytes([section]) + uleb(len(payload)) + payload
+            store = wasmtime.Store(engine)
+            exports = wasmtime.Instance(store, wasmtime.Module(engine, binary), []).exports(store)
+            memory, compare = exports["memory"], exports["compare"]
+            for n in range(32):
+                self.assertEqual(compare(store, 1, n, 65536 - n, n), 1)
+                self.assertEqual(compare(store, 65536 - n, n, 1, n + 1), 0)
+                for k in range(n):
+                    memory.write(store, b"\x01", 1 + k)
+                    self.assertEqual(compare(store, 65536 - n, n, 1, n), 0, (wide, n, k))
+                    memory.write(store, b"\x00", 1 + k)
+
     def test_field_load_displacement_fits_memory32(self):
         source = """struct Large { pad 65536, field: i64 = 42 }
 fn read(record: const Large&) -> i64 { record.field }
