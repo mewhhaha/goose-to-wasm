@@ -2,7 +2,7 @@
 
 [One compiler build](#one-compiler-build) · [Examples](#example-builds) · [Portable compiler](#portable-compiler) · [Large projects](#large-projects) · [Runtime](#program-runtime) · [Threads](#thread-scaling) · [Throughput](#compiler-throughput)
 
-All runs used a Ryzen 7 7800X3D on Linux. Compare results within a workload because the inputs, system load and timing boundaries vary. The December 12 comparison with upstream uses the compiler sources at `aeb051c`. The separate low-contention run uses the same compiler and sources as the December 11 run. The December 12 examples compare against upstream Goose v2026.6. The V8 and wtime guest and batch measurements are from December 11. December 8 comparisons used frozen sources and upstream v2026.5 where shown.
+All runs used a Ryzen 7 7800X3D on Linux. Compare results within a workload because the inputs, system load and timing boundaries vary. The December 12 comparison with upstream uses the compiler sources at `aeb051c`. The separate low-contention run uses the same compiler and sources as the December 11 run. The December 16 example builds and December 12 runtime charts compare against upstream Goose v2026.6. The V8 and wtime guest and batch measurements are from December 11. December 8 comparisons used frozen sources and upstream v2026.5 where shown.
 
 Times are medians unless noted. Paired diagonal cuts mark a skipped range on an axis and the bars that cross it. The numbers above those bars give the full times.
 
@@ -86,7 +86,7 @@ With four workers, mapping saved **647 MiB** of sampled peak memory. Copying too
 
 ## Example builds
 
-The first bar measures time to produce a Wasm module. The other three measure time to produce a Linux executable. Each program ran five times on one CPU at `-O2`. The chart takes the median of the eight program medians.
+The first bar measures time to produce a Wasm module. The other three measure time to produce a Linux executable. Each program was built six times on one logical CPU at `-O2` on December 16. The chart takes the median of the eight program medians.
 
 ![Median build time for Direct Wasm, wtime-aot x64 and two Clang toolchains](charts/build_comparison.svg)
 
@@ -98,11 +98,11 @@ The native compiler emits Wasm directly. Producing the x64 executable adds a wti
 
 ### Native C
 
-Both compilers emit C and use Clang to compile and link the program. The runtime object caches were warm.
+Both compilers emit C and use Clang to compile and link the program. The runtime object caches were warm. The chart below shows CPU time because the host was busy. The median fell from **245.32 ms to 204.51 ms** with the new C backend. Upstream used **126.84 ms**. The elapsed times in the overview include scheduling delays.
 
-![Build times through Clang for goosew and upstream Goose v2026.6](charts/clang_builds.svg)
+![Native build CPU time before and after the C backend changes and with upstream Goose v2026.6](charts/clang_builds.svg)
 
-[Build and runtime methods](results/2026-12-12/self-compile/README.md#examples-and-runtime) · [All trials](results/2026-12-12/self-compile/examples.json)
+[December 16 build and runtime checks](results/2026-12-16/native-c/README.md) · [All trials](results/2026-12-16/native-c/results.json) · [December 12 reference](results/2026-12-12/self-compile/README.md#examples-and-runtime)
 
 ## Portable compiler
 

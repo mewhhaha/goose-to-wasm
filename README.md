@@ -127,15 +127,15 @@ The chart splits engine translation from the rest of the comparison above. The [
 
 ### Building small programs
 
-Across eight examples at `-O2`, the median was **5.22 ms** for a Wasm module and **13.45 ms** for a standalone Linux x64 executable through wtime-aot. Both Clang paths produce Linux executables. Upstream refers to Goose v2026.6.
+Across eight examples at `-O2`, the median was **6.33 ms** for a Wasm module and **16.33 ms** for a standalone Linux x64 executable through wtime-aot. For Linux executables built through Clang, the C backend changes cut median build time **17.9%**, from **265.05 ms to 217.72 ms**. Upstream Goose v2026.6 took **135.74 ms** in the same run.
 
 ![Median build times for Direct Wasm, wtime-aot x64 and the two Clang toolchains](bench/charts/build_comparison.svg)
 
-Here’s how much time each example took with the two fastest targets. The [per-program Clang comparison](bench/RESULTS.md#native-c) uses a separate scale.
+Here’s how much time each example took with the two fastest targets. The [per-program Clang comparison](bench/RESULTS.md#native-c) shows CPU time before and after the change.
 
 ![Build times for eight examples as Wasm modules and standalone x64 executables](bench/charts/everyday_dev_loop.svg)
 
-These benchmarks used an unprofiled compiler on a Ryzen 7 7800X3D running Linux. [Raw timings, load and output checks](bench/results/2026-12-12/self-compile/README.md)
+These builds used one logical CPU on a busy Ryzen 7 7800X3D running Linux. Both Clang paths reused compiled runtime objects. [December 16 timings, runtime tradeoffs and output checks](bench/results/2026-12-16/native-c/README.md)
 
 [**All performance charts**](bench/RESULTS.md) · [Program runtime](bench/RESULTS.md#program-runtime) · [V8 and wtime](bench/RESULTS.md#portable-compiler) · [Large projects](bench/RESULTS.md#large-projects) · [Thread scaling](bench/RESULTS.md#thread-scaling) · [Archive](bench/ARCHIVE.md)
 

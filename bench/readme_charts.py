@@ -334,30 +334,38 @@ def cold_builds():
 
 
 def examples():
-    data = read(REBUILD / "examples.json")
-    builds = data["suite1_examples_build"]
-    runtime = data["suite2_runtime"]
+    builds = read(BENCH / "results/2026-12-16/native-c/results.json")["examples"]
+
+    def build_ms(case, key, metric="wall_us"):
+        samples = case["builds"][key]
+        return median(sum(stage[metric] for stage in sample) for sample in samples) / 1000
+
+    def rows(*keys, metric="wall_us"):
+        return [(name, [build_ms(case, key, metric) for key in keys]) for name, case in builds.items()]
+
+    yield "build_comparison", horizontal(
+        "Median build time across eight programs",
+        [(label, median(build_ms(case, key) for case in builds.values()), style) for label, key, style in [
+            ("Direct Wasm", "wasm", (GREEN, False)),
+            ("wtime-aot x64", "aot", (JADE, True)),
+            ("goosew + Clang", "after", (LIME, False)),
+            ("Upstream + Clang", "upstream", (MANGO, True)),
+        ]], range(0, 251, 50), "{:.2f} ms")
+    yield "everyday_dev_loop", grouped(
+        "Build time at -O2 (ms)", rows("wasm", "aot"),
+        [("Direct Wasm", (GREEN, False)), ("wtime-aot x64", (JADE, True))], range(0, 36, 5), "{:.1f}")
+    yield "clang_builds", grouped(
+        "CPU time for native builds through Clang at -O2 (ms)",
+        rows("before", "after", "upstream", metric="cpu_us"),
+        [("goosew before", (JADE, True)), ("goosew after", (LIME, False)),
+         ("Upstream Goose", (MANGO, True))], range(0, 501, 100), "{:.0f}")
+
+    runtime = read(REBUILD / "examples.json")["suite2_runtime"]
 
     def ms(cases, keys):
         return [(name, [case[k]["median_wall_s"] * 1000 for k in keys]) for name, case in cases.items()]
 
-    medians = data["overview_medians_ms"]
-    yield "build_comparison", horizontal(
-        "Median build time across eight programs",
-        [(label, medians[key], style) for label, key, style in [
-            ("Direct Wasm", "goosew_unprof_wasm_o2", (GREEN, False)),
-            ("wtime-aot x64", "goosew_unprof_aot_x64_o2", (JADE, True)),
-            ("goosew + Clang", "goosew_unprof_clang_o2_cached", (LIME, False)),
-            ("Upstream + Clang", "upstream_v2026_6_build_o2", (MANGO, True)),
-        ]], range(0, 201, 40), "{:.2f} ms")
-    yield "everyday_dev_loop", grouped(
-        "Build time at -O2 (ms)", ms(builds, ["goosew_unprof_wasm_o2", "goosew_unprof_aot_x64_o2"]),
-        [("Direct Wasm", (GREEN, False)), ("wtime-aot x64", (JADE, True))], range(0, 31, 5), "{:.1f}")
     clang = [("goosew + Clang", (LIME, False)), ("Upstream + Clang", (MANGO, True))]
-    yield "clang_builds", grouped(
-        "Native builds through Clang at -O2 (ms)",
-        ms(builds, ["goosew_unprof_clang_o2_cached", "upstream_v2026_6_build_o2"]),
-        clang, range(0, 401, 100), "{:.0f}")
     series = [("wtime-aot x64", (JADE, True)), *clang, ("Wasmtime", (BLUE, False))]
     keys = ["goosew_wtime_aot_x64", "goosew_native_o2", "upstream_v2026_6_native_o2", "goosew_wasmtime_cwasm"]
     small = {k: v for k, v in runtime.items() if k != "mandelbrot"}
