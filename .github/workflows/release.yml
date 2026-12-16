@@ -67,7 +67,14 @@ jobs:
       - name: Bootstrap and verify fixed-point Linux binary
         run: |
           major=${CC#clang-}
-          python scripts/train_bootstrap_profile.py --cc "$CC" --profdata "llvm-profdata-$major" --output build/release-training
+          preview=()
+          # A branch can be ahead of the published seed. Exercise the same
+          # profile and fixed-point checks with an isolated, temporary seed.
+          if [ "${{ github.event.inputs.verify_only }}" = true ]; then
+            python selfhost/bootstrap.py --verify --cc "$CC" --output-dir build/preview
+            preview=(--preview-build build/preview)
+          fi
+          python scripts/train_bootstrap_profile.py --cc "$CC" --profdata "llvm-profdata-$major" --output build/release-training "${preview[@]}"
           python scripts/bootstrap.py --verify --cc "$CC" --seed-dir build/release-training/bootstrap
           python - <<'PYTHON'
           import hashlib, json

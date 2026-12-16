@@ -8,8 +8,43 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def preview_seed(stage, seed):
+    """Freeze a verified build inside the training directory for an unpublished rehearsal."""
+    report = json.loads((stage / 'report.json').read_bytes())
+    data = (stage / 'next-generation.c').read_bytes()
+    checksum = hashlib.sha256(data).hexdigest()
+    if (report['status'] != 'passed' or not report['fixed_point']
+            or checksum != report['next_generation_c_sha256'] or checksum != report['executable_c_sha256']):
+        raise ValueError('Preview training requires matching fixed-point C')
+
+    compressed = gzip.compress(data, mtime=0)
+    (seed / 'seed.c.gz').write_bytes(compressed)
+    bundle = seed / 'sources.tar.gz'
+    paths = {**report['asset_sha256'],
+             **{'selfhost/' + name: digest for name, digest in report['source_sha256'].items()},
+             **{'stdlib/' + name: digest for name, digest in report['stdlib_sha256'].items()}}
+    with gzip.GzipFile(bundle, 'wb', mtime=0) as stream, tarfile.open(fileobj=stream, mode='w') as archive:
+        for name, digest in sorted(paths.items()):
+            path = stage / name.replace('selfhost/', 'sources/', 1)
+            if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+                raise ValueError('Preview input changed: ' + name)
+            info = tarfile.TarInfo(name)
+            info.size = path.stat().st_size
+            with path.open('rb') as source:
+                archive.addfile(info, source)
+
+    pin = {key: report[key] for key in ('source_sha256', 'stdlib_sha256', 'asset_sha256', 'goose_optimization')}
+    pin.update(schema='goose-bootstrap-seed-v1', language='C11', producer='Verified packaging preview',
+               c_sha256=checksum, compressed_sha256=hashlib.sha256(compressed).hexdigest(),
+               source_bundle_sha256=hashlib.sha256(bundle.read_bytes()).hexdigest())
+    (seed / 'seed.json').write_text(json.dumps(pin, indent=2) + '\n')
+    shutil.copyfile(stage / 'report.json', seed / 'proof.json')
+    return dict(report['profile_identity'], schema='goose-bootstrap-profile-v1', c_sha256=checksum)
 
 
 def main():
@@ -17,12 +52,17 @@ def main():
     parser.add_argument('--cc', required=True)
     parser.add_argument('--profdata', required=True)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--preview-build', type=Path,
+                        help='verified selfhost/bootstrap.py output to profile for an unpublished archive test')
     args = parser.parse_args()
     work = args.output.resolve()
     work.mkdir(parents=True, exist_ok=True)
     seed = work / 'bootstrap'
     shutil.copytree(ROOT / 'bootstrap', seed, dirs_exist_ok=True)
-    identity = json.loads((seed / 'profile.json').read_text())
+    if args.preview_build:
+        identity = preview_seed(args.preview_build, seed)
+    else:
+        identity = json.loads((seed / 'profile.json').read_text())
     data = gzip.decompress((seed / 'seed.c.gz').read_bytes())
     if hashlib.sha256(data).hexdigest() != identity['c_sha256']:
         raise ValueError('Profile training requires the frozen release seed')
