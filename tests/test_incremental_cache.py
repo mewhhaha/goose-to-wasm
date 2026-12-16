@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import queue
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -291,6 +292,80 @@ class IncrementalCache(unittest.TestCase):
         self.assertEqual(r2.returncode, 0, r2.stderr)
         self.assertFalse(json.loads(stats.read_text()).get("cache_hit"))
         self.assertNotEqual(out.read_bytes(), b1)
+
+    def test_cached_check_never_dispatches_tools(self):
+        compiler = shutil.copy2(COMPILER, self.work / COMPILER.name)
+        (self.work / "run_wasm.mjs").write_text(
+            'import {appendFileSync} from "node:fs"; appendFileSync("invoked", "run");')
+        fake = self.work / "wtime-aot"
+        fake.write_text("#!/bin/sh\necho aot >> invoked\nexit 1\n")
+        fake.chmod(0o755)
+        stats = self.work / "stats.json"
+        output = self.work / "old.wasm"
+        output.write_bytes(b"untouched")
+        for target in ("wasm-direct", "aot-x64", "aot-aarch64", "native"):
+            cmd = [compiler, "main.goose", "--stdlib", STDLIB, "--no-daemon", "--target", target,
+                   "--cache-dir", self.cache / target, "--wasm-stats", stats, "-o", output,
+                   "--run", "--runner", "node"]
+            for warm in (False, True):
+                result = subprocess.run([*cmd, "--check"], cwd=self.work, capture_output=True,
+                                        env=dict(os.environ, WTIME_AOT_BIN=str(fake)))
+                self.assertEqual((result.returncode, result.stdout), (0, b""), result.stderr)
+                data = json.loads(stats.read_bytes())
+                self.assertEqual(data["cache_hit"], warm)
+                self.assertEqual(data["backend"], "native" if target == "native" else "direct")
+                self.assertEqual(data["module_bytes"], 0)
+                self.assertEqual(output.read_bytes(), b"untouched")
+                self.assertFalse((self.work / "invoked").exists())
+        for warm in (False, True):
+            run = subprocess.run([compiler, "main.goose", "--stdlib", STDLIB, "--no-daemon", "--run",
+                                  "--runner", "node", "--cache-dir", self.cache, "--wasm-stats", stats],
+                                 cwd=self.work, capture_output=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertEqual(json.loads(stats.read_bytes())["cache_hit"], warm)
+        self.assertEqual((self.work / "invoked").read_text(), "runrun")
+
+    def test_check_dependency_outputs(self):
+        entry = self.work / "main.goose"
+        dep = self.work / "helper.goose"
+        original = dep.read_bytes()
+        for path in (dep, "stats.json", "absent/deps.json"):
+            result = self.run_goose(entry, "--no-daemon", "--check", "--wasm-stats", "stats.json",
+                                    "--wasm-deps", path)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("dependency manifest", result.stderr)
+            self.assertEqual(dep.read_bytes(), original)
+
+    def test_watch_check_publishes_current_sources(self):
+        entry = self.work / "main.goose"
+        helper = self.work / "helper.goose"
+        command = [COMPILER, entry, "--no-daemon", "--stdlib", STDLIB, "--check", "--run",
+                   "--error-format=json", "--color=never"]
+
+        def update(path, text):
+            def save():
+                temp = path.with_suffix(".tmp")
+                temp.write_text(text)
+                temp.replace(path)
+            return save
+
+        def verify(one, data):
+            self.assertEqual(one.returncode, 0, one.stderr)
+            fresh = self.run_goose(entry, "--no-daemon", "--wasm-deps", "full.json")
+            self.assertEqual(fresh.returncode, 0, fresh.stderr)
+            self.assertEqual((self.work / "full.json").read_bytes(), (self.work / "watch.json").read_bytes())
+
+        original = entry.read_text()
+        changed = original.replace("val()", "val() + 1")
+        warned = "deprecated fn old() {}\nfn main() { old(); }\n"
+        self._run_watch_sequence(entry, command, [
+            ("cold", None, verify),
+            ("edit", update(entry, changed), verify),
+            ("revert", update(entry, original), verify),
+            ("import", update(helper, helper.read_text().replace("42", "99")), verify),
+            ("warning", update(entry, warned), verify),
+            ("newline", update(entry, "\n" + warned), verify),
+        ], check_deps=True)
 
     def test_check_mode_and_native_c_and_failure_preservation(self):
         stats = self.work / "st.json"
@@ -1019,13 +1094,15 @@ class IncrementalCache(unittest.TestCase):
         self.assertNotEqual(r_bad_cached.returncode, 0)
         self.assertEqual(r_bad_cached.stderr, r_bad_plain.stderr)
 
-    def _run_watch_sequence(self, entry, command, steps):
+    def _run_watch_sequence(self, entry, command, steps, check_deps=False):
         """Drive a live --watch session through a list of (name, mutator, check_fn) steps,
         comparing stderr and Wasm output byte-for-byte against a fresh build on every step."""
         stats = self.work / "watch_stats.json"
         output = self.work / "watch_out.wasm"
         plain = self.work / "plain_out.wasm"
-        with subprocess.Popen([*command, "--watch", "-o", output, "--wasm-stats", stats],
+        watch_flags = ["--wasm-deps", "watch.json"] if check_deps else []
+        plain_flags = ["--wasm-deps", "plain.json"] if check_deps else []
+        with subprocess.Popen([*command, "--watch", "-o", output, "--wasm-stats", stats, *watch_flags],
                               cwd=self.work, stdin=subprocess.DEVNULL, stderr=subprocess.PIPE) as watcher:
             messages = queue.Queue()
 
@@ -1050,9 +1127,14 @@ class IncrementalCache(unittest.TestCase):
                         diagnostics.extend(line)
                     if plain.exists():
                         plain.unlink()
-                    one = subprocess.run([*command, "-o", plain], cwd=self.work, capture_output=True)
+                    one = subprocess.run([*command, "-o", plain, *plain_flags], cwd=self.work, capture_output=True)
                     self.assertEqual(bytes(diagnostics), one.stderr, f"{step_name}: stderr mismatch")
-                    if one.returncode == 0:
+                    if one.returncode == 0 and check_deps:
+                        self.assertFalse(output.exists())
+                        self.assertFalse(plain.exists())
+                        self.assertEqual((self.work / "watch.json").read_bytes(),
+                                         (self.work / "plain.json").read_bytes(), step_name)
+                    elif one.returncode == 0:
                         self.assertTrue(output.is_file(), f"{step_name}: missing watch wasm")
                         current = output.read_bytes()
                         self.assertEqual(current, plain.read_bytes(), f"{step_name}: wasm mismatch")

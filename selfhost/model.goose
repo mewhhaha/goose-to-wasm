@@ -610,7 +610,20 @@ fn coro_reset(c: CoroData&) {
     c.for_loops.clear(); c.oneofs.clear(); c.results.clear(); c.accepts.clear();
     c.accepted_flags.clear(); c.fn_inst_nodes.clear(); c.fn_inst_ids.clear();
 }
+struct DiagnosticLines { start: i64 = 0, count: i64 = 0 }
+root struct DiagnosticIndex {
+    sources: DiagnosticLines[>..] = [],
+    lines: i64[>..] = [],
+    errors: i32[>..] = [], warnings: i32[>..] = [],
+    error_count: i64 = 0, warning_count: i64 = 0,
+}
+fn diagnostic_index_reset(index: DiagnosticIndex&) {
+    index.sources.clear(); index.lines.clear();
+    index.errors.clear(); index.warnings.clear();
+    index.error_count = 0; index.warning_count = 0;
+}
 struct Program {
+    diag_index: DiagnosticIndex&,
     text: u8[>..]&, messages: u8[>..]&, sources: Source[>..]&,
     tokens: Token[>..]&, nodes: Node[>..]&, types: Type[>..]&,
     node_extra_slots: i32[>..]&, node_extra_direct: i32[>..]&, node_extras: NodeExtra[>..]&,
@@ -945,18 +958,68 @@ fn diagnose_at(p: Program&, source: i64, start: i64, end: i64, message: const u8
     }
     record_diagnostic(p, p.diagnostics, source, start, end, full, 1);
 }
-fn record_diagnostic(p: Program&, dest: Diagnostic[>..]&, source: i64, start: i64, end: i64, message: const u8[:], severity: i64) {
-    for d in dest {
-        if d.source == source && d.start == start &&
-           same_bytes(p.messages[d.message_start..d.message_start + d.message_len], message) { return; }
-    }
-    var line = 1; var column = 1;
-    if source >= 0 && source < p.sources.len {
-        let origin = p.sources[source].text_start;
-        for i in origin..start {
-            if p.text[i] == 10 { line += 1; column = 1; } else { column += 1; }
+// Each destination owns an open-addressed index into its ordered diagnostics.
+// Rebuild on growth or after a speculative pass truncates the destination.
+fn diagnostic_slot(source: i64, start: i64, message: const u8[:], mask: i64) -> i64 {
+    let _, hash = ident_hash_pack(message);
+    return ((hash as i64) ^ (start * 65537) ^ (source * 16777619)) & mask;
+}
+fn diagnostic_duplicate(p: Program&, dest: const Diagnostic[:], slots: i32[>..]&, indexed: i64&,
+                        source: i64, start: i64, message: const u8[:]) -> bool {
+    if indexed != dest.len || (dest.len + 1) * 2 > slots.len {
+        var size = 16;
+        while size < (dest.len + 1) * 2 { size *= 2; }
+        for i in 0..slots.len { slots[i] = -1; }
+        while slots.len < size { slots.push(-1); }
+        size = slots.len;
+        for d, i in dest {
+            var slot = diagnostic_slot(d.source, d.start, p.messages[d.message_start..d.message_start + d.message_len], size - 1);
+            while slots[slot] >= 0 { slot = (slot + 1) & (size - 1); }
+            slots[slot] = i as i32;
         }
+        indexed = dest.len;
     }
+    let mask = slots.len - 1;
+    var slot = diagnostic_slot(source, start, message, mask);
+    while slots[slot] >= 0 {
+        let d = dest[slots[slot]];
+        if d.source == source && d.start == start &&
+           same_bytes(p.messages[d.message_start..d.message_start + d.message_len], message) { return true; }
+        slot = (slot + 1) & mask;
+    }
+    slots[slot] = dest.len as i32;
+    indexed += 1;
+    return false;
+}
+fn diagnostic_location(p: Program&, source: i64, start: i64) -> i64, i64 {
+    if source < 0 || source >= p.sources.len { return 1, 1; }
+    let s = p.sources[source];
+    if start < s.text_start { return 1, 1; }
+    let index: DiagnosticIndex& = p.diag_index;
+    while index.sources.len <= source { index.sources.push(DiagnosticLines {}); }
+    if index.sources[source].count == 0 {
+        let first = index.lines.len;
+        index.lines.push(s.text_start);
+        for i in s.text_start..s.text_start + s.text_len {
+            if p.text[i] == 10 { index.lines.push(i + 1); }
+        }
+        index.sources[source] = DiagnosticLines { start: first, count: index.lines.len - first };
+    }
+    let entry = index.sources[source];
+    var lo = entry.start; var hi = lo + entry.count;
+    while lo + 1 < hi {
+        let mid = (lo + hi) / 2;
+        if index.lines[mid] <= start { lo = mid; } else { hi = mid; }
+    }
+    return lo - entry.start + 1, start - index.lines[lo] + 1;
+}
+fn record_diagnostic(p: Program&, dest: Diagnostic[>..]&, source: i64, start: i64, end: i64, message: const u8[:], severity: i64) {
+    if severity == 0 {
+        if diagnostic_duplicate(p, dest, p.diag_index.warnings, p.diag_index.warning_count, source, start, message) { return; }
+    } else {
+        if diagnostic_duplicate(p, dest, p.diag_index.errors, p.diag_index.error_count, source, start, message) { return; }
+    }
+    let line, column = diagnostic_location(p, source, start);
     let at = p.messages.len;
     p.messages.append(message);
     dest.push(Diagnostic { source: source, start: start, end: end,

@@ -20,7 +20,9 @@ thread_fn emit_checked(o: DriverOptions, h: EmitHeader,
     var idents = IdentPool {};
     var cache_probes: CacheProbe[>..] = []; var cache_probe_text: u8[>..] = [];
     var coro_data = CoroData {};
+    var diag_index = DiagnosticIndex {};
     var p = Program {
+        diag_index: diag_index,
         text: text, messages: messages, sources: sources, tokens: tokens,
         nodes: nodes, types: types, node_extra_slots: node_extra_slots, node_extra_direct: node_extra_direct,
         node_extras: node_extras, token_columns: token_columns, symbols: symbols,

@@ -574,7 +574,9 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
     var w_token_columns: TokenColumn[>..] = [];
     var w_cache_probes: CacheProbe[>..] = []; var w_cache_probe_text: u8[>..] = [];
     var w_coro = CoroData {};
+    var diag_index = DiagnosticIndex {};
     var local = Program {
+        diag_index: diag_index,
         text: w_text, messages: w_messages, sources: w_sources, tokens: w_tokens, nodes: w_nodes,
         node_extra_slots: w_extra_slots, node_extra_direct: w_extra_direct, node_extras: w_extras, token_columns: w_token_columns,
         diagnostics: w_diagnostics, warnings: w_warnings, types: w_types, symbols: w_symbols,

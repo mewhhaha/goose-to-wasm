@@ -2,6 +2,7 @@
 """Verify rich compiler diagnostics (snippets, carets, candidates, suggestions, lifetime stacks) and Wasm host imports."""
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -22,6 +23,44 @@ class DiagnosticsAndHostImports(unittest.TestCase):
             src.write_text(source)
             cmd = [str(COMPILER), str(src), "--stdlib", str(STDLIB), *extra_args]
             return subprocess.run(cmd, cwd=work, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30)
+
+    def test_snippet_display_cells_and_byte_offsets(self):
+        for text, cells in (("test", 4), ("Łódź", 4), ("a\u0301", 1), ("界", 2), ("a\tb", 6)):
+            prefix = f'fn main() {{ print("{text}"); print('
+            source = prefix + "missing); }"
+            plain = self.check_source(source, ("--check", "--color=never"))
+            colored = self.check_source(source, ("--check", "--color=always"))
+            self.assertEqual(plain.returncode, 1)
+            self.assertEqual(re.sub(r"\x1b\[[0-9;]*m", "", colored.stderr).splitlines()[1:], plain.stderr.splitlines()[1:])
+            self.assertEqual(plain.stderr.splitlines()[1:3], [
+                "   1 | " + source.replace("\t", "    "),
+                "     | " + " " * (len(prefix) - len(text) + cells) + "^~~~~~~",
+            ])
+            data = self.check_source(source, ("--check", "--error-format=json"))
+            diag = json.loads(data.stderr)[0]
+            start = len(prefix.encode())
+            self.assertEqual((diag["column"], diag["start"], diag["end"]), (start + 1, start, start + 7))
+        source = 'fn main() { let n: i64 = "界"; }'
+        plain = self.check_source(source, ("--check", "--color=never"))
+        self.assertEqual(plain.stderr.splitlines()[2], "     | " + " " * source.index('"') + "^~~~")
+
+    def test_warning_locations_in_imports_and_crlf(self):
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            (work / "helper.goose").write_bytes(
+                b"namespace helper;\r\ndeprecated fn old() {}\r\nfn use_old() { old(); }\r\n")
+            (work / "main.goose").write_bytes(
+                b"import helper;\r\nfn main() { helper::use_old();\r\n" + b"    helper::old();\r\n" * 100 + b"}")
+            run = subprocess.run([COMPILER, "main.goose", "--check", "--error-format=json"],
+                                 cwd=work, capture_output=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            warnings = json.loads(run.stderr)
+            self.assertEqual(len(warnings), 101)
+            for d in warnings:
+                raw = (work / d["file"]).read_bytes()
+                self.assertEqual(raw[d["start"]:d["end"]], b"old")
+                self.assertEqual(d["line"], raw[:d["start"]].count(b"\n") + 1)
+                self.assertEqual(d["column"], d["start"] - raw.rfind(b"\n", 0, d["start"]))
 
     def test_snippet_caret_and_type_mismatch_help(self):
         res = self.check_source(

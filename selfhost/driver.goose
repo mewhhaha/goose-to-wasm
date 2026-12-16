@@ -1,4 +1,6 @@
 import model;
+import std;
+import diagnostic_widths;
 import lexer;
 import parallel;
 import sources;
@@ -279,6 +281,8 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
         } else if o.source_arg < 0 { o.source_arg = at - 1; }
         else { driver_error("only one root source is accepted"); o.bad = true; }
     }
+    // A check never produces a runnable artifact, including on daemon and watch hits.
+    if o.check { o.run = false; }
     // --header and --shared target native C by default (upstream C-host interface).
     if o.header_arg >= 0 || o.shared {
         if !o.target_set { o.target = 1; }
@@ -303,6 +307,23 @@ fn driver_use_color(o: const DriverOptions&) -> bool {
     buf.clear();
     if env("CLICOLOR_FORCE", buf) && buf.len > 0 && !same_bytes(buf, "0") { return true; }
     return false;
+}
+// Terminal cells are separate from the byte offsets in JSON. As in the
+// printed source line, each tab expands to four spaces.
+fn driver_diag_cells(bytes: u8[:]) -> i64 {
+    var cells = 0;
+    each_utf8(bytes) {
+        if it < 128 { cells += if it == 9 { 4 } else { 1 }; }
+        else {
+            var lo = 0; var hi = diagnostic_widths.len;
+            while lo + 1 < hi {
+                let mid = (lo + hi) / 2;
+                if (diagnostic_widths[mid] >> 2) <= it { lo = mid; } else { hi = mid; }
+            }
+            cells += diagnostic_widths[lo] & 3;
+        }
+    };
+    return cells;
 }
 fn driver_diag_snippet(p: Program&, d: const Diagnostic&, out: u8[>..]&, color: bool) {
     if d.source < 0 || d.source >= p.sources.len { return; }
@@ -329,12 +350,20 @@ fn driver_diag_snippet(p: Program&, d: const Diagnostic&, out: u8[>..]&, color: 
     var span_end = d.end;
     if span_end <= d.start { span_end = d.start + 1; }
     if span_end > line_end { span_end = line_end; }
+    var non_ascii = false;
     for i in line_start..line_end {
         let ch = p.text[i];
+        if ch >= 128 { non_ascii = true; }
         var width: i64 = 1;
         if ch == 9 { out.append("    "); width = 4; } else { out.push(ch); }
         if i < d.start { caret_col += width; }
         else if i < span_end { span_cols += width; }
+    }
+    if non_ascii {
+        var at = d.start;
+        if at > line_end { at = line_end; }
+        caret_col = driver_diag_cells(p.text[line_start..at]);
+        span_cols = driver_diag_cells(p.text[at..span_end]);
     }
     out.push('\n');
     driver_ansi(out, color, "1;34");
@@ -505,6 +534,20 @@ fn driver_dependencies(p: Program&, path: const u8[:]) -> bool {
     // Package probes and embedded resources are not yet a reusable cache proof.
     out.append(",{\"kind\":\"build\",\"path\":\"\",\"exists\":false,\"complete\":false}]\n");
     return write_file(path, out);
+}
+// Check-only invocations publish the same side files on a fresh check, an
+// in-place edit, a revert and a daemon replay. Validate both before writing.
+fn driver_check_outputs(p: Program&, o: const DriverOptions&, stats: const u8[:], deps: const u8[:],
+                        parsing: i64, checking: i64, stored: bool, reuse: bool) -> bool {
+    if !driver_outputs_distinct(p, "", stats, deps) { return false; }
+    if stats.len > 0 && !driver_stats(p, stats, 0, parsing, checking, 0, 0, stored, false, reuse) {
+        driver_error("cannot write statistics"); return false;
+    }
+    if deps.len > 0 && !driver_dependencies(p, deps) {
+        driver_error("cannot write dependency manifest"); return false;
+    }
+    if p.warnings.len > 0 { driver_diagnostics(p, o); }
+    return true;
 }
 fn driver_ir_field(out: u8[>..]&, name: const u8[:], value: i64) {
     out.push(','); driver_json(out, name); out.push(':'); out.format(value);
@@ -1378,7 +1421,9 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
     var token_columns: TokenColumn[>..] = [];
     var cache_probes: CacheProbe[>..] = []; var cache_probe_text: u8[>..] = [];
     var coro_data = CoroData {};
+    var diag_index = DiagnosticIndex {};
     var p = Program {
+        diag_index: diag_index,
         text: text, messages: messages, sources: sources, tokens: tokens,
         nodes: nodes, types: types, node_extra_slots: node_extra_slots, node_extra_direct: node_extra_direct, node_extras: node_extras,
         token_columns: token_columns, symbols: symbols, diagnostics: diagnostics, warnings: warnings,
@@ -1452,8 +1497,16 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                     else if o.target == 0 && gp_watch_output_matches(out_p[..]) { out_ok = true; }
                     if out_ok {
                         var zcode: i64 = 0;
+                        if o.check {
+                            let stats: const u8[:] = if o.stats_arg >= 0 { arguments[o.stats_arg] } else { "" };
+                            let deps: const u8[:] = if o.dependencies_arg >= 0 { arguments[o.dependencies_arg] } else { "" };
+                            if !driver_check_outputs(p, o, stats, deps, 0, 0, false, true) { zcode = 1; }
+                            daemon_last_failed = zcode != 0;
+                            gp_daemon_serve_finish(zcode);
+                            continue;
+                        }
                         if o.stats_arg >= 0 {
-                            if !driver_stats(p, arguments[o.stats_arg], if o.check { 0 } else { daemon_last_out_bytes }, 0, 0, 0, 0, false, false, true) {
+                            if !driver_stats(p, arguments[o.stats_arg], daemon_last_out_bytes, 0, 0, 0, 0, false, false, true) {
                                 driver_error("cannot write statistics"); zcode = 1;
                             }
                         }
@@ -1525,39 +1578,43 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                         let status = ws_try_apply_edit(p, ws_chk, ws, cg_store, pi, sid, dirty_bytes, ns, nlen, parse_ns, tc_ns);
                         if status < 0 { break; }
                         if status == 2 {
+                            if o.check {
+                                ran_fast = true;
+                                code = if driver_check_outputs(p, o, paths[stats_start..stats_end], paths[dependency_start..dependency_end],
+                                                              parse_ns, 0, false, true) { 0 } else { 1 };
+                                break;
+                            }
                             var rev_bytes: i64 = 0;
                             var rev_opt_ns: i64 = 0;
                             var rev_gen_ns: i64 = 0;
                             let rev_t0 = clock_ns();
-                            if !o.check {
-                                var rev_out: u8[>..] = [];
-                                if o.optimization > 0 {
-                                    driver_emit_cloned_opt(p, o, rev_out, rev_opt_ns, rev_gen_ns);
-                                    if p.diagnostics.len > 0 {
-                                        driver_diagnostics(p, o); ran_fast = true; code = 1; break;
-                                    }
-                                    rev_bytes = rev_out.len;
-                                    if is_aot {
-                                        let acode = driver_aot_build(o, rev_out, aot_wasm_path, paths[output_start..output_end], paths[cache_start..cache_end], win);
-                                        if acode != 0 { ran_fast = true; code = acode; break; }
-                                    } else {
-                                        var empty_b: u8[0] = [];
-                                        var k1: u8[1] = [0]; var o1: i64[1] = [0]; var l1: i64[1] = [rev_out.len];
-                                        if !gp_watch_write_spliced(paths[output_start..output_end], rev_out[..], empty_b[..], empty_b[..], k1[..], o1[..], l1[..], false) {
-                                            driver_error("cannot write output"); ran_fast = true; code = 1; break;
-                                        }
-                                    }
-                                } else {
-                                    let rres = cg_ws_restore_base(paths[output_start..output_end], is_aot, rev_out);
-                                    if rres == -1 { break; }
-                                    if rres == -3 { driver_error("cannot write output"); ran_fast = true; code = 1; break; }
-                                    rev_bytes = rres;
-                                    if is_aot {
-                                        let acode = driver_aot_build(o, rev_out, aot_wasm_path, paths[output_start..output_end], paths[cache_start..cache_end], win);
-                                        if acode != 0 { ran_fast = true; code = acode; break; }
-                                    }
-                                    rev_gen_ns = clock_ns() - rev_t0;
+                            var rev_out: u8[>..] = [];
+                            if o.optimization > 0 {
+                                driver_emit_cloned_opt(p, o, rev_out, rev_opt_ns, rev_gen_ns);
+                                if p.diagnostics.len > 0 {
+                                    driver_diagnostics(p, o); ran_fast = true; code = 1; break;
                                 }
+                                rev_bytes = rev_out.len;
+                                if is_aot {
+                                    let acode = driver_aot_build(o, rev_out, aot_wasm_path, paths[output_start..output_end], paths[cache_start..cache_end], win);
+                                    if acode != 0 { ran_fast = true; code = acode; break; }
+                                } else {
+                                    var empty_b: u8[0] = [];
+                                    var k1: u8[1] = [0]; var o1: i64[1] = [0]; var l1: i64[1] = [rev_out.len];
+                                    if !gp_watch_write_spliced(paths[output_start..output_end], rev_out[..], empty_b[..], empty_b[..], k1[..], o1[..], l1[..], false) {
+                                        driver_error("cannot write output"); ran_fast = true; code = 1; break;
+                                    }
+                                }
+                            } else {
+                                let rres = cg_ws_restore_base(paths[output_start..output_end], is_aot, rev_out);
+                                if rres == -1 { break; }
+                                if rres == -3 { driver_error("cannot write output"); ran_fast = true; code = 1; break; }
+                                rev_bytes = rres;
+                                if is_aot {
+                                    let acode = driver_aot_build(o, rev_out, aot_wasm_path, paths[output_start..output_end], paths[cache_start..cache_end], win);
+                                    if acode != 0 { ran_fast = true; code = acode; break; }
+                                }
+                                rev_gen_ns = clock_ns() - rev_t0;
                             }
                             if stats_end > stats_start && !driver_stats(p, paths[stats_start..stats_end], rev_bytes, parse_ns, 0, rev_opt_ns, rev_gen_ns, false, false, true) {
                                 driver_error("cannot write statistics"); ran_fast = true; code = 1; break;
@@ -1618,12 +1675,11 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                         }
                         p.cache_probe_text.resize(cpt0, 0);
                         if o.check {
-                            if stats_end > stats_start && !driver_stats(p, paths[stats_start..stats_end], 0, parse_ns, total_tc_ns, 0, 0, false, false, true) {
-                                driver_error("cannot write statistics");
+                            if !driver_check_outputs(p, o, paths[stats_start..stats_end], paths[dependency_start..dependency_end],
+                                                     parse_ns, total_tc_ns, false, true) {
                                 ws_rollback(p, ws_chk, ws, cg_store, false);
                                 ran_fast = true; code = 1; break;
                             }
-                            if p.warnings.len > 0 { driver_diagnostics(p, o); }
                             ran_fast = true; code = 0; break;
                         }
 
@@ -1875,10 +1931,11 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                         let hit_out: const u8[:] = if cache_mode == 2 { "" } else if is_aot { aot_wasm_path[..] } else { paths[output_start..output_end] };
                         var hit: i64 = 0;
                         if !o.watch && (!is_aot || !same_bytes(aot_wasm_path, paths[stats_start..stats_end])) {
-                            hit = cache_try_hit(paths[cache_start..cache_end], cache_key, cache_mode,
+                            hit = cache_try_hit(paths[cache_start..cache_end], cache_key, cache_mode, cache_target,
                                                 hit_out, paths[stats_start..stats_end]);
                         }
                         if hit == 1 {
+                            if o.check { code = 0; break; }
                             if is_aot {
                                 let acode = driver_aot_build(o, "", aot_wasm_path, paths[output_start..output_end], paths[cache_start..cache_end], win);
                                 if acode != 0 { code = acode; break; }
@@ -2036,7 +2093,6 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                 if o.check {
                     if p.has_checked_checkfree { optimize_program(p); }
                     if p.diagnostics.len > 0 { driver_diagnostics(p, o); code = 1; break; }
-                    if !driver_outputs_distinct(p, "", paths[stats_start..stats_end], "") { code = 1; break; }
                     var stored_check = false;
                     if cache_active {
                         let cdir = paths[cache_start..cache_end];
@@ -2048,10 +2104,8 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                                             p.cache_probe_text[p.life_isl_data_start..p.life_isl_data_start + p.life_isl_data_len], win);
                         stored_check = driver_store_entry(p, o, cdir, cache_key, 2, "");
                     }
-                    if stats_end > stats_start && !driver_stats(p, paths[stats_start..stats_end], 0, parsed - started, checked - parsed, 0, 0, stored_check, false) {
-                        driver_error("cannot write statistics"); code = 1; break;
-                    }
-                    if p.warnings.len > 0 { driver_diagnostics(p, o); }
+                    if !driver_check_outputs(p, o, paths[stats_start..stats_end], paths[dependency_start..dependency_end],
+                                             parsed - started, checked - parsed, stored_check, false) { code = 1; break; }
                     if seed_ws {
                         var empty_i64: i64[0] = [];
                         ws_seed_baseline(p, ws_chk, ws, empty_i64[..], empty_i64[..], ws_scope_parents.len, ws_pool_references.len, true);
@@ -2358,7 +2412,9 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
     var idents = IdentPool {};
     var cache_probes: CacheProbe[>..] = []; var cache_probe_text: u8[>..] = [];
     var coro_data = CoroData {};
+    var diag_index = DiagnosticIndex {};
     var wp = Program {
+        diag_index: diag_index,
         text: ctx.text, messages: messages, sources: ctx.sources, tokens: ctx.tokens,
         nodes: nodes, types: types, node_extra_slots: node_extra_slots, node_extra_direct: node_extra_direct,
         node_extras: node_extras, token_columns: token_columns, symbols: symbols,
@@ -2450,7 +2506,9 @@ fn driver_emit_cloned_opt(p: Program&, o: const DriverOptions&, output: u8[>..]&
     var idents = IdentPool {};
     var cache_probes: CacheProbe[>..] = []; var cache_probe_text: u8[>..] = [];
     var coro_data = CoroData {};
+    var diag_index = DiagnosticIndex {};
     var wp = Program {
+        diag_index: diag_index,
         text: text, messages: messages, sources: sources, tokens: tokens,
         nodes: nodes, types: types, node_extra_slots: node_extra_slots, node_extra_direct: node_extra_direct,
         node_extras: node_extras, token_columns: token_columns, symbols: symbols,

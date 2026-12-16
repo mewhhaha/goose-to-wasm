@@ -302,11 +302,11 @@ fn cache_verify_footer(raw: const u8[:], min_body: i64) -> i64 {
     if !same_bytes(body_hex, footer_hex) { return -1; }
     return footer_start;
 }
-fn cache_write_hit_stats(stats_path: const u8[:], mode: i64, functions: i64, module_bytes: i64,
+fn cache_write_hit_stats(stats_path: const u8[:], target: i64, functions: i64, module_bytes: i64,
                          source_files: i64, nodes: i64, types: i64) -> bool {
     var out: u8[>..] = [];
     out.append("{\"implementation\":\"goose\",\"backend\":");
-    out.append(if mode == 1 { "\"native\"" } else { "\"direct\"" });
+    out.append(if target == 1 { "\"native\"" } else { "\"direct\"" });
     out.append(",\"functions\":"); out.format(functions);
     out.append(",\"module_bytes\":"); out.format(module_bytes);
     out.append(",\"source_files\":"); out.format(source_files);
@@ -319,7 +319,7 @@ fn cache_write_hit_stats(stats_path: const u8[:], mode: i64, functions: i64, mod
 
 // Returns 0 on cache miss, 1 on valid cache hit (outputs already written),
 // -1 on collision or output write error (diagnostic already printed to stderr).
-fn cache_try_hit(cache_dir: const u8[:], key_hex: const u8[:], expected_mode: i64,
+fn cache_try_hit(cache_dir: const u8[:], key_hex: const u8[:], expected_mode: i64, target: i64,
                  output_path: const u8[:], stats_path: const u8[:]) -> i64 {
     if !is_dir(cache_dir) { return 0; }
     var mpath: u8[>..] = [];
@@ -422,7 +422,7 @@ fn cache_try_hit(cache_dir: const u8[:], key_hex: const u8[:], expected_mode: i6
         }
     }
     if stats_path.len > 0 {
-        if !cache_write_hit_stats(stats_path, mode, s_fns, s_bytes, s_files, s_nodes, s_types) {
+        if !cache_write_hit_stats(stats_path, target, s_fns, s_bytes, s_files, s_nodes, s_types) {
             write_stderr("goosew: cannot write statistics\n");
             return -1;
         }

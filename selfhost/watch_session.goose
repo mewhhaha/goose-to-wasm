@@ -21,6 +21,7 @@ fn ws_program_clear(p: Program&) {
     p.node_extra_slots.clear(); p.node_extra_direct.clear(); p.node_extras.clear();
     p.node_extra_neg = 0;
     p.token_columns.clear(); p.symbols.clear();
+    diagnostic_index_reset(p.diag_index);
     p.diagnostics.clear(); p.warnings.clear();
     p.type_properties.clear(); p.builtin_symbols.clear();
     p.type_buckets.clear(); p.type_links.clear(); p.type_indexed = 0;
@@ -502,6 +503,7 @@ fn ws_rollback(p: Program&, c: Checker&, ws: WatchSession&, cg_store: CgWsModule
     p.tokens.resize(ws.w0_tokens, Token {});
     p.nodes.resize(ws.w0_nodes, Node {});
     p.symbols.resize(ws.w0_symbols, Symbol {});
+    diagnostic_index_reset(p.diag_index);
     p.diagnostics.clear();
     while p.warnings.len > ws.w0_warnings { p.warnings.pop(); }
     if p.types.len != ws.w0_types {
@@ -615,7 +617,9 @@ fn ws_parse_skeleton(raw: const u8[:], out_tokens: Token[>..]&, out_lazy_idx: i3
     var coro_data = CoroData {};
     text.append(raw);
     sources.push(Source { path_start: 0, path_len: 0, text_start: 0, text_len: raw.len, library: true });
+    var diag_index = DiagnosticIndex {};
     var sp = Program {
+        diag_index: diag_index,
         text: text, messages: messages, sources: sources, tokens: tokens, nodes: nodes, types: types,
         node_extra_slots: node_extra_slots, node_extra_direct: node_extra_direct, node_extras: node_extras,
         token_columns: token_columns, symbols: symbols, diagnostics: diagnostics, warnings: warnings,
