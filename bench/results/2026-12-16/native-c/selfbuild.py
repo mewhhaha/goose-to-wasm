@@ -24,7 +24,7 @@ def children():
     return usage.ru_utime + usage.ru_stime
 
 
-def run(compiler, work, report):
+def run(compiler, work, report, optimization):
     os.environ.update(TMPDIR=str(work), GOOSEW_DAEMON='0')
     source = work / 'frozen'
     source.mkdir()
@@ -36,9 +36,9 @@ def run(compiler, work, report):
     os.chdir(source)
     tools = {k: digest(Path(shutil.which(k))) for k in ('clang', 'ld.lld')}
     tools['after'] = digest(compiler)
-    data = dict(source=SOURCE, tools=tools, cpus=sorted(os.sched_getaffinity(0)), trials=[])
+    data = dict(source=SOURCE, optimization=optimization, tools=tools, cpus=sorted(os.sched_getaffinity(0)), trials=[])
     flags = ['--stdlib', 'stdlib', '-O2']
-    cflags = [*flags, '--target', 'c', '--run', '--cc', 'clang']
+    cflags = ['--stdlib', 'stdlib', optimization, '--target', 'c', '--run', '--cc', 'clang']
     sp.run([compiler, 'examples/squares.goose', *cflags, '-o', work / 'prime'],
            stdout=sp.DEVNULL, check=True)
     cache = work / 'goosew-c-obj'
@@ -85,6 +85,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('compiler', type=Path)
     parser.add_argument('report', type=Path)
+    parser.add_argument('-O', choices=['0', '2'], default='2', help='Goose and Clang build optimization level', dest='opt')
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(dir=ROOT / 'build') as temp:
-        run(args.compiler.resolve(), Path(temp), args.report.resolve())
+        run(args.compiler.resolve(), Path(temp), args.report.resolve(), '-O' + args.opt)

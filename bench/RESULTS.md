@@ -10,11 +10,11 @@ Times are medians unless noted. Paired diagonal cuts mark a skipped range on an 
 
 ### Build speed against upstream Goose
 
-The [default C driver](results/2026-12-16/native-c/README.md#building-the-compiler) built the compiler in **47.38 s** with a cached runtime. Rebuilding unchanged sources with the object cache populated took **2.19 s**. Both resulting compilers reproduced the same 9,892,635-byte Wasm64 reference.
+The [default C driver](results/2026-12-16/native-c/README.md#building-the-compiler) built the compiler in **12.79 s** with a cached runtime. Rebuilding unchanged sources with the object cache populated took **0.55 s**. At `-O0`, the build took **2.12 s** with only the runtime cached. All twelve resulting compilers reproduced the same 9,892,635-byte Wasm64 reference.
 
-![Building goosew at -O2 took 0.27 s for Direct Wasm64, 0.55 s via wtime-aot, 47.38 s via goosew and Clang, and 260.51 s via upstream Goose and Clang in separate runs](charts/selfhost_speed.svg)
+![Building goosew at -O2 took 0.27 s for Direct Wasm64, 0.55 s via wtime-aot, 12.79 s via goosew and Clang, and 260.51 s via upstream Goose and Clang in separate runs](charts/selfhost_speed.svg)
 
-Longer bars mean faster builds. These measurements share the frozen `aeb051c` sources. The [release comparison](results/2026-12-14/v2026.6-4/README.md#building-from-the-same-source-with-upstream-goose) used five quiet runs per profiled target and one separate upstream run. The new Clang path used one unprofiled build on a busier machine. The speed ratios reflect these different conditions.
+Longer bars mean faster builds. These measurements share the frozen `aeb051c` sources. The [release comparison](results/2026-12-14/v2026.6-4/README.md#building-from-the-same-source-with-upstream-goose) used five quiet runs per profiled target and one separate upstream run. The goosew + Clang result is the median of three unprofiled builds with more background work. The speed ratios reflect these different conditions.
 
 ### Higher-concurrency scaling
 
@@ -102,13 +102,13 @@ The default `goosew --target c --run --cc clang` driver compiles generated files
 
 ![Clang build times with an empty cache, a cached runtime and unchanged sources](charts/clang_cache.svg)
 
-The overview and per-program chart use a separate run with only the runtime cached. We rotated the examples to spread changes in load across the suite. In that run the median fell from **681.19 ms to 525.41 ms**. The first run above showed a 2.1% increase for the same cache state. Seven programs have two files to compile once the runtime is cached. `sorting` has five. The machine was busy, so the times include scheduling delays.
+The overview and per-program chart use a separate run with only the runtime cached. We rotated the examples to spread changes in load across the suite. The median fell **13.2%**, from **198.14 ms to 171.97 ms**. Seven programs have two files to compile once the runtime is cached. `sorting` has five.
 
 ![Default Clang build times for each program with only the runtime cached](charts/clang_default.svg)
 
 In a [separate single-CPU experiment](results/2026-12-16/native-c/README.md#single-cpu-comparison), the C changes reduced median CPU time from **245.32 ms to 204.51 ms** and elapsed time by **17.9%**. That experiment used one C translation unit.
 
-[December 16 methodology](results/2026-12-16/native-c/README.md) · [Interleaved builds](results/2026-12-16/native-c/interleaved.json) · [Cache trials](results/2026-12-16/native-c/driver.json) · [December 12 reference](results/2026-12-12/self-compile/README.md#examples-and-runtime)
+[December 16 methodology](results/2026-12-16/native-c/README.md) · [Interleaved builds](results/2026-12-16/native-c/interleaved-repeat.json) · [Cache trials](results/2026-12-16/native-c/driver-repeat.json) · [December 12 reference](results/2026-12-12/self-compile/README.md#examples-and-runtime)
 
 ## Portable compiler
 

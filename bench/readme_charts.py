@@ -183,7 +183,7 @@ def scaling(title, counts, runs, maximum):
 
 def build_speed():
     builds = read(CHECKS / "front.json")
-    clang = read(NATIVE / "selfbuild.json")
+    clang = read(NATIVE / "selfbuild-repeat.json")
     if clang["source"] != builds["source"]:
         raise ValueError("Different self-build inputs")
     upstream = builds["reference"]
@@ -194,8 +194,11 @@ def build_speed():
         ("goosew + Clang", "clang", (JADE, False)),
         ("Upstream + Clang", "upstream", (BLUE, False)),
     ]
-    seconds = {"upstream": upstream["wall"],
-               "clang": median(t["wall"] for t in clang["trials"] if t["mode"] == "runtime")}
+    native = [t["wall"] for t in clang["trials"]
+              if t["mode"] == "runtime" and t["optimization"] == "-O2"]
+    if len(native) != 3:
+        raise ValueError("Incomplete Clang self-build comparison")
+    seconds = {"upstream": upstream["wall"], "clang": median(native)}
     for key in ("direct", "aot"):
         samples = [r["wall"] for r in trials if r["mode"] == key]
         if len(samples) != 5:
@@ -217,7 +220,7 @@ def build_speed():
                      bar(left, y - 22, width * fastest / seconds[key], 44, style),
                      text(778, y + 7, speed, 22, LABEL[style[0]], True, "end"),
                      text(924, y + 6, f"{seconds[key]:.2f} s", 18, bold=True, align="end")])
-    body.append(text(28, 381, "Separate runs on the same sources. The goosew + Clang run used a busier host.", 17, MUTED))
+    body.append(text(28, 381, "Separate runs on the same sources. Both Clang builds reused the runtime.", 17, MUTED))
     yield "selfhost_speed", svg("Building goosew from source at -O2", 402, body)
 
     folder = REBUILD.parent / "aot-jobs"
@@ -342,8 +345,8 @@ def cold_builds():
 
 
 def examples():
-    builds = read(NATIVE / "interleaved.json")["examples"]
-    caches = read(NATIVE / "driver.json")["examples"]
+    builds = read(NATIVE / "interleaved-repeat.json")["examples"]
+    caches = read(NATIVE / "driver-repeat.json")["examples"]
 
     def ms(case, key, phase="runtime"):
         samples = case[key] if key in ("wasm", "aot") else case[key][phase]
@@ -362,10 +365,10 @@ def examples():
             ("wtime-aot x64", "aot", (JADE, True)),
             ("goosew + Clang", "after", (LIME, False)),
             ("Upstream + Clang", "upstream", (MANGO, True)),
-        ]], range(0, 601, 100), "{:.2f} ms")
+        ]], range(0, 201, 40), "{:.2f} ms")
     yield "everyday_dev_loop", grouped(
         "Build time at -O2 (ms)", rows("wasm", "aot"),
-        [("Direct Wasm", (GREEN, False)), ("wtime-aot x64", (JADE, True))], range(0, 121, 20), "{:.1f}")
+        [("Direct Wasm", (GREEN, False)), ("wtime-aot x64", (JADE, True))], range(0, 26, 5), "{:.1f}")
     keys = ["before", "after", "upstream"]
     series = [("goosew before", (JADE, True)), ("goosew after", (LIME, False)),
               ("Upstream Goose", (MANGO, True))]
@@ -373,10 +376,10 @@ def examples():
         "Clang build time by cache state at -O2 (ms)",
         [(label, [overall(k, phase, caches) for k in keys]) for label, phase in [
             ("Empty cache", "cold"), ("Runtime only", "runtime"), ("Unchanged rebuild", "repeat")]],
-        series, range(0, 2001, 400), "{:.1f}")
+        series, range(0, 701, 100), "{:.1f}")
     yield "clang_default", grouped(
         "Clang build time at -O2 · runtime cached (ms)", rows(*keys),
-        series, range(0, 1001, 200), "{:.0f}")
+        series, range(0, 301, 50), "{:.0f}")
 
     # Keep the one-CPU control in the dated report.
     control = read(NATIVE / "results.json")["examples"]
