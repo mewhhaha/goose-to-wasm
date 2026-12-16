@@ -593,15 +593,25 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
     var absent_raw: u8[>..] = [];
     var absent_norm: u8[>..] = [];
 
+    // A worker keeps its own parsed arrays across discovery rounds. Claim
+    // files dynamically but install each one from the worker that parsed it.
+    // The midpoint still assigns final ranges in serial DFS order.
+    var owned: i64[>..] = [];
     loop {
         let r0 = ctx.round_start;
         let r1 = ctx.round_end;
-        // Use the same round-robin assignment across discovery and install.
-        var fi = r0 - r0 % worker_count + worker_id;
-        if fi < r0 { fi += worker_count; }
-        while fi < r1 {
-            let file = fi;
-            fi += worker_count;
+        var serial = r0;
+        loop {
+            var file = serial;
+            if worker_count > 1 {
+                let slot = gp_spmd_claim(r1 - r0);
+                if slot < 0 { break; }
+                file = r0 + slot;
+            } else {
+                if serial >= r1 { break; }
+                serial++;
+            }
+            owned.push(file);
             let f = ctx.files[file];
             let w_text_start = w_text.len;
             let path = ctx.path_pool[f.path_start..f.path_start + f.path_len];
@@ -760,11 +770,8 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
         gp_barrier();
 
         if ctx.phase == PARSE_PHASE_INSTALL {
-            let file_count = ctx.files.len;
-            var install = worker_id;
-            while install < file_count {
-                let f = ctx.files[install];
-                install += worker_count;
+            for fi in owned {
+                let f = ctx.files[fi];
                 if !f.install_ok { continue; }
                 let count = f.raw_len + f.str_count;
                 let dst: u8[:] = ctx.p.text[f.p_text_base..f.p_text_base + count];
@@ -773,19 +780,14 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
             // Spellings in the final text are needed for collision checks.
             gp_barrier();
             if worker_id == 0 { source_spmd_merge_idents(ctx); }
-            install = worker_id;
-            while install < file_count {
-                let f = ctx.files[install];
-                install += worker_count;
+            for fi in owned {
+                let f = ctx.files[fi];
                 if !f.install_ok { continue; }
                 source_spmd_install_nodes(ctx.p, f, w_nodes);
             }
             // Token installation uses the canonical IDs produced by the merge.
             gp_barrier();
-            install = worker_id;
-            while install < file_count {
-                let fi = install;
-                install += worker_count;
+            for fi in owned {
                 let f = ctx.files[fi];
                 if !f.install_ok { continue; }
                 source_spmd_install_tokens(ctx, f, fi * PARSE_SPMD_IDENT_CAP, w_tokens);
