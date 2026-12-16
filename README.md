@@ -111,6 +111,8 @@ Profiled native `goosew` rebuilt the full compiler as Wasm64 in **0.271 s** with
 
 Bars show medians and black lines span eight runs. Only the cached run reuses engine machine code. Every process still reads and checks the full source tree.
 
+The [December 16 concurrency experiments](bench/results/2026-12-16/throughput/README.md) measured split Clang builds on a heavily loaded host. With the runtime cached, independent workers reduced the median `-O2` self-build from **65.67 s to 45.35 s** across four pairs. An experimental [profile-guided Wasm64 build](selfhost/README.md#profile-guided-wasm64-data-regions) also rebuilt the compiler in Node with a **1 GiB** linear memory limit.
+
 ### Higher-concurrency scaling
 
 `goosew` uses two independent native thread pools (`g_cpools[2]`), scales `--jobs auto` up to 16 logical CPUs, defers validation into the speculative overlap worker without copying immutable source/token buffers (`-32 to -50 MiB` peak RSS), and overlaps lifetime checks with optimization and emission for Direct Wasm, `--target c`, `aot-x64`, and `aot-aarch64`. On the portable Wasm64 compiler, up to four work-stealing streaming workers finish function bodies behind lifetime checks (`worker_join = 0.0 ms` on FastCompile `--jobs auto`).

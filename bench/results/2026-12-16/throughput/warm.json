@@ -1,0 +1,34 @@
+{
+  "base": "ece5e605af51f5d449adff33f1401d9ba17daad1",
+  "tools": {
+    "before": "2cdaf78d88e254a8152c680fb8cfc55e53ddaab8eee7d32ce785ce5b3c835c44",
+    "after": "17b2546481e8f10097041c0e969003a66c23be9c78c1aa7f98ce2b6fd5275f96"
+  },
+  "binary": "2cdaf78d88e254a8152c680fb8cfc55e53ddaab8eee7d32ce785ce5b3c835c44",
+  "trials": [
+    {"mode": "warm", "driver": "before", "round": 0, "instructions": 9080853114, "ms": 1859.142, "cpu_ms": 1549.696, "other_cpus": 15.18},
+    {"mode": "warm", "driver": "after", "round": 0, "instructions": 8893162540, "ms": 2191.243, "cpu_ms": 1546.519, "other_cpus": 15.29},
+    {"mode": "warm", "driver": "after", "round": 1, "instructions": 8893126024, "ms": 2481.131, "cpu_ms": 1581.742, "other_cpus": 15.37},
+    {"mode": "warm", "driver": "before", "round": 1, "instructions": 9080862010, "ms": 2598.149, "cpu_ms": 1689.528, "other_cpus": 15.35},
+    {"mode": "warm", "driver": "before", "round": 2, "instructions": 9080972242, "ms": 2706.929, "cpu_ms": 1669.099, "other_cpus": 15.38},
+    {"mode": "warm", "driver": "after", "round": 2, "instructions": 8893376910, "ms": 2622.136, "cpu_ms": 1523.229, "other_cpus": 15.42},
+    {"mode": "warm", "driver": "after", "round": 3, "instructions": 8893270253, "ms": 2425.717, "cpu_ms": 1531.394, "other_cpus": 15.37},
+    {"mode": "warm", "driver": "before", "round": 3, "instructions": 9080877506, "ms": 2165.865, "cpu_ms": 1604.124, "other_cpus": 15.26},
+    {"mode": "warm", "driver": "before", "round": 4, "instructions": 9080895699, "ms": 1978.234, "cpu_ms": 1635.004, "other_cpus": 15.16},
+    {"mode": "warm", "driver": "after", "round": 4, "instructions": 8893296419, "ms": 2371.648, "cpu_ms": 1567.559, "other_cpus": 15.34},
+    {"mode": "warm", "driver": "after", "round": 5, "instructions": 8893153284, "ms": 1880.938, "cpu_ms": 1515.007, "other_cpus": 15.2},
+    {"mode": "warm", "driver": "before", "round": 5, "instructions": 9080852159, "ms": 2415.167, "cpu_ms": 1644.659, "other_cpus": 15.31},
+    {"mode": "warm", "driver": "before", "round": 6, "instructions": 9080867869, "ms": 2558.306, "cpu_ms": 1615.457, "other_cpus": 15.38},
+    {"mode": "warm", "driver": "after", "round": 6, "instructions": 8893224486, "ms": 2137.929, "cpu_ms": 1541.072, "other_cpus": 15.28},
+    {"mode": "warm", "driver": "after", "round": 7, "instructions": 8893115107, "ms": 2724.512, "cpu_ms": 1585.874, "other_cpus": 15.42},
+    {"mode": "warm", "driver": "before", "round": 7, "instructions": 9080891301, "ms": 2689.257, "cpu_ms": 1627.276, "other_cpus": 15.4},
+    {"mode": "warm", "driver": "before", "round": 8, "instructions": 9080854303, "ms": 2930.599, "cpu_ms": 1647.015, "other_cpus": 15.44},
+    {"mode": "warm", "driver": "after", "round": 8, "instructions": 8893093546, "ms": 2563.639, "cpu_ms": 1536.455, "other_cpus": 15.4},
+    {"mode": "warm", "driver": "after", "round": 9, "instructions": 8893217230, "ms": 2525.632, "cpu_ms": 1548.877, "other_cpus": 15.39},
+    {"mode": "warm", "driver": "before", "round": 9, "instructions": 9081102877, "ms": 2946.337, "cpu_ms": 1677.592, "other_cpus": 15.43},
+    {"mode": "warm", "driver": "before", "round": 10, "instructions": 9081097460, "ms": 3070.017, "cpu_ms": 1717.523, "other_cpus": 15.44},
+    {"mode": "warm", "driver": "after", "round": 10, "instructions": 8893129871, "ms": 2740.11, "cpu_ms": 1604.429, "other_cpus": 15.41},
+    {"mode": "warm", "driver": "after", "round": 11, "instructions": 8892694393, "ms": 3179.006, "cpu_ms": 1701.268, "other_cpus": 15.46},
+    {"mode": "warm", "driver": "before", "round": 11, "instructions": 9080816276, "ms": 3063.676, "cpu_ms": 1752.897, "other_cpus": 15.43}
+  ]
+}
