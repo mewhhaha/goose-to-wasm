@@ -226,7 +226,11 @@ def compiler_pages():
     root = RELEASE.parent / "compiler-pages"
     series = [("Snapshot 96", (BLUE, True)), ("512 KiB prefix", (GREEN, False))]
     rows = []
-    for label, runner in [("EPYC 9V74 · 1", "epyc-1"), ("EPYC 9V74 · 2", "epyc-2")]:
+    for label, runner in [
+        ("Ryzen · 12", "ryzen"), ("Ryzen · 30", "ryzen-confirm"),
+        ("EPYC 9V74 · 1", "epyc-1"), ("EPYC 9V74 · 2", "epyc-2"),
+        ("EPYC 9V45", "matched"), ("Xeon 6973P-C", "matched-2"),
+    ]:
         data = read(root / f"{runner}.json")
         if data["compiler_sha256"]["production"] != read(root / "bootstrap.json")["executable_sha256"]:
             raise ValueError("Unexpected compiler for page policy comparison")

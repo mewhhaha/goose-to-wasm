@@ -4,9 +4,9 @@
 
 **[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-7](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-7) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Benchmarks](#benchmarks)
 
-The [Linux source build](bench/results/2026-12-17/compiler-pages/README.md) compiled the frozen compiler to Direct Wasm64 in **398 ms and 379 ms** on two four-vCPU EPYC guests. That saved **31.3% and 31.8%** in matched runs against Snapshot 96, at a cost of about **140 MiB more peak memory**. The optimization uses transparent huge pages in the compiler. Set `GOOSEW_HUGE_PAGES=0` to opt out. The published v2026.6-7 archives are unchanged.
+The [Linux source build](bench/results/2026-12-17/compiler-pages/README.md) compiled the frozen compiler to Direct Wasm64 in **254.84 ms and 264.34 ms** in two low-contention series on a Ryzen 7 7800X3D. That’s **993× and 957×** the speed of a [fresh upstream Goose v2026.6 and Clang build](bench/results/2026-12-17/compiler-pages/ryzen-upstream.json) on the same machine (253.04 s). Snapshot 96 took 279.36 ms and 290.10 ms in the same rounds. The published v2026.6-7 archives are unchanged.
 
-![Median Direct Wasm64 self-build times on two four-vCPU EPYC guests](bench/charts/compiler_pages.svg)
+![Direct Wasm64 self-build medians for Snapshot 96 and the source build on Ryzen and hosted Linux guests](bench/charts/compiler_pages.svg)
 
 ## Install
 
@@ -98,7 +98,7 @@ Each Goose worker has its own Wasm instance and private linear memory. Workers c
 
 ## Benchmarks
 
-The [compiler memory comparison](bench/results/2026-12-17/compiler-pages/README.md) uses Snapshot 96 with the same atomic-counter profile in both builds. The source build was faster in all 60 matched EPYC rounds. These guests used Linux’s `madvise` policy. Other machines can see different gains.
+The [compiler memory comparison](bench/results/2026-12-17/compiler-pages/README.md) used the same atomic-counter profile in both builds. Requesting transparent huge pages saved **8.79% and 7.71%** within the two sets of matched Ryzen rounds, at a cost of **90 MiB** more peak memory. Four hosted guests saved 16.17–31.80% and used about 140 MiB more. Fresh upstream comparisons on two of those guests both reached 826×. Set `GOOSEW_HUGE_PAGES=0` to opt out.
 
 The [earlier comparison of profile training on Snapshot 95](bench/results/2026-12-17/atomic-training/README.md) measured **3.11% less time** on Ryzen with automatic parallelism. Separate four-vCPU runs saved 3.31% on EPYC and 2.51% on Xeon. The [earlier release comparison](bench/results/2026-12-17/direct-wasm64/README.md) measured 299.9 ms for Snapshot 95 across eight different rounds on Ryzen.
 
