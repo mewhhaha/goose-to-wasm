@@ -2,7 +2,14 @@
 
 [Current charts](RESULTS.md) · [Benchmark methods](README.md) · [All benchmark files](results/) · [All release files](../selfhost/results/)
 
+## December 17, 2026
+
+- [Snapshot 95 and Snapshot 94 on frozen compiler inputs, eight examples, frontend stress cases and the web host](results/2026-12-17/v2026.6-6/README.md)
+- [Snapshot 95 release qualification](../selfhost/results/2026-12-17/snapshot-95/README.md)
+
 ## December 16, 2026
+
+- [Compiler throughput, Clang scheduling and portable compiler capacity](results/2026-12-16/throughput/README.md)
 
 - [Default Clang builds of the compiler and eight examples, cache comparisons and single-CPU controls](results/2026-12-16/native-c/README.md)
 

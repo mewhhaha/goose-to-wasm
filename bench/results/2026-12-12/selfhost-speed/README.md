@@ -2,7 +2,7 @@
 
 On December 12, 2026, we built the same compiler sources three ways at `-O2`. Both native paths produced a runnable Linux x64 executable. Direct Wasm64 produced a portable module. All three compilers then rebuilt the same **9,892,635-byte Wasm64 module** byte for byte.
 
-![Speed relative to upstream Goose for a complete build of goosew](../../../charts/selfhost_speed.svg)
+![Speed relative to upstream Goose for a complete build of goosew](selfhost_speed.svg)
 
 | Build path | Elapsed | Range | Other CPUs busy | Relative speed |
 | --- | ---: | ---: | ---: | ---: |

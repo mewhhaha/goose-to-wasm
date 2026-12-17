@@ -2,7 +2,7 @@
 
 [One compiler build](#one-compiler-build) · [Examples](#example-builds) · [Portable compiler](#portable-compiler) · [Large projects](#large-projects) · [Runtime](#program-runtime) · [Threads](#thread-scaling) · [Throughput](#compiler-throughput)
 
-All runs used a Ryzen 7 7800X3D on Linux. Compare results within a workload because the inputs, system load and timing boundaries vary. The December 12 comparison with upstream uses the compiler sources at `aeb051c`. The separate low-contention run uses the same compiler and sources as the December 11 run. The December 16 example builds and December 12 runtime charts compare against upstream Goose v2026.6. The V8 and wtime guest and batch measurements are from December 11. December 8 comparisons used frozen sources and upstream v2026.5 where shown.
+All runs used a Ryzen 7 7800X3D on Linux. Compare results within a workload because the inputs, system load and timing boundaries vary. The December 12 comparison with upstream uses the compiler sources at `aeb051c`. The separate low-contention run uses the same compiler and sources as the December 11 run. The December 17 example builds and December 12 runtime charts compare against upstream Goose v2026.6. The V8 and wtime guest and batch measurements are from December 11. December 8 comparisons used frozen sources and upstream v2026.5 where shown.
 
 Times are medians unless noted. Paired diagonal cuts mark a skipped range on an axis and the bars that cross it. The numbers above those bars give the full times.
 
@@ -10,11 +10,17 @@ Times are medians unless noted. Paired diagonal cuts mark a skipped range on an 
 
 ### Build speed against upstream Goose
 
-The [default C driver](results/2026-12-16/native-c/README.md#building-the-compiler) built the compiler in **12.79 s** with a cached runtime. Rebuilding unchanged sources with the object cache populated took **0.55 s**. At `-O0`, the build took **2.12 s** with only the runtime cached. All twelve resulting compilers reproduced the same 9,892,635-byte Wasm64 reference.
+The [Snapshot 95 measurements](results/2026-12-17/v2026.6-6/README.md) use the frozen `aeb051c` sources. Direct Wasm64 and in-process wtime-aot used 16 trials each. Through Clang, the median of three builds with the runtime cached was **10.07 s** at `-O2` and **1.90 s** at `-O0`. An unchanged `-O2` rebuild took **0.67 s**. All twelve Clang executables reproduced the same 9,892,635-byte Wasm64 reference.
 
-![Building goosew at -O2 took 0.27 s for Direct Wasm64, 0.55 s via wtime-aot, 12.79 s via goosew and Clang, and 260.51 s via upstream Goose and Clang in separate runs](charts/selfhost_speed.svg)
+![Building goosew at -O2 took 0.34 s for Direct Wasm64, 1.03 s via wtime-aot, 10.07 s via goosew and Clang, and 260.51 s via upstream Goose and Clang in a separate run](charts/selfhost_speed.svg)
 
-Longer bars mean faster builds. These measurements share the frozen `aeb051c` sources. The [release comparison](results/2026-12-14/v2026.6-4/README.md#building-from-the-same-source-with-upstream-goose) used five quiet runs per profiled target and one separate upstream run. The goosew + Clang result is the median of three unprofiled builds with more background work. The speed ratios reflect these different conditions.
+Longer bars mean faster builds. The upstream Clang reference used the same inputs in a separate run with less background work. The speed ratios reflect these different conditions.
+
+### Checking large inputs
+
+Each bar divides the median user-mode instruction count from Snapshot 94 by the one from Snapshot 95. The [paired checks](results/2026-12-17/v2026.6-6/README.md#checking-large-inputs) used identical generated inputs and diagnostics. See the [web host](results/2026-12-17/v2026.6-6/README.md#web-host) and [runtime kernel results](results/2026-12-17/v2026.6-6/README.md#runtime-kernels) for execution measurements.
+
+![Ratio of instructions per check for four stress cases](charts/release_checks.svg)
 
 ### Higher-concurrency scaling
 
@@ -86,7 +92,7 @@ With four workers, mapping saved **647 MiB** of sampled peak memory. Copying too
 
 ## Example builds
 
-The first bar measures time to produce a Wasm module. The other three measure time to produce a Linux executable. Each example ran six times at `-O2` on December 16 with all 16 logical CPUs available. The chart takes the median of the eight program medians. Only runtime objects were cached on the Clang paths.
+The first bar measures time to produce a Wasm module. The other three measure time to produce a Linux executable. Each example ran six times at `-O2` on December 17 with all 16 logical CPUs available. The chart takes the median of the eight program medians. Only runtime objects were cached on the Clang paths.
 
 ![Median build time for Direct Wasm, wtime-aot x64 and two Clang toolchains](charts/build_comparison.svg)
 
@@ -102,13 +108,11 @@ The default `goosew --target c --run --cc clang` driver compiles generated files
 
 ![Clang build times with an empty cache, a cached runtime and unchanged sources](charts/clang_cache.svg)
 
-The overview and per-program chart use a separate run with only the runtime cached. We rotated the examples to spread changes in load across the suite. The median fell **13.2%**, from **198.14 ms to 171.97 ms**. Seven programs have two files to compile once the runtime is cached. `sorting` has five.
+The overview and per-program chart use a separate run with only the runtime cached. We rotated the examples to spread changes in load across the suite. The median fell **2.6%**, from **169.94 ms** in Snapshot 94 to **165.51 ms** in Snapshot 95. The [December 16 single-CPU comparison](results/2026-12-16/native-c/README.md#single-cpu-comparison) covers an earlier change.
 
 ![Default Clang build times for each program with only the runtime cached](charts/clang_default.svg)
 
-In a [separate single-CPU experiment](results/2026-12-16/native-c/README.md#single-cpu-comparison), the C changes reduced median CPU time from **245.32 ms to 204.51 ms** and elapsed time by **17.9%**. That experiment used one C translation unit.
-
-[December 16 methodology](results/2026-12-16/native-c/README.md) · [Interleaved builds](results/2026-12-16/native-c/interleaved-repeat.json) · [Cache trials](results/2026-12-16/native-c/driver-repeat.json) · [December 12 reference](results/2026-12-12/self-compile/README.md#examples-and-runtime)
+[December 17 methodology](results/2026-12-17/v2026.6-6/README.md#eight-example-programs) · [Interleaved builds](results/2026-12-17/v2026.6-6/interleaved.json) · [Cache trials](results/2026-12-17/v2026.6-6/cache.json)
 
 ## Portable compiler
 

@@ -23,44 +23,44 @@
 <path d="M68.00 112.00 L938.00 112.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="58.00" y="118.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">25</text>
 <text x="122.38" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">squares</text>
-<rect x="79.24" y="379.86" width="41.13" height="29.14" rx="2" fill="#16c46b"/>
-<text x="99.81" y="370.86" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">2.5</text>
-<rect x="124.38" y="326.58" width="41.13" height="82.42" rx="2" fill="#009c7a"/><rect x="124.38" y="326.58" width="41.13" height="82.42" rx="2" fill="url(#stripe)"/>
-<text x="144.94" y="317.58" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">6.9</text>
+<rect x="79.24" y="378.79" width="41.13" height="30.21" rx="2" fill="#16c46b"/>
+<text x="99.81" y="369.79" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">2.5</text>
+<rect x="124.38" y="325.12" width="41.13" height="83.88" rx="2" fill="#009c7a"/><rect x="124.38" y="325.12" width="41.13" height="83.88" rx="2" fill="url(#stripe)"/>
+<text x="144.94" y="316.12" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">7.1</text>
 <text x="231.12" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">sieve</text>
-<rect x="187.99" y="351.76" width="41.13" height="57.24" rx="2" fill="#16c46b"/>
-<text x="208.56" y="342.76" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">4.8</text>
-<rect x="233.12" y="286.86" width="41.13" height="122.14" rx="2" fill="#009c7a"/><rect x="233.12" y="286.86" width="41.13" height="122.14" rx="2" fill="url(#stripe)"/>
-<text x="253.69" y="277.86" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">10.3</text>
+<rect x="187.99" y="350.13" width="41.13" height="58.87" rx="2" fill="#16c46b"/>
+<text x="208.56" y="341.13" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">5.0</text>
+<rect x="233.12" y="280.01" width="41.13" height="128.99" rx="2" fill="#009c7a"/><rect x="233.12" y="280.01" width="41.13" height="128.99" rx="2" fill="url(#stripe)"/>
+<text x="253.69" y="271.01" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">10.9</text>
 <text x="339.88" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">sudoku</text>
-<rect x="296.74" y="350.43" width="41.13" height="58.57" rx="2" fill="#16c46b"/>
-<text x="317.31" y="341.43" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">4.9</text>
-<rect x="341.88" y="290.92" width="41.13" height="118.08" rx="2" fill="#009c7a"/><rect x="341.88" y="290.92" width="41.13" height="118.08" rx="2" fill="url(#stripe)"/>
-<text x="362.44" y="281.92" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">9.9</text>
+<rect x="296.74" y="344.37" width="41.13" height="64.63" rx="2" fill="#16c46b"/>
+<text x="317.31" y="335.37" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">5.4</text>
+<rect x="341.88" y="272.21" width="41.13" height="136.79" rx="2" fill="#009c7a"/><rect x="341.88" y="272.21" width="41.13" height="136.79" rx="2" fill="url(#stripe)"/>
+<text x="362.44" y="263.21" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">11.5</text>
 <text x="448.62" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">vm</text>
-<rect x="405.49" y="356.12" width="41.13" height="52.88" rx="2" fill="#16c46b"/>
-<text x="426.06" y="347.12" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">4.5</text>
-<rect x="450.62" y="282.16" width="41.13" height="126.84" rx="2" fill="#009c7a"/><rect x="450.62" y="282.16" width="41.13" height="126.84" rx="2" fill="url(#stripe)"/>
-<text x="471.19" y="273.16" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">10.7</text>
+<rect x="405.49" y="350.58" width="41.13" height="58.42" rx="2" fill="#16c46b"/>
+<text x="426.06" y="341.58" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">4.9</text>
+<rect x="450.62" y="261.22" width="41.13" height="147.78" rx="2" fill="#009c7a"/><rect x="450.62" y="261.22" width="41.13" height="147.78" rx="2" fill="url(#stripe)"/>
+<text x="471.19" y="252.22" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">12.4</text>
 <text x="557.38" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">life</text>
-<rect x="514.24" y="340.23" width="41.13" height="68.77" rx="2" fill="#16c46b"/>
-<text x="534.81" y="331.23" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">5.8</text>
-<rect x="559.38" y="229.93" width="41.13" height="179.07" rx="2" fill="#009c7a"/><rect x="559.38" y="229.93" width="41.13" height="179.07" rx="2" fill="url(#stripe)"/>
-<text x="579.94" y="220.93" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">15.1</text>
+<rect x="514.24" y="344.91" width="41.13" height="64.09" rx="2" fill="#16c46b"/>
+<text x="534.81" y="335.91" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">5.4</text>
+<rect x="559.38" y="229.60" width="41.13" height="179.40" rx="2" fill="#009c7a"/><rect x="559.38" y="229.60" width="41.13" height="179.40" rx="2" fill="url(#stripe)"/>
+<text x="579.94" y="220.60" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">15.1</text>
 <text x="666.12" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">tour</text>
-<rect x="622.99" y="344.43" width="41.13" height="64.57" rx="2" fill="#16c46b"/>
-<text x="643.56" y="335.43" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">5.4</text>
-<rect x="668.12" y="235.69" width="41.13" height="173.31" rx="2" fill="#009c7a"/><rect x="668.12" y="235.69" width="41.13" height="173.31" rx="2" fill="url(#stripe)"/>
-<text x="688.69" y="226.69" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">14.6</text>
+<rect x="622.99" y="347.59" width="41.13" height="61.41" rx="2" fill="#16c46b"/>
+<text x="643.56" y="338.59" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">5.2</text>
+<rect x="668.12" y="208.95" width="41.13" height="200.05" rx="2" fill="#009c7a"/><rect x="668.12" y="208.95" width="41.13" height="200.05" rx="2" fill="url(#stripe)"/>
+<text x="688.69" y="199.95" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">16.8</text>
 <text x="774.88" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">maze</text>
-<rect x="731.74" y="343.77" width="41.13" height="65.23" rx="2" fill="#16c46b"/>
-<text x="752.31" y="334.77" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">5.5</text>
-<rect x="776.88" y="244.58" width="41.13" height="164.42" rx="2" fill="#009c7a"/><rect x="776.88" y="244.58" width="41.13" height="164.42" rx="2" fill="url(#stripe)"/>
-<text x="797.44" y="235.58" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">13.8</text>
+<rect x="731.74" y="338.81" width="41.13" height="70.19" rx="2" fill="#16c46b"/>
+<text x="752.31" y="329.81" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">5.9</text>
+<rect x="776.88" y="230.06" width="41.13" height="178.94" rx="2" fill="#009c7a"/><rect x="776.88" y="230.06" width="41.13" height="178.94" rx="2" fill="url(#stripe)"/>
+<text x="797.44" y="221.06" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">15.1</text>
 <text x="883.62" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">sorting</text>
-<rect x="840.49" y="274.44" width="41.13" height="134.56" rx="2" fill="#16c46b"/>
-<text x="861.06" y="265.44" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">11.3</text>
-<rect x="885.62" y="155.27" width="41.13" height="253.73" rx="2" fill="#009c7a"/><rect x="885.62" y="155.27" width="41.13" height="253.73" rx="2" fill="url(#stripe)"/>
-<text x="906.19" y="146.27" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">21.4</text>
+<rect x="840.49" y="248.89" width="41.13" height="160.11" rx="2" fill="#16c46b"/>
+<text x="861.06" y="239.89" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">13.5</text>
+<rect x="885.62" y="130.14" width="41.13" height="278.86" rx="2" fill="#009c7a"/><rect x="885.62" y="130.14" width="41.13" height="278.86" rx="2" fill="url(#stripe)"/>
+<text x="906.19" y="121.14" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">23.5</text>
 </g>
 </svg>

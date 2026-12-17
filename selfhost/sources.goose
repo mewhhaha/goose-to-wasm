@@ -70,7 +70,10 @@ fn source_path_add(index: SourcePathIndex&, start: i64, path: const u8[:]) {
     let entry = SourcePath { start: start, length: path.len, hash: bytes_hash(path) };
     if (index.paths.len + 1) * 2 > index.slots.len {
         let size = if index.slots.len == 0 { 16 } else { index.slots.len * 2 };
-        index.slots.clear(); index.slots.resize(size, -1);
+        // The parallel parser holds the index through its shared context.
+        // Rehash without shrinking storage while that borrow is live.
+        for slot in 0..index.slots.len { index.slots[slot] = -1; }
+        while index.slots.len < size { index.slots.push(-1); }
         for id in 0..index.paths.len { source_path_insert(index, id); }
     }
     index.paths.push(entry);

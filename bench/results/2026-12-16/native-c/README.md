@@ -29,7 +29,7 @@ With the runtime cached and fresh program code, the default Clang driver took **
 
 The headline comparison rotated the starting program each round and reversed direction on alternate rounds. The PR finished sooner in 43 of 48 paired builds and lowered the median for all eight programs. The one-minute load average went from 10.35 to 10.15 on 16 logical CPUs. The driver used the same worker policy before and after the C changes. Differences in system load and build commands prevent a direct estimate of the speedup from parallelism.
 
-![Default Clang build times by program](../../../charts/clang_default.svg)
+![Default Clang build times by program](clang_default.svg)
 
 ### Effect of the object cache
 
@@ -45,7 +45,7 @@ The improvement was concentrated in builds with a cached runtime. Empty-cache an
 
 Seven programs generated a runtime file, an entry file and one file for the program functions. `sorting` generated four function files. With the runtime cached, this left two or five files available for concurrent compilation.
 
-![Clang build time by cache state](../../../charts/clang_cache.svg)
+![Clang build time by cache state](clang_cache.svg)
 
 ### Earlier runs under heavy load
 
