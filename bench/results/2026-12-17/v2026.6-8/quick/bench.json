@@ -1,0 +1,237 @@
+{
+  "mode": "bench",
+  "quick": true,
+  "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+  "flags": [
+    "selfhost/main.goose",
+    "--stdlib",
+    "stdlib",
+    "-O2",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "4194304",
+    "--target",
+    "wasm-direct",
+    "--jobs",
+    "auto"
+  ],
+  "requested": 6,
+  "host": "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+  "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "tools": {
+    "baseline": "8062b9cd1f9cc92a17cb2362c57c221dd40444075fb324fa7fbad73b35473144",
+    "candidate": "64df0630437603cf53c3977c71c301c80e87736e8ecdbfe527a3ad98043e8077"
+  },
+  "env": {},
+  "warmup": {
+    "baseline": {
+      "start_ns": 37653290159810,
+      "wall_ms": 410.94753299999996,
+      "cpu_ms": 831.837,
+      "other_cpus": 9.850802535428912,
+      "instructions": 4565404485,
+      "minor_faults": 50314,
+      "rss_kib": 552004,
+      "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+    },
+    "candidate": {
+      "start_ns": 37653709729148,
+      "wall_ms": 583.852845,
+      "cpu_ms": 920.9309999999999,
+      "other_cpus": 13.597722556247938,
+      "instructions": 4565446065,
+      "minor_faults": 21528,
+      "rss_kib": 658460,
+      "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+    }
+  },
+  "cap": 2,
+  "rejected": [],
+  "rounds": [
+    {
+      "baseline": {
+        "start_ns": 37654304256145,
+        "wall_ms": 732.133033,
+        "cpu_ms": 968.0759999999999,
+        "other_cpus": 14.27599019431474,
+        "instructions": 4565338633,
+        "minor_faults": 50691,
+        "rss_kib": 536900,
+        "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+      },
+      "candidate": {
+        "start_ns": 37655044420057,
+        "wall_ms": 614.5303789999999,
+        "cpu_ms": 920.617,
+        "other_cpus": 13.846968824942364,
+        "instructions": 4565075713,
+        "minor_faults": 20903,
+        "rss_kib": 630720,
+        "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+      }
+    },
+    {
+      "candidate": {
+        "start_ns": 37655666403748,
+        "wall_ms": 574.934313,
+        "cpu_ms": 928.624,
+        "other_cpus": 13.551767260811006,
+        "instructions": 4565511720,
+        "minor_faults": 21508,
+        "rss_kib": 651132,
+        "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+      },
+      "baseline": {
+        "start_ns": 37656249359629,
+        "wall_ms": 634.495341,
+        "cpu_ms": 994.276,
+        "other_cpus": 13.862550962338815,
+        "instructions": 4565362293,
+        "minor_faults": 53443,
+        "rss_kib": 580524,
+        "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+      }
+    },
+    {
+      "baseline": {
+        "start_ns": 37656891045774,
+        "wall_ms": 457.559886,
+        "cpu_ms": 882.721,
+        "other_cpus": 12.669989606547404,
+        "instructions": 4565507359,
+        "minor_faults": 49938,
+        "rss_kib": 565748,
+        "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+      },
+      "candidate": {
+        "start_ns": 37657356623009,
+        "wall_ms": 374.454729,
+        "cpu_ms": 758.86,
+        "other_cpus": 9.910784168599106,
+        "instructions": 4565265114,
+        "minor_faults": 21278,
+        "rss_kib": 668500,
+        "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+      }
+    },
+    {
+      "candidate": {
+        "start_ns": 37657738203663,
+        "wall_ms": 374.069321,
+        "cpu_ms": 821.943,
+        "other_cpus": 8.923632098592732,
+        "instructions": 4565458092,
+        "minor_faults": 21526,
+        "rss_kib": 626004,
+        "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+      },
+      "baseline": {
+        "start_ns": 37658119522788,
+        "wall_ms": 486.731089,
+        "cpu_ms": 980.434,
+        "other_cpus": 10.641535166110165,
+        "instructions": 4565476407,
+        "minor_faults": 52258,
+        "rss_kib": 555288,
+        "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+      }
+    },
+    {
+      "baseline": {
+        "start_ns": 37658614488175,
+        "wall_ms": 777.5402449999999,
+        "cpu_ms": 967.634,
+        "other_cpus": 14.073054186377695,
+        "instructions": 4565358522,
+        "minor_faults": 50968,
+        "rss_kib": 568344,
+        "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+      },
+      "candidate": {
+        "start_ns": 37659400538546,
+        "wall_ms": 602.09888,
+        "cpu_ms": 949.271,
+        "other_cpus": 13.670061967218766,
+        "instructions": 4565335674,
+        "minor_faults": 21100,
+        "rss_kib": 650164,
+        "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+      }
+    },
+    {
+      "candidate": {
+        "start_ns": 37660011308891,
+        "wall_ms": 560.440728,
+        "cpu_ms": 968.484,
+        "other_cpus": 13.295814575388428,
+        "instructions": 4565321091,
+        "minor_faults": 20817,
+        "rss_kib": 643460,
+        "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+      },
+      "baseline": {
+        "start_ns": 37660579804997,
+        "wall_ms": 608.0778730000001,
+        "cpu_ms": 1009.1999999999998,
+        "other_cpus": 13.124634778464774,
+        "instructions": 4565196124,
+        "minor_faults": 52064,
+        "rss_kib": 567908,
+        "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+      }
+    }
+  ],
+  "skipped_windows": 0,
+  "complete": true,
+  "summary": {
+    "baseline": {
+      "wall_ms": 621.286607,
+      "cpu_ms": 974.2549999999999,
+      "instructions": 4565360407.5,
+      "minor_faults": 51516.0,
+      "rss_kib": 566828.0,
+      "other_cpus": 13.493592870401795,
+      "range_ms": [
+        457.559886,
+        777.5402449999999
+      ]
+    },
+    "candidate": {
+      "wall_ms": 567.6875205,
+      "cpu_ms": 924.6205,
+      "instructions": 4565328382.5,
+      "minor_faults": 21189.0,
+      "rss_kib": 646812.0,
+      "other_cpus": 13.423790918099717,
+      "range_ms": [
+        374.069321,
+        614.5303789999999
+      ]
+    },
+    "paired_reduction_pct": {
+      "wall_ms": 17.112850617379948,
+      "cpu_ms": 5.752699951595469,
+      "instructions": 0.00045081374102640126,
+      "minor_faults": 58.786051942981544,
+      "rss_kib": -13.849886999403882
+    }
+  }
+}

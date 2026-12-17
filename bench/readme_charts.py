@@ -13,7 +13,7 @@ REBUILD = BENCH / "results/2026-12-12/self-compile"
 COLD = REBUILD.parent / "cold-tiers"
 CHECKS = BENCH / "results/2026-12-14/v2026.6-4"
 CONC = BENCH / "results/2026-12-14/higher-concurrency"
-RELEASE = BENCH / "results/2026-12-17/v2026.6-6"
+RELEASE = BENCH / "results/2026-12-17/v2026.6-8"
 NATIVE = BENCH / "results/2026-12-16/native-c"
 INK, MUTED, GRID = "#11273f", "#50647a", "#d9e2ec"
 # Green identifies goosew across toolchain comparisons, even where it takes longer.
@@ -226,13 +226,13 @@ def direct_release():
     root = RELEASE.parent / "snapshot-97"
     series = [("Source build", (GREEN, False)), ("Linux download", (BLUE, True))]
     runs = [
+        ("EPYC 7763", "archive-2", "s97"),
+        ("Xeon 6973P-C", "archive-1", "s97"),
         ("Ryzen 7800X3D", "first", "base"),
         ("EPYC 9V74", "source-1", "base"),
         ("EPYC 9V45", "source-2", "base"),
-        ("Xeon 6973P-C", "archive-1", "s97"),
-        ("EPYC 7763", "archive-2", "s97"),
     ]
-    title = "Direct Wasm64 compilation speed relative to upstream Goose"
+    title = "v2026.6-8 · Direct Wasm64 builds vs. upstream Goose"
     top, step = 110, 53
     left, width, scale = 230, 565, 1250
     body = legend(series)
@@ -326,56 +326,62 @@ def build_speed():
     clang = read(RELEASE / "selfbuild.json")
     if clang["source"] != builds["source"]:
         raise ValueError("Different self-build inputs")
-    upstream = builds["reference"]
     first = read(RELEASE / "front-first.json")
-    if first["tools"] != builds["tools"] or first["source"] != builds["source"]:
-        raise ValueError("Different release builds")
+    for key in ("tools", "source", "library", "rebuild"):
+        if first[key] != builds[key]:
+            raise ValueError(f"Different release builds for {key}")
     trials = first["trials"] + builds["trials"]
-    rows = [
-        ("Direct Wasm64", "direct", (GREEN, False)),
-        ("Native via wtime-aot", "aot", (GREEN, True)),
-        ("goosew + Clang", "clang", (JADE, False)),
-        ("Upstream + Clang", "upstream", (BLUE, False)),
-    ]
-    native = [t["wall"] for t in clang["trials"]
-              if t["mode"] == "runtime" and t["optimization"] == "-O2"]
-    if len(native) != 3:
-        raise ValueError("Incomplete Clang self-build comparison")
-    seconds = {"upstream": upstream["wall"], "clang": median(native)}
-    for key in ("direct", "aot"):
-        samples = [r["ms"] / 1000 for r in trials if r["mode"] == key and r["variant"] == "after"]
-        if len(samples) != 16:
-            raise ValueError(f"Incomplete self-host comparison for {key}")
-        seconds[key] = median(samples)
-    # Plot speed rather than elapsed time so the two fast paths are legible.
-    fastest = min(seconds.values())
-    left, width = 266, 414
-    body = [text(28, 79, "Build path", 16, MUTED, True),
-            text(left, 79, "Build speed relative to upstream", 16, MUTED, True),
-            text(924, 79, "Elapsed", 16, MUTED, True, "end"),
-            line(28, 92, 930, 92)]
-    for i, (name, key, style) in enumerate(rows):
-        y = 131 + i * 66
-        ratio = seconds["upstream"] / seconds[key]
-        speed = f"{ratio:.1f}×" if key == "clang" else f"{ratio:.0f}×"
-        body.extend([text(28, y + 6, name, 18, bold=True),
-                     bar(left, y - 22, width, 44, ("#f0f5f9", False)),
-                     bar(left, y - 22, width * fastest / seconds[key], 44, style),
-                     text(778, y + 7, speed, 22, LABEL[style[0]], True, "end"),
-                     text(924, y + 6, f"{seconds[key]:.2f} s", 18, bold=True, align="end")])
-    body.append(text(28, 381, "Snapshot 95 and a separate upstream run. Both Clang paths reused the runtime.", 17, MUTED))
-    yield "selfhost_speed", svg("Building goosew from source at -O2", 402, body)
+    rows = []
+    for label, key, style in [("Direct Wasm64", "direct", (GREEN, False)),
+                              ("Native via wtime-aot", "aot", (GREEN, True)),
+                              ("goosew + Clang", "clang", (JADE, False))]:
+        if key == "clang":
+            samples = [t["wall"] for t in clang["trials"]
+                       if t["mode"] == "runtime" and t["optimization"] == "-O2"]
+        else:
+            samples = [r["ms"] / 1000 for r in trials if r["mode"] == key and r["variant"] == "after"]
+        if len(samples) != (3 if key == "clang" else 16):
+            raise ValueError(f"Incomplete self-build for {key}")
+        rows.append((label, median(samples), style))
+    # The upstream reference ran with much less background work.
+    yield "selfhost_speed", horizontal(
+        "Snapshot 97 · Building goosew under heavy load (s)",
+        rows, range(0, 17, 2), "{:.3f} s")
 
     checks = read(RELEASE / "checks.json")
     rows = []
     for key, label in [("warnings", "2,000 warnings"), ("match", "1,024 match arms"),
                        ("fields", "256 fields"), ("imports", "769 files")]:
         case = checks[key]
-        medians = [median(t["instructions"] for t in case[k]) for k in ("before", "after")]
-        rows.append((label, medians[0] / medians[1], (GREEN, False)))
-    yield "release_checks", horizontal(
-        "Instructions per check · Snapshot 94 divided by Snapshot 95",
-        rows, range(0, 401, 80), "{:.0f}×")
+        rows.append((label, [median(t["instructions"] for t in case[k]) / 1e6
+                             for k in ("before", "after")]))
+    yield "release_checks", grouped(
+        "Checking large inputs · millions of user-mode instructions",
+        rows, [("Snapshot 96", (JADE, True)), ("Snapshot 97", (GREEN, False))],
+        range(0, 121, 20), "{:.2f}")
+
+    portable = read(RELEASE / "portable.json")
+    if portable["source"] != builds["source"] or portable["tools"]["native"] != builds["tools"]["after"]:
+        raise ValueError("Mismatched portable benchmark")
+    hashes = {r["sha256"] for r in trials if r["mode"] == "direct" and r["variant"] == "after"}
+    rows = []
+    for key, label, style in [
+        ("native 1", "Native · 1 job", (GREEN, False)),
+        ("native 4", "Native · 4 jobs", (GREEN, False)),
+        ("native auto", "Native · auto", (GREEN, False)),
+        ("FastCompile", "FastCompile", (BLUE, True)),
+        ("wtime-aot", "wtime-aot", (BLUE, True)),
+        ("cached", "wtime-aot · cached", (BLUE, True)),
+        ("Node", "Node / V8", (VIOLET, False)),
+    ]:
+        samples = [t for t in portable["trials"] if t["mode"] == key and t["round"] > 0]
+        if len(samples) != 6 or len(hashes) != 1 or any(t["sha256"] not in hashes for t in samples):
+            raise ValueError(f"Incomplete or inconsistent {key} builds")
+        rows.append((label, median(t["ms"] for t in samples) / 1000, style))
+    limit = ceil(max(value for _, value, _ in rows) * 2)
+    yield "portable_release", horizontal(
+        "Snapshot 97 · Native and portable builds under load (s)",
+        rows, [i / 2 for i in range(limit + 1)], "{:.3f} s")
 
     folder = REBUILD.parent / "aot-jobs"
     stock, fork, worker = (("Standard", "stock", (BLUE, False)), ("Linux fork", "fork", (JADE, False)),
@@ -519,21 +525,21 @@ def examples():
             ("wtime-aot x64", "aot", (JADE, True)),
             ("goosew + Clang", "after", (LIME, False)),
             ("Upstream + Clang", "upstream", (MANGO, True)),
-        ]], range(0, 201, 40), "{:.2f} ms")
+        ]], range(0, 251, 50), "{:.2f} ms")
     yield "everyday_dev_loop", grouped(
         "Build time at -O2 (ms)", rows("wasm", "aot"),
-        [("Direct Wasm", (GREEN, False)), ("wtime-aot x64", (JADE, True))], range(0, 26, 5), "{:.1f}")
+        [("Direct Wasm", (GREEN, False)), ("wtime-aot x64", (JADE, True))], range(0, 41, 10), "{:.1f}")
     keys = ["before", "after", "upstream"]
-    series = [("Snapshot 94", (JADE, True)), ("Snapshot 95", (LIME, False)),
+    series = [("Snapshot 96", (JADE, True)), ("Snapshot 97", (LIME, False)),
               ("Upstream Goose", (MANGO, True))]
     yield "clang_cache", grouped(
         "Clang build time by cache state at -O2 (ms)",
         [(label, [overall(k, phase, caches) for k in keys]) for label, phase in [
             ("Empty cache", "cold"), ("Runtime only", "runtime"), ("Unchanged rebuild", "repeat")]],
-        series, range(0, 701, 100), "{:.1f}")
+        series, range(0, 1001, 200), "{:.1f}")
     yield "clang_default", grouped(
         "Clang build time at -O2 · runtime cached (ms)", rows(*keys),
-        series, range(0, 301, 50), "{:.0f}")
+        series, range(0, 401, 80), "{:.0f}")
 
     # Keep the one-CPU control in the dated report.
     series = [("goosew before", (JADE, True)), ("goosew after", (LIME, False)),

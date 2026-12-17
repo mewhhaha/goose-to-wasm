@@ -2,13 +2,37 @@
 
 [One compiler build](#one-compiler-build) · [Examples](#example-builds) · [Portable compiler](#portable-compiler) · [Large projects](#large-projects) · [Runtime](#program-runtime) · [Threads](#thread-scaling) · [Throughput](#compiler-throughput)
 
-Runs used a Ryzen 7 7800X3D on Linux except for the hosted profile comparison below. Compare results within a workload because the inputs, system load and timing boundaries vary. The December 12 comparison with upstream uses the compiler sources at `aeb051c`. The separate low-contention run uses the same compiler and sources as the December 11 run. The December 17 example builds and December 12 runtime charts compare against upstream Goose v2026.6. The V8 and wtime guest and batch measurements are from December 11. December 8 comparisons used frozen sources and upstream v2026.5 where shown.
+Local runs used a Ryzen 7 7800X3D on Linux. Hosted runs identify the guest CPU. Compare results within a workload because the inputs, system load and timing boundaries vary. The December 12 comparison with upstream uses the compiler sources at `aeb051c`. The separate low-contention run uses the same compiler and sources as the December 11 run. The December 17 example builds and December 12 runtime charts compare against upstream Goose v2026.6. The V8 and wtime guest and batch measurements are from December 11. December 8 comparisons used frozen sources and upstream v2026.5 where shown.
 
 Times are medians unless noted. Paired diagonal cuts mark a skipped range on an axis and the bars that cross it. The numbers above those bars give the full times.
 
 ## One compiler build
 
 ### Direct Wasm64 under low contention
+
+The [Snapshot 97 release comparison](results/2026-12-17/snapshot-97/README.md) measured **1,122×** on EPYC 7763 and **827×** on Xeon 6973P-C with the Linux download. Each host used its own upstream Goose and Clang reference. Ryzen took **274.86 ms** from a source build, or **921×**. [Measure and profile this workload](COMPILE_LAB.md).
+
+![Direct Wasm64 compilation speed by host for v2026.6-8](charts/direct_release.svg)
+
+### Building the compiler across targets
+
+The [Snapshot 97 comparison](results/2026-12-17/v2026.6-8/README.md#building-the-compiler) used the same `aeb051c` sources under heavy load. The chart gives the median of 16 direct and in-process wtime-aot trials per configuration and three Clang builds with the runtime cached. An unchanged Clang rebuild took **0.92 s** at `-O2`.
+
+![Elapsed time by target under heavy load](charts/selfhost_speed.svg)
+
+### Checking large inputs
+
+The [paired checks](results/2026-12-17/v2026.6-8/README.md#checking-large-inputs) used identical generated inputs and diagnostics. The bars show median user-mode instructions in millions.
+
+![Instructions per check for four stress cases](charts/release_checks.svg)
+
+### Portable self-builds on Snapshot 97
+
+The [updated comparison](results/2026-12-17/v2026.6-8/README.md#portable-compiler) used the optional parallel compiler without outlining. All engines produced the same Wasm64 output. The older experiments below used their own pinned toolchains and load conditions.
+
+![Native and experimental portable compilers under load](charts/portable_release.svg)
+
+### Earlier low-contention runs on Snapshots 93–95
 
 The [December 17 baseline](results/2026-12-17/direct-wasm64/README.md) compares Snapshots 93–95 on the same `aeb051c` sources. Each build averaged at most two other busy logical CPUs. Snapshot 95 took **299.9 ms** across 8 matched rounds. Black lines show the full ranges.
 
@@ -23,20 +47,6 @@ In a new set of 12 low-contention pairs on Ryzen, the [refreshed profile](result
 With automatic parallelism, separate four-vCPU runners saved **3.31% on AMD EPYC 9V45** and **2.51% on Intel Xeon 6975P-C** across 30 pairs each. Each hosted build averaged at most 0.50 other busy logical CPUs. Compare the bars within each group.
 
 ![Direct Wasm64 self-build times on Ryzen and two hosted runners](charts/atomic_training.svg)
-
-### Build speed against upstream Goose
-
-The [Snapshot 95 measurements](results/2026-12-17/v2026.6-6/README.md) use the frozen `aeb051c` sources. Direct Wasm64 and in-process wtime-aot used 16 trials each. Through Clang, the median of three builds with the runtime cached was **10.07 s** at `-O2` and **1.90 s** at `-O0`. An unchanged `-O2` rebuild took **0.67 s**. All twelve Clang executables reproduced the same 9,892,635-byte Wasm64 reference.
-
-![Building goosew at -O2 took 0.34 s for Direct Wasm64, 1.03 s via wtime-aot, 10.07 s via goosew and Clang, and 260.51 s via upstream Goose and Clang in a separate run](charts/selfhost_speed.svg)
-
-Longer bars mean faster builds. The upstream Clang reference used the same inputs in a separate run with less background work. The speed ratios reflect these different conditions.
-
-### Checking large inputs
-
-Each bar divides the median user-mode instruction count from Snapshot 94 by the one from Snapshot 95. The [paired checks](results/2026-12-17/v2026.6-6/README.md#checking-large-inputs) used identical generated inputs and diagnostics. See the [web host](results/2026-12-17/v2026.6-6/README.md#web-host) and [runtime kernel results](results/2026-12-17/v2026.6-6/README.md#runtime-kernels) for execution measurements.
-
-![Ratio of instructions per check for four stress cases](charts/release_checks.svg)
 
 ### Higher-concurrency scaling
 
@@ -124,11 +134,11 @@ The default `goosew --target c --run --cc clang` driver compiles generated files
 
 ![Clang build times with an empty cache, a cached runtime and unchanged sources](charts/clang_cache.svg)
 
-The overview and per-program chart use a separate run with only the runtime cached. We rotated the examples to spread changes in load across the suite. The median fell **2.6%**, from **169.94 ms** in Snapshot 94 to **165.51 ms** in Snapshot 95. The [December 16 single-CPU comparison](results/2026-12-16/native-c/README.md#single-cpu-comparison) covers an earlier change.
+The overview and per-program chart use a separate run with only the runtime cached. The median was **212.80 ms** in Snapshot 96 and **203.60 ms** in Snapshot 97. Load varied substantially between trials. The [December 16 single-CPU comparison](results/2026-12-16/native-c/README.md#single-cpu-comparison) covers an earlier change.
 
 ![Default Clang build times for each program with only the runtime cached](charts/clang_default.svg)
 
-[December 17 methodology](results/2026-12-17/v2026.6-6/README.md#eight-example-programs) · [Interleaved builds](results/2026-12-17/v2026.6-6/interleaved.json) · [Cache trials](results/2026-12-17/v2026.6-6/cache.json)
+[December 17 methodology](results/2026-12-17/v2026.6-8/README.md#eight-example-programs) · [Interleaved builds](results/2026-12-17/v2026.6-8/interleaved.json) · [Cache trials](results/2026-12-17/v2026.6-8/cache.json)
 
 ## Portable compiler
 

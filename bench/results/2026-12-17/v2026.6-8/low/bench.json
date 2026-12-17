@@ -1,0 +1,71 @@
+{
+  "mode": "bench",
+  "quick": false,
+  "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+  "flags": [
+    "selfhost/main.goose",
+    "--stdlib",
+    "stdlib",
+    "-O2",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "4194304",
+    "--target",
+    "wasm-direct",
+    "--jobs",
+    "auto"
+  ],
+  "requested": 6,
+  "host": "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+  "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "tools": {
+    "baseline": "8062b9cd1f9cc92a17cb2362c57c221dd40444075fb324fa7fbad73b35473144",
+    "candidate": "64df0630437603cf53c3977c71c301c80e87736e8ecdbfe527a3ad98043e8077"
+  },
+  "env": {},
+  "warmup": {
+    "baseline": {
+      "start_ns": 37527018201434,
+      "wall_ms": 479.158985,
+      "cpu_ms": 910.2529999999999,
+      "other_cpus": 10.977039280571358,
+      "instructions": 4565417203,
+      "minor_faults": 50589,
+      "rss_kib": 543480,
+      "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+    },
+    "candidate": {
+      "start_ns": 37527509708607,
+      "wall_ms": 603.5758209999999,
+      "cpu_ms": 918.2589999999999,
+      "other_cpus": 13.886807105860457,
+      "instructions": 4565207582,
+      "minor_faults": 21201,
+      "rss_kib": 677208,
+      "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+    }
+  },
+  "cap": 2,
+  "rejected": [],
+  "rounds": [],
+  "skipped_windows": 500,
+  "complete": false
+}

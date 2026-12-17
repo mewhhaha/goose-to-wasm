@@ -2,6 +2,8 @@
 
 [Current charts and source data](RESULTS.md) · [Benchmark and release archive](ARCHIVE.md)
 
+Use the [compiler profiler and paired benchmark](COMPILE_LAB.md) to find hot functions, inspect overlapping phases and test a change on the frozen Direct Wasm64 build. The [Snapshot 97 workload refresh](results/2026-12-17/v2026.6-8/README.md) covers targets, examples, large inputs and the experimental portable compiler.
+
 The [Snapshot 97 measurements](results/2026-12-17/snapshot-97/README.md) compare the tagged source build and the published Linux downloads with plain upstream Goose on the same hosts. The raw trials separate direct builds, upstream references and rejected experiments.
 
 The [Linux compiler page policy](results/2026-12-17/compiler-pages/README.md) compares the page policy on the Snapshot 96 seed with Snapshot 96 and a separate deferred-saves experiment, including peak memory and low-memory checks.

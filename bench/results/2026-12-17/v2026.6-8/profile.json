@@ -1,0 +1,1342 @@
+{
+  "mode": "profile",
+  "quick": false,
+  "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+  "flags": [
+    "selfhost/main.goose",
+    "--stdlib",
+    "stdlib",
+    "-O2",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "4194304",
+    "--target",
+    "wasm-direct",
+    "--jobs",
+    "auto"
+  ],
+  "requested": 9,
+  "host": "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+  "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "tools": {
+    "baseline": "64df0630437603cf53c3977c71c301c80e87736e8ecdbfe527a3ad98043e8077"
+  },
+  "env": {},
+  "warmup": {
+    "baseline": {
+      "start_ns": 37643873152156,
+      "wall_ms": 544.360329,
+      "cpu_ms": 898.808,
+      "other_cpus": 13.283833546960505,
+      "instructions": 4565446863,
+      "minor_faults": 21060,
+      "rss_kib": 625676,
+      "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+    }
+  },
+  "mapped_functions": 3191,
+  "goal_ms": 253.043,
+  "runs": [
+    {
+      "start_ns": 37645249049815,
+      "wall_ms": 478.155259,
+      "cpu_ms": 848.29,
+      "other_cpus": 12.949162188298853,
+      "instructions": null,
+      "minor_faults": 21049,
+      "rss_kib": 665476,
+      "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f",
+      "spans": [
+        {
+          "name": "Parse",
+          "lane": "serial",
+          "start": 0.0,
+          "ms": 38.543772,
+          "thread_cpu_ms": 18.068471,
+          "minor_faults": 1019,
+          "limit_ms": 38.543772,
+          "half_ms": 19.271886
+        },
+        {
+          "name": "Type check",
+          "lane": "serial",
+          "start": 38.543772,
+          "ms": 82.830818,
+          "thread_cpu_ms": 82.047968,
+          "minor_faults": 3290,
+          "limit_ms": 82.830818,
+          "half_ms": 41.415409
+        },
+        {
+          "name": "Handoff",
+          "lane": "main",
+          "start": 121.37459,
+          "ms": 7.997829,
+          "thread_cpu_ms": 0.04417,
+          "minor_faults": 1,
+          "limit_ms": 7.997829,
+          "half_ms": 3.9989145
+        },
+        {
+          "name": "Lifetimes",
+          "lane": "main",
+          "start": 129.372419,
+          "ms": 332.380755,
+          "thread_cpu_ms": 286.224478,
+          "minor_faults": 6490,
+          "limit_ms": 92.98753300000001,
+          "half_ms": 92.98753300000001
+        },
+        {
+          "name": "Setup and validate",
+          "lane": "worker",
+          "start": 121.37459,
+          "ms": 12.002133,
+          "thread_cpu_ms": null,
+          "minor_faults": null,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Optimize",
+          "lane": "worker",
+          "start": 133.376723,
+          "ms": 92.669075,
+          "thread_cpu_ms": 72.691482,
+          "minor_faults": 1278,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Emit",
+          "lane": "worker",
+          "start": 226.045798,
+          "ms": 138.328081,
+          "thread_cpu_ms": 81.794255,
+          "minor_faults": 2085,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Release",
+          "lane": "worker",
+          "start": 364.373879,
+          "ms": 4.391762,
+          "thread_cpu_ms": 4.369143,
+          "minor_faults": 863,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Finish",
+          "lane": "serial",
+          "start": 461.753174,
+          "ms": 0.248949,
+          "thread_cpu_ms": 0.24872,
+          "minor_faults": 0,
+          "limit_ms": 0.248949,
+          "half_ms": 0.1244745
+        }
+      ],
+      "compile_ms": 462.002123
+    },
+    {
+      "start_ns": 37645740703157,
+      "wall_ms": 507.043124,
+      "cpu_ms": 865.015,
+      "other_cpus": 13.223697714530068,
+      "instructions": null,
+      "minor_faults": 20348,
+      "rss_kib": 635932,
+      "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f",
+      "spans": [
+        {
+          "name": "Parse",
+          "lane": "serial",
+          "start": 0.0,
+          "ms": 48.076821,
+          "thread_cpu_ms": 9.820037,
+          "minor_faults": 966,
+          "limit_ms": 48.076821,
+          "half_ms": 24.0384105
+        },
+        {
+          "name": "Type check",
+          "lane": "serial",
+          "start": 48.076821,
+          "ms": 105.722071,
+          "thread_cpu_ms": 97.89247,
+          "minor_faults": 3291,
+          "limit_ms": 105.722071,
+          "half_ms": 52.8610355
+        },
+        {
+          "name": "Handoff",
+          "lane": "main",
+          "start": 153.798892,
+          "ms": 11.379247,
+          "thread_cpu_ms": 0.0795,
+          "minor_faults": 1,
+          "limit_ms": 11.379247,
+          "half_ms": 5.6896235
+        },
+        {
+          "name": "Lifetimes",
+          "lane": "main",
+          "start": 165.178139,
+          "ms": 323.372973,
+          "thread_cpu_ms": 279.426864,
+          "minor_faults": 6494,
+          "limit_ms": 95.93494299999999,
+          "half_ms": 95.93494299999999
+        },
+        {
+          "name": "Setup and validate",
+          "lane": "worker",
+          "start": 153.798892,
+          "ms": 14.234829,
+          "thread_cpu_ms": null,
+          "minor_faults": null,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Optimize",
+          "lane": "worker",
+          "start": 168.033721,
+          "ms": 83.645673,
+          "thread_cpu_ms": 66.043129,
+          "minor_faults": 1264,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Emit",
+          "lane": "worker",
+          "start": 251.679394,
+          "ms": 136.088816,
+          "thread_cpu_ms": 82.55835,
+          "minor_faults": 2087,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Release",
+          "lane": "worker",
+          "start": 387.76821,
+          "ms": 4.847959,
+          "thread_cpu_ms": 4.824894,
+          "minor_faults": 863,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Finish",
+          "lane": "serial",
+          "start": 488.551112,
+          "ms": 0.14332,
+          "thread_cpu_ms": 0.14249,
+          "minor_faults": 0,
+          "limit_ms": 0.14332,
+          "half_ms": 0.07166
+        }
+      ],
+      "compile_ms": 488.694432
+    },
+    {
+      "start_ns": 37646259824883,
+      "wall_ms": 501.072913,
+      "cpu_ms": 890.827,
+      "other_cpus": 13.3097855161803,
+      "instructions": null,
+      "minor_faults": 20813,
+      "rss_kib": 645100,
+      "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f",
+      "spans": [
+        {
+          "name": "Parse",
+          "lane": "serial",
+          "start": 0.0,
+          "ms": 32.181123,
+          "thread_cpu_ms": 6.547834,
+          "minor_faults": 873,
+          "limit_ms": 32.181123,
+          "half_ms": 16.0905615
+        },
+        {
+          "name": "Type check",
+          "lane": "serial",
+          "start": 32.181123,
+          "ms": 94.899001,
+          "thread_cpu_ms": 93.417628,
+          "minor_faults": 3320,
+          "limit_ms": 94.899001,
+          "half_ms": 47.4495005
+        },
+        {
+          "name": "Handoff",
+          "lane": "main",
+          "start": 127.080124,
+          "ms": 10.493162,
+          "thread_cpu_ms": 0.08499,
+          "minor_faults": 1,
+          "limit_ms": 10.493162,
+          "half_ms": 5.246581
+        },
+        {
+          "name": "Lifetimes",
+          "lane": "main",
+          "start": 137.573286,
+          "ms": 344.957775,
+          "thread_cpu_ms": 295.053388,
+          "minor_faults": 6492,
+          "limit_ms": 95.17531900000003,
+          "half_ms": 95.17531900000003
+        },
+        {
+          "name": "Setup and validate",
+          "lane": "worker",
+          "start": 127.080124,
+          "ms": 18.68237,
+          "thread_cpu_ms": null,
+          "minor_faults": null,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Optimize",
+          "lane": "worker",
+          "start": 145.762494,
+          "ms": 85.407981,
+          "thread_cpu_ms": 72.757761,
+          "minor_faults": 1253,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Emit",
+          "lane": "worker",
+          "start": 231.170475,
+          "ms": 151.001061,
+          "thread_cpu_ms": 82.974062,
+          "minor_faults": 2094,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Release",
+          "lane": "worker",
+          "start": 382.171536,
+          "ms": 5.184206,
+          "thread_cpu_ms": 5.086683,
+          "minor_faults": 863,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Finish",
+          "lane": "serial",
+          "start": 482.531061,
+          "ms": 0.10306,
+          "thread_cpu_ms": 0.1026,
+          "minor_faults": 0,
+          "limit_ms": 0.10306,
+          "half_ms": 0.05153
+        }
+      ],
+      "compile_ms": 482.634121
+    },
+    {
+      "start_ns": 37646775773300,
+      "wall_ms": 511.026969,
+      "cpu_ms": 851.1709999999999,
+      "other_cpus": 13.343383840048766,
+      "instructions": null,
+      "minor_faults": 20289,
+      "rss_kib": 655596,
+      "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f",
+      "spans": [
+        {
+          "name": "Parse",
+          "lane": "serial",
+          "start": 0.0,
+          "ms": 48.637308,
+          "thread_cpu_ms": 14.808411,
+          "minor_faults": 1024,
+          "limit_ms": 48.637308,
+          "half_ms": 24.318654
+        },
+        {
+          "name": "Type check",
+          "lane": "serial",
+          "start": 48.637308,
+          "ms": 98.034061,
+          "thread_cpu_ms": 95.12216,
+          "minor_faults": 3288,
+          "limit_ms": 98.034061,
+          "half_ms": 49.0170305
+        },
+        {
+          "name": "Handoff",
+          "lane": "main",
+          "start": 146.671369,
+          "ms": 12.025303,
+          "thread_cpu_ms": 0.06749,
+          "minor_faults": 1,
+          "limit_ms": 12.025303,
+          "half_ms": 6.0126515
+        },
+        {
+          "name": "Lifetimes",
+          "lane": "main",
+          "start": 158.696672,
+          "ms": 329.101856,
+          "thread_cpu_ms": 287.233575,
+          "minor_faults": 6494,
+          "limit_ms": 111.224926,
+          "half_ms": 111.224926
+        },
+        {
+          "name": "Setup and validate",
+          "lane": "worker",
+          "start": 146.671369,
+          "ms": 20.309329,
+          "thread_cpu_ms": null,
+          "minor_faults": null,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Optimize",
+          "lane": "worker",
+          "start": 166.980698,
+          "ms": 80.249985,
+          "thread_cpu_ms": 71.214583,
+          "minor_faults": 1269,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Emit",
+          "lane": "worker",
+          "start": 247.230683,
+          "ms": 125.039457,
+          "thread_cpu_ms": 78.941746,
+          "minor_faults": 2078,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Release",
+          "lane": "worker",
+          "start": 372.27014,
+          "ms": 4.303462,
+          "thread_cpu_ms": 4.235923,
+          "minor_faults": 863,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Finish",
+          "lane": "serial",
+          "start": 487.798528,
+          "ms": 0.254039,
+          "thread_cpu_ms": 0.25309,
+          "minor_faults": 0,
+          "limit_ms": 0.254039,
+          "half_ms": 0.1270195
+        }
+      ],
+      "compile_ms": 488.052567
+    },
+    {
+      "start_ns": 37647299609577,
+      "wall_ms": 470.43439,
+      "cpu_ms": 874.0519999999999,
+      "other_cpus": 13.255723077528474,
+      "instructions": null,
+      "minor_faults": 20961,
+      "rss_kib": 644656,
+      "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f",
+      "spans": [
+        {
+          "name": "Parse",
+          "lane": "serial",
+          "start": 0.0,
+          "ms": 50.016639,
+          "thread_cpu_ms": 7.718626,
+          "minor_faults": 873,
+          "limit_ms": 50.016639,
+          "half_ms": 25.0083195
+        },
+        {
+          "name": "Type check",
+          "lane": "serial",
+          "start": 50.016639,
+          "ms": 108.013947,
+          "thread_cpu_ms": 103.008543,
+          "minor_faults": 3323,
+          "limit_ms": 108.013947,
+          "half_ms": 54.0069735
+        },
+        {
+          "name": "Handoff",
+          "lane": "main",
+          "start": 158.030586,
+          "ms": 8.901983,
+          "thread_cpu_ms": 0.04944,
+          "minor_faults": 1,
+          "limit_ms": 8.901983,
+          "half_ms": 4.4509915
+        },
+        {
+          "name": "Lifetimes",
+          "lane": "main",
+          "start": 166.932569,
+          "ms": 288.241529,
+          "thread_cpu_ms": 272.517984,
+          "minor_faults": 6492,
+          "limit_ms": 92.34412700000001,
+          "half_ms": 92.34412700000001
+        },
+        {
+          "name": "Setup and validate",
+          "lane": "worker",
+          "start": 158.030586,
+          "ms": 13.504743,
+          "thread_cpu_ms": null,
+          "minor_faults": null,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Optimize",
+          "lane": "worker",
+          "start": 171.535329,
+          "ms": 70.551277,
+          "thread_cpu_ms": 61.489895,
+          "minor_faults": 1254,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Emit",
+          "lane": "worker",
+          "start": 242.086606,
+          "ms": 116.159984,
+          "thread_cpu_ms": 87.133093,
+          "minor_faults": 2089,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Release",
+          "lane": "worker",
+          "start": 358.24659,
+          "ms": 4.583381,
+          "thread_cpu_ms": 4.359904,
+          "minor_faults": 863,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Finish",
+          "lane": "serial",
+          "start": 455.174098,
+          "ms": 0.159439,
+          "thread_cpu_ms": 0.15869,
+          "minor_faults": 0,
+          "limit_ms": 0.159439,
+          "half_ms": 0.0797195
+        }
+      ],
+      "compile_ms": 455.333537
+    },
+    {
+      "start_ns": 37647782187858,
+      "wall_ms": 508.860144,
+      "cpu_ms": 893.0619999999999,
+      "other_cpus": 13.396486402796276,
+      "instructions": null,
+      "minor_faults": 21009,
+      "rss_kib": 642440,
+      "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f",
+      "spans": [
+        {
+          "name": "Parse",
+          "lane": "serial",
+          "start": 0.0,
+          "ms": 45.833596,
+          "thread_cpu_ms": 6.412292,
+          "minor_faults": 872,
+          "limit_ms": 45.833596,
+          "half_ms": 22.916798
+        },
+        {
+          "name": "Type check",
+          "lane": "serial",
+          "start": 45.833596,
+          "ms": 106.170158,
+          "thread_cpu_ms": 100.632474,
+          "minor_faults": 3319,
+          "limit_ms": 106.170158,
+          "half_ms": 53.085079
+        },
+        {
+          "name": "Handoff",
+          "lane": "main",
+          "start": 152.003754,
+          "ms": 17.304319,
+          "thread_cpu_ms": 0.05315,
+          "minor_faults": 1,
+          "limit_ms": 17.304319,
+          "half_ms": 8.6521595
+        },
+        {
+          "name": "Lifetimes",
+          "lane": "main",
+          "start": 169.308073,
+          "ms": 324.539257,
+          "thread_cpu_ms": 295.556892,
+          "minor_faults": 6494,
+          "limit_ms": 90.99602600000003,
+          "half_ms": 90.99602600000003
+        },
+        {
+          "name": "Setup and validate",
+          "lane": "worker",
+          "start": 152.003754,
+          "ms": 25.057869,
+          "thread_cpu_ms": null,
+          "minor_faults": null,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Optimize",
+          "lane": "worker",
+          "start": 177.061623,
+          "ms": 81.580627,
+          "thread_cpu_ms": 72.16541,
+          "minor_faults": 1269,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Emit",
+          "lane": "worker",
+          "start": 258.64225,
+          "ms": 138.294312,
+          "thread_cpu_ms": 86.578093,
+          "minor_faults": 2101,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Release",
+          "lane": "worker",
+          "start": 396.936562,
+          "ms": 5.914742,
+          "thread_cpu_ms": 4.326603,
+          "minor_faults": 863,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Finish",
+          "lane": "serial",
+          "start": 493.84733,
+          "ms": 0.192338,
+          "thread_cpu_ms": 0.19183,
+          "minor_faults": 0,
+          "limit_ms": 0.192338,
+          "half_ms": 0.096169
+        }
+      ],
+      "compile_ms": 494.039668
+    },
+    {
+      "start_ns": 37648304708584,
+      "wall_ms": 467.056362,
+      "cpu_ms": 866.4909999999999,
+      "other_cpus": 12.746874862197005,
+      "instructions": null,
+      "minor_faults": 20952,
+      "rss_kib": 649664,
+      "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f",
+      "spans": [
+        {
+          "name": "Parse",
+          "lane": "serial",
+          "start": 0.0,
+          "ms": 40.225432,
+          "thread_cpu_ms": 8.913666,
+          "minor_faults": 954,
+          "limit_ms": 40.225432,
+          "half_ms": 20.112716
+        },
+        {
+          "name": "Type check",
+          "lane": "serial",
+          "start": 40.225432,
+          "ms": 101.106561,
+          "thread_cpu_ms": 99.848362,
+          "minor_faults": 3292,
+          "limit_ms": 101.106561,
+          "half_ms": 50.5532805
+        },
+        {
+          "name": "Handoff",
+          "lane": "main",
+          "start": 141.331993,
+          "ms": 11.266037,
+          "thread_cpu_ms": 0.06322,
+          "minor_faults": 1,
+          "limit_ms": 11.266037,
+          "half_ms": 5.6330185
+        },
+        {
+          "name": "Lifetimes",
+          "lane": "main",
+          "start": 152.59803,
+          "ms": 297.802248,
+          "thread_cpu_ms": 277.738744,
+          "minor_faults": 6494,
+          "limit_ms": 100.37726500000002,
+          "half_ms": 100.37726500000002
+        },
+        {
+          "name": "Setup and validate",
+          "lane": "worker",
+          "start": 141.331993,
+          "ms": 16.276095,
+          "thread_cpu_ms": null,
+          "minor_faults": null,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Optimize",
+          "lane": "worker",
+          "start": 157.608088,
+          "ms": 76.36322,
+          "thread_cpu_ms": 69.58003,
+          "minor_faults": 1276,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Emit",
+          "lane": "worker",
+          "start": 233.971308,
+          "ms": 111.573784,
+          "thread_cpu_ms": 90.054094,
+          "minor_faults": 2095,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Release",
+          "lane": "worker",
+          "start": 345.545092,
+          "ms": 4.477921,
+          "thread_cpu_ms": 4.444834,
+          "minor_faults": 863,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Finish",
+          "lane": "serial",
+          "start": 450.400278,
+          "ms": 0.280679,
+          "thread_cpu_ms": 0.27992,
+          "minor_faults": 0,
+          "limit_ms": 0.280679,
+          "half_ms": 0.1403395
+        }
+      ],
+      "compile_ms": 450.680957
+    },
+    {
+      "start_ns": 37648781606283,
+      "wall_ms": 517.363399,
+      "cpu_ms": 952.065,
+      "other_cpus": 12.965615683173578,
+      "instructions": null,
+      "minor_faults": 20451,
+      "rss_kib": 636768,
+      "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f",
+      "spans": [
+        {
+          "name": "Parse",
+          "lane": "serial",
+          "start": 0.0,
+          "ms": 36.330737,
+          "thread_cpu_ms": 8.220646,
+          "minor_faults": 934,
+          "limit_ms": 36.330737,
+          "half_ms": 18.1653685
+        },
+        {
+          "name": "Type check",
+          "lane": "serial",
+          "start": 36.330737,
+          "ms": 103.590275,
+          "thread_cpu_ms": 100.698562,
+          "minor_faults": 3297,
+          "limit_ms": 103.590275,
+          "half_ms": 51.7951375
+        },
+        {
+          "name": "Handoff",
+          "lane": "main",
+          "start": 139.921012,
+          "ms": 9.412319,
+          "thread_cpu_ms": 0.08089,
+          "minor_faults": 1,
+          "limit_ms": 9.412319,
+          "half_ms": 4.7061595
+        },
+        {
+          "name": "Lifetimes",
+          "lane": "main",
+          "start": 149.333331,
+          "ms": 346.739985,
+          "thread_cpu_ms": 317.523045,
+          "minor_faults": 6494,
+          "limit_ms": 113.78536,
+          "half_ms": 113.78536
+        },
+        {
+          "name": "Setup and validate",
+          "lane": "worker",
+          "start": 139.921012,
+          "ms": 12.509089,
+          "thread_cpu_ms": null,
+          "minor_faults": null,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Optimize",
+          "lane": "worker",
+          "start": 152.430101,
+          "ms": 95.805166,
+          "thread_cpu_ms": 85.2531,
+          "minor_faults": 1251,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Emit",
+          "lane": "worker",
+          "start": 248.235267,
+          "ms": 127.73863,
+          "thread_cpu_ms": 88.834854,
+          "minor_faults": 2086,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Release",
+          "lane": "worker",
+          "start": 375.973897,
+          "ms": 6.314059,
+          "thread_cpu_ms": 4.762454,
+          "minor_faults": 863,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Finish",
+          "lane": "serial",
+          "start": 496.073316,
+          "ms": 0.125039,
+          "thread_cpu_ms": 0.12405,
+          "minor_faults": 0,
+          "limit_ms": 0.125039,
+          "half_ms": 0.0625195
+        }
+      ],
+      "compile_ms": 496.198355
+    },
+    {
+      "start_ns": 37649314616431,
+      "wall_ms": 658.4545939999999,
+      "cpu_ms": 958.4509999999999,
+      "other_cpus": 14.020023679874772,
+      "instructions": null,
+      "minor_faults": 21206,
+      "rss_kib": 631380,
+      "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f",
+      "spans": [
+        {
+          "name": "Parse",
+          "lane": "serial",
+          "start": 0.0,
+          "ms": 51.143092,
+          "thread_cpu_ms": 19.812643,
+          "minor_faults": 1020,
+          "limit_ms": 51.143092,
+          "half_ms": 25.571546
+        },
+        {
+          "name": "Type check",
+          "lane": "serial",
+          "start": 51.143092,
+          "ms": 169.584081,
+          "thread_cpu_ms": 121.454535,
+          "minor_faults": 3290,
+          "limit_ms": 169.584081,
+          "half_ms": 84.7920405
+        },
+        {
+          "name": "Handoff",
+          "lane": "main",
+          "start": 220.727173,
+          "ms": 11.341988,
+          "thread_cpu_ms": 0.08578,
+          "minor_faults": 1,
+          "limit_ms": 11.341988,
+          "half_ms": 5.670994
+        },
+        {
+          "name": "Lifetimes",
+          "lane": "main",
+          "start": 232.069161,
+          "ms": 395.459781,
+          "thread_cpu_ms": 325.425775,
+          "minor_faults": 6493,
+          "limit_ms": 171.21106100000003,
+          "half_ms": 171.21106100000003
+        },
+        {
+          "name": "Setup and validate",
+          "lane": "worker",
+          "start": 220.727173,
+          "ms": 22.410657,
+          "thread_cpu_ms": null,
+          "minor_faults": null,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Optimize",
+          "lane": "worker",
+          "start": 243.13783,
+          "ms": 96.777449,
+          "thread_cpu_ms": 73.335644,
+          "minor_faults": 1254,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Emit",
+          "lane": "worker",
+          "start": 339.915279,
+          "ms": 111.772892,
+          "thread_cpu_ms": 86.196193,
+          "minor_faults": 2081,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Release",
+          "lane": "worker",
+          "start": 451.688171,
+          "ms": 4.62971,
+          "thread_cpu_ms": 4.611023,
+          "minor_faults": 863,
+          "limit_ms": 0,
+          "half_ms": 0
+        },
+        {
+          "name": "Finish",
+          "lane": "serial",
+          "start": 627.528942,
+          "ms": 0.11156,
+          "thread_cpu_ms": 0.1111,
+          "minor_faults": 0,
+          "limit_ms": 0.11156,
+          "half_ms": 0.05578
+        }
+      ],
+      "compile_ms": 627.640502
+    }
+  ],
+  "representative": 3,
+  "samples": {
+    "Parse": {
+      "total": 550,
+      "top": [
+        [
+          "gp_parse_spmd_range  selfhost/sources.goose:600",
+          211
+        ],
+        [
+          "lex_tokens  selfhost/lexer.goose:272",
+          128
+        ],
+        [
+          "parse_expr  selfhost/parser.goose:416",
+          72
+        ],
+        [
+          "[external or unresolved]",
+          35
+        ],
+        [
+          "parse_block_body  selfhost/parser.goose:1496",
+          23
+        ],
+        [
+          "parse_duplicate_walk  selfhost/parser.goose:216",
+          7
+        ],
+        [
+          "source_spmd_merge_idents  selfhost/sources.goose:578",
+          7
+        ],
+        [
+          "parse_type  selfhost/parser.goose:250",
+          6
+        ],
+        [
+          "g_restore_regions",
+          6
+        ],
+        [
+          "parse_primary  selfhost/parser.goose:587",
+          6
+        ],
+        [
+          "source_parse_wave_spmd  selfhost/sources.goose:879",
+          6
+        ],
+        [
+          "ident_classify_ctx  selfhost/model.goose:513",
+          6
+        ]
+      ]
+    },
+    "Type check": {
+      "total": 877,
+      "top": [
+        [
+          "check_expression  selfhost/checker.goose:9062",
+          309
+        ],
+        [
+          "check_predeclare  selfhost/checker.goose:8568",
+          62
+        ],
+        [
+          "check_call  selfhost/checker.goose:7321",
+          49
+        ],
+        [
+          "check_declare  selfhost/checker.goose:989",
+          36
+        ],
+        [
+          "check_choose_call  selfhost/checker.goose:6424",
+          33
+        ],
+        [
+          "check_variable  selfhost/checker.goose:10360",
+          33
+        ],
+        [
+          "check_block  selfhost/checker.goose:8656",
+          28
+        ],
+        [
+          "check_function_slow  selfhost/checker.goose:14615",
+          24
+        ],
+        [
+          "check_specialize_function  selfhost/checker.goose:6181",
+          20
+        ],
+        [
+          "check_resolve_type_slow  selfhost/checker.goose:2153",
+          19
+        ],
+        [
+          "check_program_types_into  selfhost/checker.goose:18027",
+          17
+        ],
+        [
+          "check_function_syntax  selfhost/checker.goose:1673",
+          17
+        ]
+      ]
+    },
+    "Setup and validate": {
+      "total": 98,
+      "top": [
+        [
+          "[external or unresolved]",
+          72
+        ],
+        [
+          "check_validate_nodes_range  selfhost/checker_validation.goose:698",
+          24
+        ],
+        [
+          "check_validate_prepare_types_range  selfhost/checker_validation.goose:679",
+          2
+        ]
+      ]
+    },
+    "Lifetimes": {
+      "total": 2585,
+      "top": [
+        [
+          "life_eval  selfhost/checker_lifetimes.goose:12060",
+          318
+        ],
+        [
+          "life_eval_void  selfhost/checker_lifetimes.goose:11862",
+          298
+        ],
+        [
+          "life_class_call  selfhost/checker_lifetimes.goose:10525",
+          191
+        ],
+        [
+          "life_call  selfhost/checker_lifetimes.goose:11344",
+          142
+        ],
+        [
+          "life_shrink_array  selfhost/checker_lifetimes.goose:7056",
+          114
+        ],
+        [
+          "life_replay  selfhost/checker_lifetimes.goose:13170",
+          114
+        ],
+        [
+          "life_analyze_node_fast  selfhost/checker_lifetimes.goose:14731",
+          93
+        ],
+        [
+          "life_map_set  selfhost/checker_lifetimes.goose:9493",
+          91
+        ],
+        [
+          "life_effect  selfhost/checker_lifetimes.goose:1189",
+          73
+        ],
+        [
+          "life_eval_variable  selfhost/checker_lifetimes.goose:12344",
+          57
+        ],
+        [
+          "life_reads  selfhost/checker_lifetimes.goose:3824",
+          57
+        ],
+        [
+          "[external or unresolved]",
+          55
+        ]
+      ]
+    },
+    "Parallel pool": {
+      "total": 1857,
+      "top": [
+        [
+          "wb_reuse_body  selfhost/wasm.goose:361",
+          318
+        ],
+        [
+          "cg_prescan_node  selfhost/codegen.goose:11352",
+          203
+        ],
+        [
+          "cg_expr_body  selfhost/codegen.goose:8248",
+          146
+        ],
+        [
+          "opt_prove_bounds  selfhost/optimizer.goose:4328",
+          134
+        ],
+        [
+          "opt_collect  selfhost/optimizer.goose:476",
+          85
+        ],
+        [
+          "cg_block_into  selfhost/codegen.goose:4688",
+          58
+        ],
+        [
+          "cg_prepare_function  selfhost/codegen.goose:9204",
+          52
+        ],
+        [
+          "life_analyze_node_fast  selfhost/checker_lifetimes.goose:14731",
+          47
+        ],
+        [
+          "[external or unresolved]",
+          46
+        ],
+        [
+          "cg_save_wasm_body  selfhost/codegen.goose:13101",
+          46
+        ],
+        [
+          "cg_address  selfhost/codegen.goose:1289",
+          39
+        ],
+        [
+          "cg_diagnostic_line  selfhost/codegen.goose:780",
+          37
+        ]
+      ]
+    },
+    "Optimize": {
+      "total": 627,
+      "top": [
+        [
+          "opt_node  selfhost/optimizer.goose:1743",
+          227
+        ],
+        [
+          "[external or unresolved]",
+          69
+        ],
+        [
+          "opt_prove_bounds  selfhost/optimizer.goose:4328",
+          52
+        ],
+        [
+          "opt_collect  selfhost/optimizer.goose:476",
+          42
+        ],
+        [
+          "opt_clone  selfhost/optimizer.goose:1154",
+          34
+        ],
+        [
+          "optimize_program  selfhost/optimizer.goose:4780",
+          22
+        ],
+        [
+          "opt_separate_tree_direct  selfhost/optimizer.goose:972",
+          22
+        ],
+        [
+          "g_mark_regions",
+          20
+        ],
+        [
+          "opt_inline_cost  selfhost/optimizer.goose:851",
+          19
+        ],
+        [
+          "node_extra_index  selfhost/model.goose:1260",
+          19
+        ],
+        [
+          "g_restore_regions",
+          16
+        ],
+        [
+          "opt_branch_cold  selfhost/optimizer.goose:176",
+          13
+        ]
+      ]
+    },
+    "Emit": {
+      "total": 741,
+      "top": [
+        [
+          "wb_reuse_body  selfhost/wasm.goose:361",
+          124
+        ],
+        [
+          "cg_prescan_node  selfhost/codegen.goose:11352",
+          77
+        ],
+        [
+          "cg_check_region_inputs  selfhost/codegen.goose:12139",
+          47
+        ],
+        [
+          "cg_scan_header_pure  selfhost/codegen.goose:4941",
+          41
+        ],
+        [
+          "cg_expr_body  selfhost/codegen.goose:8248",
+          40
+        ],
+        [
+          "cg_collect  selfhost/codegen.goose:12170",
+          22
+        ],
+        [
+          "cg_block_into  selfhost/codegen.goose:4688",
+          22
+        ],
+        [
+          "[external or unresolved]",
+          22
+        ],
+        [
+          "cg_scan_merge  selfhost/codegen.goose:11977",
+          21
+        ],
+        [
+          "cg_prepare_function  selfhost/codegen.goose:9204",
+          20
+        ],
+        [
+          "cg_data  selfhost/codegen.goose:634",
+          20
+        ],
+        [
+          "cg_save_wasm_body  selfhost/codegen.goose:13101",
+          18
+        ]
+      ]
+    },
+    "Release": {
+      "total": 44,
+      "top": [
+        [
+          "[external or unresolved]",
+          44
+        ]
+      ]
+    },
+    "Handoff": {
+      "total": 2,
+      "top": [
+        [
+          "[external or unresolved]",
+          2
+        ]
+      ]
+    }
+  }
+}

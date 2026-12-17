@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Direct Wasm64 · Compiler profile</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      padding: 32px 5%;
+      max-width: 1120px;
+      background: #f6f9fa;
+      color: #11273f;
+      font: 16px/1.5 system-ui;
+      font-variant-numeric: tabular-nums;
+    }
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0 0 8px;
+    }
+    h1 {
+      font-size: clamp(23px, 4vw, 36px);
+      letter-spacing: -0.03em;
+    }
+    h2 {
+      font-size: 20px;
+    }
+    label,
+    button,
+    select {
+      font: inherit;
+    }
+    select,
+    button {
+      padding: 6px;
+      border-radius: 6px;
+      background: white;
+      border: 1px solid #bccfdb;
+      color: inherit;
+      cursor: pointer;
+    }
+    section {
+      margin-top: 20px;
+      padding: 22px;
+      border: 1px solid #d6e1e8;
+      background: white;
+      border-radius: 12px;
+    }
+    small,
+    .hint {
+      color: #50647a;
+      font-size: 14px;
+    }
+    strong {
+      color: #006451;
+    }
+    #total {
+      font-weight: bold;
+      font-size: 25px;
+    }
+    input {
+      accent-color: #007659;
+      vertical-align: middle;
+    }
+    .track {
+      height: 42px;
+      position: relative;
+      background: #eff4f7;
+      margin: 5px 0;
+    }
+    .track button {
+      position: absolute;
+      height: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      border: 0;
+      border-radius: 3px;
+      padding: 0;
+      color: white;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .track button:focus-visible {
+      outline: 3px solid #f70;
+      z-index: 1;
+    }
+    button.active {
+      box-shadow: inset 0 0 0 3px #11273f;
+    }
+    .scroll {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+    }
+    td,
+    th {
+      padding: 8px;
+      text-align: right;
+      border-bottom: 1px solid #edf2f5;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+      padding-left: 0;
+    }
+    th {
+      font-size: 14px;
+    }
+    code {
+      font-size: 14px;
+    }
+    #model {
+      padding: 14px;
+      background: #e6f7f1;
+      border-radius: 8px;
+      margin: 12px 0;
+    }
+    @media (max-width: 600px) {
+      section {
+        padding: 12px;
+      }
+      body {
+        padding: 18px 10px;
+      }
+      .track button {
+        font-size: 11px;
+      }
+    }
+  </style>
+  <div id="open" hidden>
+    <h1>Open a compiler profile</h1>
+    <label>Select a local profile.json file <input id="file" type="file" accept=".json" /></label>
+    <p role="alert" id="error"></p>
+  </div>
+  <main id="report" hidden>
+    <header>
+      <div>
+        <small>GOOSEW　/　DIRECT WASM64　/　DIAGNOSTIC</small>
+        <h1>Where compilation time goes</h1>
+      </div>
+      <label
+        >Trace
+        <select id="trial"></select
+      ></label>
+    </header>
+    <p id="info" class="hint"></p>
+    <section>
+      <div class="row">
+        <h2>Compiler timeline</h2>
+        <span id="total"></span>
+      </div>
+      <p class="hint" id="detail"></p>
+      <div id="timeline"></div>
+      <div id="model">
+        <div class="row">
+          <select id="phase" aria-label="Phase"></select>
+          <label
+            >Cut duration by <input id="cut" type="range" min="0" max="100" step="1" value="50" />
+            <b id="pct"></b
+          ></label>
+        </div>
+        <p id="forecast"></p>
+        <small
+          >Estimate with other durations fixed. Parallel lanes must both finish. The limit removes one phase
+          entirely.</small
+        >
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Phase</th>
+              <th>Lane</th>
+              <th>Elapsed</th>
+              <th>Thread CPU</th>
+              <th>Minor faults</th>
+              <th>Saved at 2×</th>
+              <th>Limit</th>
+            </tr>
+          </thead>
+          <tbody id="metrics"></tbody>
+        </table>
+      </div>
+      <small>CPU and faults cover the coordinating thread only. A dash marks a span crossing threads.</small>
+    </section>
+    <section>
+      <div class="row">
+        <h2>CPU samples across all traces</h2>
+        <select id="bucket" aria-label="Sample group"></select>
+      </div>
+      <p class="hint" id="note"></p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Executing function</th>
+              <th>Samples</th>
+              <th>Share</th>
+            </tr>
+          </thead>
+          <tbody id="samples"></tbody>
+        </table>
+      </div>
+    </section>
+    <p class="hint" id="footer"></p>
+  </main>
+  <script>
+    const embedded = /*DATA*/ null;
+    if (embedded) display(embedded);
+    else {
+      document.getElementById("open").hidden = false;
+      document.getElementById("file").onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const data = JSON.parse(await file.text());
+          if (data.mode !== "profile" || !data.runs?.length) throw new Error("Expected a compiler profile");
+          display(data);
+        } catch (error) {
+          document.getElementById("error").textContent = error.message;
+        }
+      };
+    }
+    function display(data) {
+      const el = (id) => document.getElementById(id);
+      const ms = (v) => v.toFixed(2) + " ms";
+      const run = () => data.runs[+el("trial").value];
+      const colors = ["#1469ad", "#17476f", "#007659", "#27987a", "#3268a4", "#604db0", "#7963ba", "#6d7f94"];
+      function row(id, items) {
+        const tr = el(id).insertRow();
+        for (const item of items) tr.insertCell().textContent = item;
+      }
+      function sampleTable() {
+        const group = data.samples[el("bucket").value];
+        el("samples").replaceChildren();
+        el("note").textContent =
+          group.total +
+          " samples in this group. Shares measure CPU activity. Pool threads inside the overlap are grouped separately.";
+        for (const [name, n] of group.top)
+          row("samples", [name, n, ((100 * n) / group.total).toFixed(1) + "%"]);
+      }
+      function project() {
+        const r = run(),
+          p = r.spans.find((s) => s.name === el("phase").value);
+        const fraction = el("cut").value / 100,
+          save = Math.min(p.ms * fraction, p.limit_ms);
+        const time = r.compile_ms - save,
+          delta = time - data.goal_ms;
+        el("pct").textContent = Math.round(100 * fraction) + "%";
+        el("forecast").textContent =
+          ms(save) +
+          " saved · " +
+          ms(time) +
+          " projected" +
+          (data.goal_ms
+            ? " · " + ms(Math.abs(delta)) + (delta > 0 ? " above " : " below ") + ms(data.goal_ms) + " target"
+            : "");
+        for (const b of document.querySelectorAll(".track button"))
+          b.classList.toggle("active", b.title === p.name);
+      }
+      function choose(name) {
+        el("phase").value = name;
+        if (data.samples[name]) {
+          el("bucket").value = name;
+          sampleTable();
+        }
+        project();
+      }
+      function render() {
+        const r = run(),
+          order = [...r.spans].sort((a, b) => b.half_ms - a.half_ms);
+        el("total").textContent = ms(r.compile_ms);
+        el("detail").textContent =
+          ms(r.wall_ms) +
+          " process wall including stats · " +
+          ms(r.cpu_ms) +
+          " aggregate CPU · " +
+          r.other_cpus.toFixed(1) +
+          " other busy CPUs · " +
+          (r.rss_kib / 1024).toFixed(0) +
+          " MiB peak";
+        el("timeline").replaceChildren();
+        for (const lane of ["serial", "main", "worker"]) {
+          const stages = r.spans.filter((s) => s.lane === lane);
+          if (!stages.length) continue;
+          const label = document.createElement("small");
+          label.textContent = { serial: "Serial work", main: "Main thread", worker: "Backend worker" }[lane];
+          const track = document.createElement("div");
+          track.className = "track";
+          for (const s of stages) {
+            const b = document.createElement("button"),
+              w = (100 * s.ms) / r.compile_ms;
+            b.title = s.name;
+            b.setAttribute("aria-label", s.name);
+            b.style.left = (100 * s.start) / r.compile_ms + "%";
+            b.style.width = w + "%";
+            b.style.background = colors[r.spans.indexOf(s) % colors.length];
+            if (w > 8) b.textContent = s.name;
+            b.onclick = () => choose(s.name);
+            track.append(b);
+          }
+          el("timeline").append(label, track);
+        }
+        el("phase").replaceChildren();
+        el("metrics").replaceChildren();
+        for (const s of order) {
+          el("phase").add(new Option(s.name));
+          row("metrics", [
+            s.name,
+            s.lane,
+            ms(s.ms),
+            s.thread_cpu_ms === null ? "–" : ms(s.thread_cpu_ms),
+            s.minor_faults ?? "–",
+            ms(s.half_ms),
+            ms(s.limit_ms),
+          ]);
+        }
+        choose(order[0].name);
+      }
+      data.runs.forEach((r, i) =>
+        el("trial").add(
+          new Option(
+            i + 1 + " · " + ms(r.compile_ms) + (i === data.representative ? " · near median" : ""),
+            i,
+          ),
+        ),
+      );
+      el("trial").value = data.representative;
+      for (const name of Object.keys(data.samples)) el("bucket").add(new Option(name));
+      el("info").textContent =
+        data.cpu +
+        " · " +
+        data.source.slice(0, 10) +
+        " · " +
+        data.flags.slice(-2).join(" ") +
+        " · ungated, instrumented builds";
+      el("footer").textContent =
+        "Compiler " +
+        data.tools.baseline.slice(0, 16) +
+        " · " +
+        data.mapped_functions +
+        " mapped functions · compiler timeline excludes startup, output and shutdown";
+      el("trial").onchange = render;
+      el("cut").oninput = project;
+      el("phase").onchange = () => choose(el("phase").value);
+      el("bucket").onchange = sampleTable;
+      render();
+      sampleTable();
+      el("report").hidden = false;
+      el("open").hidden = true;
+    }
+  </script>
+</html>

@@ -9,26 +9,26 @@
 <path d="M239.00 60.00 L239.00 292.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="239.00" y="318.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0</text>
 <path d="M353.80 60.00 L353.80 292.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="353.80" y="318.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">40</text>
+<text x="353.80" y="318.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">50</text>
 <path d="M468.60 60.00 L468.60 292.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="468.60" y="318.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">80</text>
+<text x="468.60" y="318.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">100</text>
 <path d="M583.40 60.00 L583.40 292.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="583.40" y="318.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">120</text>
+<text x="583.40" y="318.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">150</text>
 <path d="M698.20 60.00 L698.20 292.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="698.20" y="318.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">160</text>
+<text x="698.20" y="318.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">200</text>
 <path d="M813.00 60.00 L813.00 292.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="813.00" y="318.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">200</text>
+<text x="813.00" y="318.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">250</text>
 <text x="224.00" y="95.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Direct Wasm</text>
-<rect x="239.00" y="70.00" width="15.16" height="38.00" rx="2" fill="#16c46b"/>
-<text x="264.16" y="95.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">5.28 ms</text>
+<rect x="239.00" y="70.00" width="16.08" height="38.00" rx="2" fill="#16c46b"/>
+<text x="265.08" y="95.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">7.00 ms</text>
 <text x="224.00" y="153.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">wtime-aot x64</text>
-<rect x="239.00" y="128.00" width="39.46" height="38.00" rx="2" fill="#009c7a"/><rect x="239.00" y="128.00" width="39.46" height="38.00" rx="2" fill="url(#stripe)"/>
-<text x="288.46" y="153.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">13.75 ms</text>
+<rect x="239.00" y="128.00" width="39.54" height="38.00" rx="2" fill="#009c7a"/><rect x="239.00" y="128.00" width="39.54" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="288.54" y="153.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">17.22 ms</text>
 <text x="224.00" y="211.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">goosew + Clang</text>
-<rect x="239.00" y="186.00" width="475.00" height="38.00" rx="2" fill="#97d638"/>
-<text x="724.00" y="211.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">165.51 ms</text>
+<rect x="239.00" y="186.00" width="467.46" height="38.00" rx="2" fill="#97d638"/>
+<text x="716.46" y="211.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">203.60 ms</text>
 <text x="224.00" y="269.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Upstream + Clang</text>
-<rect x="239.00" y="244.00" width="258.66" height="38.00" rx="2" fill="#ffae32"/><rect x="239.00" y="244.00" width="258.66" height="38.00" rx="2" fill="url(#stripe)"/>
-<text x="507.66" y="269.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">90.12 ms</text>
+<rect x="239.00" y="244.00" width="281.85" height="38.00" rx="2" fill="#ffae32"/><rect x="239.00" y="244.00" width="281.85" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="530.85" y="269.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">122.76 ms</text>
 </g>
 </svg>
