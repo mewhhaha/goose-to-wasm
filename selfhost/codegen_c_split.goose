@@ -187,7 +187,8 @@ fn cc_split_count_occ(keys: u64[>..]&, counts: i32[>..]&, mask: i64, key: u64) -
 }
 
 fn cc_split_build_table(p: Program&, emittable: const i32[:], globals: const i32[:],
-                        needs_env: const bool[:], fn_bytes_total: i64, requested_units: i64, tbl: CcSplitTable&) {
+                        needs_env: const bool[:], fn_start: const i64[:], fn_end: const i64[:],
+                        fn_bytes_total: i64, requested_units: i64, tbl: CcSplitTable&) {
     tbl.fn_stable.resize(p.nodes.len, 0);
     tbl.fn_bucket.resize(emittable.len, 0);
     tbl.glob_stable.resize(p.symbols.len, 0);
@@ -215,14 +216,23 @@ fn cc_split_build_table(p: Program&, emittable: const i32[:], globals: const i32
     var uniq: u64[>..] = []; uniq.resize(cap, 0);
 
     var src_hash: u64[>..] = []; src_hash.resize(p.sources.len, 0);
-    var src_span: i64[>..] = []; src_span.resize(p.sources.len, 1);
+    // Estimate work from the same raw C slices as the overall unit count.
+    // Trailing comments and other un-emitted text cannot move a function.
+    var src_span: i64[>..] = []; src_span.resize(p.sources.len, 0);
+    for node, idx in emittable {
+        let token = p.nodes[node].token;
+        if token < 0 || token >= p.tokens.len { continue; }
+        let sid = p.tokens[token].source;
+        if sid < p.sources.len { src_span[sid] += fn_end[idx] - fn_start[idx]; }
+    }
+    let bytes_per_unit: i64 = 192 * 1024;
     let max_span = if n_buckets < 24 { n_buckets } else { 24 };
     for s, sid in p.sources {
         var sp = CacheSponge256 {};
         cache_sp_bytes(sp, "SRC");
         cache_sp_bytes(sp, p.text[s.path_start..s.path_start + s.path_len]);
         src_hash[sid] = cc_split_finish_u48(sp);
-        var k = (s.text_len + 47999) / 48000;
+        var k = (src_span[sid] + bytes_per_unit - 1) / bytes_per_unit;
         if k < 1 { k = 1; }
         if k > max_span { k = max_span; }
         src_span[sid] = k;
