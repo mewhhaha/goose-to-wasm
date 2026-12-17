@@ -21,6 +21,8 @@ On 1,261 retries neither the frame's own change flag nor the broader group chang
 
 ## What to try
 
+The [follow-up experiment](../recursive-rechecks/README.md) measures both recursive recheck prototypes below.
+
 * **First, narrow the rechecks.** In a diagnostic build, record the versions of the callee results actually read within a recursive group. Predict when the [existing dependency checks](../../../../selfhost/checker_lifetimes.goose#L9756) plus these versions would allow reuse, and still run every body to test those predictions. Retain the full check for unknown effects, changed stores, aliases, globals, failures and incomplete dependency records. This is a moderate change. Recovering half of the 88.0 M instructions on unchanged recursive retries would remove about 4% of lifetime instructions before bookkeeping.
 * **Longer term, maintain a worklist inside each recursive group.** Track reverse dependencies and revisit only readers of changed results until the group settles. This could cover the larger 112.1 M pool of retries if extended to local dependencies. It requires more memory, precise invalidation and careful preservation of diagnostic order. Even eliminating every repeat would account for only 10.1% of lifetime instructions on this input.
 * **Smaller independent experiment.** Cache the last array type's local-holder check within a single replay, invalidating it whenever holder liveness, visibility, references or root contents change. This needs less code, but the measured opportunity is only about 1% of lifetime instructions. Keep all per-site effects and diagnostics.

@@ -1,0 +1,144 @@
+--- a/selfhost/checker_lifetimes.goose
++++ b/selfhost/checker_lifetimes.goose
+@@ -114,6 +114,8 @@
+     // storage class of one pointee type (LifeRoot.class_next).
+     island: i64 = 0, classes: i64 = -1, class_count: i64 = 0, class_base: i64 = 0, key: i64 = -1, key_len: i64 = 0, key_hash: i64 = 0, next_class: i64 = -1, map_base: i64 = -1, assumptions: i64 = -1, class_destination: i64 = 0, discovered: bool = false, result_class: i64 = -1, class_stored: i64 = 0, quiet_pass: i64 = -1, typed_first: i64 = -1, stored_first: i64 = -1, stored_version: i64 = 0, alias_ver: i64 = 0, map_serial: i64 = 0, assume_count: i64 = 0, all_stored: i64 = 0, stored_count: i64 = 0, typed_count: i64 = 0, pod_typed_count: i64 = 0,
+     dep_valid: bool = false, dep_in_rec: bool = false,
++    rec_sensitive: bool = false,
++
+     dep_roots_first: i64 = 0, dep_roots_count: i64 = 0,
+     dep_callees_first: i64 = 0, dep_callees_count: i64 = 0,
+     dep_contents_stamp: i64 = 0, dep_global_epoch: i64 = 0, dep_rec_epoch: i64 = 0,
+@@ -126,6 +128,12 @@
+     local_grow_epoch: i64 = 0,
+     first_call_parent: i32 = -1, first_call_sig: i32 = -1, first_back_sig: i32 = -1, disc_work: i32 = 0,
+     src_fid: i32 = -1, par_tainted: bool = false, par_is_ancestor: bool = false, par_val_settled_globs: bool = false, par_from_prev_wave: bool = false }
++// The first back edge can observe a partially built summary. Only a
++// matching snapshot at the end of the activation permits reuse.
++struct LifeBackRead {
++    activation: i64 = -1, version: i64 = -1, summary: i64 = 0, stored: i64 = 0,
++    assumes: i64 = 0, noncautious: i32 = 0, result: LifeValue = LifeValue {},
++}
+ struct LifeActSnap {
+     sum0: i64 = 0, stored0: i64 = 0, cs0: i64 = 0, ncv0: i32 = 0,
+     assume0: i64 = 0, res0: LifeValue = LifeValue {},
+@@ -522,6 +530,8 @@
+     value: LifeValue = LifeValue {},
+ }
+ root struct Lifetimes {
++    back_reads: LifeBackRead[>..] = [],
++
+     break_values: LifeBreakValues = LifeBreakValues {},
+     ro: LifeRo,
+     roots: LifeRoot[>..] = [LifeRoot {}], class_roots: LifeClassRoot[>..] = [LifeClassRoot {}], root_map_serial: i64[>..] = [], root_map_class: i32[>..] = [], sets: LifeSet[>..] = [LifeSet {}], alts: LifeAlt[>..] = [], cells: LifeCell[>..] = [],
+@@ -7938,6 +7948,7 @@
+         }
+         if use_live {
+             life_note_places_read(l, places);
++            l.frames[l.frame].rec_sensitive = true;
+             out.contents = life_live_contents(p, l, places) as i32;
+         } else {
+             out.contents = life_contents(p, l, places) as i32;
+@@ -9828,6 +9839,30 @@
+     }
+     l.frames[frame].dep_dirty_pass = l.pass;
+     return false;
++}
++fn life_back_version_ok(l: Lifetimes&, target: i64) -> bool {
++    if target >= l.back_reads.len { return false; }
++    let read: const LifeBackRead& = l.back_reads[target];
++    let f: const LifeFrame& = l.frames[target];
++    return read.activation == f.activation && read.version == f.dep_change_stamp &&
++        read.summary == f.summary_version && read.stored == f.stored_version &&
++        read.assumes == f.assume_count && read.noncautious == f.noncautious_ver &&
++        life_value_same(l, read.result, f.result);
++}
++// Local roots reachable from parameters may start contributing effects
++// when the frame first becomes recursive.
++fn life_rec_local_ok(l: Lifetimes&, target: i64) -> bool {
++    if l.frames[target].rec_sensitive { return false; }
++    var ci = l.frames[target].first_parameter;
++    while ci >= 0 {
++        var at = l.sets[l.cells[ci].refs].first;
++        while at >= 0 {
++            if l.roots[l.alts[at].root].frame == target { return false; }
++            at = l.alts[at].next;
++        }
++        ci = l.cells[ci].next_parameter;
++    }
++    return true;
+ }
+ // One evaluation of a class-keyed frame's body, as an island.
+ fn life_class_reset_live(p: const Program&, l: Lifetimes&, target: i64) {
+@@ -10093,6 +10128,9 @@
+             l.frames[target].class_stored != cs0 ||
+             l.global_epoch != glob0 || rec1 != rec0 || l.failures.len != fail0;
+         let own_changed = own_rev != 0 || meta_no_res || !life_value_same(l, res0, res1);
++        let rec_ok = rec1 != 0 && l.defer_shrinks && !l.unknown_stores &&
++            (rec0 != 0 || life_rec_local_ok(l, target));
++        let stable_read = rec_ok && life_back_version_ok(l, target);
+         if own_changed || ncv_changed {
+             l.frames[target].dep_change_stamp += 1;
+         }
+@@ -10100,6 +10138,7 @@
+         for i in c_start..l.dep_callee_stack.len {
+             let cs_val = l.dep_callee_stamp_stack[i];
+             if cs_val >= 0 && l.frames[l.dep_callee_stack[i]].dep_change_stamp != cs_val {
++                if stable_read && l.dep_callee_stack[i] == target && cs_val == l.back_reads[target].version { continue; }
+                 callee_mid_changed = true; break;
+             }
+         }
+@@ -10117,12 +10156,15 @@
+                 }
+             }
+         }
+-        let can_cert_clean = !self_dirty && l.activations < 2147483647 &&
++        let inputs_ok = !self_dirty && l.activations < 2147483647 &&
+             sver_ok &&
+             l.frames[target].class_stored == cs0 &&
+             !body_unsealed &&
+-            l.global_epoch == glob0 && rec1 == 0 &&
++            l.global_epoch == glob0 &&
+             l.failures.len == fail0 && l.frames[target].first_exit < 0;
++        let direct_clean = inputs_ok && stable_read && child_min_back == my_chain &&
++            scc_start == l.scc_members.len && !child_tainted && !callee_mid_changed;
++        let can_cert_clean = inputs_ok && rec1 == 0 || direct_clean;
+         certified = ((!own_changed && iter_discovered) || can_cert_clean) && !child_tainted && !callee_mid_changed;
+         is_scc_head = child_min_back == my_chain;
+         let scc_changed = own_changed || total_rev != 0 || ncv_changed || l.frames.len != frames0 || l.global_epoch != glob0;
+@@ -10134,7 +10176,7 @@
+                 iter_discovered = true;
+                 continue;
+             }
+-            if is_scc_head && (!certified || scc_changed) && settle_iter < 4 {
++            if is_scc_head && !direct_clean && (!certified || scc_changed) && settle_iter < 4 {
+                 l.frames[target].discovered = true;
+                 for mi in scc_start..l.scc_members.len {
+                     let mf = l.scc_members[mi] as i64;
+@@ -10250,7 +10292,7 @@
+             l.frames[target].dep_groot_count = g_count as i32;
+             l.frames[target].dep_contents_stamp = stamp0;
+             l.frames[target].dep_global_epoch = glob0;
+-            l.frames[target].dep_rec_epoch = rec0;
++            l.frames[target].dep_rec_epoch = if l.frames[target].recursive_call { 1 } else { rec0 };
+             l.frames[target].dep_stored_ver = l.frames[target].stored_version;
+             l.frames[target].dep_clean_pass = -1;
+             l.frames[target].dep_dirty_pass = -1;
+@@ -10581,6 +10623,17 @@
+     }
+     if was_new && l.isl.loaded && l.discovery {
+         if life_isl_try_hydrate(p, l, target, function_node) { was_new = false; }
++    }
++    if l.defer_shrinks && l.frames[target].active {
++        if l.back_reads.len <= target { l.back_reads.resize(target + 1, LifeBackRead {}); }
++        let current: const LifeFrame& = l.frames[target];
++        if l.back_reads[target].activation != current.activation {
++            l.back_reads[target] = LifeBackRead {
++                activation: current.activation, version: current.dep_change_stamp,
++                summary: current.summary_version, stored: current.stored_version,
++                assumes: current.assume_count, noncautious: current.noncautious_ver, result: current.result,
++            };
++        }
+     }
+     let back_edge = l.frames[target].active;
+     var sig = cached;

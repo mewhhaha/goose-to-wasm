@@ -1,0 +1,152 @@
+--- a/selfhost/checker_lifetimes.goose
++++ b/selfhost/checker_lifetimes.goose
+@@ -115,6 +115,8 @@
+     island: i64 = 0, classes: i64 = -1, class_count: i64 = 0, class_base: i64 = 0, key: i64 = -1, key_len: i64 = 0, key_hash: i64 = 0, next_class: i64 = -1, map_base: i64 = -1, assumptions: i64 = -1, class_destination: i64 = 0, discovered: bool = false, result_class: i64 = -1, class_stored: i64 = 0, quiet_pass: i64 = -1, typed_first: i64 = -1, stored_first: i64 = -1, stored_version: i64 = 0, alias_ver: i64 = 0, map_serial: i64 = 0, assume_count: i64 = 0, all_stored: i64 = 0, stored_count: i64 = 0, typed_count: i64 = 0, pod_typed_count: i64 = 0,
+     dep_valid: bool = false, dep_in_rec: bool = false,
+     rec_sensitive: bool = false,
++    rec_read_stamp: i64 = -1,
++
+
+     dep_roots_first: i64 = 0, dep_roots_count: i64 = 0,
+     dep_callees_first: i64 = 0, dep_callees_count: i64 = 0,
+@@ -134,6 +136,8 @@
+     activation: i64 = -1, version: i64 = -1, summary: i64 = 0, stored: i64 = 0,
+     assumes: i64 = 0, noncautious: i32 = 0, result: LifeValue = LifeValue {},
+ }
++struct LifeRecheck { gen: i64 = 0, first_reader: i64 = -1, dirty: bool = false }
++struct LifeReader { frame: i64, next: i64 }
+ struct LifeActSnap {
+     sum0: i64 = 0, stored0: i64 = 0, cs0: i64 = 0, ncv0: i32 = 0,
+     assume0: i64 = 0, res0: LifeValue = LifeValue {},
+@@ -531,6 +535,8 @@
+ }
+ root struct Lifetimes {
+     back_reads: LifeBackRead[>..] = [],
++    rechecks: LifeRecheck[>..] = [], recheck_gen: i64 = 0,
++    readers: LifeReader[>..] = [], recheck_queue: i64[>..] = [], recheck_nodes: i64[>..] = [],
+
+     break_values: LifeBreakValues = LifeBreakValues {},
+     ro: LifeRo,
+@@ -9864,6 +9870,84 @@
+     }
+     return true;
+ }
++// Work backwards from changed inputs. Retain the normal call order for
++// evaluating dirty bodies so diagnostics and argument maps stay in scope.
++fn life_queue_recheck(l: Lifetimes&, target: i64) {
++    if !l.rechecks[target].dirty {
++        l.rechecks[target].dirty = true;
++        l.recheck_queue.push(target);
++    }
++}
++fn life_reader_edge(l: Lifetimes&, reader: i64, callee: i64) {
++    if l.rechecks[callee].gen != l.recheck_gen {
++        if !l.frames[callee].dep_valid || l.frames[callee].dep_in_rec ||
++           l.frames[callee].dep_roots_count > 0 || l.frames[callee].dep_groot_count > 0 {
++            life_queue_recheck(l, reader);
++        }
++        return;
++    }
++    if callee == reader { return; }
++    let previous = l.rechecks[callee].first_reader;
++    l.rechecks[callee].first_reader = l.readers.len;
++    l.readers.push(LifeReader { frame: reader, next: previous });
++}
++fn life_group_recheck(l: Lifetimes&, start: i64, head: i64, first_call: i64, head_ok: bool) -> bool {
++    l.recheck_gen += 1;
++    l.recheck_nodes.clear(); l.readers.clear(); l.recheck_queue.clear();
++    if l.rechecks.len < l.frames.len { l.rechecks.resize(l.frames.len, LifeRecheck {}); }
++    l.rechecks[head] = LifeRecheck { gen: l.recheck_gen };
++    if !head_ok { life_queue_recheck(l, head); }
++    for i in start..l.scc_members.len {
++        let member = l.scc_members[i] as i64;
++        if l.rechecks[member].gen == l.recheck_gen { continue; }
++        l.rechecks[member] = LifeRecheck { gen: l.recheck_gen };
++        l.recheck_nodes.push(member);
++    }
++    for i in first_call..l.dep_callee_stack.len {
++        life_reader_edge(l, head, l.dep_callee_stack[i]);
++    }
++    for member in l.recheck_nodes {
++        let f: const LifeFrame& = l.frames[member];
++        if !f.dep_valid || f.dep_roots_count != 0 || f.dep_groot_count != 0 ||
++            f.dep_stored_ver != f.stored_version || f.dep_global_epoch != l.global_epoch ||
++            f.active || f.checked_revision != l.pass {
++            life_queue_recheck(l, member);
++            continue;
++        }
++        let end = f.dep_callees_first + f.dep_callees_count;
++        for i in f.dep_callees_first..end {
++            let callee = l.dep_callees[i];
++            let seen = l.dep_callee_stamps[i];
++            if seen != l.frames[callee].dep_change_stamp {
++                // A back edge read the actual final result before the
++                // callee published its completion stamp.
++                if seen == l.frames[callee].rec_read_stamp && seen + 1 == l.frames[callee].dep_change_stamp &&
++                   l.rechecks[callee].gen == l.recheck_gen {
++                    l.dep_callee_stamps[i] = seen + 1;
++                } else {
++                    life_queue_recheck(l, member);
++                    break;
++                }
++            }
++            life_reader_edge(l, member, callee);
++        }
++    }
++    var cursor: i64 = 0;
++    while cursor < l.recheck_queue.len {
++        let dirty = l.recheck_queue[cursor]; cursor += 1;
++        var edge = l.rechecks[dirty].first_reader;
++        while edge >= 0 {
++            life_queue_recheck(l, l.readers[edge].frame);
++            edge = l.readers[edge].next;
++        }
++        if dirty != head {
++            l.frames[dirty].checked_revision = -1;
++            l.frames[dirty].dep_clean_pass = -1;
++            l.frames[dirty].dep_dirty_pass = -1;
++        }
++    }
++    return l.recheck_queue.len != 0;
++}
+ // One evaluation of a class-keyed frame's body, as an island.
+ fn life_class_reset_live(p: const Program&, l: Lifetimes&, target: i64) {
+     let classes = l.frames[target].classes; let class_count = l.frames[target].class_count;
+@@ -10131,6 +10215,7 @@
+         let rec_ok = rec1 != 0 && l.defer_shrinks && !l.unknown_stores &&
+             (rec0 != 0 || life_rec_local_ok(l, target));
+         let stable_read = rec_ok && life_back_version_ok(l, target);
++        l.frames[target].rec_read_stamp = if stable_read { l.frames[target].dep_change_stamp } else { -1 };
+         if own_changed || ncv_changed {
+             l.frames[target].dep_change_stamp += 1;
+         }
+@@ -10164,7 +10249,8 @@
+             l.failures.len == fail0 && l.frames[target].first_exit < 0;
+         let direct_clean = inputs_ok && stable_read && child_min_back == my_chain &&
+             scc_start == l.scc_members.len && !child_tainted && !callee_mid_changed;
+-        let can_cert_clean = inputs_ok && rec1 == 0 || direct_clean;
++        let member_ok = rec_ok && inputs_ok && child_min_back < my_chain;
++        let can_cert_clean = inputs_ok && rec1 == 0 || direct_clean || member_ok;
+         certified = ((!own_changed && iter_discovered) || can_cert_clean) && !child_tainted && !callee_mid_changed;
+         is_scc_head = child_min_back == my_chain;
+         let scc_changed = own_changed || total_rev != 0 || ncv_changed || l.frames.len != frames0 || l.global_epoch != glob0;
+@@ -10178,11 +10264,19 @@
+             }
+             if is_scc_head && !direct_clean && (!certified || scc_changed) && settle_iter < 4 {
+                 l.frames[target].discovered = true;
++                if l.defer_shrinks && !l.unknown_stores {
++                    let head_ok = inputs_ok && stable_read && !callee_mid_changed;
++                    if !life_group_recheck(l, scc_start, target, c_start, head_ok) {
++                        certified = true;
++                        break;
++                    }
++                } else {
+                 for mi in scc_start..l.scc_members.len {
+                     let mf = l.scc_members[mi] as i64;
+                     l.frames[mf].checked_revision = -1;
+                     l.frames[mf].dep_clean_pass = -1;
+                     l.frames[mf].dep_dirty_pass = -1;
++                }
+                 }
+                 settle_iter += 1;
+                 iter_discovered = true;
