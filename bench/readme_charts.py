@@ -263,12 +263,9 @@ def self_build_release():
                      text(28, y + 55, output, 16, MUTED)])
     for j, (host, times) in enumerate(hosts):
         column = 674 + 174 * j
-        color = LABEL[BLUE] if j else LABEL[JADE]
-        def marker(x, y):
-            if j:
-                return f'<path d="M{x:.2f} {y-8}l8 8-8 8-8-8z" fill="{color}"/>'
-            return f'<circle cx="{x:.2f}" cy="{y}" r="7" fill="{color}"/>'
-        body.extend([marker(column - 70, 87), text(column + 10, 93, host, 17, color, True, "middle")])
+        style = (JADE, j == 1)
+        key = column - 81 + 14 * j
+        body.extend([bar(key, 78, 22, 17, style), text(key + 30, 93, host, 17, INK, True)])
         for i, seconds in enumerate(times):
             if not 0.1 <= seconds <= 1000:
                 raise ValueError("Build time outside the log axis")
@@ -276,11 +273,11 @@ def self_build_release():
             elapsed = f"{seconds * 1000:.1f} ms" if seconds < 1 else f"{seconds:.2f} s"
             ratio = times[-1] / seconds
             speed = ("baseline" if i == 3 else f"{ratio:,.0f}×" if ratio >= 100 else f"{ratio:.1f}×")
-            body.extend([marker(left + step * (1 + log10(seconds)), y + 28 + j * 18),
+            body.extend([bar(left, y + 15 + j * 22, step * (1 + log10(seconds)), 22, style),
                          text(column, y + 32, elapsed, 20, INK, True, "middle"),
-                         text(column, y + 56, speed, 17, color, True, "middle")])
+                         text(column, y + 56, speed, 17, LABEL[JADE], True, "middle")])
     body.extend([line(28, bottom, 932, bottom),
-                 text(28, bottom + 32, "Log scale · Left is faster. Speedups compare with upstream Goose on the same runner.", 17, MUTED)])
+                 text(28, bottom + 32, "GitHub Actions · 4 vCPUs per runner · Log scale · Shorter bars mean faster builds.", 17, MUTED)])
     yield "self_build_release", svg("Time to compile goosew", bottom + 52, body)
 
 

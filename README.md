@@ -8,7 +8,7 @@
 
 ## Benchmarks
 
-**Our benchmark is the compiler itself.** `goosew` is written in Goose and spans [82,100 lines across 27 files](bench/results/2026-12-17/self-build-98/README.md). We built the same source four ways at `-O2` on two Linux runners with four vCPUs each.
+**Our benchmark is the compiler itself.** `goosew` is written in Goose and spans [82,100 lines across 27 files](bench/results/2026-12-17/self-build-98/README.md). We built the same source four ways at `-O2` on two GitHub Actions runners, each running Linux with four vCPUs.
 
 ![Time to compile goosew on Xeon and EPYC. Direct Wasm took 403 and 459 ms, wtime-aot took 1.68 and 2.19 s, goosew with Clang took 38.57 and 67.43 s, and upstream Goose took 351.71 and 514.21 s.](bench/charts/self_build_release.svg)
 
