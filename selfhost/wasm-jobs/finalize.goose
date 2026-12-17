@@ -6,7 +6,7 @@ var cg_finalized: i64 = 0;
 let CG_BODY_BATCH: i64 = 8;
 
 struct CgFinHdr {
-    params: i32, count: i32, prelude: i32, no_regions: bool,
+    params: i32, count: i32, prelude: i32, no_regions: bool, ready: bool = false,
     locals_end: i32, events_end: i32, code_end: i32,
 }
 struct CgFinBatch {
@@ -54,6 +54,16 @@ fn cg_send_body(s: CgEmitScratch&, params: i64, count: i64, prelude: i64, no_reg
     if cg_fin_hdrs.len >= CG_BODY_BATCH || cg_fin_code.len >= 65536 { cg_fin_flush(); }
 }
 
+// Fully assembled bodies still need to travel through the FIFO in definition order.
+fn cg_send_ready_body(body: const u8[:]) {
+    cg_fin_code.append(body);
+    cg_fin_hdrs.push(CgFinHdr {
+        params: 0, count: 0, prelude: 0, no_regions: true, ready: true,
+        locals_end: cg_fin_locals.len as i32, events_end: cg_fin_events.len as i32, code_end: cg_fin_code.len as i32,
+    });
+    if cg_fin_hdrs.len >= CG_BODY_BATCH || cg_fin_code.len >= 65536 { cg_fin_flush(); }
+}
+
 // One FIFO in each direction preserves definition order. Limit outstanding
 // work to two batches. A contained failure on either side must not strand
 // the peer in a blocking qget. A timeout discards speculative emission.
@@ -88,6 +98,11 @@ thread_fn cg_finalize_bodies() {
         var l0: i64 = 0; var e0: i64 = 0; var c0: i64 = 0;
         for h in hdrs {
             let l1 = h.locals_end as i64; let e1 = h.events_end as i64; let c1 = h.code_end as i64;
+            if h.ready {
+                wb_u(reply.data, c1 - c0); wb_raw(reply.data, batch.data[code_base + c0..code_base + c1]);
+                c0 = c1;
+                continue;
+            }
             f_locals.clear(); for b in locals[l0..l1] { f_locals.push(b as i64); }
             f_code.clear(); f_code.append(batch.data[code_base + c0..code_base + c1]);
             body.clear();
@@ -129,7 +144,7 @@ struct CgCsModHdr {
     wide: bool = false, debug: bool = false, library: bool = false, unwinding: bool = false,
     wasm_outline: bool = false, worker_arrays: bool = false, region_stats: bool = false, bundled_host: bool = false,
     start_binding: i64 = -1, start_binding_count: i64 = 0, ref_cast_scan: i64 = 0,
-    next_data: i64 = 1024, stack_limit: i64 = 0, thunk_count: i64 = 0, abort_base: i64 = -1,
+    next_data: i64 = 1024, stack_limit: i64 = 0, thunk_count: i64 = 0, late_base: i64 = -1,
     region_count: i64 = 0, global_region_count: i64 = 0,
     regions_enabled: bool = false, nonlocal_returns: bool = false, ordinary_owners: bool = false,
     safe_refs: bool = false, omit_publications: bool = false,
@@ -925,7 +940,7 @@ thread_fn cg_cs_worker(meta: u8[>..],
     var signatures: CgSignature[>..] = []; var signature_bytes: u8[>..] = []; var signature_slots: i64[>..] = [];
     var segments: CgSegment[>..] = []; var segment_slots: i64[>..] = []; var data: u8[>..] = [];
     var global_symbols: i64[>..] = []; var region_functions: RegionFunction[>..] = [];
-    var region_calls: RegionCall[>..] = []; var abort_helpers: CgAbortHelper[>..] = [];
+    var region_calls: RegionCall[>..] = []; var late_helpers: CgLateHelper[>..] = [];
     var parameter_uses: CgParameterUse[>..] = [];
     var reqs: CgDeferredReq[>..] = []; var payload: u8[>..] = [];
     var fixups: CgFixup[>..] = []; var calls: RegionCall[>..] = [];
@@ -938,10 +953,10 @@ thread_fn cg_cs_worker(meta: u8[>..],
         segments: segments, segment_slots: segment_slots, data: data,
         globals: globals, global_symbols: global_symbols, symbol_next: symbol_next,
         global_regions: global_regions, region_functions: region_functions,
-        region_calls: region_calls, region_memo: region_memo, abort_helpers: abort_helpers,
+        region_calls: region_calls, region_memo: region_memo, late_helpers: late_helpers,
         thread_workers: thread_workers,
         start_binding: h.start_binding, start_binding_count: h.start_binding_count, ref_cast_scan: h.ref_cast_scan,
-        next_data: h.next_data, stack_limit: h.stack_limit, thunk_count: h.thunk_count, abort_base: h.abort_base,
+        next_data: h.next_data, stack_limit: h.stack_limit, thunk_count: h.thunk_count, late_base: h.late_base,
         region_count: h.region_count, global_region_count: h.global_region_count,
         regions_enabled: h.regions_enabled, nonlocal_returns: h.nonlocal_returns, ordinary_owners: h.ordinary_owners,
         safe_refs: h.safe_refs, omit_publications: h.omit_publications,
@@ -1220,7 +1235,7 @@ fn cg_cs_build_and_spawn(p: Program&, m: const CgModule&, run_bounds: bool, n_wo
         wide: p.wide, debug: p.debug, library: p.library, unwinding: p.unwinding,
         wasm_outline: p.wasm_outline, worker_arrays: p.worker_arrays, region_stats: p.region_stats, bundled_host: p.bundled_host,
         start_binding: m.start_binding, start_binding_count: m.start_binding_count, ref_cast_scan: m.ref_cast_scan,
-        next_data: m.next_data, stack_limit: m.stack_limit, thunk_count: m.thunk_count, abort_base: m.abort_base,
+        next_data: m.next_data, stack_limit: m.stack_limit, thunk_count: m.thunk_count, late_base: m.late_base,
         region_count: m.region_count, global_region_count: m.global_region_count,
         regions_enabled: m.regions_enabled, nonlocal_returns: m.nonlocal_returns, ordinary_owners: m.ordinary_owners,
         safe_refs: m.safe_refs, omit_publications: m.omit_publications,

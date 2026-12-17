@@ -1151,6 +1151,20 @@ class IncrementalCache(unittest.TestCase):
                 reader.join(timeout=5)
                 watcher.stderr.close()
 
+    def test_watch_first_and_last_float_wrap(self):
+        entry = self.work / "main.goose"
+        start = "export fn convert(x: f64) -> i64 { return 7; } fn main() { print(convert(1.5)); }"
+        edited = start.replace("return 7;", "return x as! i64;")
+        entry.write_text(start)
+        for width in ([], ["--wasm-memory64"]):
+            self._run_watch_sequence(entry, [COMPILER, entry, "--no-daemon", "--stdlib", STDLIB,
+                                             "-O0", "--jobs", "4", *width], [
+                ("no wrap", None, None),
+                ("introduce wrap", lambda: entry.write_text(edited), None),
+                ("remove wrap", lambda: entry.write_text(start.replace("7", "8")), None),
+                ("revert", lambda: entry.write_text(start), None),
+            ])
+
     def test_watch_replay_hostile_callee_and_cycle_invalidation(self):
         """Hostile edits across callee divergence, return roots, newly introduced mutual
         recursion cycles, overloads, struct/enum/const decls, and deferred generic bodies."""
