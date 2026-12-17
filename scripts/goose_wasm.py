@@ -107,10 +107,15 @@ def jobs_value(text):
     return value
 
 
+def available_cpus():
+    # process_cpu_count respects affinity, but is new in Python 3.13.
+    return getattr(os, 'process_cpu_count', os.cpu_count)() or 1
+
+
 def native_units(jobs, function_bytes):
     if jobs:
         return jobs
-    return max(1, min(os.process_cpu_count() or 1, function_bytes // UNIT_BYTES))
+    return max(1, min(available_cpus(), function_bytes // UNIT_BYTES))
 
 
 def supports_c_split(compiler):
@@ -153,7 +158,7 @@ def compile_native_split(args, cc, split_dir, artifact, stage, report):
             link_objects.append(out_o)
             compile_jobs.append(([cc, *flags, '-c', upath, '-o', out_o, *includes], out_o, cached))
 
-    workers = args.jobs or (os.process_cpu_count() or 1)
+    workers = args.jobs or available_cpus()
     if compile_jobs:
         with ThreadPoolExecutor(min(len(compile_jobs), workers)) as pool:
             list(pool.map(lambda item: invoke(item[0], args.verbose), compile_jobs))
@@ -217,7 +222,7 @@ def compile_native(args, cc, generated, text, artifact, stage, report, sidecars)
     if not hit:
         runtime_c.write_text(runtime)
         commands.append([cc, *flags, '-DG_RUNTIME_UNIT', '-c', runtime_c, '-o', runtime_o])
-    with ThreadPoolExecutor(min(len(commands), os.process_cpu_count() or 1)) as pool:
+    with ThreadPoolExecutor(min(len(commands), available_cpus())) as pool:
         list(pool.map(lambda argv: invoke(argv, args.verbose), commands))
     if hit:
         runtime_o = cached
