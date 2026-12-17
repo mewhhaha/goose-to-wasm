@@ -1,0 +1,6 @@
+test_web_options (tests.test_web_stdlib.WebSources.test_web_options) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.750s
+
+OK

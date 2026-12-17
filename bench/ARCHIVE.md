@@ -4,6 +4,7 @@
 
 ## December 17, 2026
 
+- [Snapshot 97 release qualification](../selfhost/results/2026-12-17/snapshot-97/README.md) and [Linux compiler region measurements](results/2026-12-17/compiler-pages/README.md)
 - [Snapshot 96 release qualification and Direct Wasm64 instruction counts](../selfhost/results/2026-12-17/snapshot-96/README.md)
 - [Atomic training counters and paired Direct Wasm64 build times](results/2026-12-17/atomic-training/README.md)
 - [Direct Wasm64 low-contention baseline and profile counter investigation](results/2026-12-17/direct-wasm64/README.md)

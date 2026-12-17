@@ -58,7 +58,7 @@ The [harness](pairs.py) warms each compiler once. Every block of six accepted ro
 
 The [first hosted comparison](https://github.com/mewhhaha/goose-to-wasm/actions/runs/50076163780) admitted 30 of 30 rounds per guest. In each workflow one initial EPYC 7763 guest could not launch the x86-64-v4 binaries and supplied no timings. Compatible replacements ran the comparisons unchanged. Earlier Ryzen probes used a [busy diagnostic](probe-loaded.json) and a [window without a qualifying round](probe-timeout.json). Neither contributes timing samples.
 
-Run from the repository root with Clang 23 and matching llvm-profdata. The [rebuild script](rebuild.sh) needs a fresh output directory. Parallel retraining can change the deferred experiment’s profile. The archived trials include the measured executable hashes. The [hosted job](hosted.yml) records the commands used with those binaries.
+Use [the measured checkout](https://github.com/mewhhaha/goose-to-wasm/tree/6699d11850dfdf5867c9bc88b3b6d0413383c162) to reproduce these results. Later releases have different seeds. Run from the repository root with Clang 23 and matching llvm-profdata. The [rebuild script](rebuild.sh) needs a fresh output directory. Parallel retraining can change the deferred experiment’s profile. The archived trials include the measured executable hashes. The [hosted job](hosted.yml) records the commands used with those binaries.
 
 ```sh
 b=bench/results/2026-12-17/compiler-pages
