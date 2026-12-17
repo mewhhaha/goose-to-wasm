@@ -1,7 +1,7 @@
 """Generate the README and benchmark guide SVGs from the recorded trials."""
 import argparse
 from html import escape
-from math import ceil
+from math import ceil, log10
 import json
 from pathlib import Path
 from statistics import median
@@ -220,6 +220,68 @@ def direct_baseline():
                  text(28, 311, f"{len(samples)} matched rounds · at most two other logical CPUs busy per build", 17, MUTED),
                  text(28, 337, "Ratios use a separate upstream Goose and Clang build on the same sources (260.51 s).", 17, MUTED)])
     yield "direct_baseline", svg("Direct Wasm64 self-build at -O2 under low contention", 359, body)
+
+
+def self_build_release():
+    """Compare four build paths on each guest using its own upstream reference."""
+    root = RELEASE.parent / "self-build-98"
+    hosts = []
+    for i, cpu, label in [(1, "Intel(R) Xeon(R) 6975P-C", "Xeon 6975P-C"),
+                          (2, "AMD EPYC 7763 64-Core Processor", "EPYC 7763")]:
+        data = read(root / f"goosew-{i}.json")
+        if data["cpu"] != cpu:
+            raise ValueError(f"Unexpected CPU for {label}")
+        ref = read(root / f"upstream-{i}.json")
+        if not ref["accepted"] or any(data[k] != ref[k] for k in ("cpu", "source", "host", "affinity", "other_cpus_limit")):
+            raise ValueError(f"Mismatched self-build reference on guest {i}")
+        if data["clang"] != ref["clang_sha256"] or not (
+                data["direct_rebuilt"] == data["aot_rebuilt"] == ref["rebuilt_sha256"]):
+            raise ValueError(f"Different Clang or rebuilt compiler output on guest {i}")
+        builds = [b for pair in data["trials"] if pair["accepted"] for b in pair["builds"]]
+        clang = [r["trials"][0] for r in data["clang_builds"] if r["accepted"]]
+        if any(c["mode"] != "runtime" or c["wasm"] != ref["rebuilt_sha256"] for c in clang):
+            raise ValueError(f"Invalid native rebuild on guest {i}")
+        samples = [[b["wall"] for b in builds if b["target"] == target] for target in ("wasm-direct", "aot-x64")]
+        if list(map(len, samples)) != [12, 12] or len(clang) != 3:
+            raise ValueError(f"Incomplete self-build comparison on guest {i}")
+        hosts.append((label, [*map(median, samples), median(c["wall"] for c in clang), ref["wall"]]))
+
+    rows = [("Direct Wasm", "goosew → Wasm64"), ("goosew + wtime-aot", "Linux x64"),
+            ("goosew + Clang", "Linux x64"), ("Upstream Goose", "Clang · Linux x64")]
+    left, step = 264, 73
+    top, height = 115, 74
+    bottom = top + height * len(rows)
+    body = [text(932, 39, "82,100 lines of Goose  ·  27 files  ·  -O2", 18, MUTED, align="end"),
+            text(28, 93, "Build path", 17, MUTED, True),
+            line(28, 60, 932, 60)]
+    for i, label in enumerate(["0.1 s", "1 s", "10 s", "100 s", "1,000 s"]):
+        x = left + step * i
+        body.extend([text(x, 93, label, 15, MUTED, align="middle"), line(x, top, x, bottom, dash="3 4")])
+    for i, (name, output) in enumerate(rows):
+        y = top + i * height
+        body.extend([line(28, y, 932, y), text(28, y + 32, name, 19, bold=True),
+                     text(28, y + 55, output, 16, MUTED)])
+    for j, (host, times) in enumerate(hosts):
+        column = 674 + 174 * j
+        color = LABEL[BLUE] if j else LABEL[JADE]
+        def marker(x, y):
+            if j:
+                return f'<path d="M{x:.2f} {y-8}l8 8-8 8-8-8z" fill="{color}"/>'
+            return f'<circle cx="{x:.2f}" cy="{y}" r="7" fill="{color}"/>'
+        body.extend([marker(column - 70, 87), text(column + 10, 93, host, 17, color, True, "middle")])
+        for i, seconds in enumerate(times):
+            if not 0.1 <= seconds <= 1000:
+                raise ValueError("Build time outside the log axis")
+            y = top + i * height
+            elapsed = f"{seconds * 1000:.1f} ms" if seconds < 1 else f"{seconds:.2f} s"
+            ratio = times[-1] / seconds
+            speed = ("baseline" if i == 3 else f"{ratio:,.0f}×" if ratio >= 100 else f"{ratio:.1f}×")
+            body.extend([marker(left + step * (1 + log10(seconds)), y + 28 + j * 18),
+                         text(column, y + 32, elapsed, 20, INK, True, "middle"),
+                         text(column, y + 56, speed, 17, color, True, "middle")])
+    body.extend([line(28, bottom, 932, bottom),
+                 text(28, bottom + 32, "Log scale · Left is faster. Speedups compare with upstream Goose on the same runner.", 17, MUTED)])
+    yield "self_build_release", svg("Time to compile goosew", bottom + 52, body)
 
 
 def direct_release():
@@ -693,7 +755,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail if a chart is missing or stale")
     args = parser.parse_args()
-    for suite in (direct_baseline, atomic_training, direct_release, compiler_pages, build_speed, self_builds, cold_builds, examples, hosted, large, threading):
+    for suite in (self_build_release, direct_baseline, atomic_training, direct_release, compiler_pages, build_speed, self_builds, cold_builds, examples, hosted, large, threading):
         for name, svg in suite():
             path = BENCH / "charts" / (name + ".svg")
             if args.check:

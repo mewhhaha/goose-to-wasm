@@ -8,6 +8,12 @@ Times are medians unless noted. Paired diagonal cuts mark a skipped range on an 
 
 ## One compiler build
 
+### Compiling goosew with four toolchains
+
+The [Snapshot 98 self-build](results/2026-12-17/self-build-98/README.md) compares the published Linux `goosew` v2026.6-9 with upstream Goose v2026.6 on 82,100 lines of Goose. Each runner built the same source at `-O2`. Direct Wasm produces a portable Wasm64 module. The other three paths produce native Linux x64 executables. Each resulting compiler rebuilt an identical reference module.
+
+![Time to compile goosew with four compiler paths on two Linux runners](charts/self_build_release.svg)
+
 ### Direct Wasm64 under low contention
 
 The [Snapshot 97 release comparison](results/2026-12-17/snapshot-97/README.md) measured **1,122×** on EPYC 7763 and **827×** on Xeon 6973P-C with the Linux download. Each host used its own upstream Goose and Clang reference. Ryzen took **274.86 ms** from a source build, or **921×**. [Measure and profile this workload](COMPILE_LAB.md).

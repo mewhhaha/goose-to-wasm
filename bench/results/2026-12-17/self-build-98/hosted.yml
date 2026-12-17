@@ -1,0 +1,73 @@
+name: Time four compiler paths on the same frozen Goose project
+on:
+  push:
+    branches: [bench/self-build-98]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        replicate: [1, 2]
+    env:
+      D: bench/results/2026-12-17/self-build-98
+      CC: clang-23
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            pair
+            scripts
+            bench/results/2026-12-14/v2026.6-4
+            bench/results/2026-12-16/native-c
+            bench/results/2026-12-16/throughput
+            bench/results/2026-12-17
+      - name: Verify the control binary and fetch frozen inputs
+        run: |
+          lscpu
+          mkdir samples
+          name=goose-to-wasm-v2026.6-9-linux-x64
+          curl -fsSL --retry 3 "https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-9/$name.tar.gz" -o "$name.tar.gz"
+          echo "bbaa4b8e26171f33864b3f5d9e3779740c9c1eab7ca20d9eda0e1bb0108444c6  $name.tar.gz" | sha256sum -c
+          tar xzf "$name.tar.gz"
+          "$name/bin/goosew" --version
+          gzip -d pair/libgoose_wtime_aot.so.gz
+          echo "54b10aed0be6de346cf77bc87040f58524a66d337fecd74b6dd303d3a8e1aae4  pair/libgoose_wtime_aot.so" | sha256sum -c
+          python3 -m venv "$RUNNER_TEMP/env"
+          "$RUNNER_TEMP/env/bin/python" -m pip install wasmtime==50.0.1
+          git fetch --no-tags --depth=1 --filter=blob:none origin aeb051c4d6aace8fea3663910425b069433c6cba
+          git archive aeb051c4d6aace8fea3663910425b069433c6cba 'selfhost/*.goose' stdlib native >/dev/null
+      - name: Measure upstream Goose and Clang on this guest
+        id: upstream
+        continue-on-error: true
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fLsS --retry 3 https://github.com/aardappel/goose/releases/download/v2026.6/goose-v2026.6-linux-x64.tar.gz -o goose.tar.gz
+          echo "76a4b32b72f8af6e2dbe117a7bcb39318a95781c1f0292e27bc946a83702640b  goose.tar.gz" | sha256sum -c
+          tar xzf goose.tar.gz
+          if ! command -v clang-23 >/dev/null || ! command -v ld.lld-23 >/dev/null; then
+            curl -fsSLo llvm.asc https://apt.llvm.org/llvm-snapshot.gpg.key
+            test "$(gpg --batch --show-keys --with-colons llvm.asc | awk -F: '$1 == "fpr" {print $10; exit}')" = 6084F3CF814B57C1CF12EFD515CF4D18AF4F7421
+            sudo install -m 0644 llvm.asc /usr/share/keyrings/goose-llvm.asc
+            echo "deb [signed-by=/usr/share/keyrings/goose-llvm.asc] https://apt.llvm.org/noble/ llvm-toolchain-noble-23 main" | sudo tee /etc/apt/sources.list.d/goose-llvm.list
+            sudo apt-get -o Acquire::Retries=3 update
+            sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends clang-23 lld-23
+          fi
+          cd "$GITHUB_WORKSPACE"
+          export PATH="/usr/lib/llvm-23/bin:$PATH"
+          python3 bench/results/2026-12-17/compiler-pages/reference.py "$RUNNER_TEMP/goose-v2026.6-linux-x64/goose" samples/upstream.json
+      - name: Measure all three goosew paths
+        run: |
+          export PATH="/usr/lib/llvm-23/bin:$PATH"
+          "$RUNNER_TEMP/env/bin/python" "$D/measure.py" goose-to-wasm-v2026.6-9-linux-x64/bin/goosew pair/libgoose_wtime_aot.so samples/goosew.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compiler-${{ matrix.replicate }}
+          path: samples/
+          if-no-files-found: warn
+      - name: Require a verified upstream reference
+        run: test "${{ steps.upstream.outcome }}" = success

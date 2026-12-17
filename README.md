@@ -1,23 +1,35 @@
 # Goose to Wasm
 
-`goosew` shortens the time between editing [Goose](https://github.com/aardappel/goose) code and running it. It compiles directly to WebAssembly so you can run the same program in a browser or on the command line without installing a C toolchain. You can also build a native executable or a C library. The compiler is written in Goose.
+**`goosew` is a faster compiler for [Goose](https://github.com/aardappel/goose).** It compiles directly to WebAssembly for the browser or command line. For native executables, use wtime-aot or a C compiler.
+
+[Upstream Goose defines the language](docs/FEATURES.md). Our release titles name the version we follow. For example, [goosew v2026.6-9 for Goose v2026.6](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-9) is our ninth release targeting Goose v2026.6.
 
 **[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-9](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-9) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Install](#install) · [Benchmarks](#benchmarks)
 
 ## Benchmarks
 
-**1,122× faster to build the compiler on a four-vCPU EPYC 7763.** The [v2026.6-8 Linux download](bench/results/2026-12-17/snapshot-97/README.md#published-linux-builds) produced portable Wasm64 in **460.33 ms** at the median. [Upstream Goose v2026.6 and Clang](bench/results/2026-12-17/snapshot-97/archive-2-upstream.json) built a Linux executable from the same source in **516.66 seconds**. All 30 direct builds on that guest cleared 1,000×. The same download reached **827×** on a Xeon 6973P-C.
+**Our benchmark is the compiler itself.** `goosew` is written in Goose and spans [82,100 lines across 27 files](bench/results/2026-12-17/self-build-98/README.md). We built the same source four ways at `-O2` on two Linux runners with four vCPUs each.
+
+![Time to compile goosew on Xeon and EPYC. Direct Wasm took 403 and 459 ms, wtime-aot took 1.68 and 2.19 s, goosew with Clang took 38.57 and 67.43 s, and upstream Goose took 351.71 and 514.21 s.](bench/charts/self_build_release.svg)
+
+With the v2026.6-9 Linux download, Direct Wasm built a portable Wasm64 module **872× faster on Xeon** and **1,120× faster on EPYC** than upstream Goose built a native executable. For native Linux x64 output, `goosew` with wtime-aot was **210× and 235× faster**, respectively.
+
+We timed 12 builds each for Direct Wasm and wtime-aot and three for `goosew` with Clang. Each median is compared with one upstream Goose build on the same runner. The resulting compilers all reproduced the same reference Wasm module.
+
+[Measurements and reproduction steps](bench/results/2026-12-17/self-build-98/README.md) · [All performance charts](bench/RESULTS.md) · [Program runtime](bench/RESULTS.md#program-runtime)
+
+<details>
+<summary><strong>More benchmarks</strong> · earlier releases, large inputs, portable builds and examples</summary>
+
+### Release comparisons
+
+The [v2026.6-9 source build](bench/results/2026-12-17/shrink-qualification/README.md#snapshot-98-source-build) used 0.79% fewer instructions than v2026.6-8 on Ryzen. In 320 low-contention pairs on four Xeon runners, CPU time fell 0.21–0.56%. Elapsed time was effectively unchanged.
+
+The [v2026.6-8 Linux download](bench/results/2026-12-17/snapshot-97/README.md#published-linux-builds) produced portable Wasm64 in **460.33 ms** at the median on a four-vCPU EPYC 7763. [Upstream Goose v2026.6 and Clang](bench/results/2026-12-17/snapshot-97/archive-2-upstream.json) built a Linux executable from the same source in **516.66 seconds**. The median speedup was **1,122×**. The same download reached **827×** on a Xeon 6973P-C.
 
 ![Direct Wasm64 self-build speed relative to upstream on five hosts, from 801× to 1,122×](bench/charts/direct_release.svg)
 
-Each row compares 12 or 30 direct builds with one upstream build on the same host. These ratios measure **compilation time**. For [eight small programs](bench/results/2026-12-17/v2026.6-8/README.md#eight-example-programs), the median time to produce Wasm was **7.00 ms** under load.
-
-**[v2026.6-9 source build](bench/results/2026-12-17/shrink-qualification/README.md#snapshot-98-source-build)** used 0.79% fewer instructions on Ryzen. In 320 low-contention pairs on four Xeon runners, CPU time fell 0.21–0.56%. Elapsed time was effectively unchanged. The chart above uses the v2026.6-8 measurements.
-
-<details>
-<summary><strong>More v2026.6-8 results</strong> · targets, large inputs, portable builds and examples</summary>
-
-### Release comparisons
+Each row compares 12 or 30 direct builds with one upstream build on the same host. These ratios measure **compilation time**.
 
 In [60 paired builds of the Linux releases](bench/results/2026-12-17/snapshot-97/README.md), v2026.6-8 beat v2026.6-7 in every round. Median time saved within pairs was **29.00%** on EPYC and **16.58%** on Xeon. Peak memory grew by about 142 MiB on each guest. The [Linux memory comparison](bench/results/2026-12-17/compiler-pages/README.md) explains the tradeoff and the `GOOSEW_HUGE_PAGES=0` option.
 
@@ -51,7 +63,7 @@ The eight Wasm files totaled **215,910 bytes**, identical to Snapshot 96. A sepa
 
 </details>
 
-[Profile a compiler build](bench/COMPILE_LAB.md) · [**All performance charts**](bench/RESULTS.md) · [Program runtime](bench/RESULTS.md#program-runtime) · [V8 and wtime](bench/RESULTS.md#portable-compiler) · [Large projects](bench/RESULTS.md#large-projects) · [Thread scaling](bench/RESULTS.md#thread-scaling) · [Archive](bench/ARCHIVE.md)
+[Profile a compiler build](bench/COMPILE_LAB.md) · [V8 and wtime](bench/RESULTS.md#portable-compiler) · [Large projects](bench/RESULTS.md#large-projects) · [Thread scaling](bench/RESULTS.md#thread-scaling) · [Archive](bench/ARCHIVE.md)
 
 ## Install
 
