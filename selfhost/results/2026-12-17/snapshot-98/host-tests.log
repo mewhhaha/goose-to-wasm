@@ -1,0 +1,22 @@
+test_bce_soundness_overflow_and_le_only (tests.test_cli_outputs.WasmCodegenAndBceTests.test_bce_soundness_overflow_and_le_only) ... ok
+test_const_divmod_and_shifts_edge_cases (tests.test_cli_outputs.WasmCodegenAndBceTests.test_const_divmod_and_shifts_edge_cases) ... ok
+test_const_fixed_scalar_arrays_data_copy (tests.test_cli_outputs.WasmCodegenAndBceTests.test_const_fixed_scalar_arrays_data_copy) ... ok
+test_direct_br_if_and_defer_safety (tests.test_cli_outputs.WasmCodegenAndBceTests.test_direct_br_if_and_defer_safety) ... ok
+test_rust_host_reports_errors_as_the_python_runner (tests.test_cli_outputs.WasmMemory64.test_rust_host_reports_errors_as_the_python_runner) ... ok
+test_entry_and_squid_externs_wasm64 (tests.test_wtime_host.WtimeAotHostExecutionTests.test_entry_and_squid_externs_wasm64) ... ok
+test_goosew_cache_dir_wires_wtime_aot_inc_cache (tests.test_wtime_host.WtimeAotHostExecutionTests.test_goosew_cache_dir_wires_wtime_aot_inc_cache) ... ok
+test_inc_cache_edited_module_reuses_and_matches_cold (tests.test_wtime_host.WtimeAotHostExecutionTests.test_inc_cache_edited_module_reuses_and_matches_cold) ... ok
+test_memory64_growth_uses_runner_limit (tests.test_wtime_host.WtimeAotHostExecutionTests.test_memory64_growth_uses_runner_limit) ... ok
+test_module_list_starts_fresh_guests_and_stops_at_failure (tests.test_wtime_host.WtimeAotHostExecutionTests.test_module_list_starts_fresh_guests_and_stops_at_failure) ... ok
+test_wasm32_and_wasm64_fast_cache_and_timing (tests.test_wtime_host.WtimeAotHostExecutionTests.test_wasm32_and_wasm64_fast_cache_and_timing) ... ok
+test_entry_i64_exit_code_negative_sleep_and_stdlib_math (tests.test_wtime_host.WtimeHostExecutionTests.test_entry_i64_exit_code_negative_sleep_and_stdlib_math) ... ok
+test_f64_digits_random_bytes_stdin_max_and_f32_math (tests.test_wtime_host.WtimeHostExecutionTests.test_f64_digits_random_bytes_stdin_max_and_f32_math) ... ok
+test_squid_extern_args_and_fs_roundtrip (tests.test_wtime_host.WtimeHostExecutionTests.test_squid_extern_args_and_fs_roundtrip) ... ok
+test_wasm32_and_wasm64_all_execution_policies (tests.test_wtime_host.WtimeHostExecutionTests.test_wasm32_and_wasm64_all_execution_policies) ... ok
+test_wasm32_and_wasm64_args_floats_and_os_externs (tests.test_wtime_host.WtimeHostExecutionTests.test_wasm32_and_wasm64_args_floats_and_os_externs) ... ok
+test_worker_region_profile_merges_worker_peaks (tests.test_wasm_threads.DirectWasmThreadsTests.test_worker_region_profile_merges_worker_peaks) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 2.683s
+
+OK

@@ -1,0 +1,7 @@
+test_in_process_wtime_aot_ffi_elf_and_cache (tests.test_incremental_cache.IncrementalCache.test_in_process_wtime_aot_ffi_elf_and_cache)
+In-process libgoose_wtime_aot.so emits executable x64 (-O0/-O2) and AArch64 ELFs with x64-inc caching. ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.167s
+
+OK

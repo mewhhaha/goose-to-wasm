@@ -1,6 +1,8 @@
 # Array-shrink replay during final validation
 
-**Reusing two existing safety checks cut lifetime instructions by 3.61% and whole-build instructions by 0.79%.** The combined prototype retired fewer instructions in all 12 comparisons against Snapshot 97. It finished sooner in seven. The host was too busy to establish an elapsed-time gain. Both changes remain experimental.
+For the follow-up release decision, see the [clean timing run](../shrink-qualification/README.md) and [Snapshot 98 qualification](../../../../selfhost/results/2026-12-17/snapshot-98/README.md).
+
+**Reusing two existing safety checks cut lifetime instructions by 3.61% and whole-build instructions by 0.79%.** The combined prototype retired fewer instructions in all 12 comparisons against Snapshot 97. It finished sooner in seven. The host was too busy to establish an elapsed-time gain. This experiment preceded release qualification.
 
 ## What repeated
 

@@ -8,7 +8,7 @@ The [fixture report](contracts.json.gz) covers 135 repository fixtures selected 
 
 Plain upstream Goose v2026.6 agreed with all six focused outcomes. Repeated shrinks of globals, a choice between two possible owners and nested calls passed. Introducing a reference used after a later shrink failed in each case. The [large-input test](large.py) adds 5,000 simple functions to each source to exercise the normal size threshold with the three optimized compilers. [All six comparisons](large.json) matched across the three optimized binaries, including the three expected rejections.
 
-These are targeted comparisons. Full release qualification, persistent-cache behavior and parallel validation still need independent verification before shipping either change.
+These are targeted comparisons. See the later [release checks](../../../../selfhost/results/2026-12-17/snapshot-98/README.md) for full qualification, including the incremental cache and parallel validation tests.
 
 ## Measurements
 
@@ -22,7 +22,7 @@ Each experiment rotates all six orders of the three compilers twice. All use fre
 
 ## Reproduce
 
-From the checkout containing this report, use the [compile lab prerequisites](../../../COMPILE_LAB.md), Clang 23.1.5, matching llvm-profdata, and plain Goose v2026.6. Use a fresh work directory outside the checkout. The compiler source matches [the original revision](https://github.com/mewhhaha/goose-to-wasm/tree/52b8408662edc873366c4ba25468f43c7a2221d9).
+From [the original experiment checkout](https://github.com/mewhhaha/goose-to-wasm/tree/38e5f3ec5600ca7f1a4e258f909ff3e8467a8495), use the [compile lab prerequisites](../../../COMPILE_LAB.md), Clang 23.1.5, matching llvm-profdata, and plain Goose v2026.6. Use a fresh work directory outside the checkout. The compiler source matches [the original revision](https://github.com/mewhhaha/goose-to-wasm/tree/52b8408662edc873366c4ba25468f43c7a2221d9).
 
 ```sh
 python3 scripts/bootstrap.py --verify --cc clang-23

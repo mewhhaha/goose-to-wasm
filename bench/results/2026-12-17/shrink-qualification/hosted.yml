@@ -1,0 +1,44 @@
+name: Time array-shrink replay on frozen compiler sources
+on:
+  push:
+    branches: [bench/shrink-replay-98]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [1, 2, 3, 4]
+    env:
+      GOOSEW_DAEMON: 0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            pair
+            bench/results/2026-12-14/v2026.6-4
+            bench/results/2026-12-16/native-c
+            bench/results/2026-12-16/throughput
+            bench/results/2026-12-17
+      - name: Verify binaries and fetch frozen inputs
+        run: |
+          lscpu
+          mkdir samples
+          gzip -d pair/*.gz
+          sha256sum -c pair/sums.txt
+          chmod +x pair/base pair/proof pair/both
+          pair/base --help >/dev/null
+          git fetch --no-tags --depth=1 --filter=blob:none origin aeb051c4d6aace8fea3663910425b069433c6cba
+          git archive aeb051c4d6aace8fea3663910425b069433c6cba 'selfhost/*.goose' stdlib native >/dev/null
+      - name: Run balanced comparisons
+        run: |
+          python3 bench/results/2026-12-17/compiler-pages/pairs.py samples/auto.json base=pair/base proof=pair/proof both=pair/both --rounds 60 --timeout 400 --hosted
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: timing-${{ matrix.replica }}
+          path: samples/
+          if-no-files-found: warn

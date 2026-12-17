@@ -1,0 +1,209 @@
+{
+ "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+ "flags": [
+  "selfhost/main.goose",
+  "--stdlib",
+  "stdlib",
+  "-O2",
+  "--wasm-memory64",
+  "--wasm-max-pages",
+  "4194304",
+  "--target",
+  "wasm-direct",
+  "--jobs",
+  "auto"
+ ],
+ "wasm_sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f",
+ "affinity": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15
+ ],
+ "compiler_sha256": {
+  "before": "64df0630437603cf53c3977c71c301c80e87736e8ecdbfe527a3ad98043e8077",
+  "atomic": "234dc7f86a145b2e54465d71962025051788ecddbe466e0b7e3610e707a23b71"
+ },
+ "trials": [
+  {
+   "before": {
+    "instructions": 4564844618,
+    "ms": 1274.861,
+    "cpu_ms": 918.596,
+    "other_cpus": 15.3
+   },
+   "atomic": {
+    "instructions": 4528884253,
+    "ms": 950.165,
+    "cpu_ms": 931.057,
+    "other_cpus": 15.02
+   }
+  },
+  {
+   "atomic": {
+    "instructions": 4529249440,
+    "ms": 1169.908,
+    "cpu_ms": 950.193,
+    "other_cpus": 15.18
+   },
+   "before": {
+    "instructions": 4564890274,
+    "ms": 1000.816,
+    "cpu_ms": 949.242,
+    "other_cpus": 15.03
+   }
+  },
+  {
+   "before": {
+    "instructions": 4564969775,
+    "ms": 1206.772,
+    "cpu_ms": 926.584,
+    "other_cpus": 15.23
+   },
+   "atomic": {
+    "instructions": 4528622225,
+    "ms": 1077.137,
+    "cpu_ms": 913.76,
+    "other_cpus": 15.13
+   }
+  },
+  {
+   "atomic": {
+    "instructions": 4528815907,
+    "ms": 943.602,
+    "cpu_ms": 943.598,
+    "other_cpus": 15.01
+   },
+   "before": {
+    "instructions": 4565511048,
+    "ms": 1166.217,
+    "cpu_ms": 982.033,
+    "other_cpus": 15.13
+   }
+  },
+  {
+   "before": {
+    "instructions": 4565396393,
+    "ms": 1560.137,
+    "cpu_ms": 1000.154,
+    "other_cpus": 15.36
+   },
+   "atomic": {
+    "instructions": 4528899062,
+    "ms": 1395.817,
+    "cpu_ms": 898.128,
+    "other_cpus": 15.36
+   }
+  },
+  {
+   "atomic": {
+    "instructions": 4528820767,
+    "ms": 1056.46,
+    "cpu_ms": 945.33,
+    "other_cpus": 15.09
+   },
+   "before": {
+    "instructions": 4564640206,
+    "ms": 1080.881,
+    "cpu_ms": 959.591,
+    "other_cpus": 15.12
+   }
+  },
+  {
+   "before": {
+    "instructions": 4565018588,
+    "ms": 912.92,
+    "cpu_ms": 946.545,
+    "other_cpus": 14.99
+   },
+   "atomic": {
+    "instructions": 4529300774,
+    "ms": 972.834,
+    "cpu_ms": 956.154,
+    "other_cpus": 15.0
+   }
+  },
+  {
+   "atomic": {
+    "instructions": 4528998220,
+    "ms": 1054.361,
+    "cpu_ms": 881.98,
+    "other_cpus": 15.17
+   },
+   "before": {
+    "instructions": 4565287010,
+    "ms": 1136.831,
+    "cpu_ms": 903.029,
+    "other_cpus": 15.22
+   }
+  },
+  {
+   "before": {
+    "instructions": 4564983872,
+    "ms": 978.863,
+    "cpu_ms": 932.069,
+    "other_cpus": 15.05
+   },
+   "atomic": {
+    "instructions": 4529105541,
+    "ms": 1060.512,
+    "cpu_ms": 923.486,
+    "other_cpus": 15.13
+   }
+  },
+  {
+   "atomic": {
+    "instructions": 4528615365,
+    "ms": 1164.535,
+    "cpu_ms": 936.332,
+    "other_cpus": 15.19
+   },
+   "before": {
+    "instructions": 4565255604,
+    "ms": 760.669,
+    "cpu_ms": 933.432,
+    "other_cpus": 14.79
+   }
+  },
+  {
+   "before": {
+    "instructions": 4565088511,
+    "ms": 1018.91,
+    "cpu_ms": 943.497,
+    "other_cpus": 15.1
+   },
+   "atomic": {
+    "instructions": 4528916162,
+    "ms": 1145.516,
+    "cpu_ms": 933.357,
+    "other_cpus": 15.18
+   }
+  },
+  {
+   "atomic": {
+    "instructions": 4528729112,
+    "ms": 1015.458,
+    "cpu_ms": 892.28,
+    "other_cpus": 15.12
+   },
+   "before": {
+    "instructions": 4565319721,
+    "ms": 1315.548,
+    "cpu_ms": 911.756,
+    "other_cpus": 15.32
+   }
+  }
+ ]
+}

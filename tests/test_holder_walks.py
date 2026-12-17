@@ -173,3 +173,31 @@ fn main() {
                 self.assertEqual(result.returncode, status, result.stderr)
                 if status:
                     self.assertIn("array shrink invalidates a reference or holder", result.stderr)
+
+    def test_replayed_shrink_after_taking_a_new_reference(self):
+        # Exceed the large-input threshold for separate shrink propagation.
+        padding = "".join(f"fn pad{i}(n: i64) -> i64 {{ return n + {i}; }}\n" for i in range(5000))
+        source = self.work / "replay.goose"
+        program = """fn clear(a: i64[>..<]&) { a.clear(); }
+fn twice(a: i64[>..<]&, b: i64[>..<]&, pick: bool) {
+    var selected .= a;
+    if pick { selected .= b; }
+    clear(selected);
+    selected.push(9);
+    let kept .= selected[0];
+    ORDER
+}
+fn main() {
+    var a: i64[>..<] = [1];
+    var b: i64[>..<] = [2];
+    twice(a, b, true);
+}
+"""
+        for order, status in [("print(kept); clear(selected);", 0), ("clear(selected); print(kept);", 1)]:
+            with self.subTest(order=order):
+                source.write_text(program.replace("ORDER", order) + padding)
+                result = subprocess.run([goose_stats.GOOSE, source, "--check"], capture_output=True, text=True)
+                self.assertEqual(result.returncode, status, result.stderr)
+                if status:
+                    self.assertIn("array shrink invalidates a reference or holder that is used afterward: `kept`",
+                                  result.stderr)

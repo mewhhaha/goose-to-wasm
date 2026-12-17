@@ -1,0 +1,5 @@
+f39691e184b55d2ecf3da1719391c6a1f810870c73899cdc4367e0507728ddb9  host/rust/target/release/goose-wasmtime
+6fa641fa4734ef5d7a9dd184da21ac96080f0329c46dca9782cca7b246b08c7a  host/wtime/target/release/goose-wtime
+c371343ef183d12a83c9902236923836ce318bb605556f82b038681055664bc8  host/wtime-aot/target/release/goose-wtime-aot
+54b10aed0be6de346cf77bc87040f58524a66d337fecd74b6dd303d3a8e1aae4  host/wtime-aot-ffi/target/release/libgoose_wtime_aot.so
+eda20eedb06b2c366af5bc94e52d62dbe09edcebce7a1a0530e80ff5fce645cf  ../wtime/tools/wtime-aot/target/release/wtime-aot

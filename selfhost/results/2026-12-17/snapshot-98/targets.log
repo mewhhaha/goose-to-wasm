@@ -1,0 +1,6 @@
+test_aot_x64_and_aarch64_targets (tests.test_cli_outputs.AotAndRunnerCliTests.test_aot_x64_and_aarch64_targets) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.122s
+
+OK

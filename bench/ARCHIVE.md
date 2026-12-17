@@ -4,6 +4,7 @@
 
 ## December 17, 2026
 
+- [Snapshot 98 release qualification](../selfhost/results/2026-12-17/snapshot-98/README.md) and [low-contention array-shrink replay timings](results/2026-12-17/shrink-qualification/README.md)
 - [Array-shrink replay during final validation](results/2026-12-17/shrink-replay/README.md)
 - [Recursive lifetime rechecks with dependency versions and a reader worklist](results/2026-12-17/recursive-rechecks/README.md)
 - [Direct Wasm64 lifetime analysis and repeated discovery work](results/2026-12-17/lifetime-profile/README.md)

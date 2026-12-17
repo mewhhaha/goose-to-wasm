@@ -197,6 +197,12 @@ struct LifeWalkMemo {
     slot_safe: bool = false, epoch: i64 = -1,
     grow_epoch: i64 = -1, island_act: i64 = -1, global_only: bool = false,
 }
+// A positive answer concerns the holder list and the array type, not
+// the particular place. Never reuse a negative to skip the ordered walk.
+struct LifeLocalDisjoint {
+    type_id: i64 = -1, frame: i64 = -1, grow: i64 = -1, live: i64 = -1,
+    held: i64 = -1, byte_contents: bool = false,
+}
 struct LifeShrinkClean {
     // A repeat can also reuse the earlier offer to this frame up to
     // the next store, kill, effect reset or change to the recursive chain.
@@ -622,6 +628,7 @@ root struct Lifetimes {
     future_global_gen: i64 = 0, last_future_nodes: i64[>..] = [], last_future_lasts: i64[>..] = [],
     replaying_effects: bool = false, shrink_future_ready: bool = false,
     shrink_future: LifeFutureHash = LifeFutureHash {},
+    local_disjoint: LifeLocalDisjoint[>..] = [],
     shrink_clean: LifeShrinkClean[>..] = [], global_shrink_clean: LifeGlobalShrinkClean[>..] = [], shrink_ov: LifeOvSlot[>..] = [],
     dep_roots: i64[>..] = [], dep_callees: i64[>..] = [], dep_callee_stamps: i64[>..] = [],
     dep_root_stack: i64[>..] = [], dep_callee_stack: i64[>..] = [], dep_callee_stamp_stack: i64[>..] = [],
@@ -7026,12 +7033,22 @@ fn life_clean_repeat(p: const Program&, l: Lifetimes&, value: const LifeValue&) 
        entry.recursion_epoch != l.recursion_epoch || entry.effect_epoch != frame.effect_epoch ||
        entry.barrier != frame.last_shrink_barrier { return false; }
     let places: const LifeSet& = l.sets[value.place];
-    if places.count != 1 { return false; }
-    let root: const LifeRoot& = l.roots[l.alts[places.first].root];
-    if root.frame > 0 && (root.frame != l.frame || frame.recursive_call) { return false; }
-    if root.symbol >= 0 {
-        let sym: const Symbol& = p.symbols[root.symbol];
-        if (sym.flags & S_GLOBAL) != 0 || sym.node >= 0 && (p.nodes[sym.node].flags & F_REUSABLE) != 0 { return false; }
+    // Within this activation the original non-balanced check already
+    // recorded each global (place, type) pair. Keep the per-worker and
+    // persistent island collectors, and all reusable-pool diagnostics,
+    // on the ordinary path. Multi-root effects can only reuse the
+    // indexed offer if none of their owners are local to another frame
+    // or sensitive to recursion.
+    var at = places.first;
+    while at >= 0 {
+        let root: const LifeRoot& = l.roots[l.alts[at].root];
+        if root.frame > 0 && (root.frame != l.frame || frame.recursive_call) { return false; }
+        if root.symbol >= 0 {
+            let sym: const Symbol& = p.symbols[root.symbol];
+            if sym.node >= 0 && (p.nodes[sym.node].flags & F_REUSABLE) != 0 { return false; }
+            if (sym.flags & S_GLOBAL) != 0 && (l.par_val_worker || l.isl.enabled) { return false; }
+        }
+        at = l.alts[at].next;
     }
     let elem = p.types[value.type_id].element;
     return elem >= 0 && life_cached_size_class(p, l, elem) == 0;
@@ -7051,6 +7068,22 @@ fn life_disjoint_locals(p: const Program&, l: Lifetimes&, array: const Type&) ->
         } else if array.array_kind != A_GROWSHRINK && life_tf_holds(p, l, ty) && l.roots[c.root].live_contents != 0 &&
                   !life_shrink_excludes(p, l, life_root_set(l, c.root), ty, array.element) { return false; }
     }
+    return true;
+}
+// Check only after the caller has ruled out visible concrete holders
+// and handled globals. Entering and leaving an island also advances grow.
+fn life_disjoint_cached(p: const Program&, l: Lifetimes&, ty: i64, array: const Type&) -> bool {
+    if !l.replaying_effects || l.par_val_worker { return life_disjoint_locals(p, l, array); }
+    if l.local_disjoint.len == 0 { l.local_disjoint.resize(64, LifeLocalDisjoint {}); }
+    let slot = ty & 63;
+    let prev: const LifeLocalDisjoint& = l.local_disjoint[slot];
+    if prev.type_id == ty && prev.frame == l.frame && prev.grow == l.holder_grow_epoch &&
+       prev.live == l.live_epoch && prev.held == l.held_epoch && prev.byte_contents == l.any_byteview_contents { return true; }
+    if !life_disjoint_locals(p, l, array) { return false; }
+    l.local_disjoint[slot] = LifeLocalDisjoint {
+        type_id: ty, frame: l.frame, grow: l.holder_grow_epoch,
+        live: l.live_epoch, held: l.held_epoch, byte_contents: l.any_byteview_contents,
+    };
     return true;
 }
 fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver: const LifeValue&, balanced: bool = false) {
@@ -7161,7 +7194,7 @@ fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver
     // and the ordered scan below. If even one live holder might alias,
     // start the ordinary walk from the beginning.
     if cacheable && in_isl_sh && l.live_concrete_holders == 0 && l.frames[l.frame].classes >= 0 &&
-       (checked_globals || life_static_global_refs(p, l)) && life_disjoint_locals(p, l, array) {
+       (checked_globals || life_static_global_refs(p, l)) && life_disjoint_cached(p, l, receiver.type_id, array) {
         l.shrink_clean[clean_slot] = LifeShrinkClean {
             barrier: l.frames[l.frame].last_shrink_barrier, effect_epoch: l.frames[l.frame].effect_epoch,
             recursion_epoch: l.recursion_epoch,
