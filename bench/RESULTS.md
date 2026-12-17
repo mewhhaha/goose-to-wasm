@@ -8,6 +8,14 @@ Times are medians unless noted. Paired diagonal cuts mark a skipped range on an 
 
 ## One compiler build
 
+### Direct Wasm64 under low contention
+
+The [December 17 baseline](results/2026-12-17/direct-wasm64/README.md) compares Snapshots 93–95 on the same `aeb051c` sources. Each build averaged at most two other busy logical CPUs. Snapshot 95 took **299.9 ms** across 8 matched rounds. Black lines show the full ranges.
+
+![Direct Wasm64 build times at low contention](charts/direct_baseline.svg)
+
+The [profile investigation](results/2026-12-17/direct-wasm64/README.md#where-the-extra-instructions-came-from) traced most of the additional instructions to training. Using atomic counters during training reduced Snapshot 95's instruction count from 4.875 to 4.565 billion on this workload. The timing chart uses the original release profiles.
+
 ### Build speed against upstream Goose
 
 The [Snapshot 95 measurements](results/2026-12-17/v2026.6-6/README.md) use the frozen `aeb051c` sources. Direct Wasm64 and in-process wtime-aot used 16 trials each. Through Clang, the median of three builds with the runtime cached was **10.07 s** at `-O2` and **1.90 s** at `-O0`. An unchanged `-O2` rebuild took **0.67 s**. All twelve Clang executables reproduced the same 9,892,635-byte Wasm64 reference.

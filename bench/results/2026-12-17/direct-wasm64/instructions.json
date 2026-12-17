@@ -1,0 +1,1193 @@
+{
+ "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+ "tools": {
+  "v2026.6-5": {
+   "goosew": {
+    "sha256": "3a11da4c54cc11edf3967d90db881ad2a3ef0e6e4af88377767d3bc06a274953",
+    "profile_sha256": "56e0bc4d4fa3aa559ac3f75193cdac3ff8a339ad12196e6e582e546871c3d514"
+   },
+   "plain": {
+    "sha256": "e0e893ccd9a699e6225c3cec3c3cdde9a085facd63fc9b47811d3c7192ef011c"
+   },
+   "serial": {
+    "sha256": "450d4f40c06d4347f068fb7a24895c853937f6ed3ef46d7324426e409836c78c",
+    "profile_sha256": "27ec06c78b1b50712f0b7efc77f4b10f45b2de524758876b3e6f98180a0bf56e"
+   },
+   "atomic": {
+    "sha256": "1ae6d6936b058df35bbb9c0f0f2820f73e691855ae13dbbc02c283345c0f3e89",
+    "profile_sha256": "c27abc98f2217d99942e3eeb293587f1d80c820c15c72749901ea43b9b9c3aab"
+   }
+  },
+  "v2026.6-6": {
+   "goosew": {
+    "sha256": "2348af2264f1fd701617b09b690b26170df7630bc78849a6d1f783558656d548",
+    "profile_sha256": "cf2023b26a320cba5b9a7dfda64499770fa38b6b86dfcae9b66ef4f118f6957f"
+   },
+   "plain": {
+    "sha256": "7040f83bb4a7ffd548cd7640d4f0c5bc79b51d5fbd90753d9f8fa14b873b6ff4"
+   },
+   "serial": {
+    "sha256": "8cd4347712dadba2ab4eb9e6e22b3849ae001930bba7ce0c5d549871b93ea895",
+    "profile_sha256": "d4006758ea3e3396950f47874eb40a93a68412f1f7aaab48baef3ff2f435c09f"
+   },
+   "atomic": {
+    "sha256": "14de072f694768a3609fba19b56739dfd865f5163bbc71c5221752aa4914f296",
+    "profile_sha256": "c56dda42cb762c90cab178eefbdb16697c1050f70d2838f58cced76efc445c64"
+   }
+  }
+ },
+ "trials": [
+  {
+   "version": "v2026.6-5",
+   "binary": "goosew",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 1,
+   "instructions": 572548571
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "goosew",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 1,
+   "instructions": 629064125
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "goosew",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 2,
+   "instructions": 628784345
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "goosew",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 2,
+   "instructions": 572549881
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "goosew",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 3,
+   "instructions": 572549956
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "goosew",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 3,
+   "instructions": 628830430
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "plain",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 1,
+   "instructions": 639665609
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "plain",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 1,
+   "instructions": 637881308
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "plain",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 2,
+   "instructions": 638316686
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "plain",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 2,
+   "instructions": 639665320
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "plain",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 3,
+   "instructions": 639663835
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "plain",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 3,
+   "instructions": 638258871
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "serial",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 1,
+   "instructions": 606129279
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "serial",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 1,
+   "instructions": 602830122
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "serial",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 2,
+   "instructions": 602790802
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "serial",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 2,
+   "instructions": 606128408
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "serial",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 3,
+   "instructions": 606128429
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "serial",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 3,
+   "instructions": 603074386
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "atomic",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 1,
+   "instructions": 570813256
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "atomic",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 1,
+   "instructions": 570854675
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "atomic",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 2,
+   "instructions": 570755298
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "atomic",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 2,
+   "instructions": 570813712
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "atomic",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 3,
+   "instructions": 570814024
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "atomic",
+   "jobs": "auto",
+   "stage": "parse",
+   "trial": 3,
+   "instructions": 571110631
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "goosew",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 1,
+   "instructions": 2211448695
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "goosew",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 1,
+   "instructions": 2313470765
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "goosew",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 2,
+   "instructions": 2313804949
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "goosew",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 2,
+   "instructions": 2211435216
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "goosew",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 3,
+   "instructions": 2211444050
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "goosew",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 3,
+   "instructions": 2313958508
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "plain",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 1,
+   "instructions": 2455334659
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "plain",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 1,
+   "instructions": 2454722283
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "plain",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 2,
+   "instructions": 2454967021
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "plain",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 2,
+   "instructions": 2455314580
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "plain",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 3,
+   "instructions": 2455317638
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "plain",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 3,
+   "instructions": 2454878978
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "serial",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 1,
+   "instructions": 2218099438
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "serial",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 1,
+   "instructions": 2214354732
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "serial",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 2,
+   "instructions": 2214748029
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "serial",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 2,
+   "instructions": 2218090500
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "serial",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 3,
+   "instructions": 2218091503
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "serial",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 3,
+   "instructions": 2214462451
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "atomic",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 1,
+   "instructions": 2187755720
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "atomic",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 1,
+   "instructions": 2183766947
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "atomic",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 2,
+   "instructions": 2183808686
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "atomic",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 2,
+   "instructions": 2187751728
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "atomic",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 3,
+   "instructions": 2187771269
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "atomic",
+   "jobs": "auto",
+   "stage": "check",
+   "trial": 3,
+   "instructions": 2183885396
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "goosew",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 1,
+   "instructions": 4710729927
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "goosew",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 1,
+   "instructions": 4874528989
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "goosew",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 2,
+   "instructions": 4874592972
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "goosew",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 2,
+   "instructions": 4710773568
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "goosew",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 3,
+   "instructions": 4710833344
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "goosew",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 3,
+   "instructions": 4875010505
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "plain",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 1,
+   "instructions": 5118013590
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "plain",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 1,
+   "instructions": 5120006749
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "plain",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 2,
+   "instructions": 5120300220
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "plain",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 2,
+   "instructions": 5118044198
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "plain",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 3,
+   "instructions": 5118071987
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "plain",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 3,
+   "instructions": 5120231420
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "serial",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 1,
+   "instructions": 4660651760
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "serial",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 1,
+   "instructions": 4674931904
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "serial",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 2,
+   "instructions": 4675434357
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "serial",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 2,
+   "instructions": 4660706441
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "serial",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 3,
+   "instructions": 4660627205
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "serial",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 3,
+   "instructions": 4675608593
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "atomic",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 1,
+   "instructions": 4571737469
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "atomic",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 1,
+   "instructions": 4565120867
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "atomic",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 2,
+   "instructions": 4564960665
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "atomic",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 2,
+   "instructions": 4571659979
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "atomic",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 3,
+   "instructions": 4571832790
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "atomic",
+   "jobs": "auto",
+   "stage": "direct",
+   "trial": 3,
+   "instructions": 4565045602
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "goosew",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 1,
+   "instructions": 442027932
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "goosew",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 1,
+   "instructions": 470278790
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "goosew",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 2,
+   "instructions": 470271951
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "goosew",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 2,
+   "instructions": 442027614
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "goosew",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 3,
+   "instructions": 442029416
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "goosew",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 3,
+   "instructions": 470277784
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "plain",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 1,
+   "instructions": 475449789
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "plain",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 1,
+   "instructions": 475441419
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "plain",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 2,
+   "instructions": 475439198
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "plain",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 2,
+   "instructions": 475449084
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "plain",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 3,
+   "instructions": 475450146
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "plain",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 3,
+   "instructions": 475437571
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "serial",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 1,
+   "instructions": 438824105
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "serial",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 1,
+   "instructions": 438785377
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "serial",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 2,
+   "instructions": 438785390
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "serial",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 2,
+   "instructions": 438823054
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "serial",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 3,
+   "instructions": 438823554
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "serial",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 3,
+   "instructions": 438786060
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "atomic",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 1,
+   "instructions": 439642215
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "atomic",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 1,
+   "instructions": 439637989
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "atomic",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 2,
+   "instructions": 439634665
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "atomic",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 2,
+   "instructions": 439641408
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "atomic",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 3,
+   "instructions": 439642144
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "atomic",
+   "jobs": "1",
+   "stage": "parse",
+   "trial": 3,
+   "instructions": 439636449
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "goosew",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 1,
+   "instructions": 2077946292
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "goosew",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 1,
+   "instructions": 2151399216
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "goosew",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 2,
+   "instructions": 2151399600
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "goosew",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 2,
+   "instructions": 2077946655
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "goosew",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 3,
+   "instructions": 2077945374
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "goosew",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 3,
+   "instructions": 2151397773
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "plain",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 1,
+   "instructions": 2287772451
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "plain",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 1,
+   "instructions": 2288538074
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "plain",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 2,
+   "instructions": 2288539220
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "plain",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 2,
+   "instructions": 2287772083
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "plain",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 3,
+   "instructions": 2287769207
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "plain",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 3,
+   "instructions": 2288539314
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "serial",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 1,
+   "instructions": 2047222325
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "serial",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 1,
+   "instructions": 2046400053
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "serial",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 2,
+   "instructions": 2046399658
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "serial",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 2,
+   "instructions": 2047222959
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "serial",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 3,
+   "instructions": 2047221119
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "serial",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 3,
+   "instructions": 2046399987
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "atomic",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 1,
+   "instructions": 2053592091
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "atomic",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 1,
+   "instructions": 2049844028
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "atomic",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 2,
+   "instructions": 2049843799
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "atomic",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 2,
+   "instructions": 2053594001
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "atomic",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 3,
+   "instructions": 2053593349
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "atomic",
+   "jobs": "1",
+   "stage": "check",
+   "trial": 3,
+   "instructions": 2049843642
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "goosew",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 1,
+   "instructions": 4363851489
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "goosew",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 1,
+   "instructions": 4494354840
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "goosew",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 2,
+   "instructions": 4494288491
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "goosew",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 2,
+   "instructions": 4363834312
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "goosew",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 3,
+   "instructions": 4363850569
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "goosew",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 3,
+   "instructions": 4494290043
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "plain",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 1,
+   "instructions": 4764235985
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "plain",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 1,
+   "instructions": 4766752100
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "plain",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 2,
+   "instructions": 4766749824
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "plain",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 2,
+   "instructions": 4764284946
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "plain",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 3,
+   "instructions": 4764283645
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "plain",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 3,
+   "instructions": 4766716588
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "serial",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 1,
+   "instructions": 4238794704
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "serial",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 1,
+   "instructions": 4251644552
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "serial",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 2,
+   "instructions": 4251643273
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "serial",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 2,
+   "instructions": 4238818796
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "serial",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 3,
+   "instructions": 4238794827
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "serial",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 3,
+   "instructions": 4251574680
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "atomic",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 1,
+   "instructions": 4259064289
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "atomic",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 1,
+   "instructions": 4250194925
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "atomic",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 2,
+   "instructions": 4250194884
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "atomic",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 2,
+   "instructions": 4259396338
+  },
+  {
+   "version": "v2026.6-5",
+   "binary": "atomic",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 3,
+   "instructions": 4259391994
+  },
+  {
+   "version": "v2026.6-6",
+   "binary": "atomic",
+   "jobs": "1",
+   "stage": "direct",
+   "trial": 3,
+   "instructions": 4250224272
+  }
+ ]
+}

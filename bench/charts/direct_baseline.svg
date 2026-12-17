@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="359" viewBox="0 0 960 359" role="img" aria-labelledby="title">
+<title id="title">Direct Wasm64 self-build at -O2 under low contention</title>
+<defs><pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse">
+<path d="M-1 1L1 -1M0 10L10 0M9 11L11 9" stroke="white" stroke-opacity=".33" stroke-width="3"/>
+</pattern></defs>
+<rect x="1" y="1" width="958" height="357" rx="12" fill="white" stroke="#d9e2ec"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Direct Wasm64 self-build at -O2 under low contention</text>
+<text x="28.00" y="81.00" text-anchor="start" font-size="16" font-weight="700" fill="#50647a">Release</text>
+<text x="206.00" y="81.00" text-anchor="start" font-size="16" font-weight="700" fill="#50647a">Build time in ms · median and range</text>
+<text x="722.00" y="81.00" text-anchor="end" font-size="16" font-weight="700" fill="#50647a">Instructions</text>
+<text x="921.00" y="81.00" text-anchor="end" font-size="16" font-weight="700" fill="#50647a">vs. upstream</text>
+<path d="M28.00 94.00 L932.00 94.00" stroke="#d9e2ec" stroke-width="1"/>
+<text x="28.00" y="136.00" text-anchor="start" font-size="19" font-weight="700" fill="#11273f">v2026.6-4</text>
+<rect x="206.00" y="114.00" width="252.78" height="32.00" rx="2" fill="#4397f5"/>
+<path d="M439.88 130.00 L463.77 130.00" stroke="#11273f" stroke-width="2"/>
+<path d="M439.88 124.00 L439.88 136.00" stroke="#11273f" stroke-width="2"/>
+<path d="M463.77 124.00 L463.77 136.00" stroke="#11273f" stroke-width="2"/>
+<text x="585.00" y="136.00" text-anchor="end" font-size="19" font-weight="700" fill="#11273f">291.8</text>
+<text x="722.00" y="136.00" text-anchor="end" font-size="18" font-weight="400" fill="#11273f">4.686 B</text>
+<text x="921.00" y="136.00" text-anchor="end" font-size="20" font-weight="700" fill="#11273f">893×</text>
+<text x="28.00" y="194.00" text-anchor="start" font-size="19" font-weight="700" fill="#11273f">v2026.6-5</text>
+<rect x="206.00" y="172.00" width="255.18" height="32.00" rx="2" fill="#4397f5"/>
+<path d="M442.47 188.00 L478.77 188.00" stroke="#11273f" stroke-width="2"/>
+<path d="M442.47 182.00 L442.47 194.00" stroke="#11273f" stroke-width="2"/>
+<path d="M478.77 182.00 L478.77 194.00" stroke="#11273f" stroke-width="2"/>
+<text x="585.00" y="194.00" text-anchor="end" font-size="19" font-weight="700" fill="#11273f">294.6</text>
+<text x="722.00" y="194.00" text-anchor="end" font-size="18" font-weight="400" fill="#11273f">4.711 B</text>
+<text x="921.00" y="194.00" text-anchor="end" font-size="20" font-weight="700" fill="#11273f">884×</text>
+<text x="28.00" y="252.00" text-anchor="start" font-size="19" font-weight="700" fill="#11273f">v2026.6-6</text>
+<rect x="206.00" y="230.00" width="259.76" height="32.00" rx="2" fill="#16c46b"/>
+<path d="M449.78 246.00 L500.00 246.00" stroke="#11273f" stroke-width="2"/>
+<path d="M449.78 240.00 L449.78 252.00" stroke="#11273f" stroke-width="2"/>
+<path d="M500.00 240.00 L500.00 252.00" stroke="#11273f" stroke-width="2"/>
+<text x="585.00" y="252.00" text-anchor="end" font-size="19" font-weight="700" fill="#11273f">299.9</text>
+<text x="722.00" y="252.00" text-anchor="end" font-size="18" font-weight="400" fill="#11273f">4.875 B</text>
+<text x="921.00" y="252.00" text-anchor="end" font-size="20" font-weight="700" fill="#11273f">869×</text>
+<path d="M28.00 282.00 L932.00 282.00" stroke="#d9e2ec" stroke-width="1"/>
+<text x="28.00" y="311.00" text-anchor="start" font-size="17" font-weight="400" fill="#50647a">8 matched rounds · at most two other logical CPUs busy per build</text>
+<text x="28.00" y="337.00" text-anchor="start" font-size="17" font-weight="400" fill="#50647a">Ratios use a separate upstream Goose and Clang build on the same sources (260.51 s).</text>
+</g>
+</svg>

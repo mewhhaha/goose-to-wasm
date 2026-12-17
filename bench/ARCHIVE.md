@@ -4,6 +4,7 @@
 
 ## December 17, 2026
 
+- [Direct Wasm64 low-contention baseline and profile counter investigation](results/2026-12-17/direct-wasm64/README.md)
 - [Snapshot 95 and Snapshot 94 on frozen compiler inputs, eight examples, frontend stress cases and the web host](results/2026-12-17/v2026.6-6/README.md)
 - [Snapshot 95 release qualification](../selfhost/results/2026-12-17/snapshot-95/README.md)
 

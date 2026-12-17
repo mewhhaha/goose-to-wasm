@@ -1,0 +1,950 @@
+{
+ "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+ "flags": [
+  "selfhost/main.goose",
+  "--stdlib",
+  "stdlib",
+  "-O2",
+  "--wasm-memory64",
+  "--wasm-max-pages",
+  "4194304",
+  "--target",
+  "wasm-direct",
+  "--jobs",
+  "auto"
+ ],
+ "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+ "host": "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+ "affinity": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15
+ ],
+ "compiler_sha256": {
+  "v2026.6-4": "b25f158604b473248e548857d6be3661ad71e3a2d8d8bbff103765cbd8b2537c",
+  "v2026.6-5": "3a11da4c54cc11edf3967d90db881ad2a3ef0e6e4af88377767d3bc06a274953",
+  "v2026.6-6": "2348af2264f1fd701617b09b690b26170df7630bc78849a6d1f783558656d548"
+ },
+ "module_sha256": {
+  "v2026.6-4": "7b6e9c100c0cf634d025ab118c3882e2d2d9d6362ea9477739b01da0a94d559a",
+  "v2026.6-5": "7b6e9c100c0cf634d025ab118c3882e2d2d9d6362ea9477739b01da0a94d559a",
+  "v2026.6-6": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+ },
+ "separate_upstream_seconds": 260.5084763629711,
+ "other_cpus_limit": 2.0,
+ "trials": [
+  {
+   "window": "paired",
+   "round": 1,
+   "accepted": false,
+   "builds": {
+    "v2026.6-5": {
+     "instructions": 4710762530,
+     "ms": 336.158,
+     "cpu_ms": 801.505,
+     "other_cpus": 6.39
+    },
+    "v2026.6-4": {
+     "instructions": 4685533972,
+     "ms": 399.266,
+     "cpu_ms": 822.055,
+     "other_cpus": 5.91
+    },
+    "v2026.6-6": {
+     "instructions": 4875148728,
+     "ms": 351.059,
+     "cpu_ms": 764.919,
+     "other_cpus": 5.8
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 2,
+   "accepted": false,
+   "builds": {
+    "v2026.6-4": {
+     "instructions": 4685532881,
+     "ms": 328.387,
+     "cpu_ms": 748.806,
+     "other_cpus": 5.91
+    },
+    "v2026.6-5": {
+     "instructions": 4710842501,
+     "ms": 339.736,
+     "cpu_ms": 792.17,
+     "other_cpus": 5.91
+    },
+    "v2026.6-6": {
+     "instructions": 4875150829,
+     "ms": 397.286,
+     "cpu_ms": 854.29,
+     "other_cpus": 5.95
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 3,
+   "accepted": false,
+   "builds": {
+    "v2026.6-5": {
+     "instructions": 4710759517,
+     "ms": 384.999,
+     "cpu_ms": 801.793,
+     "other_cpus": 5.81
+    },
+    "v2026.6-6": {
+     "instructions": 4875157554,
+     "ms": 379.013,
+     "cpu_ms": 837.089,
+     "other_cpus": 5.97
+    },
+    "v2026.6-4": {
+     "instructions": 4685530814,
+     "ms": 315.675,
+     "cpu_ms": 774.977,
+     "other_cpus": 5.91
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 4,
+   "accepted": false,
+   "builds": {
+    "v2026.6-4": {
+     "instructions": 4685536495,
+     "ms": 337.714,
+     "cpu_ms": 787.871,
+     "other_cpus": 5.96
+    },
+    "v2026.6-6": {
+     "instructions": 4875282944,
+     "ms": 340.436,
+     "cpu_ms": 790.189,
+     "other_cpus": 6.17
+    },
+    "v2026.6-5": {
+     "instructions": 4710764214,
+     "ms": 325.505,
+     "cpu_ms": 779.763,
+     "other_cpus": 6.02
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 5,
+   "accepted": false,
+   "builds": {
+    "v2026.6-6": {
+     "instructions": 4875241689,
+     "ms": 326.158,
+     "cpu_ms": 782.652,
+     "other_cpus": 6.0
+    },
+    "v2026.6-5": {
+     "instructions": 4710876253,
+     "ms": 360.302,
+     "cpu_ms": 780.861,
+     "other_cpus": 5.74
+    },
+    "v2026.6-4": {
+     "instructions": 4685645005,
+     "ms": 373.765,
+     "cpu_ms": 778.647,
+     "other_cpus": 5.94
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 6,
+   "accepted": false,
+   "builds": {
+    "v2026.6-6": {
+     "instructions": 4875319808,
+     "ms": 390.35,
+     "cpu_ms": 838.039,
+     "other_cpus": 6.13
+    },
+    "v2026.6-4": {
+     "instructions": 4685666556,
+     "ms": 372.058,
+     "cpu_ms": 776.232,
+     "other_cpus": 5.98
+    },
+    "v2026.6-5": {
+     "instructions": 4710836281,
+     "ms": 322.137,
+     "cpu_ms": 771.238,
+     "other_cpus": 5.99
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 7,
+   "accepted": false,
+   "builds": {
+    "v2026.6-5": {
+     "instructions": 4710759732,
+     "ms": 321.71,
+     "cpu_ms": 787.049,
+     "other_cpus": 5.92
+    },
+    "v2026.6-6": {
+     "instructions": 4875281519,
+     "ms": 351.504,
+     "cpu_ms": 785.827,
+     "other_cpus": 5.93
+    },
+    "v2026.6-4": {
+     "instructions": 4685550391,
+     "ms": 398.935,
+     "cpu_ms": 856.555,
+     "other_cpus": 8.43
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 8,
+   "accepted": false,
+   "builds": {
+    "v2026.6-6": {
+     "instructions": 4875204836,
+     "ms": 732.71,
+     "cpu_ms": 1020.328,
+     "other_cpus": 13.93
+    },
+    "v2026.6-5": {
+     "instructions": 4710877462,
+     "ms": 550.105,
+     "cpu_ms": 948.185,
+     "other_cpus": 12.4
+    },
+    "v2026.6-4": {
+     "instructions": 4685645666,
+     "ms": 543.123,
+     "cpu_ms": 917.099,
+     "other_cpus": 13.13
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 9,
+   "accepted": false,
+   "builds": {
+    "v2026.6-5": {
+     "instructions": 4710801648,
+     "ms": 441.857,
+     "cpu_ms": 782.441,
+     "other_cpus": 9.48
+    },
+    "v2026.6-4": {
+     "instructions": 4685618545,
+     "ms": 592.219,
+     "cpu_ms": 907.749,
+     "other_cpus": 13.66
+    },
+    "v2026.6-6": {
+     "instructions": 4874570029,
+     "ms": 565.813,
+     "cpu_ms": 865.842,
+     "other_cpus": 14.38
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 10,
+   "accepted": false,
+   "builds": {
+    "v2026.6-6": {
+     "instructions": 4875110839,
+     "ms": 559.715,
+     "cpu_ms": 875.311,
+     "other_cpus": 14.35
+    },
+    "v2026.6-4": {
+     "instructions": 4685498857,
+     "ms": 527.357,
+     "cpu_ms": 867.085,
+     "other_cpus": 14.28
+    },
+    "v2026.6-5": {
+     "instructions": 4710701605,
+     "ms": 536.368,
+     "cpu_ms": 844.469,
+     "other_cpus": 14.44
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 11,
+   "accepted": false,
+   "builds": {
+    "v2026.6-4": {
+     "instructions": 4685505978,
+     "ms": 487.988,
+     "cpu_ms": 844.89,
+     "other_cpus": 14.17
+    },
+    "v2026.6-5": {
+     "instructions": 4710723077,
+     "ms": 489.961,
+     "cpu_ms": 859.452,
+     "other_cpus": 14.19
+    },
+    "v2026.6-6": {
+     "instructions": 4874858237,
+     "ms": 484.859,
+     "cpu_ms": 874.64,
+     "other_cpus": 13.36
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 12,
+   "accepted": false,
+   "builds": {
+    "v2026.6-4": {
+     "instructions": 4685645688,
+     "ms": 382.479,
+     "cpu_ms": 801.42,
+     "other_cpus": 6.22
+    },
+    "v2026.6-6": {
+     "instructions": 4875315484,
+     "ms": 358.401,
+     "cpu_ms": 802.956,
+     "other_cpus": 7.47
+    },
+    "v2026.6-5": {
+     "instructions": 4710838376,
+     "ms": 427.088,
+     "cpu_ms": 871.755,
+     "other_cpus": 8.4
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 13,
+   "accepted": false,
+   "builds": {
+    "v2026.6-5": {
+     "instructions": 4710760182,
+     "ms": 413.784,
+     "cpu_ms": 837.258,
+     "other_cpus": 8.66
+    },
+    "v2026.6-6": {
+     "instructions": 4875254345,
+     "ms": 448.455,
+     "cpu_ms": 894.308,
+     "other_cpus": 10.27
+    },
+    "v2026.6-4": {
+     "instructions": 4685533320,
+     "ms": 481.27,
+     "cpu_ms": 941.461,
+     "other_cpus": 10.84
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 14,
+   "accepted": false,
+   "builds": {
+    "v2026.6-6": {
+     "instructions": 4874937083,
+     "ms": 483.389,
+     "cpu_ms": 930.59,
+     "other_cpus": 10.38
+    },
+    "v2026.6-4": {
+     "instructions": 4685536176,
+     "ms": 405.258,
+     "cpu_ms": 827.317,
+     "other_cpus": 8.27
+    },
+    "v2026.6-5": {
+     "instructions": 4710866105,
+     "ms": 367.135,
+     "cpu_ms": 831.262,
+     "other_cpus": 7.35
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 15,
+   "accepted": false,
+   "builds": {
+    "v2026.6-5": {
+     "instructions": 4710839131,
+     "ms": 441.015,
+     "cpu_ms": 890.979,
+     "other_cpus": 10.56
+    },
+    "v2026.6-4": {
+     "instructions": 4685668937,
+     "ms": 579.705,
+     "cpu_ms": 879.75,
+     "other_cpus": 10.42
+    },
+    "v2026.6-6": {
+     "instructions": 4875228413,
+     "ms": 356.196,
+     "cpu_ms": 801.897,
+     "other_cpus": 5.33
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 16,
+   "accepted": false,
+   "builds": {
+    "v2026.6-6": {
+     "instructions": 4875229548,
+     "ms": 456.846,
+     "cpu_ms": 943.657,
+     "other_cpus": 7.46
+    },
+    "v2026.6-5": {
+     "instructions": 4710876509,
+     "ms": 348.546,
+     "cpu_ms": 774.677,
+     "other_cpus": 5.35
+    },
+    "v2026.6-4": {
+     "instructions": 4685621992,
+     "ms": 344.814,
+     "cpu_ms": 771.5,
+     "other_cpus": 5.36
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 17,
+   "accepted": false,
+   "builds": {
+    "v2026.6-4": {
+     "instructions": 4685550827,
+     "ms": 405.552,
+     "cpu_ms": 860.402,
+     "other_cpus": 5.74
+    },
+    "v2026.6-5": {
+     "instructions": 4710786231,
+     "ms": 366.625,
+     "cpu_ms": 760.939,
+     "other_cpus": 6.84
+    },
+    "v2026.6-6": {
+     "instructions": 4875320015,
+     "ms": 384.733,
+     "cpu_ms": 805.645,
+     "other_cpus": 7.29
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 18,
+   "accepted": false,
+   "builds": {
+    "v2026.6-4": {
+     "instructions": 4685553709,
+     "ms": 351.751,
+     "cpu_ms": 748.338,
+     "other_cpus": 6.46
+    },
+    "v2026.6-6": {
+     "instructions": 4875283329,
+     "ms": 369.064,
+     "cpu_ms": 815.154,
+     "other_cpus": 5.95
+    },
+    "v2026.6-5": {
+     "instructions": 4710763935,
+     "ms": 347.829,
+     "cpu_ms": 778.46,
+     "other_cpus": 5.5
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 19,
+   "accepted": false,
+   "builds": {
+    "v2026.6-6": {
+     "instructions": 4875260417,
+     "ms": 366.177,
+     "cpu_ms": 757.045,
+     "other_cpus": 5.11
+    },
+    "v2026.6-4": {
+     "instructions": 4685646736,
+     "ms": 323.832,
+     "cpu_ms": 743.271,
+     "other_cpus": 4.93
+    },
+    "v2026.6-5": {
+     "instructions": 4710768683,
+     "ms": 328.091,
+     "cpu_ms": 714.396,
+     "other_cpus": 4.8
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 20,
+   "accepted": false,
+   "builds": {
+    "v2026.6-4": {
+     "instructions": 4685626424,
+     "ms": 418.078,
+     "cpu_ms": 858.573,
+     "other_cpus": 7.61
+    },
+    "v2026.6-5": {
+     "instructions": 4710875740,
+     "ms": 397.683,
+     "cpu_ms": 827.092,
+     "other_cpus": 7.85
+    },
+    "v2026.6-6": {
+     "instructions": 4875315926,
+     "ms": 353.123,
+     "cpu_ms": 766.312,
+     "other_cpus": 5.08
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 21,
+   "accepted": false,
+   "builds": {
+    "v2026.6-4": {
+     "instructions": 4685578918,
+     "ms": 352.72,
+     "cpu_ms": 783.424,
+     "other_cpus": 5.07
+    },
+    "v2026.6-6": {
+     "instructions": 4875284661,
+     "ms": 343.49,
+     "cpu_ms": 769.142,
+     "other_cpus": 5.16
+    },
+    "v2026.6-5": {
+     "instructions": 4710765521,
+     "ms": 331.236,
+     "cpu_ms": 743.237,
+     "other_cpus": 4.28
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 22,
+   "accepted": false,
+   "builds": {
+    "v2026.6-5": {
+     "instructions": 4710764991,
+     "ms": 328.882,
+     "cpu_ms": 740.685,
+     "other_cpus": 4.32
+    },
+    "v2026.6-6": {
+     "instructions": 4875242060,
+     "ms": 349.318,
+     "cpu_ms": 754.698,
+     "other_cpus": 4.82
+    },
+    "v2026.6-4": {
+     "instructions": 4685624493,
+     "ms": 323.07,
+     "cpu_ms": 705.542,
+     "other_cpus": 4.13
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 23,
+   "accepted": false,
+   "builds": {
+    "v2026.6-6": {
+     "instructions": 4875261324,
+     "ms": 353.236,
+     "cpu_ms": 774.58,
+     "other_cpus": 5.0
+    },
+    "v2026.6-5": {
+     "instructions": 4710858515,
+     "ms": 335.532,
+     "cpu_ms": 744.91,
+     "other_cpus": 4.84
+    },
+    "v2026.6-4": {
+     "instructions": 4685558952,
+     "ms": 381.503,
+     "cpu_ms": 825.318,
+     "other_cpus": 6.25
+    }
+   }
+  },
+  {
+   "window": "paired",
+   "round": 24,
+   "accepted": false,
+   "builds": {
+    "v2026.6-5": {
+     "instructions": 4710762152,
+     "ms": 344.596,
+     "cpu_ms": 766.69,
+     "other_cpus": 5.67
+    },
+    "v2026.6-4": {
+     "instructions": 4685616633,
+     "ms": 362.448,
+     "cpu_ms": 777.614,
+     "other_cpus": 4.45
+    },
+    "v2026.6-6": {
+     "instructions": 4875318620,
+     "ms": 346.789,
+     "cpu_ms": 766.937,
+     "other_cpus": 5.55
+    }
+   }
+  },
+  {
+   "window": "lighter",
+   "round": 1,
+   "accepted": true,
+   "builds": {
+    "v2026.6-5": {
+     "instructions": 4710788294,
+     "ms": 314.923,
+     "cpu_ms": 706.311,
+     "other_cpus": 1.44
+    },
+    "v2026.6-4": {
+     "instructions": 4685618703,
+     "ms": 296.965,
+     "cpu_ms": 662.296,
+     "other_cpus": 1.34
+    },
+    "v2026.6-6": {
+     "instructions": 4875323709,
+     "ms": 302.076,
+     "cpu_ms": 685.863,
+     "other_cpus": 1.3
+    }
+   }
+  },
+  {
+   "window": "lighter",
+   "round": 2,
+   "accepted": false,
+   "builds": {
+    "v2026.6-4": {
+     "instructions": 4685618851,
+     "ms": 321.554,
+     "cpu_ms": 686.426,
+     "other_cpus": 1.6
+    },
+    "v2026.6-5": {
+     "instructions": 4710836082,
+     "ms": 319.448,
+     "cpu_ms": 721.087,
+     "other_cpus": 2.53
+    },
+    "v2026.6-6": {
+     "instructions": 4875314199,
+     "ms": 300.032,
+     "cpu_ms": 675.886,
+     "other_cpus": 0.98
+    }
+   }
+  },
+  {
+   "window": "lighter",
+   "round": 3,
+   "accepted": true,
+   "builds": {
+    "v2026.6-5": {
+     "instructions": 4710837588,
+     "ms": 302.375,
+     "cpu_ms": 663.452,
+     "other_cpus": 1.05
+    },
+    "v2026.6-6": {
+     "instructions": 4875230608,
+     "ms": 312.276,
+     "cpu_ms": 699.074,
+     "other_cpus": 1.12
+    },
+    "v2026.6-4": {
+     "instructions": 4685536820,
+     "ms": 297.613,
+     "cpu_ms": 671.151,
+     "other_cpus": 1.14
+    }
+   }
+  },
+  {
+   "window": "lighter",
+   "round": 4,
+   "accepted": true,
+   "builds": {
+    "v2026.6-4": {
+     "instructions": 4685577689,
+     "ms": 290.249,
+     "cpu_ms": 661.226,
+     "other_cpus": 0.96
+    },
+    "v2026.6-6": {
+     "instructions": 4875148378,
+     "ms": 288.815,
+     "cpu_ms": 666.542,
+     "other_cpus": 1.05
+    },
+    "v2026.6-5": {
+     "instructions": 4710837850,
+     "ms": 297.195,
+     "cpu_ms": 661.182,
+     "other_cpus": 1.38
+    }
+   }
+  },
+  {
+   "window": "lighter",
+   "round": 5,
+   "accepted": true,
+   "builds": {
+    "v2026.6-6": {
+     "instructions": 4875314135,
+     "ms": 299.42,
+     "cpu_ms": 680.38,
+     "other_cpus": 0.97
+    },
+    "v2026.6-5": {
+     "instructions": 4710760042,
+     "ms": 292.029,
+     "cpu_ms": 653.037,
+     "other_cpus": 1.09
+    },
+    "v2026.6-4": {
+     "instructions": 4685529787,
+     "ms": 293.441,
+     "cpu_ms": 651.282,
+     "other_cpus": 1.19
+    }
+   }
+  },
+  {
+   "window": "lighter",
+   "round": 6,
+   "accepted": true,
+   "builds": {
+    "v2026.6-6": {
+     "instructions": 4875248087,
+     "ms": 339.437,
+     "cpu_ms": 730.461,
+     "other_cpus": 1.62
+    },
+    "v2026.6-4": {
+     "instructions": 4685648213,
+     "ms": 296.559,
+     "cpu_ms": 660.956,
+     "other_cpus": 1.28
+    },
+    "v2026.6-5": {
+     "instructions": 4710859508,
+     "ms": 291.743,
+     "cpu_ms": 663.392,
+     "other_cpus": 1.12
+    }
+   }
+  },
+  {
+   "window": "lighter",
+   "round": 7,
+   "accepted": true,
+   "builds": {
+    "v2026.6-5": {
+     "instructions": 4710762359,
+     "ms": 298.892,
+     "cpu_ms": 659.962,
+     "other_cpus": 1.17
+    },
+    "v2026.6-6": {
+     "instructions": 4875149199,
+     "ms": 300.4,
+     "cpu_ms": 672.422,
+     "other_cpus": 1.56
+    },
+    "v2026.6-4": {
+     "instructions": 4685618046,
+     "ms": 286.694,
+     "cpu_ms": 650.815,
+     "other_cpus": 1.39
+    }
+   }
+  },
+  {
+   "window": "lighter",
+   "round": 8,
+   "accepted": true,
+   "builds": {
+    "v2026.6-6": {
+     "instructions": 4875325374,
+     "ms": 283.527,
+     "cpu_ms": 645.616,
+     "other_cpus": 1.18
+    },
+    "v2026.6-5": {
+     "instructions": 4710835566,
+     "ms": 276.101,
+     "cpu_ms": 624.962,
+     "other_cpus": 0.96
+    },
+    "v2026.6-4": {
+     "instructions": 4685619218,
+     "ms": 270.022,
+     "cpu_ms": 612.524,
+     "other_cpus": 0.99
+    }
+   }
+  },
+  {
+   "window": "lighter",
+   "round": 9,
+   "accepted": true,
+   "builds": {
+    "v2026.6-5": {
+     "instructions": 4710760139,
+     "ms": 273.019,
+     "cpu_ms": 621.751,
+     "other_cpus": 0.95
+    },
+    "v2026.6-4": {
+     "instructions": 4685530189,
+     "ms": 281.284,
+     "cpu_ms": 633.351,
+     "other_cpus": 1.09
+    },
+    "v2026.6-6": {
+     "instructions": 4875288711,
+     "ms": 281.456,
+     "cpu_ms": 645.342,
+     "other_cpus": 1.22
+    }
+   }
+  },
+  {
+   "window": "lighter",
+   "round": 10,
+   "accepted": false,
+   "builds": {
+    "v2026.6-6": {
+     "instructions": 4875318273,
+     "ms": 290.724,
+     "cpu_ms": 649.067,
+     "other_cpus": 1.72
+    },
+    "v2026.6-4": {
+     "instructions": 4685534737,
+     "ms": 290.153,
+     "cpu_ms": 646.518,
+     "other_cpus": 2.11
+    },
+    "v2026.6-5": {
+     "instructions": 4710837204,
+     "ms": 274.972,
+     "cpu_ms": 620.725,
+     "other_cpus": 1.45
+    }
+   }
+  },
+  {
+   "window": "lighter",
+   "round": 11,
+   "accepted": false,
+   "builds": {
+    "v2026.6-4": {
+     "instructions": 4685530852,
+     "ms": 283.036,
+     "cpu_ms": 632.738,
+     "other_cpus": 2.15
+    },
+    "v2026.6-5": {
+     "instructions": 4710841497,
+     "ms": 285.258,
+     "cpu_ms": 633.565,
+     "other_cpus": 2.09
+    },
+    "v2026.6-6": {
+     "instructions": 4875321854,
+     "ms": 285.525,
+     "cpu_ms": 651.007,
+     "other_cpus": 1.85
+    }
+   }
+  },
+  {
+   "window": "lighter",
+   "round": 12,
+   "accepted": false,
+   "builds": {
+    "v2026.6-4": {
+     "instructions": 4685576507,
+     "ms": 296.827,
+     "cpu_ms": 671.257,
+     "other_cpus": 2.15
+    },
+    "v2026.6-6": {
+     "instructions": 4875242181,
+     "ms": 290.442,
+     "cpu_ms": 651.551,
+     "other_cpus": 1.85
+    },
+    "v2026.6-5": {
+     "instructions": 4710759737,
+     "ms": 288.144,
+     "cpu_ms": 649.088,
+     "other_cpus": 2.05
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+ "flags": [
+  "selfhost/main.goose",
+  "--stdlib",
+  "stdlib",
+  "-O2",
+  "--wasm-memory64",
+  "--wasm-max-pages",
+  "4194304",
+  "--target",
+  "wasm-direct",
+  "--jobs",
+  "auto"
+ ],
+ "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+ "host": "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+ "affinity": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15
+ ],
+ "compiler_sha256": {
+  "v2026.6-4": "b25f158604b473248e548857d6be3661ad71e3a2d8d8bbff103765cbd8b2537c",
+  "v2026.6-5": "3a11da4c54cc11edf3967d90db881ad2a3ef0e6e4af88377767d3bc06a274953",
+  "v2026.6-6": "2348af2264f1fd701617b09b690b26170df7630bc78849a6d1f783558656d548"
+ },
+ "module_sha256": {
+  "v2026.6-4": "7b6e9c100c0cf634d025ab118c3882e2d2d9d6362ea9477739b01da0a94d559a",
+  "v2026.6-5": "7b6e9c100c0cf634d025ab118c3882e2d2d9d6362ea9477739b01da0a94d559a",
+  "v2026.6-6": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+ },
+ "separate_upstream_seconds": 260.5084763629711,
+ "other_cpus_limit": 2.0,
+ "trials": [
+  {
+   "accepted": false,
+   "builds": {
+    "v2026.6-5": {
+     "instructions": 4710844131,
+     "ms": 325.015,
+     "cpu_ms": 666.948,
+     "other_cpus": 5.3
+    },
+    "v2026.6-4": {
+     "instructions": 4685615576,
+     "ms": 626.382,
+     "cpu_ms": 929.408,
+     "other_cpus": 14.26
+    },
+    "v2026.6-6": {
+     "instructions": 4874854469,
+     "ms": 505.135,
+     "cpu_ms": 903.384,
+     "other_cpus": 12.07
+    }
+   }
+  }
+ ]
+}

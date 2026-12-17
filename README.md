@@ -4,9 +4,9 @@
 
 **[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-6](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-6) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Benchmarks](#benchmarks)
 
-![Building goosew at -O2 took 0.34 s for Direct Wasm64, 1.03 s via wtime-aot, 10.07 s via goosew and Clang, and 260.51 s via upstream Goose and Clang in a separate run](bench/charts/selfhost_speed.svg)
+![Direct Wasm64 self-build times, instruction counts and speed relative to upstream Goose](bench/charts/direct_baseline.svg)
 
-[Snapshot 95](bench/results/2026-12-17/v2026.6-6/README.md#building-the-compiler) compiled the frozen compiler sources at `-O2` in **0.344 s** for Wasm64, **1.027 s** for native Linux x64 via wtime-aot and **10.07 s** through Clang. A separate upstream Goose v2026.6 and Clang run took **260.51 s** on the same sources. Both Clang paths reused the runtime. System load differed between runs. Across 16 paired builds against Snapshot 94, median elapsed time rose 1.0% for Wasm64 and 9.5% for x64. The x64 result varied with background load.
+[Snapshot 95](bench/results/2026-12-17/direct-wasm64/README.md) compiled the frozen compiler sources to Wasm64 at `-O2` in **299.9 ms** across eight rounds filtered for low contention. That’s **869×** the build speed of a separate upstream Goose v2026.6 and Clang run on the same sources (260.51 s). Snapshot 94 took **294.6 ms** in the matched comparison. [Native build times and the busier release run](bench/RESULTS.md#build-speed-against-upstream-goose)
 
 ## Install
 
@@ -97,6 +97,12 @@ console.log(result.stdout);
 Each Goose worker has its own Wasm instance and private linear memory. Workers communicate through typed queues. The host chooses how many threads to run, so you can change the thread count without recompiling. [Try a worker example or call JavaScript from Goose](docs/WASM_EXAMPLES.md).
 
 ## Benchmarks
+
+### Building the compiler across targets
+
+The [December 17 release measurements](bench/results/2026-12-17/v2026.6-6/README.md#building-the-compiler) used the same compiler sources under heavier load. Direct Wasm64 took **0.344 s** with 6.7 other logical CPUs busy. The two Clang paths reused the runtime. The x64 build via wtime-aot varied with background load.
+
+![Building goosew at -O2 took 0.34 s for Direct Wasm64, 1.03 s via wtime-aot, 10.07 s via goosew and Clang, and 260.51 s via upstream Goose and Clang in a separate run](bench/charts/selfhost_speed.svg)
 
 ### Checking large inputs
 

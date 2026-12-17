@@ -182,6 +182,46 @@ def scaling(title, counts, runs, maximum):
     return svg(title, bottom + 53, body)
 
 
+def direct_baseline():
+    data = read(RELEASE.parent / "direct-wasm64/baseline.json")
+    versions = list(data["compiler_sha256"])
+    samples = []
+    for trial in data["trials"]:
+        rows = trial["builds"]
+        valid = all(row["other_cpus"] <= 2 for row in rows.values())
+        if set(rows) != set(versions) or trial["accepted"] != valid:
+            raise ValueError("Invalid Direct Wasm64 round")
+        if valid:
+            samples.append(rows)
+    if len(versions) != 3 or len(samples) < 8:
+        raise ValueError("Incomplete Direct Wasm64 baseline")
+    body = [text(x, 81, label, 16, MUTED, True, align) for x, label, align in [
+        (28, "Release", "start"), (206, "Build time in ms · median and range", "start"),
+        (722, "Instructions", "end"), (921, "vs. upstream", "end")]]
+    body.append(line(28, 94, 932, 94))
+    longest = max(row[v]["ms"] for row in samples for v in versions)
+    scale = 294 / longest
+    for i, v in enumerate(versions):
+        rows = [r[v] for r in samples]
+        ms = [r["ms"] for r in rows]
+        wall = median(ms)
+        count = median(r["instructions"] for r in rows) / 1e9
+        ratio = data["separate_upstream_seconds"] * 1000 / wall
+        y = 130 + i * 58
+        lo, hi = 206 + min(ms) * scale, 206 + max(ms) * scale
+        body.extend([text(28, y + 6, v, 19, bold=True),
+                     bar(206, y - 16, wall * scale, 32, (GREEN if i == 2 else BLUE, False)),
+                     line(lo, y, hi, y, INK, 2), line(lo, y - 6, lo, y + 6, INK, 2),
+                     line(hi, y - 6, hi, y + 6, INK, 2),
+                     text(585, y + 6, f"{wall:.1f}", 19, bold=True, align="end"),
+                     text(722, y + 6, f"{count:.3f} B", 18, align="end"),
+                     text(921, y + 6, f"{ratio:.0f}×", 20, bold=True, align="end")])
+    body.extend([line(28, 282, 932, 282),
+                 text(28, 311, f"{len(samples)} matched rounds · at most two other logical CPUs busy per build", 17, MUTED),
+                 text(28, 337, "Ratios use a separate upstream Goose and Clang build on the same sources (260.51 s).", 17, MUTED)])
+    yield "direct_baseline", svg("Direct Wasm64 self-build at -O2 under low contention", 359, body)
+
+
 def build_speed():
     builds = read(RELEASE / "front.json")
     clang = read(RELEASE / "selfbuild.json")
@@ -548,7 +588,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail if a chart is missing or stale")
     args = parser.parse_args()
-    for suite in (build_speed, self_builds, cold_builds, examples, hosted, large, threading):
+    for suite in (direct_baseline, build_speed, self_builds, cold_builds, examples, hosted, large, threading):
         for name, svg in suite():
             path = BENCH / "charts" / (name + ".svg")
             if args.check:
