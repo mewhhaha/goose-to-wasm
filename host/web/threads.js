@@ -712,6 +712,21 @@ export class SabQueuePool {
   }
 }
 
+// Both the fallback and spilled queues keep the live suffix [head, length).
+// Release payloads immediately and amortize copying over at least as many pops.
+function dequeue(q) {
+  const data = q.items[q.head];
+  q.items[q.head++] = undefined;
+  if (q.head === q.items.length) {
+    q.items.length = 0;
+    q.head = 0;
+  } else if (q.head >= 1024 && q.head * 2 >= q.items.length) {
+    q.items = q.items.slice(q.head);
+    q.head = 0;
+  }
+  return { ok: true, data };
+}
+
 export class GooseThreadCoordinator {
   constructor(options = {}) {
     this.hardwareThreads = defaultHardwareThreads(options.threads);
@@ -740,7 +755,7 @@ export class GooseThreadCoordinator {
     const key = qkey | 0;
     let q = this.queues.get(key);
     if (!q) {
-      q = { items: [], limit: null, waiters: [] };
+      q = { items: [], head: 0, limit: null, waiters: [] };
       this.queues.set(key, q);
     }
     return q;
@@ -753,7 +768,7 @@ export class GooseThreadCoordinator {
     const q = this._queue(qkey);
     if (drained.limit !== null) q.limit = drained.limit;
     for (const item of drained.items) {
-      if (q.waiters.length > 0 && (q.limit === null || q.items.length < q.limit)) {
+      if (q.waiters.length > 0 && (q.limit === null || q.items.length - q.head < q.limit)) {
         const waiter = q.waiters.shift();
         if (waiter.timer !== null) clearTimeout(waiter.timer);
         waiter.resolve({ ok: true, data: item });
@@ -773,27 +788,27 @@ export class GooseThreadCoordinator {
   _jsQput(qkey, bytes) {
     const q = this._queue(qkey);
     const payload = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-    if (q.waiters.length > 0 && (q.limit === null || q.items.length < q.limit)) {
+    if (q.waiters.length > 0 && (q.limit === null || q.items.length - q.head < q.limit)) {
       const waiter = q.waiters.shift();
       if (waiter.timer !== null) clearTimeout(waiter.timer);
       waiter.resolve({ ok: true, data: payload });
       return true;
     }
-    if (q.limit !== null && q.items.length >= q.limit) return false;
+    if (q.limit !== null && q.items.length - q.head >= q.limit) return false;
     q.items.push(payload);
     return true;
   }
 
   _jsQpoll(qkey) {
     const q = this._queue(qkey);
-    if (q.items.length === 0) return { ok: false, data: null };
-    return { ok: true, data: q.items.shift() };
+    if (q.head === q.items.length) return { ok: false, data: null };
+    return dequeue(q);
   }
 
   _jsQgetSyncOrAsync(qkey, hasTimeout, timeoutMs) {
     const q = this._queue(qkey);
-    if (q.items.length > 0) {
-      return { ok: true, data: q.items.shift() };
+    if (q.head < q.items.length) {
+      return dequeue(q);
     }
     if (this.fatal) {
       return { ok: false, data: null, fatal: this.fatal };

@@ -411,7 +411,7 @@ export async function loadGoose(source, options = {}) {
 export async function runGoose(source, options = {}) {
   const loaded = await loadGoose(source, options);
   try {
-    const result = loaded.hasThreads
+    const result = loaded.hasThreads || options.asyncFrame
       ? await loaded.runAsync(options.entry ?? "_start", ...(options.entryArgs ?? []))
       : loaded.run(options.entry ?? "_start", ...(options.entryArgs ?? []));
     return { ...result, fs: loaded.host.fs };
