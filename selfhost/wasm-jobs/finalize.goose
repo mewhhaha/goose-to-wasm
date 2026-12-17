@@ -867,7 +867,9 @@ thread_fn cg_cs_worker(meta: u8[>..],
     }
     meta.clear(); exact_stub_tokens.clear(); m_i32.clear(); m_i64.clear();
 
+    var diag_index = DiagnosticIndex {};
     var p = Program {
+        diag_index: diag_index,
         text: text, messages: messages, sources: sources, tokens: tokens,
         nodes: nodes, types: types, node_extra_slots: node_extra_slots, node_extra_direct: node_extra_direct,
         node_extras: node_extras, token_columns: token_columns, symbols: symbols,
