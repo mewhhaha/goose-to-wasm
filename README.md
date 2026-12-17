@@ -4,9 +4,9 @@
 
 **[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-6](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-6) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Benchmarks](#benchmarks)
 
-![Direct Wasm64 self-build times, instruction counts and speed relative to upstream Goose](bench/charts/direct_baseline.svg)
+With [atomic counters during profile training](bench/results/2026-12-17/atomic-training/README.md), the source build compiled the frozen compiler to Direct Wasm64 in **272.5 ms** on a Ryzen 7 7800X3D. That’s **956×** the speed of a separate upstream Goose v2026.6 and Clang build (260.51 s). The original Snapshot 95 profile took **282.4 ms** in the same 12 low-contention pairs. The published v2026.6-6 archives are unchanged.
 
-[Snapshot 95](bench/results/2026-12-17/direct-wasm64/README.md) compiled the frozen compiler sources to Wasm64 at `-O2` in **299.9 ms** across eight rounds filtered for low contention. That’s **869×** the build speed of a separate upstream Goose v2026.6 and Clang run on the same sources (260.51 s). Snapshot 94 took **294.6 ms** in the matched comparison. [Native build times and the busier release run](bench/RESULTS.md#build-speed-against-upstream-goose)
+![Direct Wasm64 self-build times with the original and refreshed profiles](bench/charts/atomic_training.svg)
 
 ## Install
 
@@ -98,7 +98,7 @@ Each Goose worker has its own Wasm instance and private linear memory. Workers c
 
 ## Benchmarks
 
-After v2026.6-6, we [refreshed the compiler profile](bench/results/2026-12-17/atomic-training/README.md) using atomic counters during training. In separate low-contention trials on two four-vCPU runners, Direct Wasm64 builds with automatic parallelism took **3.31% less time on AMD** and **2.51% less on Intel**. The Ryzen comparison above uses the original release profiles.
+The [paired comparison](bench/results/2026-12-17/atomic-training/README.md) measured **3.11% less time** on Ryzen with automatic parallelism. Separate four-vCPU runs saved 3.31% on EPYC and 2.51% on Xeon. The [earlier release comparison](bench/results/2026-12-17/direct-wasm64/README.md) measured 299.9 ms for Snapshot 95 across eight different rounds on Ryzen.
 
 ### Building the compiler across targets
 

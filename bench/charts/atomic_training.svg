@@ -22,25 +22,30 @@
 <text x="58.00" y="177.40" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">800</text>
 <path d="M68.00 112.00 L938.00 112.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="58.00" y="118.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">1000</text>
-<text x="176.75" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">Runner 1 · auto</text>
-<rect x="104.75" y="264.80" width="70.00" height="144.20" rx="2" fill="#4397f5"/>
-<text x="139.75" y="255.80" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">485.5</text>
-<rect x="178.75" y="270.56" width="70.00" height="138.44" rx="2" fill="#16c46b"/>
-<text x="213.75" y="261.56" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">466.1</text>
-<text x="394.25" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">Runner 2 · auto</text>
-<rect x="322.25" y="255.02" width="70.00" height="153.98" rx="2" fill="#4397f5"/>
-<text x="357.25" y="246.02" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">518.4</text>
-<rect x="396.25" y="259.26" width="70.00" height="149.74" rx="2" fill="#16c46b"/>
-<text x="431.25" y="250.26" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">504.2</text>
-<text x="611.75" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">Runner 1 · 1 job</text>
-<rect x="539.75" y="196.21" width="70.00" height="212.79" rx="2" fill="#4397f5"/>
-<text x="574.75" y="187.21" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">716.5</text>
-<rect x="613.75" y="201.02" width="70.00" height="207.98" rx="2" fill="#16c46b"/>
-<text x="648.75" y="192.02" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">700.3</text>
-<text x="829.25" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">Runner 2 · 1 job</text>
-<rect x="757.25" y="171.58" width="70.00" height="237.42" rx="2" fill="#4397f5"/>
-<text x="792.25" y="162.58" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">799.4</text>
-<rect x="831.25" y="178.67" width="70.00" height="230.33" rx="2" fill="#16c46b"/>
-<text x="866.25" y="169.67" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">775.5</text>
+<text x="155.00" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">Ryzen · auto</text>
+<rect x="84.79" y="325.13" width="68.21" height="83.87" rx="2" fill="#4397f5"/>
+<text x="118.90" y="316.13" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">282.4</text>
+<rect x="157.00" y="328.07" width="68.21" height="80.93" rx="2" fill="#16c46b"/>
+<text x="191.10" y="319.07" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">272.5</text>
+<text x="329.00" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">EPYC · auto</text>
+<rect x="258.79" y="264.80" width="68.21" height="144.20" rx="2" fill="#4397f5"/>
+<text x="292.90" y="255.80" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">485.5</text>
+<rect x="331.00" y="270.56" width="68.21" height="138.44" rx="2" fill="#16c46b"/>
+<text x="365.11" y="261.56" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">466.1</text>
+<text x="503.00" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">Xeon · auto</text>
+<rect x="432.79" y="255.02" width="68.21" height="153.98" rx="2" fill="#4397f5"/>
+<text x="466.90" y="246.02" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">518.4</text>
+<rect x="505.00" y="259.26" width="68.21" height="149.74" rx="2" fill="#16c46b"/>
+<text x="539.11" y="250.26" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">504.2</text>
+<text x="677.00" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">EPYC · 1 job</text>
+<rect x="606.79" y="196.21" width="68.21" height="212.79" rx="2" fill="#4397f5"/>
+<text x="640.89" y="187.21" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">716.5</text>
+<rect x="679.00" y="201.02" width="68.21" height="207.98" rx="2" fill="#16c46b"/>
+<text x="713.11" y="192.02" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">700.3</text>
+<text x="851.00" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">Xeon · 1 job</text>
+<rect x="780.79" y="171.58" width="68.21" height="237.42" rx="2" fill="#4397f5"/>
+<text x="814.89" y="162.58" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">799.4</text>
+<rect x="853.00" y="178.67" width="68.21" height="230.33" rx="2" fill="#16c46b"/>
+<text x="887.11" y="169.67" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">775.5</text>
 </g>
 </svg>

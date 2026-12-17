@@ -227,25 +227,29 @@ def atomic_training():
     reference = read(root / "local-instructions.json")
     variants = ["before", "atomic"]
     rows = []
-    for jobs, label in [("auto", "auto"), ("1", "1 job")]:
-        for runner in (1, 2):
-            data = read(root / f"runner-{runner}-{jobs}.json")
-            limit = min(2, len(data["affinity"]) / 8)
-            if (data["other_cpus_limit"] != limit or data["flags"] != [*reference["flags"][:-1], jobs]
-                    or any(data[k] != reference[k] for k in ("source", "compiler_sha256", "wasm_sha256"))):
-                raise ValueError("Mismatched profile comparison")
-            samples = []
-            for trial in data["trials"]:
-                builds = trial["builds"]
-                valid = all(row["other_cpus"] <= limit for row in builds.values())
-                order = variants if len(samples) % 2 == 0 else variants[::-1]
-                if list(builds) != order or trial["accepted"] != valid:
-                    raise ValueError("Invalid training profile pair")
-                if valid:
-                    samples.append(builds)
-            if len(samples) != 30:
-                raise ValueError("Incomplete training profile comparison")
-            rows.append((f"Runner {runner} · {label}", [median(p[v]["ms"] for p in samples) for v in variants]))
+    for name, runner, jobs, count in [
+        ("Ryzen", "ryzen", "auto", 12),
+        ("EPYC", "runner-1", "auto", 30), ("Xeon", "runner-2", "auto", 30),
+        ("EPYC", "runner-1", "1", 30), ("Xeon", "runner-2", "1", 30),
+    ]:
+        label = "auto" if jobs == "auto" else "1 job"
+        data = read(root / f"{runner}-{jobs}.json")
+        limit = min(2, len(data["affinity"]) / 8)
+        if (data["other_cpus_limit"] != limit or data["flags"] != [*reference["flags"][:-1], jobs]
+                or any(data[k] != reference[k] for k in ("source", "compiler_sha256", "wasm_sha256"))):
+            raise ValueError("Mismatched profile comparison")
+        samples = []
+        for trial in data["trials"]:
+            builds = trial["builds"]
+            valid = all(row["other_cpus"] <= limit for row in builds.values())
+            order = variants if len(samples) % 2 == 0 else variants[::-1]
+            if list(builds) != order or trial["accepted"] != valid:
+                raise ValueError("Invalid training profile pair")
+            if valid:
+                samples.append(builds)
+        if len(samples) != count or data["pairs"] != count:
+            raise ValueError("Incomplete training profile comparison")
+        rows.append((f"{name} · {label}", [median(p[v]["ms"] for p in samples) for v in variants]))
     series = [("Release profile", (BLUE, False)), ("Atomic training", (GREEN, False))]
     step = 50 * ceil(max(max(values) for _, values in rows) / 250)
     yield "atomic_training", grouped("Direct Wasm64 self-build by training profile (ms)", rows, series,

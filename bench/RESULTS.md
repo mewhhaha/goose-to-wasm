@@ -18,9 +18,11 @@ The [profile investigation](results/2026-12-17/direct-wasm64/README.md#where-the
 
 ### Atomic training counters
 
-The [refreshed profile](results/2026-12-17/atomic-training/README.md) cut Direct Wasm64 build time by **3.31% on AMD** and **2.51% on Intel** with automatic parallelism. These are median savings within 30 matched pairs on each four-vCPU runner. Runner 1 used an AMD EPYC 9V45 and runner 2 used an Intel Xeon 6975P-C. Each build averaged at most 0.50 other busy logical CPUs. The chart shows median times for each executable. The published release retains its original profile.
+In a new set of 12 low-contention pairs on Ryzen, the [refreshed profile](results/2026-12-17/atomic-training/README.md) brought Direct Wasm64 build time from **282.4 ms to 272.5 ms**. That gives **956×** relative to the separate 260.51 s upstream run. The median time saved within pairs was **3.11%**. The published release retains its original profile.
 
-![Direct Wasm64 self-build times on two hosted runners with automatic parallelism and one job](charts/atomic_training.svg)
+With automatic parallelism, separate four-vCPU runners saved **3.31% on AMD EPYC 9V45** and **2.51% on Intel Xeon 6975P-C** across 30 pairs each. Each hosted build averaged at most 0.50 other busy logical CPUs. Compare the bars within each group.
+
+![Direct Wasm64 self-build times on Ryzen and two hosted runners](charts/atomic_training.svg)
 
 ### Build speed against upstream Goose
 

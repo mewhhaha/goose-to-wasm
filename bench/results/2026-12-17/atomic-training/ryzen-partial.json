@@ -1,0 +1,119 @@
+{
+ "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+ "flags": [
+  "selfhost/main.goose",
+  "--stdlib",
+  "stdlib",
+  "-O2",
+  "--wasm-memory64",
+  "--wasm-max-pages",
+  "4194304",
+  "--target",
+  "wasm-direct",
+  "--jobs",
+  "auto"
+ ],
+ "wasm_sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f",
+ "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+ "affinity": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15
+ ],
+ "host": "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+ "clang": "clang version 23.1.5",
+ "compiler_sha256": {
+  "before": "2348af2264f1fd701617b09b690b26170df7630bc78849a6d1f783558656d548",
+  "atomic": "37e36888b7cecb04a5ccc6baea5835babe4a5280c6d91c13e560c3debc237317"
+ },
+ "profile_sha256": {
+  "before": "cf2023b26a320cba5b9a7dfda64499770fa38b6b86dfcae9b66ef4f118f6957f",
+  "atomic": "8e79b9ca0922aa8bb0ccd5e0caf7808daf5ff830f048b0fb0e37ef093174a5a0"
+ },
+ "seed_c_sha256": "3b0f81d32ac9de683a7fc516774fc8182b29845b55662752af3f404c23601e99",
+ "other_cpus_limit": 2.0,
+ "pairs": 12,
+ "trials": [
+  {
+   "accepted": true,
+   "builds": {
+    "before": {
+     "instructions": 4875229546,
+     "ms": 279.685,
+     "cpu_ms": 636.485,
+     "other_cpus": 1.98
+    },
+    "atomic": {
+     "instructions": 4565437499,
+     "ms": 274.742,
+     "cpu_ms": 632.998,
+     "other_cpus": 1.99
+    }
+   }
+  },
+  {
+   "accepted": false,
+   "builds": {
+    "atomic": {
+     "instructions": 4565517117,
+     "ms": 292.761,
+     "cpu_ms": 629.098,
+     "other_cpus": 2.16
+    },
+    "before": {
+     "instructions": 4875278969,
+     "ms": 280.421,
+     "cpu_ms": 638.852,
+     "other_cpus": 2.07
+    }
+   }
+  },
+  {
+   "accepted": false,
+   "builds": {
+    "atomic": {
+     "instructions": 4565427645,
+     "ms": 312.575,
+     "cpu_ms": 668.999,
+     "other_cpus": 2.63
+    },
+    "before": {
+     "instructions": 4875323901,
+     "ms": 299.421,
+     "cpu_ms": 638.591,
+     "other_cpus": 3.24
+    }
+   }
+  },
+  {
+   "accepted": false,
+   "builds": {
+    "atomic": {
+     "instructions": 4565468630,
+     "ms": 298.6,
+     "cpu_ms": 654.159,
+     "other_cpus": 2.93
+    },
+    "before": {
+     "instructions": 4875152100,
+     "ms": 313.181,
+     "cpu_ms": 683.565,
+     "other_cpus": 3.95
+    }
+   }
+  }
+ ]
+}
