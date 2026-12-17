@@ -1,0 +1,123 @@
+{
+  "trace_sha256": "ce47cf73ed619a9bb7dfdcbec095f71e38369554ca4c5e2454f60adbc7f276b6",
+  "plain": 128993,
+  "reasons": {
+    "2": 37379,
+    "6": 17595,
+    "7": 48933,
+    "4": 6287,
+    "10": 7696,
+    "8": 6165,
+    "1": 4938
+  },
+  "path": {
+    "4": 6643,
+    "3": 41307,
+    "1": 3012,
+    "2": 29098,
+    "0": 48933
+  },
+  "breakdown": {
+    "2": {
+      "4": 3608,
+      "3": 31910,
+      "1": 1861
+    },
+    "6": {
+      "2": 17224,
+      "1": 371
+    },
+    "7": {
+      "0": 48933
+    },
+    "4": {
+      "2": 6184,
+      "1": 103
+    },
+    "10": {
+      "3": 7217,
+      "4": 228,
+      "1": 251
+    },
+    "8": {
+      "2": 3453,
+      "4": 2694,
+      "1": 15,
+      "3": 3
+    },
+    "1": {
+      "2": 2237,
+      "3": 2177,
+      "4": 113,
+      "1": 411
+    }
+  },
+  "totals": {
+    "shrinks_only": 105573,
+    "added": 30260,
+    "repeat": 97439,
+    "repeat_missing_key": 7406,
+    "expanded": 42,
+    "filtered": 7
+  },
+  "holder_cache": {
+    "1": {
+      "insert": 32287,
+      "hit": 9020,
+      "cross_replay": 256
+    },
+    "8": {
+      "insert": 25324,
+      "hit": 15983,
+      "cross_replay": 2078
+    },
+    "16": {
+      "insert": 24930,
+      "hit": 16377,
+      "cross_replay": 2550
+    },
+    "32": {
+      "insert": 24401,
+      "hit": 16906,
+      "cross_replay": 3446
+    },
+    "64": {
+      "insert": 24132,
+      "hit": 17175,
+      "cross_replay": 4083
+    },
+    "128": {
+      "insert": 24047,
+      "hit": 17260,
+      "cross_replay": 4290
+    },
+    "256": {
+      "insert": 24030,
+      "hit": 17277,
+      "cross_replay": 4316
+    },
+    "512": {
+      "insert": 24029,
+      "hit": 17278,
+      "cross_replay": 4317
+    },
+    "1024": {
+      "insert": 23975,
+      "hit": 17332,
+      "cross_replay": 4655
+    }
+  },
+  "replays": 9339,
+  "all_fast_replays": 4514,
+  "fast_in_all_fast_replays": 11395,
+  "distinct_mappings": 89946,
+  "changed_mappings": 0,
+  "shrink_only_with_broader_proof": {
+    "all_fast_groups": 4555,
+    "all_fast_effects": 33106,
+    "repeat_signature_groups": 1772,
+    "repeat_signature_effects": 15870,
+    "same_state_groups": 1215,
+    "same_state_effects": 10848
+  }
+}

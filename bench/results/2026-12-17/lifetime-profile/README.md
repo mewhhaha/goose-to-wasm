@@ -49,6 +49,8 @@ The [plain shrink trace](shrink.json) recorded 129,039 effects during replay. Th
 
 A [shadow lookup](shadow.json) always executed [the local-holder predicate](../../../../selfhost/checker_lifetimes.goose#L7042) and compared answers by replay instance and array type. Of 47,946 checks, 20,209 repeated a type with zero changed answers on this input. After subtracting back-to-back counter reads, those repeats cost about 19.9 M instructions (1.8%). Remembering only the last type covered 10,854 checks and 10.4 M instructions. Both estimates exclude cache maintenance.
 
+The [array-shrink replay study](../shrink-replay/README.md) tests broader reuse of the existing proof and a separate cache for the local-holder check.
+
 ## Timing and controls
 
 The [six quiet builds](baseline.json) of the frozen compiler took a median **279.30 ms** (269.68–284.52 ms) on a Ryzen 7 7800X3D, with 1.39 other busy logical CPUs at the median and a cap of two. The [separate upstream Goose v2026.6 build](../compiler-pages/ryzen-upstream.json) took 253.043 s on this host. That gives **906×** and leaves **26.26 ms** to reach 1,000×. The [earlier 12-round release comparison](../snapshot-97/README.md) measured 274.86 ms and 921×. No compiler behavior changed here.

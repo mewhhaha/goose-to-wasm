@@ -4,6 +4,7 @@
 
 ## December 17, 2026
 
+- [Array-shrink replay during final validation](results/2026-12-17/shrink-replay/README.md)
 - [Recursive lifetime rechecks with dependency versions and a reader worklist](results/2026-12-17/recursive-rechecks/README.md)
 - [Direct Wasm64 lifetime analysis and repeated discovery work](results/2026-12-17/lifetime-profile/README.md)
 - [Snapshot 97 across targets, checks, portable builds, eight examples and compiler profiles](results/2026-12-17/v2026.6-8/README.md)

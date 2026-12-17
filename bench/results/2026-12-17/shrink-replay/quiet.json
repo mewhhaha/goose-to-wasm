@@ -1,0 +1,79 @@
+{
+ "mode": "quiet",
+ "flags": [
+  "selfhost/main.goose",
+  "--stdlib",
+  "stdlib",
+  "-O2",
+  "--wasm-memory64",
+  "--wasm-max-pages",
+  "4194304",
+  "--target",
+  "wasm-direct",
+  "--jobs",
+  "auto"
+ ],
+ "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+ "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f",
+ "tools": {
+  "base": "64df0630437603cf53c3977c71c301c80e87736e8ecdbfe527a3ad98043e8077",
+  "version": "ee8674b1d8b73ae8d6c4dee6dbec82fa63d8e2f004cdfade5f43bb97bdd235de",
+  "work": "c15f2bbd08c8e3fdd97bf617a7826dc0fe123abaabdb1b51e6d65766339d99a4"
+ },
+ "affinity": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15
+ ],
+ "cap": 2,
+ "requested": 6,
+ "rounds": [],
+ "skipped": 343,
+ "rejected": [],
+ "warmup": {
+  "base": {
+   "start_ns": 41736383046474,
+   "wall_ms": 500.090165,
+   "cpu_ms": 837.0379999999999,
+   "other_cpus": 13.623467280075534,
+   "instructions": 4565482620,
+   "minor_faults": 21281,
+   "rss_kib": 642480,
+   "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+  },
+  "version": {
+   "start_ns": 41736890746855,
+   "wall_ms": 464.016414,
+   "cpu_ms": 848.6329999999999,
+   "other_cpus": 12.373198073909956,
+   "instructions": 4547668806,
+   "minor_faults": 20721,
+   "rss_kib": 648940,
+   "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+  },
+  "work": {
+   "start_ns": 41737360891674,
+   "wall_ms": 418.689568,
+   "cpu_ms": 848.0219999999999,
+   "other_cpus": 11.564601485371444,
+   "instructions": 4529277779,
+   "minor_faults": 21441,
+   "rss_kib": 653484,
+   "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f"
+  }
+ },
+ "complete": false
+}

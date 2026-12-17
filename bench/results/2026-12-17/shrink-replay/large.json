@@ -1,0 +1,44 @@
+{
+  "borrow.goose": {
+    "source": "fce2dddb04b963ab13d59569195da9bb4db0838fd21a69359c1ce9cc9fd763e3",
+    "status": 1,
+    "diagnostic": [
+      "large.goose:1:45: error: array shrink invalidates a reference or holder that is used afterward: `kept` (declared at large.goose:2:71)"
+    ],
+    "wasm": null
+  },
+  "invalid.goose": {
+    "source": "414f5a99924fb2d7377f47f8bb66071031e1ae0acec863b3ed943bf9e76b638a",
+    "status": 1,
+    "diagnostic": [
+      "large.goose:3:24: error: array shrink invalidates a reference or holder that is used afterward: `kept` (declared at large.goose:7:39)"
+    ],
+    "wasm": null
+  },
+  "multiple-borrow.goose": {
+    "source": "b04b782923ffc797c2f90db7ded071e51e4a78182479e90034550cd158528801",
+    "status": 1,
+    "diagnostic": [
+      "large.goose:2:29: error: array shrink invalidates a reference or holder that is used afterward: `kept` (declared at large.goose:6:20)"
+    ],
+    "wasm": null
+  },
+  "multiple.goose": {
+    "source": "5002dc4009d63465827ab14e26d671f4f2a10f93d485d3867477cbb58a57660b",
+    "status": 0,
+    "diagnostic": [],
+    "wasm": "3d89e39d90eb0ed2e750e15f94f6dedb4ab425a5761a8f497e9b929257401093"
+  },
+  "nested.goose": {
+    "source": "59fbeddbc5c79f14ee45efbc7955882499d2f335ddbd18a38e533a368aa34593",
+    "status": 0,
+    "diagnostic": [],
+    "wasm": "1843895a75b8ad1940a589f617e2c7244295cb87d201e6050cb0b811a46e0edd"
+  },
+  "positive.goose": {
+    "source": "062a27191ddf13e122d08f4891654ae3ee9436af5572df50484ec685e7c042a1",
+    "status": 0,
+    "diagnostic": [],
+    "wasm": "242cf1a905298e7be4a2a0d8fb102513c5725a16e9f826df2fd4d4ca8342a63f"
+  }
+}

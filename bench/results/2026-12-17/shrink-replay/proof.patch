@@ -1,0 +1,31 @@
+--- a/selfhost/checker_lifetimes.goose
++++ b/selfhost/checker_lifetimes.goose
+@@ -7026,12 +7026,22 @@
+        entry.recursion_epoch != l.recursion_epoch || entry.effect_epoch != frame.effect_epoch ||
+        entry.barrier != frame.last_shrink_barrier { return false; }
+     let places: const LifeSet& = l.sets[value.place];
+-    if places.count != 1 { return false; }
+-    let root: const LifeRoot& = l.roots[l.alts[places.first].root];
+-    if root.frame > 0 && (root.frame != l.frame || frame.recursive_call) { return false; }
+-    if root.symbol >= 0 {
+-        let sym: const Symbol& = p.symbols[root.symbol];
+-        if (sym.flags & S_GLOBAL) != 0 || sym.node >= 0 && (p.nodes[sym.node].flags & F_REUSABLE) != 0 { return false; }
++    // Within this activation the original non-balanced check already
++    // recorded each global (place, type) pair. Keep the per-worker and
++    // persistent island collectors, and all reusable-pool diagnostics,
++    // on the ordinary path. Multi-root effects can only reuse the
++    // indexed offer if none of their owners are local to another frame
++    // or sensitive to recursion.
++    var at = places.first;
++    while at >= 0 {
++        let root: const LifeRoot& = l.roots[l.alts[at].root];
++        if root.frame > 0 && (root.frame != l.frame || frame.recursive_call) { return false; }
++        if root.symbol >= 0 {
++            let sym: const Symbol& = p.symbols[root.symbol];
++            if sym.node >= 0 && (p.nodes[sym.node].flags & F_REUSABLE) != 0 { return false; }
++            if (sym.flags & S_GLOBAL) != 0 && (l.par_val_worker || l.isl.enabled) { return false; }
++        }
++        at = l.alts[at].next;
+     }
+     let elem = p.types[value.type_id].element;
+     return elem >= 0 && life_cached_size_class(p, l, elem) == 0;
