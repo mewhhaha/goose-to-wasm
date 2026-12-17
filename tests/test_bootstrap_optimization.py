@@ -6,6 +6,8 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
+import platform
 from pathlib import Path
 import subprocess
 import sys
@@ -202,6 +204,19 @@ class BootstrapOptimizationTests(unittest.TestCase):
             self.assertEqual(report['executable_c_sha256'], actual['c_sha256'])
             self.assertEqual(report['goose_optimization'], actual['goose_optimization'])
             return report, emissions
+
+    @unittest.skipUnless(sys.platform == 'linux' and platform.machine() == 'x86_64',
+                         'the compiler page policy targets Linux x86-64')
+    def test_compiler_region_guard_and_fallbacks(self):
+        import resource
+        limit = resource.getrlimit(resource.RLIMIT_AS)[0]
+        if limit != resource.RLIM_INFINITY and limit < 3 << 30:
+            self.skipTest('the default region needs 2 GiB of virtual address space plus a guard')
+        with tempfile.TemporaryDirectory() as directory:
+            exe = Path(directory) / 'regions'
+            subprocess.run([os.environ.get('CC', 'cc'), '-std=gnu11', '-O2', ROOT / 'tests/compiler_regions.c',
+                            '-pthread', '-lm', '-ldl', '-o', exe], check=True)
+            subprocess.run([exe], check=True)
 
     def test_zero_seed_requested_two_reemits_and_verifies_every_generation(self):
         report, commands = self.stage(0, verify=True, converge=True)

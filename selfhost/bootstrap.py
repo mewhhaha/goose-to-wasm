@@ -283,23 +283,39 @@ def main():
                     row['profile_reason'] = 'profile data checksum differs'
                 else:
                     matched = True
-            argv = [cc, *base_flags[:2], 'seed.c', *base_flags[2:], '-o', executable]
+            # Keep the frozen translation unit and its profile unchanged.
+            # Only the single-unit Linux driver links the region policy.
             recipe = {'flags': base_flags}
+            link = []
+            if re.fullmatch(r'x86_64(-[a-z0-9_]+)?-linux-gnu', target_lower):
+                regions = Path(__file__).with_name('compiler_regions.c').resolve()
+                checksum = digest(regions)
+                report['input_sha256'][str(regions)] = checksum
+                link = ['regions.o', '-Wl,--wrap=mmap', '-Wl,--wrap=madvise']
+                recipe.update(regions_sha256=checksum, link=link)
+                row['regions_sha256'] = checksum
+
+            def compile_driver(extra=()):
+                if link and not (stage / 'regions.o').exists():
+                    command([cc, *base_flags[:2], '-c', regions, '-o', 'regions.o'],
+                            'regions-' + name, cwd=stage)
+                argv = [cc, *base_flags[:2], 'seed.c', *link, *base_flags[2:], '-o', executable, *extra]
+                return command(argv, name + ('-profile' if extra else ''), cwd=stage,
+                               allow_failure=bool(extra)).returncode == 0
+
             if matched:
                 profile_flags = ['-fprofile-instr-use=' + str(data_path),
                                  '-Werror=profile-instr-out-of-date',
                                  '-Werror=profile-instr-missing',
                                  '-Werror=profile-instr-unprofiled']
-                def profiled():
-                    return command([*argv, *profile_flags], name + '-profile', cwd=stage, allow_failure=True).returncode == 0
                 if reuse(dict(recipe, profile_sha256=digest(data_path), profile_flags=profile_flags[1:]),
-                         c_hash, executable, row, profiled):
+                         c_hash, executable, row, lambda: compile_driver(profile_flags)):
                     row.update(profile_used=True, profile_reason='exact profile identity matched',
                                profile_sha256=digest(data_path))
                     return row
                 row['profile_reason'] = 'profile compilation failed; compiled without profile'
                 row['profile_failed_command'] = report['commands'][-1]
-            reuse(recipe, c_hash, executable, row, lambda: command(argv, name, cwd=stage) is not None)
+            reuse(recipe, c_hash, executable, row, compile_driver)
             return row
 
         seed_executable = out / ('seed' + exe_suffix)

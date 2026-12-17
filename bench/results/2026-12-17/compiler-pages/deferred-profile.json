@@ -1,0 +1,15 @@
+{
+  "clang_major": 23,
+  "target": "x86_64-pc-linux-gnu",
+  "base_flags": [
+    "-std=gnu11",
+    "-O2",
+    "-lm",
+    "-ldl",
+    "-pthread"
+  ],
+  "c_basename": "seed.c",
+  "schema": "goose-bootstrap-profile-v1",
+  "c_sha256": "245a96c15ee4d70701bdea78eaacd1677c53064e3f73c6f8628efd18e5c7c54c",
+  "data_sha256": "bf7d84663b8647a08fa8ba0ea70c520494f9fb703631226ab11c7458d628f0a6"
+}

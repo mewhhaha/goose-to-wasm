@@ -1,0 +1,46 @@
+{
+ "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+ "flags": [
+  "selfhost/main.goose",
+  "--stdlib",
+  "stdlib",
+  "-O2",
+  "--wasm-memory64",
+  "--wasm-max-pages",
+  "4194304",
+  "--target",
+  "wasm-direct",
+  "--jobs",
+  "auto"
+ ],
+ "wasm_sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f",
+ "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+ "affinity": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15
+ ],
+ "host": "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+ "compiler_sha256": {
+  "stable": "8062b9cd1f9cc92a17cb2362c57c221dd40444075fb324fa7fbad73b35473144",
+  "marks": "da3b15c9c7f371a26c288bea229ec84b8dcc6696e47e985fb94058384a1b25ef",
+  "candidate": "948b9f243c928ad36971c4eb15517dbf9124714b4a328a5dac9100e6beaaac6c"
+ },
+ "other_cpus_limit": 2.0,
+ "rounds": 6,
+ "trials": [],
+ "thp_policy": "[always] madvise never"
+}

@@ -222,6 +222,29 @@ def direct_baseline():
     yield "direct_baseline", svg("Direct Wasm64 self-build at -O2 under low contention", 359, body)
 
 
+def compiler_pages():
+    root = RELEASE.parent / "compiler-pages"
+    series = [("Snapshot 96", (BLUE, True)), ("512 KiB prefix", (GREEN, False))]
+    rows = []
+    for label, runner in [("EPYC 9V74 · 1", "epyc-1"), ("EPYC 9V74 · 2", "epyc-2")]:
+        data = read(root / f"{runner}.json")
+        if data["compiler_sha256"]["production"] != read(root / "bootstrap.json")["executable_sha256"]:
+            raise ValueError("Unexpected compiler for page policy comparison")
+        samples = []
+        for trial in data["trials"]:
+            builds = trial["builds"]
+            valid = all(row["other_cpus"] <= data["other_cpus_limit"] for row in builds.values())
+            if valid != trial["accepted"]:
+                raise ValueError("Invalid load check")
+            if valid:
+                samples.append(builds)
+        if len(samples) != data["rounds"]:
+            raise ValueError("Incomplete page policy comparison")
+        rows.append((label, [median(r[k]["ms"] for r in samples) for k in ("stable", "production")]))
+    yield "compiler_pages", grouped("Direct Wasm64 self-build on Linux (ms)", rows, series,
+                                    range(0, 701, 100), "{:.1f}")
+
+
 def atomic_training():
     root = RELEASE.parent / "atomic-training"
     reference = read(root / "local-instructions.json")
@@ -622,7 +645,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail if a chart is missing or stale")
     args = parser.parse_args()
-    for suite in (direct_baseline, atomic_training, build_speed, self_builds, cold_builds, examples, hosted, large, threading):
+    for suite in (direct_baseline, atomic_training, compiler_pages, build_speed, self_builds, cold_builds, examples, hosted, large, threading):
         for name, svg in suite():
             path = BENCH / "charts" / (name + ".svg")
             if args.check:

@@ -4,9 +4,9 @@
 
 **[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-7](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-7) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Benchmarks](#benchmarks)
 
-With [atomic counters during profile training](bench/results/2026-12-17/atomic-training/README.md), the source build compiled the frozen compiler to Direct Wasm64 in **272.5 ms** on a Ryzen 7 7800X3D. That’s **956×** the speed of a separate upstream Goose v2026.6 and Clang build (260.51 s). The original Snapshot 95 profile took **282.4 ms** in the same 12 low-contention pairs. These trials used the Snapshot 95 seed. [Snapshot 96](selfhost/results/2026-12-17/snapshot-96/README.md) now uses atomic training for Linux releases.
+The [Linux source build](bench/results/2026-12-17/compiler-pages/README.md) compiled the frozen compiler to Direct Wasm64 in **398 ms and 379 ms** on two four-vCPU EPYC guests. That saved **31.3% and 31.8%** in matched runs against Snapshot 96, at a cost of about **140 MiB more peak memory**. The optimization uses transparent huge pages in the compiler. Set `GOOSEW_HUGE_PAGES=0` to opt out. The published v2026.6-7 archives are unchanged.
 
-![Direct Wasm64 self-build times with the original and refreshed profiles](bench/charts/atomic_training.svg)
+![Median Direct Wasm64 self-build times on two four-vCPU EPYC guests](bench/charts/compiler_pages.svg)
 
 ## Install
 
@@ -98,7 +98,9 @@ Each Goose worker has its own Wasm instance and private linear memory. Workers c
 
 ## Benchmarks
 
-The [paired comparison](bench/results/2026-12-17/atomic-training/README.md) measured **3.11% less time** on Ryzen with automatic parallelism. Separate four-vCPU runs saved 3.31% on EPYC and 2.51% on Xeon. The [earlier release comparison](bench/results/2026-12-17/direct-wasm64/README.md) measured 299.9 ms for Snapshot 95 across eight different rounds on Ryzen.
+The [compiler memory comparison](bench/results/2026-12-17/compiler-pages/README.md) uses Snapshot 96 with the same atomic-counter profile in both builds. The source build was faster in all 60 matched EPYC rounds. These guests used Linux’s `madvise` policy. Other machines can see different gains.
+
+The [earlier comparison of profile training on Snapshot 95](bench/results/2026-12-17/atomic-training/README.md) measured **3.11% less time** on Ryzen with automatic parallelism. Separate four-vCPU runs saved 3.31% on EPYC and 2.51% on Xeon. The [earlier release comparison](bench/results/2026-12-17/direct-wasm64/README.md) measured 299.9 ms for Snapshot 95 across eight different rounds on Ryzen.
 
 ### Building the compiler across targets
 

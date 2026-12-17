@@ -1,0 +1,18 @@
+.....................................................s............................................ssss.............s....................................................................sssssssssss..........s.............s.........s...................................................
+Slowest test durations
+----------------------------------------------------------------------
+14.315s    test_compiler_compiles_itself (tests.test_cli_outputs.WasmMemory64.test_compiler_compiles_itself)
+13.812s    test_units_match_one_translation_unit (tests.test_native_units.NativeUnits.test_units_match_one_translation_unit)
+5.439s     test_same_outputs (tests.test_cli_outputs.WasmHostedCompiler.test_same_outputs)
+3.972s     test_more_than_32_bits_of_elements (tests.test_cli_outputs.WasmMemory64.test_more_than_32_bits_of_elements)
+3.331s     test_runtime_unit_is_cached (tests.test_native_units.NativeUnits.test_runtime_unit_is_cached)
+3.282s     test_compiler_pool_monolithic_split_and_wasm (tests.test_cli_outputs.ParallelJobsAndPool.test_compiler_pool_monolithic_split_and_wasm)
+3.082s     test_direct_wasm_v2026_5_features (tests.test_v2026_5.GooseV2026_5Parity.test_direct_wasm_v2026_5_features)
+3.061s     test_stdlib_math_json_format_flt_nul_and_read_line (tests.test_cli_outputs.AuditRegressionTests.test_stdlib_math_json_format_flt_nul_and_read_line)
+2.913s     test_exits_and_mutating_conditions_keep_the_original_loop (tests.test_descending_while.DescendingWhile.test_exits_and_mutating_conditions_keep_the_original_loop)
+2.831s     test_zero_fills_reused_frames_and_scalar_widths (tests.test_zero_stores.ZeroStores.test_zero_fills_reused_frames_and_scalar_widths)
+
+----------------------------------------------------------------------
+Ran 281 tests in 162.452s
+
+OK (skipped=20)

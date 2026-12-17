@@ -2,6 +2,8 @@
 
 [Current charts and source data](RESULTS.md) · [Benchmark and release archive](ARCHIVE.md)
 
+The [Linux compiler page policy](results/2026-12-17/compiler-pages/README.md) compares the current source build with Snapshot 96 and a separate deferred-saves experiment, including peak memory and low-memory checks.
+
 For the [Direct Wasm64 compiler baseline](results/2026-12-17/direct-wasm64/README.md#reproduction), run the three release compilers together on the frozen input. The runner retains rejected trials and checks output hashes.
 
 Run the frozen source and output contracts before collecting performance results.

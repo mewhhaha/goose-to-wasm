@@ -1,0 +1,126 @@
+diff --git a/native/storage.h b/native/storage.h
+index 87ac078..9b3d835 100644
+--- a/native/storage.h
++++ b/native/storage.h
+@@ -703,11 +703,33 @@ typedef struct GActivation {
+ G_SHARED GS_TLS GActivation *g_activation_top;
+ static GS_INLINE void g_activation_enter(GActivation *frame,int64_t base,int64_t count,GWatermark *marks) {
+     *frame=(GActivation){g_activation_top,base,count,marks,g_publication_top,g_fixed_region.stack.top};
+-    g_mark_regions(base,count,marks);g_activation_top=frame;
++    if(__builtin_expect(count>0,0))g_mark_regions(base,count,marks);
++    g_activation_top=frame;
+ }
+ static GS_INLINE void g_activation_leave(GActivation *frame) {
+     g_fixed_region.stack.top=frame->fixed;if(!g_fixed_region.stack.top)g_fixed_region.stack.top=g_fixed_region.base;
+-    g_restore_regions(frame->base,frame->count,frame->marks);g_activation_top=frame->parent;g_publication_top=frame->publications;
++    if(__builtin_expect(frame->count>0,0))g_restore_regions(frame->base,frame->count,frame->marks);
++    g_activation_top=frame->parent;g_publication_top=frame->publications;
++}
++static GS_INLINE void g_mark_lazy(int64_t base,int64_t need,int64_t *marked,GWatermark *marks) {
++    int64_t cur=*marked;
++    if(__builtin_expect(cur<need,0)) {
++        g_mark_regions(base+cur,need-cur,marks+cur);
++        *marked=need;
++    }
++}
++static GS_INLINE void g_mark_lazy_act(int64_t base,int64_t need,GActivation *act,GWatermark *marks) {
++    int64_t cur=act->count;
++    if(__builtin_expect(cur<need,0)) {
++        g_mark_regions(base+cur,need-cur,marks+cur);
++        act->count=need;
++    }
++}
++static GS_INLINE void g_restore_lazy(int64_t base,int64_t live,int64_t end,int64_t marked,const GWatermark *marks) {
++    if(__builtin_expect(marked>live,0)) {
++        int64_t hi=marked<end?marked:end;
++        g_restore_regions(base+live,hi-live,marks+live);
++    }
+ }
+ typedef struct GReturnFrame {
+     struct GReturnFrame *parent;int64_t function;jmp_buf jump;void *result;size_t size;
+diff --git a/selfhost/codegen_c.goose b/selfhost/codegen_c.goose
+index 6909bec..69bc0f4 100644
+--- a/selfhost/codegen_c.goose
++++ b/selfhost/codegen_c.goose
+@@ -90,6 +90,7 @@ struct CcBody {
+ fn cc_region_slot(f: CcBody&, width: i64) -> i64 {
+     let slot = f.region_live; f.region_live += width;
+     if f.region_live > f.region_peak { f.region_peak = f.region_live; }
++    cc_text(f.out, "g_mark_to("); cc_number(f.out, f.region_live); cc_text(f.out, ");\n");
+     return slot;
+ }
+ fn cc_region_argument(f: CcBody&, slot: i64) {
+@@ -116,8 +117,8 @@ fn cc_seed(p: Program&, f: CcBody&, type_id: i64, name: const u8[:], id: i64) {
+ }
+ fn cc_restore(f: CcBody&, live: i64) {
+     if f.region_live <= live { return; }
+-    cc_text(f.out, "g_restore_regions(g_base+"); cc_number(f.out, live); cc_text(f.out, ","); cc_number(f.out, f.region_live - live);
+-    cc_text(f.out, ",g_watermarks+"); cc_number(f.out, live); cc_text(f.out, ");\n");
++    cc_text(f.out, "g_restore_to("); cc_number(f.out, live); cc_text(f.out, ","); cc_number(f.out, f.region_live);
++    cc_text(f.out, ");\n");
+ }
+ // Mark or abandon every resizable array inside `address` of `type_id` (§4.4).
+ recursive fn cc_emit_region_action(p: Program&, f: CcBody&, address: i64, type_id: i64, keep: bool) {
+@@ -5696,17 +5697,20 @@ fn cc_emit_function(program: Program, out: u8[>..]&, function: i64, function_ind
+     if returns && !cc_tuple_channels(p, result_type) && cc_region_width(p, result_type) > 0 && !cc_result_location(p, result_type) { cc_text(body, "memcpy(g_into,(const void*)&g_result,sizeof g_result);\n"); }
+     if needs_activation { cc_text(body, "g_activation_leave(&g_activation);\n"); }
+     else if needs_watermarks {
+-        cc_text(body, "g_restore_regions(g_base,"); cc_number(body, f.region_peak); cc_text(body, ",g_watermarks);\n");
++        cc_text(body, "if(__builtin_expect(g_marked>0,0))g_restore_regions(g_base,g_marked,g_watermarks);\n");
+     }
+     if returns && !cc_result_indirect(p, result_type) { cc_text(body, "return g_result;\n"); } else { cc_text(body, "return;\n"); }
+     cc_sites(p, out, f.sites, layout);
+     if (n.flags & (F_RECURSIVE | F_NONLOCAL | F_EXPORT)) != 0 || n.kind == N_FUNCTION_VALUE || f.has_indirect_call || f.indirect.len > 0 || p.unwinding { cc_text(out, "g_stack_check();\n"); }
+     if needs_activation {
+         cc_text(out, "GWatermark g_watermarks["); cc_number(out, f.region_peak + 1); cc_text(out, "];GActivation g_activation;\n");
+-        cc_text(out, "g_activation_enter(&g_activation,g_base,"); cc_number(out, f.region_peak); cc_text(out, ",g_watermarks);\n");
++        cc_text(out, "g_activation_enter(&g_activation,g_base,0,g_watermarks);\n");
++        cc_text(out, "#define g_mark_to(n) g_mark_lazy_act(g_base,(n),&g_activation,g_watermarks)\n");
++        cc_text(out, "#define g_restore_to(l,e) g_restore_lazy(g_base,(l),(e),g_activation.count,g_watermarks)\n");
+     } else if needs_watermarks {
+-        cc_text(out, "GWatermark g_watermarks["); cc_number(out, f.region_peak); cc_text(out, "];\n");
+-        cc_text(out, "g_mark_regions(g_base,"); cc_number(out, f.region_peak); cc_text(out, ",g_watermarks);\n");
++        cc_text(out, "GWatermark g_watermarks["); cc_number(out, f.region_peak); cc_text(out, "];int64_t g_marked=0;\n");
++        cc_text(out, "#define g_mark_to(n) g_mark_lazy(g_base,(n),&g_marked,g_watermarks)\n");
++        cc_text(out, "#define g_restore_to(l,e) g_restore_lazy(g_base,(l),(e),g_marked,g_watermarks)\n");
+     }
+     if f.stage_marks > 0 {
+         cc_text(out, "GRegion *volatile g_stage_regions["); cc_number(out, f.stage_marks); cc_text(out, "]={0};unsigned char *volatile g_stage_tops[");
+@@ -5714,6 +5718,9 @@ fn cc_emit_function(program: Program, out: u8[>..]&, function: i64, function_ind
+         cc_text(out, "],g_stage_selves["); cc_number(out, f.stage_marks); cc_text(out, "];\n");
+     }
+     cc_text(out, body); cc_text(out, "}\n");
++    if needs_activation || needs_watermarks {
++        cc_text(out, "#undef g_mark_to\n#undef g_restore_to\n");
++    }
+     if !cc_tuple_channels(p, result_type) && cc_result_indirect(p, result_type) { cc_text(out, "#undef g_result\n"); }
+     for id in sc.indirect { cc_undef(out, "g_v", id); }
+     next = heads[function + 1];
+@@ -6129,9 +6136,11 @@ fn cc_emit_init_chunk(p: Program&, mid_out: u8[>..]&, chunks_out: u8[>..]&, offs
+     offsets.push(chunks_out.len);
+     cc_text(chunks_out, "#if G_IN_UNIT(   )\nGS_COLD_INIT G_FN void "); cc_id(chunks_out, "g_init_chunk_", chunk_id);
+     cc_text(chunks_out, "(int64_t g_base){\nGWatermark g_watermarks["); cc_number(chunks_out, cf.region_peak + 1);
+-    cc_text(chunks_out, "];GActivation g_activation;\ng_activation_enter(&g_activation,g_base,"); cc_number(chunks_out, cf.region_peak);
+-    cc_text(chunks_out, ",g_watermarks);\n"); cc_sites(p, chunks_out, cf.sites, layout);
+-    chunks_out.append(cf.out); cc_text(chunks_out, "g_activation_leave(&g_activation);}\n");
++    cc_text(chunks_out, "];GActivation g_activation;\ng_activation_enter(&g_activation,g_base,0,g_watermarks);\n");
++    cc_text(chunks_out, "#define g_mark_to(n) g_mark_lazy_act(g_base,(n),&g_activation,g_watermarks)\n");
++    cc_text(chunks_out, "#define g_restore_to(l,e) g_restore_lazy(g_base,(l),(e),g_activation.count,g_watermarks)\n");
++    cc_sites(p, chunks_out, cf.sites, layout);
++    chunks_out.append(cf.out); cc_text(chunks_out, "g_activation_leave(&g_activation);}\n#undef g_mark_to\n#undef g_restore_to\n");
+     for id in cf.indirect { cc_undef(chunks_out, "g_v", id); }
+     cc_text(chunks_out, "#endif\n");
+ }
+@@ -6854,8 +6863,10 @@ fn generate_c_impl(p: Program&, out: u8[>..]&, split_dir: const u8[:], requested
+     if parallel_pool { cc_text(tail_out, "g_cpool_init("); cc_number(tail_out, worker_bound); cc_text(tail_out, ");\n"); }
+     if threads { cc_text(tail_out, "gs_gl=&g_main_globals;\n"); cc_thread_emit_queue_ops(tail_out, queue_keys, 1); }
+     cc_text(tail_out, "GWatermark g_watermarks["); cc_number(tail_out, f.region_peak + 1); cc_text(tail_out, "];GActivation g_activation;\n");
+-    cc_text(tail_out, "g_activation_enter(&g_activation,g_base,"); cc_number(tail_out, f.region_peak); cc_text(tail_out, ",g_watermarks);\n");
+-    cc_sites(p, tail_out, f.sites, layout); cc_text(tail_out, initialization); cc_text(tail_out, "g_activation_leave(&g_activation);}\n");
++    cc_text(tail_out, "g_activation_enter(&g_activation,g_base,0,g_watermarks);\n");
++    cc_text(tail_out, "#define g_mark_to(n) g_mark_lazy_act(g_base,(n),&g_activation,g_watermarks)\n");
++    cc_text(tail_out, "#define g_restore_to(l,e) g_restore_lazy(g_base,(l),(e),g_activation.count,g_watermarks)\n");
++    cc_sites(p, tail_out, f.sites, layout); cc_text(tail_out, initialization); cc_text(tail_out, "g_activation_leave(&g_activation);}\n#undef g_mark_to\n#undef g_restore_to\n");
+     for id in f.indirect { cc_undef(tail_out, "g_v", id); }
+     for symbol in init_locals {
+         if cc_indirect(p, p.symbols[symbol].type_id) { cc_undef(tail_out, "g_s", symbol); }
