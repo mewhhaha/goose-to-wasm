@@ -1,0 +1,549 @@
+{
+ "compiler": "8d21d202d9d257df6cd676cdbd965c2cca7707f41a0a8072ead3a93c2c0fdf33",
+ "9": {
+  "void": {
+   "total": 128966,
+   "nodes": 74832,
+   "frame_nodes": 128966,
+   "top": [
+    [
+     "N_CALL",
+     51303
+    ],
+    [
+     "N_BLOCK",
+     24199
+    ],
+    [
+     "N_IF",
+     20423
+    ],
+    [
+     "N_VARIABLE",
+     13047
+    ],
+    [
+     "N_BINARY",
+     6428
+    ],
+    [
+     "N_ASSIGN",
+     3411
+    ],
+    [
+     "N_FOR",
+     2087
+    ],
+    [
+     "N_WHILE",
+     2053
+    ],
+    [
+     "N_RETURN",
+     1737
+    ],
+    [
+     "N_UNARY",
+     1470
+    ]
+   ]
+  },
+  "value": {
+   "total": 156127,
+   "nodes": 94952,
+   "frame_nodes": 156127,
+   "top": [
+    [
+     "N_NAME",
+     79466
+    ],
+    [
+     "N_MEMBER",
+     19521
+    ],
+    [
+     "N_UNARY",
+     18600
+    ],
+    [
+     "N_STRING",
+     11742
+    ],
+    [
+     "N_CALL",
+     4819
+    ],
+    [
+     "N_BLOCK",
+     4460
+    ],
+    [
+     "N_ARRAY",
+     3605
+    ],
+    [
+     "N_INDEX",
+     2748
+    ],
+    [
+     "N_RECORD",
+     2281
+    ],
+    [
+     "N_INTEGER",
+     1952
+    ]
+   ]
+  },
+  "class_calls": {
+   "total": 16996,
+   "nodes": 9351,
+   "frame_nodes": 16996,
+   "top": [
+    [
+     "cg_end",
+     526
+    ],
+    [
+     "token_text",
+     299
+    ],
+    [
+     "cg_trap_if",
+     243
+    ],
+    [
+     "cg_to",
+     202
+    ],
+    [
+     "cc_array_args",
+     183
+    ],
+    [
+     "cg_expr",
+     156
+    ],
+    [
+     "cc_image_type",
+     148
+    ],
+    [
+     "cc_to",
+     146
+    ],
+    [
+     "life_analyze_node",
+     141
+    ],
+    [
+     "cc_temp",
+     138
+    ]
+   ]
+  },
+  "frame_runs": 2815,
+  "distinct_frames": 2815,
+  "distinct_bodies": 1683,
+  "frame_instructions": 527338360,
+  "top_bodies": [
+   [
+    "driver_run_session",
+    2,
+    43723567
+   ],
+   [
+    "ws_try_apply_edit",
+    1,
+    14284674
+   ],
+   [
+    "check_expression",
+    2,
+    12819690
+   ],
+   [
+    "check_builtin",
+    2,
+    9198128
+   ],
+   [
+    "life_call",
+    2,
+    8427763
+   ],
+   [
+    "generate_c_impl",
+    3,
+    6332790
+   ],
+   [
+    "check_program_types_into",
+    2,
+    5388479
+   ],
+   [
+    "life_eval",
+    2,
+    5029377
+   ],
+   [
+    "check_choose_call",
+    4,
+    4496437
+   ],
+   [
+    "driver_main",
+    1,
+    4452782
+   ],
+   [
+    "life_check_attempt",
+    1,
+    4313098
+   ],
+   [
+    "check_call",
+    2,
+    4016792
+   ]
+  ]
+ },
+ "11": {
+  "void": {
+   "total": 289586,
+   "nodes": 100481,
+   "frame_nodes": 173754,
+   "top": [
+    [
+     "N_CALL",
+     85627
+    ],
+    [
+     "N_BLOCK",
+     41057
+    ],
+    [
+     "N_NAME",
+     36838
+    ],
+    [
+     "N_IF",
+     34984
+    ],
+    [
+     "N_VARIABLE",
+     21208
+    ],
+    [
+     "N_MEMBER",
+     17802
+    ],
+    [
+     "N_STRING",
+     13996
+    ],
+    [
+     "N_BINARY",
+     11588
+    ],
+    [
+     "N_UNARY",
+     7210
+    ],
+    [
+     "N_ASSIGN",
+     5881
+    ]
+   ]
+  },
+  "value": {
+   "total": 237398,
+   "nodes": 90471,
+   "frame_nodes": 148008,
+   "top": [
+    [
+     "N_NAME",
+     131752
+    ],
+    [
+     "N_MEMBER",
+     32055
+    ],
+    [
+     "N_UNARY",
+     29569
+    ],
+    [
+     "N_CALL",
+     6580
+    ],
+    [
+     "N_BLOCK",
+     6532
+    ],
+    [
+     "N_STRING",
+     5615
+    ],
+    [
+     "N_ARRAY",
+     5289
+    ],
+    [
+     "N_INDEX",
+     4259
+    ],
+    [
+     "N_RECORD",
+     3832
+    ],
+    [
+     "N_INTEGER",
+     2558
+    ]
+   ]
+  },
+  "class_calls": {
+   "total": 29477,
+   "nodes": 9351,
+   "frame_nodes": 16996,
+   "top": [
+    [
+     "cg_end",
+     824
+    ],
+    [
+     "token_text",
+     488
+    ],
+    [
+     "cg_to",
+     404
+    ],
+    [
+     "cg_trap_if",
+     365
+    ],
+    [
+     "cc_array_args",
+     337
+    ],
+    [
+     "cg_expr",
+     316
+    ],
+    [
+     "cc_to",
+     292
+    ],
+    [
+     "life_analyze_node",
+     280
+    ],
+    [
+     "cc_temp",
+     264
+    ],
+    [
+     "check_value",
+     252
+    ]
+   ]
+  },
+  "frame_runs": 3351,
+  "distinct_frames": 2815,
+  "distinct_bodies": 1683,
+  "frame_instructions": 369112752,
+  "top_bodies": [
+   [
+    "driver_run_session",
+    2,
+    8498859
+   ],
+   [
+    "generate_c_impl",
+    3,
+    7078317
+   ],
+   [
+    "check_expression",
+    4,
+    4172013
+   ],
+   [
+    "cg_expr_body",
+    4,
+    3649302
+   ],
+   [
+    "check_builtin",
+    4,
+    3469910
+   ],
+   [
+    "cc_emit_function",
+    3,
+    3411732
+   ],
+   [
+    "cc_builtin",
+    4,
+    3347831
+   ],
+   [
+    "cc_expr",
+    3,
+    2891925
+   ],
+   [
+    "life_call",
+    4,
+    2763494
+   ],
+   [
+    "cg_array_builtin",
+    4,
+    2597562
+   ],
+   [
+    "life_isl_save",
+    1,
+    2529520
+   ],
+   [
+    "check_choose_call",
+    8,
+    2438340
+   ]
+  ]
+ },
+ "12": {
+  "void": {
+   "total": 94,
+   "nodes": 94,
+   "frame_nodes": 94,
+   "top": [
+    [
+     "N_CALL",
+     23
+    ],
+    [
+     "N_BLOCK",
+     22
+    ],
+    [
+     "N_IF",
+     17
+    ],
+    [
+     "N_VARIABLE",
+     15
+    ],
+    [
+     "N_FOR",
+     4
+    ],
+    [
+     "N_BINARY",
+     3
+    ],
+    [
+     "N_NAME",
+     2
+    ],
+    [
+     "N_MEMBER",
+     2
+    ],
+    [
+     "N_RETURN",
+     2
+    ],
+    [
+     "N_RANGE",
+     1
+    ]
+   ]
+  },
+  "value": {
+   "total": 1902,
+   "nodes": 1902,
+   "frame_nodes": 1902,
+   "top": [
+    [
+     "N_VARIABLE",
+     867
+    ],
+    [
+     "N_INTEGER",
+     553
+    ],
+    [
+     "N_ARRAY",
+     284
+    ],
+    [
+     "N_UNARY",
+     51
+    ],
+    [
+     "N_NAME",
+     49
+    ],
+    [
+     "N_BOOL",
+     39
+    ],
+    [
+     "N_STRING",
+     21
+    ],
+    [
+     "N_MEMBER",
+     18
+    ],
+    [
+     "N_INDEX",
+     7
+    ],
+    [
+     "N_RECORD",
+     4
+    ]
+   ]
+  },
+  "class_calls": {
+   "total": 6,
+   "nodes": 6,
+   "frame_nodes": 6,
+   "top": [
+    [
+     "location_extern",
+     2
+    ],
+    [
+     "driver_main",
+     1
+    ],
+    [
+     "watch_arm_probes",
+     1
+    ],
+    [
+     "watch_wait_dirty",
+     1
+    ],
+    [
+     "cg_data_reference",
+     1
+    ]
+   ]
+  },
+  "frame_runs": 0,
+  "distinct_frames": 0,
+  "distinct_bodies": 0,
+  "frame_instructions": 0,
+  "top_bodies": []
+ }
+}

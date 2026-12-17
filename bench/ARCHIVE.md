@@ -4,6 +4,7 @@
 
 ## December 17, 2026
 
+- [Direct Wasm64 lifetime analysis and repeated discovery work](results/2026-12-17/lifetime-profile/README.md)
 - [Snapshot 97 across targets, checks, portable builds, eight examples and compiler profiles](results/2026-12-17/v2026.6-8/README.md)
 - [Snapshot 97 source builds and Linux downloads against plain upstream Goose](results/2026-12-17/snapshot-97/README.md)
 - [Snapshot 97 release qualification](../selfhost/results/2026-12-17/snapshot-97/README.md) and [Linux compiler region measurements](results/2026-12-17/compiler-pages/README.md)

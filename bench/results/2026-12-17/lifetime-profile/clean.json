@@ -1,0 +1,26 @@
+{
+ "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+ "flags": [
+  "selfhost/main.goose",
+  "--stdlib",
+  "stdlib",
+  "-O2",
+  "--wasm-memory64",
+  "--wasm-max-pages",
+  "4194304",
+  "--target",
+  "wasm-direct",
+  "--jobs",
+  "auto"
+ ],
+ "sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f",
+ "compiler": {
+  "control": "64df0630437603cf53c3977c71c301c80e87736e8ecdbfe527a3ad98043e8077",
+  "phases": "347d7dc54b65e4513c6680918e0a0ca636f0eaf8f9045920456c5e010deafbe9"
+ },
+ "runs": [],
+ "gated": true,
+ "cap": 2,
+ "rejected": [],
+ "skipped": 343
+}

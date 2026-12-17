@@ -1,6 +1,6 @@
 # Profiling Direct Wasm64 compilation
 
-Use [compile_lab.py](compile_lab.py) to locate a bottleneck, compare the cost of a candidate and measure elapsed time when the host is quiet. See the [Snapshot 97 measurements](results/2026-12-17/v2026.6-8/README.md#compiler-profile) for a worked example.
+Use [compile_lab.py](compile_lab.py) to locate a bottleneck, compare the cost of a candidate and measure elapsed time when the host is quiet. See the [Snapshot 97 measurements](results/2026-12-17/v2026.6-8/README.md#compiler-profile) for a worked example. The [lifetime profile](results/2026-12-17/lifetime-profile/README.md) traces repeated body evaluations and array checks inside that phase.
 
 Run from a full checkout on Linux x86-64 with Python 3.11.4 or newer, Git, tar and a [native compiler](../selfhost/README.md#bootstrap). Profiling also needs glibc, a C compiler and GNU nm. Use a fresh results directory for each command. The source checkout and the compiler binary stay untouched.
 

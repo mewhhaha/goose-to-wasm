@@ -1,0 +1,592 @@
+{
+ "compiler": "95662dac65a20f43ea5be3ee6c75fb5093d52af80c9e9a6212385fe3cc38681c",
+ "discovery": 4098,
+ "validation": 2815,
+ "passes_per_frame": {
+  "1": 1573,
+  "2": 1204,
+  "3": 35,
+  "4": 3
+ },
+ "groups": {
+  "first": {
+   "bodies": 2815,
+   "instructions": 240057842,
+   "own_changed": 2804,
+   "child_changed": 388,
+   "certified": 1573
+  },
+  "repeat": {
+   "bodies": 1283,
+   "instructions": 112106842,
+   "own_changed": 18,
+   "child_changed": 2,
+   "certified": 1265
+  },
+  "local": {
+   "bodies": 397,
+   "instructions": 32980714,
+   "own_changed": 0,
+   "child_changed": 0,
+   "certified": 397
+  },
+  "local_after_dirty": {
+   "bodies": 161,
+   "instructions": 12676746,
+   "own_changed": 0,
+   "child_changed": 0,
+   "certified": 161
+  },
+  "local_after_change": {
+   "bodies": 397,
+   "instructions": 32980714,
+   "own_changed": 0,
+   "child_changed": 0,
+   "certified": 397
+  },
+  "repeat_unchanged": {
+   "bodies": 1261,
+   "instructions": 111124534,
+   "own_changed": 0,
+   "child_changed": 0,
+   "certified": 1261
+  },
+  "repeat_certified": {
+   "bodies": 1265,
+   "instructions": 111381584,
+   "own_changed": 0,
+   "child_changed": 0,
+   "certified": 1265
+  },
+  "local_nonrecursive": {
+   "bodies": 265,
+   "instructions": 23091457,
+   "own_changed": 0,
+   "child_changed": 0,
+   "certified": 265
+  },
+  "local_after_store_change": {
+   "bodies": 66,
+   "instructions": 8759939,
+   "own_changed": 0,
+   "child_changed": 0,
+   "certified": 66
+  },
+  "scc": {
+   "bodies": 350,
+   "instructions": 21841642,
+   "own_changed": 0,
+   "child_changed": 0,
+   "certified": 350
+  },
+  "scc_after_change": {
+   "bodies": 349,
+   "instructions": 21819794,
+   "own_changed": 0,
+   "child_changed": 0,
+   "certified": 349
+  },
+  "scc_after_recursive": {
+   "bodies": 350,
+   "instructions": 21841642,
+   "own_changed": 0,
+   "child_changed": 0,
+   "certified": 350
+  },
+  "after_recursive": {
+   "bodies": 1018,
+   "instructions": 89015385,
+   "own_changed": 18,
+   "child_changed": 2,
+   "certified": 1000
+  },
+  "after_recursive_unchanged": {
+   "bodies": 996,
+   "instructions": 88033077,
+   "own_changed": 0,
+   "child_changed": 0,
+   "certified": 996
+  },
+  "scc_after_child_change": {
+   "bodies": 313,
+   "instructions": 19848031,
+   "own_changed": 0,
+   "child_changed": 0,
+   "certified": 313
+  },
+  "local_after_recursive": {
+   "bodies": 132,
+   "instructions": 9889257,
+   "own_changed": 0,
+   "child_changed": 0,
+   "certified": 132
+  },
+  "reentered": {
+   "bodies": 536,
+   "instructions": 57284486,
+   "own_changed": 18,
+   "child_changed": 2,
+   "certified": 518
+  },
+  "reentered_after_change": {
+   "bodies": 514,
+   "instructions": 55886333,
+   "own_changed": 18,
+   "child_changed": 2,
+   "certified": 496
+  },
+  "reentered_after_recursive": {
+   "bodies": 536,
+   "instructions": 57284486,
+   "own_changed": 18,
+   "child_changed": 2,
+   "certified": 518
+  },
+  "reentered_after_child_change": {
+   "bodies": 77,
+   "instructions": 10657995,
+   "own_changed": 2,
+   "child_changed": 2,
+   "certified": 75
+  },
+  "scc_after_dirty": {
+   "bodies": 6,
+   "instructions": 469723,
+   "own_changed": 0,
+   "child_changed": 0,
+   "certified": 6
+  },
+  "scc_after_store_change": {
+   "bodies": 11,
+   "instructions": 1131194,
+   "own_changed": 0,
+   "child_changed": 0,
+   "certified": 11
+  },
+  "reentered_after_store_change": {
+   "bodies": 17,
+   "instructions": 3852701,
+   "own_changed": 0,
+   "child_changed": 0,
+   "certified": 17
+  }
+ },
+ "changed_repeats": [
+  {
+   "name": "parse_type_list",
+   "reason": "reentered",
+   "fn": 42398,
+   "frame": 72,
+   "iteration": 0,
+   "redo": 0,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 1,
+   "child_change": 0,
+   "certified": 0,
+   "scc": 0,
+   "scc_change": 1,
+   "own": 13031
+  },
+  {
+   "name": "parse_yield",
+   "reason": "reentered",
+   "fn": 44573,
+   "frame": 75,
+   "iteration": 0,
+   "redo": 0,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 1,
+   "child_change": 0,
+   "certified": 0,
+   "scc": 0,
+   "scc_change": 1,
+   "own": 26854
+  },
+  {
+   "name": "parse_expr_list",
+   "reason": "reentered",
+   "fn": 42851,
+   "frame": 79,
+   "iteration": 0,
+   "redo": 0,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 1,
+   "child_change": 0,
+   "certified": 0,
+   "scc": 0,
+   "scc_change": 1,
+   "own": 12588
+  },
+  {
+   "name": "parse_arms",
+   "reason": "reentered",
+   "fn": 46058,
+   "frame": 83,
+   "iteration": 0,
+   "redo": 0,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 1,
+   "child_change": 0,
+   "certified": 0,
+   "scc": 0,
+   "scc_change": 1,
+   "own": 25243
+  },
+  {
+   "name": "parse_const_if_branch",
+   "reason": "reentered",
+   "fn": 46831,
+   "frame": 82,
+   "iteration": 0,
+   "redo": 0,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 1,
+   "child_change": 0,
+   "certified": 0,
+   "scc": 0,
+   "scc_change": 1,
+   "own": 26925
+  },
+  {
+   "name": "parse_const_if",
+   "reason": "reentered",
+   "fn": 46675,
+   "frame": 81,
+   "iteration": 0,
+   "redo": 0,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 1,
+   "child_change": 1,
+   "certified": 0,
+   "scc": 0,
+   "scc_change": 1,
+   "own": 31634
+  },
+  {
+   "name": "parse_record",
+   "reason": "reentered",
+   "fn": 42929,
+   "frame": 80,
+   "iteration": 0,
+   "redo": 0,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 1,
+   "child_change": 0,
+   "certified": 0,
+   "scc": 0,
+   "scc_change": 1,
+   "own": 39095
+  },
+  {
+   "name": "parse_const_for",
+   "reason": "reentered",
+   "fn": 46284,
+   "frame": 78,
+   "iteration": 0,
+   "redo": 0,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 1,
+   "child_change": 0,
+   "certified": 0,
+   "scc": 0,
+   "scc_change": 1,
+   "own": 72506
+  },
+  {
+   "name": "parse_const_assert",
+   "reason": "reentered",
+   "fn": 51732,
+   "frame": 84,
+   "iteration": 0,
+   "redo": 0,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 1,
+   "child_change": 0,
+   "certified": 0,
+   "scc": 0,
+   "scc_change": 1,
+   "own": 15479
+  },
+  {
+   "name": "parse_assign_tail",
+   "reason": "reentered",
+   "fn": 51198,
+   "frame": 86,
+   "iteration": 0,
+   "redo": 0,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 1,
+   "child_change": 0,
+   "certified": 0,
+   "scc": 0,
+   "scc_change": 1,
+   "own": 33636
+  },
+  {
+   "name": "parse_defer",
+   "reason": "reentered",
+   "fn": 51416,
+   "frame": 85,
+   "iteration": 0,
+   "redo": 0,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 1,
+   "child_change": 0,
+   "certified": 0,
+   "scc": 0,
+   "scc_change": 1,
+   "own": 45025
+  },
+  {
+   "name": "parse_variable",
+   "reason": "reentered",
+   "fn": 49862,
+   "frame": 87,
+   "iteration": 0,
+   "redo": 0,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 1,
+   "child_change": 0,
+   "certified": 0,
+   "scc": 0,
+   "scc_change": 1,
+   "own": 43853
+  },
+  {
+   "name": "parse_parameters",
+   "reason": "reentered",
+   "fn": 47018,
+   "frame": 89,
+   "iteration": 0,
+   "redo": 0,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 1,
+   "child_change": 0,
+   "certified": 0,
+   "scc": 0,
+   "scc_change": 1,
+   "own": 26920
+  },
+  {
+   "name": "parse_function",
+   "reason": "reentered",
+   "fn": 48896,
+   "frame": 88,
+   "iteration": 0,
+   "redo": 0,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 1,
+   "child_change": 0,
+   "certified": 0,
+   "scc": 0,
+   "scc_change": 1,
+   "own": 131188
+  },
+  {
+   "name": "parse_block_body",
+   "reason": "reentered",
+   "fn": 51844,
+   "frame": 77,
+   "iteration": 0,
+   "redo": 0,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 1,
+   "child_change": 1,
+   "certified": 0,
+   "scc": 0,
+   "scc_change": 1,
+   "own": 113416
+  },
+  {
+   "name": "parse_block",
+   "reason": "reentered",
+   "fn": 51637,
+   "frame": 76,
+   "iteration": 0,
+   "redo": 0,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 1,
+   "child_change": 0,
+   "certified": 0,
+   "scc": 0,
+   "scc_change": 1,
+   "own": 12187
+  },
+  {
+   "name": "parse_for",
+   "reason": "reentered",
+   "fn": 45369,
+   "frame": 95,
+   "iteration": 0,
+   "redo": 0,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 1,
+   "child_change": 0,
+   "certified": 0,
+   "scc": 0,
+   "scc_change": 1,
+   "own": 37848
+  },
+  {
+   "name": "parse_match",
+   "reason": "reentered",
+   "fn": 46205,
+   "frame": 96,
+   "iteration": 0,
+   "redo": 0,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 1,
+   "child_change": 0,
+   "certified": 0,
+   "scc": 0,
+   "scc_change": 1,
+   "own": 17830
+  },
+  {
+   "name": "parse_expr",
+   "reason": "reentered",
+   "fn": 44832,
+   "frame": 74,
+   "iteration": 0,
+   "redo": 0,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 0,
+   "child_change": 0,
+   "certified": 1,
+   "scc": 0,
+   "scc_change": 1,
+   "own": 119297
+  },
+  {
+   "name": "parse_subexpr",
+   "reason": "reentered",
+   "fn": 42562,
+   "frame": 73,
+   "iteration": 0,
+   "redo": 0,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 0,
+   "child_change": 0,
+   "certified": 1,
+   "scc": 0,
+   "scc_change": 1,
+   "own": 9289
+  },
+  {
+   "name": "parse_type",
+   "reason": "reentered",
+   "fn": 41438,
+   "frame": 71,
+   "iteration": 0,
+   "redo": 0,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 0,
+   "child_change": 0,
+   "certified": 1,
+   "scc": 0,
+   "scc_change": 1,
+   "own": 107141
+  },
+  {
+   "name": "parse_generics",
+   "reason": "scc",
+   "fn": 46897,
+   "frame": 70,
+   "iteration": 1,
+   "redo": 2,
+   "dirty": 0,
+   "store_ok": 1,
+   "recursive": 1,
+   "own_change": 0,
+   "child_change": 0,
+   "certified": 1,
+   "scc": 1,
+   "scc_change": 1,
+   "own": 21323
+  }
+ ],
+ "top_repeat_bodies": [
+  [
+   "driver_run_session",
+   3420178
+  ],
+  [
+   "generate_c_impl",
+   2847448
+  ],
+  [
+   "check_expression",
+   2010692
+  ],
+  [
+   "cg_expr_body",
+   1562826
+  ],
+  [
+   "check_builtin",
+   1517025
+  ],
+  [
+   "cc_builtin",
+   1507944
+  ],
+  [
+   "cc_emit_function",
+   1419774
+  ],
+  [
+   "cc_expr",
+   1305989
+  ],
+  [
+   "life_call",
+   1150338
+  ],
+  [
+   "cg_array_builtin",
+   1102550
+  ]
+ ]
+}

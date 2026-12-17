@@ -1,0 +1,35 @@
+{
+ "compiler": "241f6890916654848d7cfaf4e7bbc0e63ab4901cd2397ccd7aba0b331c7c0159",
+ "counts": {
+  "all": {
+   "checks": 47946,
+   "instructions": 50039202,
+   "read_overhead": 2732964
+  },
+  "false": {
+   "checks": 6639,
+   "instructions": 7114417,
+   "read_overhead": 378426
+  },
+  "repeated_type": {
+   "checks": 20209,
+   "instructions": 21082962,
+   "read_overhead": 1151933
+  },
+  "last_type": {
+   "checks": 10854,
+   "instructions": 10993100,
+   "read_overhead": 618687
+  },
+  "true": {
+   "checks": 41307,
+   "instructions": 42924785,
+   "read_overhead": 2354538
+  },
+  "previous_true": {
+   "checks": 16094,
+   "instructions": 16890593,
+   "read_overhead": 917377
+  }
+ }
+}
