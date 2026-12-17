@@ -2,21 +2,21 @@
 
 `goosew` compiles [Goose](https://github.com/aardappel/goose) directly to WebAssembly. Write a program once, run it in a browser or on the command line, and build a native executable or a C library from the same source. The compiler itself is written in Goose.
 
-**[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-6](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-6) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Benchmarks](#benchmarks)
+**[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-7](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-7) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Benchmarks](#benchmarks)
 
-With [atomic counters during profile training](bench/results/2026-12-17/atomic-training/README.md), the source build compiled the frozen compiler to Direct Wasm64 in **272.5 ms** on a Ryzen 7 7800X3D. That’s **956×** the speed of a separate upstream Goose v2026.6 and Clang build (260.51 s). The original Snapshot 95 profile took **282.4 ms** in the same 12 low-contention pairs. The published v2026.6-6 archives are unchanged.
+With [atomic counters during profile training](bench/results/2026-12-17/atomic-training/README.md), the source build compiled the frozen compiler to Direct Wasm64 in **272.5 ms** on a Ryzen 7 7800X3D. That’s **956×** the speed of a separate upstream Goose v2026.6 and Clang build (260.51 s). The original Snapshot 95 profile took **282.4 ms** in the same 12 low-contention pairs. These trials used the Snapshot 95 seed. [Snapshot 96](selfhost/results/2026-12-17/snapshot-96/README.md) now uses atomic training for Linux releases.
 
 ![Direct Wasm64 self-build times with the original and refreshed profiles](bench/charts/atomic_training.svg)
 
 ## Install
 
-Download the [release archive](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-6) for Linux x64, macOS Apple silicon or Intel, or Windows x64. Keep the extracted directory together. It contains the compiler, standard libraries and JavaScript host. Building Wasm requires only `goosew`.
+Download the [release archive](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-7) for Linux x64, macOS Apple silicon or Intel, or Windows x64. Keep the extracted directory together. It contains the compiler, standard libraries and JavaScript host. Building Wasm requires only `goosew`.
 
 On Linux, run these commands from your downloads directory. On macOS, replace `linux-x64` in both commands with `macos-arm64` or `macos-x64`.
 
 ```sh
-tar -xzf goose-to-wasm-v2026.6-6-linux-x64.tar.gz
-cd goose-to-wasm-v2026.6-6-linux-x64
+tar -xzf goose-to-wasm-v2026.6-7-linux-x64.tar.gz
+cd goose-to-wasm-v2026.6-7-linux-x64
 export PATH="$PWD/bin:$PATH"
 goosew --version
 ```
@@ -25,8 +25,8 @@ goosew --version
 <summary>Windows PowerShell</summary>
 
 ```powershell
-Expand-Archive goose-to-wasm-v2026.6-6-windows-x64.zip -DestinationPath .
-Set-Location goose-to-wasm-v2026.6-6-windows-x64
+Expand-Archive goose-to-wasm-v2026.6-7-windows-x64.zip -DestinationPath .
+Set-Location goose-to-wasm-v2026.6-7-windows-x64
 $env:PATH = "$PWD\bin;$env:PATH"
 goosew --version
 ```
@@ -43,7 +43,7 @@ python3 scripts/bootstrap.py --verify
 export PATH="$PWD/build/bin:$PATH"
 ```
 
-The [portable Wasm64 bundle](https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-6/goose-to-wasm-v2026.6-6-wasm.tar.gz) lets you run the compiler itself in a Wasm engine. From the extracted bundle, with a memory64-capable Node installation, run `node scripts/run_wasm.mjs bin/goosew.wasm -- --version`.
+The [portable Wasm64 bundle](https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-7/goose-to-wasm-v2026.6-7-wasm.tar.gz) lets you run the compiler itself in a Wasm engine. From the extracted bundle, with a memory64-capable Node installation, run `node scripts/run_wasm.mjs bin/goosew.wasm -- --version`.
 
 For large builds from a source checkout, the [optional parallel Wasm compiler](selfhost/wasm-jobs/README.md) can run lifetime checks and code generation at the same time on wtime-aot and V8.
 
@@ -102,7 +102,7 @@ The [paired comparison](bench/results/2026-12-17/atomic-training/README.md) meas
 
 ### Building the compiler across targets
 
-The [December 17 release measurements](bench/results/2026-12-17/v2026.6-6/README.md#building-the-compiler) used the same compiler sources under heavier load. Direct Wasm64 took **0.344 s** with 6.7 other logical CPUs busy. The two Clang paths reused the runtime. The x64 build via wtime-aot varied with background load.
+The [Snapshot 95 release measurements](bench/results/2026-12-17/v2026.6-6/README.md#building-the-compiler) used the same compiler sources under heavier load. Direct Wasm64 took **0.344 s** with 6.7 other logical CPUs busy. The two Clang paths reused the runtime. The x64 build via wtime-aot varied with background load.
 
 ![Building goosew at -O2 took 0.34 s for Direct Wasm64, 1.03 s via wtime-aot, 10.07 s via goosew and Clang, and 260.51 s via upstream Goose and Clang in a separate run](bench/charts/selfhost_speed.svg)
 
@@ -156,7 +156,7 @@ All 16 logical CPUs were available on a Ryzen 7 7800X3D running Linux. [December
 
 `goosew` tracks [upstream Goose v2026.6](docs/FEATURES.md), including coroutines, linear handles, trusted functions and compile-time assertions. The name lets you keep upstream `goose` installed alongside it. `goosew fmt` and `goosew lsp` call upstream `goose` on your path or the executable specified by `GOOSE_UPSTREAM`.
 
-[Release v2026.6-6](selfhost/results/2026-12-17/snapshot-95/README.md) passed all 3,961 upstream test rows and all 6,940 split-native rows. The wider suite has two known [Wasm32 failures](tests/conformance/known-gaps.json) and six [memory64 failures](tests/conformance/known-gaps-memory64.json) across three capacity tests.
+[Release v2026.6-7](selfhost/results/2026-12-17/snapshot-96/README.md) passed all 3,961 upstream test rows and all 6,940 split-native rows. The wider suite has two known [Wasm32 failures](tests/conformance/known-gaps.json) and six [memory64 failures](tests/conformance/known-gaps-memory64.json) across three capacity tests.
 
 ## Documentation
 

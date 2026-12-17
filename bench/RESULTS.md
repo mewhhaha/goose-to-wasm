@@ -18,7 +18,7 @@ The [profile investigation](results/2026-12-17/direct-wasm64/README.md#where-the
 
 ### Atomic training counters
 
-In a new set of 12 low-contention pairs on Ryzen, the [refreshed profile](results/2026-12-17/atomic-training/README.md) brought Direct Wasm64 build time from **282.4 ms to 272.5 ms**. That gives **956×** relative to the separate 260.51 s upstream run. The median time saved within pairs was **3.11%**. The published release retains its original profile.
+In a new set of 12 low-contention pairs on Ryzen, the [refreshed profile](results/2026-12-17/atomic-training/README.md) brought Direct Wasm64 build time from **282.4 ms to 272.5 ms**. That gives **956×** relative to the separate 260.51 s upstream run. The median time saved within pairs was **3.11%**. This comparison used Snapshot 95. The [Snapshot 96 qualification](../selfhost/results/2026-12-17/snapshot-96/README.md) confirmed a 6.35% instruction reduction with the new seed and profile.
 
 With automatic parallelism, separate four-vCPU runners saved **3.31% on AMD EPYC 9V45** and **2.51% on Intel Xeon 6975P-C** across 30 pairs each. Each hosted build averaged at most 0.50 other busy logical CPUs. Compare the bars within each group.
 

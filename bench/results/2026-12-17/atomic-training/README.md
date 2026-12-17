@@ -38,7 +38,7 @@ Atomic increments can slow training when workers share counters. A longer-term a
 
 ## Reproduce
 
-Use a full checkout at this change on Linux x86-64. The measured executables used Clang 23.1.5 on CachyOS. The [pair builder](build_pair.sh) checks the frozen C and both profiles, and fails on profile mismatches. The [first hosted build attempt](https://github.com/mewhhaha/goose-to-wasm/actions/runs/50010201663) stopped when Ubuntu Clang 23.1.8 rejected three functions in the old profile. The [timing run](https://github.com/mewhhaha/goose-to-wasm/actions/runs/50010856759) used the exact local executables, verified by SHA-256. These binaries require x86-64-v4. A runner that failed to start the original binary during warmup supplied no measurements.
+Use a full checkout of [`7ac3e88`](https://github.com/mewhhaha/goose-to-wasm/tree/7ac3e88036da99d83ef5d58a6371c8b5cd8c7e4c) on Linux x86-64. Later releases have different seeds. The measured executables used Clang 23.1.5 on CachyOS. The [pair builder](build_pair.sh) checks the frozen C and both profiles, and fails on profile mismatches. The [first hosted build attempt](https://github.com/mewhhaha/goose-to-wasm/actions/runs/50010201663) stopped when Ubuntu Clang 23.1.8 rejected three functions in the old profile. The [timing run](https://github.com/mewhhaha/goose-to-wasm/actions/runs/50010856759) used the exact local executables, verified by SHA-256. These binaries require x86-64-v4. A runner that failed to start the original binary during warmup supplied no measurements.
 
 ```sh
 D=bench/results/2026-12-17/atomic-training
