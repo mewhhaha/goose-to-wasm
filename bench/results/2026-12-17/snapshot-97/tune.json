@@ -1,0 +1,129 @@
+{
+ "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+ "flags": [
+  "selfhost/main.goose",
+  "--stdlib",
+  "stdlib",
+  "-O2",
+  "--wasm-memory64",
+  "--wasm-max-pages",
+  "4194304",
+  "--target",
+  "wasm-direct",
+  "--jobs",
+  "auto"
+ ],
+ "wasm_sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f",
+ "sha256": {
+  "base": "64df0630437603cf53c3977c71c301c80e87736e8ecdbfe527a3ad98043e8077",
+  "native": "7b42791b4b26644b93e04142d954ee2b252caf490d8824c98b34c25829014b12",
+  "v3": "e2cfad2a2734658e83ee49e9a5652f9e3428467ff262a3593d30d5773c72801c",
+  "split": "dfc0208bbafdf8a9e5e057b1f4ebe78e35e5f450e0c032f020919e0690038f18"
+ },
+ "rounds": [
+  {
+   "base": {
+    "instructions": 4565531723,
+    "ms": 296.58,
+    "cpu_ms": 651.107,
+    "other_cpus": 3.87
+   },
+   "native": {
+    "instructions": 4514912835,
+    "ms": 296.53,
+    "cpu_ms": 643.72,
+    "other_cpus": 3.56
+   },
+   "v3": {
+    "instructions": 4527408281,
+    "ms": 351.674,
+    "cpu_ms": 703.52,
+    "other_cpus": 6.93
+   },
+   "split": {
+    "instructions": 4515252980,
+    "ms": 286.54,
+    "cpu_ms": 650.854,
+    "other_cpus": 3.73
+   }
+  },
+  {
+   "native": {
+    "instructions": 4514861829,
+    "ms": 286.116,
+    "cpu_ms": 654.615,
+    "other_cpus": 2.57
+   },
+   "v3": {
+    "instructions": 4527451925,
+    "ms": 335.413,
+    "cpu_ms": 746.547,
+    "other_cpus": 7.2
+   },
+   "split": {
+    "instructions": 4515224065,
+    "ms": 283.305,
+    "cpu_ms": 613.72,
+    "other_cpus": 2.74
+   },
+   "base": {
+    "instructions": 4565466464,
+    "ms": 327.76,
+    "cpu_ms": 702.523,
+    "other_cpus": 4.45
+   }
+  },
+  {
+   "v3": {
+    "instructions": 4527389489,
+    "ms": 283.266,
+    "cpu_ms": 625.491,
+    "other_cpus": 2.63
+   },
+   "split": {
+    "instructions": 4515321407,
+    "ms": 274.285,
+    "cpu_ms": 616.105,
+    "other_cpus": 2.27
+   },
+   "base": {
+    "instructions": 4565543724,
+    "ms": 273.363,
+    "cpu_ms": 609.728,
+    "other_cpus": 2.38
+   },
+   "native": {
+    "instructions": 4514996780,
+    "ms": 287.523,
+    "cpu_ms": 640.822,
+    "other_cpus": 2.61
+   }
+  },
+  {
+   "split": {
+    "instructions": 4515329934,
+    "ms": 270.837,
+    "cpu_ms": 613.395,
+    "other_cpus": 2.31
+   },
+   "base": {
+    "instructions": 4565418389,
+    "ms": 291.322,
+    "cpu_ms": 636.762,
+    "other_cpus": 2.93
+   },
+   "native": {
+    "instructions": 4514787655,
+    "ms": 300.111,
+    "cpu_ms": 648.079,
+    "other_cpus": 3.74
+   },
+   "v3": {
+    "instructions": 4527407436,
+    "ms": 311.712,
+    "cpu_ms": 650.854,
+    "other_cpus": 3.37
+   }
+  }
+ ]
+}

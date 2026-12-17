@@ -222,6 +222,44 @@ def direct_baseline():
     yield "direct_baseline", svg("Direct Wasm64 self-build at -O2 under low contention", 359, body)
 
 
+def direct_release():
+    root = RELEASE.parent / "snapshot-97"
+    series = [("Source build", (GREEN, False)), ("Linux download", (BLUE, True))]
+    runs = [
+        ("Ryzen 7800X3D", "first", "base"),
+        ("EPYC 9V74", "source-1", "base"),
+        ("EPYC 9V45", "source-2", "base"),
+        ("Xeon 6973P-C", "archive-1", "s97"),
+        ("EPYC 7763", "archive-2", "s97"),
+    ]
+    title = "Direct Wasm64 compilation speed relative to upstream Goose"
+    top, step = 110, 53
+    left, width, scale = 230, 565, 1250
+    body = legend(series)
+    bottom = top + step * len(runs)
+    for i, (label, name, key) in enumerate(runs):
+        data = read(root / f"{name}.json")
+        ref = read(root.parent / "compiler-pages/ryzen-upstream.json" if name == "first"
+                   else root / f"{name}-upstream.json")
+        if not ref["accepted"] or any(data[k] != ref[k] for k in ("cpu", "source", "host", "affinity")):
+            raise ValueError(f"Mismatched reference for {name}")
+        samples = [r["builds"][key]["ms"] for r in data["trials"] if r["accepted"]]
+        if len(samples) != data["rounds"]:
+            raise ValueError(f"Incomplete comparison for {name}")
+        ratio = ref["wall"] * 1000 / median(samples)
+        y = top + step * i + step / 2
+        w = width * ratio / scale
+        style = series[key == "s97"][1]
+        body.extend([text(left - 16, y + 6, label, 17, bold=True, align="end"),
+                     bar(left, y - 16, w, 32, style),
+                     text(922, y + 6, f"{ratio:,.0f}×", 19, LABEL[style[0]], True, "end")])
+    x = left + width * 1000 / scale
+    body.extend([line(x, top - 8, x, bottom + 2, INK, 2, "4 3"),
+                 text(x, top - 16, "1,000×", 16, INK, True, "middle"),
+                 text(28, bottom + 31, "Each row uses one upstream native build on the same host and the median of 12 or 30 direct builds.", 16, MUTED)])
+    yield "direct_release", svg(title, bottom + 54, body)
+
+
 def compiler_pages():
     root = RELEASE.parent / "compiler-pages"
     series = [("Snapshot 96", (BLUE, True)), ("512 KiB prefix", (GREEN, False))]
@@ -649,7 +687,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail if a chart is missing or stale")
     args = parser.parse_args()
-    for suite in (direct_baseline, atomic_training, compiler_pages, build_speed, self_builds, cold_builds, examples, hosted, large, threading):
+    for suite in (direct_baseline, atomic_training, direct_release, compiler_pages, build_speed, self_builds, cold_builds, examples, hosted, large, threading):
         for name, svg in suite():
             path = BENCH / "charts" / (name + ".svg")
             if args.check:

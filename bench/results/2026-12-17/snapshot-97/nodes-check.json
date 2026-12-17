@@ -1,0 +1,51 @@
+{
+ "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+ "flags": [
+  "selfhost/main.goose",
+  "--stdlib",
+  "stdlib",
+  "-O2",
+  "--wasm-memory64",
+  "--wasm-max-pages",
+  "4194304",
+  "--target",
+  "wasm-direct",
+  "--jobs",
+  "auto"
+ ],
+ "wasm_sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f",
+ "sha256": {
+  "base": "64df0630437603cf53c3977c71c301c80e87736e8ecdbfe527a3ad98043e8077",
+  "nodes": "1802d2f02da4685aba6a0b5abbaf2f6c47dc84d61131e0da861eef86e2681a7f"
+ },
+ "rounds": [
+  {
+   "base": {
+    "instructions": 4565367352,
+    "ms": 365.601,
+    "cpu_ms": 758.015,
+    "other_cpus": 7.53
+   },
+   "nodes": {
+    "instructions": 4567644608,
+    "ms": 323.334,
+    "cpu_ms": 730.745,
+    "other_cpus": 6.46
+   }
+  },
+  {
+   "nodes": {
+    "instructions": 4567701980,
+    "ms": 309.818,
+    "cpu_ms": 668.953,
+    "other_cpus": 4.65
+   },
+   "base": {
+    "instructions": 4565535637,
+    "ms": 324.679,
+    "cpu_ms": 746.534,
+    "other_cpus": 5.19
+   }
+  }
+ ]
+}

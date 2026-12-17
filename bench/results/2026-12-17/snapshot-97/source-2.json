@@ -1,0 +1,905 @@
+{
+ "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+ "flags": [
+  "selfhost/main.goose",
+  "--stdlib",
+  "stdlib",
+  "-O2",
+  "--wasm-memory64",
+  "--wasm-max-pages",
+  "4194304",
+  "--target",
+  "wasm-direct",
+  "--jobs",
+  "auto"
+ ],
+ "wasm_sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f",
+ "cpu": "AMD EPYC 9V45 96-Core Processor",
+ "affinity": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+ "compiler_sha256": {
+  "base": "64df0630437603cf53c3977c71c301c80e87736e8ecdbfe527a3ad98043e8077",
+  "nodes": "1802d2f02da4685aba6a0b5abbaf2f6c47dc84d61131e0da861eef86e2681a7f",
+  "ir": "bb3354ff3a13f55d64b0d44e0e9e0d86a531b4ffbe6e09a21ebe1966dd80ce8e"
+ },
+ "other_cpus_limit": 0.5,
+ "rounds": 30,
+ "trials": [
+  {
+   "accepted": true,
+   "builds": {
+    "base": {
+     "minor": 19752,
+     "rss_kib": 619372,
+     "sys_ms": 84.29,
+     "ms": 369.395,
+     "cpu_ms": 767.645,
+     "other_cpus": 0.01
+    },
+    "ir": {
+     "minor": 19761,
+     "rss_kib": 638388,
+     "sys_ms": 98.674,
+     "ms": 369.639,
+     "cpu_ms": 777.437,
+     "other_cpus": 0.01
+    },
+    "nodes": {
+     "minor": 19758,
+     "rss_kib": 630732,
+     "sys_ms": 78.956,
+     "ms": 358.023,
+     "cpu_ms": 764.574,
+     "other_cpus": 0.1
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "ir": {
+     "minor": 19760,
+     "rss_kib": 624000,
+     "sys_ms": 84.547,
+     "ms": 359.454,
+     "cpu_ms": 763.946,
+     "other_cpus": -0.01
+    },
+    "base": {
+     "minor": 19758,
+     "rss_kib": 621504,
+     "sys_ms": 84.025,
+     "ms": 365.052,
+     "cpu_ms": 773.031,
+     "other_cpus": 0.02
+    },
+    "nodes": {
+     "minor": 19758,
+     "rss_kib": 640608,
+     "sys_ms": 81.694,
+     "ms": 357.725,
+     "cpu_ms": 760.462,
+     "other_cpus": 0.03
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "base": {
+     "minor": 19750,
+     "rss_kib": 619608,
+     "sys_ms": 84.596,
+     "ms": 362.222,
+     "cpu_ms": 761.366,
+     "other_cpus": 0.02
+    },
+    "nodes": {
+     "minor": 19756,
+     "rss_kib": 619688,
+     "sys_ms": 86.018,
+     "ms": 349.798,
+     "cpu_ms": 758.163,
+     "other_cpus": 0.01
+    },
+    "ir": {
+     "minor": 19758,
+     "rss_kib": 623692,
+     "sys_ms": 88.967,
+     "ms": 360.625,
+     "cpu_ms": 762.721,
+     "other_cpus": -0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "nodes": {
+     "minor": 19761,
+     "rss_kib": 642712,
+     "sys_ms": 84.956,
+     "ms": 364.247,
+     "cpu_ms": 785.598,
+     "other_cpus": 0.01
+    },
+    "ir": {
+     "minor": 19755,
+     "rss_kib": 638576,
+     "sys_ms": 77.002,
+     "ms": 349.01,
+     "cpu_ms": 737.024,
+     "other_cpus": 0.01
+    },
+    "base": {
+     "minor": 19757,
+     "rss_kib": 619700,
+     "sys_ms": 76.541,
+     "ms": 361.81,
+     "cpu_ms": 761.387,
+     "other_cpus": 0.02
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "ir": {
+     "minor": 19651,
+     "rss_kib": 626340,
+     "sys_ms": 84.992,
+     "ms": 402.571,
+     "cpu_ms": 793.929,
+     "other_cpus": 0.09
+    },
+    "nodes": {
+     "minor": 19758,
+     "rss_kib": 623424,
+     "sys_ms": 82.83,
+     "ms": 344.851,
+     "cpu_ms": 749.516,
+     "other_cpus": 0.0
+    },
+    "base": {
+     "minor": 19754,
+     "rss_kib": 623588,
+     "sys_ms": 80.039,
+     "ms": 355.498,
+     "cpu_ms": 755.375,
+     "other_cpus": 0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "nodes": {
+     "minor": 19752,
+     "rss_kib": 621440,
+     "sys_ms": 82.407,
+     "ms": 353.78,
+     "cpu_ms": 758.756,
+     "other_cpus": 0.0
+    },
+    "base": {
+     "minor": 19749,
+     "rss_kib": 621464,
+     "sys_ms": 82.015,
+     "ms": 369.184,
+     "cpu_ms": 788.152,
+     "other_cpus": 0.03
+    },
+    "ir": {
+     "minor": 19756,
+     "rss_kib": 632892,
+     "sys_ms": 82.999,
+     "ms": 352.744,
+     "cpu_ms": 742.992,
+     "other_cpus": 0.02
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "nodes": {
+     "minor": 19757,
+     "rss_kib": 621612,
+     "sys_ms": 76.367,
+     "ms": 343.22,
+     "cpu_ms": 746.591,
+     "other_cpus": 0.01
+    },
+    "base": {
+     "minor": 19755,
+     "rss_kib": 623168,
+     "sys_ms": 85.213,
+     "ms": 366.303,
+     "cpu_ms": 775.947,
+     "other_cpus": -0.02
+    },
+    "ir": {
+     "minor": 19758,
+     "rss_kib": 638728,
+     "sys_ms": 78.94,
+     "ms": 354.504,
+     "cpu_ms": 752.432,
+     "other_cpus": -0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "ir": {
+     "minor": 19757,
+     "rss_kib": 631420,
+     "sys_ms": 83.03,
+     "ms": 350.495,
+     "cpu_ms": 749.277,
+     "other_cpus": 0.0
+    },
+    "base": {
+     "minor": 19754,
+     "rss_kib": 623120,
+     "sys_ms": 82.04,
+     "ms": 368.124,
+     "cpu_ms": 786.386,
+     "other_cpus": 0.04
+    },
+    "nodes": {
+     "minor": 19757,
+     "rss_kib": 619656,
+     "sys_ms": 80.809,
+     "ms": 353.82,
+     "cpu_ms": 762.206,
+     "other_cpus": 0.02
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "nodes": {
+     "minor": 19753,
+     "rss_kib": 623340,
+     "sys_ms": 89.798,
+     "ms": 369.352,
+     "cpu_ms": 789.227,
+     "other_cpus": 0.03
+    },
+    "ir": {
+     "minor": 19758,
+     "rss_kib": 631312,
+     "sys_ms": 79.966,
+     "ms": 360.538,
+     "cpu_ms": 762.676,
+     "other_cpus": 0.05
+    },
+    "base": {
+     "minor": 19756,
+     "rss_kib": 632428,
+     "sys_ms": 79.451,
+     "ms": 370.358,
+     "cpu_ms": 784.456,
+     "other_cpus": -0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "ir": {
+     "minor": 19758,
+     "rss_kib": 619620,
+     "sys_ms": 75.584,
+     "ms": 383.79,
+     "cpu_ms": 776.0,
+     "other_cpus": 0.01
+    },
+    "nodes": {
+     "minor": 19753,
+     "rss_kib": 619620,
+     "sys_ms": 83.944,
+     "ms": 358.981,
+     "cpu_ms": 784.485,
+     "other_cpus": 0.04
+    },
+    "base": {
+     "minor": 19752,
+     "rss_kib": 621360,
+     "sys_ms": 91.775,
+     "ms": 430.865,
+     "cpu_ms": 923.736,
+     "other_cpus": 0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "base": {
+     "minor": 19757,
+     "rss_kib": 619348,
+     "sys_ms": 73.803,
+     "ms": 375.036,
+     "cpu_ms": 790.9,
+     "other_cpus": -0.0
+    },
+    "ir": {
+     "minor": 19758,
+     "rss_kib": 638660,
+     "sys_ms": 87.656,
+     "ms": 374.4,
+     "cpu_ms": 781.932,
+     "other_cpus": 0.02
+    },
+    "nodes": {
+     "minor": 19756,
+     "rss_kib": 621416,
+     "sys_ms": 74.647,
+     "ms": 376.27,
+     "cpu_ms": 799.226,
+     "other_cpus": 0.0
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "base": {
+     "minor": 19754,
+     "rss_kib": 619500,
+     "sys_ms": 84.955,
+     "ms": 382.347,
+     "cpu_ms": 799.585,
+     "other_cpus": -0.03
+    },
+    "nodes": {
+     "minor": 19759,
+     "rss_kib": 623192,
+     "sys_ms": 90.802,
+     "ms": 376.655,
+     "cpu_ms": 798.266,
+     "other_cpus": 0.0
+    },
+    "ir": {
+     "minor": 19756,
+     "rss_kib": 621980,
+     "sys_ms": 88.171,
+     "ms": 371.137,
+     "cpu_ms": 775.512,
+     "other_cpus": 0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "ir": {
+     "minor": 19753,
+     "rss_kib": 619976,
+     "sys_ms": 65.197,
+     "ms": 366.89,
+     "cpu_ms": 772.346,
+     "other_cpus": 0.02
+    },
+    "nodes": {
+     "minor": 19755,
+     "rss_kib": 623548,
+     "sys_ms": 91.687,
+     "ms": 366.39,
+     "cpu_ms": 780.337,
+     "other_cpus": 0.03
+    },
+    "base": {
+     "minor": 19758,
+     "rss_kib": 623288,
+     "sys_ms": 85.222,
+     "ms": 365.774,
+     "cpu_ms": 781.042,
+     "other_cpus": -0.0
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "base": {
+     "minor": 19754,
+     "rss_kib": 643068,
+     "sys_ms": 85.137,
+     "ms": 363.229,
+     "cpu_ms": 763.235,
+     "other_cpus": 0.02
+    },
+    "ir": {
+     "minor": 19754,
+     "rss_kib": 622516,
+     "sys_ms": 85.837,
+     "ms": 363.215,
+     "cpu_ms": 761.56,
+     "other_cpus": -0.0
+    },
+    "nodes": {
+     "minor": 19762,
+     "rss_kib": 642756,
+     "sys_ms": 81.242,
+     "ms": 359.632,
+     "cpu_ms": 773.304,
+     "other_cpus": -0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "ir": {
+     "minor": 19759,
+     "rss_kib": 623996,
+     "sys_ms": 89.261,
+     "ms": 356.945,
+     "cpu_ms": 760.228,
+     "other_cpus": -0.0
+    },
+    "base": {
+     "minor": 19751,
+     "rss_kib": 621612,
+     "sys_ms": 90.945,
+     "ms": 433.105,
+     "cpu_ms": 875.479,
+     "other_cpus": 0.01
+    },
+    "nodes": {
+     "minor": 19751,
+     "rss_kib": 618328,
+     "sys_ms": 94.489,
+     "ms": 356.668,
+     "cpu_ms": 773.818,
+     "other_cpus": 0.02
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "nodes": {
+     "minor": 19757,
+     "rss_kib": 621300,
+     "sys_ms": 92.154,
+     "ms": 368.252,
+     "cpu_ms": 783.315,
+     "other_cpus": 0.02
+    },
+    "base": {
+     "minor": 19757,
+     "rss_kib": 623192,
+     "sys_ms": 82.362,
+     "ms": 371.368,
+     "cpu_ms": 777.422,
+     "other_cpus": -0.02
+    },
+    "ir": {
+     "minor": 19759,
+     "rss_kib": 619672,
+     "sys_ms": 89.972,
+     "ms": 361.871,
+     "cpu_ms": 758.767,
+     "other_cpus": 0.03
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "nodes": {
+     "minor": 19758,
+     "rss_kib": 619472,
+     "sys_ms": 78.454,
+     "ms": 347.498,
+     "cpu_ms": 744.309,
+     "other_cpus": 0.02
+    },
+    "ir": {
+     "minor": 19757,
+     "rss_kib": 622008,
+     "sys_ms": 79.118,
+     "ms": 340.57,
+     "cpu_ms": 715.075,
+     "other_cpus": 0.01
+    },
+    "base": {
+     "minor": 19754,
+     "rss_kib": 623096,
+     "sys_ms": 89.008,
+     "ms": 366.666,
+     "cpu_ms": 769.077,
+     "other_cpus": 0.06
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "base": {
+     "minor": 19754,
+     "rss_kib": 619384,
+     "sys_ms": 84.199,
+     "ms": 367.513,
+     "cpu_ms": 777.843,
+     "other_cpus": 0.03
+    },
+    "nodes": {
+     "minor": 19756,
+     "rss_kib": 621680,
+     "sys_ms": 94.553,
+     "ms": 374.708,
+     "cpu_ms": 794.249,
+     "other_cpus": 0.07
+    },
+    "ir": {
+     "minor": 19756,
+     "rss_kib": 622184,
+     "sys_ms": 101.024,
+     "ms": 362.77,
+     "cpu_ms": 765.189,
+     "other_cpus": 0.04
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "nodes": {
+     "minor": 19757,
+     "rss_kib": 623508,
+     "sys_ms": 80.453,
+     "ms": 355.106,
+     "cpu_ms": 763.299,
+     "other_cpus": -0.01
+    },
+    "base": {
+     "minor": 19756,
+     "rss_kib": 623556,
+     "sys_ms": 69.157,
+     "ms": 367.856,
+     "cpu_ms": 780.772,
+     "other_cpus": -0.0
+    },
+    "ir": {
+     "minor": 19758,
+     "rss_kib": 620004,
+     "sys_ms": 90.417,
+     "ms": 395.126,
+     "cpu_ms": 781.606,
+     "other_cpus": 0.02
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "ir": {
+     "minor": 19757,
+     "rss_kib": 623748,
+     "sys_ms": 107.803,
+     "ms": 418.67,
+     "cpu_ms": 844.465,
+     "other_cpus": 0.01
+    },
+    "nodes": {
+     "minor": 19749,
+     "rss_kib": 630728,
+     "sys_ms": 91.443,
+     "ms": 375.729,
+     "cpu_ms": 792.843,
+     "other_cpus": -0.03
+    },
+    "base": {
+     "minor": 19755,
+     "rss_kib": 623192,
+     "sys_ms": 81.502,
+     "ms": 360.606,
+     "cpu_ms": 762.348,
+     "other_cpus": 0.02
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "nodes": {
+     "minor": 19755,
+     "rss_kib": 623496,
+     "sys_ms": 78.901,
+     "ms": 349.736,
+     "cpu_ms": 753.063,
+     "other_cpus": 0.02
+    },
+    "ir": {
+     "minor": 19759,
+     "rss_kib": 623824,
+     "sys_ms": 73.998,
+     "ms": 348.272,
+     "cpu_ms": 743.983,
+     "other_cpus": 0.02
+    },
+    "base": {
+     "minor": 19751,
+     "rss_kib": 637956,
+     "sys_ms": 84.483,
+     "ms": 362.735,
+     "cpu_ms": 765.323,
+     "other_cpus": 0.04
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "base": {
+     "minor": 19757,
+     "rss_kib": 623376,
+     "sys_ms": 89.218,
+     "ms": 353.317,
+     "cpu_ms": 742.822,
+     "other_cpus": 0.05
+    },
+    "ir": {
+     "minor": 19756,
+     "rss_kib": 621832,
+     "sys_ms": 76.623,
+     "ms": 355.695,
+     "cpu_ms": 756.282,
+     "other_cpus": 0.04
+    },
+    "nodes": {
+     "minor": 19752,
+     "rss_kib": 621384,
+     "sys_ms": 83.976,
+     "ms": 360.05,
+     "cpu_ms": 773.784,
+     "other_cpus": 0.02
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "base": {
+     "minor": 19755,
+     "rss_kib": 623364,
+     "sys_ms": 81.182,
+     "ms": 363.773,
+     "cpu_ms": 765.722,
+     "other_cpus": -0.02
+    },
+    "nodes": {
+     "minor": 19754,
+     "rss_kib": 617344,
+     "sys_ms": 83.137,
+     "ms": 388.18,
+     "cpu_ms": 772.276,
+     "other_cpus": 0.02
+    },
+    "ir": {
+     "minor": 19758,
+     "rss_kib": 633140,
+     "sys_ms": 72.952,
+     "ms": 360.771,
+     "cpu_ms": 755.51,
+     "other_cpus": 0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "ir": {
+     "minor": 19752,
+     "rss_kib": 620068,
+     "sys_ms": 73.718,
+     "ms": 424.401,
+     "cpu_ms": 848.76,
+     "other_cpus": -0.02
+    },
+    "base": {
+     "minor": 19754,
+     "rss_kib": 623252,
+     "sys_ms": 88.491,
+     "ms": 343.813,
+     "cpu_ms": 737.762,
+     "other_cpus": 0.04
+    },
+    "nodes": {
+     "minor": 19750,
+     "rss_kib": 619364,
+     "sys_ms": 84.486,
+     "ms": 372.321,
+     "cpu_ms": 792.561,
+     "other_cpus": -0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "nodes": {
+     "minor": 19755,
+     "rss_kib": 637904,
+     "sys_ms": 86.307,
+     "ms": 352.529,
+     "cpu_ms": 761.71,
+     "other_cpus": 0.02
+    },
+    "base": {
+     "minor": 19754,
+     "rss_kib": 619048,
+     "sys_ms": 81.198,
+     "ms": 365.777,
+     "cpu_ms": 765.877,
+     "other_cpus": 0.01
+    },
+    "ir": {
+     "minor": 19757,
+     "rss_kib": 630736,
+     "sys_ms": 90.076,
+     "ms": 366.686,
+     "cpu_ms": 773.657,
+     "other_cpus": 0.02
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "nodes": {
+     "minor": 19750,
+     "rss_kib": 621428,
+     "sys_ms": 81.974,
+     "ms": 369.348,
+     "cpu_ms": 784.751,
+     "other_cpus": 0.07
+    },
+    "ir": {
+     "minor": 19759,
+     "rss_kib": 620272,
+     "sys_ms": 88.911,
+     "ms": 362.217,
+     "cpu_ms": 759.247,
+     "other_cpus": 0.0
+    },
+    "base": {
+     "minor": 19753,
+     "rss_kib": 619420,
+     "sys_ms": 85.674,
+     "ms": 355.485,
+     "cpu_ms": 762.0,
+     "other_cpus": -0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "ir": {
+     "minor": 19755,
+     "rss_kib": 620072,
+     "sys_ms": 85.086,
+     "ms": 359.517,
+     "cpu_ms": 760.776,
+     "other_cpus": -0.0
+    },
+    "nodes": {
+     "minor": 19756,
+     "rss_kib": 619476,
+     "sys_ms": 90.298,
+     "ms": 364.963,
+     "cpu_ms": 780.578,
+     "other_cpus": -0.0
+    },
+    "base": {
+     "minor": 19755,
+     "rss_kib": 623152,
+     "sys_ms": 95.573,
+     "ms": 357.281,
+     "cpu_ms": 767.575,
+     "other_cpus": 0.03
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "ir": {
+     "minor": 19756,
+     "rss_kib": 620088,
+     "sys_ms": 69.853,
+     "ms": 362.393,
+     "cpu_ms": 769.381,
+     "other_cpus": 0.0
+    },
+    "base": {
+     "minor": 19752,
+     "rss_kib": 623204,
+     "sys_ms": 75.417,
+     "ms": 363.466,
+     "cpu_ms": 768.256,
+     "other_cpus": -0.02
+    },
+    "nodes": {
+     "minor": 19755,
+     "rss_kib": 621492,
+     "sys_ms": 86.632,
+     "ms": 418.853,
+     "cpu_ms": 912.128,
+     "other_cpus": -0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "base": {
+     "minor": 19757,
+     "rss_kib": 619536,
+     "sys_ms": 77.349,
+     "ms": 371.98,
+     "cpu_ms": 785.546,
+     "other_cpus": 0.01
+    },
+    "ir": {
+     "minor": 19754,
+     "rss_kib": 619768,
+     "sys_ms": 83.044,
+     "ms": 375.952,
+     "cpu_ms": 781.419,
+     "other_cpus": 0.02
+    },
+    "nodes": {
+     "minor": 19748,
+     "rss_kib": 619336,
+     "sys_ms": 92.738,
+     "ms": 380.13,
+     "cpu_ms": 811.708,
+     "other_cpus": -0.0
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "base": {
+     "minor": 19754,
+     "rss_kib": 623364,
+     "sys_ms": 76.784,
+     "ms": 366.397,
+     "cpu_ms": 776.822,
+     "other_cpus": 0.01
+    },
+    "nodes": {
+     "minor": 19757,
+     "rss_kib": 621444,
+     "sys_ms": 91.25,
+     "ms": 376.066,
+     "cpu_ms": 795.18,
+     "other_cpus": 0.01
+    },
+    "ir": {
+     "minor": 19755,
+     "rss_kib": 621928,
+     "sys_ms": 93.391,
+     "ms": 376.616,
+     "cpu_ms": 788.304,
+     "other_cpus": 0.03
+    }
+   }
+  }
+ ],
+ "thp_policy": "always [madvise] never"
+}

@@ -4,9 +4,9 @@
 
 **[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-8](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-8) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Benchmarks](#benchmarks)
 
-The [Linux source build](bench/results/2026-12-17/compiler-pages/README.md) compiled the frozen compiler to Direct Wasm64 in **254.84 ms and 264.34 ms** in two low-contention series on a Ryzen 7 7800X3D. That’s **993× and 957×** the speed of a [fresh upstream Goose v2026.6 and Clang build](bench/results/2026-12-17/compiler-pages/ryzen-upstream.json) on the same machine (253.04 s). Snapshot 96 took 279.36 ms and 290.10 ms in the same rounds. These measurements used the Snapshot 96 seed with the new page policy. [Snapshot 97](selfhost/results/2026-12-17/snapshot-97/README.md) includes the policy in the Linux release.
+The [v2026.6-8 Linux download](bench/results/2026-12-17/snapshot-97/README.md#published-linux-builds) compiled the frozen Goose compiler to portable Wasm64 in **460.33 ms** on a four-vCPU EPYC 7763. That’s **1,122×** the speed of [upstream Goose and Clang](bench/results/2026-12-17/snapshot-97/archive-2-upstream.json) building a Linux executable from the same sources in 516.66 seconds. All 30 builds on that guest cleared 1,000×. The same download reached **827×** on a Xeon 6973P-C.
 
-![Direct Wasm64 self-build medians for Snapshot 96 and the source build on Ryzen and hosted Linux guests](bench/charts/compiler_pages.svg)
+![Direct Wasm64 compilation speed by machine for source builds and Linux downloads](bench/charts/direct_release.svg)
 
 ## Install
 
@@ -97,6 +97,8 @@ console.log(result.stdout);
 Each Goose worker has its own Wasm instance and private linear memory. Workers communicate through typed queues. The host chooses how many threads to run, so you can change the thread count without recompiling. [Try a worker example or call JavaScript from Goose](docs/WASM_EXAMPLES.md).
 
 ## Benchmarks
+
+In [60 paired builds of the Linux releases](bench/results/2026-12-17/snapshot-97/README.md), v2026.6-8 beat v2026.6-7 in every round. Median time saved within pairs was **29.00%** on EPYC and **16.58%** on Xeon. The new release used about 142 MiB more peak memory on each guest. A separate [source build](bench/results/2026-12-17/snapshot-97/README.md#source-builds) reached 1,033× on an EPYC 9V74, 801× on an EPYC 9V45 and 921× on a Ryzen 7 7800X3D. Each ratio compares 12 or 30 direct builds with one upstream build on the same host.
 
 The [compiler memory comparison](bench/results/2026-12-17/compiler-pages/README.md) used the same atomic-counter profile in both builds. Requesting transparent huge pages saved **8.79% and 7.71%** within the two sets of matched Ryzen rounds, at a cost of **90 MiB** more peak memory. Four hosted guests saved 16.17–31.80% and used about 140 MiB more. Fresh upstream comparisons on two of those guests both reached 826×. Set `GOOSEW_HUGE_PAGES=0` to opt out.
 

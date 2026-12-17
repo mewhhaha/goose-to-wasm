@@ -1,0 +1,76 @@
+name: Compare the published Linux archives with upstream Goose
+on:
+  push:
+    branches: [bench/direct-archives-97]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        replicate: [1, 2]
+    env:
+      D: bench/results/2026-12-17/atomic-training
+      CC: clang-23
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            bootstrap
+            bench/results/2026-12-14/v2026.6-4
+            bench/results/2026-12-16/native-c
+            bench/results/2026-12-16/throughput
+            bench/results/2026-12-17
+      - name: Verify the control binary and fetch frozen inputs
+        run: |
+          lscpu
+          mkdir samples
+          for n in 7 8; do
+            tag=v2026.6-$n
+            name=goose-to-wasm-$tag-linux-x64
+            curl -fsSL --retry 3 "https://github.com/mewhhaha/goose-to-wasm/releases/download/$tag/$name.tar.gz" -o "$name.tar.gz"
+          done
+          echo "42ac0899442e0c2ce5f45a7e8e16fe8de497879ae0df7d9281136a34ab9f3851  goose-to-wasm-v2026.6-7-linux-x64.tar.gz" | sha256sum -c
+          echo "872a8b1bd9380b3e3e1c7e1278fb3a0293172a0c8fb8548e9621723ba90d34c5  goose-to-wasm-v2026.6-8-linux-x64.tar.gz" | sha256sum -c
+          for n in 7 8; do
+            name=goose-to-wasm-v2026.6-$n-linux-x64
+            tar xzf "$name.tar.gz"
+            "$name/bin/goosew" --version
+          done
+          git fetch --no-tags --depth=1 --filter=blob:none origin aeb051c4d6aace8fea3663910425b069433c6cba
+          git archive aeb051c4d6aace8fea3663910425b069433c6cba 'selfhost/*.goose' stdlib native >/dev/null
+      - name: Measure upstream Goose and Clang on this guest
+        id: upstream
+        continue-on-error: true
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fLsS --retry 3 https://github.com/aardappel/goose/releases/download/v2026.6/goose-v2026.6-linux-x64.tar.gz -o goose.tar.gz
+          echo "76a4b32b72f8af6e2dbe117a7bcb39318a95781c1f0292e27bc946a83702640b  goose.tar.gz" | sha256sum -c
+          tar xzf goose.tar.gz
+          if ! command -v clang-23 >/dev/null; then
+            curl -fsSLo llvm.asc https://apt.llvm.org/llvm-snapshot.gpg.key
+            test "$(gpg --batch --show-keys --with-colons llvm.asc | awk -F: '$1 == "fpr" {print $10; exit}')" = 6084F3CF814B57C1CF12EFD515CF4D18AF4F7421
+            sudo install -m 0644 llvm.asc /usr/share/keyrings/goose-llvm.asc
+            echo "deb [signed-by=/usr/share/keyrings/goose-llvm.asc] https://apt.llvm.org/noble/ llvm-toolchain-noble-23 main" | sudo tee /etc/apt/sources.list.d/goose-llvm.list
+            sudo apt-get -o Acquire::Retries=3 update
+            sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends clang-23
+          fi
+          cd "$GITHUB_WORKSPACE"
+          export PATH="/usr/lib/llvm-23/bin:$PATH"
+          python3 bench/results/2026-12-17/compiler-pages/reference.py "$RUNNER_TEMP/goose-v2026.6-linux-x64/goose" samples/upstream.json
+      - name: Verify compilers and run balanced comparisons
+        run: |
+          lscpu
+          cat /sys/kernel/mm/transparent_hugepage/{enabled,defrag} || true
+          python3 bench/results/2026-12-17/compiler-pages/pairs.py samples/auto.json s96=goose-to-wasm-v2026.6-7-linux-x64/bin/goosew s97=goose-to-wasm-v2026.6-8-linux-x64/bin/goosew --rounds 30 --hosted
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compiler-${{ matrix.replicate }}
+          path: samples/
+          if-no-files-found: warn
+      - name: Require a verified upstream reference
+        run: test "${{ steps.upstream.outcome }}" = success

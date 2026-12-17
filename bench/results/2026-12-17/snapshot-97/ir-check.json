@@ -1,0 +1,84 @@
+{
+ "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+ "flags": [
+  "selfhost/main.goose",
+  "--stdlib",
+  "stdlib",
+  "-O2",
+  "--wasm-memory64",
+  "--wasm-max-pages",
+  "4194304",
+  "--target",
+  "wasm-direct",
+  "--jobs",
+  "auto"
+ ],
+ "wasm_sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f",
+ "sha256": {
+  "base": "64df0630437603cf53c3977c71c301c80e87736e8ecdbfe527a3ad98043e8077",
+  "ir": "bb3354ff3a13f55d64b0d44e0e9e0d86a531b4ffbe6e09a21ebe1966dd80ce8e",
+  "packaged": "9b616e895815bbc798beecb98764c501e5975e30a213f13d6e9097c60e2a7ce1"
+ },
+ "rounds": [
+  {
+   "base": {
+    "instructions": 4565249616,
+    "ms": 589.682,
+    "cpu_ms": 892.312,
+    "other_cpus": 14.36
+   },
+   "ir": {
+    "instructions": 4529223584,
+    "ms": 569.347,
+    "cpu_ms": 885.524,
+    "other_cpus": 14.25
+   },
+   "packaged": {
+    "instructions": 4524192441,
+    "ms": 548.085,
+    "cpu_ms": 871.189,
+    "other_cpus": 14.12
+   }
+  },
+  {
+   "ir": {
+    "instructions": 4529211223,
+    "ms": 558.36,
+    "cpu_ms": 913.563,
+    "other_cpus": 14.11
+   },
+   "packaged": {
+    "instructions": 4524411511,
+    "ms": 670.653,
+    "cpu_ms": 943.951,
+    "other_cpus": 14.5
+   },
+   "base": {
+    "instructions": 4565418574,
+    "ms": 554.406,
+    "cpu_ms": 891.901,
+    "other_cpus": 14.1
+   }
+  },
+  {
+   "packaged": {
+    "instructions": 4523897723,
+    "ms": 508.355,
+    "cpu_ms": 886.609,
+    "other_cpus": 13.87
+   },
+   "base": {
+    "instructions": 4565215330,
+    "ms": 545.524,
+    "cpu_ms": 889.535,
+    "other_cpus": 13.97
+   },
+   "ir": {
+    "instructions": 4529101267,
+    "ms": 547.904,
+    "cpu_ms": 900.528,
+    "other_cpus": 14.24
+   }
+  }
+ ]
+}

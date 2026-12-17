@@ -2,7 +2,9 @@
 
 [Current charts and source data](RESULTS.md) · [Benchmark and release archive](ARCHIVE.md)
 
-The [Linux compiler page policy](results/2026-12-17/compiler-pages/README.md) compares the current source build with Snapshot 96 and a separate deferred-saves experiment, including peak memory and low-memory checks.
+The [Snapshot 97 measurements](results/2026-12-17/snapshot-97/README.md) compare the tagged source build and the published Linux downloads with plain upstream Goose on the same hosts. The raw trials separate direct builds, upstream references and rejected experiments.
+
+The [Linux compiler page policy](results/2026-12-17/compiler-pages/README.md) compares the page policy on the Snapshot 96 seed with Snapshot 96 and a separate deferred-saves experiment, including peak memory and low-memory checks.
 
 For the [Direct Wasm64 compiler baseline](results/2026-12-17/direct-wasm64/README.md#reproduction), run the three release compilers together on the frozen input. The runner retains rejected trials and checks output hashes.
 

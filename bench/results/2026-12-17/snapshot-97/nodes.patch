@@ -1,0 +1,104 @@
+diff --git a/selfhost/checker_lifetimes.goose b/selfhost/checker_lifetimes.goose
+index 1e7d898..3d1a20f 100644
+--- a/selfhost/checker_lifetimes.goose
++++ b/selfhost/checker_lifetimes.goose
+@@ -25638,6 +25638,9 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
+         return 1;
+     }
+     if p.diagnostics.len == 0 {
++        // This is the first write to an existing node during uncached
++        // analysis. The backend may still be reading the typed prefix.
++        if l.pool_check_nodes.len > 0 && p.overlap_pending { native_overlap_join(p); }
+         for pid in l.pool_check_nodes { p.nodes[pid].flags |= F_POOL_CHECK; }
+         life_export_provenance(p, l);
+         if ws_life_want_capture && !full && ws_life_fn_fps.len > 0 { ws_life_finalize_capture(p, l, omit_reads, fn_has_nested[..]); }
+diff --git a/selfhost/driver.goose b/selfhost/driver.goose
+index da3ef2b..705b779 100644
+--- a/selfhost/driver.goose
++++ b/selfhost/driver.goose
+@@ -2024,7 +2024,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
+                             let aot_jobs = if o.jobs > 0 { o.jobs } else { orig_jobs };
+                             {
+                                 let ov_ctx = NativeOverlapCtx {
+-                                    o: o, jobs: back_jobs, aot_jobs: aot_jobs, do_aot: can_aot_prepare,
++                                    o: o, jobs: back_jobs, aot_jobs: aot_jobs, do_aot: can_aot_prepare, copy_first: p.record_cache_deps,
+                                     cache_dir: paths[cache_start..cache_end],
+                                     entry: p.entry, first_source: p.first_decl_source, node_extra_neg: p.node_extra_neg,
+                                     any_linear_type: p.any_linear_type,
+@@ -2035,6 +2035,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
+                                     node_extras: node_extras[..], inline_sites: inline_sites[..],
+                                 };
+                                 ov_started = gp_overlap_start(ov_ctx, native_ov_out);
++                                p.overlap_pending = ov_started;
+                             }
+                         }
+                         if !ov_started {
+@@ -2050,7 +2051,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
+                             }
+                             p.jobs = orig_jobs;
+                             if ov_started {
+-                                let ov_ok = gp_overlap_wait();
++                                let ov_ok = native_overlap_join(p);
+                                 if !ov_ok || !native_ov_out.validated {
+                                     if ov_ok && native_ov_out.aot_prepared { gp_wtime_aot_emit(-3, 0, 0, "", "", ""); }
+                                     else { gp_overlap_drop_stashed(); }
+@@ -2348,6 +2349,7 @@ struct NativeOverlapCtx {
+     jobs: i64,
+     aot_jobs: i64,
+     do_aot: bool,
++    copy_first: bool,
+     cache_dir: const u8[:],
+     entry: i64, first_source: i64, node_extra_neg: i64,
+     any_linear_type: bool,
+@@ -2377,6 +2379,14 @@ fn native_overlap_allowed(p: const Program&, o: const DriverOptions&, daemon_ser
+            o.c_split_dir_arg < 0 && (o.target == 0 || (o.target == 1 && !o.run) || o.target == 2 || o.target == 3);
+ }
+ 
++fn native_overlap_join(p: Program&) -> bool {
++    if p.overlap_pending {
++        p.overlap_ok = gp_overlap_wait();
++        p.overlap_pending = false;
++    }
++    return p.overlap_ok;
++}
++
+ fn gp_overlap_copied() {}
+ fn gp_overlap_wait() -> bool { return false; }
+ fn gp_overlap_stash_bytes(bytes: const u8[:]) -> bool { return false; }
+@@ -2394,7 +2404,8 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
+     let h_node_extra_neg = ctx.node_extra_neg;
+     let h_any_linear_type = ctx.any_linear_type;
+     var cache_dir: u8[>..] = []; cache_dir.append(ctx.cache_dir);
+-    var nodes: Node[>..] = []; nodes.append(ctx.nodes);
++    let typed_nodes = ctx.nodes;
++    var nodes: Node[>..] = [];
+     var types: Type[>..] = []; types.append(ctx.types);
+     var symbols: Symbol[>..] = []; symbols.append(ctx.symbols);
+     var type_properties: i8[>..] = []; type_properties.append(ctx.type_properties);
+@@ -2424,7 +2435,13 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
+         inline_sites: inline_sites, instantiation_stack: instantiation_stack, region_profile: region_profile,
+         idents: idents, cache_probes: cache_probes, cache_probe_text: cache_probe_text, coro: coro_data,
+     };
++    // The local slice keeps its original length. Native growing arrays
++    // have stable storage. Lifetime analysis may append synthetic nodes,
++    // but must join before changing the prefix (including pool flags).
++    let copy_first = ctx.copy_first;
++    if copy_first { nodes.append(typed_nodes); }
+     gp_overlap_copied();
++    if !copy_first { nodes.append(typed_nodes); }
+     wp.entry = h_entry; wp.first_decl_source = h_first_source;
+     wp.node_extra_neg = h_node_extra_neg; wp.type_indexed = 0;
+     wp.type_scan_stamp = 0; wp.any_linear_type = h_any_linear_type;
+diff --git a/selfhost/model.goose b/selfhost/model.goose
+index 4150f05..806ae48 100644
+--- a/selfhost/model.goose
++++ b/selfhost/model.goose
+@@ -693,6 +693,8 @@ struct Program {
+     // Incremental build cache observation log (populated only when --cache-dir is active).
+     cache_probes: CacheProbe[>..]&, cache_probe_text: u8[>..]&,
+     record_cache_deps: bool = false,
++    // Frontend join state while the native backend borrows the typed nodes.
++    overlap_pending: bool = false, overlap_ok: bool = false,
+     // Incremental lifetime certificate cache state (spans into cache_probe_text).
+     cache_dir_start: i64 = 0, cache_dir_len: i64 = 0,
+     cache_compiler_start: i64 = 0, cache_compiler_len: i64 = 0,

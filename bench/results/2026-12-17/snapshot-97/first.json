@@ -1,0 +1,453 @@
+{
+ "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+ "flags": [
+  "selfhost/main.goose",
+  "--stdlib",
+  "stdlib",
+  "-O2",
+  "--wasm-memory64",
+  "--wasm-max-pages",
+  "4194304",
+  "--target",
+  "wasm-direct",
+  "--jobs",
+  "auto"
+ ],
+ "wasm_sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f",
+ "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+ "affinity": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15
+ ],
+ "host": "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+ "compiler_sha256": {
+  "base": "64df0630437603cf53c3977c71c301c80e87736e8ecdbfe527a3ad98043e8077",
+  "nodes": "1802d2f02da4685aba6a0b5abbaf2f6c47dc84d61131e0da861eef86e2681a7f",
+  "ir": "bb3354ff3a13f55d64b0d44e0e9e0d86a531b4ffbe6e09a21ebe1966dd80ce8e"
+ },
+ "other_cpus_limit": 2.0,
+ "rounds": 12,
+ "trials": [
+  {
+   "accepted": false,
+   "builds": {
+    "base": {
+     "minor": 21603,
+     "rss_kib": 655184,
+     "sys_ms": 135.53,
+     "ms": 275.483,
+     "cpu_ms": 658.024,
+     "other_cpus": 1.31
+    },
+    "ir": {
+     "minor": 21714,
+     "rss_kib": 649668,
+     "sys_ms": 100.165,
+     "ms": 297.25,
+     "cpu_ms": 639.986,
+     "other_cpus": 2.69
+    },
+    "nodes": {
+     "minor": 21760,
+     "rss_kib": 649428,
+     "sys_ms": 112.963,
+     "ms": 412.711,
+     "cpu_ms": 833.539,
+     "other_cpus": 9.22
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "base": {
+     "minor": 21677,
+     "rss_kib": 656280,
+     "sys_ms": 134.681,
+     "ms": 264.28,
+     "cpu_ms": 636.032,
+     "other_cpus": 1.23
+    },
+    "ir": {
+     "minor": 21718,
+     "rss_kib": 653644,
+     "sys_ms": 170.522,
+     "ms": 318.646,
+     "cpu_ms": 746.311,
+     "other_cpus": 1.27
+    },
+    "nodes": {
+     "minor": 21741,
+     "rss_kib": 648520,
+     "sys_ms": 129.587,
+     "ms": 273.355,
+     "cpu_ms": 645.663,
+     "other_cpus": 1.44
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "ir": {
+     "minor": 21874,
+     "rss_kib": 653816,
+     "sys_ms": 119.267,
+     "ms": 266.57,
+     "cpu_ms": 622.382,
+     "other_cpus": 1.12
+    },
+    "base": {
+     "minor": 21820,
+     "rss_kib": 641188,
+     "sys_ms": 113.099,
+     "ms": 270.821,
+     "cpu_ms": 612.084,
+     "other_cpus": 1.51
+    },
+    "nodes": {
+     "minor": 21813,
+     "rss_kib": 656588,
+     "sys_ms": 113.192,
+     "ms": 265.359,
+     "cpu_ms": 619.031,
+     "other_cpus": 1.1
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "base": {
+     "minor": 21805,
+     "rss_kib": 650544,
+     "sys_ms": 99.627,
+     "ms": 283.347,
+     "cpu_ms": 631.167,
+     "other_cpus": 1.58
+    },
+    "nodes": {
+     "minor": 21626,
+     "rss_kib": 652936,
+     "sys_ms": 113.95,
+     "ms": 276.093,
+     "cpu_ms": 632.718,
+     "other_cpus": 1.44
+    },
+    "ir": {
+     "minor": 21668,
+     "rss_kib": 657116,
+     "sys_ms": 111.884,
+     "ms": 273.11,
+     "cpu_ms": 616.634,
+     "other_cpus": 1.15
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "nodes": {
+     "minor": 21708,
+     "rss_kib": 646060,
+     "sys_ms": 100.531,
+     "ms": 268.866,
+     "cpu_ms": 613.368,
+     "other_cpus": 1.03
+    },
+    "ir": {
+     "minor": 21840,
+     "rss_kib": 655604,
+     "sys_ms": 81.218,
+     "ms": 281.019,
+     "cpu_ms": 629.636,
+     "other_cpus": 1.25
+    },
+    "base": {
+     "minor": 21672,
+     "rss_kib": 648704,
+     "sys_ms": 95.227,
+     "ms": 278.668,
+     "cpu_ms": 621.126,
+     "other_cpus": 1.11
+    }
+   }
+  },
+  {
+   "accepted": false,
+   "builds": {
+    "ir": {
+     "minor": 21547,
+     "rss_kib": 645060,
+     "sys_ms": 109.612,
+     "ms": 282.251,
+     "cpu_ms": 636.013,
+     "other_cpus": 1.15
+    },
+    "nodes": {
+     "minor": 21495,
+     "rss_kib": 642912,
+     "sys_ms": 112.956,
+     "ms": 274.677,
+     "cpu_ms": 631.279,
+     "other_cpus": 1.31
+    },
+    "base": {
+     "minor": 21623,
+     "rss_kib": 653816,
+     "sys_ms": 113.133,
+     "ms": 300.7,
+     "cpu_ms": 674.706,
+     "other_cpus": 3.41
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "ir": {
+     "minor": 21809,
+     "rss_kib": 655128,
+     "sys_ms": 110.055,
+     "ms": 273.201,
+     "cpu_ms": 620.133,
+     "other_cpus": 1.13
+    },
+    "nodes": {
+     "minor": 21947,
+     "rss_kib": 661204,
+     "sys_ms": 89.647,
+     "ms": 275.531,
+     "cpu_ms": 628.959,
+     "other_cpus": 1.27
+    },
+    "base": {
+     "minor": 21609,
+     "rss_kib": 648456,
+     "sys_ms": 106.789,
+     "ms": 272.147,
+     "cpu_ms": 617.703,
+     "other_cpus": 1.04
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "nodes": {
+     "minor": 21870,
+     "rss_kib": 654000,
+     "sys_ms": 91.29,
+     "ms": 276.411,
+     "cpu_ms": 616.769,
+     "other_cpus": 1.02
+    },
+    "base": {
+     "minor": 21477,
+     "rss_kib": 638244,
+     "sys_ms": 116.294,
+     "ms": 279.774,
+     "cpu_ms": 627.834,
+     "other_cpus": 1.15
+    },
+    "ir": {
+     "minor": 21570,
+     "rss_kib": 643564,
+     "sys_ms": 98.022,
+     "ms": 279.663,
+     "cpu_ms": 626.49,
+     "other_cpus": 1.41
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "nodes": {
+     "minor": 21583,
+     "rss_kib": 646136,
+     "sys_ms": 106.743,
+     "ms": 275.816,
+     "cpu_ms": 620.794,
+     "other_cpus": 1.12
+    },
+    "base": {
+     "minor": 21628,
+     "rss_kib": 644540,
+     "sys_ms": 108.283,
+     "ms": 279.7,
+     "cpu_ms": 616.444,
+     "other_cpus": 1.05
+    },
+    "ir": {
+     "minor": 21527,
+     "rss_kib": 651520,
+     "sys_ms": 101.119,
+     "ms": 269.268,
+     "cpu_ms": 606.869,
+     "other_cpus": 0.94
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "ir": {
+     "minor": 21648,
+     "rss_kib": 650760,
+     "sys_ms": 95.587,
+     "ms": 276.157,
+     "cpu_ms": 614.853,
+     "other_cpus": 1.14
+    },
+    "base": {
+     "minor": 21690,
+     "rss_kib": 655008,
+     "sys_ms": 110.476,
+     "ms": 274.995,
+     "cpu_ms": 625.487,
+     "other_cpus": 1.4
+    },
+    "nodes": {
+     "minor": 21810,
+     "rss_kib": 647508,
+     "sys_ms": 109.119,
+     "ms": 275.751,
+     "cpu_ms": 616.204,
+     "other_cpus": 1.07
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "nodes": {
+     "minor": 21747,
+     "rss_kib": 650968,
+     "sys_ms": 105.21,
+     "ms": 270.439,
+     "cpu_ms": 619.66,
+     "other_cpus": 1.07
+    },
+    "ir": {
+     "minor": 21688,
+     "rss_kib": 657088,
+     "sys_ms": 123.257,
+     "ms": 270.799,
+     "cpu_ms": 614.801,
+     "other_cpus": 1.13
+    },
+    "base": {
+     "minor": 22084,
+     "rss_kib": 649756,
+     "sys_ms": 124.855,
+     "ms": 276.245,
+     "cpu_ms": 614.131,
+     "other_cpus": 1.03
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "ir": {
+     "minor": 21582,
+     "rss_kib": 649336,
+     "sys_ms": 108.821,
+     "ms": 283.058,
+     "cpu_ms": 632.144,
+     "other_cpus": 1.94
+    },
+    "nodes": {
+     "minor": 21804,
+     "rss_kib": 647356,
+     "sys_ms": 83.961,
+     "ms": 276.043,
+     "cpu_ms": 614.101,
+     "other_cpus": 1.51
+    },
+    "base": {
+     "minor": 21741,
+     "rss_kib": 644816,
+     "sys_ms": 110.08,
+     "ms": 274.728,
+     "cpu_ms": 622.872,
+     "other_cpus": 1.08
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "base": {
+     "minor": 21798,
+     "rss_kib": 654564,
+     "sys_ms": 101.813,
+     "ms": 272.725,
+     "cpu_ms": 616.07,
+     "other_cpus": 1.0
+    },
+    "ir": {
+     "minor": 21742,
+     "rss_kib": 646356,
+     "sys_ms": 110.087,
+     "ms": 274.72,
+     "cpu_ms": 619.321,
+     "other_cpus": 1.13
+    },
+    "nodes": {
+     "minor": 21966,
+     "rss_kib": 646700,
+     "sys_ms": 122.119,
+     "ms": 272.962,
+     "cpu_ms": 621.654,
+     "other_cpus": 1.13
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "base": {
+     "minor": 21683,
+     "rss_kib": 644832,
+     "sys_ms": 96.735,
+     "ms": 274.206,
+     "cpu_ms": 617.066,
+     "other_cpus": 1.25
+    },
+    "nodes": {
+     "minor": 22103,
+     "rss_kib": 651412,
+     "sys_ms": 85.887,
+     "ms": 275.843,
+     "cpu_ms": 621.885,
+     "other_cpus": 1.84
+    },
+    "ir": {
+     "minor": 21873,
+     "rss_kib": 651156,
+     "sys_ms": 102.154,
+     "ms": 273.826,
+     "cpu_ms": 625.228,
+     "other_cpus": 1.33
+    }
+   }
+  }
+ ],
+ "thp_policy": "[always] madvise never"
+}
