@@ -4,6 +4,7 @@
 
 ## December 17, 2026
 
+- [Atomic training counters and paired Direct Wasm64 build times](results/2026-12-17/atomic-training/README.md)
 - [Direct Wasm64 low-contention baseline and profile counter investigation](results/2026-12-17/direct-wasm64/README.md)
 - [Snapshot 95 and Snapshot 94 on frozen compiler inputs, eight examples, frontend stress cases and the web host](results/2026-12-17/v2026.6-6/README.md)
 - [Snapshot 95 release qualification](../selfhost/results/2026-12-17/snapshot-95/README.md)

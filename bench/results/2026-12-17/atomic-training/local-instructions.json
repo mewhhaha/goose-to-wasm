@@ -1,0 +1,125 @@
+{
+ "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+ "flags": [
+  "selfhost/main.goose",
+  "--stdlib",
+  "stdlib",
+  "-O2",
+  "--wasm-memory64",
+  "--wasm-max-pages",
+  "4194304",
+  "--target",
+  "wasm-direct",
+  "--jobs",
+  "auto"
+ ],
+ "wasm_sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f",
+ "affinity": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15
+ ],
+ "compiler_sha256": {
+  "before": "2348af2264f1fd701617b09b690b26170df7630bc78849a6d1f783558656d548",
+  "atomic": "37e36888b7cecb04a5ccc6baea5835babe4a5280c6d91c13e560c3debc237317"
+ },
+ "trials": [
+  {
+   "before": {
+    "instructions": 4875146856,
+    "ms": 438.813,
+    "cpu_ms": 920.8,
+    "other_cpus": 10.8
+   },
+   "atomic": {
+    "instructions": 4565267363,
+    "ms": 449.033,
+    "cpu_ms": 824.986,
+    "other_cpus": 11.24
+   }
+  },
+  {
+   "atomic": {
+    "instructions": 4565420344,
+    "ms": 396.414,
+    "cpu_ms": 817.273,
+    "other_cpus": 9.64
+   },
+   "before": {
+    "instructions": 4875242573,
+    "ms": 445.883,
+    "cpu_ms": 908.041,
+    "other_cpus": 11.17
+   }
+  },
+  {
+   "before": {
+    "instructions": 4875160804,
+    "ms": 416.527,
+    "cpu_ms": 872.462,
+    "other_cpus": 10.32
+   },
+   "atomic": {
+    "instructions": 4565382784,
+    "ms": 392.257,
+    "cpu_ms": 837.314,
+    "other_cpus": 9.67
+   }
+  },
+  {
+   "atomic": {
+    "instructions": 4565501027,
+    "ms": 419.808,
+    "cpu_ms": 826.338,
+    "other_cpus": 10.68
+   },
+   "before": {
+    "instructions": 4875166910,
+    "ms": 366.001,
+    "cpu_ms": 829.799,
+    "other_cpus": 10.11
+   }
+  },
+  {
+   "before": {
+    "instructions": 4875263625,
+    "ms": 391.289,
+    "cpu_ms": 821.771,
+    "other_cpus": 10.09
+   },
+   "atomic": {
+    "instructions": 4565542900,
+    "ms": 466.401,
+    "cpu_ms": 854.467,
+    "other_cpus": 12.17
+   }
+  },
+  {
+   "atomic": {
+    "instructions": 4565098650,
+    "ms": 412.52,
+    "cpu_ms": 829.356,
+    "other_cpus": 10.93
+   },
+   "before": {
+    "instructions": 4875269042,
+    "ms": 403.992,
+    "cpu_ms": 832.903,
+    "other_cpus": 11.45
+   }
+  }
+ ]
+}

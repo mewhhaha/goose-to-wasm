@@ -222,6 +222,36 @@ def direct_baseline():
     yield "direct_baseline", svg("Direct Wasm64 self-build at -O2 under low contention", 359, body)
 
 
+def atomic_training():
+    root = RELEASE.parent / "atomic-training"
+    reference = read(root / "local-instructions.json")
+    variants = ["before", "atomic"]
+    rows = []
+    for jobs, label in [("auto", "auto"), ("1", "1 job")]:
+        for runner in (1, 2):
+            data = read(root / f"runner-{runner}-{jobs}.json")
+            limit = min(2, len(data["affinity"]) / 8)
+            if (data["other_cpus_limit"] != limit or data["flags"] != [*reference["flags"][:-1], jobs]
+                    or any(data[k] != reference[k] for k in ("source", "compiler_sha256", "wasm_sha256"))):
+                raise ValueError("Mismatched profile comparison")
+            samples = []
+            for trial in data["trials"]:
+                builds = trial["builds"]
+                valid = all(row["other_cpus"] <= limit for row in builds.values())
+                order = variants if len(samples) % 2 == 0 else variants[::-1]
+                if list(builds) != order or trial["accepted"] != valid:
+                    raise ValueError("Invalid training profile pair")
+                if valid:
+                    samples.append(builds)
+            if len(samples) != 30:
+                raise ValueError("Incomplete training profile comparison")
+            rows.append((f"Runner {runner} · {label}", [median(p[v]["ms"] for p in samples) for v in variants]))
+    series = [("Release profile", (BLUE, False)), ("Atomic training", (GREEN, False))]
+    step = 50 * ceil(max(max(values) for _, values in rows) / 250)
+    yield "atomic_training", grouped("Direct Wasm64 self-build by training profile (ms)", rows, series,
+                                     range(0, 6 * step, step), "{:.1f}")
+
+
 def build_speed():
     builds = read(RELEASE / "front.json")
     clang = read(RELEASE / "selfbuild.json")
@@ -588,7 +618,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail if a chart is missing or stale")
     args = parser.parse_args()
-    for suite in (direct_baseline, build_speed, self_builds, cold_builds, examples, hosted, large, threading):
+    for suite in (direct_baseline, atomic_training, build_speed, self_builds, cold_builds, examples, hosted, large, threading):
         for name, svg in suite():
             path = BENCH / "charts" / (name + ".svg")
             if args.check:

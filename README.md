@@ -98,6 +98,8 @@ Each Goose worker has its own Wasm instance and private linear memory. Workers c
 
 ## Benchmarks
 
+After v2026.6-6, we [refreshed the compiler profile](bench/results/2026-12-17/atomic-training/README.md) using atomic counters during training. In separate low-contention trials on two four-vCPU runners, Direct Wasm64 builds with automatic parallelism took **3.31% less time on AMD** and **2.51% less on Intel**. The Ryzen comparison above uses the original release profiles.
+
 ### Building the compiler across targets
 
 The [December 17 release measurements](bench/results/2026-12-17/v2026.6-6/README.md#building-the-compiler) used the same compiler sources under heavier load. Direct Wasm64 took **0.344 s** with 6.7 other logical CPUs busy. The two Clang paths reused the runtime. The x64 build via wtime-aot varied with background load.

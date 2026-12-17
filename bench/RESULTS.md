@@ -2,7 +2,7 @@
 
 [One compiler build](#one-compiler-build) · [Examples](#example-builds) · [Portable compiler](#portable-compiler) · [Large projects](#large-projects) · [Runtime](#program-runtime) · [Threads](#thread-scaling) · [Throughput](#compiler-throughput)
 
-All runs used a Ryzen 7 7800X3D on Linux. Compare results within a workload because the inputs, system load and timing boundaries vary. The December 12 comparison with upstream uses the compiler sources at `aeb051c`. The separate low-contention run uses the same compiler and sources as the December 11 run. The December 17 example builds and December 12 runtime charts compare against upstream Goose v2026.6. The V8 and wtime guest and batch measurements are from December 11. December 8 comparisons used frozen sources and upstream v2026.5 where shown.
+Runs used a Ryzen 7 7800X3D on Linux except for the hosted profile comparison below. Compare results within a workload because the inputs, system load and timing boundaries vary. The December 12 comparison with upstream uses the compiler sources at `aeb051c`. The separate low-contention run uses the same compiler and sources as the December 11 run. The December 17 example builds and December 12 runtime charts compare against upstream Goose v2026.6. The V8 and wtime guest and batch measurements are from December 11. December 8 comparisons used frozen sources and upstream v2026.5 where shown.
 
 Times are medians unless noted. Paired diagonal cuts mark a skipped range on an axis and the bars that cross it. The numbers above those bars give the full times.
 
@@ -15,6 +15,12 @@ The [December 17 baseline](results/2026-12-17/direct-wasm64/README.md) compares 
 ![Direct Wasm64 build times at low contention](charts/direct_baseline.svg)
 
 The [profile investigation](results/2026-12-17/direct-wasm64/README.md#where-the-extra-instructions-came-from) traced most of the additional instructions to training. Using atomic counters during training reduced Snapshot 95's instruction count from 4.875 to 4.565 billion on this workload. The timing chart uses the original release profiles.
+
+### Atomic training counters
+
+The [refreshed profile](results/2026-12-17/atomic-training/README.md) cut Direct Wasm64 build time by **3.31% on AMD** and **2.51% on Intel** with automatic parallelism. These are median savings within 30 matched pairs on each four-vCPU runner. Runner 1 used an AMD EPYC 9V45 and runner 2 used an Intel Xeon 6975P-C. Each build averaged at most 0.50 other busy logical CPUs. The chart shows median times for each executable. The published release retains its original profile.
+
+![Direct Wasm64 self-build times on two hosted runners with automatic parallelism and one job](charts/atomic_training.svg)
 
 ### Build speed against upstream Goose
 

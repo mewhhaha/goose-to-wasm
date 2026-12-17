@@ -1,0 +1,489 @@
+{
+ "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+ "flags": [
+  "selfhost/main.goose",
+  "--stdlib",
+  "stdlib",
+  "-O2",
+  "--wasm-memory64",
+  "--wasm-max-pages",
+  "4194304",
+  "--target",
+  "wasm-direct",
+  "--jobs",
+  "1"
+ ],
+ "wasm_sha256": "5534513cc8b02257af00ce04fea790386134e0eef6b55ca1ddfeecc2dee1e43f",
+ "cpu": "Intel(R) Xeon(R) 6975P-C",
+ "affinity": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "host": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+ "clang": "clang version 23.1.5 (CachyOS Linux)",
+ "compiler_sha256": {
+  "before": "2348af2264f1fd701617b09b690b26170df7630bc78849a6d1f783558656d548",
+  "atomic": "37e36888b7cecb04a5ccc6baea5835babe4a5280c6d91c13e560c3debc237317"
+ },
+ "profile_sha256": {
+  "before": "cf2023b26a320cba5b9a7dfda64499770fa38b6b86dfcae9b66ef4f118f6957f",
+  "atomic": "8e79b9ca0922aa8bb0ccd5e0caf7808daf5ff830f048b0fb0e37ef093174a5a0"
+ },
+ "seed_c_sha256": "3b0f81d32ac9de683a7fc516774fc8182b29845b55662752af3f404c23601e99",
+ "other_cpus_limit": 0.5,
+ "pairs": 30,
+ "trials": [
+  {
+   "accepted": true,
+   "builds": {
+    "before": {
+     "ms": 787.233,
+     "cpu_ms": 786.716,
+     "other_cpus": 0.02
+    },
+    "atomic": {
+     "ms": 757.905,
+     "cpu_ms": 757.35,
+     "other_cpus": -0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "atomic": {
+     "ms": 757.761,
+     "cpu_ms": 757.405,
+     "other_cpus": 0.0
+    },
+    "before": {
+     "ms": 790.336,
+     "cpu_ms": 789.96,
+     "other_cpus": 0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "before": {
+     "ms": 792.106,
+     "cpu_ms": 791.611,
+     "other_cpus": -0.0
+    },
+    "atomic": {
+     "ms": 772.865,
+     "cpu_ms": 772.412,
+     "other_cpus": 0.02
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "atomic": {
+     "ms": 766.566,
+     "cpu_ms": 766.107,
+     "other_cpus": 0.01
+    },
+    "before": {
+     "ms": 791.713,
+     "cpu_ms": 791.346,
+     "other_cpus": 0.02
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "before": {
+     "ms": 791.776,
+     "cpu_ms": 791.258,
+     "other_cpus": 0.01
+    },
+    "atomic": {
+     "ms": 761.602,
+     "cpu_ms": 761.063,
+     "other_cpus": 0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "atomic": {
+     "ms": 762.116,
+     "cpu_ms": 761.759,
+     "other_cpus": 0.01
+    },
+    "before": {
+     "ms": 795.352,
+     "cpu_ms": 794.978,
+     "other_cpus": 0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "before": {
+     "ms": 790.088,
+     "cpu_ms": 789.602,
+     "other_cpus": 0.03
+    },
+    "atomic": {
+     "ms": 765.579,
+     "cpu_ms": 765.209,
+     "other_cpus": 0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "atomic": {
+     "ms": 769.164,
+     "cpu_ms": 768.684,
+     "other_cpus": 0.0
+    },
+    "before": {
+     "ms": 811.863,
+     "cpu_ms": 811.374,
+     "other_cpus": 0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "before": {
+     "ms": 813.398,
+     "cpu_ms": 812.907,
+     "other_cpus": 0.02
+    },
+    "atomic": {
+     "ms": 779.028,
+     "cpu_ms": 778.601,
+     "other_cpus": 0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "atomic": {
+     "ms": 780.94,
+     "cpu_ms": 780.551,
+     "other_cpus": 0.01
+    },
+    "before": {
+     "ms": 806.517,
+     "cpu_ms": 806.078,
+     "other_cpus": -0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "before": {
+     "ms": 795.568,
+     "cpu_ms": 795.072,
+     "other_cpus": 0.01
+    },
+    "atomic": {
+     "ms": 775.341,
+     "cpu_ms": 774.892,
+     "other_cpus": -0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "atomic": {
+     "ms": 771.874,
+     "cpu_ms": 771.35,
+     "other_cpus": -0.0
+    },
+    "before": {
+     "ms": 804.598,
+     "cpu_ms": 804.125,
+     "other_cpus": 0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "before": {
+     "ms": 804.471,
+     "cpu_ms": 803.811,
+     "other_cpus": 0.01
+    },
+    "atomic": {
+     "ms": 777.101,
+     "cpu_ms": 776.639,
+     "other_cpus": 0.0
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "atomic": {
+     "ms": 767.535,
+     "cpu_ms": 767.052,
+     "other_cpus": 0.0
+    },
+    "before": {
+     "ms": 793.639,
+     "cpu_ms": 793.237,
+     "other_cpus": 0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "before": {
+     "ms": 793.315,
+     "cpu_ms": 792.934,
+     "other_cpus": -0.0
+    },
+    "atomic": {
+     "ms": 784.553,
+     "cpu_ms": 784.166,
+     "other_cpus": 0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "atomic": {
+     "ms": 764.81,
+     "cpu_ms": 764.265,
+     "other_cpus": -0.01
+    },
+    "before": {
+     "ms": 802.913,
+     "cpu_ms": 802.433,
+     "other_cpus": -0.0
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "before": {
+     "ms": 794.231,
+     "cpu_ms": 793.738,
+     "other_cpus": 0.01
+    },
+    "atomic": {
+     "ms": 758.174,
+     "cpu_ms": 757.448,
+     "other_cpus": 0.0
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "atomic": {
+     "ms": 770.395,
+     "cpu_ms": 769.933,
+     "other_cpus": 0.01
+    },
+    "before": {
+     "ms": 795.601,
+     "cpu_ms": 795.041,
+     "other_cpus": 0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "before": {
+     "ms": 810.628,
+     "cpu_ms": 810.11,
+     "other_cpus": -0.0
+    },
+    "atomic": {
+     "ms": 810.751,
+     "cpu_ms": 810.243,
+     "other_cpus": -0.0
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "atomic": {
+     "ms": 775.851,
+     "cpu_ms": 775.402,
+     "other_cpus": -0.01
+    },
+    "before": {
+     "ms": 797.503,
+     "cpu_ms": 797.007,
+     "other_cpus": 0.0
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "before": {
+     "ms": 803.439,
+     "cpu_ms": 802.516,
+     "other_cpus": 0.02
+    },
+    "atomic": {
+     "ms": 776.59,
+     "cpu_ms": 776.141,
+     "other_cpus": 0.0
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "atomic": {
+     "ms": 783.271,
+     "cpu_ms": 782.757,
+     "other_cpus": 0.02
+    },
+    "before": {
+     "ms": 799.53,
+     "cpu_ms": 799.194,
+     "other_cpus": 0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "before": {
+     "ms": 799.257,
+     "cpu_ms": 798.789,
+     "other_cpus": 0.01
+    },
+    "atomic": {
+     "ms": 769.98,
+     "cpu_ms": 769.522,
+     "other_cpus": 0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "atomic": {
+     "ms": 777.226,
+     "cpu_ms": 776.565,
+     "other_cpus": -0.01
+    },
+    "before": {
+     "ms": 795.432,
+     "cpu_ms": 794.64,
+     "other_cpus": 0.02
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "before": {
+     "ms": 803.132,
+     "cpu_ms": 802.738,
+     "other_cpus": 0.02
+    },
+    "atomic": {
+     "ms": 775.717,
+     "cpu_ms": 775.257,
+     "other_cpus": -0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "atomic": {
+     "ms": 777.6,
+     "cpu_ms": 777.031,
+     "other_cpus": 0.0
+    },
+    "before": {
+     "ms": 801.191,
+     "cpu_ms": 800.867,
+     "other_cpus": 0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "before": {
+     "ms": 803.573,
+     "cpu_ms": 803.098,
+     "other_cpus": 0.01
+    },
+    "atomic": {
+     "ms": 785.047,
+     "cpu_ms": 784.741,
+     "other_cpus": 0.01
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "atomic": {
+     "ms": 792.975,
+     "cpu_ms": 792.503,
+     "other_cpus": 0.01
+    },
+    "before": {
+     "ms": 811.999,
+     "cpu_ms": 811.572,
+     "other_cpus": -0.0
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "before": {
+     "ms": 813.498,
+     "cpu_ms": 813.134,
+     "other_cpus": -0.0
+    },
+    "atomic": {
+     "ms": 780.042,
+     "cpu_ms": 779.68,
+     "other_cpus": 0.0
+    }
+   }
+  },
+  {
+   "accepted": true,
+   "builds": {
+    "atomic": {
+     "ms": 788.815,
+     "cpu_ms": 788.319,
+     "other_cpus": 0.01
+    },
+    "before": {
+     "ms": 819.948,
+     "cpu_ms": 819.476,
+     "other_cpus": 0.0
+    }
+   }
+  }
+ ]
+}

@@ -74,7 +74,10 @@ def main():
     target = subprocess.check_output([args.cc, '-dumpmachine'], text=True).strip()
     if target != identity['target']:
         raise ValueError(f"Expected {identity['target']}, got {target}")
-    subprocess.run([args.cc, '-std=gnu11', '-O2', '-fprofile-instr-generate', 'seed.c', 'flush.c',
+    # Parallel workers share the trainer's counters. Lost increments distort
+    # the branch frequencies Clang uses when optimizing the release compiler.
+    subprocess.run([args.cc, '-std=gnu11', '-O2', '-fprofile-instr-generate',
+                    '-fprofile-update=atomic', 'seed.c', 'flush.c',
                     '-Wl,--wrap=_Exit', '-lm', '-ldl', '-pthread', '-o', 'trainer'], cwd=work, check=True)
     wasm = ['--target', 'wasm-direct', '--wasm-memory64', '--wasm-max-pages', '65536', '-O2']
     native = ['--target', 'native', '-O2']

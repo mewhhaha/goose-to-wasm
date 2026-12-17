@@ -66,7 +66,7 @@ In the full weighted training mix, Snapshot 95’s archived profile recorded 3,7
 - **Small change.** Enable atomic updates when compiling the trainer and regenerate the profile. In this experiment Snapshot 95 used **6.35% fewer instructions** than its release build, with the same Wasm output. This adds contention during training. A release change would need qualification on other targets and workloads. The instruction reduction does not guarantee an equal elapsed-time gain.
 - **Longer-term option.** Keep separate counters per worker and merge them at the end of training. This would require compiler runtime integration, extra storage and validation of worker shutdown and profile merging. It could preserve parallel coverage with less contention during training. That benefit is unmeasured.
 
-These are diagnostic builds. The release tag, seed, profile and training workflow are unchanged. These controls measured instructions. The machine was too busy for a matched elapsed-time comparison of the training methods.
+These diagnostic builds left the release unchanged. The machine was too busy for a matched elapsed-time comparison of the training methods. The [follow-up comparison](../atomic-training/README.md) measures the refreshed profile on the same seed using two hosted runners.
 
 ## Reproduction
 

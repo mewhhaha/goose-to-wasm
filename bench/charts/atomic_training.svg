@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" aria-labelledby="title">
+<title id="title">Direct Wasm64 self-build by training profile (ms)</title>
+<defs><pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse">
+<path d="M-1 1L1 -1M0 10L10 0M9 11L11 9" stroke="white" stroke-opacity=".33" stroke-width="3"/>
+</pattern></defs>
+<rect x="1" y="1" width="958" height="458" rx="12" fill="white" stroke="#d9e2ec"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Direct Wasm64 self-build by training profile (ms)</text>
+<rect x="30.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#4397f5"/>
+<text x="65.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Release profile</text>
+<rect x="267.50" y="62.00" width="26.00" height="17.00" rx="2" fill="#16c46b"/>
+<text x="302.50" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Atomic training</text>
+<path d="M68.00 409.00 L938.00 409.00" stroke="#d9e2ec" stroke-width="1"/>
+<text x="58.00" y="415.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">0</text>
+<path d="M68.00 349.60 L938.00 349.60" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="355.60" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">200</text>
+<path d="M68.00 290.20 L938.00 290.20" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="296.20" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">400</text>
+<path d="M68.00 230.80 L938.00 230.80" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="236.80" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">600</text>
+<path d="M68.00 171.40 L938.00 171.40" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="177.40" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">800</text>
+<path d="M68.00 112.00 L938.00 112.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="118.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">1000</text>
+<text x="176.75" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">Runner 1 · auto</text>
+<rect x="104.75" y="264.80" width="70.00" height="144.20" rx="2" fill="#4397f5"/>
+<text x="139.75" y="255.80" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">485.5</text>
+<rect x="178.75" y="270.56" width="70.00" height="138.44" rx="2" fill="#16c46b"/>
+<text x="213.75" y="261.56" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">466.1</text>
+<text x="394.25" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">Runner 2 · auto</text>
+<rect x="322.25" y="255.02" width="70.00" height="153.98" rx="2" fill="#4397f5"/>
+<text x="357.25" y="246.02" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">518.4</text>
+<rect x="396.25" y="259.26" width="70.00" height="149.74" rx="2" fill="#16c46b"/>
+<text x="431.25" y="250.26" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">504.2</text>
+<text x="611.75" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">Runner 1 · 1 job</text>
+<rect x="539.75" y="196.21" width="70.00" height="212.79" rx="2" fill="#4397f5"/>
+<text x="574.75" y="187.21" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">716.5</text>
+<rect x="613.75" y="201.02" width="70.00" height="207.98" rx="2" fill="#16c46b"/>
+<text x="648.75" y="192.02" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">700.3</text>
+<text x="829.25" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">Runner 2 · 1 job</text>
+<rect x="757.25" y="171.58" width="70.00" height="237.42" rx="2" fill="#4397f5"/>
+<text x="792.25" y="162.58" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">799.4</text>
+<rect x="831.25" y="178.67" width="70.00" height="230.33" rx="2" fill="#16c46b"/>
+<text x="866.25" y="169.67" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">775.5</text>
+</g>
+</svg>
