@@ -1,0 +1,18 @@
+..........................................................................................................................................................................................................................................................................................
+Slowest test durations
+----------------------------------------------------------------------
+28.824s    test_compiler_compiles_itself (tests.test_cli_outputs.WasmMemory64.test_compiler_compiles_itself)
+20.698s    test_units_match_one_translation_unit (tests.test_native_units.NativeUnits.test_units_match_one_translation_unit)
+13.842s    test_same_outputs (tests.test_cli_outputs.WasmHostedCompiler.test_same_outputs)
+6.150s     test_more_than_32_bits_of_elements (tests.test_cli_outputs.WasmMemory64.test_more_than_32_bits_of_elements)
+5.174s     test_direct_wasm_v2026_5_features (tests.test_v2026_5.GooseV2026_5Parity.test_direct_wasm_v2026_5_features)
+4.776s     test_byref_binding_and_owned_locals_survive_continue_and_return (tests.test_loop_ordinals.LoopOrdinals.test_byref_binding_and_owned_locals_survive_continue_and_return)
+4.714s     test_varint_growth_and_rebinding_survive_continue (tests.test_loop_ordinals.LoopOrdinals.test_varint_growth_and_rebinding_survive_continue)
+4.469s     test_exits_and_mutating_conditions_keep_the_original_loop (tests.test_descending_while.DescendingWhile.test_exits_and_mutating_conditions_keep_the_original_loop)
+4.403s     test_runtime_unit_is_cached (tests.test_native_units.NativeUnits.test_runtime_unit_is_cached)
+4.194s     test_other_integer_widths_unsigned_and_literals (tests.test_dynamic_remainder.DynamicRemainder.test_other_integer_widths_unsigned_and_literals)
+
+----------------------------------------------------------------------
+Ran 282 tests in 255.396s
+
+OK

@@ -8,9 +8,9 @@
         "/usr/bin/clang-23",
         "--version"
       ],
-      "cwd": "/home/mewhhaha/.cache/goose-qual-shrink-97/src/build/from-prev",
+      "cwd": "/home/mewhhaha/.cache/goose-release-s99/src/build/from-prev",
       "exit_code": 0,
-      "seconds": 0.014294538996182382,
+      "seconds": 0.01824214499356458,
       "stdout_sha256": "443315ff8f756f0e82092cde683b296d9c3270decb7cdc477a5fcc1cc1a5e770",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -20,28 +20,28 @@
         "/usr/bin/clang-23",
         "-dumpmachine"
       ],
-      "cwd": "/home/mewhhaha/.cache/goose-qual-shrink-97/src/build/from-prev",
+      "cwd": "/home/mewhhaha/.cache/goose-release-s99/src/build/from-prev",
       "exit_code": 0,
-      "seconds": 0.009855674004938919,
+      "seconds": 0.017680418997770175,
       "stdout_sha256": "1c7da408e283702561a445e700b61c0f55a082230a3cfe323208841221274a6a",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "name": "seed-help",
       "command": [
-        "/home/mewhhaha/.cache/goose-qual-shrink-97/src/build/from-prev/seed",
+        "/home/mewhhaha/.cache/goose-release-s99/src/build/from-prev/seed",
         "--help"
       ],
-      "cwd": "/home/mewhhaha/.cache/goose-qual-shrink-97/src/build/from-prev",
+      "cwd": "/home/mewhhaha/.cache/goose-release-s99/src/build/from-prev",
       "exit_code": 0,
-      "seconds": 0.0010249039987684228,
-      "stdout_sha256": "784831b06f8319d129716cc05d12d4e66be9cc0417b2db0749af79acf6457905",
+      "seconds": 0.0015020880018710159,
+      "stdout_sha256": "3724f72eaaa3d191d1065e518caaebf8f4fc27bc52cbe1c8e9c17a11bcffb38f",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "name": "compile-goose",
       "command": [
-        "/home/mewhhaha/.cache/goose-qual-shrink-97/src/build/from-prev/seed",
+        "/home/mewhhaha/.cache/goose-release-s99/src/build/from-prev/seed",
         "sources/main.goose",
         "--stdlib",
         "stdlib",
@@ -49,13 +49,13 @@
         "native",
         "-O2",
         "-o",
-        "/home/mewhhaha/.cache/goose-qual-shrink-97/src/build/from-prev/compiler.c",
+        "/home/mewhhaha/.cache/goose-release-s99/src/build/from-prev/compiler.c",
         "--wasm-deps",
-        "/home/mewhhaha/.cache/goose-qual-shrink-97/src/build/from-prev/seed-dependencies.json"
+        "/home/mewhhaha/.cache/goose-release-s99/src/build/from-prev/seed-dependencies.json"
       ],
-      "cwd": "/home/mewhhaha/.cache/goose-qual-shrink-97/src/build/from-prev",
+      "cwd": "/home/mewhhaha/.cache/goose-release-s99/src/build/from-prev",
       "exit_code": 0,
-      "seconds": 0.4282460140020703,
+      "seconds": 0.5778816189995268,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -66,13 +66,13 @@
         "-std=gnu11",
         "-O2",
         "-c",
-        "/home/mewhhaha/.cache/goose-qual-shrink-97/src/selfhost/compiler_regions.c",
+        "/home/mewhhaha/.cache/goose-release-s99/src/selfhost/compiler_regions.c",
         "-o",
         "regions.o"
       ],
-      "cwd": "/home/mewhhaha/.cache/goose-qual-shrink-97/src/build/from-prev/cc-build-goose",
+      "cwd": "/home/mewhhaha/.cache/goose-release-s99/src/build/from-prev/cc-build-goose",
       "exit_code": 0,
-      "seconds": 0.03662380299647339,
+      "seconds": 0.04340392399899429,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -90,18 +90,18 @@
         "-ldl",
         "-pthread",
         "-o",
-        "/home/mewhhaha/.cache/goose-qual-shrink-97/src/build/from-prev/goosew"
+        "/home/mewhhaha/.cache/goose-release-s99/src/build/from-prev/goosew"
       ],
-      "cwd": "/home/mewhhaha/.cache/goose-qual-shrink-97/src/build/from-prev/cc-build-goose",
+      "cwd": "/home/mewhhaha/.cache/goose-release-s99/src/build/from-prev/cc-build-goose",
       "exit_code": 0,
-      "seconds": 71.65351364899834,
+      "seconds": 118.37253602399869,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "name": "verify-selfhost",
       "command": [
-        "/home/mewhhaha/.cache/goose-qual-shrink-97/src/build/from-prev/goosew",
+        "/home/mewhhaha/.cache/goose-release-s99/src/build/from-prev/goosew",
         "sources/main.goose",
         "--stdlib",
         "stdlib",
@@ -109,24 +109,24 @@
         "native",
         "-O2",
         "-o",
-        "/home/mewhhaha/.cache/goose-qual-shrink-97/src/build/from-prev/next-generation.c"
+        "/home/mewhhaha/.cache/goose-release-s99/src/build/from-prev/next-generation.c"
       ],
-      "cwd": "/home/mewhhaha/.cache/goose-qual-shrink-97/src/build/from-prev",
+      "cwd": "/home/mewhhaha/.cache/goose-release-s99/src/build/from-prev",
       "exit_code": 0,
-      "seconds": 0.5445558490027906,
+      "seconds": 0.9217887989943847,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   ],
   "goose_optimization": 2,
   "requested_goose_optimization": 2,
-  "seed_c_sha256": "c9772d915b22af517347e19dc9a37c593c16a193500451a76bb7123cfe13b088",
+  "seed_c_sha256": "bbe5fedd8baf1bef31254755b42730bfb5aeedf4cc362c3efa0b508521a13176",
   "cc": "/usr/bin/clang-23",
   "cc_sha256": "45460daef8546755e061d5bdbcbe3e0c2bfdf37f5d3cf240cca8e442e7f585f7",
   "bootstrap_source_sha256": {
     "cache.goose": "825f6370813766c20cb7ab55d963b8dc180fed028712e41d92d5be4967d58a03",
     "checker.goose": "82f2e3e719396c3ae3a57c35895d842f4407f537e0790c7dc49cf8d1c916dd90",
-    "checker_lifetimes.goose": "cb6e63c0795595f3cafb7ff2026fceb2ecc13b96b23509390c525bdcd220c129",
+    "checker_lifetimes.goose": "dfbc0fdf2e5d18f00102e9dcaf63429f65e1a1fb783c41feffc3b0191f4a9b9a",
     "checker_operations.goose": "6902dc49831359eba367588f9e21455c340e4e077ead0961d111edb1ba6666ae",
     "checker_rendering.goose": "df2d5bb2faa9263175f9d36cc385b20ea7a013fc2cd485da0d0299367e6343a0",
     "checker_validation.goose": "851e2ff978e7ef8e1ea1e377af6108619c594817a4759d44fabb6254fca1baaf",
@@ -137,7 +137,7 @@
     "codegen_c_storage.goose": "1226a76b714261025216d3edaacf43305cb84cda9db88e0a09bb31a3f48247ea",
     "codegen_c_threads.goose": "f5e396cd619ed60d2d964d0398865a7cfda80f09bbf3a1027d03410ae1cf95a3",
     "diagnostic_widths.goose": "233c56981a0153398c7e7b6a935778c44f9b328810554aebfed1f5ea0e16b5f7",
-    "driver.goose": "e4ba36319ab41464c8287bcda41ec33f78ded6a5258112efe9be99ad29065c1f",
+    "driver.goose": "94b23beb004985edd4d48952fa52ed6404281c635782be66f3eac4a3c54ccb89",
     "expansion_bind.goose": "62d8481e7843b17ec4faa595cc468edabf80aa1bd61f639eef7763ee3c52c8ca",
     "guide.goose": "02a1184d5fac0d9b8ecdb50276e2b7e33e121654e11ebb33efbeb73524d63308",
     "lexer.goose": "f33c72e576dc2d8af0ee7d5fab97f4ce8bcd0fa5b3e2da0030c922276a1dfc51",
@@ -154,33 +154,33 @@
     "watch_session.goose": "ced87c3420fca1c2998464a7c84ec932223f4585bab7b534321f29d9f9352fc2"
   },
   "input_sha256": {
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/selfhost/bootstrap.py": "39a054e5f67744d422d6f69cebfa085d8a67ed01ce66234449070021704220b4",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/bootstrap/seed.json": "7b23779473d8b3b4a15a079e2f152ef9d2873a74b317c6315351871d82b4059c",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/bootstrap/seed.c.gz": "4d0dae149e857262947d73f3f6a32c45001913df81547fcce181dd80d61e7d1a",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/bootstrap/sources.tar.gz": "71ab214295c89d3a0f3206ea5873a23b6b873c9e527f18064f34e1d31e496e1a",
+    "/home/mewhhaha/.cache/goose-release-s99/src/selfhost/bootstrap.py": "39a054e5f67744d422d6f69cebfa085d8a67ed01ce66234449070021704220b4",
+    "/home/mewhhaha/.cache/goose-release-s99/src/bootstrap/seed.json": "dcff6250b3bd9eebf7d4b45af849bbc0bc72048ea302f1fd46ec4cf6b13ae724",
+    "/home/mewhhaha/.cache/goose-release-s99/src/bootstrap/seed.c.gz": "50acd9eb577624463ee87a30f83ac23bdeba17b122dae0646b6a305fc5cc0b8e",
+    "/home/mewhhaha/.cache/goose-release-s99/src/bootstrap/sources.tar.gz": "060d10cf9745441e45e4547b904ceddc2cedf34a79f11d5b66506499a3f88cd9",
     "/usr/bin/clang-23": "45460daef8546755e061d5bdbcbe3e0c2bfdf37f5d3cf240cca8e442e7f585f7",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/bootstrap/profile.json": "30124c4d73c1942b23d18604d775a0d7a7d8a5c991efad36607883774dfed859",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/bootstrap/profile.profdata": "077a84dec0c5e98c20d0272c34bca050cb597a09cb6fc458c82b508b17ed5622",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/selfhost/compiler_regions.c": "1827ddb7a4df48a2ad843b5e4ae77c979e538125d58f554b2a14f5937cba1c3f",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/runtime/runtime.h": "7cece4930fa5a407bc72fc5af99e9402c87b3448efec85c023a0f47bd41258f6",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/runtime/runtime_impl.h": "bb4a1b327872c9fdec11cd851421f0ad22ffd338fe4a2459a93215c606820149",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/runtime/runtime_threads.h": "6fb375a2ef15271aa150aaf73b8a2d43008f3f4e90ad12ed6067948f4fb9cd39",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/storage.h": "f18cc305d7e97a9cdaf37ded330f544721c6f66bfb92e7cc23b0a00988e88675",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/storage_runtime.h": "0f4aa1c0661df9b0dde54f073e3bcd8190e8a2138c96e6efb9ab96ec31b4a700",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/relative.h": "4b3c41b7b929e3706412aaebb62b84640578f8963e473312fe66f0c597c296ba",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/pools.h": "9e5f928a920794ea11ab7dd6c1929bb2db677d40fd6f10287ce670808e09e41f",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/slice_pool.h": "d664e4830831b05fcdf17c3c86025511ce7380873d0e4cd8cd0c5574fbf923f5",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/images.h": "f6847bcf044baf432d3b0ecd4b039513cf6dba6659c0c2361e2a7d91ec618553",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/runs.h": "3042381a521680e5991439ba553b7fa093ea67c2e84be54adcb0f4049451a271",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/threads.h": "6b615f2cfd002f3f108db9cb615b93a372c9fb0583c8f412789ceb8a7f08cab1",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/compiler_watch.h": "e4989487360870352e75a3c418ab7d9cfd69dac7dc555a166f859c83876e9eab",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/compiler_daemon.h": "1ca7c579fa74b1c1de4e71aed8e633d9265b236863356245bc0d853a4da211e5",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/compiler_wtime_aot.h": "d4aafbbb1620a2830d59576bdc450fc65456e5ae14dccb12e33b2c5cf57999ca",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/compiler_sha.h": "a22c2b5845fecf81756990641b3f6dba69620a64be17f588454296187e5780a4",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/compiler_editor.h": "db3e2006624803d24e6f45d2fe61841e1854db5d61699c53612d2ba7b98facb2",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/compiler_parallel.h": "ce9d5619833c629368d49ca797a9776f494ea2aab1c1ae7ac6b322ef3b40b8d9",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/units.h": "23b0395c15dc4ea9a7fc3545560a49427007d1d1f0019a9a46a920b3de5d5560",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/runtime_unit.h": "44be08c60bd41768400c6185ef3ef489b5a3398e17f9bc0d0784f645e36cbfe2"
+    "/home/mewhhaha/.cache/goose-release-s99/src/bootstrap/profile.json": "0683cdeb5b0e9bd56b14a9470cddcfa6e55182f56e65092a97f3a99378eae391",
+    "/home/mewhhaha/.cache/goose-release-s99/src/bootstrap/profile.profdata": "1b82eb4eed56da0a58335bccab7c0196a8b0e6d886987f4e50f26cbfa32b6c19",
+    "/home/mewhhaha/.cache/goose-release-s99/src/selfhost/compiler_regions.c": "1827ddb7a4df48a2ad843b5e4ae77c979e538125d58f554b2a14f5937cba1c3f",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/runtime/runtime.h": "7cece4930fa5a407bc72fc5af99e9402c87b3448efec85c023a0f47bd41258f6",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/runtime/runtime_impl.h": "bb4a1b327872c9fdec11cd851421f0ad22ffd338fe4a2459a93215c606820149",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/runtime/runtime_threads.h": "6fb375a2ef15271aa150aaf73b8a2d43008f3f4e90ad12ed6067948f4fb9cd39",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/storage.h": "f18cc305d7e97a9cdaf37ded330f544721c6f66bfb92e7cc23b0a00988e88675",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/storage_runtime.h": "0f4aa1c0661df9b0dde54f073e3bcd8190e8a2138c96e6efb9ab96ec31b4a700",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/relative.h": "4b3c41b7b929e3706412aaebb62b84640578f8963e473312fe66f0c597c296ba",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/pools.h": "9e5f928a920794ea11ab7dd6c1929bb2db677d40fd6f10287ce670808e09e41f",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/slice_pool.h": "d664e4830831b05fcdf17c3c86025511ce7380873d0e4cd8cd0c5574fbf923f5",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/images.h": "f6847bcf044baf432d3b0ecd4b039513cf6dba6659c0c2361e2a7d91ec618553",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/runs.h": "3042381a521680e5991439ba553b7fa093ea67c2e84be54adcb0f4049451a271",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/threads.h": "6b615f2cfd002f3f108db9cb615b93a372c9fb0583c8f412789ceb8a7f08cab1",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/compiler_watch.h": "e4989487360870352e75a3c418ab7d9cfd69dac7dc555a166f859c83876e9eab",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/compiler_daemon.h": "1ca7c579fa74b1c1de4e71aed8e633d9265b236863356245bc0d853a4da211e5",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/compiler_wtime_aot.h": "d4aafbbb1620a2830d59576bdc450fc65456e5ae14dccb12e33b2c5cf57999ca",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/compiler_sha.h": "a22c2b5845fecf81756990641b3f6dba69620a64be17f588454296187e5780a4",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/compiler_editor.h": "db3e2006624803d24e6f45d2fe61841e1854db5d61699c53612d2ba7b98facb2",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/compiler_parallel.h": "ce9d5619833c629368d49ca797a9776f494ea2aab1c1ae7ac6b322ef3b40b8d9",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/units.h": "23b0395c15dc4ea9a7fc3545560a49427007d1d1f0019a9a46a920b3de5d5560",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/runtime_unit.h": "44be08c60bd41768400c6185ef3ef489b5a3398e17f9bc0d0784f645e36cbfe2"
   },
   "cc_version": "clang version 23.1.5\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/bin\n",
   "cc_target": "x86_64-pc-linux-gnu",
@@ -198,26 +198,26 @@
   },
   "builds": {
     "build-seed": {
-      "c_sha256": "c9772d915b22af517347e19dc9a37c593c16a193500451a76bb7123cfe13b088",
+      "c_sha256": "bbe5fedd8baf1bef31254755b42730bfb5aeedf4cc362c3efa0b508521a13176",
       "goose_optimization": 2,
       "profile_used": true,
       "profile_reason": "exact profile identity matched",
       "regions_sha256": "1827ddb7a4df48a2ad843b5e4ae77c979e538125d58f554b2a14f5937cba1c3f",
       "cache": {
         "hit": true,
-        "key": "c79cdd05046ad3dbf532d69b3849455f7e6296f83093973ec01f0c99363657f2"
+        "key": "8b5758b59c2f1c7bcea3595ffec3265bc5e73bd7740784af3e7bf10afe4ba897"
       },
-      "profile_sha256": "077a84dec0c5e98c20d0272c34bca050cb597a09cb6fc458c82b508b17ed5622"
+      "profile_sha256": "1b82eb4eed56da0a58335bccab7c0196a8b0e6d886987f4e50f26cbfa32b6c19"
     },
     "build-goose": {
-      "c_sha256": "bbe5fedd8baf1bef31254755b42730bfb5aeedf4cc362c3efa0b508521a13176",
+      "c_sha256": "a0a71512d8b36d833d991d6b8c3fdd3f2064029dd14885ee837c9ffbdd213814",
       "goose_optimization": 2,
       "profile_used": false,
       "profile_reason": "profile identity differs: c_sha256",
       "regions_sha256": "1827ddb7a4df48a2ad843b5e4ae77c979e538125d58f554b2a14f5937cba1c3f",
       "cache": {
         "hit": false,
-        "key": "72b4c12080e8775fddf84d274b6958713ed23404b9d5a6d8ed0530c681fae30f"
+        "key": "f63c0cc4e2dfca82eef7ba1d412e4f554d34dfb17401b04dd71a7da25de492ee"
       }
     }
   },
@@ -236,7 +236,7 @@
     "codegen_c_storage.goose": "1226a76b714261025216d3edaacf43305cb84cda9db88e0a09bb31a3f48247ea",
     "codegen_c_threads.goose": "f5e396cd619ed60d2d964d0398865a7cfda80f09bbf3a1027d03410ae1cf95a3",
     "diagnostic_widths.goose": "233c56981a0153398c7e7b6a935778c44f9b328810554aebfed1f5ea0e16b5f7",
-    "driver.goose": "94b23beb004985edd4d48952fa52ed6404281c635782be66f3eac4a3c54ccb89",
+    "driver.goose": "19f1f566b5d45af8f6c319d24c14d2dd07117835b9318cb3c441716588a7df42",
     "expansion_bind.goose": "62d8481e7843b17ec4faa595cc468edabf80aa1bd61f639eef7763ee3c52c8ca",
     "guide.goose": "02a1184d5fac0d9b8ecdb50276e2b7e33e121654e11ebb33efbeb73524d63308",
     "lexer.goose": "f33c72e576dc2d8af0ee7d5fab97f4ce8bcd0fa5b3e2da0030c922276a1dfc51",
@@ -294,53 +294,53 @@
   },
   "seed_emission_cache": {
     "hit": false,
-    "key": "bc1b5685dc5ceaf8b6e4343da95f9edef447811cb15a973913ee27d9ff4cba25"
+    "key": "fe600e017a8aba6561e953c9304ed81e7e0e1bdc5f805d9b7a5ab14fd696ab0a"
   },
-  "generated_c_sha256": "bbe5fedd8baf1bef31254755b42730bfb5aeedf4cc362c3efa0b508521a13176",
-  "executable_c_sha256": "bbe5fedd8baf1bef31254755b42730bfb5aeedf4cc362c3efa0b508521a13176",
-  "next_generation_c_sha256": "bbe5fedd8baf1bef31254755b42730bfb5aeedf4cc362c3efa0b508521a13176",
+  "generated_c_sha256": "a0a71512d8b36d833d991d6b8c3fdd3f2064029dd14885ee837c9ffbdd213814",
+  "executable_c_sha256": "a0a71512d8b36d833d991d6b8c3fdd3f2064029dd14885ee837c9ffbdd213814",
+  "next_generation_c_sha256": "a0a71512d8b36d833d991d6b8c3fdd3f2064029dd14885ee837c9ffbdd213814",
   "fixed_point": true,
   "executable_build": {
-    "c_sha256": "bbe5fedd8baf1bef31254755b42730bfb5aeedf4cc362c3efa0b508521a13176",
+    "c_sha256": "a0a71512d8b36d833d991d6b8c3fdd3f2064029dd14885ee837c9ffbdd213814",
     "goose_optimization": 2,
     "profile_used": false,
     "profile_reason": "profile identity differs: c_sha256",
     "regions_sha256": "1827ddb7a4df48a2ad843b5e4ae77c979e538125d58f554b2a14f5937cba1c3f",
     "cache": {
       "hit": false,
-      "key": "72b4c12080e8775fddf84d274b6958713ed23404b9d5a6d8ed0530c681fae30f"
+      "key": "f63c0cc4e2dfca82eef7ba1d412e4f554d34dfb17401b04dd71a7da25de492ee"
     }
   },
   "profile_used": false,
   "input_sha256_after": {
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/selfhost/bootstrap.py": "39a054e5f67744d422d6f69cebfa085d8a67ed01ce66234449070021704220b4",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/bootstrap/seed.json": "7b23779473d8b3b4a15a079e2f152ef9d2873a74b317c6315351871d82b4059c",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/bootstrap/seed.c.gz": "4d0dae149e857262947d73f3f6a32c45001913df81547fcce181dd80d61e7d1a",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/bootstrap/sources.tar.gz": "71ab214295c89d3a0f3206ea5873a23b6b873c9e527f18064f34e1d31e496e1a",
+    "/home/mewhhaha/.cache/goose-release-s99/src/selfhost/bootstrap.py": "39a054e5f67744d422d6f69cebfa085d8a67ed01ce66234449070021704220b4",
+    "/home/mewhhaha/.cache/goose-release-s99/src/bootstrap/seed.json": "dcff6250b3bd9eebf7d4b45af849bbc0bc72048ea302f1fd46ec4cf6b13ae724",
+    "/home/mewhhaha/.cache/goose-release-s99/src/bootstrap/seed.c.gz": "50acd9eb577624463ee87a30f83ac23bdeba17b122dae0646b6a305fc5cc0b8e",
+    "/home/mewhhaha/.cache/goose-release-s99/src/bootstrap/sources.tar.gz": "060d10cf9745441e45e4547b904ceddc2cedf34a79f11d5b66506499a3f88cd9",
     "/usr/bin/clang-23": "45460daef8546755e061d5bdbcbe3e0c2bfdf37f5d3cf240cca8e442e7f585f7",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/bootstrap/profile.json": "30124c4d73c1942b23d18604d775a0d7a7d8a5c991efad36607883774dfed859",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/bootstrap/profile.profdata": "077a84dec0c5e98c20d0272c34bca050cb597a09cb6fc458c82b508b17ed5622",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/selfhost/compiler_regions.c": "1827ddb7a4df48a2ad843b5e4ae77c979e538125d58f554b2a14f5937cba1c3f",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/runtime/runtime.h": "7cece4930fa5a407bc72fc5af99e9402c87b3448efec85c023a0f47bd41258f6",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/runtime/runtime_impl.h": "bb4a1b327872c9fdec11cd851421f0ad22ffd338fe4a2459a93215c606820149",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/runtime/runtime_threads.h": "6fb375a2ef15271aa150aaf73b8a2d43008f3f4e90ad12ed6067948f4fb9cd39",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/storage.h": "f18cc305d7e97a9cdaf37ded330f544721c6f66bfb92e7cc23b0a00988e88675",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/storage_runtime.h": "0f4aa1c0661df9b0dde54f073e3bcd8190e8a2138c96e6efb9ab96ec31b4a700",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/relative.h": "4b3c41b7b929e3706412aaebb62b84640578f8963e473312fe66f0c597c296ba",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/pools.h": "9e5f928a920794ea11ab7dd6c1929bb2db677d40fd6f10287ce670808e09e41f",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/slice_pool.h": "d664e4830831b05fcdf17c3c86025511ce7380873d0e4cd8cd0c5574fbf923f5",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/images.h": "f6847bcf044baf432d3b0ecd4b039513cf6dba6659c0c2361e2a7d91ec618553",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/runs.h": "3042381a521680e5991439ba553b7fa093ea67c2e84be54adcb0f4049451a271",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/threads.h": "6b615f2cfd002f3f108db9cb615b93a372c9fb0583c8f412789ceb8a7f08cab1",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/compiler_watch.h": "e4989487360870352e75a3c418ab7d9cfd69dac7dc555a166f859c83876e9eab",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/compiler_daemon.h": "1ca7c579fa74b1c1de4e71aed8e633d9265b236863356245bc0d853a4da211e5",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/compiler_wtime_aot.h": "d4aafbbb1620a2830d59576bdc450fc65456e5ae14dccb12e33b2c5cf57999ca",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/compiler_sha.h": "a22c2b5845fecf81756990641b3f6dba69620a64be17f588454296187e5780a4",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/compiler_editor.h": "db3e2006624803d24e6f45d2fe61841e1854db5d61699c53612d2ba7b98facb2",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/compiler_parallel.h": "ce9d5619833c629368d49ca797a9776f494ea2aab1c1ae7ac6b322ef3b40b8d9",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/units.h": "23b0395c15dc4ea9a7fc3545560a49427007d1d1f0019a9a46a920b3de5d5560",
-    "/home/mewhhaha/.cache/goose-qual-shrink-97/src/native/runtime_unit.h": "44be08c60bd41768400c6185ef3ef489b5a3398e17f9bc0d0784f645e36cbfe2"
+    "/home/mewhhaha/.cache/goose-release-s99/src/bootstrap/profile.json": "0683cdeb5b0e9bd56b14a9470cddcfa6e55182f56e65092a97f3a99378eae391",
+    "/home/mewhhaha/.cache/goose-release-s99/src/bootstrap/profile.profdata": "1b82eb4eed56da0a58335bccab7c0196a8b0e6d886987f4e50f26cbfa32b6c19",
+    "/home/mewhhaha/.cache/goose-release-s99/src/selfhost/compiler_regions.c": "1827ddb7a4df48a2ad843b5e4ae77c979e538125d58f554b2a14f5937cba1c3f",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/runtime/runtime.h": "7cece4930fa5a407bc72fc5af99e9402c87b3448efec85c023a0f47bd41258f6",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/runtime/runtime_impl.h": "bb4a1b327872c9fdec11cd851421f0ad22ffd338fe4a2459a93215c606820149",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/runtime/runtime_threads.h": "6fb375a2ef15271aa150aaf73b8a2d43008f3f4e90ad12ed6067948f4fb9cd39",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/storage.h": "f18cc305d7e97a9cdaf37ded330f544721c6f66bfb92e7cc23b0a00988e88675",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/storage_runtime.h": "0f4aa1c0661df9b0dde54f073e3bcd8190e8a2138c96e6efb9ab96ec31b4a700",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/relative.h": "4b3c41b7b929e3706412aaebb62b84640578f8963e473312fe66f0c597c296ba",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/pools.h": "9e5f928a920794ea11ab7dd6c1929bb2db677d40fd6f10287ce670808e09e41f",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/slice_pool.h": "d664e4830831b05fcdf17c3c86025511ce7380873d0e4cd8cd0c5574fbf923f5",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/images.h": "f6847bcf044baf432d3b0ecd4b039513cf6dba6659c0c2361e2a7d91ec618553",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/runs.h": "3042381a521680e5991439ba553b7fa093ea67c2e84be54adcb0f4049451a271",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/threads.h": "6b615f2cfd002f3f108db9cb615b93a372c9fb0583c8f412789ceb8a7f08cab1",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/compiler_watch.h": "e4989487360870352e75a3c418ab7d9cfd69dac7dc555a166f859c83876e9eab",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/compiler_daemon.h": "1ca7c579fa74b1c1de4e71aed8e633d9265b236863356245bc0d853a4da211e5",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/compiler_wtime_aot.h": "d4aafbbb1620a2830d59576bdc450fc65456e5ae14dccb12e33b2c5cf57999ca",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/compiler_sha.h": "a22c2b5845fecf81756990641b3f6dba69620a64be17f588454296187e5780a4",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/compiler_editor.h": "db3e2006624803d24e6f45d2fe61841e1854db5d61699c53612d2ba7b98facb2",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/compiler_parallel.h": "ce9d5619833c629368d49ca797a9776f494ea2aab1c1ae7ac6b322ef3b40b8d9",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/units.h": "23b0395c15dc4ea9a7fc3545560a49427007d1d1f0019a9a46a920b3de5d5560",
+    "/home/mewhhaha/.cache/goose-release-s99/src/native/runtime_unit.h": "44be08c60bd41768400c6185ef3ef489b5a3398e17f9bc0d0784f645e36cbfe2"
   },
-  "executable": "/home/mewhhaha/.cache/goose-qual-shrink-97/src/build/from-prev/goosew",
-  "executable_sha256": "b1f152d74370077e6d77814ef07f2a20a15c4677beb476a7dd4f20a98644fe84"
+  "executable": "/home/mewhhaha/.cache/goose-release-s99/src/build/from-prev/goosew",
+  "executable_sha256": "28908685f3a4226b2f5a9ff734d43f0565c8c5c87c40cac42acf3dc0d2abc9d3"
 }
