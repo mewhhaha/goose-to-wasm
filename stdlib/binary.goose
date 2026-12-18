@@ -18,11 +18,32 @@ fn read_bytes(data: const u8[:], at: i64, size: i64) -> const u8[:], bool {
 }
 // Little- and big-endian values at an offset the caller has checked.
 fn u16le(data: const u8[:], at: i64) -> u16 { data[at] | (data[at + 1] as u16 << 8) }
-fn u32le(data: const u8[:], at: i64) -> u32 { u16le(data, at) | (u16le(data, at + 2) as u32 << 16) }
-fn u64le(data: const u8[:], at: i64) -> u64 { u32le(data, at) | (u32le(data, at + 4) as u64 << 32) }
 fn u16be(data: const u8[:], at: i64) -> u16 { (data[at] as u16 << 8) | data[at + 1] }
-fn u32be(data: const u8[:], at: i64) -> u32 { (u16be(data, at) as u32 << 16) | u16be(data, at + 2) }
-fn u64be(data: const u8[:], at: i64) -> u64 { (u32be(data, at) as u64 << 32) | u32be(data, at + 4) }
+
+// For wider words, check the remaining length once. This proves all
+// constant indices below and allows unaligned native loads.
+inline fn u32le(data: const u8[:], at: i64) -> u32 {
+    let b = data[at..];
+    assert(b.len >= 4);
+    return (b[0] as u32) | ((b[1] as u32) << 8) | ((b[2] as u32) << 16) | ((b[3] as u32) << 24);
+}
+inline fn u32be(data: const u8[:], at: i64) -> u32 {
+    let b = data[at..];
+    assert(b.len >= 4);
+    return ((b[0] as u32) << 24) | ((b[1] as u32) << 16) | ((b[2] as u32) << 8) | (b[3] as u32);
+}
+inline fn u64le(data: const u8[:], at: i64) -> u64 {
+    let b = data[at..];
+    assert(b.len >= 8);
+    return (b[0] as u64) | ((b[1] as u64) << 8) | ((b[2] as u64) << 16) | ((b[3] as u64) << 24)
+        | ((b[4] as u64) << 32) | ((b[5] as u64) << 40) | ((b[6] as u64) << 48) | ((b[7] as u64) << 56);
+}
+inline fn u64be(data: const u8[:], at: i64) -> u64 {
+    let b = data[at..];
+    assert(b.len >= 8);
+    return ((b[0] as u64) << 56) | ((b[1] as u64) << 48) | ((b[2] as u64) << 40) | ((b[3] as u64) << 32)
+        | ((b[4] as u64) << 24) | ((b[5] as u64) << 16) | ((b[6] as u64) << 8) | (b[7] as u64);
+}
 
 // Floats keep their bits exactly, NaN payloads included.
 extern fn f32_of_bits(bits: u32) -> f32 = "gs_f32_from_bits";

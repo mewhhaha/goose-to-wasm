@@ -474,6 +474,33 @@ fn main() { var text: u8[>..] = []; read_stdin(text); print(text.len); }
         self.compile(text, output, "--target", "native", "--standalone")
         self.assertIsNone(re.search(r"\);#", output.read_text()))
 
+    def test_binary_unaligned_words(self):
+        src = self.sources("unaligned_words", {"main.goose": """
+import std;
+import binary;
+fn main() {
+    let data: u8[9] = [0, 0x80, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef];
+    let x = data[..];
+    assert(binary::u16le(x, 1) == 0x2380 && binary::u16be(x, 1) == 0x8023);
+    assert(binary::u32le(x, 1) == 0x67452380 && binary::u32be(x, 1) == 0x80234567);
+    assert(binary::u64le(x, 1) == 0xefcdab8967452380 && binary::u64be(x, 1) == 0x8023456789abcdef);
+    var r = binary::reader(x[1..]);
+    let first, ok = binary::read_i16be(r);
+    assert(ok && first == -32733 && r.pos == 2);
+    let absent, more = binary::read_u64le(r);
+    assert(!more && absent == 0 && r.pos == 2);
+    let next, found = binary::read_u32be(r);
+    assert(found && next == 0x456789ab && r.pos == 6);
+    let short, valid = binary::read_u32le(x[..4], 1);
+    assert(!valid && short == 0);
+    let neg, allowed = binary::read_u16le(x, -1);
+    assert(!allowed && neg == 0);
+    let huge, fits = binary::read_u64be(x, 0x7fffffffffffffff);
+    assert(!fits && huge == 0);
+}
+"""})
+        self.check_output("unaligned_words", src, "")
+
     def test_vendored_files_match_their_manifest(self):
         manifest = json.loads((STDLIB / "upstream.json").read_text())
         for name, digest in manifest["files"].items():

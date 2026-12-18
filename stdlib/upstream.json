@@ -1,8 +1,11 @@
 {
   "revision": "6259e6baa51f3f733e1f8fdcba9dd123259e9aea",
+  "upstream_before_local_changes": {
+    "binary.goose": "28fe260195b4f89b879dd012577b32dbf308ea1a8b3929dcf1e34e4b66df3b56"
+  },
   "files": {
     "base64.goose": "fa1111ce46e9534311f825880dbd2988953430aeb3f1f52d8f0eaecbbc298a61",
-    "binary.goose": "28fe260195b4f89b879dd012577b32dbf308ea1a8b3929dcf1e34e4b66df3b56",
+    "binary.goose": "169b34c6eefb90ab5c1dc3fdb8f90f3bd54291c1cfb74e01e49684707aaaaefc",
     "csv.goose": "a49b0647f4a2f8ca36170e5a184ab6c6e505492434d0a10a5e05127e96da61ba",
     "dictionary.goose": "fb39f896731faf3799e81727f7261849a62bdfbdc92d5fdbc36405a85830f322",
     "exception.goose": "093863eda5433176750182b597aa6760a93808d86b0c9b713681443d2fb29160",

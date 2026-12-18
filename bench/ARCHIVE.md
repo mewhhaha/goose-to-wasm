@@ -2,6 +2,10 @@
 
 [Current charts](RESULTS.md) · [Benchmark methods](README.md) · [All benchmark files](results/) · [All release files](../selfhost/results/)
 
+## December 18, 2026
+
+- [Fixed-width binary reads on native, wasm32 and memory64](results/2026-12-18/binary-words/README.md)
+
 ## December 17, 2026
 
 - [Snapshot 99 release qualification](../selfhost/results/2026-12-17/snapshot-99/README.md)
