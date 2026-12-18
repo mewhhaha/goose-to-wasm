@@ -2,9 +2,10 @@
 
 Standing rules are in [AGENTS.md](AGENTS.md).
 
-## Where it stands (2026-12-17)
+## Where it stands (2026-12-18)
 
-- **Latest release [`v2026.6-10`](selfhost/results/2026-12-17/snapshot-99/README.md) (Snapshot 99)** names the upstream Goose version in the release title and includes the [four-way self-build comparison](bench/results/2026-12-17/self-build-98/README.md) measured on v2026.6-9.
+- **Latest release [`v2026.6-11`](selfhost/results/2026-12-18/snapshot-100/README.md) (Snapshot 100)** includes inline 32-bit and 64-bit binary readers in both byte orders. See the [native, wasm32 and memory64 measurements](bench/results/2026-12-18/binary-words/README.md).
+- **[`v2026.6-10`](selfhost/results/2026-12-17/snapshot-99/README.md) (Snapshot 99)** names the upstream Goose version in the release title and includes the [four-way self-build comparison](bench/results/2026-12-17/self-build-98/README.md) measured on v2026.6-9.
 - **[`v2026.6-9`](selfhost/results/2026-12-17/snapshot-98/README.md) (Snapshot 98)** reuses earlier array-shrink checks during lifetime validation. See the [matched Direct Wasm64 comparisons](bench/results/2026-12-17/shrink-qualification/README.md).
 - **[`v2026.6-8`](selfhost/results/2026-12-17/snapshot-97/README.md) (Snapshot 97)** requests transparent huge pages in the Linux x64 compiler. The [controlled comparison](bench/results/2026-12-17/compiler-pages/README.md) used the Snapshot 96 seed and saved 7.71–8.79% on Ryzen with about 90 MiB more peak memory. Set `GOOSEW_HUGE_PAGES=0` to opt out.
 - **[`v2026.6-7`](selfhost/results/2026-12-17/snapshot-96/README.md) (Snapshot 96)** uses atomic profile counters when training the Linux compiler. The local stable build used 6.35% fewer instructions for the frozen Direct Wasm64 self-build. The [controlled timing comparison](bench/results/2026-12-17/atomic-training/README.md) on the Snapshot 95 seed measured 272.5 ms on Ryzen.

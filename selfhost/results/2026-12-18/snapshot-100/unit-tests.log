@@ -1,0 +1,18 @@
+...........................................................................................................................................................................................................................................................................................
+Slowest test durations
+----------------------------------------------------------------------
+26.775s    test_compiler_compiles_itself (tests.test_cli_outputs.WasmMemory64.test_compiler_compiles_itself)
+13.395s    test_units_match_one_translation_unit (tests.test_native_units.NativeUnits.test_units_match_one_translation_unit)
+8.634s     test_same_outputs (tests.test_cli_outputs.WasmHostedCompiler.test_same_outputs)
+8.502s     test_direct_wasm_v2026_5_features (tests.test_v2026_5.GooseV2026_5Parity.test_direct_wasm_v2026_5_features)
+7.598s     test_more_than_32_bits_of_elements (tests.test_cli_outputs.WasmMemory64.test_more_than_32_bits_of_elements)
+6.731s     test_varint_cursor_exits_and_slice_rebinding (tests.test_loop_ordinals.LoopOrdinals.test_varint_cursor_exits_and_slice_rebinding)
+6.294s     test_exits_and_mutating_conditions_keep_the_original_loop (tests.test_descending_while.DescendingWhile.test_exits_and_mutating_conditions_keep_the_original_loop)
+5.863s     test_varint_growth_and_rebinding_survive_continue (tests.test_loop_ordinals.LoopOrdinals.test_varint_growth_and_rebinding_survive_continue)
+5.852s     test_byref_binding_and_owned_locals_survive_continue_and_return (tests.test_loop_ordinals.LoopOrdinals.test_byref_binding_and_owned_locals_survive_continue_and_return)
+5.649s     test_other_integer_widths_unsigned_and_literals (tests.test_dynamic_remainder.DynamicRemainder.test_other_integer_widths_unsigned_and_literals)
+
+----------------------------------------------------------------------
+Ran 283 tests in 269.846s
+
+OK

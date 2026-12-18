@@ -4,6 +4,7 @@
 
 ## December 18, 2026
 
+- [Snapshot 100 release qualification](../selfhost/results/2026-12-18/snapshot-100/README.md)
 - [Fixed-width binary reads on native, wasm32 and memory64](results/2026-12-18/binary-words/README.md)
 
 ## December 17, 2026

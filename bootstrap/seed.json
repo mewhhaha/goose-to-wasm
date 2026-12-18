@@ -2,9 +2,9 @@
   "schema": "goose-bootstrap-seed-v1",
   "language": "C11",
   "producer": "Goose-written compiler through C-only bootstrap",
-  "c_sha256": "a0a71512d8b36d833d991d6b8c3fdd3f2064029dd14885ee837c9ffbdd213814",
-  "compressed_sha256": "029581c03a7a0dde9142c03a800b9e49332d72170c92339f6486e5755cf5710d",
-  "source_bundle_sha256": "0dfc1305c62b145149c1cd65a58c66c427c55f951d359f756c67afc2dfe63735",
+  "c_sha256": "c5ba92fa99d46ca1630167df4241c601ce434aec36e47a989f8e4833e989c85e",
+  "compressed_sha256": "64e0854d36c8b3ac84a47e66338cd0961eb64e7f442a0b6137a605d4c2b728e5",
+  "source_bundle_sha256": "db9678ddd222af686cbe550568573fa1d71c8612a4a8fb60fc010a1a42cd8272",
   "source_sha256": {
     "cache.goose": "825f6370813766c20cb7ab55d963b8dc180fed028712e41d92d5be4967d58a03",
     "checker.goose": "82f2e3e719396c3ae3a57c35895d842f4407f537e0790c7dc49cf8d1c916dd90",
@@ -19,7 +19,7 @@
     "codegen_c_storage.goose": "1226a76b714261025216d3edaacf43305cb84cda9db88e0a09bb31a3f48247ea",
     "codegen_c_threads.goose": "f5e396cd619ed60d2d964d0398865a7cfda80f09bbf3a1027d03410ae1cf95a3",
     "diagnostic_widths.goose": "233c56981a0153398c7e7b6a935778c44f9b328810554aebfed1f5ea0e16b5f7",
-    "driver.goose": "19f1f566b5d45af8f6c319d24c14d2dd07117835b9318cb3c441716588a7df42",
+    "driver.goose": "c2f65d56cb883fcf5978b7befb0ae03f1e2102a5ff6c5b0e55b073e7458a74c9",
     "expansion_bind.goose": "62d8481e7843b17ec4faa595cc468edabf80aa1bd61f639eef7763ee3c52c8ca",
     "guide.goose": "02a1184d5fac0d9b8ecdb50276e2b7e33e121654e11ebb33efbeb73524d63308",
     "lexer.goose": "f33c72e576dc2d8af0ee7d5fab97f4ce8bcd0fa5b3e2da0030c922276a1dfc51",
@@ -37,7 +37,7 @@
   },
   "stdlib_sha256": {
     "base64.goose": "fa1111ce46e9534311f825880dbd2988953430aeb3f1f52d8f0eaecbbc298a61",
-    "binary.goose": "28fe260195b4f89b879dd012577b32dbf308ea1a8b3929dcf1e34e4b66df3b56",
+    "binary.goose": "169b34c6eefb90ab5c1dc3fdb8f90f3bd54291c1cfb74e01e49684707aaaaefc",
     "csv.goose": "a49b0647f4a2f8ca36170e5a184ab6c6e505492434d0a10a5e05127e96da61ba",
     "dictionary.goose": "fb39f896731faf3799e81727f7261849a62bdfbdc92d5fdbc36405a85830f322",
     "exception.goose": "093863eda5433176750182b597aa6760a93808d86b0c9b713681443d2fb29160",
@@ -78,9 +78,9 @@
   "goose_optimization": 2,
   "proof": {
     "fixed_point": true,
-    "parent_seed_c_sha256": "bbe5fedd8baf1bef31254755b42730bfb5aeedf4cc362c3efa0b508521a13176",
-    "stage1_c_sha256": "a0a71512d8b36d833d991d6b8c3fdd3f2064029dd14885ee837c9ffbdd213814",
-    "stage2_c_sha256": "a0a71512d8b36d833d991d6b8c3fdd3f2064029dd14885ee837c9ffbdd213814"
+    "parent_seed_c_sha256": "a0a71512d8b36d833d991d6b8c3fdd3f2064029dd14885ee837c9ffbdd213814",
+    "stage1_c_sha256": "c5ba92fa99d46ca1630167df4241c601ce434aec36e47a989f8e4833e989c85e",
+    "stage2_c_sha256": "c5ba92fa99d46ca1630167df4241c601ce434aec36e47a989f8e4833e989c85e"
   },
   "note": "Final two C generations match. This seed is generated without a C++ compiler."
 }

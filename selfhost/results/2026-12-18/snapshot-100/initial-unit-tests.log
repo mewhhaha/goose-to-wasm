@@ -1,0 +1,137 @@
+.......................................................FFFFFF...F...............................................................................................................................................................................................................................
+======================================================================
+FAIL: test_runner_modes_with_wasm_direct (tests.test_cli_outputs.AotAndRunnerCliTests.test_runner_modes_with_wasm_direct) (runner='winch')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/mewhhaha/.cache/gs-speed/scans78/tests/test_cli_outputs.py", line 2993, in test_runner_modes_with_wasm_direct
+    self.assertEqual((res.returncode, res.stdout.strip()), (0, "385"), res.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (1, '') != (0, '385')
+
+First differing element 0:
+1
+0
+
+- (1, '')
++ (0, '385') : goosew: goose-wasmtime not found for --runner wasmtime|winch; build host/rust or place goose-wasmtime on PATH
+
+
+======================================================================
+FAIL: test_runner_modes_with_wasm_direct (tests.test_cli_outputs.AotAndRunnerCliTests.test_runner_modes_with_wasm_direct) (runner='wasmtime')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/mewhhaha/.cache/gs-speed/scans78/tests/test_cli_outputs.py", line 2993, in test_runner_modes_with_wasm_direct
+    self.assertEqual((res.returncode, res.stdout.strip()), (0, "385"), res.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (1, '') != (0, '385')
+
+First differing element 0:
+1
+0
+
+- (1, '')
++ (0, '385') : goosew: goose-wasmtime not found for --runner wasmtime|winch; build host/rust or place goose-wasmtime on PATH
+
+
+======================================================================
+FAIL: test_runner_modes_with_wasm_direct (tests.test_cli_outputs.AotAndRunnerCliTests.test_runner_modes_with_wasm_direct) (runner='wtime-aot')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/mewhhaha/.cache/gs-speed/scans78/tests/test_cli_outputs.py", line 2993, in test_runner_modes_with_wasm_direct
+    self.assertEqual((res.returncode, res.stdout.strip()), (0, "385"), res.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (1, '') != (0, '385')
+
+First differing element 0:
+1
+0
+
+- (1, '')
++ (0, '385') : goosew: goose-wtime-aot not found for --runner wtime-aot|wtime-aot-fast; build host/wtime-aot or place goose-wtime-aot on PATH
+
+
+======================================================================
+FAIL: test_runner_modes_with_wasm_direct (tests.test_cli_outputs.AotAndRunnerCliTests.test_runner_modes_with_wasm_direct) (runner='wtime-aot-fast')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/mewhhaha/.cache/gs-speed/scans78/tests/test_cli_outputs.py", line 2993, in test_runner_modes_with_wasm_direct
+    self.assertEqual((res.returncode, res.stdout.strip()), (0, "385"), res.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (1, '') != (0, '385')
+
+First differing element 0:
+1
+0
+
+- (1, '')
++ (0, '385') : goosew: goose-wtime-aot not found for --runner wtime-aot|wtime-aot-fast; build host/wtime-aot or place goose-wtime-aot on PATH
+
+
+======================================================================
+FAIL: test_runner_modes_with_wasm_direct (tests.test_cli_outputs.AotAndRunnerCliTests.test_runner_modes_with_wasm_direct) (runner='wtime')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/mewhhaha/.cache/gs-speed/scans78/tests/test_cli_outputs.py", line 2993, in test_runner_modes_with_wasm_direct
+    self.assertEqual((res.returncode, res.stdout.strip()), (0, "385"), res.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (1, '') != (0, '385')
+
+First differing element 0:
+1
+0
+
+- (1, '')
++ (0, '385') : goosew: goose-wtime not found for --runner wtime; build host/wtime or place goose-wtime on PATH
+
+
+======================================================================
+FAIL: test_runner_modes_with_wasm_direct (tests.test_cli_outputs.AotAndRunnerCliTests.test_runner_modes_with_wasm_direct)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/mewhhaha/.cache/gs-speed/scans78/tests/test_cli_outputs.py", line 3008, in test_runner_modes_with_wasm_direct
+    self.assertEqual((res_node.returncode, res_node.stdout.strip()), (0, "385"), res_node.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (1, '') != (0, '385')
+
+First differing element 0:
+1
+0
+
+- (1, '')
++ (0, '385') : goosew: scripts/run_wasm.mjs not found for --runner node
+
+
+======================================================================
+FAIL: test_driver_default_run_shared_and_option_diagnostic (tests.test_cli_outputs.AuditRegressionTests.test_driver_default_run_shared_and_option_diagnostic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/mewhhaha/.cache/gs-speed/scans78/tests/test_cli_outputs.py", line 1828, in test_driver_default_run_shared_and_option_diagnostic
+    self.assertEqual((external_cwd.returncode, external_cwd.stdout), (0, "sum=140\n"), external_cwd.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (1, '') != (0, 'sum=140\n')
+
+First differing element 0:
+1
+0
+
+- (1, '')
++ (0, 'sum=140\n') : goosew: no Wasm runner found for --run; set GOOSE_WASM_HOST, pass --runner, or pass --target c --run
+
+
+Slowest test durations
+----------------------------------------------------------------------
+24.289s    test_compiler_compiles_itself (tests.test_cli_outputs.WasmMemory64.test_compiler_compiles_itself)
+13.129s    test_units_match_one_translation_unit (tests.test_native_units.NativeUnits.test_units_match_one_translation_unit)
+8.336s     test_direct_wasm_v2026_5_features (tests.test_v2026_5.GooseV2026_5Parity.test_direct_wasm_v2026_5_features)
+6.622s     test_same_outputs (tests.test_cli_outputs.WasmHostedCompiler.test_same_outputs)
+6.528s     test_runtime_divisors_and_exact_operand_order (tests.test_dynamic_remainder.DynamicRemainder.test_runtime_divisors_and_exact_operand_order)
+6.404s     test_varint_growth_and_rebinding_survive_continue (tests.test_loop_ordinals.LoopOrdinals.test_varint_growth_and_rebinding_survive_continue)
+6.402s     test_more_than_32_bits_of_elements (tests.test_cli_outputs.WasmMemory64.test_more_than_32_bits_of_elements)
+6.139s     test_varint_cursor_exits_and_slice_rebinding (tests.test_loop_ordinals.LoopOrdinals.test_varint_cursor_exits_and_slice_rebinding)
+5.867s     test_other_integer_widths_unsigned_and_literals (tests.test_dynamic_remainder.DynamicRemainder.test_other_integer_widths_unsigned_and_literals)
+5.692s     test_exits_and_mutating_conditions_keep_the_original_loop (tests.test_descending_while.DescendingWhile.test_exits_and_mutating_conditions_keep_the_original_loop)
+
+----------------------------------------------------------------------
+Ran 283 tests in 266.087s
+
+FAILED (failures=7)
