@@ -48,7 +48,7 @@ int main(int argc,char **argv) {
     encoded(cell,cell+16,0,1,0,zero,sizeof zero);
     encoded(cell,cell+16,g_ref(cell+64),0,0,forward,sizeof forward);
     encoded(cell,cell+16,g_ref(cell-65),0,0,backward,sizeof backward);
-    encoded(cell,cell+16,g_ref(arena+16),0,g_ref(arena)-1,pool_byte,sizeof pool_byte);
+    encoded(cell,cell+16,g_ref(arena+16),0,(GRef)((uintptr_t)arena-1),pool_byte,sizeof pool_byte);
     encoded(cell,cell+16,(GRef)(uintptr_t)UINT64_C(0x8000000000000001),0,(GRef)(uintptr_t)1,high,sizeof high);
 
     /* Independent one-way bytes: pool offsets use unsigned ULEB128. */

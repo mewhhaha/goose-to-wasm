@@ -20,26 +20,29 @@ int main(int argc,char **argv) {
     for(int width=1;width<=8;width*=2) {
         int bits=width*8;uint64_t maximum=INT64_MAX;
         if(width<8)maximum=(UINT64_C(1)<<(bits-1))-1;
-        GRef up=cell+(uintptr_t)maximum;
-        if(up>=cell){g_relative_store(cell,up,width,0,0,"relative test",1);assert(g_relative_load(cell,width,0,0)==up);}
+        uintptr_t base=(uintptr_t)cell;
+        uintptr_t up_addr=base+(uintptr_t)maximum;
+        if(up_addr>=base){GRef up=(GRef)up_addr;g_relative_store(cell,up,width,0,0,"relative test",1);assert(g_relative_load(cell,width,0,0)==up);}
         uint64_t minimum=UINT64_C(1)<<63;if(width<8)minimum=UINT64_C(1)<<(bits-1);
-        GRef down=cell-(uintptr_t)minimum;
-        if(down<=cell){g_relative_store(cell,down,width,0,0,"relative test",1);assert(g_relative_load(cell,width,0,0)==down);}
+        uintptr_t down_addr=base-(uintptr_t)minimum;
+        if(down_addr<=base){GRef down=(GRef)down_addr;g_relative_store(cell,down,width,0,0,"relative test",1);assert(g_relative_load(cell,width,0,0)==down);}
         g_relative_store(cell,0,width,1,0,"relative test",1);assert(!g_relative_load(cell,width,1,0));
         g_relative_store(cell,cell,width,0,0,"relative test",1);assert(g_relative_load(cell,width,0,0)==cell);
         rejected(cell,cell,width,1,0);
-        if(width<8){rejected(cell,cell+(uintptr_t)maximum+1,width,0,0);rejected(cell,cell-(uintptr_t)minimum-1,width,0,0);}
+        if(width<8){rejected(cell,(GRef)(base+(uintptr_t)maximum+1),width,0,0);rejected(cell,(GRef)(base-(uintptr_t)minimum-1),width,0,0);}
         assert(bytes[8]==0xa5 && bytes[9+width]==0xa5);
         memset(bytes+9,0xa5,8);
     }
     uint64_t negative=UINT64_C(1)<<63;memcpy(g_address(cell),&negative,8);
-    assert(g_relative_load(cell,8,0,0)==cell+(uintptr_t)negative);
+    assert((uintptr_t)g_relative_load(cell,8,0,0)==(uintptr_t)cell+(uintptr_t)negative);
     GRef pool=cell-1;
+    uintptr_t pool_addr=(uintptr_t)pool;
     for(int width=1;width<=4;width*=2) {
         uint64_t maximum=(UINT64_C(1)<<(width*8))-1;
-        g_relative_store(cell,pool+(uintptr_t)maximum,width,1,pool,"relative test",1);
-        assert(g_relative_load(cell,width,1,pool)==pool+(uintptr_t)maximum);
-        rejected(cell,pool+(uintptr_t)maximum+1,width,1,pool);
+        GRef hi=(GRef)(pool_addr+(uintptr_t)maximum);
+        g_relative_store(cell,hi,width,1,pool,"relative test",1);
+        assert(g_relative_load(cell,width,1,pool)==hi);
+        rejected(cell,(GRef)(pool_addr+(uintptr_t)maximum+1),width,1,pool);
         g_relative_store(cell,pool+1,width,1,pool,"relative test",1);assert(g_relative_load(cell,width,1,pool)==pool+1);
     }
     puts("native relative cells ok");return 0;
