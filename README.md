@@ -8,15 +8,15 @@
 
 ## Benchmarks
 
-**Our benchmark is the compiler itself.** `goosew` is written in Goose and spans [82,100 lines across 27 files](bench/results/2026-12-17/self-build-98/README.md). We built the same source four ways at `-O2` on two GitHub Actions runners, each running Linux with four vCPUs.
+**Our benchmark is the compiler itself.** `goosew` is written in Goose and spans [82,100 lines across 27 files](bench/results/2026-12-20/self-build-101/README.md). We built the same source four ways at `-O2` on GitHub Actions Linux runners with four vCPUs each.
 
-![Time to compile goosew on Xeon and EPYC. Direct Wasm took 403 and 459 ms, wtime-aot took 1.68 and 2.19 s, goosew with Clang took 38.57 and 67.43 s, and upstream Goose took 351.71 and 514.21 s.](bench/charts/self_build_release.svg)
+![Time to compile goosew on Xeon 6973P-C and EPYC 9V45. Direct Wasm took 351.0 and 256.8 ms, wtime-aot took 1.64 and 1.38 s, goosew with Clang took 33.34 and 29.00 s, and upstream Goose took 350.26 and 270.57 s.](bench/charts/self_build_release.svg)
 
-With the v2026.6-9 Linux download, Direct Wasm built a portable Wasm64 module **872× faster on Xeon** and **1,120× faster on EPYC** than upstream Goose built a native executable. For native Linux x64 output, `goosew` with wtime-aot was **210× and 235× faster**, respectively.
+With a verified PGO Linux build of `main` (`02b015b7`), Direct Wasm built a portable Wasm64 module **998× faster on Xeon 6973P-C** (`351.0 ms`) and **1,054× faster on EPYC 9V45** (`256.8 ms`) than upstream Goose built a native executable — and **1,179×** on Xeon 8370C (`375.2 ms`) and **1,307×** on EPYC 9V74 (`294.8 ms`) across two additional runners from the same workflow (single-core `--jobs 1` Direct Wasm took `381.0–545.5 ms`, or **642–867×**). For native Linux x64 output, `goosew` with wtime-aot was **213× and 197× faster** on Xeon 6973P-C and EPYC 9V45, respectively.
 
-We timed 12 builds each for Direct Wasm and wtime-aot and three for `goosew` with Clang. Each median is compared with one upstream Goose build on the same runner. The resulting compilers all reproduced the same reference Wasm module.
+We timed 12 builds each for Direct Wasm (`--jobs auto` and `--jobs 1`) and wtime-aot and three for `goosew` with Clang. Each median is compared with one upstream Goose build on the same runner. The resulting compilers all reproduced the same reference Wasm module.
 
-[Measurements and reproduction steps](bench/results/2026-12-17/self-build-98/README.md) · [All performance charts](bench/RESULTS.md) · [Program runtime](bench/RESULTS.md#program-runtime)
+[Measurements and reproduction steps](bench/results/2026-12-20/self-build-101/README.md) · [All performance charts](bench/RESULTS.md) · [Program runtime](bench/RESULTS.md#program-runtime)
 
 <details>
 <summary><strong>More benchmarks</strong> · earlier releases, large inputs, portable builds and examples</summary>

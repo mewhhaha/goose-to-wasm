@@ -2,7 +2,7 @@
 
 [Current charts and source data](RESULTS.md) · [Benchmark and release archive](ARCHIVE.md)
 
-The [four-way self-build](results/2026-12-17/self-build-98/README.md) compares Direct Wasm, `goosew` with wtime-aot, `goosew` with Clang and upstream Goose on the same large Goose project.
+The [four-way self-build](results/2026-12-20/self-build-101/README.md) compares Direct Wasm (`--jobs auto` and `--jobs 1`), `goosew` with wtime-aot, `goosew` with Clang and upstream Goose on the same large Goose project across four GitHub Actions runners.
 
 Use the [compiler profiler and paired benchmark](COMPILE_LAB.md) to find hot functions, inspect overlapping phases and test a change on the frozen Direct Wasm64 build. The [Snapshot 97 workload refresh](results/2026-12-17/v2026.6-8/README.md) covers targets, examples, large inputs and the experimental portable compiler.
 

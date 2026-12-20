@@ -2,6 +2,10 @@
 
 [Current charts](RESULTS.md) · [Benchmark methods](README.md) · [All benchmark files](results/) · [All release files](../selfhost/results/)
 
+## December 20, 2026
+
+- [`02b015b7` PGO self-build across four GitHub Actions runners (Xeon 6973P-C, EPYC 9V45, Xeon 8370C, EPYC 9V74) with Direct Wasm (`--jobs auto` and `--jobs 1`), wtime-aot, Clang and upstream Goose](results/2026-12-20/self-build-101/README.md)
+
 ## December 18, 2026
 
 - [Snapshot 100 release qualification](../selfhost/results/2026-12-18/snapshot-100/README.md)

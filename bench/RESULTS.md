@@ -10,7 +10,7 @@ Times are medians unless noted. Paired diagonal cuts mark a skipped range on an 
 
 ### Compiling goosew with four toolchains
 
-The [Snapshot 98 self-build](results/2026-12-17/self-build-98/README.md) compares the published Linux `goosew` v2026.6-9 with upstream Goose v2026.6 on 82,100 lines of Goose. Each runner built the same source at `-O2`. Direct Wasm produces a portable Wasm64 module. The other three paths produce native Linux x64 executables. Each resulting compiler rebuilt an identical reference module.
+The [December 20 self-build](results/2026-12-20/self-build-101/README.md) compares a verified PGO Linux build of `goosew` (`02b015b7`) with upstream Goose v2026.6 on 82,100 lines of Goose across four GitHub Actions runners (`Xeon 6973P-C`, `EPYC 9V45`, `Xeon 8370C`, and `EPYC 9V74`). Each runner built the same source at `-O2`. Direct Wasm produces a portable Wasm64 module (`256.8–375.2 ms`, **998–1,307×**; single-core `--jobs 1` `381.0–545.5 ms`, **642–867×**). The other three paths produce native Linux x64 executables. Each resulting compiler rebuilt an identical reference module. The earlier [Snapshot 98 self-build](results/2026-12-17/self-build-98/README.md) remains archived for comparison.
 
 ![Time to compile goosew with four compiler paths on two Linux runners](charts/self_build_release.svg)
 

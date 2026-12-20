@@ -224,10 +224,15 @@ def direct_baseline():
 
 def self_build_release():
     """Compare four build paths on each guest using its own upstream reference."""
-    root = RELEASE.parent / "self-build-98"
+    root = BENCH / "results/2026-12-20/self-build-101"
     hosts = []
-    for i, cpu, label in [(1, "Intel(R) Xeon(R) 6975P-C", "Xeon 6975P-C"),
-                          (2, "AMD EPYC 7763 64-Core Processor", "EPYC 7763")]:
+    runners = [
+        (1, "Intel(R) Xeon(R) 6973P-C", "Xeon 6973P-C"),
+        (2, "AMD EPYC 9V45 96-Core Processor", "EPYC 9V45"),
+        (3, "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz", "Xeon 8370C"),
+        (4, "AMD EPYC 9V74 80-Core Processor", "EPYC 9V74"),
+    ]
+    for i, cpu, label in runners:
         data = read(root / f"goosew-{i}.json")
         if data["cpu"] != cpu:
             raise ValueError(f"Unexpected CPU for {label}")
@@ -238,13 +243,15 @@ def self_build_release():
                 data["direct_rebuilt"] == data["aot_rebuilt"] == ref["rebuilt_sha256"]):
             raise ValueError(f"Different Clang or rebuilt compiler output on guest {i}")
         builds = [b for pair in data["trials"] if pair["accepted"] for b in pair["builds"]]
+        j1 = [t["build"]["wall"] for t in data.get("single_core_trials", []) if t["accepted"]]
         clang = [r["trials"][0] for r in data["clang_builds"] if r["accepted"]]
         if any(c["mode"] != "runtime" or c["wasm"] != ref["rebuilt_sha256"] for c in clang):
             raise ValueError(f"Invalid native rebuild on guest {i}")
         samples = [[b["wall"] for b in builds if b["target"] == target] for target in ("wasm-direct", "aot-x64")]
-        if list(map(len, samples)) != [12, 12] or len(clang) != 3:
+        if list(map(len, samples)) != [12, 12] or len(j1) != 12 or len(clang) != 3:
             raise ValueError(f"Incomplete self-build comparison on guest {i}")
-        hosts.append((label, [*map(median, samples), median(c["wall"] for c in clang), ref["wall"]]))
+        if i <= 2:
+            hosts.append((label, [*map(median, samples), median(c["wall"] for c in clang), ref["wall"]]))
 
     rows = [("Direct Wasm", "goosew → Wasm64"), ("goosew + wtime-aot", "Linux x64"),
             ("goosew + Clang", "Linux x64"), ("Upstream Goose", "Clang · Linux x64")]
