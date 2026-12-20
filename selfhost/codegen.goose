@@ -349,7 +349,7 @@ inline fn cg_control(f: CgBody&, opcode: i64) {
         f.frame_live_here = (saved & 1) != 0;
         f.region_live_here = (saved & 2) != 0;
     }
-    cg_record(f, opcode, 0);
+    if opcode != 0x00 && opcode != 0x0f { cg_record(f, opcode, 0); }
     wb_byte(f.code, opcode);
 }
 fn cg_save(f: CgBody&, wasm_type: i64) -> i64 {
@@ -13355,6 +13355,7 @@ fn cg_emit_batch_bodies(p: Program&, m: CgModule&, buckets: WasmBatchOut[:], beg
     var rw_frames: WbFrame[>..] = []; var rw_undo: i32[>..] = []; var rw_covers: i32[>..] = []; var rw_active_loops: i32[>..] = [];
     var rw_head: i32[>..] = []; var rw_kinds: i64[>..] = [];
     var rw_ends: i32[>..] = [];
+    var rw_pairs: i32[>..] = []; var rw_bmin: i32[>..] = [];
     var rw_epoch: i32 = 1;
     let wc = watch_cache;
     for b in begin..end {
@@ -13389,7 +13390,7 @@ fn cg_emit_batch_bodies(p: Program&, m: CgModule&, buckets: WasmBatchOut[:], beg
                 reuse: WbReuseScratch {
                     locals: rw_locals,
                     loop_end: rw_loop_end, frames: rw_frames, undo: rw_undo, covers: rw_covers, active_loops: rw_active_loops,
-                    head: rw_head, kinds: rw_kinds, ends: rw_ends,
+                    head: rw_head, kinds: rw_kinds, ends: rw_ends, pairs: rw_pairs, bmin: rw_bmin,
                     epoch: rw_epoch,
                 },
             };
@@ -13428,6 +13429,7 @@ fn cg_emit_user_bodies(p: Program&, m: CgModule&, bodies: u8[>..]&, buckets: Was
     var rw_frames: WbFrame[>..] = []; var rw_undo: i32[>..] = []; var rw_covers: i32[>..] = []; var rw_active_loops: i32[>..] = [];
     var rw_head: i32[>..] = []; var rw_kinds: i64[>..] = [];
     var rw_ends: i32[>..] = [];
+    var rw_pairs: i32[>..] = []; var rw_bmin: i32[>..] = [];
     var emit_scratch = CgEmitScratch {
         events: sc_events, code: sc_code, body: sc_body, locals: sc_locals, addresses: sc_addresses,
         labels: sc_labels, exits: sc_exits, results: sc_results, destinations: sc_destinations,
@@ -13438,7 +13440,7 @@ fn cg_emit_user_bodies(p: Program&, m: CgModule&, bodies: u8[>..]&, buckets: Was
         reuse: WbReuseScratch {
             locals: rw_locals,
             loop_end: rw_loop_end, frames: rw_frames, undo: rw_undo, covers: rw_covers, active_loops: rw_active_loops,
-            head: rw_head, kinds: rw_kinds, ends: rw_ends,
+            head: rw_head, kinds: rw_kinds, ends: rw_ends, pairs: rw_pairs, bmin: rw_bmin,
         },
     };
     let body: u8[>..]& = emit_scratch.body;
@@ -14910,6 +14912,7 @@ fn cg_ws_splice_emit_bodies(p: Program&, store: const CgWsModuleStore&, edited_i
         var rw_loop_end: i32[>..] = []; var rw_frames: WbFrame[>..] = []; var rw_undo: i32[>..] = [];
         var rw_covers: i32[>..] = []; var rw_active_loops: i32[>..] = []; var rw_head: i32[>..] = [];
         var rw_kinds: i64[>..] = []; var rw_ends: i32[>..] = [];
+        var rw_pairs: i32[>..] = []; var rw_bmin: i32[>..] = [];
         var emit_scratch = CgEmitScratch {
             events: sc_events, code: sc_code, body: sc_body, locals: sc_locals, addresses: sc_addresses,
             labels: sc_labels, exits: sc_exits, results: sc_results, destinations: sc_destinations,
@@ -14920,7 +14923,7 @@ fn cg_ws_splice_emit_bodies(p: Program&, store: const CgWsModuleStore&, edited_i
             reuse: WbReuseScratch {
                 locals: rw_locals,
                 loop_end: rw_loop_end, frames: rw_frames, undo: rw_undo, covers: rw_covers, active_loops: rw_active_loops,
-                head: rw_head, kinds: rw_kinds, ends: rw_ends,
+                head: rw_head, kinds: rw_kinds, ends: rw_ends, pairs: rw_pairs, bmin: rw_bmin,
             },
         };
         var resolved: i64[>..] = [];
