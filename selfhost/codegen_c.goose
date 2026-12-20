@@ -1017,7 +1017,7 @@ fn cc_pool_origins(p: Program&, out: u8[>..]&, used_types: const i32[:], definit
         if !definitions { cc_text(out, ";\n"); continue; }
         cc_text(out, "{GRef base=g_ref(&"); cc_id(out, "g_s", t.pool); cc_text(out, ");\n"); var array = p.symbols[t.pool].type_id;
         while cc_kind(p, array) == TY_REF { cc_text(out, "memcpy(&base,g_address(base),sizeof base);\n"); array = p.types[array].element; }
-        cc_text(out, "return g_element(base,"); cc_array_args(p, out, array); cc_text(out, ",0,1)-(uintptr_t)1;}\n");
+        cc_text(out, "return (GRef)((uintptr_t)g_element(base,"); cc_array_args(p, out, array); cc_text(out, ",0,1)-(uintptr_t)1);}\n");
     }
 }
 fn cc_relative_check(p: Program&, f: CcBody&, value: i64, type_id: i64, node: i64) {
@@ -2385,7 +2385,7 @@ recursive fn cc_default(p: Program&, f: CcBody&, type_id: i64) -> i64 {
     let result = cc_temp(p, f, type_id); if result < 0 { return -1; }
     let t: const Type& = p.types[type_id];
     if t.is_coro_state { return result; }
-    if t.kind == TY_SLICE { cc_set(f, result); cc_text(f.out, "(GSlice){(GRef)(uintptr_t)&g_empty_byte,0};\n"); return result; }
+    if t.kind == TY_SLICE { cc_set(f, result); cc_text(f.out, "(GSlice){&g_empty_byte,0};\n"); return result; }
     if t.kind == TY_ARRAY && t.array_kind == A_FIXED {
         let counter = f.serial; f.serial++;
         cc_id(f.out, "for(int64_t g_i", counter); cc_text(f.out, "=0;"); cc_id(f.out, "g_i", counter); cc_text(f.out, "<"); cc_number(f.out, t.count); cc_text(f.out, ";"); cc_id(f.out, "g_i", counter); cc_text(f.out, "++) {\n");
@@ -3542,7 +3542,7 @@ recursive fn cc_array(p: Program&, f: CcBody&, node: i64) -> i64 {
     if cc_kind(p, p.nodes[node].type_id) == TY_ARRAY && cc_size_class(p, p.types[p.nodes[node].type_id].element) == 1 { return cc_image_run_array(p, f, node); }
     let n: const Node& = p.nodes[node]; let t: const Type& = p.types[n.type_id]; let result = cc_result_temp(p, f, node, n.type_id);
     if t.kind == TY_SLICE && n.first < 0 && n.right < 0 && n.third < 0 {
-        cc_set(f, result); cc_text(f.out, "(GSlice){(GRef)(uintptr_t)&g_empty_byte,0};\n"); return result;
+        cc_set(f, result); cc_text(f.out, "(GSlice){&g_empty_byte,0};\n"); return result;
     }
     var base: i64 = -1;
     if t.kind == TY_SLICE {
@@ -6182,7 +6182,7 @@ fn cc_split_emit_pool_origin(p: Program&, out: u8[>..]&, sym: i64, definition: b
     cc_text(out, "{GRef base=g_ref(&"); cc_id(out, "g_s", sym); cc_text(out, ");\n");
     var array = p.symbols[sym].type_id;
     while cc_kind(p, array) == TY_REF { cc_text(out, "memcpy(&base,g_address(base),sizeof base);\n"); array = p.types[array].element; }
-    cc_text(out, "return g_element(base,"); cc_array_args(p, out, array); cc_text(out, ",0,1)-(uintptr_t)1;}\n");
+    cc_text(out, "return (GRef)((uintptr_t)g_element(base,"); cc_array_args(p, out, array); cc_text(out, ",0,1)-(uintptr_t)1);}\n");
 }
 
 fn cc_split_emit_image_bound(p: Program&, out: u8[>..]&, sym: i64, definition: bool) {

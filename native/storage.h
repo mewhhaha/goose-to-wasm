@@ -73,11 +73,11 @@ GS_API uint8_t gs_trim_memory(void);
 
 #ifndef G_STORAGE_CORE_TYPES
 #define G_STORAGE_CORE_TYPES 1
-typedef uintptr_t GRef;
+typedef unsigned char *GRef;
 typedef struct GRegion { gs_stack stack; unsigned char *base; int64_t capacity, width; size_t usable; unsigned char *entry; uint64_t high_water; struct GRegion *freelist; int64_t free_count,free_mode; uint64_t keep_gen; struct GPoolBuffer *pool_buffer; } GRegion;
 typedef struct { GRef base; int64_t len; } GSlice;
 typedef struct { unsigned char *data; int64_t len; GRegion *region; } GArray;
-typedef struct GPublication { struct GPublication *parent;uintptr_t source,target; } GPublication;
+typedef struct GPublication { struct GPublication *parent;GRef source,target; } GPublication;
 #endif
 
 /* Only the runtime can reference freelist bytes. Watermarks store offsets
@@ -125,7 +125,7 @@ GS_API GS_NORETURN GS_NOINLINE __attribute__((cold)) void g_index_fail(int64_t i
 GS_API void *g_private_alloc(size_t count, size_t width);
 GS_API void g_private_free(void *p);
 GS_API GS_NOINLINE void g_region_map(GRegion *region);
-GS_API GS_NOINLINE __attribute__((cold)) void g_header_changed_slow(uintptr_t address, GPublication *top);
+GS_API GS_NOINLINE __attribute__((cold)) void g_header_changed_slow(GRef address, GPublication *top);
 GS_API GS_NOINLINE void g_array_place_impl(GRef r, GPublication *top);
 GS_API GS_NOINLINE __attribute__((cold)) void g_reserve_outside(GRef r,int64_t width,int64_t count, GPublication *top);
 GS_API GS_NOINLINE __attribute__((cold)) GRef g_push_slot_slow(GRef r,int kind,int64_t fixed,int prefix,int64_t width, GPublication *top);
@@ -368,29 +368,25 @@ static GS_NOINLINE void g_restore_regions(int64_t base,int64_t count,const GWate
         }
     }
 }
-static GS_INLINE void g_header_changed(uintptr_t address) {
+static GS_INLINE void g_header_changed(GRef address) {
     if(__builtin_expect(!g_publication_top,1))return;
     g_header_changed_slow(address, g_publication_top);
 }
-static GS_INLINE void g_map_header(GPublication *link,uintptr_t source,uintptr_t target) {
+static GS_INLINE void g_map_header(GPublication *link,GRef source,GRef target) {
     if(source==target)return;
     *link=(GPublication){g_publication_top,source,target};g_publication_top=link;
 }
-#define g_ref(p) ((GRef)(uintptr_t)(p))
-#define g_ptr(r) ((unsigned char *)(uintptr_t)(r))
-static GS_INLINE unsigned char *g_address(GRef ref) { if(__builtin_expect(!ref,0))g_panic("null reference");return (unsigned char *)(uintptr_t)ref; }
+#define g_ref(p) ((GRef)(p))
+#define g_ptr(r) (r)
+static GS_INLINE unsigned char *g_address(GRef ref) { if(__builtin_expect(!ref,0))g_panic("null reference");return ref; }
 static GS_INLINE GRegion *g_array_region(GRef header) {
     GRegion *reg;memcpy(&reg,g_address(header)+offsetof(GArray,region),sizeof reg);return reg;
 }
 static GS_INLINE GRef g_offset(GRef ref,int64_t offset) {
     if(__builtin_expect(offset<0,0))g_panic("negative reference offset");
-    if(__builtin_expect(!ref && offset,0))g_panic("null reference");
-#if defined(__OPTIMIZE__) && (defined(__GNUC__) || defined(__clang__)) && !defined(__TINYC__)
-    unsigned char *base=(unsigned char *)(uintptr_t)ref;
-    size_t bytes=__builtin_object_size(base,2);
-    if(ref && bytes && (uint64_t)offset<=bytes)return g_ref(base+offset);
-#endif
-    return ref+(uintptr_t)offset;
+    if(!offset)return ref;
+    if(__builtin_expect(!ref,0))g_panic("null reference");
+    return ref+(size_t)offset;
 }
 #define g_owner(r) (r)
 static GS_INLINE GRef g_moving(GRef root,int64_t offset) {
@@ -425,15 +421,15 @@ static GS_INLINE int64_t g_cap(GRef r,int kind,int64_t fixed) {
 static GS_INLINE GRef g_element_unchecked_ptr(unsigned char *p,int kind,int64_t fixed,int prefix,int64_t width,int64_t index) {
     if(kind==3 || kind==4) {
         unsigned char *base=((const GArray *)p)->data;
-        if(!width) return base?(GRef)(uintptr_t)base:(GRef)(uintptr_t)&g_empty_byte;
-        return (GRef)(uintptr_t)(base+(uint64_t)index*(uint64_t)width);
+        if(!width) return base?base:&g_empty_byte;
+        return base+(uint64_t)index*(uint64_t)width;
     }
-    if(kind==5) { return ((const GSlice *)p)->base+(uintptr_t)((uint64_t)index*(uint64_t)width); }
-    if(kind==0) return (GRef)(uintptr_t)(p+(uint64_t)index*(uint64_t)width);
+    if(kind==5) { return ((const GSlice *)p)->base+(uint64_t)index*(uint64_t)width; }
+    if(kind==0) return p+(uint64_t)index*(uint64_t)width;
     int64_t bytes=prefix;
     if(kind==1 && !bytes)bytes=gs_uleb_size(p);
     if(kind==2 && fixed<0)bytes=8;
-    return (GRef)(uintptr_t)(p+(uint64_t)bytes+(uint64_t)index*(uint64_t)width);
+    return p+(uint64_t)bytes+(uint64_t)index*(uint64_t)width;
 }
 static GS_INLINE GRef g_element_unchecked(GRef r,int kind,int64_t fixed,int prefix,int64_t width,int64_t index) {
     return g_element_unchecked_ptr(g_address(r),kind,fixed,prefix,width,index);
@@ -446,18 +442,18 @@ static GS_INLINE GRef g_element_at_ptr(unsigned char *p,int kind,int64_t fixed,i
         int64_t len=((const GArray *)p)->len;
         if(__builtin_expect(allow_end?((uint64_t)index>(uint64_t)len):((uint64_t)index>=(uint64_t)len),0)) g_index_fail(index,len,file,line);
         unsigned char *data=((const GArray *)p)->data;
-        if(!width) return data?(GRef)(uintptr_t)data:(GRef)(uintptr_t)&g_empty_byte;
-        if(allow_end && !data) return (GRef)(uintptr_t)&g_empty_byte;
-        return (GRef)(uintptr_t)(data+(uint64_t)index*(uint64_t)width);
+        if(!width) return data?data:&g_empty_byte;
+        if(allow_end && !data) return &g_empty_byte;
+        return data+(uint64_t)index*(uint64_t)width;
     }
     if(kind==5) {
         int64_t len=((const GSlice *)p)->len;
         if(__builtin_expect(allow_end?((uint64_t)index>(uint64_t)len):((uint64_t)index>=(uint64_t)len),0)) g_index_fail(index,len,file,line);
-        return ((const GSlice *)p)->base+(uintptr_t)((uint64_t)index*(uint64_t)width);
+        return ((const GSlice *)p)->base+(uint64_t)index*(uint64_t)width;
     }
     if(kind==0) {
         if(__builtin_expect(allow_end?((uint64_t)index>(uint64_t)fixed):((uint64_t)index>=(uint64_t)fixed),0)) g_index_fail(index,fixed,file,line);
-        return (GRef)(uintptr_t)(p+(uint64_t)index*(uint64_t)width);
+        return p+(uint64_t)index*(uint64_t)width;
     }
     int64_t len=g_len_ptr(p,kind,fixed,prefix);
     if(__builtin_expect(allow_end?((uint64_t)index>(uint64_t)len):((uint64_t)index>=(uint64_t)len),0)) g_index_fail(index,len,file,line);
@@ -465,7 +461,7 @@ static GS_INLINE GRef g_element_at_ptr(unsigned char *p,int kind,int64_t fixed,i
     if(kind==1 && !bytes)bytes=gs_uleb_size(p);
     if(kind==2 && fixed<0)bytes=8;
     if(__builtin_expect(width && index>(INT64_MAX-bytes)/width,0))g_panic("array offset overflow");
-    return (GRef)(uintptr_t)(p+(uint64_t)bytes+(uint64_t)index*(uint64_t)width);
+    return p+(uint64_t)bytes+(uint64_t)index*(uint64_t)width;
 }
 static GS_INLINE GRef g_element_at(GRef r,int kind,int64_t fixed,int prefix,int64_t width,int64_t index,int allow_end,const char *file,int line) {
     return g_element_at_ptr(g_address(r),kind,fixed,prefix,width,index,allow_end,file,line);
@@ -488,7 +484,7 @@ static GS_INLINE GSlice g_view(GRef r,int kind,int64_t fixed,int prefix,int64_t 
         unsigned char *data; int64_t len;
         memcpy(&data,p+offsetof(GArray,data),sizeof data);
         memcpy(&len,p+offsetof(GArray,len),sizeof len);
-        GRef base=data?(GRef)(uintptr_t)data:(GRef)(uintptr_t)&g_empty_byte;
+        GRef base=data?data:&g_empty_byte;
         return (GSlice){base,len};
     }
     if(kind==5) { GSlice s; memcpy(&s,p,sizeof s); return s; }
@@ -563,7 +559,7 @@ static GS_INLINE GRef g_push_slot_ptr(unsigned char *hp,GRef r,int kind,int64_t 
             if(nused>reg->high_water)reg->high_water=nused;
 #endif
             g_header_changed(r);
-            return (GRef)(uintptr_t)dst;
+            return dst;
         }
     }
     return g_push_slot_slow(r,kind,fixed,prefix,width,g_publication_top);
@@ -593,7 +589,7 @@ static GS_INLINE GRef g_push_ptr(unsigned char *hp,GRef r,int kind,int64_t fixed
                 if(nused>reg->high_water)reg->high_water=nused;
                 memcpy(hp,&a,sizeof a);
                 g_header_changed(r);
-                return (GRef)(uintptr_t)dst;
+                return dst;
             }
         }
     }

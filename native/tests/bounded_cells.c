@@ -20,8 +20,8 @@ static void rejects(int operation) {
     pid_t child=fork();assert(child>=0);
     if(!child) {
         uint8_t bytes[]={0x80,0x01,0x5a};
-        if(operation==0){CellCursor c={bytes,bytes+1};read_cell(&c,0,1);}
-        if(operation==1)g_relative_var_store(g_ref(bytes),bytes+1,322,0,1,__FILE__,__LINE__);
+        if(operation==0){CellCursor c={bytes,bytes+1};read_cell(&c,0,(GRef)(uintptr_t)1);}
+        if(operation==1)g_relative_var_store(g_ref(bytes),bytes+1,(GRef)(uintptr_t)322,0,(GRef)(uintptr_t)1,__FILE__,__LINE__);
         if(operation==3)g_relative_cell_skip(bytes,bytes+1,2);
         if(operation==4)g_relative_cell_skip(bytes,bytes+3,-1);
         if(operation==5)g_relative_cell_skip(bytes,bytes+1,0);
@@ -38,12 +38,12 @@ int main(int argc,char **argv) {
     const uint8_t expected[]={0x81,0x01,0xc1,0x02,0x5a};
     uint8_t image[32];memset(image,0xa5,sizeof image);
     uint8_t *at=image+gs_zig_write(image,-65);
-    at=g_relative_var_store(g_ref(at),image+sizeof image,322,0,1,__FILE__,__LINE__);
+    at=g_relative_var_store(g_ref(at),image+sizeof image,(GRef)(uintptr_t)322,0,(GRef)(uintptr_t)1,__FILE__,__LINE__);
     *at++=0x5a;assert(at==image+sizeof expected && !memcmp(image,expected,sizeof expected));
     assert(*at==0xa5); /* No GVarRelative extent/control bytes in this image. */
     assert(gs_zig_read(expected)==-65);
     CellCursor r={expected+2,expected+sizeof expected};
-    assert(read_cell(&r,0,1)==322 && r.at==expected+4 && *r.at==0x5a);
+    assert(read_cell(&r,0,(GRef)(uintptr_t)1)==(GRef)(uintptr_t)322 && r.at==expected+4 && *r.at==0x5a);
     assert(g_relative_var_skip(expected+2,expected+sizeof expected)==r.at);
 
     /* A backward self offset is measured from the actual receiving cell. */
@@ -55,7 +55,7 @@ int main(int argc,char **argv) {
 
     /* Optional null consumes one canonical byte and leaves the next field. */
     uint8_t absent[]={0,0x73};CellCursor empty={absent,absent+1};
-    assert(read_cell(&empty,1,1)==0 && empty.at==absent+1 && *empty.at==0x73);
+    assert(read_cell(&empty,1,(GRef)(uintptr_t)1)==0 && empty.at==absent+1 && *empty.at==0x73);
     assert(g_relative_cell_skip(expected+2,expected+sizeof expected,0)==expected+4);
     assert(g_relative_cell_skip(expected+2,expected+4,2)==expected+4);
     for(int i=0;i<7;i++)rejects(i);

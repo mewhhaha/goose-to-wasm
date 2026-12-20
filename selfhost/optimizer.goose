@@ -122,7 +122,7 @@ root struct OptDependencyCache {
     watches: OptDepWatch[>..] = [],
 }
 struct OptBodyResult { first: i64 = 0, end: i64 = 0, needs_serial: bool = true }
-fn opt_grow_fill<T>(dst: T[>..]&, n: i64, val: T) {
+recursive fn opt_grow_fill<T>(dst: T[>..]&, n: i64, val: T) {
     let need = n - dst.len; if need <= 0 { return; }
     if need <= 256 { while dst.len < n { dst.push(val); } return; }
     var c0: T[>..] = []; for _ in 0..256 { c0.push(val); } var c1: T[>..] = [];
@@ -136,7 +136,7 @@ struct Optimizer {
     facts: OptFact[>..]&, function_states: u8[>..]&, fn_inline_cost: i16[>..]&, maps: OptMap[>..]&, node_maps: OptNodeMap[>..]&, dependency_seen: u32[>..]&, proof_old: i64[>..]&, proof_new: i64[>..]&,
     inlined_blocks: i64[>..]&,
     fn_to_idx: i32[>..]&, scc_id: i32[>..]&, scc_unk: u8[>..]&, scc_sbad: u8[>..]&, ext_owner: u8[>..]&,
-    fn_meta: u8[>..]&, sym_remap: i32[>..]&, node_remap: i32[>..]&, pending_captures: i64[>..]&,
+    fn_meta: u8[>..]&, fn_region: u8[>..]&, type_region: u8[>..]&, sym_remap: i32[>..]&, node_remap: i32[>..]&, pending_captures: i64[>..]&,
     pending_captures_len: i64 = 0,
     fn_tmpl: OptTmpl[>..]&, tmpl_nodes: Node[>..]&, tmpl_relocs: u32[>..]&, tmpl_fix: OptTmplFix[>..]&, tmpl_nfx: u32[>..]&, tmpl_extras: NodeExtra[>..]&, tmpl_smap: i32[>..]&,
     fn_count: i64 = 0, pre_fn_count: i64 = 0, dependency_cache: OptDependencyCache&, dependency_epoch: u32 = 0,
@@ -381,6 +381,7 @@ fn opt_mul_bits(a: u64, b: u64) -> u64 {
 let OPT_PRE_STRICT_BAD: u8 = 1;
 let OPT_PRE_UNKNOWN: u8 = 2;
 let OPT_PRE_SELF_LOOP: u8 = 4;
+let OPT_PRE_HAS_REGION: u8 = 8;
 
 struct OptFactDelta { symbol: i64 = -1, flags: u32 = 0, calls: i32 = 0 }
 fn gp_grow_opt_fact_deltas(arr: OptFactDelta[>..]&, new_len: i64) {
@@ -396,7 +397,7 @@ struct OptCollector {
     track_bounds: bool, count_calls: bool, track_deps: bool = false,
     facts: OptFact[:], nodes: const Node[:],
     entries: OptFactDelta[:], slots: i32[:],
-    fn_to_idx: const i32[:], sym_owner_idx: const i32[:],
+    fn_to_idx: const i32[:], sym_owner_idx: const i32[:], type_region: const u8[:],
     dep_edges: i32[:], dep_edges_vec: i32[>..]&,
     cur_fn: i64 = -1, cur_fn_idx: i64 = -1, cur_fn_sym: i64 = -1,
     cur_flags: u8 = 0, last_dep: i32 = -2147483648,
@@ -464,7 +465,8 @@ recursive fn opt_mark_inline_index_vars(p: Program&, o: Optimizer&, node: i64) {
 }
 let OPT_COLLECT_SPECIAL: u64 = (1 as u64) << N_YIELD | (1 as u64) << N_FOR | (1 as u64) << N_RETURN |
     (1 as u64) << N_VARIABLE | (1 as u64) << N_BREAK | (1 as u64) << N_INDEX | (1 as u64) << N_SLICE |
-    (1 as u64) << N_BINARY | (1 as u64) << N_ASSIGN | (1 as u64) << N_MULTI_ASSIGN | (1 as u64) << N_UNARY | (1 as u64) << N_CALL;
+    (1 as u64) << N_BINARY | (1 as u64) << N_ASSIGN | (1 as u64) << N_MULTI_ASSIGN | (1 as u64) << N_UNARY | (1 as u64) << N_CALL |
+    (1 as u64) << N_ARRAY | (1 as u64) << N_FILL | (1 as u64) << N_RECORD;
 inline fn opt_collect_name(p: Program&, c: OptCollector&, node: i64, deps_only: bool) {
     let n: const Node& = c.nodes[node];
     let sym = n.symbol;
@@ -516,6 +518,18 @@ recursive fn opt_collect(p: Program&, c: OptCollector&, node: i64, deps_only: bo
             }
         }
         if c.track_deps || deps_only {
+            if (c.cur_flags & OPT_PRE_HAS_REGION) == 0 && (kind == N_VARIABLE || kind == N_CALL || kind == N_ARRAY || kind == N_FILL || kind == N_RECORD) {
+                if n.type_id >= 13 && n.type_id < c.type_region.len && c.type_region[n.type_id] == 2 {
+                    c.cur_flags |= OPT_PRE_HAS_REGION;
+                } else if kind == N_VARIABLE && n.first >= 0 {
+                    var b = n.first;
+                    while b >= 0 {
+                        let bt = c.nodes[b].type_id;
+                        if bt >= 13 && bt < c.type_region.len && c.type_region[bt] == 2 { c.cur_flags |= OPT_PRE_HAS_REGION; break; }
+                        b = c.nodes[b].next;
+                    }
+                }
+            }
             if kind == N_RETURN {
                 if n.symbol >= 0 && n.symbol < p.symbols.len {
                     let ret_fn = p.symbols[n.symbol].node;
@@ -651,7 +665,7 @@ fn opt_collect_fn_range(p: Program&, c: OptCollector&, functions: const i64[:], 
 }
 struct OptCollectCtx {
     program: Program&, functions: const i64[:], track_bounds: bool, count_calls: bool,
-    track_deps: bool = false, fn_to_idx: const i32[:], sym_owner_idx: const i32[:],
+    track_deps: bool = false, fn_to_idx: const i32[:], sym_owner_idx: const i32[:], type_region: const u8[:],
 }
 struct OptCollectOut {
     entries: OptFactDelta[:], dep_edges: i32[:], edge_first: i32[:], edge_count: i32[:], fn_flags: u8[:],
@@ -672,7 +686,7 @@ fn gp_opt_collect_range(ctx: const OptCollectCtx&, out: OptCollectOut[:], begin:
         if bucket > begin { for slot in 0..slots.len { slots[slot] = -1; } }
         var c = OptCollector { track_bounds: ctx.track_bounds, count_calls: ctx.count_calls, track_deps: ctx.track_deps,
                                facts: empty_facts[..], nodes: nodes, entries: out[bucket].entries, slots: slots[..],
-                               fn_to_idx: ctx.fn_to_idx, sym_owner_idx: ctx.sym_owner_idx, dep_edges: out[bucket].dep_edges, dep_edges_vec: empty_dep_vec };
+                               fn_to_idx: ctx.fn_to_idx, sym_owner_idx: ctx.sym_owner_idx, type_region: ctx.type_region, dep_edges: out[bucket].dep_edges, dep_edges_vec: empty_dep_vec };
         let first = bucket * ctx.functions.len / out.len;
         let stop = (bucket + 1) * ctx.functions.len / out.len;
         opt_collect_fn_range(ctx.program, c, ctx.functions, first, stop, out[bucket].edge_first, out[bucket].edge_count, out[bucket].fn_flags, first);
@@ -718,7 +732,7 @@ fn opt_collect_parallel(p: Program&, c: OptCollector&, functions: const i64[:],
         }
     }
     let ctx = OptCollectCtx { program: p, functions: functions, track_bounds: c.track_bounds, count_calls: c.count_calls,
-                              track_deps: c.track_deps, fn_to_idx: c.fn_to_idx, sym_owner_idx: c.sym_owner_idx };
+                              track_deps: c.track_deps, fn_to_idx: c.fn_to_idx, sym_owner_idx: c.sym_owner_idx, type_region: c.type_region };
     let dispatched = gp_opt_collect_dispatch(p.jobs, ctx, results[..]);
     var fallbacks = 0;
     for b in 0..buckets {
@@ -1283,21 +1297,20 @@ inline fn opt_set_new_origin(p: Program&, id: i64, origin: i64) {
 fn opt_tmpl_snapshot(p: Program&, o: Optimizer&, fi: i64, body: i64, end: i64, target: i64, map_start: i64, nformals: i64, sym_start: i64) {
     let total_maps = o.maps_len - map_start;
     if total_maps > 32 || end <= body || end - body > 65535 { return; }
-    var t_nodes: Node[>..] = []; var t_relocs: u32[>..] = []; var t_fix: OptTmplFix[>..] = [];
-    var t_nfx: u32[>..] = []; var t_extras: NodeExtra[>..] = [];
-    let e0 = o.tmpl_extras.len;
+    let n0 = o.tmpl_nodes.len; let r0 = o.tmpl_relocs.len; let f0 = o.tmpl_fix.len;
+    let nf0 = o.tmpl_nfx.len; let e0 = o.tmpl_extras.len;
     let b32 = body as i32; var ok = true; var lcheck = nformals;
     for ri in 0..(end - body) {
         let cur = body + ri; var cn = p.nodes[cur]; var m: u32 = 0;
         if cn.first >= b32 { cn.first -= b32; m |= 1; }   if cn.last >= b32 { cn.last -= b32; m |= 2; }
         if cn.next >= b32 { cn.next -= b32; m |= 4; }     if cn.left >= b32 { cn.left -= b32; m |= 8; }
         if cn.right >= b32 { cn.right -= b32; m |= 16; }  if cn.third >= b32 { cn.third -= b32; m |= 32; }
-        t_nodes.push(cn);
-        if m != 0 { t_relocs.push(((ri as u32) << 6) | m); }
+        o.tmpl_nodes.push(cn);
+        if m != 0 { o.tmpl_relocs.push(((ri as u32) << 6) | m); }
         if (cn.flags & F_HAS_EXTRA) != 0 {
-            let ex_idx = (e0 + t_extras.len) as i32; t_extras.push(node_extra_get(p, cur));
+            let ex_idx = o.tmpl_extras.len as i32; o.tmpl_extras.push(node_extra_get(p, cur));
             let is_nr = cn.kind == N_BLOCK && (cn.flags & F_EARLY) != 0 && node_origin(p, cur) >= 0 && opt_type_may_need_nr(p, cn.type_id);
-            t_fix.push(OptTmplFix { rel: ri as i32, kind: if is_nr { 4 } else { 3 }, val: ex_idx });
+            o.tmpl_fix.push(OptTmplFix { rel: ri as i32, kind: if is_nr { 4 } else { 3 }, val: ex_idx });
         }
         let ck = cn.kind; let csym = cn.symbol as i64;
         if ck == N_NAME {
@@ -1305,25 +1318,25 @@ fn opt_tmpl_snapshot(p: Program&, o: Optimizer&, fi: i64, body: i64, end: i64, t
                 var found = -1;
                 for s in 0..total_maps { if o.maps[map_start + s].to == csym { found = s; break; } }
                 if found < 0 { ok = false; break; }
-                t_nfx.push(((ri as u32) << 5) | (found as u32));
+                o.tmpl_nfx.push(((ri as u32) << 5) | (found as u32));
             }
         } else if (ck == N_BINDING || ck == N_VARIABLE) && csym >= sym_start {
             if csym < p.symbols.len && p.symbols[csym].node == cur && lcheck < total_maps && o.maps[map_start + lcheck].to == csym {
-                t_fix.push(OptTmplFix { rel: ri as i32, kind: 5, val: o.maps[map_start + lcheck].from as i32 }); lcheck++;
+                o.tmpl_fix.push(OptTmplFix { rel: ri as i32, kind: 5, val: o.maps[map_start + lcheck].from as i32 }); lcheck++;
             } else { ok = false; break; }
         } else if ck == N_BREAK || ck == N_CONTINUE {
-            if csym == target { t_fix.push(OptTmplFix { rel: ri as i32, kind: 1, val: 0 }); }
-            else if cn.symbol >= b32 { t_fix.push(OptTmplFix { rel: ri as i32, kind: 2, val: cn.symbol - b32 }); }
+            if csym == target { o.tmpl_fix.push(OptTmplFix { rel: ri as i32, kind: 1, val: 0 }); }
+            else if cn.symbol >= b32 { o.tmpl_fix.push(OptTmplFix { rel: ri as i32, kind: 2, val: cn.symbol - b32 }); }
             else { ok = false; break; }
         } else if ck == N_RETURN { ok = false; break; }
     }
     if ok && lcheck == total_maps {
-        let n0 = o.tmpl_nodes.len; let r0 = o.tmpl_relocs.len; let f0 = o.tmpl_fix.len; let nf0 = o.tmpl_nfx.len;
-        o.tmpl_nodes.append(t_nodes); o.tmpl_relocs.append(t_relocs);
-        o.tmpl_fix.append(t_fix); o.tmpl_nfx.append(t_nfx); o.tmpl_extras.append(t_extras);
         if fi >= o.fn_tmpl.len { opt_grow_fill<OptTmpl>(o.fn_tmpl, o.fn_count, OptTmpl {}); }
         o.fn_tmpl[fi] = OptTmpl { n0: n0, n1: o.tmpl_nodes.len, r0: r0, r1: o.tmpl_relocs.len, f0: f0, f1: o.tmpl_fix.len, nf0: nf0, nf1: o.tmpl_nfx.len, all_lib: o.clone_all_lib };
         o.fn_meta[fi] |= OPT_META_HAS_TMPL;
+    } else {
+        o.tmpl_nodes.resize(n0); o.tmpl_relocs.resize(r0);
+        o.tmpl_fix.resize(f0); o.tmpl_nfx.resize(nf0); o.tmpl_extras.resize(e0);
     }
 }
 fn opt_tmpl_apply(p: Program&, o: Optimizer&, fi: i64, target: i64, nformals: i64) -> i64 {
@@ -1448,6 +1461,66 @@ fn opt_callee_rec_pure(p: Program&, fn_node: i64) -> bool {
     }
     return opt_tree_rec_pure(p, fn_n.right, fn_n.symbol);
 }
+recursive fn opt_type_has_region_buf(p: Program&, type_region: u8[>..]&, tid: i64) -> bool {
+    if tid < 13 || tid >= p.types.len { return false; }
+    let cached = type_region[tid];
+    if cached != 0 { return cached == 2; }
+    type_region[tid] = 1;
+    let t: const Type& = p.types[tid];
+    let k = t.kind;
+    if k == TY_ARRAY {
+        if t.array_kind != A_FIXED && !(t.array_kind == A_LIMITED && t.count >= 0) || opt_type_has_region_buf(p, type_region, t.element) {
+            type_region[tid] = 2; return true;
+        }
+        return false;
+    }
+    if k == TY_STRUCT || k == TY_ENUM || k == TY_TUPLE {
+        var f = t.first;
+        while f >= 0 {
+            if opt_type_has_region_buf(p, type_region, p.nodes[f].type_id) { type_region[tid] = 2; return true; }
+            f = p.nodes[f].next;
+        }
+    }
+    return false;
+}
+recursive fn opt_type_has_region(p: Program&, o: Optimizer&, tid: i64) -> bool {
+    if tid < 13 || tid >= p.types.len { return false; }
+    if tid >= o.type_region.len { opt_grow_fill<u8>(o.type_region, p.types.len, 0); }
+    return opt_type_has_region_buf(p, o.type_region, tid);
+}
+recursive fn opt_tree_has_region(p: Program&, o: Optimizer&, node: i64) -> bool {
+    if node < 0 { return false; }
+    let n: const Node& = p.nodes[node];
+    let k = n.kind;
+    if k >= N_INTEGER && k <= N_NAME || k == N_EMPTY || k == N_CONTINUE || k == N_FUNCTION || k == N_FUNCTION_VALUE { return false; }
+    if k == N_VARIABLE || k == N_ARRAY || k == N_FILL || k == N_RECORD || k == N_CALL {
+        if n.type_id >= 13 && opt_type_has_region(p, o, n.type_id) { return true; }
+        if k == N_VARIABLE && n.first >= 0 {
+            var b = n.first;
+            while b >= 0 {
+                if p.nodes[b].type_id >= 13 && opt_type_has_region(p, o, p.nodes[b].type_id) { return true; }
+                b = p.nodes[b].next;
+            }
+        }
+    }
+    var ch = n.first;
+    while ch >= 0 { if opt_tree_has_region(p, o, ch) { return true; } ch = p.nodes[ch].next; }
+    if n.left >= 0 && k != N_VARIABLE && k != N_PARAM && k != N_FIELD && k != N_RECORD {
+        if opt_tree_has_region(p, o, n.left) { return true; }
+    }
+    if n.right >= 0 && opt_tree_has_region(p, o, n.right) { return true; }
+    if n.third >= 0 && k != N_CALL && opt_tree_has_region(p, o, n.third) { return true; }
+    return false;
+}
+fn opt_fn_has_region(p: Program&, o: Optimizer&, fn_node: i64, fi: i64) -> bool {
+    if fi < 0 { return false; }
+    if fi >= o.fn_region.len { opt_grow_fill<u8>(o.fn_region, o.fn_count, 0); }
+    let cached = o.fn_region[fi];
+    if cached != 0 { return cached == 2; }
+    let has = opt_tree_has_region(p, o, p.nodes[fn_node].right);
+    o.fn_region[fi] = if has { 2 } else { 1 };
+    return has;
+}
 recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
     if o.current_function < 0 { return false; }
     let strict = (p.nodes[o.current_function].flags & F_RECURSIVE) != 0;
@@ -1484,18 +1557,36 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
     let callee_right = p.nodes[callee_node].right;
     if (callee_flags & F_RECURSIVE) != 0 || callee_right < 0 { return false; }
     var budget = 200;
+    let cur_fi = opt_fn_index(o, o.current_function);
+    let callee_has_reg = opt_fn_has_region(p, o, callee_node, fi);
     if (callee_flags & F_INLINE) == 0 {
         if p.optimization <= 0 {
             budget = 16;
         } else {
+            let cf_caller = p.has_checked_checkfree && validation_checkfree(p, o.current_function);
+            let special_callee = p.nodes[callee_node].kind != N_FUNCTION ||
+                p.symbols[call_symbol].owner >= 0 ||
+                (callee_flags & (F_CAPTURE | F_NONLOCAL)) != 0 ||
+                node_captures(p, callee_node) >= 0 ||
+                node_origin(p, callee_node) >= 0;
+            if !cf_caller && !special_callee {
+                if !strict && o.cold_depth > 0 { return false; }
+                if callee_has_reg && !opt_fn_has_region(p, o, o.current_function, cur_fi) { return false; }
+            }
             var threshold = 8; var use_threshold = 48;
-            if p.optimization >= 2 { threshold = 16; use_threshold = 96; }
+            if p.optimization >= 2 {
+                if o.loop_depth > 0 || cf_caller || special_callee { threshold = 16; use_threshold = 96; }
+                else { threshold = 6; use_threshold = 32; }
+            }
             if o.loop_depth > 0 && o.cold_depth == 0 { use_threshold *= 4; }
             if call_symbol >= o.facts.len { opt_fact(o, call_symbol); }
             var uses: i64 = o.facts[call_symbol].calls; if uses < 1 { uses = 1; }
             budget = threshold;
             if use_threshold / uses > budget { budget = use_threshold / uses; }
-            if uses == 1 && budget < 200 { budget = 200; }
+            if uses == 1 && (o.cold_depth == 0 || cf_caller || special_callee) {
+                let single_b = if o.loop_depth > 0 || cf_caller || special_callee { 200 } else { 24 };
+                if budget < single_b { budget = single_b; }
+            }
             if rec_pure_only && budget > 96 { budget = 96; }
         }
     }
@@ -1512,6 +1603,10 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
         if (o.fn_meta[fi] & OPT_META_RP_OK) == 0 { return false; }
     }
     if opt_inline_dependencies_cached(p, o, callee_node, strict) { opt_mark_special(o, o.current_function); return false; }
+    if callee_has_reg {
+        if cur_fi >= o.fn_region.len { opt_grow_fill<u8>(o.fn_region, o.fn_count, 0); }
+        o.fn_region[cur_fi] = 2;
+    }
     let call_tok = p.nodes[node].token; let call_ty = p.nodes[node].type_id; let call_scope = p.nodes[node].scope; let call_next = p.nodes[node].next;
     let map_start = o.maps_len; let node_start = o.node_maps_len;
     // A library body copied into the program's code, but into a checkfree
@@ -4823,13 +4918,18 @@ fn optimize_program(p: Program&) {
             } else if symbol.slot >= 0 { extra_slot_syms.push(s_id); }
         }
     }
+    var type_region: u8[>..] = [];
+    if track_deps {
+        type_region.resize(p.types.len, 0);
+        for tid in 13..p.types.len { opt_type_has_region_buf(p, type_region, tid); }
+    }
     var dep_edges_vec: i32[>..] = [];
     {
         var empty_entries: OptFactDelta[0] = []; var empty_slots: i32[0] = [];
         var empty_i32: i32[0] = [];
         var collector = OptCollector { track_bounds: p.optimization > 0 || p.has_checked_checkfree, count_calls: p.optimization > 0, track_deps: false,
                                        facts: optimizer_facts[..], nodes: p.nodes[..], entries: empty_entries[..], slots: empty_slots[..],
-                                       fn_to_idx: fn_to_idx[..], sym_owner_idx: sym_owner_idx[..], dep_edges: empty_i32[..], dep_edges_vec: dep_edges_vec };
+                                       fn_to_idx: fn_to_idx[..], sym_owner_idx: sym_owner_idx[..], type_region: type_region[..], dep_edges: empty_i32[..], dep_edges_vec: dep_edges_vec };
         // Collection only ORs flags and adds counts, so globals can be
         // collected first without changing the facts used by optimization.
         for node in globals { opt_collect(p, collector, node); }
@@ -4843,7 +4943,12 @@ fn optimize_program(p: Program&) {
         if fi < 0 { fi = fn_count; fn_count += 1; fn_to_idx[symbol.owner] = fi as i32; slots.push(0); }
         if symbol.slot >= slots[fi] { slots[fi] = symbol.slot + 1; }
     }
-    var fn_meta: u8[>..] = []; var sym_remap: i32[>..] = []; var node_remap: i32[>..] = []; var pending_captures: i64[>..] = [];
+    var fn_meta: u8[>..] = []; var fn_region: u8[>..] = [];
+    if track_deps {
+        fn_region.resize(fn_count, 0);
+        for i in 0..reachable.len { fn_region[i] = if (fn_flags[i] & OPT_PRE_HAS_REGION) != 0 { 2 } else { 1 }; }
+    }
+    var sym_remap: i32[>..] = []; var node_remap: i32[>..] = []; var pending_captures: i64[>..] = [];
     var fn_tmpl: OptTmpl[>..] = []; var tmpl_nodes: Node[>..] = []; var tmpl_relocs: u32[>..] = []; var tmpl_fix: OptTmplFix[>..] = []; var tmpl_nfx: u32[>..] = []; var tmpl_extras: NodeExtra[>..] = [];
     var tmpl_smap: i32[>..] = []; tmpl_smap.resize(32, -1);
     var o = Optimizer {
@@ -4853,7 +4958,7 @@ fn optimize_program(p: Program&) {
         node_maps: optimizer_node_maps, dependency_seen: optimizer_dependencies, proof_old: optimizer_proof_old,
         proof_new: optimizer_proof_new, inlined_blocks: optimizer_inlined_blocks,
         fn_to_idx: fn_to_idx, scc_id: scc_id, scc_unk: scc_unk, scc_sbad: scc_sbad, ext_owner: ext_owner,
-        fn_meta: fn_meta, sym_remap: sym_remap, node_remap: node_remap, pending_captures: pending_captures,
+        fn_meta: fn_meta, fn_region: fn_region, type_region: type_region, sym_remap: sym_remap, node_remap: node_remap, pending_captures: pending_captures,
         fn_tmpl: fn_tmpl, tmpl_nodes: tmpl_nodes, tmpl_relocs: tmpl_relocs, tmpl_fix: tmpl_fix, tmpl_nfx: tmpl_nfx, tmpl_extras: tmpl_extras, tmpl_smap: tmpl_smap,
         fn_count: fn_count, pre_fn_count: reachable.len,
         dependency_cache: dependency_cache,
@@ -4943,11 +5048,12 @@ fn opt_ws_collect_tree_sparse(p: Program&, root: i64, entries: OptFactDelta[>..]
     var slots: i32[>..] = []; slots.resize(2048, -1);
     var empty_facts: OptFact[0] = [];
     var empty_i32: i32[0] = [];
+    var empty_u8: u8[0] = [];
     var dep_vec: i32[>..] = [];
     var c = OptCollector { track_bounds: false, count_calls: false, track_deps: false,
                            facts: empty_facts[..], nodes: p.nodes[..],
                            entries: entries[..], slots: slots[..],
-                           fn_to_idx: empty_i32[..], sym_owner_idx: empty_i32[..], dep_edges: empty_i32[..], dep_edges_vec: dep_vec };
+                           fn_to_idx: empty_i32[..], sym_owner_idx: empty_i32[..], type_region: empty_u8[..], dep_edges: empty_i32[..], dep_edges_vec: dep_vec };
     opt_collect(p, c, root);
     if c.overflow { return false; }
     used = c.used;
@@ -5008,7 +5114,7 @@ fn opt_ws_try_single_fn(p: Program&, fn_node: i64, old_body: i64, new_body: i64,
     var empty_deps: u32[>..] = []; var empty_po: i64[>..] = []; var empty_pn: i64[>..] = [];
     var empty_inl: i64[>..] = [];
     var empty_f2i: i32[>..] = []; var empty_scc: i32[>..] = [];
-    var empty_u1: u8[>..] = []; var empty_u2: u8[>..] = []; var empty_u3: u8[>..] = []; var empty_fm: u8[>..] = [];
+    var empty_u1: u8[>..] = []; var empty_u2: u8[>..] = []; var empty_u3: u8[>..] = []; var empty_fm: u8[>..] = []; var empty_fr: u8[>..] = []; var empty_tr_r: u8[>..] = [];
     var empty_sr: i32[>..] = []; var empty_nr: i32[>..] = []; var empty_pc: i64[>..] = [];
     var empty_ft: OptTmpl[>..] = []; var empty_tn: Node[>..] = []; var empty_tr: u32[>..] = []; var empty_tf: OptTmplFix[>..] = []; var empty_tnf: u32[>..] = []; var empty_te: NodeExtra[>..] = []; var empty_tsm: i32[>..] = [];
     var dep_cache = OptDependencyCache {};
@@ -5017,7 +5123,7 @@ fn opt_ws_try_single_fn(p: Program&, fn_node: i64, old_body: i64, new_body: i64,
         facts: opt_ws_facts, function_states: empty_states, fn_inline_cost: empty_cost, maps: empty_maps,
         node_maps: empty_nmaps, dependency_seen: empty_deps, proof_old: empty_po, proof_new: empty_pn,
         inlined_blocks: empty_inl, fn_to_idx: empty_f2i, scc_id: empty_scc, scc_unk: empty_u1, scc_sbad: empty_u2, ext_owner: empty_u3,
-        fn_meta: empty_fm, sym_remap: empty_sr, node_remap: empty_nr, pending_captures: empty_pc,
+        fn_meta: empty_fm, fn_region: empty_fr, type_region: empty_tr_r, sym_remap: empty_sr, node_remap: empty_nr, pending_captures: empty_pc,
         fn_tmpl: empty_ft, tmpl_nodes: empty_tn, tmpl_relocs: empty_tr, tmpl_fix: empty_tf, tmpl_nfx: empty_tnf, tmpl_extras: empty_te, tmpl_smap: empty_tsm,
         dependency_cache: dep_cache,
     };

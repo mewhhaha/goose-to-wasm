@@ -33,7 +33,7 @@ int main(int argc,char **argv) {
     g_reserve(g_ref(&copy),3,-1,0,8,pool.len);g_set_len(g_ref(&copy),3,-1,0,pool.len);
     g_pool_image_write(large,header);g_pool_image_read(g_ref(&copy),large,3,2);free(large);
     GSlice next=g_pool_slice_resize(g_ref(&copy),(GSlice){0},2,8,"pool test",1);
-    assert((next.base-(uintptr_t)copy.data)/8==6);
+    assert(((uintptr_t)next.base-(uintptr_t)copy.data)/8==6);
     for(int64_t i=0;i<500;i++) {
         GSlice pair=g_pool_slice_resize(header,(GSlice){0},2,8,"pool test",1);
         g_pool_slice_free(header,(GSlice){pair.base,1},8,"pool test",1);

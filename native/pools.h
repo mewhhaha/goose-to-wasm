@@ -80,7 +80,7 @@ static void g_pool_free(GRef header,int64_t index,const char *file,int line) {
 static int64_t g_pool_slice_index(GRef header,GSlice slice,int64_t width,const char *file,int line) {
     if(!slice.len)return 0;
     GArray value;memcpy(&value,g_address(header),sizeof value);
-    uint64_t offset=(uint64_t)(slice.base-(uintptr_t)value.data);
+    uint64_t offset=(uint64_t)((uintptr_t)slice.base-(uintptr_t)value.data);
     if(slice.len<0 || offset%(uint64_t)width || offset/(uint64_t)width>=(uint64_t)value.len ||
        (uint64_t)slice.len>(uint64_t)value.len-offset/(uint64_t)width)gs_abort(GS_E_POOLSLICE,file,line);
     return (int64_t)(offset/(uint64_t)width);
@@ -93,7 +93,7 @@ static GSlice g_pool_slice_resize(GRef header,GSlice old,int64_t count,int64_t w
     GRegion *owner=g_pool_region(header,2);GRegion *free=owner->freelist;
     GArray value;memcpy(&value,g_address(header),sizeof value);
     if(count<0 || width<=0)gs_abort(GS_E_SLICELEN,file,line);
-    if(!count && !old.len)return (GSlice){value.data?(GRef)(uintptr_t)value.data:g_ref(&g_empty_byte),0};
+    if(!count && !old.len)return (GSlice){value.data?value.data:&g_empty_byte,0};
     if(value.data==&g_empty_byte || !owner->base) {
         g_array_place(header);memcpy(&value,g_address(header),sizeof value);
     }

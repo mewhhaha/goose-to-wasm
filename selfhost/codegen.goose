@@ -11508,6 +11508,8 @@ struct CgPrescan {
     sroa_loop_depth: i64 = 0,
     sroa_skip_addr: i64 = -1,
     sroa_skip_alias: i64 = -1,
+    has_local_struct: bool = false,
+    region_prefilled: bool = false,
     type_cache: u16[:],
 }
 inline fn cg_scan_find_alias(ps: const CgPrescan&, sym: i64) -> i64 {
@@ -11682,7 +11684,9 @@ inline fn cg_scan_region(m: CgModule&, ps: CgPrescan&, node: i64, value: u8) {
         if at == ps.patches.len { ps.region_overflow = true; return; }
         ps.patches[at].packed = (node << 4) | (CG_SCAN_REGION_NO + value - 1);
         ps.region_len++;
-    } else { m.region_memo[node] = value; }
+    } else if value != 1 || !ps.region_prefilled {
+        m.region_memo[node] = value;
+    }
 }
 inline fn cg_scan_edge(ps: CgPrescan&, symbol: i64) {
     if ps.worker { cg_scan_patch(ps, CG_SCAN_EDGE, symbol); }
@@ -11797,11 +11801,175 @@ recursive fn cg_prescan_call_arg_sroa(p: Program&, ps: CgPrescan&, node: i64, ca
         if ai >= 0 && cg_same_sroa_struct(p, ft, cg_sroa_sym_type(p, p.nodes[child].symbol)) { skip_al_ch = child; }
     }
 }
-inline fn cg_prescan_pure_lit(p: Program&, node: i64) -> bool {
+inline fn cg_prescan_try_leaf(p: Program&, ps: CgPrescan&, node: i64, primary: bool) -> bool {
     let n: const Node& = p.nodes[node];
     let k = n.kind;
-    return (k == N_INTEGER || k == N_BOOL || k == N_FLOAT || k == N_NULL) &&
-           n.type_id < 13 && (n.left & n.right & n.third & n.first) < 0;
+    if (k == N_INTEGER || k == N_BOOL || k == N_FLOAT || k == N_NULL) && n.type_id < 13 && (n.left & n.right & n.third & n.first) < 0 {
+        if primary && ps.batch && ps.cur_fn_idx >= 0 { ps.emit_nodes++; }
+        return true;
+    }
+    return false;
+}
+recursive fn cg_prescan_call_info(p: Program&, ps: CgPrescan&, node: i64, primary: bool) {
+    let n: const Node& = p.nodes[node];
+    let csym = n.symbol;
+    let builtin_call = csym >= 0 && csym < p.symbols.len && (p.symbols[csym].flags & S_BUILTIN) != 0;
+    if builtin_call && p.symbols[csym].index == 0 { ps.cur_print = true; }
+    if (n.flags & F_DISPATCH) != 0 {
+        var arm = n.third;
+        while arm >= 0 {
+            let asym = p.nodes[arm].symbol;
+            if asym >= 0 && p.symbols[asym].node >= 0 { cg_scan_node_flag(p, ps, p.symbols[asym].node, CG_SCAN_DISPATCH, CG_DISPATCH_ENTRY); }
+            if primary && ps.cur_arena_ok {
+                if asym < 0 { ps.cur_arena_ok = false; } else { cg_scan_edge(ps, asym); }
+            }
+            arm = p.nodes[arm].next;
+        }
+        return;
+    }
+    if builtin_call {
+        let builtin = p.symbols[csym].index;
+        if (builtin == 41 || builtin == 42) && n.first >= 0 && p.nodes[n.first].kind == N_NAME && p.nodes[n.first].symbol >= 0 && type_holds_linear(p, p.nodes[n.first].type_id) {
+            cg_scan_symbol_flag(p, ps, p.nodes[n.first].symbol, CG_SCAN_ADDRESS, CG_ADDRESS_TAKEN);
+        }
+        if primary && ps.cur_helpers {
+            if builtin >= 7 && builtin <= 13 { ps.helpers.threads = true; }
+            if builtin >= 30 && builtin <= 35 { ps.helpers.pool = true; }
+            if builtin >= 33 && builtin <= 35 { ps.helpers.slice_pool = true; }
+            if ps.cur_arrays && ps.helpers.owner_mutations < 2 && builtin >= 24 && builtin <= 29 && n.first >= 0 {
+                var id: i64 = p.nodes[n.first].type_id; while cg_type_kind(p, id) == TY_REF { id = p.types[id].element; }
+                if cg_owner(p, id) { ps.helpers.owner_mutations++; }
+            }
+            if builtin == 1 || builtin == 2 {
+                var output: i64 = n.type_id; var arg = n.first;
+                if builtin == 2 {
+                    output = -1;
+                    if arg >= 0 { output = p.nodes[arg].type_id; arg = p.nodes[arg].next; }
+                }
+                while cg_type_kind(p, output) == TY_REF { output = p.types[output].element; }
+                if ps.cur_arrays && arg >= 0 && cg_raw_append_type(p, output) {
+                    ps.helpers.raw_appends++;
+                    if ps.helpers.raw_append_type < 0 { ps.helpers.raw_append_type = output; }
+                }
+                while arg >= 0 {
+                    var id: i64 = p.nodes[arg].type_id;
+                    while cg_type_kind(p, id) == TY_REF { id = p.types[id].element; }
+                    if cg_type_kind(p, id) == TY_FLOAT { if p.types[id].count == 32 { ps.helpers.formats |= 1; } else { ps.helpers.formats |= 2; } }
+                    arg = p.nodes[arg].next;
+                }
+            }
+        }
+        if primary && ps.cur_arena_ok {
+            if builtin == 1 || builtin == 2 || builtin == 14 || builtin == 15 || builtin == 16 || builtin >= 24 && builtin <= 29 {
+                ps.cur_heap_flags |= 2;
+            }
+            if builtin == 2 && !cg_private_place(p, ps.cur_fn_node, n.first) { ps.cur_arena_ok = false; }
+            if builtin == 16 && n.first >= 0 && p.nodes[n.first].next >= 0 &&
+               !cg_private_place(p, ps.cur_fn_node, p.nodes[n.first].next) { ps.cur_arena_ok = false; }
+            if builtin >= 24 && builtin <= 29 && !cg_private_place(p, ps.cur_fn_node, n.first) { ps.cur_arena_ok = false; }
+            if builtin >= 7 && builtin <= 13 || builtin >= 30 { ps.cur_arena_ok = false; }
+        }
+    } else if primary && ps.cur_arena_ok {
+        if csym < 0 || csym >= p.symbols.len { ps.cur_arena_ok = false; }
+        else { cg_scan_edge(ps, csym); }
+    }
+}
+recursive fn cg_prescan_member_info(p: Program&, ps: CgPrescan&, node: i64) -> i64 {
+    let n: const Node& = p.nodes[node];
+    let mbase = cg_sroa_unwrap_deref(p, n.left);
+    if mbase >= 0 && p.nodes[mbase].kind == N_NAME {
+        let sym = p.nodes[mbase].symbol;
+        if sym >= 0 && sym < p.symbols.len {
+            let ai = if ps.sroa_alias_len > 0 { cg_scan_find_alias(ps, sym) } else { -1 };
+            let is_struct = cg_type_kind(p, p.symbols[sym].type_id) == TY_STRUCT;
+            if (is_struct || ai >= 0) && (ai >= 0 || (p.symbols[sym].flags & CG_NO_SROA) == 0) {
+                let coerced = node_coerced_type(p, node);
+                var bad_member = false;
+                if n.symbol < 0 || n.symbol >= p.nodes.len || p.nodes[n.symbol].kind != N_FIELD {
+                    bad_member = true;
+                } else if (n.flags & F_REFERENCE_CONTEXT) != 0 ||
+                          n.type_id >= 13 && cg_type_kind(p, n.type_id) == TY_REF ||
+                          coerced >= 13 && cg_type_kind(p, coerced) == TY_REF {
+                    let fk = cg_type_kind(p, p.nodes[n.symbol].type_id);
+                    if fk == TY_REF {
+                        if cg_type_kind(p, n.type_id) == TY_REF && cg_type_kind(p, p.types[n.type_id].element) == TY_REF ||
+                           cg_type_kind(p, coerced) == TY_REF && cg_type_kind(p, p.types[coerced].element) == TY_REF ||
+                           (n.flags & F_REFERENCE_CONTEXT) != 0 && cg_type_kind(p, n.type_id) != TY_REF {
+                            bad_member = true;
+                        }
+                    } else if fk == TY_SLICE {
+                        if cg_type_kind(p, n.type_id) == TY_REF || cg_type_kind(p, coerced) == TY_REF {
+                            bad_member = true;
+                        }
+                    } else {
+                        bad_member = true;
+                    }
+                }
+                if bad_member {
+                    if ai >= 0 { ps.sroa_alias_bad[ai] = true; }
+                    cg_scan_symbol_flag(p, ps, sym, CG_SCAN_NO_SROA, CG_NO_SROA);
+                } else if ai >= 0 {
+                    return mbase;
+                }
+            }
+        }
+    }
+    return -1;
+}
+recursive fn cg_prescan_var_info(p: Program&, ps: CgPrescan&, node: i64, primary: bool, skip_addr_right: i64&, skip_alias_right: i64&) {
+    let n: const Node& = p.nodes[node];
+    if primary && ps.cur_arena_ok {
+        if (n.flags & F_REUSABLE) != 0 { ps.cur_reusable = true; }
+        if ps.cur_heap_flags != 3 && n.symbol >= 0 && n.symbol < p.symbols.len {
+            ps.cur_heap_flags |= cg_type_heap_flags_cached(p, ps, p.symbols[n.symbol].type_id);
+        }
+    }
+    if !ps.has_local_struct && n.symbol >= 0 && n.symbol < p.symbols.len && cg_type_kind(p, p.symbols[n.symbol].type_id) == TY_STRUCT {
+        ps.has_local_struct = true;
+    }
+    if n.first >= 0 {
+        let div = cg_decl_diverges(p, node);
+        var b = n.first;
+        while b >= 0 {
+            if div { cg_scan_node_flag(p, ps, b, CG_SCAN_DEAD_BINDING, F_DIVERGES); }
+            let bsym = p.nodes[b].symbol;
+            if bsym >= 0 {
+                if !ps.has_local_struct && cg_type_kind(p, p.symbols[bsym].type_id) == TY_STRUCT { ps.has_local_struct = true; }
+                if primary && ps.cur_arena_ok && ps.cur_heap_flags != 3 {
+                    ps.cur_heap_flags |= cg_type_heap_flags_cached(p, ps, p.symbols[bsym].type_id);
+                }
+                if ps.cur_region && ps.region_ok && !ps.maps_headers && cg_type_maps_header(p, p.symbols[bsym].type_id) {
+                    ps.maps_headers = true;
+                }
+            }
+            b = p.nodes[b].next;
+        }
+    }
+    if n.symbol >= 0 && n.right >= 0 && p.nodes[n.right].kind == N_RECORD && (cg_record_has_self(p, n.right) || cg_record_has_extern(p, n.right)) {
+        cg_scan_symbol_flag(p, ps, n.symbol, CG_SCAN_NO_SROA, CG_NO_SROA);
+    }
+    if ps.has_local_struct && p.optimization >= 2 && ps.cur_fn_node >= 0 && ps.sroa_alias_len < 64 {
+        let alias_src = cg_sroa_alias_decl(p, ps.cur_fn_node, node);
+        let alias_ok = alias_src >= 0 && (cg_type_kind(p, p.symbols[alias_src].type_id) == TY_STRUCT || cg_scan_find_alias(ps, alias_src) >= 0);
+        if alias_ok {
+            let idx = ps.sroa_alias_len;
+            ps.sroa_alias_r[idx] = n.symbol as i32;
+            ps.sroa_alias_src[idx] = alias_src as i32;
+            ps.sroa_alias_bad[idx] = false;
+            ps.sroa_alias_len = idx + 1;
+            let rhs = cg_sroa_alias_rhs_node(p, n.right);
+            skip_addr_right = rhs;
+            skip_alias_right = rhs;
+        } else if ps.sroa_alias_len > 0 && n.first < 0 && n.symbol >= 0 && n.right >= 0 {
+            let ru = cg_sroa_unwrap_deref(p, n.right);
+            if ru >= 0 && p.nodes[ru].kind == N_NAME && p.nodes[ru].symbol >= 0 {
+                let ai = cg_scan_find_alias(ps, p.nodes[ru].symbol);
+                if ai >= 0 && cg_same_sroa_struct(p, p.symbols[n.symbol].type_id, cg_sroa_sym_type(p, p.nodes[ru].symbol)) {
+                    skip_alias_right = ru;
+                }
+            }
+        }
+    }
 }
 recursive fn cg_prescan_node(p: Program&, m: CgModule&, ps: CgPrescan&, node: i64, mark_val: bool, primary: bool) -> i64 {
     if node < 0 || ps.overflow { return 0; }
@@ -11813,25 +11981,6 @@ recursive fn cg_prescan_node(p: Program&, m: CgModule&, ps: CgPrescan&, node: i6
         ps.emit_nodes++;
         if kind == N_LOOP || kind == N_WHILE || kind == N_BLOCK && (n.flags & F_EARLY) != 0 { cg_scan_print_root(ps, node); }
         else if kind == N_FOR { cg_scan_print_root(ps, n.right); }
-    }
-    if kind >= 0 && kind < 64 && ((CG_SCAN_LEAVES >> (kind as u64)) & 1) != 0 {
-        if (n.left & n.right & n.third & n.first) >= 0 {
-            if capture_edges && kind != N_PATTERN && kind != N_FUNCTION { cg_scan_pruned_capture_tree(p, ps, node); }
-            if kind != N_PATTERN && kind != N_FUNCTION && kind != N_STRUCT && kind != N_ENUM && kind != N_ALIAS {
-                ps.cur_print = true;
-            }
-        }
-        if primary && ps.cur_region && ps.region_ok {
-            let tid = n.type_id;
-            if tid >= 13 && cg_prescan_type_reg(p, ps, tid) == 1 { ps.region_ok = false; }
-            else if kind != N_INTEGER && kind != N_BOOL && kind != N_FLOAT && kind != N_NULL { cg_scan_region(m, ps, node, 1); }
-        }
-        return 0;
-    }
-    if kind == N_FUNCTION_VALUE {
-        if mark_val { cg_scan_node_flag(p, ps, node, CG_SCAN_VALUE, F_VALUE_USED); }
-        if primary && ps.cur_region && ps.region_ok { cg_scan_region(m, ps, node, 1); }
-        return 0;
     }
     if kind == N_NAME {
         let has_children = (n.left & n.right & n.third & n.first) >= 0;
@@ -11910,9 +12059,6 @@ recursive fn cg_prescan_node(p: Program&, m: CgModule&, ps: CgPrescan&, node: i6
                 let tr = cg_prescan_type_reg(p, ps, tid);
                 if tr == 1 { ps.region_ok = false; }
                 else if tr >= 3 {
-                    // Code 3 means the reference points at an owner. Reading
-                    // the reference itself acquires no region. Keep MAY_OWN
-                    // for the enclosing operation, which can still make a copy.
                     let mark = if p.wasm_outline && tr == 3 { 1 } else { 2 };
                     cg_scan_region(m, ps, node, mark as u8);
                     return CG_SCAN_MAY_OWN;
@@ -11920,6 +12066,71 @@ recursive fn cg_prescan_node(p: Program&, m: CgModule&, ps: CgPrescan&, node: i6
                 else { cg_scan_region(m, ps, node, 1); }
             }
         }
+        return 0;
+    }
+    if kind >= 0 && kind < 64 && ((CG_SCAN_LEAVES >> (kind as u64)) & 1) != 0 {
+        if (n.left & n.right & n.third & n.first) >= 0 {
+            if capture_edges && kind != N_PATTERN && kind != N_FUNCTION { cg_scan_pruned_capture_tree(p, ps, node); }
+            if kind != N_PATTERN && kind != N_FUNCTION && kind != N_STRUCT && kind != N_ENUM && kind != N_ALIAS {
+                ps.cur_print = true;
+            }
+        }
+        if primary && ps.cur_region && ps.region_ok {
+            let tid = n.type_id;
+            if tid >= 13 && cg_prescan_type_reg(p, ps, tid) == 1 { ps.region_ok = false; }
+            else if kind != N_INTEGER && kind != N_BOOL && kind != N_FLOAT && kind != N_NULL { cg_scan_region(m, ps, node, 1); }
+        }
+        return 0;
+    }
+    if kind == N_EXPR_STMT && n.type_id < 13 && n.first < 0 && n.right < 0 && n.third < 0 {
+        var ownership = 0;
+        if n.left >= 0 && !cg_prescan_try_leaf(p, ps, n.left, primary) {
+            ownership = cg_prescan_node(p, m, ps, n.left, mark_val, primary);
+        }
+        if primary && ps.cur_region && ps.region_ok {
+            cg_scan_region(m, ps, node, if (ownership & CG_SCAN_MAY_OWN) != 0 { 2 } else { 1 });
+            return ownership;
+        }
+        return ownership & CG_SCAN_OWNS;
+    }
+    if kind == N_BINARY && n.type_id < 13 && n.first < 0 && n.third < 0 {
+        var ownership = 0;
+        if n.left >= 0 && !cg_prescan_try_leaf(p, ps, n.left, primary) {
+            ownership |= cg_prescan_node(p, m, ps, n.left, mark_val, primary);
+        }
+        if n.right >= 0 && !cg_prescan_try_leaf(p, ps, n.right, primary) {
+            ownership |= cg_prescan_node(p, m, ps, n.right, mark_val, primary);
+        }
+        if primary && ps.cur_region && ps.region_ok {
+            if (ownership & CG_SCAN_MAY_OWN) != 0 {
+                if p.wasm_outline { return ownership; }
+                cg_scan_region(m, ps, node, 2);
+            } else { cg_scan_region(m, ps, node, 1); }
+            return ownership;
+        }
+        return ownership & CG_SCAN_OWNS;
+    }
+    if kind == N_BLOCK && n.type_id < 13 && n.left < 0 && n.right < 0 && n.third < 0 {
+        var ownership = 0;
+        var child = n.first; var emitted = true;
+        while child >= 0 {
+            if !cg_prescan_try_leaf(p, ps, child, primary) {
+                let child_ownership = cg_prescan_node(p, m, ps, child, mark_val, primary);
+                if emitted { ownership |= child_ownership; }
+                else { ownership |= child_ownership & CG_SCAN_MAY_OWN; }
+                if primary && ps.cur_region && ps.region_ok && cg_terminal(p, child) { emitted = false; }
+            }
+            child = p.nodes[child].next;
+        }
+        if primary && ps.cur_region && ps.region_ok {
+            cg_scan_region(m, ps, node, if (ownership & CG_SCAN_MAY_OWN) != 0 { 2 } else { 1 });
+            return ownership;
+        }
+        return ownership & CG_SCAN_OWNS;
+    }
+    if kind == N_FUNCTION_VALUE {
+        if mark_val { cg_scan_node_flag(p, ps, node, CG_SCAN_VALUE, F_VALUE_USED); }
+        if primary && ps.cur_region && ps.region_ok { cg_scan_region(m, ps, node, 1); }
         return 0;
     }
     var ownership = 0;
@@ -11958,67 +12169,11 @@ recursive fn cg_prescan_node(p: Program&, m: CgModule&, ps: CgPrescan&, node: i6
     var skip_addr_right: i64 = -1;
     var skip_alias_right: i64 = -1;
     if kind == N_CALL {
-        let csym = n.symbol;
-        let builtin_call = csym >= 0 && csym < p.symbols.len && (p.symbols[csym].flags & S_BUILTIN) != 0;
-        if builtin_call && p.symbols[csym].index == 0 { ps.cur_print = true; }
-        if (n.flags & F_DISPATCH) != 0 {
-            var arm = n.third;
-            while arm >= 0 {
-                let asym = p.nodes[arm].symbol;
-                if asym >= 0 && p.symbols[asym].node >= 0 { cg_scan_node_flag(p, ps, p.symbols[asym].node, CG_SCAN_DISPATCH, CG_DISPATCH_ENTRY); }
-                if primary && ps.cur_arena_ok {
-                    if asym < 0 { ps.cur_arena_ok = false; } else { cg_scan_edge(ps, asym); }
-                }
-                arm = p.nodes[arm].next;
-            }
-        } else {
-            if builtin_call {
-                let builtin = p.symbols[csym].index;
-                if (builtin == 41 || builtin == 42) && n.first >= 0 && p.nodes[n.first].kind == N_NAME && p.nodes[n.first].symbol >= 0 && type_holds_linear(p, p.nodes[n.first].type_id) {
-                    cg_scan_symbol_flag(p, ps, p.nodes[n.first].symbol, CG_SCAN_ADDRESS, CG_ADDRESS_TAKEN);
-                }
-                if primary && ps.cur_helpers {
-                    if builtin >= 7 && builtin <= 13 { ps.helpers.threads = true; }
-                    if builtin >= 30 && builtin <= 35 { ps.helpers.pool = true; }
-                    if builtin >= 33 && builtin <= 35 { ps.helpers.slice_pool = true; }
-                    if ps.cur_arrays && ps.helpers.owner_mutations < 2 && builtin >= 24 && builtin <= 29 && n.first >= 0 {
-                        var id: i64 = p.nodes[n.first].type_id; while cg_type_kind(p, id) == TY_REF { id = p.types[id].element; }
-                        if cg_owner(p, id) { ps.helpers.owner_mutations++; }
-                    }
-                    if builtin == 1 || builtin == 2 {
-                        var output: i64 = n.type_id; var arg = n.first;
-                        if builtin == 2 {
-                            output = -1;
-                            if arg >= 0 { output = p.nodes[arg].type_id; arg = p.nodes[arg].next; }
-                        }
-                        while cg_type_kind(p, output) == TY_REF { output = p.types[output].element; }
-                        if ps.cur_arrays && arg >= 0 && cg_raw_append_type(p, output) {
-                            ps.helpers.raw_appends++;
-                            if ps.helpers.raw_append_type < 0 { ps.helpers.raw_append_type = output; }
-                        }
-                        while arg >= 0 {
-                            var id: i64 = p.nodes[arg].type_id;
-                            while cg_type_kind(p, id) == TY_REF { id = p.types[id].element; }
-                            if cg_type_kind(p, id) == TY_FLOAT { if p.types[id].count == 32 { ps.helpers.formats |= 1; } else { ps.helpers.formats |= 2; } }
-                            arg = p.nodes[arg].next;
-                        }
-                    }
-                }
-                if primary && ps.cur_arena_ok {
-                    if builtin == 1 || builtin == 2 || builtin == 14 || builtin == 15 || builtin == 16 || builtin >= 24 && builtin <= 29 {
-                        ps.cur_heap_flags |= 2;
-                    }
-                    if builtin == 2 && !cg_private_place(p, ps.cur_fn_node, n.first) { ps.cur_arena_ok = false; }
-                    if builtin == 16 && n.first >= 0 && p.nodes[n.first].next >= 0 &&
-                       !cg_private_place(p, ps.cur_fn_node, p.nodes[n.first].next) { ps.cur_arena_ok = false; }
-                    if builtin >= 24 && builtin <= 29 && !cg_private_place(p, ps.cur_fn_node, n.first) { ps.cur_arena_ok = false; }
-                    if builtin >= 7 && builtin <= 13 || builtin >= 30 { ps.cur_arena_ok = false; }
-                }
-            } else if primary && ps.cur_arena_ok {
-                if csym < 0 || csym >= p.symbols.len { ps.cur_arena_ok = false; }
-                else { cg_scan_edge(ps, csym); }
-            }
-        }
+        cg_prescan_call_info(p, ps, node, primary);
+    } else if kind == N_MEMBER {
+        if ps.has_local_struct || ps.sroa_alias_len > 0 { skip_alias_left = cg_prescan_member_info(p, ps, node); }
+    } else if kind == N_VARIABLE {
+        cg_prescan_var_info(p, ps, node, primary, skip_addr_right, skip_alias_right);
     } else if kind == N_UNARY {
         if n.integer == T_BITAND && n.left >= 0 {
             if p.nodes[n.left].kind == N_NAME && cg_type_kind(p, p.nodes[n.left].type_id) != TY_REF && n.left != ps.sroa_skip_addr {
@@ -12039,45 +12194,6 @@ recursive fn cg_prescan_node(p: Program&, m: CgModule&, ps: CgPrescan&, node: i6
                 }
             }
         }
-    } else if kind == N_MEMBER {
-        let mbase = cg_sroa_unwrap_deref(p, n.left);
-        if mbase >= 0 && p.nodes[mbase].kind == N_NAME {
-            let sym = p.nodes[mbase].symbol;
-            if sym >= 0 && sym < p.symbols.len {
-                let ai = if ps.sroa_alias_len > 0 { cg_scan_find_alias(ps, sym) } else { -1 };
-                let is_struct = cg_type_kind(p, p.symbols[sym].type_id) == TY_STRUCT;
-                if (is_struct || ai >= 0) && (ai >= 0 || (p.symbols[sym].flags & CG_NO_SROA) == 0) {
-                    let coerced = node_coerced_type(p, node);
-                    var bad_member = false;
-                    if n.symbol < 0 || n.symbol >= p.nodes.len || p.nodes[n.symbol].kind != N_FIELD {
-                        bad_member = true;
-                    } else if (n.flags & F_REFERENCE_CONTEXT) != 0 ||
-                              n.type_id >= 13 && cg_type_kind(p, n.type_id) == TY_REF ||
-                              coerced >= 13 && cg_type_kind(p, coerced) == TY_REF {
-                        let fk = cg_type_kind(p, p.nodes[n.symbol].type_id);
-                        if fk == TY_REF {
-                            if cg_type_kind(p, n.type_id) == TY_REF && cg_type_kind(p, p.types[n.type_id].element) == TY_REF ||
-                               cg_type_kind(p, coerced) == TY_REF && cg_type_kind(p, p.types[coerced].element) == TY_REF ||
-                               (n.flags & F_REFERENCE_CONTEXT) != 0 && cg_type_kind(p, n.type_id) != TY_REF {
-                                bad_member = true;
-                            }
-                        } else if fk == TY_SLICE {
-                            if cg_type_kind(p, n.type_id) == TY_REF || cg_type_kind(p, coerced) == TY_REF {
-                                bad_member = true;
-                            }
-                        } else {
-                            bad_member = true;
-                        }
-                    }
-                    if bad_member {
-                        if ai >= 0 { ps.sroa_alias_bad[ai] = true; }
-                        cg_scan_symbol_flag(p, ps, sym, CG_SCAN_NO_SROA, CG_NO_SROA);
-                    } else if ai >= 0 {
-                        skip_alias_left = mbase;
-                    }
-                }
-            }
-        }
     } else if kind == N_INDEX {
         if primary && ps.cur_helpers && ps.cur_arrays && ps.helpers.owner_indexes < 2 {
             var id: i64 = p.nodes[n.left].type_id; while cg_type_kind(p, id) == TY_REF { id = p.types[id].element; }
@@ -12088,8 +12204,8 @@ recursive fn cg_prescan_node(p: Program&, m: CgModule&, ps: CgPrescan&, node: i6
             let target = p.symbols[n.symbol].node;
             if target >= 0 && target != ps.cur_fn_node {
                 if !ps.worker { m.nonlocal_returns = true; }
-            cg_scan_node_flag(p, ps, target, CG_SCAN_TARGET, CG_EFFECT_TARGET);
-            cg_scan_node_flag(p, ps, node, CG_SCAN_NONLOCAL, F_NONLOCAL);
+                cg_scan_node_flag(p, ps, target, CG_SCAN_TARGET, CG_EFFECT_TARGET);
+                cg_scan_node_flag(p, ps, node, CG_SCAN_NONLOCAL, F_NONLOCAL);
             }
         }
         if primary && ps.cur_arena_ok && n.symbol >= 0 && p.symbols[n.symbol].node != ps.cur_fn_node { ps.cur_arena_ok = false; }
@@ -12107,52 +12223,6 @@ recursive fn cg_prescan_node(p: Program&, m: CgModule&, ps: CgPrescan&, node: i6
                     var lt: i64 = p.nodes[n.left].type_id;
                     if cg_type_kind(p, lt) == TY_REF { lt = p.types[lt].element; }
                     if cg_same_sroa_struct(p, lt, cg_sroa_sym_type(p, p.nodes[ru].symbol)) { skip_alias_right = ru; }
-                }
-            }
-        }
-    } else if kind == N_VARIABLE {
-        if primary && ps.cur_arena_ok {
-            if (n.flags & F_REUSABLE) != 0 { ps.cur_reusable = true; }
-            if ps.cur_heap_flags != 3 && n.symbol >= 0 && n.symbol < p.symbols.len {
-                ps.cur_heap_flags |= cg_type_heap_flags_cached(p, ps, p.symbols[n.symbol].type_id);
-            }
-        }
-        if n.first >= 0 {
-            let div = cg_decl_diverges(p, node);
-            var b = n.first;
-            while b >= 0 {
-                if div { cg_scan_node_flag(p, ps, b, CG_SCAN_DEAD_BINDING, F_DIVERGES); }
-                if primary && ps.cur_arena_ok && ps.cur_heap_flags != 3 && p.nodes[b].symbol >= 0 {
-                    ps.cur_heap_flags |= cg_type_heap_flags_cached(p, ps, p.symbols[p.nodes[b].symbol].type_id);
-                }
-                if ps.cur_region && ps.region_ok && !ps.maps_headers && p.nodes[b].symbol >= 0 && cg_type_maps_header(p, p.symbols[p.nodes[b].symbol].type_id) {
-                    ps.maps_headers = true;
-                }
-                b = p.nodes[b].next;
-            }
-        }
-        if n.symbol >= 0 && n.right >= 0 && p.nodes[n.right].kind == N_RECORD && (cg_record_has_self(p, n.right) || cg_record_has_extern(p, n.right)) {
-            cg_scan_symbol_flag(p, ps, n.symbol, CG_SCAN_NO_SROA, CG_NO_SROA);
-        }
-        if p.optimization >= 2 && ps.cur_fn_node >= 0 && ps.sroa_alias_len < 64 {
-            let alias_src = cg_sroa_alias_decl(p, ps.cur_fn_node, node);
-            let alias_ok = alias_src >= 0 && (cg_type_kind(p, p.symbols[alias_src].type_id) == TY_STRUCT || cg_scan_find_alias(ps, alias_src) >= 0);
-            if alias_ok {
-                let idx = ps.sroa_alias_len;
-                ps.sroa_alias_r[idx] = n.symbol as i32;
-                ps.sroa_alias_src[idx] = alias_src as i32;
-                ps.sroa_alias_bad[idx] = false;
-                ps.sroa_alias_len = idx + 1;
-                let rhs = cg_sroa_alias_rhs_node(p, n.right);
-                skip_addr_right = rhs;
-                skip_alias_right = rhs;
-            } else if ps.sroa_alias_len > 0 && n.first < 0 && n.symbol >= 0 && n.right >= 0 {
-                let ru = cg_sroa_unwrap_deref(p, n.right);
-                if ru >= 0 && p.nodes[ru].kind == N_NAME && p.nodes[ru].symbol >= 0 {
-                    let ai = cg_scan_find_alias(ps, p.nodes[ru].symbol);
-                    if ai >= 0 && cg_same_sroa_struct(p, p.symbols[n.symbol].type_id, cg_sroa_sym_type(p, p.nodes[ru].symbol)) {
-                        skip_alias_right = ru;
-                    }
                 }
             }
         }
@@ -12181,48 +12251,66 @@ recursive fn cg_prescan_node(p: Program&, m: CgModule&, ps: CgPrescan&, node: i6
             }
         }
     }
+    if !ps.has_local_struct && (kind == N_FOR || kind == N_MATCH) {
+        var b = n.first;
+        while b >= 0 {
+            if kind == N_FOR {
+                let bs = p.nodes[b].symbol;
+                if bs >= 0 && bs < p.symbols.len && cg_type_kind(p, p.symbols[bs].type_id) == TY_STRUCT { ps.has_local_struct = true; break; }
+            } else {
+                let pat = p.nodes[b].left;
+                if pat >= 0 && p.nodes[pat].left >= 0 {
+                    let bs = p.nodes[p.nodes[pat].left].symbol;
+                    if bs >= 0 && bs < p.symbols.len && cg_type_kind(p, p.symbols[bs].type_id) == TY_STRUCT { ps.has_local_struct = true; break; }
+                }
+            }
+            b = p.nodes[b].next;
+        }
+    }
     let is_loop_node = kind == N_LOOP || kind == N_WHILE || kind == N_FOR;
     if is_loop_node { ps.sroa_loop_depth += 1; }
     let is_direct_call = kind == N_CALL && n.symbol >= 0 && ((n.flags & F_DISPATCH) != 0 || (p.symbols[n.symbol].flags & (S_FUNCTION | S_BUILTIN)) == S_FUNCTION);
     let side_mark = mark_val && !is_direct_call;
     if n.left >= 0 {
-        let saved_al = ps.sroa_skip_alias;
-        if skip_alias_left >= 0 { ps.sroa_skip_alias = skip_alias_left; }
-        if cg_prescan_pure_lit(p, n.left) {
-            if primary && ps.batch && ps.cur_fn_idx >= 0 { ps.emit_nodes++; }
+        if skip_alias_left < 0 && cg_prescan_try_leaf(p, ps, n.left, primary) {
         } else {
+            let saved_al = ps.sroa_skip_alias;
+            if skip_alias_left >= 0 { ps.sroa_skip_alias = skip_alias_left; }
             ownership |= cg_prescan_node(p, m, ps, n.left, side_mark, primary);
+            ps.sroa_skip_alias = saved_al;
         }
-        ps.sroa_skip_alias = saved_al;
-        var tail = p.nodes[n.left].next;
-        while tail >= 0 { cg_prescan_node(p, m, ps, tail, side_mark, false); tail = p.nodes[tail].next; }
+        if kind == N_BREAK {
+            var tail = p.nodes[n.left].next;
+            while tail >= 0 { if ps.region_prefilled { m.region_memo[tail] = 0; } cg_prescan_node(p, m, ps, tail, side_mark, false); tail = p.nodes[tail].next; }
+        }
     }
     let is_block_node = kind == N_BLOCK;
     if !is_block_node && n.right >= 0 {
-        let saved_ad = ps.sroa_skip_addr;
-        let saved_al = ps.sroa_skip_alias;
-        if skip_addr_right >= 0 { ps.sroa_skip_addr = skip_addr_right; }
-        if skip_alias_right >= 0 { ps.sroa_skip_alias = skip_alias_right; }
-        if cg_prescan_pure_lit(p, n.right) {
-            if primary && ps.batch && ps.cur_fn_idx >= 0 { ps.emit_nodes++; }
+        if skip_addr_right < 0 && skip_alias_right < 0 && cg_prescan_try_leaf(p, ps, n.right, primary) {
         } else {
+            let saved_ad = ps.sroa_skip_addr;
+            let saved_al = ps.sroa_skip_alias;
+            if skip_addr_right >= 0 { ps.sroa_skip_addr = skip_addr_right; }
+            if skip_alias_right >= 0 { ps.sroa_skip_alias = skip_alias_right; }
             ownership |= cg_prescan_node(p, m, ps, n.right, side_mark, primary);
+            ps.sroa_skip_addr = saved_ad;
+            ps.sroa_skip_alias = saved_al;
         }
-        ps.sroa_skip_addr = saved_ad;
-        ps.sroa_skip_alias = saved_al;
-        var tail = p.nodes[n.right].next;
-        while tail >= 0 { cg_prescan_node(p, m, ps, tail, side_mark, false); tail = p.nodes[tail].next; }
+        if kind == N_VARIABLE {
+            var tail = p.nodes[n.right].next;
+            while tail >= 0 { if ps.region_prefilled { m.region_memo[tail] = 0; } cg_prescan_node(p, m, ps, tail, side_mark, false); tail = p.nodes[tail].next; }
+        }
     }
     if n.third >= 0 {
-        if cg_prescan_pure_lit(p, n.third) {
-            if primary && ps.batch && ps.cur_fn_idx >= 0 { ps.emit_nodes++; }
-        } else {
+        if !cg_prescan_try_leaf(p, ps, n.third, primary) {
             ownership |= cg_prescan_node(p, m, ps, n.third, side_mark, primary);
         }
-        var tail = p.nodes[n.third].next;
-        while tail >= 0 { cg_prescan_node(p, m, ps, tail, side_mark, false); tail = p.nodes[tail].next; }
+        if kind == N_CALL {
+            var tail = p.nodes[n.third].next;
+            while tail >= 0 { if ps.region_prefilled { m.region_memo[tail] = 0; } cg_prescan_node(p, m, ps, tail, side_mark, false); tail = p.nodes[tail].next; }
+        }
     }
-    let call_4b_cnode = if kind == N_CALL && n.first >= 0 && p.optimization >= 2 && ps.sroa_loop_depth == 0 && ps.cur_fn_node >= 0 {
+    let call_4b_cnode = if ps.has_local_struct && kind == N_CALL && n.first >= 0 && p.optimization >= 2 && ps.sroa_loop_depth == 0 && ps.cur_fn_node >= 0 {
         cg_sroa_call_4b_callee(p, ps, node)
     } else { -1 };
     var call_formal = if call_4b_cnode >= 0 { p.nodes[call_4b_cnode].first } else { -1 };
@@ -12234,8 +12322,7 @@ recursive fn cg_prescan_node(p: Program&, m: CgModule&, ps: CgPrescan&, node: i6
             cg_prescan_call_arg_sroa(p, ps, node, call_4b_cnode, call_formal, child, skip_ad_ch, skip_al_ch);
             call_formal = p.nodes[call_formal].next;
         }
-        if cg_prescan_pure_lit(p, child) {
-            if primary && ps.batch && ps.cur_fn_idx >= 0 { ps.emit_nodes++; }
+        if skip_ad_ch < 0 && skip_al_ch < 0 && cg_prescan_try_leaf(p, ps, child, primary) {
             child = p.nodes[child].next;
             continue;
         }
@@ -12252,23 +12339,14 @@ recursive fn cg_prescan_node(p: Program&, m: CgModule&, ps: CgPrescan&, node: i6
         child = p.nodes[child].next;
     }
     if is_block_node && n.right >= 0 {
-        if cg_prescan_pure_lit(p, n.right) {
-            if primary && ps.batch && ps.cur_fn_idx >= 0 { ps.emit_nodes++; }
-        } else {
+        if !cg_prescan_try_leaf(p, ps, n.right, primary) {
             ownership |= cg_prescan_node(p, m, ps, n.right, side_mark, primary);
         }
-        var tail = p.nodes[n.right].next;
-        while tail >= 0 { cg_prescan_node(p, m, ps, tail, side_mark, false); tail = p.nodes[tail].next; }
     }
     if is_loop_node { ps.sroa_loop_depth -= 1; }
     if primary && ps.cur_region && ps.region_ok {
         var memo: u8 = 1;
         if (ownership & CG_SCAN_MAY_OWN) != 0 {
-            // The subtree flag includes references to owners. For outlined
-            // expressions leave positive entries unset so cg_may_region can
-            // check conversions, parameter types and builtin semantics before
-            // deciding whether to save the region cursor. Keep the enclosing
-            // statement's conservative flag, including in parallel scans.
             if p.wasm_outline && (kind == N_MEMBER || kind == N_INDEX || kind == N_BINARY ||
                kind == N_UNARY || kind == N_SLICE || kind == N_CALL) { return ownership; }
             memo = 2;
@@ -12277,6 +12355,86 @@ recursive fn cg_prescan_node(p: Program&, m: CgModule&, ps: CgPrescan&, node: i6
         return ownership;
     }
     return ownership & CG_SCAN_OWNS;
+}
+recursive fn cg_prescan_lean(p: Program&, m: CgModule&, ps: CgPrescan&, start_node: i64, mark_val: bool) -> i64 {
+    var node = start_node;
+    loop {
+        if node < 0 { return 0; }
+        let n: const Node& = p.nodes[node];
+        let kind = n.kind;
+        if kind == N_INTEGER || kind == N_BOOL || kind == N_FLOAT || kind == N_NULL {
+            if n.type_id >= 13 && ps.cur_region && ps.region_ok && cg_prescan_type_reg(p, ps, n.type_id) == 1 { ps.region_ok = false; }
+            return 0;
+        }
+        if kind == N_NAME {
+            let has_children = (n.left & n.right & n.third & n.first) >= 0;
+            let sym = n.symbol;
+            if !has_children && n.aux < 0 && (n.flags & (F_LINEAR_MOVE | F_REFERENCE_CONTEXT)) == 0 && ps.sroa_alias_len == 0 &&
+               sym >= 0 && sym < p.symbols.len {
+                let s: const Symbol& = p.symbols[sym];
+                if s.owner == ps.cur_fn_node && (s.flags & S_FUNCTION) == 0 {
+                    let tid = n.type_id;
+                    if tid < 13 { return 0; }
+                    let tk = cg_type_kind(p, tid);
+                    if tk != TY_REF || (s.flags & CG_ADDRESS_TAKEN) != 0 ||
+                       (cg_type_kind(p, s.type_id) == TY_REF && cg_type_kind(p, p.types[tid].element) != TY_REF) {
+                        if ps.cur_region && ps.region_ok {
+                            let tr = cg_prescan_type_reg(p, ps, tid);
+                            if tr == 1 { ps.region_ok = false; }
+                            else if tr >= 3 { m.region_memo[node] = 2; return CG_SCAN_MAY_OWN; }
+                        }
+                        return 0;
+                    }
+                }
+            }
+            return cg_prescan_node(p, m, ps, node, mark_val, true);
+        }
+        if kind == N_EXPR_STMT && n.type_id < 13 && n.first < 0 && n.right < 0 && n.third < 0 {
+            // If we don't need to mark region_memo on this node (only when child MAY_OWN!), recurse if needed.
+            if n.left < 0 { return 0; }
+            let own = cg_prescan_lean(p, m, ps, n.left, mark_val);
+            if (own & CG_SCAN_MAY_OWN) != 0 && ps.cur_region && ps.region_ok { m.region_memo[node] = 2; return own; }
+            return own & CG_SCAN_OWNS;
+        }
+        if kind == N_BINARY && n.type_id < 13 && n.first < 0 && n.third < 0 {
+            var own = 0;
+            if n.left >= 0 { own |= cg_prescan_lean(p, m, ps, n.left, mark_val); }
+            if n.right >= 0 { own |= cg_prescan_lean(p, m, ps, n.right, mark_val); }
+            if (own & CG_SCAN_MAY_OWN) != 0 && ps.cur_region && ps.region_ok { m.region_memo[node] = 2; return own; }
+            return own & CG_SCAN_OWNS;
+        }
+        if !ps.has_local_struct && n.type_id < 13 && n.first < 0 && n.third < 0 && n.right < 0 {
+            if kind == N_MEMBER || kind == N_CAST || (kind == N_UNARY && n.integer != T_BITAND) {
+                if n.left < 0 { return 0; }
+                let own = cg_prescan_lean(p, m, ps, n.left, mark_val);
+                if (own & CG_SCAN_MAY_OWN) != 0 && ps.cur_region && ps.region_ok { m.region_memo[node] = 2; return own; }
+                return own & CG_SCAN_OWNS;
+            }
+        }
+        if kind == N_BLOCK && n.type_id < 13 && n.left < 0 && n.right < 0 && n.third < 0 {
+            var own = 0;
+            var child = n.first; var emitted = true;
+            while child >= 0 {
+                let child_own = cg_prescan_lean(p, m, ps, child, mark_val);
+                if emitted { own |= child_own; }
+                else { own |= child_own & CG_SCAN_MAY_OWN; }
+                if ps.cur_region && ps.region_ok && cg_terminal(p, child) { emitted = false; }
+                child = p.nodes[child].next;
+            }
+            if (own & CG_SCAN_MAY_OWN) != 0 && ps.cur_region && ps.region_ok { m.region_memo[node] = 2; return own; }
+            return own & CG_SCAN_OWNS;
+        }
+        if kind == N_IF && n.type_id < 13 && n.first < 0 {
+            var own = 0;
+            if n.left >= 0 { own |= cg_prescan_lean(p, m, ps, n.left, mark_val); }
+            if n.right >= 0 { own |= cg_prescan_lean(p, m, ps, n.right, mark_val); }
+            if n.third >= 0 { own |= cg_prescan_lean(p, m, ps, n.third, mark_val); }
+            if (own & CG_SCAN_MAY_OWN) != 0 && ps.cur_region && ps.region_ok { m.region_memo[node] = 2; return own; }
+            return own & CG_SCAN_OWNS;
+        }
+        return cg_prescan_node(p, m, ps, node, mark_val, true);
+    }
+    return 0;
 }
 fn cg_scan_function(p: Program&, m: CgModule&, ps: CgPrescan&, function: i64, index: i64, check_regions: bool) {
     ps.cur_fn_node = function; ps.cur_fn_idx = index;
@@ -12293,12 +12451,21 @@ fn cg_scan_function(p: Program&, m: CgModule&, ps: CgPrescan&, function: i64, in
     }
     ps.cur_no_sroa = false; ps.cur_reusable = false; ps.cur_print = false; ps.emit_nodes = 0;
     ps.sroa_alias_len = 0; ps.sroa_loop_depth = 0; ps.sroa_skip_addr = -1; ps.sroa_skip_alias = -1;
+    ps.has_local_struct = false;
+    if function >= 0 {
+        var spm = p.nodes[function].first;
+        while spm >= 0 {
+            if cg_type_kind(p, p.nodes[spm].type_id) == TY_STRUCT { ps.has_local_struct = true; break; }
+            spm = p.nodes[spm].next;
+        }
+    }
     if function >= 0 && (p.nodes[function].flags & F_CORO_RESUME_FN) != 0 {
         ps.cur_no_sroa = true; ps.cur_arena_ok = false;
     }
     ps.cur_has_val = false; ps.cur_has_pre_addr = false; ps.cur_has_pre_no_sroa = false;
     let patch_start = ps.patch_len;
-    let ownership = cg_prescan_node(p, m, ps, p.nodes[function].right, true, true);
+    let use_lean = !ps.worker && !ps.batch && !ps.collect_edges && ps.region_prefilled && index >= 0;
+    let ownership = if use_lean { cg_prescan_lean(p, m, ps, p.nodes[function].right, true) } else { cg_prescan_node(p, m, ps, p.nodes[function].right, true, true) };
     if ps.sroa_alias_len > 0 {
         loop {
             var changed = false;
@@ -12614,7 +12781,9 @@ fn cg_check_region_inputs(p: Program&, m: CgModule&, ps: CgPrescan&) {
         if !ps.region_owns && cg_region_owned_result(p, result) { ps.region_owns = true; }
         if ps.region_owns && !unsupported { break; }
     }
-    m.region_memo.resize(p.nodes.len, 0);
+    let prefill = !p.wasm_outline && !cg_ws_want_capture && !(p.jobs > 1 && m.functions.len >= 64);
+    ps.region_prefilled = prefill;
+    m.region_memo.resize(p.nodes.len, if prefill { 1 as u8 } else { 0 as u8 });
 }
 fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool) {
     cg_root_layouts(p);

@@ -19,35 +19,36 @@ static GRef g_relative_var_load(GRef cell,const uint8_t *end,int optional,GRef p
     uint64_t bits=0;int64_t size=gs_uleb_check(g_address(cell),end,&bits);
     if(!size)g_panic("invalid relative reference encoding");
     if(next)*next=g_address(cell)+size;
-    if(optional && !bits)return 0;
-    GRef origin=pool_origin;if(!origin)origin=cell;
+    if(optional && !bits)return NULL;
+    uintptr_t origin=(uintptr_t)(pool_origin?pool_origin:cell);
     if(pool_origin) {
         if(bits>UINTPTR_MAX-origin)g_panic("relative reference address overflow");
-        return origin+(uintptr_t)bits;
+        return (GRef)(origin+(uintptr_t)bits);
     }
     uint64_t offset=(bits>>1)^(UINT64_C(0)-(bits&1));
     if(offset>>63) {
         uint64_t magnitude=UINT64_C(0)-offset;
         if(magnitude>origin)g_panic("relative reference address overflow");
-        return origin-(uintptr_t)magnitude;
+        return (GRef)(origin-(uintptr_t)magnitude);
     }
     if(offset>UINTPTR_MAX-origin)g_panic("relative reference address overflow");
-    return origin+(uintptr_t)offset;
+    return (GRef)(origin+(uintptr_t)offset);
 }
 
 static uint64_t g_relative_offset(GRef cell,GRef value,int optional,GRef pool_origin,const char *file,int line) {
     if(!value && optional)return 0;
-    GRef origin=pool_origin;if(!origin)origin=cell;
+    uintptr_t origin=(uintptr_t)(pool_origin?pool_origin:cell);
+    uintptr_t target=(uintptr_t)value;
     uint64_t bits=0;
     if(pool_origin) {
-        if(value<origin)gs_abort(GS_E_RELOFF,file,line);
-        return (uint64_t)(value-origin);
+        if(target<origin)gs_abort(GS_E_RELOFF,file,line);
+        return (uint64_t)(target-origin);
     }
-    if(value>=origin) {
-        bits=(uint64_t)(value-origin);
+    if(target>=origin) {
+        bits=(uint64_t)(target-origin);
         if(bits>INT64_MAX)gs_abort(GS_E_RELOFF,file,line);
     } else {
-        uint64_t magnitude=(uint64_t)(origin-value);
+        uint64_t magnitude=(uint64_t)(origin-target);
         if(magnitude>(UINT64_C(1)<<63))gs_abort(GS_E_RELOFF,file,line);
         bits=UINT64_C(0)-magnitude;
     }
@@ -73,10 +74,10 @@ static GRef g_relative_load(GRef cell,int width,int optional,GRef pool_origin) {
         return result;
     }
     uint64_t bits=0;memcpy(&bits,g_address(cell),(size_t)width);
-    if(optional && !bits)return 0;
-    GRef origin=pool_origin;if(!origin)origin=cell;
+    if(optional && !bits)return NULL;
+    uintptr_t origin=(uintptr_t)(pool_origin?pool_origin:cell);
     if(!pool_origin && width<8 && (bits&(UINT64_C(1)<<(width*8-1))))bits|=UINT64_MAX<<(width*8);
-    return origin+(uintptr_t)bits;
+    return (GRef)(origin+(uintptr_t)bits);
 }
 static void g_relative_store(GRef cell,GRef value,int width,int optional,GRef pool_origin,const char *file,int line) {
     if(!width) {
@@ -86,18 +87,19 @@ static void g_relative_store(GRef cell,GRef value,int width,int optional,GRef po
         return;
     }
     if(!value && optional){memset(g_address(cell),0,(size_t)width);return;}
-    GRef origin=pool_origin;if(!origin)origin=cell;
+    uintptr_t origin=(uintptr_t)(pool_origin?pool_origin:cell);
+    uintptr_t target=(uintptr_t)value;
     uint64_t bits=0;
     if(pool_origin) {
-        if(value<origin)gs_abort(GS_E_RELOFF,file,line);
-        bits=(uint64_t)(value-origin);
+        if(target<origin)gs_abort(GS_E_RELOFF,file,line);
+        bits=(uint64_t)(target-origin);
         if(width<8 && bits>=(UINT64_C(1)<<(width*8)))gs_abort(GS_E_RELOFF,file,line);
     } else {
-        if(value>=origin) {
-            bits=(uint64_t)(value-origin);
+        if(target>=origin) {
+            bits=(uint64_t)(target-origin);
             if(bits>INT64_MAX)gs_abort(GS_E_RELOFF,file,line);
         } else {
-            uint64_t magnitude=(uint64_t)(origin-value);
+            uint64_t magnitude=(uint64_t)(origin-target);
             if(magnitude>(UINT64_C(1)<<63))gs_abort(GS_E_RELOFF,file,line);
             bits=UINT64_C(0)-magnitude;
         }
