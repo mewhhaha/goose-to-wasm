@@ -5348,17 +5348,14 @@ fn cg_hoist_add_cand(p: Program&, m: CgModule&, f: CgBody&, expr: i64, needs_len
     }
 }
 struct CgHoistScan {
-    nodes: const Node[:],
-    cands: CgHoist[:],
-    mut_nodes: i32[:],
     cand_count: i64 = 0,
     mut_count: i64 = 0,
     budget: i64 = 256,
     aborted: bool = false,
 }
-recursive fn cg_hoist_scan_collect(p: Program&, m: CgModule&, f: CgBody&, hs: CgHoistScan&, start_node: i64) {
+recursive fn cg_hoist_scan_collect(p: Program&, m: CgModule&, f: CgBody&, cands: CgHoist[:], mut_nodes: i32[:], hs: CgHoistScan&, start_node: i64) {
     if hs.aborted || start_node < 0 { return; }
-    let nodes = hs.nodes;
+    let nodes = p.nodes;
     var node = start_node;
     loop {
     if hs.aborted || node < 0 { return; }
@@ -5382,7 +5379,7 @@ recursive fn cg_hoist_scan_collect(p: Program&, m: CgModule&, f: CgBody&, hs: Cg
         if (n.flags & F_DISPATCH) != 0 || n.symbol < 0 { hs.aborted = true; return; }
         if (p.symbols[n.symbol].flags & S_BUILTIN) != 0 {
             let b = p.symbols[n.symbol].index;
-            if b == 21 && n.first >= 0 { cg_hoist_add_cand(p, m, f, n.first, true, hs.cands, hs.cand_count); }
+            if b == 21 && n.first >= 0 { cg_hoist_add_cand(p, m, f, n.first, true, cands, hs.cand_count); }
             else if b == 0 || b == 1 || b == 3 || b == 4 || b == 5 || b == 6 || b == 14 || b == 15 || b == 17 || b == 22 || b == 23 || b == 38 || b == 39 {}
             else if b == 2 || b == 16 || b >= 24 && b <= 29 { record_mut = true; }
             else if b == 40 {
@@ -5395,9 +5392,9 @@ recursive fn cg_hoist_scan_collect(p: Program&, m: CgModule&, f: CgBody&, hs: Cg
             if cidx < 0 || (if m.functions[cidx].header_pure_state != 0 { !m.functions[cidx].header_pure } else { !cg_fn_is_header_pure(p, m, cidx) }) { hs.aborted = true; return; }
         } else { hs.aborted = true; return; }
     }
-    if record_mut { hs.mut_nodes[hs.mut_count] = node as i32; hs.mut_count += 1; }
-    if kind == N_INDEX { cg_hoist_add_cand(p, m, f, n.left, (n.flags & F_BOUNDS_PROVEN) == 0, hs.cands, hs.cand_count); }
-    if kind == N_MEMBER && n.symbol < 0 && token_is(p, n.token, "len") { cg_hoist_add_cand(p, m, f, n.left, true, hs.cands, hs.cand_count); }
+    if record_mut { mut_nodes[hs.mut_count] = node as i32; hs.mut_count += 1; }
+    if kind == N_INDEX { cg_hoist_add_cand(p, m, f, n.left, (n.flags & F_BOUNDS_PROVEN) == 0, cands, hs.cand_count); }
+    if kind == N_MEMBER && n.symbol < 0 && token_is(p, n.token, "len") { cg_hoist_add_cand(p, m, f, n.left, true, cands, hs.cand_count); }
     if n.first < 0 && n.right < 0 && n.third < 0 {
         if n.left < 0 { return; }
         let lk = nodes[n.left].kind;
@@ -5406,22 +5403,22 @@ recursive fn cg_hoist_scan_collect(p: Program&, m: CgModule&, f: CgBody&, hs: Cg
     }
     if n.left >= 0 {
         let lk = nodes[n.left].kind;
-        if lk < N_INTEGER || lk > N_NAME { cg_hoist_scan_collect(p, m, f, hs, n.left); if hs.aborted { return; } }
+        if lk < N_INTEGER || lk > N_NAME { cg_hoist_scan_collect(p, m, f, cands, mut_nodes, hs, n.left); if hs.aborted { return; } }
     }
     if n.right >= 0 {
         let rk = nodes[n.right].kind;
-        if rk < N_INTEGER || rk > N_NAME { cg_hoist_scan_collect(p, m, f, hs, n.right); if hs.aborted { return; } }
+        if rk < N_INTEGER || rk > N_NAME { cg_hoist_scan_collect(p, m, f, cands, mut_nodes, hs, n.right); if hs.aborted { return; } }
     }
     if n.third >= 0 {
         let tk = nodes[n.third].kind;
-        if tk < N_INTEGER || tk > N_NAME { cg_hoist_scan_collect(p, m, f, hs, n.third); if hs.aborted { return; } }
+        if tk < N_INTEGER || tk > N_NAME { cg_hoist_scan_collect(p, m, f, cands, mut_nodes, hs, n.third); if hs.aborted { return; } }
     }
     if kind != N_FOR {
         var child = n.first;
         while child >= 0 {
             let ck = nodes[child].kind;
             if ck < N_INTEGER || ck > N_NAME {
-                cg_hoist_scan_collect(p, m, f, hs, child);
+                cg_hoist_scan_collect(p, m, f, cands, mut_nodes, hs, child);
                 if hs.aborted { return; }
             }
             child = nodes[child].next;
@@ -5556,9 +5553,9 @@ recursive fn cg_hoist_enter_loop(p: Program&, m: CgModule&, f: CgBody&, node: i6
     let n: const Node& = p.nodes[node];
     var cands: CgHoist[4] = [CgHoist {}; 4];
     var mut_nodes: i32[256] = [0; 256];
-    var hs = CgHoistScan { nodes: p.nodes, cands: cands, mut_nodes: mut_nodes };
-    if n.kind == N_WHILE && n.left >= 0 { cg_hoist_scan_collect(p, m, f, hs, n.left); }
-    if !hs.aborted && n.right >= 0 { cg_hoist_scan_collect(p, m, f, hs, n.right); }
+    var hs = CgHoistScan {};
+    if n.kind == N_WHILE && n.left >= 0 { cg_hoist_scan_collect(p, m, f, cands, mut_nodes, hs, n.left); }
+    if !hs.aborted && n.right >= 0 { cg_hoist_scan_collect(p, m, f, cands, mut_nodes, hs, n.right); }
     if hs.aborted || hs.cand_count == 0 { return mark; }
     let cand_count = hs.cand_count; let mut_count = hs.mut_count;
     if mut_count > 0 {
@@ -5582,7 +5579,7 @@ recursive fn cg_hoist_enter_for(p: Program&, m: CgModule&, f: CgBody&, node: i64
     }
     if f.hoists.len < 4 || sequence && !stable_view && seq_hoistable {
         var mut_nodes: i32[256] = [0; 256];
-        var hs = CgHoistScan { nodes: p.nodes, cands: cands, mut_nodes: mut_nodes };
+        var hs = CgHoistScan {};
         if sequence && !stable_view && seq_hoistable {
             var fl: u16 = CG_HOIST_ALIVE | CG_HOIST_LEN;
             if seq_is_slice { fl |= CG_HOIST_SLICE; }
@@ -5593,7 +5590,7 @@ recursive fn cg_hoist_enter_for(p: Program&, m: CgModule&, f: CgBody&, node: i64
             };
             hs.cand_count = 1;
         }
-        if n.right >= 0 { cg_hoist_scan_collect(p, m, f, hs, n.right); }
+        if n.right >= 0 { cg_hoist_scan_collect(p, m, f, cands, mut_nodes, hs, n.right); }
         cand_count = if hs.aborted { 0 } else { hs.cand_count };
         let mut_count = hs.mut_count;
         if cand_count > 0 {

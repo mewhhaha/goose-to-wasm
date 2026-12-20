@@ -19397,12 +19397,8 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
                     let stored_ref = fty >= 0 && fty < tf_len && (tflags[fty] & (TF_L_REF | TF_L_HOLDS)) != 0 ||
                         vty < 0 || vty >= tf_len || (tflags[vty] & (TF_L_REF | TF_L_HOLDS)) != 0;
                     if stored_ref {
-                        if (cv.flags & (MV_GS | MV_BYTEVIEW)) != 0 || cv.param_mask != 0 {
+                        if (cv.flags & (MV_GS | MV_BYTEVIEW | MV_LOCAL)) != 0 || cv.param_mask != 0 {
                             w.for_vals.resize(hm); w.for_tys.resize(hm); w.ok = false; return ModVal {};
-                        }
-                        if (cv.flags & MV_LOCAL) != 0 {
-                            any_loc = true;
-                            if cv.local_depth > max_ld { max_ld = cv.local_depth; }
                         }
                     }
                 }
