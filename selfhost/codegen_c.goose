@@ -1952,9 +1952,9 @@ fn cc_emit_helper_item(p: Program&, decls: u8[>..]&, defs: u8[>..]&, id: i64, ki
                 }
             } else {
                 if small { cc_text(decls, "static GS_INLINE "); } else { cc_text(decls, "static inline "); }
-                cc_type(decls, id); cc_id(decls, " g_load_", id); cc_text(decls, "(GRef p) {return *(const "); cc_type(decls, id); cc_text(decls, "*)g_address(p);}\n");
+                cc_type(decls, id); cc_id(decls, " g_load_", id); cc_text(decls, "(GRef p) {"); cc_type(decls, id); cc_text(decls, " v; memcpy(&v,g_address(p),sizeof v); return v;}\n");
                 if small { cc_text(decls, "static GS_INLINE "); } else { cc_text(decls, "static inline "); }
-                cc_type(decls, id); cc_id(decls, " g_load_nn_", id); cc_text(decls, "(GRef p) {return *(const "); cc_type(decls, id); cc_text(decls, "*)g_ptr(p);}\n");
+                cc_type(decls, id); cc_id(decls, " g_load_nn_", id); cc_text(decls, "(GRef p) {"); cc_type(decls, id); cc_text(decls, " v; memcpy(&v,g_ptr(p),sizeof v); return v;}\n");
             }
         }
     } else if kind == CC_H_STORE {
@@ -1965,8 +1965,8 @@ fn cc_emit_helper_item(p: Program&, decls: u8[>..]&, defs: u8[>..]&, id: i64, ki
         if cc_simple_store(p, id) {
             let small = cc_frame_size(p, id) <= 64;
             let qual = if small { "static GS_INLINE void " } else { "static inline void " };
-            cc_text(decls, qual); cc_id(decls, "g_store_", id); cc_text(decls, "(GRef p,"); cc_type(decls, id); cc_text(decls, " v){*("); cc_type(decls, id); cc_text(decls, "*)g_address(p)=v;}\n");
-            cc_text(decls, qual); cc_id(decls, "g_store_nn_", id); cc_text(decls, "(GRef p,"); cc_type(decls, id); cc_text(decls, " v){*("); cc_type(decls, id); cc_text(decls, "*)g_ptr(p)=v;}\n");
+            cc_text(decls, qual); cc_id(decls, "g_store_", id); cc_text(decls, "(GRef p,"); cc_type(decls, id); cc_text(decls, " v){memcpy(g_address(p),&v,sizeof v);}\n");
+            cc_text(decls, qual); cc_id(decls, "g_store_nn_", id); cc_text(decls, "(GRef p,"); cc_type(decls, id); cc_text(decls, " v){memcpy(g_ptr(p),&v,sizeof v);}\n");
         } else {
             cc_text(decls, "static void "); cc_helper_name(p, decls, "g_store_", id); cc_text(decls, "(GRef p,"); cc_helper_value(p, decls, id, "v"); cc_text(decls, ");\n");
             if !cc_helper_indirect(p, id) { decls.format("#define g_store_nn_", id, " g_store_", id, "\n"); }

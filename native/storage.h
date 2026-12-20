@@ -433,8 +433,8 @@ static GS_INLINE GRef g_moving(GRef root,int64_t offset) {
 static GS_INLINE uint64_t g_read_length(const void *p,int n) { uint64_t v=0; memcpy(&v,p,n); return v; }
 static GS_INLINE void g_write_length(void *p,int n,uint64_t v) { memcpy(p,&v,n); }
 static GS_INLINE int64_t g_len_ptr(const unsigned char *p,int kind,int64_t fixed,int prefix) {
-    if(kind==3 || kind==4) return ((const GArray *)p)->len;
-    if(kind==5) return ((const GSlice *)p)->len;
+    if(kind==3 || kind==4) { int64_t len; memcpy(&len,p+offsetof(GArray,len),sizeof len); return len; }
+    if(kind==5) { int64_t len; memcpy(&len,p+offsetof(GSlice,len),sizeof len); return len; }
     if(kind==0) return fixed;
     if(kind==2 && fixed<0)return (int64_t)g_read_length(p+4,4);
     if(kind==2) return (int64_t)g_read_length(p,prefix);
@@ -457,11 +457,11 @@ static GS_INLINE int64_t g_cap(GRef r,int kind,int64_t fixed) {
 }
 static GS_INLINE GRef g_element_unchecked_ptr(unsigned char *p,int kind,int64_t fixed,int prefix,int64_t width,int64_t index) {
     if(kind==3 || kind==4) {
-        unsigned char *base=((const GArray *)p)->data;
+        unsigned char *base; memcpy(&base,p+offsetof(GArray,data),sizeof base);
         if(!width) return base?base:&g_empty_byte;
         return base+(uint64_t)index*(uint64_t)width;
     }
-    if(kind==5) { return ((const GSlice *)p)->base+(uint64_t)index*(uint64_t)width; }
+    if(kind==5) { GRef base; memcpy(&base,p+offsetof(GSlice,base),sizeof base); return base+(uint64_t)index*(uint64_t)width; }
     if(kind==0) return p+(uint64_t)index*(uint64_t)width;
     int64_t bytes=prefix;
     if(kind==1 && !bytes)bytes=gs_uleb_size(p);
@@ -476,17 +476,18 @@ static GS_INLINE GRef g_element_unchecked_nn(GRef r,int kind,int64_t fixed,int p
 }
 static GS_INLINE GRef g_element_at_ptr(unsigned char *p,int kind,int64_t fixed,int prefix,int64_t width,int64_t index,int allow_end,const char *file,int line) {
     if(kind==3 || kind==4) {
-        int64_t len=((const GArray *)p)->len;
+        int64_t len; memcpy(&len,p+offsetof(GArray,len),sizeof len);
         if(__builtin_expect(allow_end?((uint64_t)index>(uint64_t)len):((uint64_t)index>=(uint64_t)len),0)) g_index_fail(index,len,file,line);
-        unsigned char *data=((const GArray *)p)->data;
+        unsigned char *data; memcpy(&data,p+offsetof(GArray,data),sizeof data);
         if(!width) return data?data:&g_empty_byte;
         if(allow_end && !data) return &g_empty_byte;
         return data+(uint64_t)index*(uint64_t)width;
     }
     if(kind==5) {
-        int64_t len=((const GSlice *)p)->len;
+        int64_t len; memcpy(&len,p+offsetof(GSlice,len),sizeof len);
         if(__builtin_expect(allow_end?((uint64_t)index>(uint64_t)len):((uint64_t)index>=(uint64_t)len),0)) g_index_fail(index,len,file,line);
-        return ((const GSlice *)p)->base+(uint64_t)index*(uint64_t)width;
+        GRef base; memcpy(&base,p+offsetof(GSlice,base),sizeof base);
+        return base+(uint64_t)index*(uint64_t)width;
     }
     if(kind==0) {
         if(__builtin_expect(allow_end?((uint64_t)index>(uint64_t)fixed):((uint64_t)index>=(uint64_t)fixed),0)) g_index_fail(index,fixed,file,line);
@@ -520,12 +521,11 @@ static GS_INLINE GRef g_slot(GRef header,int kind,int64_t fixed,int prefix,int64
 }
 static GS_INLINE GSlice g_view_ptr(unsigned char *p,int kind,int64_t fixed,int prefix,int64_t width) {
     if(kind==3 || kind==4) {
-        unsigned char *data=((const GArray *)p)->data;
-        int64_t len=((const GArray *)p)->len;
-        GRef base=data?data:&g_empty_byte;
-        return (GSlice){base,len};
+        GArray a; memcpy(&a,p,sizeof a);
+        GRef base=a.data?a.data:&g_empty_byte;
+        return (GSlice){base,a.len};
     }
-    if(kind==5) { return *(const GSlice *)p; }
+    if(kind==5) { GSlice s; memcpy(&s,p,sizeof s); return s; }
     GSlice s={g_element_at_ptr(p,kind,fixed,prefix,width,0,1,NULL,0),g_len_ptr(p,kind,fixed,prefix)};
     return s;
 }
@@ -558,11 +558,10 @@ static GS_INLINE void g_set_len_ptr(unsigned char *hp,GRef r,int kind,int64_t fi
     if(kind==2 && fixed<0){if(__builtin_expect(count<0 || count>g_cap(r,kind,fixed),0))g_panic("limited array capacity exceeded");g_write_length(hp+4,4,(uint64_t)count);}
     else if(kind==2 && fixed>=0) g_write_length(hp,prefix,(uint64_t)count);
     else {
-        GArray *ap=(GArray *)hp;
-        ap->len=count;
+        memcpy(hp+offsetof(GArray,len),&count,sizeof count);
         if(kind==3 || kind==4) {
-            GRegion *reg=ap->region;
-            unsigned char *data=ap->data;
+            GRegion *reg; memcpy(&reg,hp+offsetof(GArray,region),sizeof reg);
+            unsigned char *data; memcpy(&data,hp+offsetof(GArray,data),sizeof data);
             if(reg && data!=&g_empty_byte)reg->stack.top=data+(size_t)count*(size_t)reg->width;
         }
         g_header_changed(r);
@@ -592,14 +591,13 @@ static GS_INLINE void g_array_abandon(GRef r) {
 }
 static GS_INLINE GRef g_push_slot_ptr(unsigned char *hp,GRef r,int kind,int64_t fixed,int prefix,int64_t width) {
     if((kind==3 || kind==4) && width>0 && (uint64_t)width<=GS_STACK_GAP) {
-        GArray *ap=(GArray *)hp;
-        unsigned char *data=ap->data;
-        GRegion *reg=ap->region;
+        unsigned char *data; memcpy(&data,hp+offsetof(GArray,data),sizeof data);
+        GRegion *reg; memcpy(&reg,hp+offsetof(GArray,region),sizeof reg);
         if(__builtin_expect(data!=&g_empty_byte && reg!=NULL,1)) {
-            int64_t len=ap->len;
+            int64_t len; memcpy(&len,hp+offsetof(GArray,len),sizeof len);
             unsigned char *dst=data+(uint64_t)len*(uint64_t)width;
             int64_t next=len+1;
-            ap->len=next;
+            memcpy(hp+offsetof(GArray,len),&next,sizeof next);
             if(next>reg->capacity) reg->capacity=next;
             reg->width=width;
             reg->stack.top=dst+(size_t)width;
@@ -621,16 +619,15 @@ static GS_INLINE GRef g_push_slot_nn(GRef r,int kind,int64_t fixed,int prefix,in
 }
 static GS_INLINE GRef g_push_ptr(unsigned char *hp,GRef r,int kind,int64_t fixed,int prefix,int64_t width,const void *v) {
     if((kind==3 || kind==4) && width>0) {
-        GArray *ap=(GArray *)hp;
-        unsigned char *data=ap->data;
-        GRegion *reg=ap->region;
+        unsigned char *data; memcpy(&data,hp+offsetof(GArray,data),sizeof data);
+        GRegion *reg; memcpy(&reg,hp+offsetof(GArray,region),sizeof reg);
         if((uint64_t)width<=GS_STACK_GAP) {
             if(__builtin_expect(data!=&g_empty_byte && reg!=NULL,1)) {
-                int64_t len=ap->len;
+                int64_t len; memcpy(&len,hp+offsetof(GArray,len),sizeof len);
                 unsigned char *dst=data+(uint64_t)len*(uint64_t)width;
                 memcpy(dst,v,(size_t)width);
                 int64_t next=len+1;
-                ap->len=next;
+                memcpy(hp+offsetof(GArray,len),&next,sizeof next);
                 if(next>reg->capacity) reg->capacity=next;
                 reg->width=width;
                 reg->stack.top=dst+(size_t)width;
@@ -642,14 +639,14 @@ static GS_INLINE GRef g_push_ptr(unsigned char *hp,GRef r,int kind,int64_t fixed
                 return dst;
             }
         } else if(__builtin_expect(reg!=NULL,1)) {
-            int64_t len=ap->len;
+            int64_t len; memcpy(&len,hp+offsetof(GArray,len),sizeof len);
             unsigned char *dst=data+(size_t)len*(size_t)width;
             size_t avail=reg->usable;
             size_t used=(size_t)((uintptr_t)dst-(uintptr_t)reg->base);
             if(__builtin_expect(avail>=(size_t)width && used<=avail-(size_t)width,1)) {
                 memcpy(dst,v,(size_t)width);
                 int64_t next=len+1;
-                ap->len=next;
+                memcpy(hp+offsetof(GArray,len),&next,sizeof next);
                 if(next>reg->capacity) reg->capacity=next;
                 reg->width=width;
                 reg->stack.top=dst+(size_t)width;
@@ -673,11 +670,11 @@ static GS_INLINE GRef g_push_nn(GRef r,int kind,int64_t fixed,int prefix,int64_t
 static GS_INLINE void g_append_slice_ptr(unsigned char *hp,GRef dst,int kind,int64_t width,GSlice src) {
     int64_t count=src.len;
     if(__builtin_expect(count<=0,0)) { if(!count) return; g_panic("array length overflow"); }
-    GArray *ap=(GArray *)hp;
-    GRegion *reg=ap->region;
+    GRegion *reg; memcpy(&reg,hp+offsetof(GArray,region),sizeof reg);
     if(__builtin_expect(reg!=NULL,1)) {
-        unsigned char *data=ap->data;
-        int64_t len=ap->len;
+        unsigned char *data; int64_t len;
+        memcpy(&data,hp+offsetof(GArray,data),sizeof data);
+        memcpy(&len,hp+offsetof(GArray,len),sizeof len);
         unsigned char *out=data+(size_t)len*(size_t)width;
         size_t avail=reg->usable;
         size_t used=(size_t)((uintptr_t)out-(uintptr_t)reg->base);
@@ -685,7 +682,7 @@ static GS_INLINE void g_append_slice_ptr(unsigned char *hp,GRef dst,int kind,int
         if(__builtin_expect((uint64_t)count<=(uint64_t)(avail/(size_t)width) && used<=avail-(size_t)bytes,1)) {
             memmove(out,g_ptr(src.base),(size_t)bytes);
             int64_t next=len+count;
-            ap->len=next;
+            memcpy(hp+offsetof(GArray,len),&next,sizeof next);
             if(next>reg->capacity)reg->capacity=next;
             reg->width=width;
             reg->stack.top=out+(size_t)bytes;
