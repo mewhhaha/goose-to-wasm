@@ -131,7 +131,7 @@ fn ci_enum(p: Program&, out: u8[>..]&, id: i64, operation: i64) {
     else {
         out.format("uint64_t tag=g_read_length(image,", t.length_storage, ");g_write_length(g_address(dest),", t.length_storage, ",tag);image+=", t.length_storage, ";\n");
         if cc_region_width(p, id) > 0 {
-            out.format("GRegion *region=((g_t", id, "*)g_address(dest))->region;g_init_", id, "(dest,region-g_regions);\n");
+            out.format("GRegion *region;memcpy(&region,g_address(dest)+offsetof(g_t", id, ",region),sizeof region);g_init_", id, "(dest,region-g_regions);\n");
         }
         out.append("switch(tag){\n");
     }

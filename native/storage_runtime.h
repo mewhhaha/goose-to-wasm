@@ -30,6 +30,7 @@
 #define WC_ERR_INVALID_CHARS 0x80
 #endif
 #else
+#include <fcntl.h>
 #include <unistd.h>
 #include <sys/stat.h>
 #include <dirent.h>
@@ -45,7 +46,7 @@
 #ifndef G_STORAGE_CORE_TYPES
 #define G_STORAGE_CORE_TYPES 1
 typedef unsigned char *GRef;
-typedef struct GRegion { gs_stack stack; unsigned char *base; int64_t capacity, width; size_t usable; unsigned char *entry; uint64_t high_water; struct GRegion *freelist; int64_t free_count,free_mode; uint64_t keep_gen; struct GPoolBuffer *pool_buffer; } GRegion;
+typedef struct GRegion { gs_stack stack; unsigned char *base; size_t usable; int64_t capacity, width; unsigned char *entry; uint64_t keep_gen; uint64_t high_water; struct GRegion *freelist; int64_t free_count,free_mode; struct GPoolBuffer *pool_buffer; } GRegion;
 typedef struct { GRef base; int64_t len; } GSlice;
 typedef struct { unsigned char *data; int64_t len; GRegion *region; } GArray;
 typedef struct GPublication { struct GPublication *parent;GRef source,target; } GPublication;
@@ -214,8 +215,10 @@ static void g_rt_reserve(GRef r,int kind,int64_t fixed,int prefix,int64_t width,
     if(count>a.region->capacity)a.region->capacity=count;
     a.region->width=width;
     a.region->stack.top=a.data+(size_t)a.region->capacity*(size_t)width;
+#if !defined(GS_NO_HIGH_WATER)
     uint64_t used=(uint64_t)(a.region->stack.top-a.region->base);
     if(used>a.region->high_water)a.region->high_water=used;
+#endif
 }
 static void g_rt_set_len(GRef r,int kind,int64_t fixed,int prefix,int64_t count, GPublication *top) {
     if(kind==2 && fixed<0){if(__builtin_expect(count<0 || count>g_rt_cap(r,kind,fixed),0))g_panic("limited array capacity exceeded");g_rt_write_len(g_rt_addr(r)+4,4,(uint64_t)count);}
@@ -285,8 +288,10 @@ static GS_INLINE void g_rt_bytes(GArray *out,const void *p,int64_t n) {
             if(next>reg->capacity)reg->capacity=next;
             reg->width=1;
             reg->stack.top=dst+(size_t)n;
+#if !defined(GS_NO_HIGH_WATER)
             uint64_t nused=(uint64_t)(reg->stack.top-reg->base);
             if(nused>reg->high_water)reg->high_water=nused;
+#endif
             return;
         }
     }
@@ -436,7 +441,56 @@ GS_API int64_t g_os_realpath(GSlice path,GSlice out) { (void)path; (void)out; re
 GS_API int g_os_resource(GRef out) { wchar_t path[4096]; DWORD n=GetModuleFileNameW(NULL,path,4096); if(!n || n>=4096) return 0; while(n>0 && path[n-1]!=92 && path[n-1]!='/') n--; if(!n) return 0; GArray a; memcpy(&a,g_rt_addr(out),sizeof a); int ok=g_rt_wappend(&a,path,(int)n); memcpy(g_rt_addr(out),&a,sizeof a); return ok; }
 #else
 static int g_rt_path(GSlice p,char *buf) { if(p.len<0 || p.len>=4096) return 0; if(p.len) { const char *src=(const char*)g_rt_addr(p.base); if(memchr(src,0,(size_t)p.len)) return 0; memcpy(buf,src,(size_t)p.len); } buf[p.len]=0; return 1; }
-GS_API int g_os_read_file(GSlice path,GRef out) { char s[4096]; if(!g_rt_path(path,s)) return 0; FILE *f=fopen(s,"rb"); if(!f) return 0; GArray a; memcpy(&a,g_rt_addr(out),sizeof a); unsigned char b[16384]; size_t n; while((n=fread(b,1,sizeof b,f))) g_rt_bytes(&a,b,(int64_t)n); int ok=!ferror(f); fclose(f); memcpy(g_rt_addr(out),&a,sizeof a); return ok; }
+GS_API int g_os_read_file(GSlice path,GRef out) {
+    char s[4096]; if(!g_rt_path(path,s)) return 0;
+    int fd=open(s,O_RDONLY); if(fd<0) return 0;
+    GArray a; memcpy(&a,g_rt_addr(out),sizeof a);
+    struct stat st; int ok=1;
+    if(fstat(fd,&st)==0 && S_ISREG(st.st_mode) && st.st_size>0 && a.region!=NULL) {
+        int64_t sz=(int64_t)st.st_size;
+        if(sz>INT64_MAX-a.len) { close(fd); g_panic("array length overflow"); }
+        g_rt_reserve((GRef)&a,3,-1,0,1,a.len+sz,NULL);
+        unsigned char *dst=a.data+(size_t)a.len;
+        int64_t got=0;
+        while(got<sz) {
+            ssize_t n=read(fd,dst+(size_t)got,(size_t)(sz-got));
+            if(n>0) got+=n;
+            else if(n==0) break;
+            else if(errno!=EINTR) { ok=0; break; }
+        }
+        if(ok && got>0) {
+            int64_t next=a.len+got;
+            a.len=next;
+            if(next>a.region->capacity)a.region->capacity=next;
+            a.region->width=1;
+            a.region->stack.top=dst+(size_t)got;
+#if !defined(GS_NO_HIGH_WATER)
+            uint64_t nused=(uint64_t)(a.region->stack.top-a.region->base);
+            if(nused>a.region->high_water)a.region->high_water=nused;
+#endif
+        }
+        if(ok && got==sz) {
+            unsigned char b[16384];
+            for(;;) {
+                ssize_t n=read(fd,b,sizeof b);
+                if(n>0) g_rt_bytes(&a,b,(int64_t)n);
+                else if(n==0) break;
+                else if(errno!=EINTR) { ok=0; break; }
+            }
+        }
+    } else {
+        unsigned char b[16384];
+        for(;;) {
+            ssize_t n=read(fd,b,sizeof b);
+            if(n>0) g_rt_bytes(&a,b,(int64_t)n);
+            else if(n==0) break;
+            else if(errno!=EINTR) { ok=0; break; }
+        }
+    }
+    close(fd);
+    memcpy(g_rt_addr(out),&a,sizeof a);
+    return ok;
+}
 GS_API int g_os_write_mode(GSlice path,GSlice data,const char *mode) { char s[4096]; if(!g_rt_path(path,s)) return 0; FILE *f=fopen(s,mode); if(!f) return 0; int ok=fwrite(g_rt_addr(data.base),1,(size_t)data.len,f)==(size_t)data.len; return fclose(f)==0 && ok; }
 GS_API int g_os_write_atomic(GSlice path,GSlice data) { char s[4096],tmp[4112]; if(!g_rt_path(path,s)) return 0; size_t n=(size_t)path.len; memcpy(tmp,s,n); memcpy(tmp+n,".tmp-XXXXXX",12); int fd=mkstemp(tmp); if(fd<0) return 0; FILE *f=fdopen(fd,"wb"); if(!f) { close(fd); unlink(tmp); return 0; } int ok=fwrite(g_rt_addr(data.base),1,(size_t)data.len,f)==(size_t)data.len; if(fflush(f)||fsync(fd)) ok=0; if(fclose(f)) ok=0; if(ok && rename(tmp,s)) ok=0; if(!ok) unlink(tmp); return ok; }
 GS_API int g_os_kind(GSlice path) { char s[4096]; struct stat st; if(!g_rt_path(path,s) || stat(s,&st)) return 0; if(S_ISDIR(st.st_mode)) return 2; return 1; }

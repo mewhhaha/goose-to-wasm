@@ -74,7 +74,7 @@ GS_API uint8_t gs_trim_memory(void);
 #ifndef G_STORAGE_CORE_TYPES
 #define G_STORAGE_CORE_TYPES 1
 typedef unsigned char *GRef;
-typedef struct GRegion { gs_stack stack; unsigned char *base; int64_t capacity, width; size_t usable; unsigned char *entry; uint64_t high_water; struct GRegion *freelist; int64_t free_count,free_mode; uint64_t keep_gen; struct GPoolBuffer *pool_buffer; } GRegion;
+typedef struct GRegion { gs_stack stack; unsigned char *base; size_t usable; int64_t capacity, width; unsigned char *entry; uint64_t keep_gen; uint64_t high_water; struct GRegion *freelist; int64_t free_count,free_mode; struct GPoolBuffer *pool_buffer; } GRegion;
 typedef struct { GRef base; int64_t len; } GSlice;
 typedef struct { unsigned char *data; int64_t len; GRegion *region; } GArray;
 typedef struct GPublication { struct GPublication *parent;GRef source,target; } GPublication;
@@ -88,7 +88,11 @@ typedef struct GPoolBuffer {
     size_t entry, used, capacity;
 } GPoolBuffer;
 
+#ifdef G_NO_POOLS
+typedef struct { unsigned char *top; int64_t capacity, width; unsigned char *entry; } GWatermark;
+#else
 typedef struct { unsigned char *top; int64_t capacity, width; unsigned char *entry; GRegion *freelist; int64_t free_count,free_mode; size_t pool_entry,pool_used; } GWatermark;
+#endif
 typedef struct { unsigned char *data,*previous; } GFixed;
 typedef struct GClosure { void *function; int64_t count; GRef captures[]; } GClosure;
 typedef struct GAllocation { struct GAllocation *next; void *data; } GAllocation;
@@ -307,8 +311,10 @@ static unsigned char *g_fixed_alloc(size_t bytes) {
     offset=(offset+15)&~(size_t)15;
     if(bytes>region->usable || offset>region->usable-bytes)g_panic("fixed value region exhausted");
     unsigned char *data=region->base+offset;region->stack.top=data+bytes;
+#if !defined(GS_NO_HIGH_WATER)
     uint64_t used=(uint64_t)(region->stack.top-region->base);
     if(used>region->high_water)region->high_water=used;
+#endif
     return data;
 }
 static GFixed g_fixed_begin(size_t bytes,int zero) {
@@ -323,7 +329,10 @@ static void g_fixed_release(GFixed *value) {
     if(g_fixed_region.stack.top>previous)g_fixed_region.stack.top=previous;
 }
 static GArray g_array(int64_t slot) {
-    GRegion *region=g_region_slot(slot);region->capacity=0;region->width=0;region->freelist=NULL;region->free_count=0;region->free_mode=0;
+    GRegion *region=g_region_slot(slot);region->capacity=0;region->width=0;
+#ifndef G_NO_POOLS
+    region->freelist=NULL;region->free_count=0;region->free_mode=0;
+#endif
     region->entry=region->stack.top;unsigned char *data=region->stack.top;if(!region->base)data=&g_empty_byte;
     GArray value={data,0,region};return value;
 }
@@ -338,8 +347,10 @@ static unsigned char *g_tail_prefix_begin(int64_t slot,int64_t prefix_bytes) {
     unsigned char *hdr=region->stack.top;
     if(prefix_bytes)memset(hdr,0,(size_t)prefix_bytes);
     region->stack.top=hdr+(size_t)prefix_bytes;
+#if !defined(GS_NO_HIGH_WATER)
     uint64_t used=(uint64_t)(region->stack.top-region->base);
     if(used>region->high_water)region->high_water=used;
+#endif
     return hdr;
 }
 /* A function can restore the same region range at many scope exits. Share
@@ -348,11 +359,15 @@ static GS_NOINLINE void g_mark_regions_slow(int64_t base,int64_t count,GWatermar
     if(__builtin_expect(base<0 || count<0 || base>g_region_count-count,0))g_panic("invalid native region watermark");
     for(int64_t i=0;i<count;i++) {
         GRegion *r=&g_regions[base+i];
+#ifdef G_NO_POOLS
+        marks[i]=(GWatermark){r->stack.top,r->capacity,r->width,r->entry};
+#else
         marks[i]=(GWatermark){r->stack.top,r->capacity,r->width,r->entry,r->freelist,r->free_count,r->free_mode,0,0};
         if (__builtin_expect(r->pool_buffer!=NULL,0)) {
             marks[i].pool_entry=r->pool_buffer->entry;
             marks[i].pool_used=r->pool_buffer->used;
         }
+#endif
     }
 }
 static GS_INLINE void g_mark_regions(int64_t base,int64_t count,GWatermark *marks) {
@@ -363,11 +378,15 @@ static GS_INLINE void g_mark_regions(int64_t base,int64_t count,GWatermark *mark
     if (count == 1) {
         if(__builtin_expect((uint64_t)base>=(uint64_t)g_region_count,0))g_panic("invalid native region watermark");
         GRegion *r=&g_regions[base];
+#ifdef G_NO_POOLS
+        marks[0]=(GWatermark){r->stack.top,r->capacity,r->width,r->entry};
+#else
         marks[0]=(GWatermark){r->stack.top,r->capacity,r->width,r->entry,r->freelist,r->free_count,r->free_mode,0,0};
         if (__builtin_expect(r->pool_buffer!=NULL,0)) {
             marks[0].pool_entry=r->pool_buffer->entry;
             marks[0].pool_used=r->pool_buffer->used;
         }
+#endif
         return;
     }
     g_mark_regions_slow(base,count,marks);
@@ -377,6 +396,9 @@ static GS_NOINLINE void g_restore_regions_slow(int64_t base,int64_t count,const 
     for(int64_t i=0;i<count;i++) {
         GRegion *r=&g_regions[base+i];r->stack.top=marks[i].top;
         if(!r->stack.top)r->stack.top=r->base;
+#ifdef G_NO_POOLS
+        r->capacity=marks[i].capacity;r->width=marks[i].width;r->entry=marks[i].entry;
+#else
         r->capacity=marks[i].capacity;r->width=marks[i].width;r->entry=marks[i].entry;r->freelist=marks[i].freelist;r->free_count=marks[i].free_count;r->free_mode=marks[i].free_mode;
         if (__builtin_expect(r->pool_buffer!=NULL,0)) {
             GPoolBuffer *buffer=r->pool_buffer;
@@ -385,6 +407,7 @@ static GS_NOINLINE void g_restore_regions_slow(int64_t base,int64_t count,const 
             if (buffer->capacity > 65536 && buffer->used < buffer->capacity / 4)
                 g_pool_buffer_trim(buffer);
         }
+#endif
     }
 }
 static GS_INLINE void g_restore_regions(int64_t base,int64_t count,const GWatermark *marks) {
@@ -393,6 +416,9 @@ static GS_INLINE void g_restore_regions(int64_t base,int64_t count,const GWaterm
         g_region_base=base;
         GRegion *r=&g_regions[base];r->stack.top=marks[0].top;
         if(!r->stack.top)r->stack.top=r->base;
+#ifdef G_NO_POOLS
+        r->capacity=marks[0].capacity;r->width=marks[0].width;r->entry=marks[0].entry;
+#else
         r->capacity=marks[0].capacity;r->width=marks[0].width;r->entry=marks[0].entry;r->freelist=marks[0].freelist;r->free_count=marks[0].free_count;r->free_mode=marks[0].free_mode;
         if (__builtin_expect(r->pool_buffer!=NULL,0)) {
             GPoolBuffer *buffer=r->pool_buffer;
@@ -401,13 +427,17 @@ static GS_INLINE void g_restore_regions(int64_t base,int64_t count,const GWaterm
             if (buffer->capacity > 65536 && buffer->used < buffer->capacity / 4)
                 g_pool_buffer_trim(buffer);
         }
+#endif
         return;
     }
     g_restore_regions_slow(base,count,marks);
 }
+static GS_NOINLINE __attribute__((cold)) void g_hdr_changed_tramp(GRef address) {
+    g_header_changed_slow(address, g_publication_top);
+}
 static GS_INLINE void g_header_changed(GRef address) {
     if(__builtin_expect(!g_publication_top,1))return;
-    g_header_changed_slow(address, g_publication_top);
+    g_hdr_changed_tramp(address);
 }
 static GS_INLINE void g_map_header(GPublication *link,GRef source,GRef target) {
     if(source==target)return;
@@ -551,8 +581,25 @@ static GS_INLINE void g_reserve(GRef r,int kind,int64_t fixed,int prefix,int64_t
     if(count>a.region->capacity)a.region->capacity=count;
     a.region->width=width;
     a.region->stack.top=a.data+(size_t)a.region->capacity*(size_t)width;
+#if !defined(GS_NO_HIGH_WATER)
     uint64_t used=(uint64_t)(a.region->stack.top-a.region->base);
     if(used>a.region->high_water)a.region->high_water=used;
+#endif
+}
+static GS_NOINLINE __attribute__((cold)) GRef g_push_slot_tramp(GRef r,int kind,int64_t fixed,int prefix,int64_t width) {
+    return g_push_slot_slow(r,kind,fixed,prefix,width,g_publication_top);
+}
+static GS_NOINLINE __attribute__((cold)) GRef g_push_tramp(GRef r,int kind,int64_t fixed,int prefix,int64_t width,const void *v) {
+    return g_push_slow(r,kind,fixed,prefix,width,v,g_publication_top);
+}
+static GS_NOINLINE __attribute__((cold)) void g_append_slice_tramp(GRef dst,int kind,int64_t width,GSlice src) {
+    g_append_slice_slow(dst,kind,width,src,g_publication_top);
+}
+static GS_NOINLINE __attribute__((cold)) void g_append_fixed_tramp(GRef dst,int kind,int64_t fixed,int prefix,int64_t width,GRef src,int skind,int64_t sfixed,int sprefix) {
+    g_append_fixed_slow(dst,kind,fixed,prefix,width,src,skind,sfixed,sprefix,g_publication_top);
+}
+static GS_NOINLINE __attribute__((cold)) void g_append_bytes_tramp(GRef r,int kind,int64_t fixed,int prefix,const void *data,int64_t count) {
+    g_append_bytes_impl(r,kind,fixed,prefix,data,count,g_publication_top);
 }
 static GS_INLINE void g_set_len_ptr(unsigned char *hp,GRef r,int kind,int64_t fixed,int prefix,int64_t count) {
     if(kind==2 && fixed<0){if(__builtin_expect(count<0 || count>g_cap(r,kind,fixed),0))g_panic("limited array capacity exceeded");g_write_length(hp+4,4,(uint64_t)count);}
@@ -609,7 +656,7 @@ static GS_INLINE GRef g_push_slot_ptr(unsigned char *hp,GRef r,int kind,int64_t 
             return dst;
         }
     }
-    return g_push_slot_slow(r,kind,fixed,prefix,width,g_publication_top);
+    return g_push_slot_tramp(r,kind,fixed,prefix,width);
 }
 static GS_INLINE GRef g_push_slot(GRef r,int kind,int64_t fixed,int prefix,int64_t width) {
     return g_push_slot_ptr(g_address(r),r,kind,fixed,prefix,width);
@@ -659,7 +706,7 @@ static GS_INLINE GRef g_push_ptr(unsigned char *hp,GRef r,int kind,int64_t fixed
             }
         }
     }
-    return g_push_slow(r,kind,fixed,prefix,width,v,g_publication_top);
+    return g_push_tramp(r,kind,fixed,prefix,width,v);
 }
 static GS_INLINE GRef g_push(GRef r,int kind,int64_t fixed,int prefix,int64_t width,const void *v) {
     return g_push_ptr(g_address(r),r,kind,fixed,prefix,width,v);
@@ -670,31 +717,28 @@ static GS_INLINE GRef g_push_nn(GRef r,int kind,int64_t fixed,int prefix,int64_t
 static GS_INLINE void g_append_slice_ptr(unsigned char *hp,GRef dst,int kind,int64_t width,GSlice src) {
     int64_t count=src.len;
     if(__builtin_expect(count<=0,0)) { if(!count) return; g_panic("array length overflow"); }
-    GRegion *reg; memcpy(&reg,hp+offsetof(GArray,region),sizeof reg);
-    if(__builtin_expect(reg!=NULL,1)) {
-        unsigned char *data; int64_t len;
-        memcpy(&data,hp+offsetof(GArray,data),sizeof data);
-        memcpy(&len,hp+offsetof(GArray,len),sizeof len);
-        unsigned char *out=data+(size_t)len*(size_t)width;
-        size_t avail=reg->usable;
-        size_t used=(size_t)((uintptr_t)out-(uintptr_t)reg->base);
-        uint64_t bytes=(uint64_t)count*(uint64_t)width;
-        if(__builtin_expect((uint64_t)count<=(uint64_t)(avail/(size_t)width) && used<=avail-(size_t)bytes,1)) {
-            memmove(out,g_ptr(src.base),(size_t)bytes);
+    if(width>0 && __builtin_expect((uint64_t)count<=(uint64_t)(GS_STACK_GAP/(size_t)width),1)) {
+        unsigned char *data; memcpy(&data,hp+offsetof(GArray,data),sizeof data);
+        GRegion *reg; memcpy(&reg,hp+offsetof(GArray,region),sizeof reg);
+        if(__builtin_expect(data!=&g_empty_byte && reg!=NULL,1)) {
+            int64_t len; memcpy(&len,hp+offsetof(GArray,len),sizeof len);
+            unsigned char *out=data+(size_t)len*(size_t)width;
+            size_t bytes=(size_t)count*(size_t)width;
+            memmove(out,g_ptr(src.base),bytes);
             int64_t next=len+count;
             memcpy(hp+offsetof(GArray,len),&next,sizeof next);
             if(next>reg->capacity)reg->capacity=next;
             reg->width=width;
-            reg->stack.top=out+(size_t)bytes;
+            reg->stack.top=out+bytes;
 #if GS_STACK_STATS
-            uint64_t nused=(uint64_t)(used+(size_t)bytes);
+            uint64_t nused=(uint64_t)((uintptr_t)(out+bytes)-(uintptr_t)reg->base);
             if(nused>reg->high_water)reg->high_water=nused;
 #endif
             g_header_changed(dst);
             return;
         }
     }
-    g_append_slice_slow(dst,kind,width,src,g_publication_top);
+    g_append_slice_tramp(dst,kind,width,src);
 }
 static GS_INLINE void g_append_slice(GRef dst,int kind,int64_t width,GSlice src) {
     g_append_slice_ptr(g_address(dst),dst,kind,width,src);
@@ -702,29 +746,56 @@ static GS_INLINE void g_append_slice(GRef dst,int kind,int64_t width,GSlice src)
 static GS_INLINE void g_append_slice_nn(GRef dst,int kind,int64_t width,GSlice src) {
     g_append_slice_ptr(g_ptr(dst),dst,kind,width,src);
 }
+static GS_INLINE void g_append_bytes_lit_ptr(unsigned char *hp,GRef dst,int kind,const void *src,int64_t count) {
+    if(count<=0) return;
+    if((uint64_t)count<=GS_STACK_GAP) {
+        unsigned char *data; memcpy(&data,hp+offsetof(GArray,data),sizeof data);
+        GRegion *reg; memcpy(&reg,hp+offsetof(GArray,region),sizeof reg);
+        if(__builtin_expect(data!=&g_empty_byte && reg!=NULL,1)) {
+            int64_t len; memcpy(&len,hp+offsetof(GArray,len),sizeof len);
+            unsigned char *out=data+(size_t)len;
+            memcpy(out,src,(size_t)count);
+            int64_t next=len+count;
+            memcpy(hp+offsetof(GArray,len),&next,sizeof next);
+            if(next>reg->capacity)reg->capacity=next;
+            reg->width=1;
+            reg->stack.top=out+(size_t)count;
+#if GS_STACK_STATS
+            uint64_t nused=(uint64_t)((uintptr_t)(out+(size_t)count)-(uintptr_t)reg->base);
+            if(nused>reg->high_water)reg->high_water=nused;
+#endif
+            g_header_changed(dst);
+            return;
+        }
+    }
+    g_append_bytes_tramp(dst,kind,-1,0,src,count);
+}
+static GS_INLINE void g_append_bytes_lit(GRef dst,int kind,const void *src,int64_t count) {
+    g_append_bytes_lit_ptr(g_address(dst),dst,kind,src,count);
+}
+static GS_INLINE void g_append_bytes_lit_nn(GRef dst,int kind,const void *src,int64_t count) {
+    g_append_bytes_lit_ptr(g_ptr(dst),dst,kind,src,count);
+}
 static GS_INLINE void g_append_fixed_ptr(unsigned char *hp,GRef dst,int kind,int64_t fixed,int prefix,int64_t width,unsigned char *sp,GRef src,int skind,int64_t sfixed,int sprefix) {
     if((kind==3 || kind==4) && width>0) {
         int64_t count=g_len_ptr(sp,skind,sfixed,sprefix);
         if(__builtin_expect(!count,0)) return;
-        GRegion *reg; memcpy(&reg,hp+offsetof(GArray,region),sizeof reg);
-        if(__builtin_expect(reg!=NULL && count>0,1)) {
-            unsigned char *data; int64_t len;
-            memcpy(&data,hp+offsetof(GArray,data),sizeof data);
-            memcpy(&len,hp+offsetof(GArray,len),sizeof len);
-            unsigned char *out=data+(size_t)len*(size_t)width;
-            size_t avail=reg->usable;
-            size_t used=(size_t)((uintptr_t)out-(uintptr_t)reg->base);
-            uint64_t bytes=(uint64_t)count*(uint64_t)width;
-            if(__builtin_expect((uint64_t)count<=(uint64_t)(avail/(size_t)width) && used<=avail-(size_t)bytes,1)) {
+        if(__builtin_expect(count>0 && (uint64_t)count<=(uint64_t)(GS_STACK_GAP/(size_t)width),1)) {
+            unsigned char *data; memcpy(&data,hp+offsetof(GArray,data),sizeof data);
+            GRegion *reg; memcpy(&reg,hp+offsetof(GArray,region),sizeof reg);
+            if(__builtin_expect(data!=&g_empty_byte && reg!=NULL,1)) {
+                int64_t len; memcpy(&len,hp+offsetof(GArray,len),sizeof len);
+                unsigned char *out=data+(size_t)len*(size_t)width;
+                size_t bytes=(size_t)count*(size_t)width;
                 const unsigned char *in=g_ptr(g_element_unchecked_ptr(sp,skind,sfixed,sprefix,width,0));
-                memmove(out,in,(size_t)bytes);
+                memmove(out,in,bytes);
                 int64_t next=len+count;
                 memcpy(hp+offsetof(GArray,len),&next,sizeof next);
                 if(next>reg->capacity)reg->capacity=next;
                 reg->width=width;
-                reg->stack.top=out+(size_t)bytes;
+                reg->stack.top=out+bytes;
 #if GS_STACK_STATS
-                uint64_t nused=(uint64_t)(used+(size_t)bytes);
+                uint64_t nused=(uint64_t)((uintptr_t)(out+bytes)-(uintptr_t)reg->base);
                 if(nused>reg->high_water)reg->high_water=nused;
 #endif
                 g_header_changed(dst);
@@ -732,7 +803,7 @@ static GS_INLINE void g_append_fixed_ptr(unsigned char *hp,GRef dst,int kind,int
             }
         }
     }
-    g_append_fixed_slow(dst,kind,fixed,prefix,width,src,skind,sfixed,sprefix,g_publication_top);
+    g_append_fixed_tramp(dst,kind,fixed,prefix,width,src,skind,sfixed,sprefix);
 }
 static GS_INLINE void g_append_fixed(GRef dst,int kind,int64_t fixed,int prefix,int64_t width,GRef src,int skind,int64_t sfixed,int sprefix) {
     g_append_fixed_ptr(g_address(dst),dst,kind,fixed,prefix,width,g_address(src),src,skind,sfixed,sprefix);

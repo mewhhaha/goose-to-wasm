@@ -1482,7 +1482,8 @@ fn cc_copy_image_run(p: Program&, f: CcBody&, writer: i64, run: CcImageRun, coun
     let raw = f.serial; f.serial++;
     if cc_queue_same(p, source_element, element) {
         cc_id(f.out, "int64_t g_copy_bytes", raw); cc_text(f.out, "="); cc_id(f.out, "g_v", run.end); cc_text(f.out, "-"); cc_id(f.out, "g_v", run.start); cc_text(f.out, ";\n");
-        cc_id(f.out, "uint8_t *g_write", raw); cc_text(f.out, "=g_image_space(((GImage*)g_address("); cc_id(f.out, "g_v", writer); cc_text(f.out, "))->region,"); cc_id(f.out, "g_copy_bytes", raw); cc_text(f.out, ");memmove("); cc_id(f.out, "g_write", raw); cc_text(f.out, ",g_address("); cc_id(f.out, "g_v", run.start); cc_text(f.out, "),(size_t)"); cc_id(f.out, "g_copy_bytes", raw); cc_text(f.out, ");g_image_advance(((GImage*)g_address("); cc_id(f.out, "g_v", writer); cc_text(f.out, "))->region,"); cc_id(f.out, "g_write", raw); cc_text(f.out, "+"); cc_id(f.out, "g_copy_bytes", raw); cc_text(f.out, ");\n");
+        cc_id(f.out, "GRegion *g_copy_reg", raw); cc_text(f.out, ";memcpy(&"); cc_id(f.out, "g_copy_reg", raw); cc_text(f.out, ",g_address("); cc_id(f.out, "g_v", writer); cc_text(f.out, ")+offsetof(GImage,region),sizeof "); cc_id(f.out, "g_copy_reg", raw); cc_text(f.out, ");\n");
+        cc_id(f.out, "uint8_t *g_write", raw); cc_text(f.out, "=g_image_space("); cc_id(f.out, "g_copy_reg", raw); cc_text(f.out, ","); cc_id(f.out, "g_copy_bytes", raw); cc_text(f.out, ");memmove("); cc_id(f.out, "g_write", raw); cc_text(f.out, ",g_address("); cc_id(f.out, "g_v", run.start); cc_text(f.out, "),(size_t)"); cc_id(f.out, "g_copy_bytes", raw); cc_text(f.out, ");g_image_advance("); cc_id(f.out, "g_copy_reg", raw); cc_text(f.out, ","); cc_id(f.out, "g_write", raw); cc_text(f.out, "+"); cc_id(f.out, "g_copy_bytes", raw); cc_text(f.out, ");\n");
         return;
     }
     cc_id(f.out, "for(int64_t g_i", raw); cc_text(f.out, "=0;"); cc_id(f.out, "g_i", raw); cc_text(f.out, "<"); cc_id(f.out, "g_v", count); cc_text(f.out, ";"); cc_id(f.out, "g_i", raw); cc_text(f.out, "++){\n");
@@ -1512,7 +1513,9 @@ recursive fn cc_array_convert(p: Program&, f: CcBody&, value: i64, from: i64, to
         if cc_image_type(p, to) {
             cc_text(f.out, "g_image_array_finish("); cc_id(f.out, "g_v", destination); cc_text(f.out, ","); cc_number(f.out, cc_array_kind(p, to)); cc_text(f.out, ","); cc_id(f.out, "g_v", count); cc_text(f.out, ","); cc_number(f.out, p.types[element].size); cc_text(f.out, ");\n");
         } else {
-            cc_text(f.out, "g_image_commit("); cc_id(f.out, "g_v", destination); cc_text(f.out, ",((GImage*)g_address("); cc_id(f.out, "g_v", writer); cc_text(f.out, "))->region->stack.top,"); cc_id(f.out, "g_v", count); cc_text(f.out, ");\n");
+            let creg = f.serial; f.serial++;
+            cc_id(f.out, "GRegion *g_creg", creg); cc_text(f.out, ";memcpy(&"); cc_id(f.out, "g_creg", creg); cc_text(f.out, ",g_address("); cc_id(f.out, "g_v", writer); cc_text(f.out, ")+offsetof(GImage,region),sizeof "); cc_id(f.out, "g_creg", creg); cc_text(f.out, ");\n");
+            cc_text(f.out, "g_image_commit("); cc_id(f.out, "g_v", destination); cc_text(f.out, ","); cc_id(f.out, "g_creg", creg); cc_text(f.out, "->stack.top,"); cc_id(f.out, "g_v", count); cc_text(f.out, ");\n");
         }
         return;
     }
@@ -2163,8 +2166,8 @@ fn cc_emit_init(p: Program&, out: u8[>..]&, id: i64) {
             index++; part = p.nodes[part].next;
         }
     } else if t.kind == TY_ENUM && t.declaration >= 0 {
-        cc_type(out, id); cc_text(out, " *value=("); cc_type(out, id); cc_text(out, "*)g_address(p);value->region=g_region(slot);value->region->entry=value->region->stack.top;\n");
-        cc_text(out, "switch(g_read_length(value,"); cc_number(out, t.length_storage); cc_text(out, ")){\n");
+        cc_text(out, "{GRegion *g_er=g_region(slot);g_er->entry=g_er->stack.top;memcpy(g_address(p)+offsetof("); cc_type(out, id); cc_text(out, ",region),&g_er,sizeof g_er);}\n");
+        cc_text(out, "switch(g_read_length(g_address(p),"); cc_number(out, t.length_storage); cc_text(out, ")){\n");
         var variant = p.nodes[t.declaration].first;
         while variant >= 0 {
             let payload = p.nodes[variant].type_id;
@@ -2236,9 +2239,9 @@ fn cc_emit_store(p: Program&, out: u8[>..]&, id: i64) {
         }
     } else if t.kind == TY_ENUM && t.declaration >= 0 {
         if width > 0 {
-            cc_type(out, id); cc_text(out, " *target=("); cc_type(out, id); cc_text(out, "*)g_address(p);GRegion *region=target->region;\n");
-            cc_text(out, "if(!region)g_panic(\"enum has no receiving region\");if(v.region==region){memcpy(target,&v,sizeof v);return;}\n");
-            cc_text(out, "memcpy(target,&v,sizeof v);target->region=region;region->stack.top=region->entry;\n");
+            cc_text(out, "GRegion *region;memcpy(&region,g_address(p)+offsetof("); cc_type(out, id); cc_text(out, ",region),sizeof region);\n");
+            cc_text(out, "if(!region)g_panic(\"enum has no receiving region\");if(v.region==region){memcpy(g_address(p),&v,sizeof v);return;}\n");
+            cc_text(out, "memcpy(g_address(p),&v,sizeof v);memcpy(g_address(p)+offsetof("); cc_type(out, id); cc_text(out, ",region),&region,sizeof region);region->stack.top=region->entry;\n");
         } else { cc_text(out, "memcpy(g_address(p),&v,sizeof v);\n"); }
         cc_text(out, "switch(g_read_length(&v,"); cc_number(out, t.length_storage); cc_text(out, ")){\n");
         var variant = p.nodes[t.declaration].first;
@@ -3678,17 +3681,19 @@ recursive fn cc_image_field_value(p: Program&, f: CcBody&, owner: i64, node: i64
     let temporary_mark = f.region_live;
     if cc_image_type(p, type_id) {
         let raw = f.serial; f.serial++;
-        cc_id(f.out, "GRegion *g_field_region", raw); cc_text(f.out, "=((GImage*)g_address("); cc_id(f.out, "g_v", owner); cc_text(f.out, "))->region;\n");
+        cc_id(f.out, "GRegion *g_field_region", raw); cc_text(f.out, ";memcpy(&"); cc_id(f.out, "g_field_region", raw); cc_text(f.out, ",g_address("); cc_id(f.out, "g_v", owner); cc_text(f.out, ")+offsetof(GImage,region),sizeof "); cc_id(f.out, "g_field_region", raw); cc_text(f.out, ");\n");
         cc_id(f.out, "GImage g_field", raw); cc_text(f.out, "={"); cc_id(f.out, "g_field_region", raw); cc_text(f.out, "->stack.top,"); cc_id(f.out, "g_field_region", raw); cc_text(f.out, "->stack.top,"); cc_id(f.out, "g_field_region", raw); cc_text(f.out, "};\n");
         let destination = cc_ref_temp(f); cc_set(f, destination); cc_text(f.out, "g_ref(&"); cc_id(f.out, "g_field", raw); cc_text(f.out, ");\n");
         cc_construct_into(p, f, node, type_id, destination);
         if !cc_frame_borrows(p, type_id) { cc_restore(f, temporary_mark); f.region_live = temporary_mark; } return;
     }
     if cc_result_location(p, type_id) && cc_fixed_storage(p, type_id) {
-        let target = cc_ref_temp(f); cc_set(f, target); cc_text(f.out, "g_ref(g_image_space(((GImage*)g_address("); cc_id(f.out, "g_v", owner); cc_text(f.out, "))->region,"); cc_number(f.out, p.types[type_id].size); cc_text(f.out, "));\n");
+        let raw = f.serial; f.serial++;
+        cc_id(f.out, "GRegion *g_fix_region", raw); cc_text(f.out, ";memcpy(&"); cc_id(f.out, "g_fix_region", raw); cc_text(f.out, ",g_address("); cc_id(f.out, "g_v", owner); cc_text(f.out, ")+offsetof(GImage,region),sizeof "); cc_id(f.out, "g_fix_region", raw); cc_text(f.out, ");\n");
+        let target = cc_ref_temp(f); cc_set(f, target); cc_text(f.out, "g_ref(g_image_space("); cc_id(f.out, "g_fix_region", raw); cc_text(f.out, ","); cc_number(f.out, p.types[type_id].size); cc_text(f.out, "));\n");
         if node >= 0 { cc_construct_into(p, f, node, type_id, target); }
         else { let value = cc_default(p, f, type_id); cc_store(p, f, target, value, type_id); }
-        cc_text(f.out, "g_image_advance(((GImage*)g_address("); cc_id(f.out, "g_v", owner); cc_text(f.out, "))->region,g_address("); cc_id(f.out, "g_v", target); cc_text(f.out, ")+"); cc_number(f.out, p.types[type_id].size); cc_text(f.out, ");\n");
+        cc_text(f.out, "g_image_advance("); cc_id(f.out, "g_fix_region", raw); cc_text(f.out, ",g_address("); cc_id(f.out, "g_v", target); cc_text(f.out, ")+"); cc_number(f.out, p.types[type_id].size); cc_text(f.out, ");\n");
         if !cc_frame_borrows(p, type_id) { cc_restore(f, temporary_mark); f.region_live = temporary_mark; } return;
     }
     var value = -1;
@@ -3699,10 +3704,10 @@ recursive fn cc_image_field_value(p: Program&, f: CcBody&, owner: i64, node: i64
 fn cc_image_put_value(p: Program&, f: CcBody&, owner: i64, value: i64, type_id: i64, node: i64) {
     if value < 0 { if node >= 0 && cc_diverges(p, node) { return; } cc_fail(p, node, "c: image field has no value"); return; }
     let cursor = f.serial; f.serial++;
-    cc_id(f.out, "GImage *g_image_owner", cursor); cc_text(f.out, "=(GImage*)g_address("); cc_id(f.out, "g_v", owner); cc_text(f.out, ");\n");
+    cc_id(f.out, "GRegion *g_image_reg", cursor); cc_text(f.out, ";memcpy(&"); cc_id(f.out, "g_image_reg", cursor); cc_text(f.out, ",g_address("); cc_id(f.out, "g_v", owner); cc_text(f.out, ")+offsetof(GImage,region),sizeof "); cc_id(f.out, "g_image_reg", cursor); cc_text(f.out, ");\n");
     if cc_relative_cell(p, type_id) && p.types[type_id].length_storage == 0 {
         // Measure from the physical cell before advancing past its encoding.
-        f.out.format("GRegion *g_cell_region", cursor, "=g_image_owner", cursor, "->region;\n",
+        f.out.format("GRegion *g_cell_region", cursor, "=g_image_reg", cursor, ";\n",
             "uint8_t *g_cell", cursor, "=g_image_space(g_cell_region", cursor, ",0);\n",
             "g_image_advance(g_cell_region", cursor, ",g_relative_var_store(g_ref(g_cell", cursor,
             "),g_cell_region", cursor, "->base+g_cell_region", cursor, "->usable,g_v", value, ",");
@@ -3711,24 +3716,24 @@ fn cc_image_put_value(p: Program&, f: CcBody&, owner: i64, value: i64, type_id: 
         var location = node; if location < 0 { location = f.function; } cc_location(p, f, location);
         cc_text(f.out, "));\n"); return;
     }
-    cc_id(f.out, "uint8_t *g_image_cursor", cursor); cc_text(f.out, "=g_image_space("); cc_id(f.out, "g_image_owner", cursor); cc_text(f.out, "->region,");
+    cc_id(f.out, "uint8_t *g_image_cursor", cursor); cc_text(f.out, "=g_image_space("); cc_id(f.out, "g_image_reg", cursor); cc_text(f.out, ",");
     if cc_relative_cell(p, type_id) {
         let width = p.types[type_id].length_storage; cc_number(f.out, width); cc_text(f.out, ");\n");
         cc_text(f.out, "g_relative_store(g_ref("); cc_id(f.out, "g_image_cursor", cursor); cc_text(f.out, "),"); cc_id(f.out, "g_v", value); cc_text(f.out, ","); cc_number(f.out, width); cc_text(f.out, ",");
         if (p.types[type_id].flags & TF_OPTIONAL) != 0 { cc_text(f.out, "1"); } else { cc_text(f.out, "0"); }
-        cc_text(f.out, ","); cc_relative_origin(p, f.out, type_id); cc_text(f.out, ","); var location = node; if location < 0 { location = f.function; } cc_location(p, f, location); cc_text(f.out, ");g_image_advance("); cc_id(f.out, "g_image_owner", cursor); cc_text(f.out, "->region,"); cc_id(f.out, "g_image_cursor", cursor); cc_text(f.out, "+"); cc_number(f.out, width); cc_text(f.out, ");\n"); return;
+        cc_text(f.out, ","); cc_relative_origin(p, f.out, type_id); cc_text(f.out, ","); var location = node; if location < 0 { location = f.function; } cc_location(p, f, location); cc_text(f.out, ");g_image_advance("); cc_id(f.out, "g_image_reg", cursor); cc_text(f.out, ","); cc_id(f.out, "g_image_cursor", cursor); cc_text(f.out, "+"); cc_number(f.out, width); cc_text(f.out, ");\n"); return;
     }
     let fixed = cc_size_class(p, type_id) == 0 && cc_frame_size(p, type_id) == p.types[type_id].size && cc_region_width(p, type_id) == 0;
     if fixed { cc_number(f.out, p.types[type_id].size); cc_text(f.out, ");\n"); }
     else { cc_id(f.out, "g_image_size_", type_id); cc_text(f.out, "(g_ref(&"); cc_id(f.out, "g_v", value); cc_text(f.out, ")));\n"); }
     if fixed {
-        cc_text(f.out, "memcpy("); cc_id(f.out, "g_image_cursor", cursor); cc_text(f.out, ",&"); cc_id(f.out, "g_v", value); cc_text(f.out, ","); cc_number(f.out, p.types[type_id].size); cc_text(f.out, ");g_image_advance("); cc_id(f.out, "g_image_owner", cursor); cc_text(f.out, "->region,"); cc_id(f.out, "g_image_cursor", cursor); cc_text(f.out, "+"); cc_number(f.out, p.types[type_id].size); cc_text(f.out, ");\n"); return;
+        cc_text(f.out, "memcpy("); cc_id(f.out, "g_image_cursor", cursor); cc_text(f.out, ",&"); cc_id(f.out, "g_v", value); cc_text(f.out, ","); cc_number(f.out, p.types[type_id].size); cc_text(f.out, ");g_image_advance("); cc_id(f.out, "g_image_reg", cursor); cc_text(f.out, ","); cc_id(f.out, "g_image_cursor", cursor); cc_text(f.out, "+"); cc_number(f.out, p.types[type_id].size); cc_text(f.out, ");\n"); return;
     }
-    cc_text(f.out, "g_image_advance("); cc_id(f.out, "g_image_owner", cursor); cc_text(f.out, "->region,"); cc_id(f.out, "g_image_write_", type_id); cc_text(f.out, "("); cc_id(f.out, "g_image_cursor", cursor); cc_text(f.out, ",g_ref(&"); cc_id(f.out, "g_v", value); cc_text(f.out, ")));\n");
+    cc_text(f.out, "g_image_advance("); cc_id(f.out, "g_image_reg", cursor); cc_text(f.out, ","); cc_id(f.out, "g_image_write_", type_id); cc_text(f.out, "("); cc_id(f.out, "g_image_cursor", cursor); cc_text(f.out, ",g_ref(&"); cc_id(f.out, "g_v", value); cc_text(f.out, ")));\n");
 }
 fn cc_image_padding(f: CcBody&, owner: i64, bytes: i64) {
     if bytes <= 0 { return; } let cursor = f.serial; f.serial++;
-    cc_id(f.out, "GRegion *g_pad_region", cursor); cc_text(f.out, "=((GImage*)g_address("); cc_id(f.out, "g_v", owner); cc_text(f.out, "))->region;\n");
+    cc_id(f.out, "GRegion *g_pad_region", cursor); cc_text(f.out, ";memcpy(&"); cc_id(f.out, "g_pad_region", cursor); cc_text(f.out, ",g_address("); cc_id(f.out, "g_v", owner); cc_text(f.out, ")+offsetof(GImage,region),sizeof "); cc_id(f.out, "g_pad_region", cursor); cc_text(f.out, ");\n");
     cc_id(f.out, "uint8_t *g_pad", cursor); cc_text(f.out, "=g_image_space("); cc_id(f.out, "g_pad_region", cursor); cc_text(f.out, ","); cc_number(f.out, bytes); cc_text(f.out, ");memset("); cc_id(f.out, "g_pad", cursor); cc_text(f.out, ",0,"); cc_number(f.out, bytes); cc_text(f.out, ");g_image_advance("); cc_id(f.out, "g_pad_region", cursor); cc_text(f.out, ","); cc_id(f.out, "g_pad", cursor); cc_text(f.out, "+"); cc_number(f.out, bytes); cc_text(f.out, ");\n");
 }
 recursive fn cc_image_array(p: Program&, f: CcBody&, node: i64, type_id: i64) -> i64 {
@@ -4181,7 +4186,7 @@ recursive fn cc_zero_receive(p: Program&, f: CcBody&, type_id: i64, target: i64)
     }
     if t.kind == TY_ENUM {
         let raw = f.serial; f.serial++;
-        f.out.format("GRegion *g_zero_region", raw, "=((g_t", type_id, "*)g_address(g_v", target, "))->region;\n",
+        f.out.format("GRegion *g_zero_region", raw, ";memcpy(&g_zero_region", raw, ",g_address(g_v", target, ")+offsetof(g_t", type_id, ",region),sizeof g_zero_region", raw, ");\n",
             "memset(g_address(g_v", target, "),0,", cc_frame_size(p, type_id) - 8, ");g_init_", type_id, "(g_v", target, ",g_zero_region", raw, "-g_regions);\n");
         let payload = cc_ref_temp(f); cc_set(f, payload); f.out.format("g_offset(g_v", target, ",", t.length_storage, ");\n");
         cc_zero_receive(p, f, p.nodes[p.nodes[t.declaration].first].type_id, payload); return;
@@ -4753,6 +4758,17 @@ recursive fn cc_builtin(p: Program&, f: CcBody&, node: i64, builtin: i64) -> i64
             cc_text(f.out, "g_set_len("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, type_id, false); cc_text(f.out, ","); cc_id(f.out, "g_v", old); cc_text(f.out, "+"); cc_number(f.out, count); cc_text(f.out, ");\n"); return -1;
         }
         let src_node = f.work[args_start + 1].value;
+        if !cc_needs_clone(p, t.element, 0) && cc_owner(p, type_id) && t.element == TYPE_U8 &&
+           p.nodes[src_node].kind == N_STRING && cc_kind(p, p.nodes[src_node].type_id) == TY_SLICE {
+            let tok = p.tokens[p.nodes[src_node].token];
+            if tok.text_len > 0 {
+                if base_place.nonnull { cc_text(f.out, "g_append_bytes_lit_nn("); } else { cc_text(f.out, "g_append_bytes_lit("); }
+                cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_number(f.out, cc_array_kind(p, type_id));
+                cc_text(f.out, ","); cc_bytes(f.out, p.text[tok.text_start..tok.text_start + tok.text_len]);
+                cc_text(f.out, ","); cc_number(f.out, tok.text_len); cc_text(f.out, ");\n");
+            }
+            return -1;
+        }
         if !cc_needs_clone(p, t.element, 0) && cc_owner(p, type_id) && cc_frame_size(p, t.element) > 0 &&
            cc_kind(p, p.nodes[src_node].type_id) == TY_SLICE {
             let sval = cc_expr(p, f, src_node);
@@ -4902,7 +4918,8 @@ recursive fn cc_match(p: Program&, f: CcBody&, node: i64) -> i64 {
             if (binder.flags & F_REFERENCE) != 0 {
                 cc_id(f.out, "g_s", binder.symbol); cc_text(f.out, "=g_offset("); cc_id(f.out, "g_v", place); cc_text(f.out, ","); cc_number(f.out, p.types[source_type].length_storage); cc_text(f.out, ");\n");
                 if !cc_image_type(p, source_type) && cc_kind(p, binder.type_id) == TY_REF && cc_image_type(p, p.types[binder.type_id].element) {
-                    cc_id(f.out, "g_s", binder.symbol); cc_text(f.out, "=g_ref(((GImage*)g_address("); cc_id(f.out, "g_s", binder.symbol); cc_text(f.out, "))->base);\n");
+                    let raw = f.serial; f.serial++;
+                    cc_text(f.out, "{unsigned char *g_ib"); cc_number(f.out, raw); cc_text(f.out, ";memcpy(&g_ib"); cc_number(f.out, raw); cc_text(f.out, ",g_address("); cc_id(f.out, "g_s", binder.symbol); cc_text(f.out, ")+offsetof(GImage,base),sizeof g_ib"); cc_number(f.out, raw); cc_text(f.out, ");"); cc_id(f.out, "g_s", binder.symbol); cc_text(f.out, "=g_ref(g_ib"); cc_number(f.out, raw); cc_text(f.out, ");}\n");
                 }
             } else if cc_image_type(p, source_type) {
                 cc_id(f.out, "g_s", binder.symbol); cc_text(f.out, "="); cc_id(f.out, "g_load_", binder.type_id); cc_text(f.out, "(g_offset("); cc_id(f.out, "g_v", place); cc_text(f.out, ","); cc_number(f.out, p.types[source_type].length_storage); cc_text(f.out, "));\n");
@@ -6318,7 +6335,7 @@ fn cc_split_emit_image_bound(p: Program&, out: u8[>..]&, sym: i64, definition: b
 fn cc_split_assemble_unit(p: Program&, tbl: const CcSplitTable&, st: CcSplitUnitState&,
                           used: const bool[:], packed_structs: const bool[:], needs_env: const bool[:],
                           globals: const i32[:], physical: const bool[:], images: bool,
-                          need_threads: bool, parallel_pool: bool, is_entry: bool,
+                          has_pools: bool, need_threads: bool, parallel_pool: bool, is_entry: bool,
                           init_chunk_count: i64, body_out: const u8[:],
                           done_need: u16[>..]&, sort_tmp: i32[>..]&, unit_out: u8[>..]&) {
     var protos_out: u8[>..] = []; var thunks_out: u8[>..] = [];
@@ -6441,6 +6458,8 @@ fn cc_split_assemble_unit(p: Program&, tbl: const CcSplitTable&, st: CcSplitUnit
     if p.debug { cc_text(unit_out, "#define GS_DEBUG 1\n"); }
     if st.has_dlopen { cc_text(unit_out, "#define GS_NEED_DLOPEN 1\n"); }
     if p.unwinding { cc_text(unit_out, "#define GS_UNWINDING 1\n"); }
+    if !has_pools { cc_text(unit_out, "#define G_NO_POOLS 1\n"); }
+    cc_text(unit_out, "#if !defined(GS_STACK_STATS) || !GS_STACK_STATS\n#ifndef GS_NO_HIGH_WATER\n#define GS_NO_HIGH_WATER 1\n#endif\n#endif\n");
     if need_threads { cc_text(unit_out, "#define GS_NEED_THREADS 1\n"); }
     cc_text(unit_out, cc_runtime_header); cc_text(unit_out, "\n");
     cc_text(unit_out, cc_runtime);
@@ -6486,7 +6505,7 @@ fn cc_emit_split_units(p: Program&, split_dir: const u8[:], requested_units: i64
                        used_types: const i32[:], packed_structs: const bool[:], needs_env: const bool[:],
                        dispatched: bool, buckets: const CcEmitBucket[:], serial_or_retry: const u8[:],
                        retries: const CcRetrySlice[:], guards: const CcGuard[:], tail_out: const u8[:],
-                       init_chunk_count: i64, images: bool, need_threads: bool, parallel_pool: bool) -> bool {
+                       init_chunk_count: i64, images: bool, has_pools: bool, need_threads: bool, parallel_pool: bool) -> bool {
     if !make_dir(split_dir) { return false; }
 
     // Locate each emittable function's raw C slice (identical across --jobs 1 and --jobs N).
@@ -6572,7 +6591,7 @@ fn cc_emit_split_units(p: Program&, split_dir: const u8[:], requested_units: i64
     body_out.clear();
     cc_split_rewrite(p, tbl, st, tail_out, 0, tail_out.len, body_out, true);
     cc_split_assemble_unit(p, tbl, st, used, packed_structs, needs_env, globals, physical, images,
-                           need_threads, parallel_pool, true, init_chunk_count, body_out,
+                           has_pools, need_threads, parallel_pool, true, init_chunk_count, body_out,
                            done_need, sort_tmp, unit_out);
     path.clear(); path.append(split_dir); if dir_sep { path.push('/'); } path.append("unit-entry.c");
     if !write_file(path, unit_out) { return false; }
@@ -6605,7 +6624,7 @@ fn cc_emit_split_units(p: Program&, split_dir: const u8[:], requested_units: i64
             }
         }
         cc_split_assemble_unit(p, tbl, st, used, packed_structs, needs_env, globals, physical, images,
-                               need_threads, parallel_pool, false, 0, body_out,
+                               has_pools, need_threads, parallel_pool, false, 0, body_out,
                                done_need, sort_tmp, unit_out);
         var uname: u8[>..] = [];
         uname.append("unit-");
@@ -6744,6 +6763,8 @@ fn generate_c_impl(p: Program&, out: u8[>..]&, split_dir: const u8[:], requested
     if p.debug { cc_text(out, "#define GS_DEBUG 1\n"); }
     if has_dlopen { cc_text(out, "#define GS_NEED_DLOPEN 1\n"); }
     if p.unwinding { cc_text(out, "#define GS_UNWINDING 1\n"); }
+    if !has_pools { cc_text(out, "#define G_NO_POOLS 1\n"); }
+    cc_text(out, "#if !defined(GS_STACK_STATS) || !GS_STACK_STATS\n#ifndef GS_NO_HIGH_WATER\n#define GS_NO_HIGH_WATER 1\n#endif\n#endif\n");
     cc_text(out, cc_runtime_units);
     if need_threads { cc_text(out, "#define GS_NEED_THREADS 1\n"); } cc_text(out, cc_runtime_header); cc_text(out, "\n");
     if !p.separate_runtime {
@@ -7018,7 +7039,7 @@ fn generate_c_impl(p: Program&, out: u8[>..]&, split_dir: const u8[:], requested
     if use_split_emit {
         if cc_emit_split_units(p, split_dir, requested_units, emittable, globals, used, used_types,
                                packed_structs, needs_env, dispatched, buckets, serial_or_retry,
-                               retries, guards, tail_out, init_chunk_offsets.len, images,
+                               retries, guards, tail_out, init_chunk_offsets.len, images, has_pools,
                                need_threads, parallel_pool) {
             out.resize(begin);
             return true;
