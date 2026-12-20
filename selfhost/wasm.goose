@@ -166,7 +166,8 @@ fn wb_copy(out: u8[>..]&) {
     out.append(bytes);
 }
 fn wb_fill<Sink>(out: Sink&) { wb_triplet(out, 0xfc, 11, 0); }
-fn wb_body(out: u8[>..]&, locals: i64[:], code: u8[:]) {
+fn wb_locals_header(out: u8[>..]&, locals: i64[:]) {
+    if locals.len == 0 { wb_byte(out, 0); return; }
     var groups = 0; var previous = -1;
     for kind in locals { if kind != previous { groups++; previous = kind; } }
     wb_u(out, groups); var at = 0;
@@ -175,6 +176,9 @@ fn wb_body(out: u8[>..]&, locals: i64[:], code: u8[:]) {
         while end < locals.len && locals[end] == kind { end++; }
         wb_u(out, end - at); wb_byte(out, kind); at = end;
     }
+}
+fn wb_body(out: u8[>..]&, locals: i64[:], code: u8[:]) {
+    wb_locals_header(out, locals);
     wb_raw(out, code);
 }
 
@@ -194,6 +198,7 @@ let WB_CODE_CAP: i64 = 512;
 struct WbCode {
     buf: u8[WB_CODE_CAP] = [0; WB_CODE_CAP],
     pos: i64 = 0, base: i64 = 0, backing: u8[>..]&,
+    last_set_local: i64 = -1, last_set_off: i64 = -1, last_set_end: i64 = -1,
 }
 fn wb_code_flush(out: WbCode&) {
     if out.pos > 0 { out.backing.append(out.buf[..out.pos]); out.base += out.pos; out.pos = 0; }
