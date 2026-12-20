@@ -30,7 +30,7 @@ fn ws_program_clear(p: Program&) {
     p.region_profile.clear(); ident_pool_reset(p.idents); p.ident_count = 0;
     p.cache_probes.clear(); p.cache_probe_text.clear();
     p.entry = -1; p.first_decl_source = -1;
-    p.saw_inline_checkfree = false; p.has_checked_checkfree = false; p.any_linear_type = false;
+    p.saw_inline_checkfree = false; p.has_checked_checkfree = false; p.any_linear_type = false; p.has_expansion_bindings = false;
     p.lifetime_ns = 0; p.unwinding = false; p.leaving_marked = false;
     p.record_cache_deps = false;
     p.cache_dir_start = 0; p.cache_dir_len = 0;
@@ -103,11 +103,9 @@ root struct WatchSession {
     w0_root_nodes: i64 = 0,
     w0_root_syms: i64 = 0,
     w0_effects: i64 = 0,
-    w0_eff_lists: i64 = 0,
+    w0_fn_lists: i64 = 0,
     w0_return_roots: i64 = 0,
-    w0_rr_lists: i64 = 0,
     w0_backedges: i64 = 0,
-    w0_env_heads: i64 = 0,
     w0_node_nonneg: i64 = 0,
     w0_ctx_floats: i64 = 0,
     w0_ctx_lookup: i64 = 0,
@@ -181,8 +179,7 @@ root struct WatchSession {
     undo_vars: WsVarUndo[>..] = [],
     undo_reparses: WsReparseUndo[>..] = [],
     undo_eff_fns: i32[>..] = [],
-    undo_eff_lists: CheckEffectList[>..] = [],
-    undo_rr_lists: CheckEffectList[>..] = [],
+    undo_fn_lists: CheckFnLists[>..] = [],
     undo_backedges: bool[>..] = [],
     undo_scope_decls: i32[>..] = [],
     undo_scope_ids: i32[>..] = [],
@@ -219,7 +216,7 @@ fn ws_reset(ws: WatchSession&, cg_store: CgWsModuleStore&) {
     ws.skel_text.clear(); ws.skel_tokens.clear(); ws.skel_fns.clear();
     ws.undo_sid = -1;
     ws.undo_toks.clear(); ws.undo_nodes.clear(); ws.undo_syms.clear(); ws.undo_vars.clear(); ws.undo_reparses.clear();
-    ws.undo_eff_fns.clear(); ws.undo_eff_lists.clear(); ws.undo_rr_lists.clear(); ws.undo_backedges.clear();
+    ws.undo_eff_fns.clear(); ws.undo_fn_lists.clear(); ws.undo_backedges.clear();
     ws.undo_scope_decls.clear(); ws.undo_scope_ids.clear();
     ws.undo_rk_fns.clear(); ws.undo_rk_vals.clear();
     ws.pending_fn_indices.clear(); ws.pending_fn_nodes.clear();
@@ -284,11 +281,9 @@ fn ws_record_watermark(p: const Program&, c: const Checker&, ws: WatchSession&,
     ws.w0_root_nodes = if c.root_nodes.len < p.nodes.len { c.root_nodes.len } else { p.nodes.len };
     ws.w0_root_syms = if c.root_symbols.len < p.symbols.len { c.root_symbols.len } else { p.symbols.len };
     ws.w0_effects = c.effects.len;
-    ws.w0_eff_lists = if c.effect_lists.len < p.nodes.len { c.effect_lists.len } else { p.nodes.len };
+    ws.w0_fn_lists = if c.fn_lists.len < p.symbols.len { c.fn_lists.len } else { p.symbols.len };
     ws.w0_return_roots = c.return_roots.len;
-    ws.w0_rr_lists = if c.return_root_lists.len < p.nodes.len { c.return_root_lists.len } else { p.nodes.len };
     ws.w0_backedges = if c.backedges.len < p.nodes.len { c.backedges.len } else { p.nodes.len };
-    ws.w0_env_heads = if c.environment_heads.len < p.nodes.len { c.environment_heads.len } else { p.nodes.len };
     ws.w0_node_nonneg = if c.node_nonnegative.len < p.nodes.len { c.node_nonnegative.len } else { p.nodes.len };
     ws.w0_ctx_floats = c.contextual_floats.len;
     ws.w0_ctx_lookup = if c.contextual_lookup.len < p.nodes.len { c.contextual_lookup.len } else { p.nodes.len };
@@ -414,24 +409,24 @@ fn ws_rollback(p: Program&, c: Checker&, ws: WatchSession&, cg_store: CgWsModule
     // Remove newly added effects for edited functions and restore old effects.
     for i in 0..ws.undo_eff_fns.len {
         let fn_node = ws.undo_eff_fns[i];
-        if fn_node < c.effect_lists.len {
-            var at = c.effect_lists[fn_node].first;
+        let fsym = check_fn_list_idx(p, fn_node);
+        if fsym >= 0 && fsym < c.fn_lists.len {
+            var at = c.fn_lists[fsym].eff_first as i64;
             while at >= 0 {
                 let ef = c.effects[at]; at = ef.next;
                 check_effect_remove(c, fn_node, ef.root, ef.kind);
             }
-            c.effect_lists[fn_node] = ws.undo_eff_lists[i];
-            var old_at = c.effect_lists[fn_node].first;
+            c.fn_lists[fsym] = ws.undo_fn_lists[i];
+            var old_at = c.fn_lists[fsym].eff_first as i64;
             while old_at >= 0 {
                 let ef = c.effects[old_at]; old_at = ef.next;
                 check_effect_insert(p, c, check_effect_key(fn_node, ef.root, ef.kind));
             }
         }
-        if fn_node < c.return_root_lists.len { c.return_root_lists[fn_node] = ws.undo_rr_lists[i]; }
         if fn_node < c.backedges.len { c.backedges[fn_node] = ws.undo_backedges[i]; }
         if fn_node < watch_chk_sum_memo.len { watch_chk_sum_memo[fn_node].valid = false; }
     }
-    ws.undo_eff_fns.clear(); ws.undo_eff_lists.clear(); ws.undo_rr_lists.clear(); ws.undo_backedges.clear();
+    ws.undo_eff_fns.clear(); ws.undo_fn_lists.clear(); ws.undo_backedges.clear();
 
     // Restore Checker name_table before truncating symbols.
     check_unlink_symbols_since(p, c, ws.w0_linked, ws.w0_name_table_len);
@@ -532,11 +527,9 @@ fn ws_rollback(p: Program&, c: Checker&, ws: WatchSession&, cg_store: CgWsModule
     if c.root_nodes.len > ws.w0_root_nodes { c.root_nodes.resize(ws.w0_root_nodes, -1); }
     if c.root_symbols.len > ws.w0_root_syms { c.root_symbols.resize(ws.w0_root_syms, -1); }
     while c.effects.len > ws.w0_effects { c.effects.pop(); }
-    while c.effect_lists.len > ws.w0_eff_lists { c.effect_lists.pop(); }
+    while c.fn_lists.len > ws.w0_fn_lists { c.fn_lists.pop(); }
     while c.return_roots.len > ws.w0_return_roots { c.return_roots.pop(); }
-    while c.return_root_lists.len > ws.w0_rr_lists { c.return_root_lists.pop(); }
     if c.backedges.len > ws.w0_backedges { c.backedges.resize(ws.w0_backedges, false); }
-    if c.environment_heads.len > ws.w0_env_heads { c.environment_heads.resize(ws.w0_env_heads, -1); }
     if c.node_nonnegative.len > ws.w0_node_nonneg { c.node_nonnegative.resize(ws.w0_node_nonneg, -2); }
     while c.contextual_floats.len > ws.w0_ctx_floats { c.contextual_floats.pop(); }
     if c.contextual_lookup.len > ws.w0_ctx_lookup { c.contextual_lookup.resize(ws.w0_ctx_lookup, -1); }
@@ -902,7 +895,7 @@ fn ws_try_apply_edit(p: Program&, c: Checker&, ws: WatchSession&, cg_store: CgWs
             ws.file_indexed[ws.patch_sid] = false;
             ws.undo_toks.clear(); ws.undo_nodes.clear(); ws.undo_syms.clear();
             ws.undo_vars.clear(); ws.undo_reparses.clear();
-            ws.undo_eff_fns.clear(); ws.undo_eff_lists.clear(); ws.undo_rr_lists.clear(); ws.undo_backedges.clear();
+            ws.undo_eff_fns.clear(); ws.undo_fn_lists.clear(); ws.undo_backedges.clear();
             ws.undo_scope_ids.clear(); ws.undo_scope_decls.clear();
             ws.undo_rk_fns.clear(); ws.undo_rk_vals.clear();
             ws.pending_fn_indices.clear(); ws.pending_fn_nodes.clear();
@@ -1088,6 +1081,7 @@ fn ws_try_apply_edit(p: Program&, c: Checker&, ws: WatchSession&, cg_store: CgWs
             line: edited_new_line[ei],
             source: sid as u16,
             kind: T_LAZY_BODY as u8,
+            flags: if p.sources[sid].library { TOK_LIB } else { 0 },
         });
         let diag0 = p.diagnostics.len;
         let warn0 = p.warnings.len;
@@ -1178,22 +1172,24 @@ fn ws_try_apply_edit(p: Program&, c: Checker&, ws: WatchSession&, cg_store: CgWs
         }
 
         // Save & clear effects, return_roots, backedges, reparse caches, scope decl_count.
-        let old_eff = if fn_node < c.effect_lists.len { c.effect_lists[fn_node] } else { CheckEffectList {} };
-        let old_rr = if fn_node < c.return_root_lists.len { c.return_root_lists[fn_node] } else { CheckEffectList {} };
+        let fsym = check_fn_list_idx(p, fn_node);
+        let old_fl = if fsym >= 0 && fsym < c.fn_lists.len { c.fn_lists[fsym] } else { CheckFnLists {} };
         let old_be = if fn_node < c.backedges.len { c.backedges[fn_node] } else { false };
         ws.undo_eff_fns.push(fn_node);
-        ws.undo_eff_lists.push(old_eff);
-        ws.undo_rr_lists.push(old_rr);
+        ws.undo_fn_lists.push(old_fl);
         ws.undo_backedges.push(old_be);
-        if fn_node < c.effect_lists.len {
-            var at = old_eff.first;
+        if fsym >= 0 && fsym < c.fn_lists.len {
+            var at = old_fl.eff_first as i64;
             while at >= 0 {
                 let ef = c.effects[at]; at = ef.next;
                 check_effect_remove(c, fn_node, ef.root, ef.kind);
             }
-            c.effect_lists[fn_node] = CheckEffectList {};
+            c.fn_lists[fsym].eff_first = -1;
+            c.fn_lists[fsym].eff_last = -1;
+            c.fn_lists[fsym].eff_count = 0;
+            c.fn_lists[fsym].ret_first = -1;
+            c.fn_lists[fsym].ret_last = -1;
         }
-        if fn_node < c.return_root_lists.len { c.return_root_lists[fn_node] = CheckEffectList {}; }
         if fn_node < c.backedges.len { c.backedges[fn_node] = false; }
         if fn_node < watch_chk_sum_memo.len { watch_chk_sum_memo[fn_node].valid = false; }
         if fn_node < watch_fn_replay_key.len {

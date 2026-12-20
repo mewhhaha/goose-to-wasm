@@ -14217,7 +14217,7 @@ fn life_standalone_type(p: Program&, type_id: i64) -> i64 {
         if t.kind == TY_REF && t.length_storage >= 0 { continue; }
         var storage = ty;
         if t.kind == TY_REF { storage = t.element; }
-        else if t.kind == TY_SLICE { storage = add_type(p, Type { kind: TY_ARRAY as i32, element: t.element, array_kind: A_GROW as i32 }); }
+        else if t.kind == TY_SLICE { storage = add_type(p, Type { element: t.element, kind: TY_ARRAY as u8, array_kind: A_GROW as u8 }); }
         if at == 1 || t.kind == TY_REF || t.kind == TY_SLICE {
             let field = new_node(p, N_FIELD, -1); p.nodes[field].type_id = storage as i32;
             if first < 0 { first = field; } else { p.nodes[last].next = field as i32; } last = field;
@@ -14233,7 +14233,7 @@ fn life_standalone_type(p: Program&, type_id: i64) -> i64 {
             }
         }
     }
-    return add_type(p, Type { kind: TY_TUPLE as i32, first: first as i32 });
+    return add_type(p, Type { first: first as i32, kind: TY_TUPLE as u8 });
 }
 
 fn life_standalone_arguments(p: Program&, l: Lifetimes&, function_node: i64) -> i64 {
@@ -20841,7 +20841,7 @@ recursive fn life_isl_prehash_type(p: const Program&, l: Lifetimes&, glob_ord: c
     cache_sp_i64(sp, t.count);
     cache_sp_i64(sp, t.length_storage);
     cache_sp_i64(sp, t.size);
-    cache_sp_i64(sp, t.padding);
+    cache_sp_i64(sp, 0);
     var saw_cycle = false;
     if (t.kind == TY_STRUCT || t.kind == TY_ENUM) && t.declaration >= 0 && t.declaration < p.nodes.len {
         var decl = t.declaration;

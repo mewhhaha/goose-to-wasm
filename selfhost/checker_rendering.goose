@@ -10,7 +10,7 @@ struct RenderKey {
 fn render_reference(p: Program&, type_id: i64, flags: i64 = 0) -> i64 {
     // Const is shallow: a stored mutable reference keeps its pointee writable.
     if p.types[type_id].kind == TY_REF { return type_id; }
-    return intern_type(p, Type { flags: flags, size: p.pointer_bytes, align: p.pointer_bytes, kind: TY_REF as i32, element: type_id as i32 });
+    return intern_type(p, Type { flags: flags, size: p.pointer_bytes, align: p.pointer_bytes as i32, element: type_id as i32, kind: TY_REF as u8 });
 }
 fn render_output_type(p: Program&) -> i64 {
     var array = -1;
@@ -20,7 +20,7 @@ fn render_output_type(p: Program&) -> i64 {
         if t.kind == TY_ARRAY && t.element == TYPE_U8 && t.array_kind == A_GROW && t.flags == 0 { array = id; break; }
         id = p.type_links[id].next;
     }
-    if array < 0 { array = add_type(p, Type { size: 24, align: 4, kind: TY_ARRAY as i32, element: TYPE_U8 as i32, array_kind: A_GROW as i32, count: -1 }); }
+    if array < 0 { array = add_type(p, Type { size: 24, count: -1, align: 4, element: TYPE_U8 as i32, kind: TY_ARRAY as u8, array_kind: A_GROW as u8 }); }
     return render_reference(p, array);
 }
 fn render_literal(p: Program&, at: i64, text: const u8[:]) -> i64 {

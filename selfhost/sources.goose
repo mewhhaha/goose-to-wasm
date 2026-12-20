@@ -175,7 +175,7 @@ fn source_embed_shader_blob(p: Program&, call_token: i64, stage: const u8[:], so
     p.text.append(stage);
     p.text.push(0);
     p.text.append(source_bytes);
-    var token = p.tokens[call_token]; token.kind = T_STRLIT as u8; token.flags = 0;
+    var token = p.tokens[call_token]; token.kind = T_STRLIT as u8; token.flags &= TOK_LIB;
     token.text_start = start as i32; token.text_len = (p.text.len - start) as i32;
     let token_id = p.tokens.len; p.tokens.push(token);
     return new_node(p, N_STRING, token_id);
@@ -866,7 +866,7 @@ fn source_spmd_install_tokens(ctx: const ParseSpmdCtx&, f: const ParseSpmdFile&,
         if dt.kind == T_IDENT {
             let meta = idents[dt.text_start].canonical;
             dt.text_start = (meta & 0xffffffff) as i32;
-            dt.flags = (meta >> 32) as u8;
+            dt.flags = ((meta >> 32) as u8) | (dt.flags & TOK_LIB);
         } else if dt.text_start != 0 {
             dt.text_start = (dt.text_start + delta_text) as i32;
         } else if dt.kind == T_LAZY_BODY {

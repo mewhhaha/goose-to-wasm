@@ -11581,7 +11581,7 @@ fn cg_root_layouts(p: Program&) {
             }
             field = p.nodes[field].next;
         }
-        p.types[id].size = cg_align(offset, align); p.types[id].align = align;
+        p.types[id].size = cg_align(offset, align); p.types[id].align = align as i32;
     }
 }
 // The data regions a global of this type owns: one per component that owns
@@ -14069,7 +14069,7 @@ recursive fn cg_watch_hash_type(p: Program&, sp: CacheSponge256&, tid: i64, dept
     let ok, h0, h1 = wchk_type_key(p, tid);
     if ok { cache_sp_i64(sp, h0 as! i64); cache_sp_i64(sp, h1 as! i64); return; }
     let t: const Type& = p.types[tid];
-    cache_sp_i64(sp, 0x57545900 ^ t.kind ^ ((t.array_kind as i64) << 8) ^ ((t.storage as i64) << 16));
+    cache_sp_i64(sp, 0x57545900 ^ (t.kind as i64) ^ ((t.array_kind as i64) << 8) ^ ((t.storage as i64) << 16));
     cache_sp_i64(sp, t.count);
     cache_sp_i64(sp, t.flags);
     if t.declaration >= 0 && t.declaration < p.nodes.len {

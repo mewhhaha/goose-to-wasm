@@ -592,13 +592,13 @@ fn driver_ir(p: Program&) {
     for t, i in p.types {
         if i > 0 { out.push(','); }
         out.append("{\"id\":"); out.format(i);
-        driver_ir_field(out, "kind", if t.kind == T_INVALID { -1 } else { t.kind }); driver_ir_field(out, "element", t.element);
+        driver_ir_field(out, "kind", if t.kind == T_INVALID { -1 } else { t.kind as i64 }); driver_ir_field(out, "element", t.element);
         driver_ir_field(out, "count", t.count); driver_ir_field(out, "array_kind", t.array_kind);
         driver_ir_field(out, "storage", t.storage); driver_ir_field(out, "size", t.size);
         driver_ir_field(out, "declaration", t.declaration); driver_ir_field(out, "first", t.first);
         driver_ir_field(out, "flags", t.flags); driver_ir_field(out, "pool", t.pool);
         driver_ir_field(out, "prefix", t.prefix); driver_ir_field(out, "tail", t.tail);
-        driver_ir_field(out, "length_storage", t.length_storage); driver_ir_field(out, "padding", t.padding);
+        driver_ir_field(out, "length_storage", t.length_storage); driver_ir_field(out, "padding", 0);
         driver_ir_field(out, "arguments", t.arguments); out.push('}');
     }
     out.append("],\"symbols\":[");

@@ -704,6 +704,10 @@ fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const
     var has_varint = !large;
     var has_class1 = !large;
     var has_nonfixed = !large;
+    var has_thread_fn = !large;
+    var val_bsym_mask: u64 = 0;
+    var val_bsym_max: i64 = -1;
+    let use_bsym_bloom = large;
     if large {
         let types_ro: const Type[:] = p.types;
         size_cache.resize(types_ro.len, 0);
@@ -722,6 +726,26 @@ fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const
                 let ak = t.array_kind;
                 if ak == A_GROW || ak == A_GROWSHRINK { has_nonfixed = true; }
                 else if ak == A_VAR || (ak == A_LIMITED && t.count < 0) { has_class1 = true; has_nonfixed = true; }
+            }
+        }
+        let bsyms: const i64[:] = p.builtin_symbols;
+        for bid in [7, 8, 10, 11, 12, 13, 23, 24, 26, 27, 30, 31] {
+            if bid < bsyms.len {
+                let bsym = bsyms[bid];
+                if bsym >= 0 {
+                    val_bsym_mask |= (1 as u64) << ((bsym as! u64) & 63);
+                    if bsym > val_bsym_max { val_bsym_max = bsym; }
+                }
+            }
+        }
+        let syms_ro: const Symbol[:] = p.symbols;
+        let nodes_ro: const Node[:] = p.nodes;
+        for sid in 0..syms_ro.len {
+            if (syms_ro[sid].flags & S_FUNCTION) != 0 {
+                let fn_n = syms_ro[sid].node as i64;
+                if fn_n >= 0 && fn_n < nodes_ro.len && (nodes_ro[fn_n].flags & F_THREAD) != 0 {
+                    has_thread_fn = true; break;
+                }
             }
         }
     }
@@ -813,12 +837,16 @@ fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const
             }
             if kind == N_CALL {
                 let sym = n.symbol;
+                if use_bsym_bloom && !has_thread_fn && (flags & F_DISPATCH) == 0 &&
+                   (sym < 0 || sym > val_bsym_max || ((val_bsym_mask >> ((sym as! u64) & 63)) & 1) == 0) {
+                    continue;
+                }
                 let builtin = if sym >= 0 && sym < syms.len && (syms[sym].flags & S_BUILTIN) != 0 { syms[sym].index } else { -1 };
                 if builtin >= 0 {
                     if has_nonfixed && (builtin == 24 || builtin == 26 || builtin == 27 || builtin == 30 || builtin == 31) { validation_array_operation(p, node, size_cache[..]); }
                     if (flags & F_DISPATCH) != 0 || builtin == 7 || builtin == 8 || builtin >= 10 && builtin <= 13 { validation_thread_call(p, node, builtin); }
                     if builtin == 23 { validation_index_of(p, node); }
-                } else if (flags & F_DISPATCH) != 0 || sym >= 0 && sym < syms.len && (syms[sym].flags & S_FUNCTION) != 0 && syms[sym].node >= 0 && syms[sym].node < nodes.len && (nodes[syms[sym].node].flags & F_THREAD) != 0 {
+                } else if (flags & F_DISPATCH) != 0 || has_thread_fn && sym >= 0 && sym < syms.len && (syms[sym].flags & S_FUNCTION) != 0 && syms[sym].node >= 0 && syms[sym].node < nodes.len && (nodes[syms[sym].node].flags & F_THREAD) != 0 {
                     validation_thread_call(p, node, builtin);
                 }
                 continue;
@@ -865,13 +893,16 @@ fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const
         }
         if kind == N_CALL {
             let sym = n.symbol;
-            let builtin = if sym >= 0 && (syms[sym].flags & S_BUILTIN) != 0 { syms[sym].index } else { -1 };
-            if builtin >= 0 {
-                if has_nonfixed && (builtin == 24 || builtin == 26 || builtin == 27 || builtin == 30 || builtin == 31) { validation_array_operation(p, node, size_cache[..]); }
-                if (flags & F_DISPATCH) != 0 || builtin == 7 || builtin == 8 || builtin >= 10 && builtin <= 13 { validation_thread_call(p, node, builtin); }
-                if builtin == 23 { validation_index_of(p, node); }
-            } else if (flags & F_DISPATCH) != 0 || sym >= 0 && (syms[sym].flags & S_FUNCTION) != 0 && syms[sym].node >= 0 && (nodes[syms[sym].node].flags & F_THREAD) != 0 {
-                validation_thread_call(p, node, builtin);
+            if !use_bsym_bloom || has_thread_fn || (flags & F_DISPATCH) != 0 ||
+               (sym >= 0 && sym <= val_bsym_max && ((val_bsym_mask >> ((sym as! u64) & 63)) & 1) != 0) {
+                let builtin = if sym >= 0 && (syms[sym].flags & S_BUILTIN) != 0 { syms[sym].index } else { -1 };
+                if builtin >= 0 {
+                    if has_nonfixed && (builtin == 24 || builtin == 26 || builtin == 27 || builtin == 30 || builtin == 31) { validation_array_operation(p, node, size_cache[..]); }
+                    if (flags & F_DISPATCH) != 0 || builtin == 7 || builtin == 8 || builtin >= 10 && builtin <= 13 { validation_thread_call(p, node, builtin); }
+                    if builtin == 23 { validation_index_of(p, node); }
+                } else if (flags & F_DISPATCH) != 0 || has_thread_fn && sym >= 0 && (syms[sym].flags & S_FUNCTION) != 0 && syms[sym].node >= 0 && (nodes[syms[sym].node].flags & F_THREAD) != 0 {
+                    validation_thread_call(p, node, builtin);
+                }
             }
         } else if kind == N_INDEX {
             if has_nonfixed && (flags & F_SYNTHETIC) == 0 { validation_array_operation(p, node, size_cache[..]); }

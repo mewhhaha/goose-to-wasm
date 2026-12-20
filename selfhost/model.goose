@@ -357,17 +357,16 @@ inline fn set_node_float(n: Node&, value: f64) { n.integer = float_bits(value); 
 // (type_find): whoever changes one of them on an existing type reindexes it.
 struct Type {
     // Hot cache line (bytes 0..63):
-    flags: i64 = 0, size: i64 = 0, align: i64 = 1,
-    kind: i32 = 0, element: i32 = -1, declaration: i32 = -1, first: i32 = -1,
-    array_kind: i32 = 0, storage: i32 = 0, length_storage: i32 = -1,
-    pool: i32 = -1, index_type: i32 = -1,
-    holds_linear: bool = false, length_explicit: bool = false,
-    is_coro_state: bool = false, has_frame: bool = false,
-    // Cold cache line (bytes 64..127):
-    count: i64 = 0, padding: i64 = 0,
+    flags: i64 = 0, size: i64 = 0, count: i64 = 0,
     // Wasm emission's memoized layout predicates, keyed by this type's own ID so a
     // copied type never inherits them: (id + 1) << 16 | known/value bit pairs.
     codegen_memo: i64 = 0,
+    align: i32 = 1, element: i32 = -1, declaration: i32 = -1, first: i32 = -1,
+    pool: i32 = -1, index_type: i32 = -1,
+    kind: u8 = 0, array_kind: u8 = 0, storage: u8 = 0, length_storage: i8 = -1,
+    holds_linear: bool = false, length_explicit: bool = false,
+    is_coro_state: bool = false, has_frame: bool = false,
+    // Cold tail (bytes 64..103):
     cc_frame_size_cache: i64 = -1,
     name_token: i32 = -1, prefix: i32 = -1, tail: i32 = -1, arguments: i32 = -1,
     coro_inst: i32 = -1,
@@ -469,6 +468,9 @@ struct CoroOneOf {
     accepts_start: i32 = 0,
     accepts_len: i32 = 0,
 }
+// Token.flags bit 7 caches p.sources[token.source].library for O(1) library_token().
+let TOK_LIB: u8 = 128;
+
 // Contextual keyword tags stored in Token.flags on T_IDENT (0 = ordinary identifier).
 // Keep the function modifiers together through CTX_CORO.
 let CTX_INLINE: u8 = 1;
@@ -660,7 +662,7 @@ struct Program {
     // GOOSE_REACHABLE_PROGRAM build, squid-lang upstream-32a4f44 patch 03).
     check_only: bool = false, reachable_program: bool = false,
     dump_ir: bool = false,
-    saw_inline_checkfree: bool = false, has_checked_checkfree: bool = false, any_linear_type: bool = false,
+    saw_inline_checkfree: bool = false, has_checked_checkfree: bool = false, any_linear_type: bool = false, has_expansion_bindings: bool = false,
     // Set during speculative emission if named-result analysis reads symbol.provenance.
     emission_needs_proof: bool = false,
     // Time the lifetime pass took, reported apart from type checking.
@@ -733,10 +735,10 @@ fn coro_oneof_find(p: const Program&, sym: i64) -> i64 {
     return -1;
 }
 fn coro_synth_ident(p: Program&, base_tok: i64, name: const u8[:]) -> i64 {
-    var line: i32 = 1; var src: u16 = 0;
+    var line: i32 = 1; var src: u16 = 0; var lib_fl: u8 = 0;
     if base_tok >= 0 && base_tok < p.tokens.len {
         let bt: const Token& = p.tokens[base_tok];
-        line = bt.line; src = bt.source;
+        line = bt.line; src = bt.source; lib_fl = bt.flags & TOK_LIB;
     }
     let text_start = p.text.len;
     p.text.append(name);
@@ -744,16 +746,16 @@ fn coro_synth_ident(p: Program&, base_tok: i64, name: const u8[:]) -> i64 {
     p.tokens.push(Token {
         start: text_start as i32, end: (text_start + name.len) as i32,
         text_start: 0, text_len: 0,
-        line: line, source: src, kind: T_IDENT as u8, flags: 0,
+        line: line, source: src, kind: T_IDENT as u8, flags: lib_fl,
     });
     intern_ident_token(p, tid);
     return tid;
 }
 fn coro_synth_string(p: Program&, base_tok: i64, text: const u8[:]) -> i64 {
-    var line: i32 = 1; var src: u16 = 0; var st: i32 = 0; var en: i32 = 0;
+    var line: i32 = 1; var src: u16 = 0; var st: i32 = 0; var en: i32 = 0; var lib_fl: u8 = 0;
     if base_tok >= 0 && base_tok < p.tokens.len {
         let bt: const Token& = p.tokens[base_tok];
-        line = bt.line; src = bt.source; st = bt.start; en = bt.end;
+        line = bt.line; src = bt.source; st = bt.start; en = bt.end; lib_fl = bt.flags & TOK_LIB;
     }
     let text_start = p.text.len;
     p.text.append(text);
@@ -761,7 +763,7 @@ fn coro_synth_string(p: Program&, base_tok: i64, text: const u8[:]) -> i64 {
     p.tokens.push(Token {
         start: st, end: en,
         text_start: text_start as i32, text_len: text.len as i32,
-        line: line, source: src, kind: T_STRLIT as u8, flags: 0,
+        line: line, source: src, kind: T_STRLIT as u8, flags: lib_fl,
     });
     return tid;
 }
@@ -853,7 +855,7 @@ fn intern_ident_token(p: Program&, token_id: i64) {
                else { intern_ident_long(p, start, length, h) };
     p.tokens[token_id].integer = h as i64;
     p.tokens[token_id].text_start = (meta & 0xffffffff) as i32;
-    p.tokens[token_id].flags = (meta >> 32) as u8;
+    p.tokens[token_id].flags = ((meta >> 32) as u8) | (p.tokens[token_id].flags & TOK_LIB);
 }
 // Negative key = exact canonical interned T_IDENT id (-text_start); non-negative = fallback hash.
 inline fn token_ident_key(p: Program&, token: i64) -> i64 {
@@ -1040,10 +1042,10 @@ fn warn(p: Program&, token: i64, message: const u8[:]) {
 // Unreached library functions are neither prepared nor checked.
 inline fn library_node(p: Program&, node: i64) -> bool {
     let token = p.nodes[node].token;
-    return token >= 0 && token < p.tokens.len && p.sources[p.tokens[token].source].library;
+    return token >= 0 && token < p.tokens.len && (p.tokens[token].flags & TOK_LIB) != 0;
 }
 inline fn library_token(p: Program&, token: i64) -> bool {
-    return token >= 0 && token < p.tokens.len && p.sources[p.tokens[token].source].library;
+    return token >= 0 && token < p.tokens.len && (p.tokens[token].flags & TOK_LIB) != 0;
 }
 // The token whose line a failed check at node reports: its own, or, for a
 // library node an inline copied into the program's code, the program's call.
@@ -1355,11 +1357,12 @@ inline fn set_node_coerced_type(p: Program&, id: i64, value: i64) {
     p.node_extras[index].coerced_type = value as i32;
 }
 inline fn node_expansion_binding(p: const Program&, id: i64) -> i32 {
-    if (p.nodes[id].flags & F_HAS_EXTRA) == 0 { return -1; }
+    if !p.has_expansion_bindings || (p.nodes[id].flags & F_HAS_EXTRA) == 0 { return -1; }
     return node_extra_get(p, id).expansion_binding;
 }
 inline fn set_node_expansion_binding(p: Program&, id: i64, value: i64) {
     if value == -1 && (p.nodes[id].flags & F_HAS_EXTRA) == 0 { return; }
+    if value != -1 { p.has_expansion_bindings = true; }
     let index = node_extra_ensure(p, id);
     p.node_extras[index].expansion_binding = value as i32;
 }
@@ -1544,7 +1547,7 @@ fn intern_type(p: Program&, copy: Type) -> i64 {
            c.declaration == copy.declaration && c.first == copy.first && c.flags == copy.flags &&
            c.name_token == copy.name_token && c.size == copy.size && c.align == copy.align &&
            c.array_kind == copy.array_kind && c.storage == copy.storage &&
-           c.length_storage == copy.length_storage && c.padding == copy.padding &&
+           c.length_storage == copy.length_storage &&
            c.pool == copy.pool && c.index_type == copy.index_type &&
            c.prefix == copy.prefix && c.tail == copy.tail &&
            c.arguments == copy.arguments && c.length_explicit == copy.length_explicit { return id; }
@@ -1564,14 +1567,14 @@ fn type_reindex(p: Program&, id: i64) {
     p.type_links[id].hash = hash; type_link(p, id);
 }
 fn initialize_types(p: Program&) {
-    add_type(p, Type { kind: TY_VOID as i32 });
-    add_type(p, Type { size: 1, kind: TY_BOOL as i32, count: 1 });
-    for bits in [8, 16, 32, 64] { add_type(p, Type { size: bits / 8, kind: TY_INT as i32, count: bits }); }
-    for bits in [8, 16, 32, 64] { add_type(p, Type { flags: TF_UNSIGNED, size: bits / 8, kind: TY_INT as i32, count: bits }); }
-    add_type(p, Type { size: 4, kind: TY_FLOAT as i32, count: 32 });
-    add_type(p, Type { size: 8, kind: TY_FLOAT as i32, count: 64 });
-    add_type(p, Type { flags: TF_CONST, size: p.pointer_bytes * 2, align: p.pointer_bytes,
-                       kind: TY_SLICE as i32, element: TYPE_U8 as i32, count: -1 });
+    add_type(p, Type { kind: TY_VOID as u8 });
+    add_type(p, Type { size: 1, count: 1, kind: TY_BOOL as u8 });
+    for bits in [8, 16, 32, 64] { add_type(p, Type { size: bits / 8, count: bits, kind: TY_INT as u8 }); }
+    for bits in [8, 16, 32, 64] { add_type(p, Type { flags: TF_UNSIGNED, size: bits / 8, count: bits, kind: TY_INT as u8 }); }
+    add_type(p, Type { size: 4, count: 32, kind: TY_FLOAT as u8 });
+    add_type(p, Type { size: 8, count: 64, kind: TY_FLOAT as u8 });
+    add_type(p, Type { flags: TF_CONST, size: p.pointer_bytes * 2, count: -1, align: p.pointer_bytes as i32,
+                       element: TYPE_U8 as i32, kind: TY_SLICE as u8 });
 }
 
 recursive fn model_top_const_eq(p: const Program&, a: i64, b: i64, depth: i64 = 0) -> bool {

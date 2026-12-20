@@ -106,7 +106,7 @@ inline fn parse_link(p: Program&, first: i64&, last: i64&, node: i64) {
     last = node;
 }
 inline fn parse_ctx(c: ParseCursor&, tag: u8) -> bool {
-    return parse_kind(c) == T_IDENT && c.tokens[c.at].flags == tag;
+    return parse_kind(c) == T_IDENT && (c.tokens[c.at].flags & 0x7f) == tag;
 }
 fn parse_word(p: Program&, c: ParseCursor&, word: const u8[:]) -> bool {
     return parse_kind(c) == T_IDENT && token_is(p, c.at, word);
@@ -122,7 +122,7 @@ inline fn parse_coro(c: ParseCursor&) -> bool {
 inline fn parse_inline(c: ParseCursor&) -> bool {
     if !parse_ctx(c, CTX_INLINE) { return false; }
     let next = parse_ahead(c);
-    return next == T_FN || next == T_RECURSIVE || next == T_THREADFN || (next == T_IDENT && c.tokens[c.at + 1].flags == CTX_CORO);
+    return next == T_FN || next == T_RECURSIVE || next == T_THREADFN || (next == T_IDENT && (c.tokens[c.at + 1].flags & 0x7f) == CTX_CORO);
 }
 inline fn parse_checkfree(c: ParseCursor&) -> bool {
     if !parse_ctx(c, CTX_CHECKFREE) { return false; }
@@ -133,7 +133,8 @@ fn parse_trusted(c: ParseCursor&) -> bool {
     if !parse_ctx(c, CTX_TRUSTED) { return false; }
     let next = parse_ahead(c);
     if next == T_FN || next == T_RECURSIVE || next == T_THREADFN || next == T_SIMD || next == T_EXTERN || next == T_EXPORT { return true; }
-    return next == T_IDENT && c.tokens[c.at + 1].flags >= CTX_INLINE && c.tokens[c.at + 1].flags <= CTX_CORO;
+    let fl1 = c.tokens[c.at + 1].flags & 0x7f;
+    return next == T_IDENT && fl1 >= CTX_INLINE && fl1 <= CTX_CORO;
 }
 inline fn parse_linear_qual(c: ParseCursor&) -> bool {
     if !parse_ctx(c, CTX_LINEAR) { return false; }
@@ -151,7 +152,7 @@ fn parse_deprecated(c: ParseCursor&) -> bool {
     if at >= c.end { return false; }
     let kind = c.tokens[at].kind;
     if kind == T_FN || kind == T_RECURSIVE || kind == T_THREADFN || kind == T_SIMD || kind == T_EXTERN || kind == T_EXPORT { return true; }
-    let fl = c.tokens[at].flags;
+    let fl = c.tokens[at].flags & 0x7f;
     return kind == T_IDENT && (fl == CTX_INLINE || fl == CTX_CHECKFREE || fl == CTX_TRUSTED || fl == CTX_CORO);
 }
 fn parse_find_ns_alias(p: Program&, c: ParseCursor&, token: i64) -> i64 {
@@ -428,7 +429,7 @@ inline fn parse_can_start_type_args(c: const ParseCursor&, lt_at: i64, call_only
     if i1 >= n { return false; }
     let t1 = c.tokens[i1].kind as i64;
     if t1 == T_IDENT {
-        if c.tokens[i1].flags == CTX_LINEAR { return true; }
+        if (c.tokens[i1].flags & 0x7f) == CTX_LINEAR { return true; }
         let i2 = lt_at + 2;
         if i2 >= n { return false; }
         let t2 = c.tokens[i2].kind as i64;
@@ -449,7 +450,7 @@ inline fn parse_can_start_type_args(c: const ParseCursor&, lt_at: i64, call_only
 recursive fn parse_expr(p: Program&, c: ParseCursor&, minimum: i64 = 0) -> i64 {
     let prefix = parse_kind(c);
     if minimum == 0 {
-        if c.in_coro > 0 && prefix == T_IDENT && c.tokens[c.at].flags == CTX_YIELD { return parse_yield(p, c); }
+        if c.in_coro > 0 && prefix == T_IDENT && (c.tokens[c.at].flags & 0x7f) == CTX_YIELD { return parse_yield(p, c); }
         if (prefix == T_LCURLY || prefix >= T_IF) && (prefix < T_TRUE || prefix > T_SELF) {
             return parse_control(p, c);
         }
@@ -529,10 +530,11 @@ recursive fn parse_expr(p: Program&, c: ParseCursor&, minimum: i64 = 0) -> i64 {
                 } else { left = id; }
             } else if kind == T_AS && !c.yield_value {
                 let token = parse_next(c); let unchecked = parse_accept(c, T_NOT);
-                let type_node = parse_type(p, c, true); let id = parse_node(p, N_CAST, token);
-                p.nodes[id].left = left as i32; p.nodes[id].right = type_node as i32;
-                if unchecked { p.nodes[id].flags = F_UNSIGNED; }
-                left = id;
+                let type_node = parse_type(p, c, true);
+                left = parse_append_node(p, Node {
+                    flags: if unchecked { F_UNSIGNED } else { 0 }, kind: N_CAST as i32, token: token as i32,
+                    left: left as i32, right: type_node as i32,
+                });
             } else { return left; }
             continue;
         }
@@ -610,8 +612,9 @@ recursive fn parse_call(p: Program&, c: ParseCursor&, callee: i64) -> i64 {
     let token = p.nodes[callee].token;
     let arguments = parse_expr_list(p, c, T_RPAREN);
     parse_expect_close(p, c, T_RPAREN, open, "expected ) after call arguments");
-    let call = parse_node(p, N_CALL, token);
-    p.nodes[call].left = callee as i32; p.nodes[call].first = arguments as i32;
+    let call = parse_append_node(p, Node {
+        kind: N_CALL as i32, token: token as i32, first: arguments as i32, left: callee as i32,
+    });
     if parse_kind(c) == T_LCURLY && !c.no_record {
         let trailing = parse_function_value(p, c); p.nodes[call].third = trailing as i32;
         if c.statement { c.ended = true; }
@@ -635,7 +638,7 @@ recursive fn parse_primary(p: Program&, c: ParseCursor&) -> i64 {
         return id;
     }
     if kind == T_IDENT || kind == T_COLONCOLON {
-        if c.in_coro > 0 && kind == T_IDENT && c.tokens[c.at].flags == CTX_YIELD {
+        if c.in_coro > 0 && kind == T_IDENT && (c.tokens[c.at].flags & 0x7f) == CTX_YIELD {
             parse_error(p, c, "a yield inside a larger expression is written in parentheses: (yield ...)");
         }
         var id: i64 = -1;
@@ -808,7 +811,7 @@ recursive fn parse_for(p: Program&, c: ParseCursor&) -> i64 {
         let binding = parse_node(p, N_BINDING, name);
         if i == 0 && byref { p.nodes[binding].flags |= F_REFERENCE; }
         if parse_accept(c, T_COLON) { let type_node = parse_type(p, c); p.nodes[binding].left = type_node as i32; }
-        if first >= 0 && (name >= c.end || c.tokens[name].flags != CTX_UNDERSCORE) { parse_duplicate_walk(p, c, first, name); }
+        if first >= 0 && (name >= c.end || (c.tokens[name].flags & 0x7f) != CTX_UNDERSCORE) { parse_duplicate_walk(p, c, first, name); }
         parse_link(p, first, last, binding);
         if i != 0 || !parse_accept(c, T_COMMA) { break; }
     }
@@ -1325,7 +1328,7 @@ recursive fn parse_variable(p: Program&, c: ParseCursor&, global: bool) -> i64 {
         let at = c.at; let name = parse_qualified(p, c, global);
         if !global && p.nodes[name].aux != 1 { parse_error(p, c, "local variables cannot declare a namespace"); }
         let binding = parse_node(p, N_BINDING, p.nodes[name].token); p.nodes[binding].scope = c.namespace_token as i32;
-        if first >= 0 && (global || c.tokens[p.nodes[name].token].flags != CTX_UNDERSCORE) { parse_duplicate_walk(p, c, first, p.nodes[name].token); }
+        if first >= 0 && (global || (c.tokens[p.nodes[name].token].flags & 0x7f) != CTX_UNDERSCORE) { parse_duplicate_walk(p, c, first, p.nodes[name].token); }
         parse_link(p, first, last, binding); names++;
         if c.at == at || !parse_accept(c, T_COMMA) { break; }
     }
@@ -1399,7 +1402,7 @@ fn parse_assignment(kind: i64) -> bool {
 inline fn parse_function_start(c: ParseCursor&) -> bool {
     let kind = parse_kind(c);
     if kind == T_IDENT {
-        let fl = c.tokens[c.at].flags;
+        let fl = c.tokens[c.at].flags & 0x7f;
         if fl == 0 || fl > CTX_CORO { return false; }
         return parse_inline(c) || parse_checkfree(c) || parse_trusted(c) || parse_deprecated(c) || parse_coro(c);
     }
@@ -1508,7 +1511,7 @@ recursive fn parse_block(p: Program&, c: ParseCursor&) -> i64 {
     parse_block_body(p, c, id); return id;
 }
 inline fn parse_at_const_assert(c: ParseCursor&) -> bool {
-    if parse_kind(c) != T_CONST || parse_ahead(c) != T_IDENT || c.tokens[c.at + 1].flags != CTX_ASSERT { return false; }
+    if parse_kind(c) != T_CONST || parse_ahead(c) != T_IDENT || (c.tokens[c.at + 1].flags & 0x7f) != CTX_ASSERT { return false; }
     let after = parse_ahead(c, 2);
     return after != T_ASSIGN && after != T_COLON;
 }
@@ -1561,7 +1564,7 @@ recursive fn parse_block_body(p: Program&, c: ParseCursor&, body_node: i64) {
                     append_child(p, body_node, node); parse_next(c);
                     c.statement = statement; c.ended = ended; c.no_record = restricted; c.yield_value = saved_yv; return;
                 } else if !expression_ended {
-                    if node >= 0 && p.nodes[node].kind == N_NAME && p.tokens[p.nodes[node].token].flags == CTX_YIELD {
+                    if node >= 0 && p.nodes[node].kind == N_NAME && (p.tokens[p.nodes[node].token].flags & 0x7f) == CTX_YIELD {
                         parse_error(p, c, "yield suspends a coro fn, and this is not the body of one");
                     } else {
                         parse_error(p, c, "expected ; after expression");
@@ -1643,7 +1646,7 @@ recursive fn parse_top(p: Program&, c: ParseCursor&) -> i64 {
     }
     c.declaration_seen = true;
     // Contextual: a variable, field or function named root remains a name.
-    if kind == T_IDENT && c.tokens[c.at].flags == CTX_ROOT && parse_ahead(c) == T_STRUCT {
+    if kind == T_IDENT && (c.tokens[c.at].flags & 0x7f) == CTX_ROOT && parse_ahead(c) == T_STRUCT {
         parse_next(c); let id = parse_aggregate(p, c); p.nodes[id].flags |= F_ROOT; return id;
     }
     if kind == T_STRUCT || kind == T_ENUM { return parse_aggregate(p, c); }
