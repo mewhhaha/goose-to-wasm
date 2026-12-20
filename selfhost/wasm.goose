@@ -200,16 +200,35 @@ fn wb_code_flush(out: WbCode&) {
 }
 inline fn wb_code_len(out: WbCode&) -> i64 { return out.base + out.pos; }
 
+fn wb_byte_flush(out: WbCode&, value: i64) {
+    wb_code_flush(out);
+    out.buf[0] = (value & 255) as u8; out.pos = 1;
+}
+fn wb_pair_flush(out: WbCode&, first: u8, second: u8) {
+    wb_code_flush(out);
+    out.buf[0] = first; out.buf[1] = second; out.pos = 2;
+}
+fn wb_triplet_flush(out: WbCode&, first: u8, second: u8, third: u8) {
+    wb_code_flush(out);
+    out.buf[0] = first; out.buf[1] = second; out.buf[2] = third; out.pos = 3;
+}
+fn wb_copy_flush(out: WbCode&) {
+    wb_code_flush(out);
+    out.buf[0] = 0xfc; out.buf[1] = 10; out.buf[2] = 0; out.buf[3] = 0; out.pos = 4;
+}
 inline fn wb_byte(out: WbCode&, value: i64) {
-    var n = out.pos; if n >= WB_CODE_CAP { wb_code_flush(out); n = 0; }
+    let n = out.pos;
+    if n < 0 || n >= WB_CODE_CAP { wb_byte_flush(out, value); return; }
     out.buf[n] = (value & 255) as u8; out.pos = n + 1;
 }
 inline fn wb_pair(out: WbCode&, first: u8, second: u8) {
-    var n = out.pos; if n > WB_CODE_CAP - 2 { wb_code_flush(out); n = 0; }
+    let n = out.pos;
+    if n < 0 || n > WB_CODE_CAP - 2 { wb_pair_flush(out, first, second); return; }
     out.buf[n] = first; out.buf[n + 1] = second; out.pos = n + 2;
 }
 inline fn wb_triplet(out: WbCode&, first: u8, second: u8, third: u8) {
-    var n = out.pos; if n > WB_CODE_CAP - 3 { wb_code_flush(out); n = 0; }
+    let n = out.pos;
+    if n < 0 || n > WB_CODE_CAP - 3 { wb_triplet_flush(out, first, second, third); return; }
     out.buf[n] = first; out.buf[n + 1] = second; out.buf[n + 2] = third; out.pos = n + 3;
 }
 fn wb_u(out: WbCode&, value: i64) {
@@ -231,7 +250,15 @@ fn wb_signed_op(out: WbCode&, opcode: u8, value: i64) {
         wb_triplet(out, opcode, ((value & 127) | 128) as u8, ((value >> 7) & 127) as u8); return;
     }
     if value >= -1048576 && value < 1048576 {
-        var n = out.pos; if n > WB_CODE_CAP - 4 { wb_code_flush(out); n = 0; }
+        let n = out.pos;
+        if n < 0 || n > WB_CODE_CAP - 4 {
+            wb_code_flush(out);
+            out.buf[0] = opcode;
+            out.buf[1] = ((value & 127) | 128) as u8;
+            out.buf[2] = (((value >> 7) & 127) | 128) as u8;
+            out.buf[3] = ((value >> 14) & 127) as u8;
+            out.pos = 4; return;
+        }
         out.buf[n] = opcode;
         out.buf[n + 1] = ((value & 127) | 128) as u8;
         out.buf[n + 2] = (((value >> 7) & 127) | 128) as u8;
@@ -243,7 +270,8 @@ fn wb_signed_op(out: WbCode&, opcode: u8, value: i64) {
     wb_slice_s(out.buf, n, value); out.pos = n;
 }
 inline fn wb_copy(out: WbCode&) {
-    var n = out.pos; if n > WB_CODE_CAP - 4 { wb_code_flush(out); n = 0; }
+    let n = out.pos;
+    if n < 0 || n > WB_CODE_CAP - 4 { wb_copy_flush(out); return; }
     out.buf[n] = 0xfc; out.buf[n + 1] = 10; out.buf[n + 2] = 0; out.buf[n + 3] = 0; out.pos = n + 4;
 }
 

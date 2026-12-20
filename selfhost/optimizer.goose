@@ -2165,7 +2165,7 @@ inline fn opt_has_nonneg(bs: OptBoundState&, sym: i64) -> bool {
 }
 
 inline fn opt_vec_put<T>(arr: T[>..]&, len: i64&, item: T) {
-    if len < arr.len { arr[len] = item; } else { arr.push(item); }
+    if len >= 0 && len < arr.len { arr[len] = item; } else { arr.push(item); }
     len++;
 }
 fn opt_add_nonneg(bs: OptBoundState&, sym: i64) {

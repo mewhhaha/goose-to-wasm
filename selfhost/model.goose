@@ -338,7 +338,8 @@ fn float_bits(value: f64) -> i64 {
     for i in 0..8 { bits |= (bytes[i] as u64) << (i * 8); }
     return bits as! i64;
 }
-fn float_from_bits(bits: i64) -> f64 {
+// Keep out-of-line so callers like opt_node/cg_expr_body do not inherit region marks.
+recursive fn float_from_bits(bits: i64) -> f64 {
     // One eight-byte element in the growable array image format.
     var image: u8[9] = [8, 0, 0, 0, 0, 0, 0, 0, 0];
     let value = bits as! u64;

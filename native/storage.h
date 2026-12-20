@@ -100,6 +100,7 @@ G_SHARED GS_TLS GAllocation *g_allocations;
 G_SHARED GS_TLS GPoolBuffer *g_pool_buffers;
 G_SHARED GS_TLS uint64_t g_legacy_bytes;
 G_SHARED GS_TLS uintptr_t g_native_stack_low;
+G_SHARED GS_TLS uintptr_t g_native_stack_guard G_INIT(~(uintptr_t)0);
 G_SHARED GS_TLS GPublication *g_publication_top;
 G_SHARED GS_TLS uint64_t g_keep_gen, g_keep_seq;
 G_SHARED GS_TLS int g_in_goose;
@@ -161,28 +162,37 @@ GS_API int64_t g_os_realpath(GSlice path,GSlice out);
 GS_API int g_os_resource(GRef out);
 GS_API int64_t g_os_read_file_range(GSlice path,int64_t offset,int64_t limit,GRef out);
 
-static GS_NOINLINE __attribute__((cold)) void g_stack_check_init(void) {
-    g_native_stack_low = g_stack_check_low();
-}
 #if defined(__linux__) && defined(__x86_64__) && !defined(__TINYC__) && defined(__has_builtin)
 #if __has_builtin(__builtin_stack_address)
 #define GS_NATIVE_STACK_ADDRESS 1
 #endif
 #endif
-static GS_INLINE void g_stack_check(void) {
-#if GS_NEED_THREADS
-    if(__builtin_expect(!g_native_stack_low,0))g_stack_check_init();
-#endif
 #ifdef GS_NATIVE_STACK_ADDRESS
-    // Keep the SysV AMD64 red zone outside the 128 KiB safety reserve.
+/* Keep the SysV AMD64 red zone outside the 128 KiB safety reserve. */
+#define GS_STACK_RESERVE_GUARD ((uintptr_t)(131072u + 128u))
+#else
+#define GS_STACK_RESERVE_GUARD ((uintptr_t)131072u)
+#endif
+static GS_NOINLINE __attribute__((cold)) void g_stack_check_init(void) {
+    uintptr_t low = g_stack_check_low();
+    g_native_stack_low = low;
+    g_native_stack_guard = (low <= ~(uintptr_t)0 - GS_STACK_RESERVE_GUARD) ? (low + GS_STACK_RESERVE_GUARD) : ~(uintptr_t)0;
+}
+static GS_NOINLINE __attribute__((cold)) void g_stack_check_slow(uintptr_t here) {
+    if (g_native_stack_guard == ~(uintptr_t)0) g_stack_check_init();
+    if (here < g_native_stack_guard || here < g_native_stack_low) g_panic("native call stack overflow");
+}
+static GS_INLINE void g_stack_check(void) {
+#ifdef GS_NATIVE_STACK_ADDRESS
     uintptr_t here=(uintptr_t)__builtin_stack_address();
-    if(__builtin_expect(here-g_native_stack_low<131072+128,0)) g_panic("native call stack overflow");
+    if(__builtin_expect(here<g_native_stack_guard,0)) g_stack_check_slow(here);
 #else
     unsigned char here;
-    if(__builtin_expect((uintptr_t)&here-g_native_stack_low<131072,0)) g_panic("native call stack overflow");
+    if(__builtin_expect((uintptr_t)&here<g_native_stack_guard,0)) g_stack_check_slow((uintptr_t)&here);
 #endif
 }
 #undef GS_NATIVE_STACK_ADDRESS
+#undef GS_STACK_RESERVE_GUARD
 static void *g_alloc(size_t n) {
     void *p=calloc(1,n+!n); if(!p) gs_panic("out of memory");
     GAllocation *a=malloc(sizeof *a); if(!a) gs_panic("out of memory");
@@ -390,8 +400,8 @@ static GS_INLINE GRef g_moving(GRef root,int64_t offset) {
 static GS_INLINE uint64_t g_read_length(const void *p,int n) { uint64_t v=0; memcpy(&v,p,n); return v; }
 static GS_INLINE void g_write_length(void *p,int n,uint64_t v) { memcpy(p,&v,n); }
 static GS_INLINE int64_t g_len_ptr(const unsigned char *p,int kind,int64_t fixed,int prefix) {
-    if(kind==3 || kind==4) { int64_t len; memcpy(&len,p+offsetof(GArray,len),sizeof len); return len; }
-    if(kind==5) { int64_t len; memcpy(&len,p+offsetof(GSlice,len),sizeof len); return len; }
+    if(kind==3 || kind==4) return ((const GArray *)p)->len;
+    if(kind==5) return ((const GSlice *)p)->len;
     if(kind==0) return fixed;
     if(kind==2 && fixed<0)return (int64_t)g_read_length(p+4,4);
     if(kind==2) return (int64_t)g_read_length(p,prefix);
@@ -414,11 +424,11 @@ static GS_INLINE int64_t g_cap(GRef r,int kind,int64_t fixed) {
 }
 static GS_INLINE GRef g_element_unchecked_ptr(unsigned char *p,int kind,int64_t fixed,int prefix,int64_t width,int64_t index) {
     if(kind==3 || kind==4) {
-        unsigned char *base; memcpy(&base,p+offsetof(GArray,data),sizeof base);
+        unsigned char *base=((const GArray *)p)->data;
         if(!width) return base?(GRef)(uintptr_t)base:(GRef)(uintptr_t)&g_empty_byte;
         return (GRef)(uintptr_t)(base+(uint64_t)index*(uint64_t)width);
     }
-    if(kind==5) { GRef base; memcpy(&base,p+offsetof(GSlice,base),sizeof base); return base+(uintptr_t)((uint64_t)index*(uint64_t)width); }
+    if(kind==5) { return ((const GSlice *)p)->base+(uintptr_t)((uint64_t)index*(uint64_t)width); }
     if(kind==0) return (GRef)(uintptr_t)(p+(uint64_t)index*(uint64_t)width);
     int64_t bytes=prefix;
     if(kind==1 && !bytes)bytes=gs_uleb_size(p);
@@ -433,18 +443,17 @@ static GS_INLINE GRef g_element_unchecked_nn(GRef r,int kind,int64_t fixed,int p
 }
 static GS_INLINE GRef g_element_at_ptr(unsigned char *p,int kind,int64_t fixed,int prefix,int64_t width,int64_t index,int allow_end,const char *file,int line) {
     if(kind==3 || kind==4) {
-        int64_t len; memcpy(&len,p+offsetof(GArray,len),sizeof len);
+        int64_t len=((const GArray *)p)->len;
         if(__builtin_expect(allow_end?((uint64_t)index>(uint64_t)len):((uint64_t)index>=(uint64_t)len),0)) g_index_fail(index,len,file,line);
-        unsigned char *data; memcpy(&data,p+offsetof(GArray,data),sizeof data);
+        unsigned char *data=((const GArray *)p)->data;
         if(!width) return data?(GRef)(uintptr_t)data:(GRef)(uintptr_t)&g_empty_byte;
         if(allow_end && !data) return (GRef)(uintptr_t)&g_empty_byte;
         return (GRef)(uintptr_t)(data+(uint64_t)index*(uint64_t)width);
     }
     if(kind==5) {
-        int64_t len; memcpy(&len,p+offsetof(GSlice,len),sizeof len);
+        int64_t len=((const GSlice *)p)->len;
         if(__builtin_expect(allow_end?((uint64_t)index>(uint64_t)len):((uint64_t)index>=(uint64_t)len),0)) g_index_fail(index,len,file,line);
-        GRef base; memcpy(&base,p+offsetof(GSlice,base),sizeof base);
-        return base+(uintptr_t)((uint64_t)index*(uint64_t)width);
+        return ((const GSlice *)p)->base+(uintptr_t)((uint64_t)index*(uint64_t)width);
     }
     if(kind==0) {
         if(__builtin_expect(allow_end?((uint64_t)index>(uint64_t)fixed):((uint64_t)index>=(uint64_t)fixed),0)) g_index_fail(index,fixed,file,line);
