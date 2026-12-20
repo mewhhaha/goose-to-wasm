@@ -647,7 +647,7 @@ fn cache_restore_life(p: Program&, fp_hex: const u8[:], canon_to_sym: const i64[
                 p.nodes.push(Node { kind: N_BINDING as i32, next: proof as i32, symbol: owner_sym as i32 });
                 proof = node;
             }
-            p.symbols[sym].provenance = proof;
+            p.symbols[sym].provenance = proof as i32;
         }
     }
     return true;
@@ -680,7 +680,7 @@ fn cache_build_life_cert(p: Program&, fp_hex: const u8[:], canon_to_sym: const i
         } else if prov >= 0 {
             out[state_start + k] = 'l';
             owners.clear();
-            var at = prov;
+            var at: i64 = prov;
             while at >= 0 {
                 let own_sym = p.nodes[at].symbol as i64;
                 if own_sym < 0 || own_sym >= sym_to_canon.len { out.clear(); return false; }

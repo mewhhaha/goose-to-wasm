@@ -165,7 +165,7 @@ fn cc_thread_emit_workers(p: Program&, out: u8[>..]&) {
                 slot++;
             }
         }
-        out.format("g_in_goose=1;g_fn", function, "(NULL,", regions);
+        out.format("g_in_goose=1;g_region_base=", regions, ";g_fn", function, "(NULL");
         formal = n.first; ordinal = 0;
         while formal >= 0 {
             out.append(",");

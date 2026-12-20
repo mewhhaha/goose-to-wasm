@@ -86,7 +86,7 @@ fn validation_fresh_local(p: Program&, expression: i64, owner: i64) -> bool {
     if s.type_id < 0 || p.types[s.type_id].kind == TY_REF || (s.flags & (S_PARAMETER | S_GLOBAL)) != 0 { return false; }
     return validation_contains_binding(p, owner, n.symbol);
 }
-fn validation_control_value(p: Program&, expression: i64, owner: i64) {
+recursive fn validation_control_value(p: Program&, expression: i64, owner: i64) {
     if expression < 0 || owner < 0 || p.nodes[owner].type_id == TYPE_VOID || (p.nodes[owner].flags & F_REFERENCE_CONTEXT) != 0 { return; }
     if p.nodes[expression].kind == N_NAME && (p.nodes[expression].flags & F_RETURN_MOVE) != 0 { return; }
     if validation_storage_value(p, expression) && !validation_fresh_local(p, expression, owner) {
@@ -166,7 +166,7 @@ recursive fn validation_element_owner(p: Program&, node: i64, depth: i64 = 0) ->
     }
     return ValidationRoot {};
 }
-fn validation_index_of(p: Program&, node: i64) {
+recursive fn validation_index_of(p: Program&, node: i64) {
     let receiver = p.nodes[node].first;
     if receiver < 0 { return; }
     let argument = p.nodes[receiver].next;
@@ -179,7 +179,7 @@ fn validation_index_of(p: Program&, node: i64) {
         diagnose(p, p.nodes[argument].token, "index_of requires an element of the receiver array");
     }
 }
-fn validation_array_length(p: Program&, node: i64) {
+recursive fn validation_array_length(p: Program&, node: i64) {
     let n: const Node& = p.nodes[node]; let t: const Type& = p.types[n.type_id];
     if t.kind != TY_ARRAY || t.array_kind != A_VAR && t.array_kind != A_LIMITED ||
        t.length_storage < 1 || t.length_storage > 4 { return; }
@@ -218,7 +218,7 @@ fn validation_zero_layout(p: Program&, type_id: i64) -> bool {
     return true;
 }
 
-fn validation_element_layout(p: Program&, type_id: i64, token: i64) {
+recursive fn validation_element_layout(p: Program&, type_id: i64, token: i64) {
     if type_id < 0 { return; }
     let t: const Type& = p.types[type_id];
     if t.kind == TY_ARRAY || t.kind == TY_SLICE { validation_root_placement(p, type_id, token, "nested"); }
@@ -247,7 +247,7 @@ fn validation_variable_elements(p: Program&, array: i64, cache: u8[:]) -> bool {
     }
     return cache[array] == 2;
 }
-fn validation_array_operation(p: Program&, node: i64, cache: u8[:]) {
+recursive fn validation_array_operation(p: Program&, node: i64, cache: u8[:]) {
     let n: const Node& = p.nodes[node];
     if n.kind == N_INDEX {
         if (n.flags & F_SYNTHETIC) != 0 { return; }
@@ -267,7 +267,7 @@ fn validation_array_operation(p: Program&, node: i64, cache: u8[:]) {
     } else if builtin == 24 || builtin == 30 || builtin == 31 {
         if n.first < 0 { return; }
         let array = validation_array_type(p, n.first);
-        if array < 0 || validation_size_class(p, p.types[array].element) == 0 { return; }
+        if array < 0 || !validation_variable_elements(p, array, cache) { return; }
         let value = p.nodes[n.first].next;
         if value >= 0 && validation_storage_value(p, value) {
             diagnose(p, p.nodes[value].token, "non-fixed storage requires explicit copy when constructing an element");
@@ -305,7 +305,7 @@ fn validation_temporary_write(p: Program&, node: i64, rebind: bool) -> bool {
     }
     return false;
 }
-fn validation_assignment(p: Program&, node: i64) {
+recursive fn validation_assignment(p: Program&, node: i64) {
     let n: const Node& = p.nodes[node];
     if n.kind != N_ASSIGN || n.left < 0 { return; }
     if validation_temporary_write(p, n.left, n.integer == T_DOTASSIGN) {
@@ -454,7 +454,7 @@ fn validation_extern_padding(p: Program&, function_node: i64, parameter: i64, ty
             "a struct with pad passes by value unlike the library's own struct; pass it by reference");
     }
 }
-fn validation_function(p: Program&, node: i64) {
+recursive fn validation_function(p: Program&, node: i64) {
     let n: const Node& = p.nodes[node];
     // Generic declarations are checked when instantiated. Their concrete
     // clones retain the origin, so an attempted generic extern call is still
@@ -554,7 +554,7 @@ fn validation_thread_family(p: Program&, argument: i64) -> ValidationThreadFamil
 fn validation_resolve_thread(p: Program&, argument: i64) -> i64 {
     return validation_thread_family(p, argument).worker;
 }
-fn validation_thread_signature(p: Program&, node: i64) {
+recursive fn validation_thread_signature(p: Program&, node: i64) {
     let n: const Node& = p.nodes[node];
     if n.symbol >= 0 && p.symbols[n.symbol].scope == 0 && token_is(p, n.token, "main") {
         diagnose(p, n.token, "fn main must be an ordinary function, not a thread_fn");
@@ -585,7 +585,7 @@ fn validation_thread_transfer(p: Program&, node: i64, type_id: i64) {
         diagnose(p, p.nodes[node].token, "index types cannot pass between threads: each program has its own copy of the named array");
     }
 }
-fn validation_thread_call(p: Program&, node: i64, builtin: i64) {
+recursive fn validation_thread_call(p: Program&, node: i64, builtin: i64) {
     let n: const Node& = p.nodes[node];
     validation_thread_call_target(p, node, n.symbol);
     if (n.flags & F_DISPATCH) != 0 {
@@ -698,16 +698,150 @@ fn check_validate_prepare_types(p: Program&, elem_bad: bool[>..]&, has_optional:
 fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const bool[:], has_optional: bool, stop_on_diag: bool, has_export: bool&) -> bool {
     // Keep a small incremental check independent of the total type count.
     var size_cache: u8[>..] = [];
-    if end - first > 4096 { size_cache.resize(p.types.len, 0); }
+    var opt_type_vec: u8[>..] = [];
+    let large = end - first > 4096;
+    var has_fn_type = !large;
+    var has_varint = !large;
+    var has_class1 = !large;
+    var has_nonfixed = !large;
+    if large {
+        let types_ro: const Type[:] = p.types;
+        size_cache.resize(types_ro.len, 0);
+        if has_optional { opt_type_vec.resize(types_ro.len, 0); }
+        for tid in 0..types_ro.len {
+            let t: const Type& = types_ro[tid];
+            let k = t.kind;
+            if k == TY_FN { has_fn_type = true; }
+            else if k == TY_INT && t.storage == 1 { has_varint = true; has_class1 = true; has_nonfixed = true; }
+            else if k == TY_ENUM && (t.flags & F_VARIABLE_MODE) != 0 { has_class1 = true; has_nonfixed = true; }
+            else if k == TY_REF {
+                if t.length_storage == 0 { has_class1 = true; has_nonfixed = true; }
+                if has_optional && (t.flags & TF_OPTIONAL) != 0 { opt_type_vec[tid] = 1; }
+            }
+            else if k == TY_ARRAY {
+                let ak = t.array_kind;
+                if ak == A_GROW || ak == A_GROWSHRINK { has_nonfixed = true; }
+                else if ak == A_VAR || (ak == A_LIMITED && t.count < 0) { has_class1 = true; has_nonfixed = true; }
+            }
+        }
+    }
+    let opt_type: const u8[:] = opt_type_vec[..];
+    let use_opt_tab = opt_type.len > 0;
     var any_elem_bad = false; for b in elem_bad { if b { any_elem_bad = true; break; } }
-    var active_mask: u64 = ((1 as u64) << (N_FUNCTION as! u64)) | ((1 as u64) << (N_FUNCTION_VALUE as! u64)) | ((1 as u64) << (N_TYPE_FN as! u64)) | ((1 as u64) << (N_BLOCK as! u64)) | ((1 as u64) << (N_IF as! u64)) | ((1 as u64) << (N_LOOP as! u64)) | ((1 as u64) << (N_MATCH as! u64)) | ((1 as u64) << (N_CALL as! u64)) | ((1 as u64) << (N_INDEX as! u64)) | ((1 as u64) << (N_ASSIGN as! u64)) | ((1 as u64) << (N_VARIABLE as! u64)) | ((1 as u64) << (N_FIELD as! u64)) | ((1 as u64) << (N_FOR as! u64)) | ((1 as u64) << (N_CAST as! u64)) | ((1 as u64) << (N_BREAK as! u64)) | ((1 as u64) << (N_RETURN as! u64)) | ((1 as u64) << (N_ARRAY as! u64)) | ((1 as u64) << (N_FILL as! u64));
+    var active_mask: u64 = ((1 as u64) << (N_FUNCTION as! u64)) | ((1 as u64) << (N_FUNCTION_VALUE as! u64)) | ((1 as u64) << (N_TYPE_FN as! u64)) |
+        ((1 as u64) << (N_CALL as! u64)) | ((1 as u64) << (N_ASSIGN as! u64)) | ((1 as u64) << (N_ARRAY as! u64)) | ((1 as u64) << (N_FILL as! u64));
+    if has_fn_type {
+        active_mask |= ((1 as u64) << (N_IF as! u64)) | ((1 as u64) << (N_LOOP as! u64)) | ((1 as u64) << (N_FIELD as! u64)) | ((1 as u64) << (N_RETURN as! u64));
+    }
+    if has_fn_type || has_varint { active_mask |= (1 as u64) << (N_VARIABLE as! u64); }
+    if has_varint { active_mask |= ((1 as u64) << (N_FOR as! u64)) | ((1 as u64) << (N_CAST as! u64)); }
+    if has_fn_type || has_nonfixed {
+        active_mask |= ((1 as u64) << (N_BLOCK as! u64)) | ((1 as u64) << (N_MATCH as! u64)) | ((1 as u64) << (N_BREAK as! u64));
+    }
+    if has_optional || has_nonfixed { active_mask |= (1 as u64) << (N_INDEX as! u64); }
     if any_elem_bad { active_mask |= (1 as u64) << (N_TYPE_ARRAY as! u64); }
     if has_optional { active_mask |= ((1 as u64) << (N_BINARY as! u64)) | ((1 as u64) << (N_UNARY as! u64)) | ((1 as u64) << (N_MEMBER as! u64)) | ((1 as u64) << (N_SLICE as! u64)); }
-    for node in first..end {
+    let nodes: const Node[:] = p.nodes;
+    let types: const Type[:] = p.types;
+    let syms: const Symbol[:] = p.symbols;
+    let end_n = if end < nodes.len { end } else { nodes.len };
+    let first_n = if first < 0 { 0 } else { first };
+    for node in first_n..end_n {
         if stop_on_diag && p.diagnostics.len != 0 { return false; }
-        let n: const Node& = p.nodes[node];
+        let n: const Node& = nodes[node];
         let kind = n.kind; let flags = n.flags; let tid = n.type_id;
         if (kind as! u64) < 64 && ((active_mask >> (kind as! u64)) & 1) == 0 && (flags & F_ARRAY_JOIN) == 0 && !any_elem_bad { continue; }
+        if (flags & F_CHECKED) != 0 && tid >= 0 && (flags & F_ARRAY_JOIN) == 0 && !any_elem_bad {
+            if kind == N_MEMBER || kind == N_SLICE {
+                if has_optional {
+                    let l = n.left;
+                    if l >= 0 && l < nodes.len {
+                        let lt = nodes[l].type_id as i64;
+                        if lt > TYPE_STRING && (if use_opt_tab { lt < opt_type.len && opt_type[lt] != 0 } else { lt < types.len && types[lt].kind == TY_REF && (types[lt].flags & TF_OPTIONAL) != 0 }) {
+                            diagnose(p, n.token, "optional reference must be narrowed before access");
+                        }
+                    }
+                }
+                continue;
+            }
+            if kind == N_BINARY {
+                if has_optional {
+                    let l = n.left; let r = n.right;
+                    let lt = if l >= 0 && l < nodes.len { nodes[l].type_id as i64 } else { -1 };
+                    let rt = if r >= 0 && r < nodes.len { nodes[r].type_id as i64 } else { -1 };
+                    let lo = lt > TYPE_STRING && (if use_opt_tab { lt < opt_type.len && opt_type[lt] != 0 } else { lt < types.len && types[lt].kind == TY_REF && (types[lt].flags & TF_OPTIONAL) != 0 });
+                    let ro = rt > TYPE_STRING && (if use_opt_tab { rt < opt_type.len && opt_type[rt] != 0 } else { rt < types.len && types[rt].kind == TY_REF && (types[rt].flags & TF_OPTIONAL) != 0 });
+                    if lo || ro {
+                        var inspect = true;
+                        if n.integer == T_DOTEQ || n.integer == T_DOTNEQ || n.integer == T_ANDAND || n.integer == T_OROR { inspect = false; }
+                        if (n.integer == T_EQ || n.integer == T_NEQ) && l >= 0 && r >= 0 &&
+                           (nodes[l].kind == N_NULL || nodes[r].kind == N_NULL) { inspect = false; }
+                        if inspect { diagnose(p, n.token, "optional reference must be narrowed before a value operation"); }
+                    }
+                }
+                continue;
+            }
+            if kind == N_UNARY {
+                if has_optional {
+                    let op = n.integer;
+                    if op == T_MUL || op == T_MINUS || op == T_BITNOT || op == T_INC || op == T_DEC {
+                        let l = n.left;
+                        if l >= 0 && l < nodes.len {
+                            let lt = nodes[l].type_id as i64;
+                            if lt > TYPE_STRING && (if use_opt_tab { lt < opt_type.len && opt_type[lt] != 0 } else { lt < types.len && types[lt].kind == TY_REF && (types[lt].flags & TF_OPTIONAL) != 0 }) {
+                                diagnose(p, n.token, "optional reference must be narrowed before dereferencing");
+                            }
+                        }
+                    }
+                }
+                continue;
+            }
+            if kind == N_INDEX {
+                if has_nonfixed && tid > TYPE_STRING && (flags & F_SYNTHETIC) == 0 {
+                    validation_array_operation(p, node, size_cache[..]);
+                }
+                if has_optional {
+                    let l = n.left;
+                    if l >= 0 && l < nodes.len {
+                        let lt = nodes[l].type_id as i64;
+                        if lt > TYPE_STRING && (if use_opt_tab { lt < opt_type.len && opt_type[lt] != 0 } else { lt < types.len && types[lt].kind == TY_REF && (types[lt].flags & TF_OPTIONAL) != 0 }) {
+                            diagnose(p, n.token, "optional reference must be narrowed before access");
+                        }
+                    }
+                }
+                continue;
+            }
+            if kind == N_CALL {
+                let sym = n.symbol;
+                let builtin = if sym >= 0 && sym < syms.len && (syms[sym].flags & S_BUILTIN) != 0 { syms[sym].index } else { -1 };
+                if builtin >= 0 {
+                    if has_nonfixed && (builtin == 24 || builtin == 26 || builtin == 27 || builtin == 30 || builtin == 31) { validation_array_operation(p, node, size_cache[..]); }
+                    if (flags & F_DISPATCH) != 0 || builtin == 7 || builtin == 8 || builtin >= 10 && builtin <= 13 { validation_thread_call(p, node, builtin); }
+                    if builtin == 23 { validation_index_of(p, node); }
+                } else if (flags & F_DISPATCH) != 0 || sym >= 0 && sym < syms.len && (syms[sym].flags & S_FUNCTION) != 0 && syms[sym].node >= 0 && syms[sym].node < nodes.len && (nodes[syms[sym].node].flags & F_THREAD) != 0 {
+                    validation_thread_call(p, node, builtin);
+                }
+                continue;
+            }
+            if kind == N_ASSIGN {
+                let l = n.left;
+                if l >= 0 && l < nodes.len {
+                    let ln: const Node& = nodes[l];
+                    if !has_class1 {
+                        if ln.kind != N_NAME {
+                            let lk = ln.kind;
+                            if (lk == N_MEMBER || lk == N_INDEX) && ln.left >= 0 && ln.left < nodes.len && nodes[ln.left].kind == N_NAME {
+                            } else if validation_temporary_write(p, l, n.integer == T_DOTASSIGN) {
+                                diagnose(p, n.token, "a control-flow value is a read-only temporary");
+                            }
+                        }
+                    } else if ln.kind != N_NAME || ln.type_id > TYPE_STRING {
+                        validation_assignment(p, node);
+                    }
+                }
+                continue;
+            }
+        }
         let tok = n.token;
         if kind == N_FUNCTION || kind == N_FUNCTION_VALUE || kind == N_TYPE_FN {
             if kind == N_FUNCTION && (flags & F_THREAD) != 0 { validation_thread_signature(p, node); }
@@ -725,50 +859,65 @@ fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const
         }
         if any_elem_bad && tid < elem_bad.len && elem_bad[tid] { validation_element_layout(p, tid, tok); }
         if (kind as! u64) < 64 && ((active_mask >> (kind as! u64)) & 1) == 0 { continue; }
-        if tid > TYPE_STRING && (kind == N_BLOCK || kind == N_IF || kind == N_LOOP || kind == N_MATCH) &&
-           p.types[tid].kind == TY_FN {
+        if has_fn_type && tid > TYPE_STRING && (kind == N_BLOCK || kind == N_IF || kind == N_LOOP || kind == N_MATCH) &&
+           types[tid].kind == TY_FN {
             diagnose(p, tok, "a function value must be a function name or block literal");
         }
         if kind == N_CALL {
             let sym = n.symbol;
-            let builtin = if sym >= 0 && (p.symbols[sym].flags & S_BUILTIN) != 0 { p.symbols[sym].index } else { -1 };
+            let builtin = if sym >= 0 && (syms[sym].flags & S_BUILTIN) != 0 { syms[sym].index } else { -1 };
             if builtin >= 0 {
-                if builtin == 24 || builtin == 26 || builtin == 27 || builtin == 30 || builtin == 31 { validation_array_operation(p, node, size_cache[..]); }
+                if has_nonfixed && (builtin == 24 || builtin == 26 || builtin == 27 || builtin == 30 || builtin == 31) { validation_array_operation(p, node, size_cache[..]); }
                 if (flags & F_DISPATCH) != 0 || builtin == 7 || builtin == 8 || builtin >= 10 && builtin <= 13 { validation_thread_call(p, node, builtin); }
                 if builtin == 23 { validation_index_of(p, node); }
-            } else if (flags & F_DISPATCH) != 0 || sym >= 0 && (p.symbols[sym].flags & S_FUNCTION) != 0 && p.symbols[sym].node >= 0 && (p.nodes[p.symbols[sym].node].flags & F_THREAD) != 0 {
+            } else if (flags & F_DISPATCH) != 0 || sym >= 0 && (syms[sym].flags & S_FUNCTION) != 0 && syms[sym].node >= 0 && (nodes[syms[sym].node].flags & F_THREAD) != 0 {
                 validation_thread_call(p, node, builtin);
             }
         } else if kind == N_INDEX {
-            if (flags & F_SYNTHETIC) == 0 { validation_array_operation(p, node, size_cache[..]); }
+            if has_nonfixed && (flags & F_SYNTHETIC) == 0 { validation_array_operation(p, node, size_cache[..]); }
             if has_optional && validation_optional(p, n.left) { diagnose(p, tok, "optional reference must be narrowed before access"); }
         } else if kind == N_ASSIGN {
-            if n.left >= 0 && (p.nodes[n.left].kind != N_NAME || p.nodes[n.left].type_id > TYPE_STRING) { validation_assignment(p, node); }
-        } else if kind == N_VARIABLE {
-            if tid > TYPE_STRING { validation_value_type(p, tid, tok); }
-            var binding = n.first;
-            while binding >= 0 {
-                validation_value_type(p, p.nodes[binding].type_id, p.nodes[binding].token);
-                binding = p.nodes[binding].next;
+            if n.left >= 0 {
+                let ln: const Node& = nodes[n.left];
+                if !has_class1 {
+                    if ln.kind != N_NAME {
+                        let lk = ln.kind;
+                        if (lk == N_MEMBER || lk == N_INDEX) && ln.left >= 0 && nodes[ln.left].kind == N_NAME {
+                        } else if validation_temporary_write(p, n.left, n.integer == T_DOTASSIGN) {
+                            diagnose(p, tok, "a control-flow value is a read-only temporary");
+                        }
+                    }
+                } else if ln.kind != N_NAME || ln.type_id > TYPE_STRING {
+                    validation_assignment(p, node);
+                }
             }
-            if p.types[tid].kind == TY_FN { diagnose(p, tok, "function values cannot be stored"); }
+        } else if kind == N_VARIABLE {
+            if has_varint {
+                if tid > TYPE_STRING { validation_value_type(p, tid, tok); }
+                var binding = n.first;
+                while binding >= 0 {
+                    validation_value_type(p, nodes[binding].type_id, nodes[binding].token);
+                    binding = nodes[binding].next;
+                }
+            }
+            if has_fn_type && types[tid].kind == TY_FN { diagnose(p, tok, "function values cannot be stored"); }
         } else if kind == N_FIELD {
-            if p.types[tid].kind == TY_FN { diagnose(p, tok, "function values cannot be stored"); }
+            if types[tid].kind == TY_FN { diagnose(p, tok, "function values cannot be stored"); }
         } else if kind == N_FOR {
             var binding = n.first;
             while binding >= 0 {
-                let annotation = p.nodes[binding].left;
-                if annotation >= 0 { validation_value_type(p, p.nodes[annotation].type_id, p.nodes[binding].token); }
-                binding = p.nodes[binding].next;
+                let annotation = nodes[binding].left;
+                if annotation >= 0 { validation_value_type(p, nodes[annotation].type_id, nodes[binding].token); }
+                binding = nodes[binding].next;
             }
-        } else if kind == N_CAST && n.right >= 0 && validation_varint(p, p.nodes[n.right].type_id) {
+        } else if kind == N_CAST && n.right >= 0 && validation_varint(p, nodes[n.right].type_id) {
             diagnose(p, tok, "cannot cast to varint (varints are written at construction only)");
         } else if kind == N_BINARY && has_optional {
             if !validation_optional(p, n.left) && !validation_optional(p, n.right) { continue; }
             var inspect = true;
             if n.integer == T_DOTEQ || n.integer == T_DOTNEQ || n.integer == T_ANDAND || n.integer == T_OROR { inspect = false; }
             if (n.integer == T_EQ || n.integer == T_NEQ) && n.left >= 0 && n.right >= 0 &&
-               (p.nodes[n.left].kind == N_NULL || p.nodes[n.right].kind == N_NULL) { inspect = false; }
+               (nodes[n.left].kind == N_NULL || nodes[n.right].kind == N_NULL) { inspect = false; }
             if inspect && (validation_optional(p, n.left) || validation_optional(p, n.right)) {
                 diagnose(p, tok, "optional reference must be narrowed before a value operation");
             }
@@ -780,23 +929,25 @@ fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const
         } else if has_optional && (kind == N_MEMBER || kind == N_SLICE) {
             if validation_optional(p, n.left) { diagnose(p, tok, "optional reference must be narrowed before access"); }
         } else if kind == N_BLOCK {
-            if tid != TYPE_VOID && (flags & F_REFERENCE_CONTEXT) == 0 && n.last >= 0 && (p.nodes[n.last].flags & F_TAIL) != 0 && p.nodes[n.last].kind != N_RETURN {
+            if has_nonfixed && tid > TYPE_STRING && (flags & F_REFERENCE_CONTEXT) == 0 && n.last >= 0 && (nodes[n.last].flags & F_TAIL) != 0 && nodes[n.last].kind != N_RETURN {
                 validation_control_value(p, n.last, node);
             }
         } else if kind == N_MATCH {
-            var arm = n.first;
-            while arm >= 0 { validation_control_value(p, p.nodes[arm].right, node); arm = p.nodes[arm].next; }
+            if has_nonfixed && tid > TYPE_STRING && (flags & F_REFERENCE_CONTEXT) == 0 {
+                var arm = n.first;
+                while arm >= 0 { validation_control_value(p, nodes[arm].right, node); arm = nodes[arm].next; }
+            }
         } else if kind == N_BREAK {
-            if n.symbol >= 0 { validation_control_value(p, n.left, n.symbol); }
+            if has_nonfixed && n.symbol >= 0 && nodes[n.symbol].type_id > TYPE_STRING { validation_control_value(p, n.left, n.symbol); }
         } else if kind == N_RETURN {
             var value = n.first;
             while value >= 0 {
-                let type_id = p.nodes[value].type_id;
-                if type_id >= 0 && p.types[type_id].kind == TY_FN { diagnose(p, tok, "function values cannot be returned"); }
-                value = p.nodes[value].next;
+                let type_id = nodes[value].type_id;
+                if type_id >= 0 && types[type_id].kind == TY_FN { diagnose(p, tok, "function values cannot be returned"); }
+                value = nodes[value].next;
             }
         } else if kind == N_ARRAY || kind == N_FILL {
-            if p.types[tid].kind == TY_ARRAY && p.types[tid].element < 0 {
+            if types[tid].kind == TY_ARRAY && types[tid].element < 0 {
                 diagnose(p, tok, "empty array element type was never determined");
             }
             validation_array_length(p, node);

@@ -10,7 +10,7 @@ struct RenderKey {
 fn render_reference(p: Program&, type_id: i64, flags: i64 = 0) -> i64 {
     // Const is shallow: a stored mutable reference keeps its pointee writable.
     if p.types[type_id].kind == TY_REF { return type_id; }
-    return intern_type(p, Type { kind: TY_REF, element: type_id, flags: flags, size: p.pointer_bytes, align: p.pointer_bytes });
+    return intern_type(p, Type { flags: flags, size: p.pointer_bytes, align: p.pointer_bytes, kind: TY_REF as i32, element: type_id as i32 });
 }
 fn render_output_type(p: Program&) -> i64 {
     var array = -1;
@@ -20,7 +20,7 @@ fn render_output_type(p: Program&) -> i64 {
         if t.kind == TY_ARRAY && t.element == TYPE_U8 && t.array_kind == A_GROW && t.flags == 0 { array = id; break; }
         id = p.type_links[id].next;
     }
-    if array < 0 { array = add_type(p, Type { kind: TY_ARRAY, element: TYPE_U8, count: -1, size: 24, align: 4, array_kind: A_GROW }); }
+    if array < 0 { array = add_type(p, Type { size: 24, align: 4, kind: TY_ARRAY as i32, element: TYPE_U8 as i32, array_kind: A_GROW as i32, count: -1 }); }
     return render_reference(p, array);
 }
 fn render_literal(p: Program&, at: i64, text: const u8[:]) -> i64 {
@@ -192,7 +192,7 @@ recursive fn render_function(p: Program&, cache: RenderKey[>..]&, hooks: const i
     var const_flags = (p.types[parameter_type].flags | t.flags) & TF_CONST;
     if t.kind == TY_REF {
         if t.element == TYPE_VOID { render_text(p, body, out, "null", token); return function_node; }
-        var element_type = t.element;
+        var element_type: i64 = t.element;
         if (t.flags & TF_CONST) != 0 && p.types[element_type].kind == TY_SLICE && (p.types[element_type].flags & TF_CONST) == 0 {
             var qualified = p.types[element_type]; qualified.flags |= TF_CONST; element_type = intern_type(p, qualified);
         }

@@ -166,6 +166,23 @@ fn parse_find_ns_alias(p: Program&, c: ParseCursor&, token: i64) -> i64 {
     }
     return -1;
 }
+recursive fn parse_diag_ns_alias(p: Program&, c: ParseCursor&, prefix: const u8[:], token: i64, target: i64) {
+    var msg: u8[>..] = [];
+    msg.append(prefix);
+    msg.append(token_text(p, token));
+    msg.append(" is an alias of ");
+    msg.append(token_text(p, target));
+    parse_error(p, c, msg);
+}
+recursive fn parse_diag_dup_decl(p: Program&, token: i64, prev: i64) {
+    var msg: u8[>..] = [];
+    msg.append("duplicate declaration name: `"); msg.append(token_text(p, token)); msg.push('`');
+    if prev >= 0 && prev < p.tokens.len {
+        msg.append("\n  note: previously declared at ");
+        format_token_location(p, prev, msg);
+    }
+    diagnose(p, token, msg);
+}
 fn parse_qualified(p: Program&, c: ParseCursor&, declaration: bool = false) -> i64 {
     let start = c.at;
     let absolute = parse_accept(c, T_COLONCOLON);
@@ -175,12 +192,7 @@ fn parse_qualified(p: Program&, c: ParseCursor&, declaration: bool = false) -> i
         if declaration {
             let target = parse_find_ns_alias(p, c, token);
             if target >= 0 {
-                var msg: u8[>..] = [];
-                msg.append("a declaration names its namespace, not an alias: ");
-                msg.append(token_text(p, token));
-                msg.append(" is an alias of ");
-                msg.append(token_text(p, target));
-                parse_error(p, c, msg);
+                parse_diag_ns_alias(p, c, "a declaration names its namespace, not an alias: ", token, target);
             }
             c.namespace_token = token;
         }
@@ -219,14 +231,7 @@ fn parse_duplicate_walk(p: Program&, c: ParseCursor&, first: i64, token: i64) {
         if same_name(p, p.nodes[id].token, token) {
             c.failed = true;
             if !c.tentative {
-                var msg: u8[>..] = [];
-                msg.append("duplicate declaration name: `"); msg.append(token_text(p, token)); msg.push('`');
-                let prev = p.nodes[id].token;
-                if prev >= 0 && prev < p.tokens.len {
-                    msg.append("\n  note: previously declared at ");
-                    format_token_location(p, prev, msg);
-                }
-                diagnose(p, token, msg);
+                parse_diag_dup_decl(p, token, p.nodes[id].token);
             }
             return;
         }
@@ -412,6 +417,34 @@ inline fn parse_simple_name(p: Program&, c: ParseCursor&, token: i64) -> i64 {
     });
 }
 // At the start of an expression control forms can stand alone. For a
+let PARSE_TYPE_FOLLOW_MASK: u64 =
+    ((1 as u64) << T_LBRACKET) | ((1 as u64) << T_COMMA) | ((1 as u64) << T_QUESTION) |
+    ((1 as u64) << T_COLONCOLON) | ((1 as u64) << T_DOT) | ((1 as u64) << T_DOTDOT) |
+    ((1 as u64) << T_LT) | ((1 as u64) << T_GT) | ((1 as u64) << T_SHR) | ((1 as u64) << T_BITAND);
+
+inline fn parse_can_start_type_args(c: const ParseCursor&, lt_at: i64, call_only: bool) -> bool {
+    let n = c.end;
+    let i1 = lt_at + 1;
+    if i1 >= n { return false; }
+    let t1 = c.tokens[i1].kind as i64;
+    if t1 == T_IDENT {
+        if c.tokens[i1].flags == CTX_LINEAR { return true; }
+        let i2 = lt_at + 2;
+        if i2 >= n { return false; }
+        let t2 = c.tokens[i2].kind as i64;
+        if t2 >= 64 || ((PARSE_TYPE_FOLLOW_MASK >> (t2 as u64)) & 1) == 0 { return false; }
+        if t2 == T_GT {
+            let i3 = lt_at + 3;
+            if i3 >= n { return false; }
+            let t3 = c.tokens[i3].kind as i64;
+            if call_only { return t3 == T_LPAREN; }
+            return t3 == T_LPAREN || (t3 == T_LCURLY && !c.no_record) || t3 == T_DOT;
+        }
+        return true;
+    }
+    return (t1 >= T_TBOOL && t1 <= T_TF64) || t1 == T_CONST || t1 == T_LPAREN || t1 == T_COLONCOLON || t1 == T_FN;
+}
+
 // binary right operand start above the operator so ties associate left.
 recursive fn parse_expr(p: Program&, c: ParseCursor&, minimum: i64 = 0) -> i64 {
     let prefix = parse_kind(c);
@@ -429,7 +462,8 @@ recursive fn parse_expr(p: Program&, c: ParseCursor&, minimum: i64 = 0) -> i64 {
     // arguments, records and invalid-token recovery to parse_primary.
     if prefix == T_IDENT && c.in_coro == 0 && c.at + 1 < c.end {
         let at = c.at; let ahead = c.tokens[at + 1].kind;
-        if ahead != T_COLONCOLON && ahead != T_INVALID && ahead != T_LT && ahead != T_LCURLY {
+        if ahead != T_COLONCOLON && ahead != T_INVALID && ahead != T_LCURLY &&
+           (ahead != T_LT || (!c.const_condition && !parse_can_start_type_args(c, at + 1, false))) {
             c.at = at + 1; c.kind = ahead;
             left = parse_simple_name(p, c, at);
         } else { left = parse_primary(p, c); }
@@ -487,7 +521,7 @@ recursive fn parse_expr(p: Program&, c: ParseCursor&, minimum: i64 = 0) -> i64 {
                 });
                 // x.f<T>(a) calls f<T>(x, a), by the rule f<T>( follows; else a comparison.
                 var arguments: i64 = -1;
-                if parse_kind(c) == T_LT { arguments = parse_type_arguments(p, c, true); }
+                if parse_kind(c) == T_LT && parse_can_start_type_args(c, c.at, true) { arguments = parse_type_arguments(p, c, true); }
                 if arguments >= 0 { p.nodes[id].first = arguments as i32; left = parse_call(p, c, id); }
                 else if parse_kind(c) == T_LCURLY && !c.no_record && p.nodes[left].kind == N_NAME {
                     p.nodes[id].kind = N_TYPE_NAME as i32; p.nodes[left].kind = N_TYPE_NAME as i32;
@@ -504,7 +538,7 @@ recursive fn parse_expr(p: Program&, c: ParseCursor&, minimum: i64 = 0) -> i64 {
         }
         postfix = false;
         // Preserve the original token even after consuming half of >>.
-        let op = c.tokens[c.at].kind;
+        let op = if kind == T_GT { c.tokens[c.at].kind as i64 } else { kind };
         let token = parse_next(c);
         let statement = c.statement; c.statement = false;
         let right = parse_expr(p, c, precedence + 1);
@@ -611,7 +645,7 @@ recursive fn parse_primary(p: Program&, c: ParseCursor&) -> i64 {
         } else {
             id = parse_qualified(p, c);
         }
-        if parse_kind(c) == T_LT {
+        if parse_kind(c) == T_LT && parse_can_start_type_args(c, c.at, false) {
             let arguments = parse_type_arguments(p, c);
             if arguments >= 0 {
                 p.nodes[id].first = arguments as i32;
@@ -1500,13 +1534,13 @@ recursive fn parse_block_body(p: Program&, c: ParseCursor&, body_node: i64) {
         if parse_accept(c, T_RCURLY) { c.statement = statement; c.ended = ended; c.no_record = restricted; c.yield_value = saved_yv; return; }
         let at = c.at; let errors = p.diagnostics.len; var node: i64 = -1;
         let kind = parse_kind(c);
-        if kind == T_CONST && parse_ahead(c) == T_FOR { node = parse_const_for(p, c, 0); }
-        else if kind == T_CONST && parse_ahead(c) == T_IF { node = parse_const_if(p, c, 0); }
+        if kind == T_CONST && parse_ahead(c) == T_FOR { node = parse_const_for(p, c, 0); p.nodes[body_node].flags |= F_BLOCK_HAS_DECL; }
+        else if kind == T_CONST && parse_ahead(c) == T_IF { node = parse_const_if(p, c, 0); p.nodes[body_node].flags |= F_BLOCK_HAS_DECL; }
         else if parse_at_const_assert(c) { node = parse_const_assert(p, c); }
         else if kind == T_DEFER { node = parse_defer(p, c); }
         else if kind == T_LET || kind == T_VAR || kind == T_CONST || kind == T_REUSABLE {
             node = parse_variable(p, c, false); parse_expect(p, c, T_SEMI, "expected ; after variable declaration");
-        } else if parse_function_start(c) { node = parse_function(p, c, true); }
+        } else if parse_function_start(c) { node = parse_function(p, c, true); p.nodes[body_node].flags |= F_BLOCK_HAS_DECL; }
         else if kind == T_GUARD {
             let token = parse_next(c); let condition = parse_subexpr(p, c, true); var no: i64 = -1;
             if parse_accept(c, T_ELSE) { no = parse_block(p, c); parse_accept(c, T_SEMI); }
@@ -1579,10 +1613,7 @@ recursive fn parse_top(p: Program&, c: ParseCursor&) -> i64 {
             else {
                 let chained = parse_find_ns_alias(p, c, target);
                 if chained >= 0 {
-                    var msg: u8[>..] = [];
-                    msg.append("a namespace alias names a namespace, not an alias: ");
-                    msg.append(token_text(p, target)); msg.append(" is an alias of "); msg.append(token_text(p, chained));
-                    parse_error(p, c, msg);
+                    parse_diag_ns_alias(p, c, "a namespace alias names a namespace, not an alias: ", target, chained);
                 }
             }
             c.has_ns_alias = true;

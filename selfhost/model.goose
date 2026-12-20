@@ -240,6 +240,7 @@ let F_MULTI: i64 = 8388608;
 let F_DEFAULT: i64 = 16777216;
 let F_EARLY: i64 = 33554432;
 let F_EXPLICIT_PARAMS: i64 = 67108864;
+let F_BLOCK_HAS_DECL: i64 = 67108864;
 let F_INDEX_TYPE: i64 = 134217728;
 let F_BOUND_TYPE: i64 = 268435456;
 let F_FROM_END: i64 = 536870912;
@@ -355,37 +356,32 @@ inline fn set_node_float(n: Node&, value: f64) { n.integer = float_bits(value); 
 // kind, element, count, flags and declaration identify a type for lookup
 // (type_find): whoever changes one of them on an existing type reindexes it.
 struct Type {
-    kind: i64 = 0, element: i64 = -1, count: i64 = 0,
-    declaration: i64 = -1, first: i64 = -1, flags: i64 = 0,
-    name_token: i64 = -1, size: i64 = 0, align: i64 = 1,
-    array_kind: i64 = 0,
-    storage: i64 = 0, length_storage: i64 = -1, padding: i64 = 0,
-    pool: i64 = -1, index_type: i64 = -1, prefix: i64 = -1, tail: i64 = -1,
-    arguments: i64 = -1,
-    length_explicit: bool = false,
-    holds_linear: bool = false,
-    coro_inst: i32 = -1,
-    is_coro_state: bool = false,
-    has_frame: bool = false,
+    // Hot cache line (bytes 0..63):
+    flags: i64 = 0, size: i64 = 0, align: i64 = 1,
+    kind: i32 = 0, element: i32 = -1, declaration: i32 = -1, first: i32 = -1,
+    array_kind: i32 = 0, storage: i32 = 0, length_storage: i32 = -1,
+    pool: i32 = -1, index_type: i32 = -1,
+    holds_linear: bool = false, length_explicit: bool = false,
+    is_coro_state: bool = false, has_frame: bool = false,
+    // Cold cache line (bytes 64..127):
+    count: i64 = 0, padding: i64 = 0,
     // Wasm emission's memoized layout predicates, keyed by this type's own ID so a
     // copied type never inherits them: (id + 1) << 16 | known/value bit pairs.
     codegen_memo: i64 = 0,
+    cc_frame_size_cache: i64 = -1,
+    name_token: i32 = -1, prefix: i32 = -1, tail: i32 = -1, arguments: i32 = -1,
+    coro_inst: i32 = -1,
     // C emission's memoized layout predicates and sizes, keyed by this type's own ID.
     cc_memo_id: i32 = -1,
     cc_memo_flags: u32 = 0,
-    cc_frame_size_cache: i64 = -1,
     cc_region_width_cache: i32 = -1,
 }
 struct Symbol {
-    name_token: i64 = -1, type_id: i64 = -1, node: i64 = -1,
-    scope: i64 = -1, slot: i64 = -1, flags: i64 = 0, next: i64 = -1,
-    owner: i64 = -1, offset: i64 = 0, index: i64 = -1,
-    provenance: i64 = -1,
-    name_next: i64 = -1,
-    // A named array component (`owner.field` in an index or relative
-    // reference type): the global root owner and, once resolved, its field
-    // node (upstream NamedArrayComponent).
-    component_owner: i64 = -1, component: i64 = -1,
+    flags: i64 = 0, offset: i64 = 0,
+    name_token: i32 = -1, type_id: i32 = -1, node: i32 = -1,
+    scope: i32 = -1, slot: i32 = -1, next: i32 = -1,
+    owner: i32 = -1, index: i32 = -1, provenance: i32 = -1,
+    name_next: i32 = -1, component_owner: i32 = -1, component: i32 = -1,
 }
 struct Diagnostic {
     source: i64 = 0, start: i64 = 0, end: i64 = 0,
@@ -835,17 +831,16 @@ fn intern_ident_long(p: Program&, start: i64, length: i64, hash: u32) -> u64 {
     if 2 * (pool.entries.len + 1) > pool.slots.len { intern_ident_grow(pool); }
     let mask = pool.slots.len - 1;
     var slot = (hash as i64) & mask;
+    let long_key: u64 = ((1 as u64) << 63) | (((length as u64) & 0x7fffffff) << 32) | (hash as u64);
     let text: const u8[:] = p.text;
     loop {
         let hs: const IdentHashSlot& = pool.slots[slot];
-        if hs.meta == 0 { return intern_ident_add(p, slot, start, length, 0, hash); }
-        if hs.packed == 0 {
+        if hs.meta == 0 { return intern_ident_add(p, slot, start, length, long_key, hash); }
+        if hs.packed == long_key {
             let id = (hs.meta & 0xffffffff) as i64;
             let ent: const IdentEntry& = pool.entries[id - 1];
-            if ent.hash == hash && ent.length == length {
-                let rs = ent.start as i64;
-                if same_bytes(text[rs..rs + length], text[start..start + length]) { return hs.meta; }
-            }
+            let rs = ent.start as i64;
+            if same_bytes(text[rs..rs + length], text[start..start + length]) { return hs.meta; }
         }
         slot = (slot + 1) & mask;
     }
@@ -1569,14 +1564,14 @@ fn type_reindex(p: Program&, id: i64) {
     p.type_links[id].hash = hash; type_link(p, id);
 }
 fn initialize_types(p: Program&) {
-    add_type(p, Type { kind: TY_VOID });
-    add_type(p, Type { kind: TY_BOOL, count: 1, size: 1 });
-    for bits in [8, 16, 32, 64] { add_type(p, Type { kind: TY_INT, count: bits, size: bits / 8 }); }
-    for bits in [8, 16, 32, 64] { add_type(p, Type { kind: TY_INT, count: bits, flags: TF_UNSIGNED, size: bits / 8 }); }
-    add_type(p, Type { kind: TY_FLOAT, count: 32, size: 4 });
-    add_type(p, Type { kind: TY_FLOAT, count: 64, size: 8 });
-    add_type(p, Type { kind: TY_SLICE, element: TYPE_U8, count: -1, flags: TF_CONST,
-                       size: p.pointer_bytes * 2, align: p.pointer_bytes });
+    add_type(p, Type { kind: TY_VOID as i32 });
+    add_type(p, Type { size: 1, kind: TY_BOOL as i32, count: 1 });
+    for bits in [8, 16, 32, 64] { add_type(p, Type { size: bits / 8, kind: TY_INT as i32, count: bits }); }
+    for bits in [8, 16, 32, 64] { add_type(p, Type { flags: TF_UNSIGNED, size: bits / 8, kind: TY_INT as i32, count: bits }); }
+    add_type(p, Type { size: 4, kind: TY_FLOAT as i32, count: 32 });
+    add_type(p, Type { size: 8, kind: TY_FLOAT as i32, count: 64 });
+    add_type(p, Type { flags: TF_CONST, size: p.pointer_bytes * 2, align: p.pointer_bytes,
+                       kind: TY_SLICE as i32, element: TYPE_U8 as i32, count: -1 });
 }
 
 recursive fn model_top_const_eq(p: const Program&, a: i64, b: i64, depth: i64 = 0) -> bool {

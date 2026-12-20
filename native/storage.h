@@ -102,6 +102,7 @@ G_SHARED GS_TLS uint64_t g_legacy_bytes;
 G_SHARED GS_TLS uintptr_t g_native_stack_low;
 G_SHARED GS_TLS uintptr_t g_native_stack_guard G_INIT(~(uintptr_t)0);
 G_SHARED GS_TLS GPublication *g_publication_top;
+G_SHARED GS_TLS int64_t g_region_base;
 G_SHARED GS_TLS uint64_t g_keep_gen, g_keep_seq;
 G_SHARED GS_TLS int g_in_goose;
 G_SHARED int g_runtime_active;
@@ -199,7 +200,7 @@ static void *g_alloc(size_t n) {
     a->data=p; a->next=g_allocations; g_allocations=a;g_legacy_bytes+=n;return p;
 }
 static void g_region_pool_begin(int64_t regions) {
-    g_region_count=regions;g_region_peak=0;g_legacy_bytes=0;g_fixed_region=(GRegion){0};
+    g_region_count=regions;g_region_peak=0;g_legacy_bytes=0;g_region_base=0;g_fixed_region=(GRegion){0};
     g_regions=g_private_alloc((size_t)regions+1,sizeof *g_regions);
     if(!g_regions)gs_panic("out of memory allocating native region plan");
 }
@@ -225,7 +226,7 @@ static void g_region_pool_release(void) {
         free(buffer);
     }
     while(g_allocations) {GAllocation *a=g_allocations;g_allocations=a->next;free(a->data);free(a);}
-    g_private_free(g_regions);g_regions=NULL;g_region_count=0;g_region_peak=0;g_legacy_bytes=0;
+    g_private_free(g_regions);g_regions=NULL;g_region_count=0;g_region_peak=0;g_legacy_bytes=0;g_region_base=0;
 }
 #if GS_NEED_THREADS
 static void g_transfer_drop(void);
@@ -343,23 +344,41 @@ static unsigned char *g_tail_prefix_begin(int64_t slot,int64_t prefix_bytes) {
 }
 /* A function can restore the same region range at many scope exits. Share
    the watermark loops instead of expanding pool bookkeeping at every exit. */
-static GS_NOINLINE void g_mark_regions(int64_t base,int64_t count,GWatermark *marks) {
+static GS_NOINLINE void g_mark_regions_slow(int64_t base,int64_t count,GWatermark *marks) {
     if(__builtin_expect(base<0 || count<0 || base>g_region_count-count,0))g_panic("invalid native region watermark");
     for(int64_t i=0;i<count;i++) {
         GRegion *r=&g_regions[base+i];
         marks[i]=(GWatermark){r->stack.top,r->capacity,r->width,r->entry,r->freelist,r->free_count,r->free_mode,0,0};
-        if (r->pool_buffer) {
+        if (__builtin_expect(r->pool_buffer!=NULL,0)) {
             marks[i].pool_entry=r->pool_buffer->entry;
             marks[i].pool_used=r->pool_buffer->used;
         }
     }
 }
-static GS_NOINLINE void g_restore_regions(int64_t base,int64_t count,const GWatermark *marks) {
+static GS_INLINE void g_mark_regions(int64_t base,int64_t count,GWatermark *marks) {
+    if (count == 0) {
+        if(__builtin_expect((uint64_t)base>(uint64_t)g_region_count,0))g_panic("invalid native region watermark");
+        return;
+    }
+    if (count == 1) {
+        if(__builtin_expect((uint64_t)base>=(uint64_t)g_region_count,0))g_panic("invalid native region watermark");
+        GRegion *r=&g_regions[base];
+        marks[0]=(GWatermark){r->stack.top,r->capacity,r->width,r->entry,r->freelist,r->free_count,r->free_mode,0,0};
+        if (__builtin_expect(r->pool_buffer!=NULL,0)) {
+            marks[0].pool_entry=r->pool_buffer->entry;
+            marks[0].pool_used=r->pool_buffer->used;
+        }
+        return;
+    }
+    g_mark_regions_slow(base,count,marks);
+}
+static GS_NOINLINE void g_restore_regions_slow(int64_t base,int64_t count,const GWatermark *marks) {
+    g_region_base=base;
     for(int64_t i=0;i<count;i++) {
         GRegion *r=&g_regions[base+i];r->stack.top=marks[i].top;
         if(!r->stack.top)r->stack.top=r->base;
         r->capacity=marks[i].capacity;r->width=marks[i].width;r->entry=marks[i].entry;r->freelist=marks[i].freelist;r->free_count=marks[i].free_count;r->free_mode=marks[i].free_mode;
-        if (r->pool_buffer) {
+        if (__builtin_expect(r->pool_buffer!=NULL,0)) {
             GPoolBuffer *buffer=r->pool_buffer;
             buffer->entry=marks[i].pool_entry;
             buffer->used=marks[i].pool_used;
@@ -367,6 +386,24 @@ static GS_NOINLINE void g_restore_regions(int64_t base,int64_t count,const GWate
                 g_pool_buffer_trim(buffer);
         }
     }
+}
+static GS_INLINE void g_restore_regions(int64_t base,int64_t count,const GWatermark *marks) {
+    if (count == 0) { g_region_base=base; return; }
+    if (count == 1) {
+        g_region_base=base;
+        GRegion *r=&g_regions[base];r->stack.top=marks[0].top;
+        if(!r->stack.top)r->stack.top=r->base;
+        r->capacity=marks[0].capacity;r->width=marks[0].width;r->entry=marks[0].entry;r->freelist=marks[0].freelist;r->free_count=marks[0].free_count;r->free_mode=marks[0].free_mode;
+        if (__builtin_expect(r->pool_buffer!=NULL,0)) {
+            GPoolBuffer *buffer=r->pool_buffer;
+            buffer->entry=marks[0].pool_entry;
+            buffer->used=marks[0].pool_used;
+            if (buffer->capacity > 65536 && buffer->used < buffer->capacity / 4)
+                g_pool_buffer_trim(buffer);
+        }
+        return;
+    }
+    g_restore_regions_slow(base,count,marks);
 }
 static GS_INLINE void g_header_changed(GRef address) {
     if(__builtin_expect(!g_publication_top,1))return;
@@ -472,24 +509,31 @@ static GS_INLINE GRef g_element_at_nn(GRef r,int kind,int64_t fixed,int prefix,i
 static GS_INLINE GRef g_element(GRef r,int kind,int64_t fixed,int prefix,int64_t width,int64_t index,int allow_end) {
     return g_element_at(r,kind,fixed,prefix,width,index,allow_end,NULL,0);
 }
+static GS_INLINE GRef g_element_nn(GRef r,int kind,int64_t fixed,int prefix,int64_t width,int64_t index,int allow_end) {
+    return g_element_at_ptr(g_ptr(r),kind,fixed,prefix,width,index,allow_end,NULL,0);
+}
 static GS_INLINE GRef g_slot(GRef header,int kind,int64_t fixed,int prefix,int64_t width,int64_t index) {
     if(kind==2 && fixed<0)return g_offset(header,8+index*width);
     if(kind==0)return g_offset(header,index*width);
     if(kind==2 && fixed>=0)return g_offset(header,prefix+index*width);
     return g_moving(header,index*width);
 }
-static GS_INLINE GSlice g_view(GRef r,int kind,int64_t fixed,int prefix,int64_t width) {
-    unsigned char *p=g_address(r);
+static GS_INLINE GSlice g_view_ptr(unsigned char *p,int kind,int64_t fixed,int prefix,int64_t width) {
     if(kind==3 || kind==4) {
-        unsigned char *data; int64_t len;
-        memcpy(&data,p+offsetof(GArray,data),sizeof data);
-        memcpy(&len,p+offsetof(GArray,len),sizeof len);
+        unsigned char *data=((const GArray *)p)->data;
+        int64_t len=((const GArray *)p)->len;
         GRef base=data?data:&g_empty_byte;
         return (GSlice){base,len};
     }
-    if(kind==5) { GSlice s; memcpy(&s,p,sizeof s); return s; }
+    if(kind==5) { return *(const GSlice *)p; }
     GSlice s={g_element_at_ptr(p,kind,fixed,prefix,width,0,1,NULL,0),g_len_ptr(p,kind,fixed,prefix)};
     return s;
+}
+static GS_INLINE GSlice g_view(GRef r,int kind,int64_t fixed,int prefix,int64_t width) {
+    return g_view_ptr(g_address(r),kind,fixed,prefix,width);
+}
+static GS_INLINE GSlice g_view_nn(GRef r,int kind,int64_t fixed,int prefix,int64_t width) {
+    return g_view_ptr(g_ptr(r),kind,fixed,prefix,width);
 }
 static GS_INLINE void g_array_resolve(GArray *a) {
     if(a->data==&g_empty_byte && a->region && a->region->base)a->data=a->region->base;
@@ -510,20 +554,25 @@ static GS_INLINE void g_reserve(GRef r,int kind,int64_t fixed,int prefix,int64_t
     uint64_t used=(uint64_t)(a.region->stack.top-a.region->base);
     if(used>a.region->high_water)a.region->high_water=used;
 }
-static GS_INLINE void g_set_len(GRef r,int kind,int64_t fixed,int prefix,int64_t count) {
-    if(kind==2 && fixed<0){if(__builtin_expect(count<0 || count>g_cap(r,kind,fixed),0))g_panic("limited array capacity exceeded");g_write_length(g_address(r)+4,4,(uint64_t)count);}
-    else if(kind==2 && fixed>=0) g_write_length(g_address(r),prefix,(uint64_t)count);
+static GS_INLINE void g_set_len_ptr(unsigned char *hp,GRef r,int kind,int64_t fixed,int prefix,int64_t count) {
+    if(kind==2 && fixed<0){if(__builtin_expect(count<0 || count>g_cap(r,kind,fixed),0))g_panic("limited array capacity exceeded");g_write_length(hp+4,4,(uint64_t)count);}
+    else if(kind==2 && fixed>=0) g_write_length(hp,prefix,(uint64_t)count);
     else {
-        unsigned char *hp=g_address(r);
-        memcpy(hp+offsetof(GArray,len),&count,sizeof count);
+        GArray *ap=(GArray *)hp;
+        ap->len=count;
         if(kind==3 || kind==4) {
-            GRegion *reg; unsigned char *data;
-            memcpy(&reg,hp+offsetof(GArray,region),sizeof reg);
-            memcpy(&data,hp+offsetof(GArray,data),sizeof data);
+            GRegion *reg=ap->region;
+            unsigned char *data=ap->data;
             if(reg && data!=&g_empty_byte)reg->stack.top=data+(size_t)count*(size_t)reg->width;
         }
         g_header_changed(r);
     }
+}
+static GS_INLINE void g_set_len(GRef r,int kind,int64_t fixed,int prefix,int64_t count) {
+    g_set_len_ptr(g_address(r),r,kind,fixed,prefix,count);
+}
+static GS_INLINE void g_set_len_nn(GRef r,int kind,int64_t fixed,int prefix,int64_t count) {
+    g_set_len_ptr(g_ptr(r),r,kind,fixed,prefix,count);
 }
 static GS_INLINE void g_begin_builder(GRef ref) {
     unsigned char *hp=g_address(ref); GArray value;memcpy(&value,hp,sizeof value);value.len=0;
@@ -543,18 +592,18 @@ static GS_INLINE void g_array_abandon(GRef r) {
 }
 static GS_INLINE GRef g_push_slot_ptr(unsigned char *hp,GRef r,int kind,int64_t fixed,int prefix,int64_t width) {
     if((kind==3 || kind==4) && width>0 && (uint64_t)width<=GS_STACK_GAP) {
-        unsigned char *data; GRegion *reg;
-        memcpy(&data,hp+offsetof(GArray,data),sizeof data);
-        memcpy(&reg,hp+offsetof(GArray,region),sizeof reg);
+        GArray *ap=(GArray *)hp;
+        unsigned char *data=ap->data;
+        GRegion *reg=ap->region;
         if(__builtin_expect(data!=&g_empty_byte && reg!=NULL,1)) {
-            int64_t len; memcpy(&len,hp+offsetof(GArray,len),sizeof len);
+            int64_t len=ap->len;
             unsigned char *dst=data+(uint64_t)len*(uint64_t)width;
             int64_t next=len+1;
-            memcpy(hp+offsetof(GArray,len),&next,sizeof next);
-            if(next>reg->capacity)reg->capacity=next;
+            ap->len=next;
+            if(next>reg->capacity) reg->capacity=next;
             reg->width=width;
             reg->stack.top=dst+(size_t)width;
-#if GS_STACK_STATS
+#if !defined(GS_NO_HIGH_WATER)
             uint64_t nused=(uint64_t)((uintptr_t)(dst+(size_t)width)-(uintptr_t)reg->base);
             if(nused>reg->high_water)reg->high_water=nused;
 #endif
@@ -572,22 +621,42 @@ static GS_INLINE GRef g_push_slot_nn(GRef r,int kind,int64_t fixed,int prefix,in
 }
 static GS_INLINE GRef g_push_ptr(unsigned char *hp,GRef r,int kind,int64_t fixed,int prefix,int64_t width,const void *v) {
     if((kind==3 || kind==4) && width>0) {
-        GArray a; memcpy(&a,hp,sizeof a);
-        GRegion *reg=a.region;
-        if(__builtin_expect(reg!=NULL,1)) {
-            unsigned char *dst=a.data+(size_t)a.len*(size_t)width;
+        GArray *ap=(GArray *)hp;
+        unsigned char *data=ap->data;
+        GRegion *reg=ap->region;
+        if((uint64_t)width<=GS_STACK_GAP) {
+            if(__builtin_expect(data!=&g_empty_byte && reg!=NULL,1)) {
+                int64_t len=ap->len;
+                unsigned char *dst=data+(uint64_t)len*(uint64_t)width;
+                memcpy(dst,v,(size_t)width);
+                int64_t next=len+1;
+                ap->len=next;
+                if(next>reg->capacity) reg->capacity=next;
+                reg->width=width;
+                reg->stack.top=dst+(size_t)width;
+#if !defined(GS_NO_HIGH_WATER)
+                uint64_t nused=(uint64_t)((uintptr_t)(dst+(size_t)width)-(uintptr_t)reg->base);
+                if(nused>reg->high_water)reg->high_water=nused;
+#endif
+                g_header_changed(r);
+                return dst;
+            }
+        } else if(__builtin_expect(reg!=NULL,1)) {
+            int64_t len=ap->len;
+            unsigned char *dst=data+(size_t)len*(size_t)width;
             size_t avail=reg->usable;
             size_t used=(size_t)((uintptr_t)dst-(uintptr_t)reg->base);
             if(__builtin_expect(avail>=(size_t)width && used<=avail-(size_t)width,1)) {
                 memcpy(dst,v,(size_t)width);
-                int64_t next=a.len+1;
-                a.len=next;
-                if(next>reg->capacity)reg->capacity=next;
+                int64_t next=len+1;
+                ap->len=next;
+                if(next>reg->capacity) reg->capacity=next;
                 reg->width=width;
                 reg->stack.top=dst+(size_t)width;
+#if !defined(GS_NO_HIGH_WATER)
                 uint64_t nused=(uint64_t)(used+(size_t)width);
                 if(nused>reg->high_water)reg->high_water=nused;
-                memcpy(hp,&a,sizeof a);
+#endif
                 g_header_changed(r);
                 return dst;
             }
@@ -604,11 +673,11 @@ static GS_INLINE GRef g_push_nn(GRef r,int kind,int64_t fixed,int prefix,int64_t
 static GS_INLINE void g_append_slice_ptr(unsigned char *hp,GRef dst,int kind,int64_t width,GSlice src) {
     int64_t count=src.len;
     if(__builtin_expect(count<=0,0)) { if(!count) return; g_panic("array length overflow"); }
-    GRegion *reg; memcpy(&reg,hp+offsetof(GArray,region),sizeof reg);
+    GArray *ap=(GArray *)hp;
+    GRegion *reg=ap->region;
     if(__builtin_expect(reg!=NULL,1)) {
-        unsigned char *data; int64_t len;
-        memcpy(&data,hp+offsetof(GArray,data),sizeof data);
-        memcpy(&len,hp+offsetof(GArray,len),sizeof len);
+        unsigned char *data=ap->data;
+        int64_t len=ap->len;
         unsigned char *out=data+(size_t)len*(size_t)width;
         size_t avail=reg->usable;
         size_t used=(size_t)((uintptr_t)out-(uintptr_t)reg->base);
@@ -616,7 +685,7 @@ static GS_INLINE void g_append_slice_ptr(unsigned char *hp,GRef dst,int kind,int
         if(__builtin_expect((uint64_t)count<=(uint64_t)(avail/(size_t)width) && used<=avail-(size_t)bytes,1)) {
             memmove(out,g_ptr(src.base),(size_t)bytes);
             int64_t next=len+count;
-            memcpy(hp+offsetof(GArray,len),&next,sizeof next);
+            ap->len=next;
             if(next>reg->capacity)reg->capacity=next;
             reg->width=width;
             reg->stack.top=out+(size_t)bytes;

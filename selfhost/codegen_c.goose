@@ -90,6 +90,7 @@ struct CcBody {
 fn cc_region_slot(f: CcBody&, width: i64) -> i64 {
     let slot = f.region_live; f.region_live += width;
     if f.region_live > f.region_peak { f.region_peak = f.region_live; }
+    cc_text(f.out, "g_region_base=g_base+"); cc_number(f.out, f.region_live); cc_text(f.out, ";\n");
     return slot;
 }
 fn cc_region_argument(f: CcBody&, slot: i64) {
@@ -339,8 +340,15 @@ fn cc_diverges(p: Program&, node: i64) -> bool {
     let n: const Node& = p.nodes[node];
     return (n.flags & F_DIVERGES) != 0 || n.kind == N_RETURN || n.kind == N_BREAK || n.kind == N_CONTINUE;
 }
-recursive fn cc_construct_into(p: Program&, f: CcBody&, node: i64, type_id: i64, target: i64, form: i64 = 0) -> i64 {
+recursive fn cc_construct_into(p: Program&, f: CcBody&, node: i64, type_id: i64, target: i64, form: i64 = 0, need_value: bool = false, nonnull: bool = false) -> i64 {
     if node >= 0 && cc_diverges(p, node) { cc_expr(p, f, node); return -1; }
+    if node >= 0 && form == 0 && cc_owner(p, type_id) && !cc_self_run(p, type_id) && !cc_image_type(p, type_id) &&
+       p.nodes[node].kind == N_ARRAY && p.nodes[node].first < 0 && p.nodes[node].right < 0 && p.nodes[node].third < 0 {
+        if nonnull { f.out.format("g_set_len_nn(g_v", target, ",", cc_array_kind(p, type_id), ",-1,0,0);\n"); }
+        else { f.out.format("g_set_len(g_v", target, ",", cc_array_kind(p, type_id), ",-1,0,0);\n"); }
+        if need_value { return cc_load(p, f, target, type_id, true); }
+        return -1;
+    }
     let previous = f.receiver; let active = f.active_node; let destination = f.destinations.len;
     let actual = target;
     if cc_self_run(p, type_id) && cc_run_require(p, f, target, node) < 0 { return -1; }
@@ -355,7 +363,7 @@ recursive fn cc_construct_into(p: Program&, f: CcBody&, node: i64, type_id: i64,
     }
     var value = -1;
     if node < 0 { value = cc_default(p, f, type_id); } else { value = cc_to(p, f, node, type_id); }
-    if value >= 0 { cc_write(p, f, CcPlace { type_id: type_id, address: target, form: form }, value, node); }
+    if value >= 0 { cc_write(p, f, CcPlace { type_id: type_id, address: target, form: form, nonnull: nonnull }, value, node); }
     if needs_pub {
         f.pub_stack.pop();
         cc_text(f.out, "g_publication_top="); cc_id(f.out, "g_saved_publications", publications); cc_text(f.out, ";\n");
@@ -526,7 +534,7 @@ recursive fn cc_staged_values(p: Program&, f: CcBody&, first: i64, type_id: i64,
     let start = f.stages.len; var result = -1;
     if cc_kind(p, type_id) != TY_TUPLE {
         let stage = cc_stage(p, f, type_id, target);
-        result = cc_construct_into(p, f, first, type_id, stage);
+        result = cc_construct_into(p, f, first, type_id, stage, 0, true);
         if result < 0 { f.stages.resize(start); return -1; }
     } else {
         var part = p.types[type_id].first; var value = first; var ordinal = 0;
@@ -1015,7 +1023,7 @@ fn cc_pool_origins(p: Program&, out: u8[>..]&, used_types: const i32[:], definit
         if (p.symbols[t.pool].flags & S_GLOBAL) == 0 { continue; } seen[t.pool] = true;
         cc_id(out, "static GRef g_pool_origin_", t.pool); cc_text(out, "(void)");
         if !definitions { cc_text(out, ";\n"); continue; }
-        cc_text(out, "{GRef base=g_ref(&"); cc_id(out, "g_s", t.pool); cc_text(out, ");\n"); var array = p.symbols[t.pool].type_id;
+        cc_text(out, "{GRef base=g_ref(&"); cc_id(out, "g_s", t.pool); cc_text(out, ");\n"); var array: i64 = p.symbols[t.pool].type_id;
         while cc_kind(p, array) == TY_REF { cc_text(out, "memcpy(&base,g_address(base),sizeof base);\n"); array = p.types[array].element; }
         cc_text(out, "return (GRef)((uintptr_t)g_element(base,"); cc_array_args(p, out, array); cc_text(out, ",0,1)-(uintptr_t)1);}\n");
     }
@@ -1326,7 +1334,7 @@ recursive fn cc_convert(p: Program&, f: CcBody&, value: i64, from: i64, to: i64,
     if from != to && cc_self_run(p, run) && !(cc_kind(p, from) == TY_REF && to == TYPE_BOOL && (p.types[from].flags & TF_OPTIONAL) != 0) && to != run && (cc_kind(p, to) != TY_REF || p.types[to].element != run || (p.types[to].flags & TF_OPTIONAL) != 0) { cc_fail(p, node, "c: run conversion requires an explicit bounded root channel"); return -1; }
     if from == to {
         if clone && cc_needs_clone(p, to, 0) {
-            let result = cc_temp(p, f, to); let destination = cc_temporary_ref(f, result); cc_store(p, f, destination, value, to); return result;
+            let result = cc_temp(p, f, to); let destination = cc_temporary_ref(f, result); cc_store(p, f, destination, value, to, -1, true); return result;
         }
         return value;
     }
@@ -1336,7 +1344,9 @@ recursive fn cc_convert(p: Program&, f: CcBody&, value: i64, from: i64, to: i64,
         let result = cc_val_start(p, f, to); cc_text(f.out, "!!"); cc_id(f.out, "g_v", value); cc_text(f.out, ";\n"); return result;
     }
     if a == TY_REF && b == TY_SLICE && cc_kind(p, p.types[from].element) == TY_ARRAY {
-        let result = cc_val_start(p, f, to); cc_text(f.out, "g_view("); cc_id(f.out, "g_v", value); cc_text(f.out, ","); cc_array_args(p, f.out, p.types[from].element); cc_text(f.out, ");\n"); return result;
+        let result = cc_val_start(p, f, to);
+        if (p.types[from].flags & TF_OPTIONAL) == 0 { cc_text(f.out, "g_view_nn("); } else { cc_text(f.out, "g_view("); }
+        cc_id(f.out, "g_v", value); cc_text(f.out, ","); cc_array_args(p, f.out, p.types[from].element); cc_text(f.out, ");\n"); return result;
     }
     if a == TY_REF && b != TY_REF {
         let inner = p.types[from].element; let loaded = cc_load(p, f, value, inner, (p.types[from].flags & TF_OPTIONAL) == 0); return cc_convert(p, f, loaded, inner, to, node, clone);
@@ -1361,7 +1371,7 @@ recursive fn cc_convert(p: Program&, f: CcBody&, value: i64, from: i64, to: i64,
     else { result = cc_temp(p, f, to); }
     if result < 0 { return -1; }
     if a == TY_ARRAY && b == TY_SLICE {
-        let source = cc_array_value_ref(p, f, value, from); cc_set(f, result); cc_text(f.out, "g_view("); cc_id(f.out, "g_v", source); cc_text(f.out, ","); cc_array_args(p, f.out, from); cc_text(f.out, ");\n"); return result;
+        let source = cc_array_value_ref(p, f, value, from); cc_set(f, result); cc_text(f.out, "g_view_nn("); cc_id(f.out, "g_v", source); cc_text(f.out, ","); cc_array_args(p, f.out, from); cc_text(f.out, ");\n"); return result;
     }
     if (a == TY_ARRAY || a == TY_SLICE) && b == TY_ARRAY {
         cc_array_convert(p, f, value, from, to, result, node); return result;
@@ -1568,10 +1578,14 @@ recursive fn cc_to(p: Program&, f: CcBody&, node: i64, to: i64, clone: bool = fa
     if cc_self_run(p, source_array) && cc_kind(p, to) == TY_SLICE { cc_fail(p, node, "c: variable-relative run slices require bounded element views"); return -1; }
     if cc_kind(p, source_array) == TY_ARRAY && cc_kind(p, to) == TY_SLICE {
         var base = cc_base(p, f, node); var current: i64 = from;
+        var base_nn = cc_kind(p, from) != TY_REF || (p.types[from].flags & TF_OPTIONAL) == 0;
         while cc_kind(p, current) == TY_REF && cc_kind(p, p.types[current].element) == TY_REF {
-            current = p.types[current].element; base = cc_load(p, f, base, current);
+            current = p.types[current].element; base = cc_load(p, f, base, current, base_nn);
+            base_nn = (p.types[current].flags & TF_OPTIONAL) == 0;
         }
-        let result = cc_val_start(p, f, to); cc_text(f.out, "g_view("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, source_array); cc_text(f.out, ");\n"); return result;
+        let result = cc_val_start(p, f, to);
+        if base_nn { cc_text(f.out, "g_view_nn("); } else { cc_text(f.out, "g_view("); }
+        cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, source_array); cc_text(f.out, ");\n"); return result;
     }
     let value = cc_expr(p, f, node); return cc_convert(p, f, value, from, to, node, clone);
 }
@@ -1609,7 +1623,7 @@ fn cc_function_result(p: Program&, function: i64) -> i64 {
 }
 fn cc_function_type(p: Program&, out: u8[>..]&, type_id: i64) {
     let result = p.types[type_id].element;
-    if cc_result_indirect(p, result) { cc_text(out, "void"); } else { cc_type(out, result); } cc_text(out, " (*)(GClosure*,int64_t");
+    if cc_result_indirect(p, result) { cc_text(out, "void"); } else { cc_type(out, result); } cc_text(out, " (*)(GClosure*");
     if cc_receives(p, result) { cc_text(out, ","); if cc_tuple_channels(p, result) { cc_text(out, "GRef*"); } else { cc_type(out, result); cc_text(out, "*"); } }
     var param = p.types[type_id].first;
     while param >= 0 {
@@ -2540,7 +2554,7 @@ recursive fn cc_block(p: Program&, f: CcBody&, node: i64, destination: i64 = -1)
         let terminates = cc_diverges(p, child); falls = !terminates;
         if kind == N_DEFER { f.defers.push(CcScratchWord { value: child }); child = p.nodes[child].next; continue; }
         if !terminates && p.nodes[child].next < 0 && (p.nodes[child].flags & F_TAIL) != 0 && result >= 0 {
-            let destination = cc_temporary_ref(f, result); let value = cc_construct_into(p, f, child, n.type_id, destination, cc_value_form(p, n.type_id));
+            let destination = cc_temporary_ref(f, result); let value = cc_construct_into(p, f, child, n.type_id, destination, cc_value_form(p, n.type_id), true, true);
             if value < 0 { cc_fail(p, child, "c: block result has no value"); }
         } else {
             cc_expr(p, f, child);
@@ -2558,7 +2572,7 @@ recursive fn cc_block(p: Program&, f: CcBody&, node: i64, destination: i64 = -1)
 recursive fn cc_values(p: Program&, f: CcBody&, first: i64, type_id: i64, target: i64 = -1) -> i64 {
     if target >= 0 && (cc_kind(p, type_id) == TY_TUPLE || cc_region_width(p, type_id) > 0 || cc_result_location(p, type_id)) {
         if cc_kind(p, type_id) != TY_TUPLE || first >= 0 && p.nodes[first].next < 0 && cc_kind(p, p.nodes[first].type_id) == TY_TUPLE {
-            return cc_construct_into(p, f, first, type_id, target);
+            return cc_construct_into(p, f, first, type_id, target, 0, true);
         }
         var part = p.types[type_id].first; var value = first; var ordinal = 0;
         while part >= 0 && value >= 0 {
@@ -2583,7 +2597,7 @@ recursive fn cc_values(p: Program&, f: CcBody&, first: i64, type_id: i64, target
         let v = cc_to(p, f, value, p.nodes[part].type_id, true);
         if v < 0 || cc_diverges(p, value) && p.nodes[value].next >= 0 { return -1; }
         if cc_relative_cell(p, p.nodes[part].type_id) { cc_id(f.out, "g_v", result); cc_id(f.out, ".f", index); cc_text(f.out, "="); cc_id(f.out, "g_v", v); cc_text(f.out, ";\n"); }
-        else { cc_id(f.out, "g_store_", p.nodes[part].type_id); cc_text(f.out, "(g_ref(&"); cc_id(f.out, "g_v", result); cc_id(f.out, ".f", index); cc_text(f.out, "),"); cc_id(f.out, "g_v", v); cc_text(f.out, ");\n"); }
+        else { cc_id(f.out, "g_store_nn_", p.nodes[part].type_id); cc_text(f.out, "(g_ref(&"); cc_id(f.out, "g_v", result); cc_id(f.out, ".f", index); cc_text(f.out, "),"); cc_id(f.out, "g_v", v); cc_text(f.out, ");\n"); }
         index++; part = p.nodes[part].next; value = p.nodes[value].next;
     }
     if part >= 0 || value >= 0 { cc_fail(p, first, "c: return value arity mismatch"); } return result;
@@ -2993,7 +3007,7 @@ recursive fn cc_committed_run_loop(p: Program&, f: CcBody&, node: i64, array: i6
         cc_id(f.out, "g_s", p.nodes[binding].symbol); cc_text(f.out, "=g_ref("); cc_id(f.out, "g_v", view); cc_text(f.out, ".base);\n");
         f.cursors.push(CcCursor { symbol: p.nodes[binding].symbol, index: -1, address: -1, type_id: element, owner_header: header });
     } else {
-        let copied = cc_temp(p, f, element); let target = cc_temporary_ref(f, copied); cc_store(p, f, target, view, element, node);
+        let copied = cc_temp(p, f, element); let target = cc_temporary_ref(f, copied); cc_store(p, f, target, view, element, node, true);
         cc_id(f.out, "g_s", p.nodes[binding].symbol); cc_text(f.out, "="); cc_id(f.out, "g_v", copied); cc_text(f.out, ";\n");
     }
     if index_binding >= 0 { cc_id(f.out, "g_s", p.nodes[index_binding].symbol); cc_text(f.out, "="); cc_id(f.out, "g_v", counter); cc_text(f.out, ";\n"); }
@@ -3087,26 +3101,47 @@ recursive fn cc_loop(p: Program&, f: CcBody&, node: i64) -> i64 {
             counter = cc_temp(p, f, loop_ty);
         } else {
             if cc_kind(p, array) == TY_REF { array = p.types[array].element; }
-            base = cc_base(p, f, n.left); counter = cc_temp(p, f, TYPE_I64); end = cc_temp(p, f, TYPE_I64);
-            cc_set(f, end); cc_text(f.out, "g_len("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, array, false); cc_text(f.out, ");\n");
+            let base_p = cc_base_place(p, f, n.left); base = base_p.address; let base_nn = base_p.nonnull;
+            counter = cc_temp(p, f, TYPE_I64); end = cc_temp(p, f, TYPE_I64);
+            cc_set(f, end); if base_nn { cc_text(f.out, "g_len_nn("); } else { cc_text(f.out, "g_len("); } cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, array, false); cc_text(f.out, ");\n");
+            if base_nn { base = -base - 2; }
         }
+        let base_nn = base <= -2;
+        if base_nn { base = -base - 2; }
         if base < 0 && (iterable.kind == N_RANGE && p.nodes[iterable.left].kind == N_INTEGER && p.nodes[iterable.left].integer == 0 || cc_kind(p, count_type) == TY_INT) {
             cc_loop_cursors(p, f, n.right, p.nodes[binding].symbol);
         }
         let cursor_end = f.cursors.len;
+        var loop_nn = base_nn;
+        var fast_base = -1;
+        var fast_ew: i64 = 0;
         if base >= 0 {
             if cc_size_class(p, p.types[array].element) == 1 {
-                cursor = cc_ref_temp(f); cc_set(f, cursor); cc_text(f.out, "g_element("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, array); cc_text(f.out, ",0,1);\n");
+                cursor = cc_ref_temp(f); cc_set(f, cursor); if loop_nn { cc_text(f.out, "g_element_nn("); } else { cc_text(f.out, "g_element("); } cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, array); cc_text(f.out, ",0,1);\n");
                 origin = cc_ref_temp(f); cc_set(f, origin); cc_id(f.out, "g_v", cursor); cc_text(f.out, ";\n");
             }
-            cc_text(f.out, "for(;;) {\n");
-            if cc_loop_path(p, n.left) { base = cc_base(p, f, n.left); }
-            cc_set(f, end); cc_text(f.out, "g_len("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, array, false); cc_text(f.out, ");\n");
-            cc_text(f.out, "if("); cc_id(f.out, "g_v", counter); cc_text(f.out, ">="); cc_id(f.out, "g_v", end); cc_text(f.out, ")break;\n");
-            if cursor >= 0 && cc_loop_path(p, n.left) {
-                let current = cc_ref_temp(f); cc_set(f, current); cc_text(f.out, "g_element("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, array); cc_text(f.out, ",0,1);\n");
-                f.out.format("if(g_v", current, "!=g_v", origin, "){g_v", origin, "=g_v", current, ";g_v", cursor, "=g_v", current, ";\n",
-                    "for(int64_t g_repoint", current, "=0;g_repoint", current, "<g_v", counter, ";g_repoint", current, "++)g_v", cursor, "=g_ref(g_physical_skip_", p.types[array].element, "(g_address(g_v", cursor, ")));}\n");
+            let akind = cc_array_kind(p, array);
+            let ew = cc_frame_size(p, p.types[array].element);
+            let imm_slice = akind == 5 && (iterable.kind == N_SLICE || iterable.kind == N_STRING ||
+                (iterable.kind == N_NAME && iterable.symbol >= 0 && cc_kind(p, p.symbols[iterable.symbol].type_id) == TY_SLICE && (p.symbols[iterable.symbol].flags & S_MUTABLE) == 0));
+            let imm_fixed = akind == 0 && (iterable.kind == N_ARRAY || iterable.kind == N_FILL ||
+                (iterable.kind == N_NAME && iterable.symbol >= 0 && cc_kind(p, p.symbols[iterable.symbol].type_id) == TY_ARRAY));
+            if cursor < 0 && ew > 0 && (imm_fixed || imm_slice) {
+                fast_base = cc_ref_temp(f); fast_ew = ew;
+                cc_set(f, fast_base); cc_text(f.out, "("); cc_id(f.out, "g_v", end); cc_text(f.out, ">0)?");
+                if loop_nn { cc_text(f.out, "g_element_unchecked_nn("); } else { cc_text(f.out, "g_element_unchecked("); }
+                cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, array); cc_text(f.out, ",0):NULL;\n");
+                cc_text(f.out, "for(; "); cc_id(f.out, "g_v", counter); cc_text(f.out, "<"); cc_id(f.out, "g_v", end); cc_text(f.out, ";) {\n");
+            } else {
+                cc_text(f.out, "for(;;) {\n");
+                if cc_loop_path(p, n.left) { let lp = cc_base_place(p, f, n.left); base = lp.address; loop_nn = lp.nonnull; }
+                cc_set(f, end); if loop_nn { cc_text(f.out, "g_len_nn("); } else { cc_text(f.out, "g_len("); } cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, array, false); cc_text(f.out, ");\n");
+                cc_text(f.out, "if("); cc_id(f.out, "g_v", counter); cc_text(f.out, ">="); cc_id(f.out, "g_v", end); cc_text(f.out, ")break;\n");
+                if cursor >= 0 && cc_loop_path(p, n.left) {
+                    let current = cc_ref_temp(f); cc_set(f, current); if loop_nn { cc_text(f.out, "g_element_nn("); } else { cc_text(f.out, "g_element("); } cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, array); cc_text(f.out, ",0,1);\n");
+                    f.out.format("if(g_v", current, "!=g_v", origin, "){g_v", origin, "=g_v", current, ";g_v", cursor, "=g_v", current, ";\n",
+                        "for(int64_t g_repoint", current, "=0;g_repoint", current, "<g_v", counter, ";g_repoint", current, "++)g_v", cursor, "=g_ref(g_physical_skip_", p.types[array].element, "(g_address(g_v", cursor, ")));}\n");
+                }
             }
         } else {
             cc_text(f.out, "for(; "); cc_id(f.out, "g_v", counter); cc_text(f.out, "<"); cc_id(f.out, "g_v", end); cc_text(f.out, ";"); cc_id(f.out, "g_v", counter); cc_text(f.out, "++) {\n");
@@ -3115,7 +3150,8 @@ recursive fn cc_loop(p: Program&, f: CcBody&, node: i64) -> i64 {
         if base >= 0 {
             let ref = cc_ref_start(f);
             if cursor >= 0 { cc_id(f.out, "g_v", cursor); cc_text(f.out, ";\n"); }
-            else { cc_text(f.out, "g_element_unchecked("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, array); cc_text(f.out, ","); cc_id(f.out, "g_v", counter); cc_text(f.out, ");\n"); }
+            else if fast_base >= 0 { cc_id(f.out, "g_v", fast_base); cc_text(f.out, "+(uint64_t)"); cc_id(f.out, "g_v", counter); cc_text(f.out, "*"); cc_number(f.out, fast_ew); cc_text(f.out, ";\n"); }
+            else { if loop_nn { cc_text(f.out, "g_element_unchecked_nn("); } else { cc_text(f.out, "g_element_unchecked("); } cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, array); cc_text(f.out, ","); cc_id(f.out, "g_v", counter); cc_text(f.out, ");\n"); }
             let element = p.types[array].element;
             var value = ref;
             if (p.nodes[binding].flags & F_REFERENCE) == 0 || cc_kind(p, element) == TY_REF {
@@ -3165,26 +3201,30 @@ fn cc_emit_call_invoke(p: Program&, f: CcBody&, node: i64, function: i64, callab
     if function >= 0 { cc_id(f.out, "g_fn", function); }
     else { cc_text(f.out, "(("); cc_function_type(p, f.out, callable); cc_text(f.out, ")"); cc_id(f.out, "g_v", closure); cc_text(f.out, "->function)"); }
     cc_text(f.out, "(");
+    var has_arg = false;
     if function < 0 || f.layout.needs_env[function] {
         if closure >= 0 { cc_id(f.out, "g_v", closure); } else { cc_text(f.out, "NULL"); }
-        cc_text(f.out, ",");
+        has_arg = true;
     }
-    cc_region_argument(f, f.region_live);
     if cc_receives(p, natural_type) {
-        if cc_tuple_channels(p, natural_type) { cc_text(f.out, ",(GRef*)g_address("); cc_id(f.out, "g_v", result_channels); cc_text(f.out, ")"); }
-        else { cc_text(f.out, ",&"); cc_id(f.out, "g_v", result); }
+        if has_arg { cc_text(f.out, ","); }
+        if cc_tuple_channels(p, natural_type) { cc_text(f.out, "(GRef*)g_address("); cc_id(f.out, "g_v", result_channels); cc_text(f.out, ")"); }
+        else { cc_text(f.out, "&"); cc_id(f.out, "g_v", result); }
+        has_arg = true;
     }
     var param = p.types[callable].first;
     for i in 0..args_count {
         let pty = p.nodes[param].type_id;
-        cc_text(f.out, ","); if cc_indirect(p, pty) { cc_text(f.out, "&"); } cc_id(f.out, "g_v", f.work[args_start + i].value);
+        if has_arg { cc_text(f.out, ","); }
+        if cc_indirect(p, pty) { cc_text(f.out, "&"); } cc_id(f.out, "g_v", f.work[args_start + i].value);
         if authority {
             if cc_flat_image_reference(p, pty) { cc_text(f.out, ","); cc_id(f.out, "g_v", f.work[args_start + args_count + i].value); }
             if cc_run_reference(p, pty) { cc_text(f.out, ","); cc_id(f.out, "g_run_cap", f.work[args_start + args_count + i].value); }
         }
+        has_arg = true;
         param = p.nodes[param].next;
     }
-    if function >= 0 && (p.nodes[function].flags & F_LOCATED) != 0 { cc_call_location(p, f, node); }
+    if function >= 0 && (p.nodes[function].flags & F_LOCATED) != 0 { cc_call_location(p, f, node, has_arg); }
     cc_text(f.out, ");\n"); cc_cleanup_close(f, cleanup);
 }
 recursive fn cc_call(p: Program&, f: CcBody&, node: i64) -> i64 {
@@ -3366,7 +3406,7 @@ recursive fn cc_dispatch(p: Program&, f: CcBody&, node: i64) -> i64 {
         f.work.resize(arm_args); cc_region_call(f, function, node);
         if !receives {
             let adapted = cc_convert(p, f, natural, natural_type, n.type_id, node);
-            if result >= 0 && adapted >= 0 { let destination = cc_temporary_ref(f, result); cc_store(p, f, destination, adapted, n.type_id); }
+            if result >= 0 && adapted >= 0 { let destination = cc_temporary_ref(f, result); cc_store(p, f, destination, adapted, n.type_id, -1, true); }
         }
         cc_text(f.out, "break;}\n"); arm = selected.next; arm_index++;
     }
@@ -3395,7 +3435,7 @@ recursive fn cc_freeze_fill(p: Program&, f: CcBody&, node: i64, type_id: i64) {
     }
     var value = cc_to(p, f, node, type_id, true);
     if cc_result_location(p, type_id) {
-        let snapshot = cc_temp(p, f, type_id); let target = cc_temporary_ref(f, snapshot); cc_store(p, f, target, value, type_id, node); value = snapshot;
+        let snapshot = cc_temp(p, f, type_id); let target = cc_temporary_ref(f, snapshot); cc_store(p, f, target, value, type_id, node, true); value = snapshot;
     }
     f.fills.push(CcFill { node: node, type_id: type_id, value: value });
 }
@@ -3586,13 +3626,13 @@ recursive fn cc_array(p: Program&, f: CcBody&, node: i64) -> i64 {
         }
         f.fills.resize(fill_mark);
         if t.kind == TY_SLICE || t.array_kind != A_FIXED {
-            cc_text(f.out, "g_set_len("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_literal_array_args(p, f.out, n.type_id, false); cc_text(f.out, ","); cc_id(f.out, "g_v", length); cc_text(f.out, ");\n");
+            cc_text(f.out, "g_set_len_nn("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_literal_array_args(p, f.out, n.type_id, false); cc_text(f.out, ","); cc_id(f.out, "g_v", length); cc_text(f.out, ");\n");
         }
-        if t.kind == TY_SLICE { cc_set(f, result); cc_text(f.out, "g_view("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_literal_array_args(p, f.out, n.type_id); cc_text(f.out, ");\n"); }
+        if t.kind == TY_SLICE { cc_set(f, result); cc_text(f.out, "g_view_nn("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_literal_array_args(p, f.out, n.type_id); cc_text(f.out, ");\n"); }
         return result;
     }
     if t.array_kind != A_FIXED {
-        cc_text(f.out, "g_set_len("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_literal_array_args(p, f.out, n.type_id, false); cc_text(f.out, ","); cc_id(f.out, "g_v", length); cc_text(f.out, ");\n");
+        cc_text(f.out, "g_set_len_nn("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_literal_array_args(p, f.out, n.type_id, false); cc_text(f.out, ","); cc_id(f.out, "g_v", length); cc_text(f.out, ");\n");
     }
     if n.right >= 0 && n.first >= 0 {
         let value = cc_to(p, f, n.first, t.element, true); if value < 0 { return -1; }
@@ -3603,7 +3643,7 @@ recursive fn cc_array(p: Program&, f: CcBody&, node: i64) -> i64 {
             let initializer: const Node& = p.nodes[n.first]; let width = cc_frame_size(p, t.element);
             cc_text(f.out, "if("); cc_id(f.out, "g_v", length); cc_text(f.out, ">0){\n");
             let data = f.serial; f.serial++;
-            cc_id(f.out, "unsigned char *g_fill", data); cc_text(f.out, "=g_address(g_element("); cc_id(f.out, "g_v", base);
+            cc_id(f.out, "unsigned char *g_fill", data); cc_text(f.out, "=g_ptr(g_element_nn("); cc_id(f.out, "g_v", base);
             cc_text(f.out, ","); cc_literal_array_args(p, f.out, n.type_id); cc_text(f.out, ",0,1));\n");
             if (initializer.kind == N_INTEGER || initializer.kind == N_BOOL) && initializer.integer == 0 {
                 cc_text(f.out, "memset("); cc_id(f.out, "g_fill", data); cc_text(f.out, ",0,(size_t)"); cc_id(f.out, "g_v", length); cc_text(f.out, "*"); cc_number(f.out, width); cc_text(f.out, ");\n");
@@ -3613,24 +3653,24 @@ recursive fn cc_array(p: Program&, f: CcBody&, node: i64) -> i64 {
                 cc_text(f.out, "*"); cc_number(f.out, width); cc_text(f.out, ",&"); cc_id(f.out, "g_v", value); cc_text(f.out, ","); cc_number(f.out, width); cc_text(f.out, ");\n");
             }
             cc_text(f.out, "}\n");
-            if t.kind == TY_SLICE { cc_set(f, result); cc_text(f.out, "g_view("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_literal_array_args(p, f.out, n.type_id); cc_text(f.out, ");\n"); }
+            if t.kind == TY_SLICE { cc_set(f, result); cc_text(f.out, "g_view_nn("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_literal_array_args(p, f.out, n.type_id); cc_text(f.out, ");\n"); }
             return result;
         }
         let counter = f.serial; f.serial++;
         cc_id(f.out, "for(int64_t g_i", counter); cc_text(f.out, "=0;"); cc_id(f.out, "g_i", counter); cc_text(f.out, "<"); cc_id(f.out, "g_v", length); cc_text(f.out, ";"); cc_id(f.out, "g_i", counter); cc_text(f.out, "++){\n");
         if cc_needs_clone(p, t.element, 0) && cc_helper_indirect(p, t.element) { f.fixed_alloc_used = true; }
-        cc_id(f.out, "g_store_", t.element); cc_text(f.out, "(g_element("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_literal_array_args(p, f.out, n.type_id); cc_text(f.out, ","); cc_id(f.out, "g_i", counter); cc_text(f.out, ",0),"); cc_id(f.out, "g_clone_", t.element); cc_text(f.out, "("); cc_id(f.out, "g_v", value); cc_text(f.out, "));}\n");
+        cc_id(f.out, "g_store_nn_", t.element); cc_text(f.out, "(g_element_nn("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_literal_array_args(p, f.out, n.type_id); cc_text(f.out, ","); cc_id(f.out, "g_i", counter); cc_text(f.out, ",0),"); cc_id(f.out, "g_clone_", t.element); cc_text(f.out, "("); cc_id(f.out, "g_v", value); cc_text(f.out, "));}\n");
     } else if !cc_try_const_scalar_array(p, f, node, base, elements) {
         child = n.first; var index = 0;
         while child >= 0 {
             let value = cc_to(p, f, child, t.element, true);
             if value < 0 { return -1; }
-            cc_id(f.out, "g_store_", t.element); cc_text(f.out, "(g_element("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_literal_array_args(p, f.out, n.type_id); cc_text(f.out, ","); cc_number(f.out, index); cc_text(f.out, ",0),"); cc_id(f.out, "g_v", value); cc_text(f.out, ");\n");
+            cc_id(f.out, "g_store_nn_", t.element); cc_text(f.out, "(g_element_nn("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_literal_array_args(p, f.out, n.type_id); cc_text(f.out, ","); cc_number(f.out, index); cc_text(f.out, ",0),"); cc_id(f.out, "g_v", value); cc_text(f.out, ");\n");
             index++; child = p.nodes[child].next;
         }
     }
     if t.kind == TY_SLICE {
-        cc_set(f, result); cc_text(f.out, "g_view("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_literal_array_args(p, f.out, n.type_id); cc_text(f.out, ");\n");
+        cc_set(f, result); cc_text(f.out, "g_view_nn("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_literal_array_args(p, f.out, n.type_id); cc_text(f.out, ");\n");
     }
     return result;
 }
@@ -3893,7 +3933,12 @@ recursive fn cc_variable(p: Program&, f: CcBody&, node: i64) {
             return;
         }
         let destination = cc_symbol_ref(p, f, n.symbol, node);
-        if cc_region_width(p, type_id) > 0 || cc_result_location(p, type_id) { cc_construct_into(p, f, n.right, type_id, destination); }
+        if cc_region_width(p, type_id) > 0 || cc_result_location(p, type_id) {
+            let empty_fresh = (p.symbols[n.symbol].flags & S_GLOBAL) == 0 && f.receiving.len == 0 &&
+                cc_owner(p, type_id) && !cc_self_run(p, type_id) && !cc_image_type(p, type_id) &&
+                p.nodes[n.right].kind == N_ARRAY && p.nodes[n.right].first < 0 && p.nodes[n.right].right < 0 && p.nodes[n.right].third < 0;
+            if !empty_fresh { cc_construct_into(p, f, n.right, type_id, destination, 0, false, true); }
+        }
         else {
             let value = cc_to(p, f, n.right, type_id, true);
             cc_store(p, f, destination, value, type_id, node, true);
@@ -3915,11 +3960,11 @@ recursive fn cc_variable(p: Program&, f: CcBody&, node: i64) {
         while binding >= 0 {
             let bn: const Node& = p.nodes[binding]; let destination = cc_symbol_ref(p, f, bn.symbol, binding); let type_id = p.symbols[bn.symbol].type_id;
             if current >= 0 {
-                if cc_region_width(p, type_id) > 0 || cc_result_location(p, type_id) { cc_construct_into(p, f, current, type_id, destination); }
+                if cc_region_width(p, type_id) > 0 || cc_result_location(p, type_id) { cc_construct_into(p, f, current, type_id, destination, 0, false, true); }
                 else { let value = cc_to(p, f, current, type_id, true); cc_store(p, f, destination, value, type_id, binding, true); }
                 current = p.nodes[current].next;
             } else {
-                let value = cc_default(p, f, type_id); cc_store(p, f, destination, value, type_id);
+                let value = cc_default(p, f, type_id); cc_store(p, f, destination, value, type_id, -1, true);
             }
             if cc_frame_borrows(p, type_id) { borrowed = true; }
             binding = bn.next;
@@ -3956,10 +4001,10 @@ recursive fn cc_variable(p: Program&, f: CcBody&, node: i64) {
             var field = p.types[f.work[values_start + 1].value].first; for ordinal in 0..index { field = p.nodes[field].next; }
             let natural_type = p.nodes[field].type_id;
             let value = cc_tuple_value(p, f, f.work[values_start].value, f.work[values_start + 1].value, index);
-            let adapted = cc_convert(p, f, value, natural_type, type_id, binding, true); cc_store(p, f, destination, adapted, type_id);
+            let adapted = cc_convert(p, f, value, natural_type, type_id, binding, true); cc_store(p, f, destination, adapted, type_id, -1, true);
         } else if index < values_count {
-            let value = cc_convert(p, f, f.work[values_start + index * 2].value, f.work[values_start + index * 2 + 1].value, type_id, binding, true); cc_store(p, f, destination, value, type_id);
-        } else { let value = cc_default(p, f, type_id); cc_store(p, f, destination, value, type_id); }
+            let value = cc_convert(p, f, f.work[values_start + index * 2].value, f.work[values_start + index * 2 + 1].value, type_id, binding, true); cc_store(p, f, destination, value, type_id, -1, true);
+        } else { let value = cc_default(p, f, type_id); cc_store(p, f, destination, value, type_id, -1, true); }
         if cc_frame_borrows(p, type_id) { borrowed = true; }
         index++; binding = bn.next;
     }
@@ -4098,14 +4143,19 @@ recursive fn cc_assignment(p: Program&, f: CcBody&, node: i64) {
     }
     var type_id: i64 = p.nodes[n.left].type_id; let place = cc_place_location(p, f, n.left); var ref = place.address; var nn = place.nonnull;
     if n.integer == T_DOTASSIGN { type_id = cc_place_type(p, n.left); }
-    if n.integer != T_DOTASSIGN && cc_kind(p, type_id) == TY_REF { ref = cc_read(p, f, place, type_id, n.left); type_id = p.types[type_id].element; nn = false; }
+    if n.integer != T_DOTASSIGN && cc_kind(p, type_id) == TY_REF {
+        let ref_nn = (p.types[type_id].flags & TF_OPTIONAL) == 0;
+        ref = cc_read(p, f, place, type_id, n.left);
+        type_id = p.types[type_id].element;
+        nn = ref_nn;
+    }
     if n.integer == T_ASSIGN || n.integer == T_DOTASSIGN {
-        if cc_result_location(p, type_id) { cc_construct_into(p, f, n.right, type_id, ref); return; }
+        if cc_result_location(p, type_id) { cc_construct_into(p, f, n.right, type_id, ref, 0, false, nn); return; }
         // Built in place, as whole assignment of a resizable is (§4.4), so an
         // exit that leaves the RHS abandons the new contents and empties it.
         if n.integer == T_ASSIGN && cc_assignment_left(p, f, type_id, n.right) {
             f.abandons.push(CcAbandon { address: ref, type_id: type_id });
-            cc_construct_into(p, f, n.right, type_id, ref);
+            cc_construct_into(p, f, n.right, type_id, ref, 0, false, nn);
             f.abandons.pop();
             return;
         }
@@ -4729,6 +4779,11 @@ recursive fn cc_builtin(p: Program&, f: CcBody&, node: i64, builtin: i64) -> i64
         cc_text(f.out, "g_push("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, type_id); cc_text(f.out, ",&"); cc_id(f.out, "g_v", value); cc_text(f.out, ");}\n"); return -1;
     }
     if builtin >= 26 && builtin <= 29 {
+        if builtin == 29 {
+            if base_place.nonnull { cc_text(f.out, "g_set_len_nn("); } else { cc_text(f.out, "g_set_len("); }
+            cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, type_id, false); cc_text(f.out, ",0);\n");
+            return -1;
+        }
         var requested = -1; var fill = -1;
         if builtin == 27 || builtin == 28 {
             requested = cc_to(p, f, f.work[args_start + 1].value, TYPE_I64); if requested < 0 { return -1; }
@@ -4745,9 +4800,10 @@ recursive fn cc_builtin(p: Program&, f: CcBody&, node: i64, builtin: i64) -> i64
             cc_text(f.out, "if(!"); cc_id(f.out, "g_v", old); cc_text(f.out, ")g_panic(\"pop on empty array\");\n");
             cc_set(f, length); cc_id(f.out, "g_v", old); cc_text(f.out, "-1;\n");
             if cc_helper_indirect(p, t.element) && cc_needs_clone(p, t.element, 0) { f.fixed_alloc_used = true; }
-            result = cc_val_start(p, f, n.type_id); cc_id(f.out, "g_clone_", t.element); cc_text(f.out, "("); cc_id(f.out, "g_load_nn_", t.element); cc_text(f.out, "(g_element_unchecked("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, type_id); cc_text(f.out, ","); cc_id(f.out, "g_v", length); cc_text(f.out, ")));\n");
-        } else if builtin == 29 { cc_set(f, length); cc_text(f.out, "0;\n"); }
-        else {
+            result = cc_val_start(p, f, n.type_id); cc_id(f.out, "g_clone_", t.element); cc_text(f.out, "("); cc_id(f.out, "g_load_nn_", t.element);
+            if base_place.nonnull { cc_text(f.out, "(g_element_unchecked_nn("); } else { cc_text(f.out, "(g_element_unchecked("); }
+            cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, type_id); cc_text(f.out, ","); cc_id(f.out, "g_v", length); cc_text(f.out, ")));\n");
+        } else {
             if builtin == 27 {
                 cc_text(f.out, "if("); cc_id(f.out, "g_v", requested); cc_text(f.out, "<0||"); cc_id(f.out, "g_v", requested); cc_text(f.out, ">");
                 cc_id(f.out, "g_v", old); cc_text(f.out, ")g_panic_at(\"pop_n count negative or beyond the array's length\","); cc_location(p, f, node); cc_text(f.out, ");\n");
@@ -4760,14 +4816,49 @@ recursive fn cc_builtin(p: Program&, f: CcBody&, node: i64, builtin: i64) -> i64
             cc_text(f.out, "g_reserve("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, type_id); cc_text(f.out, ","); cc_id(f.out, "g_v", length); cc_text(f.out, ");\n");
             if args_count >= 3 {
                 let counter = f.serial; f.serial++;
-                cc_text(f.out, "g_set_len("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, type_id, false); cc_text(f.out, ","); cc_id(f.out, "g_v", length); cc_text(f.out, ");\n");
+                if base_place.nonnull { cc_text(f.out, "g_set_len_nn("); } else { cc_text(f.out, "g_set_len("); }
+                cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, type_id, false); cc_text(f.out, ","); cc_id(f.out, "g_v", length); cc_text(f.out, ");\n");
+                let ety = t.element;
+                let ek = cc_kind(p, ety);
+                let ew = cc_frame_size(p, ety);
+                let fast_fill = !cc_needs_clone(p, ety, 0) && ek != TY_TUPLE && !cc_relative_cell(p, ety) && !cc_self_run(p, ety) && !cc_image_type(p, ety);
+                if fast_fill {
+                    if ew > 0 {
+                        cc_text(f.out, "if("); cc_id(f.out, "g_v", length); cc_text(f.out, ">"); cc_id(f.out, "g_v", old); cc_text(f.out, "){\n");
+                        cc_id(f.out, "unsigned char *g_fp", counter);
+                        if base_place.nonnull { cc_text(f.out, "=g_ptr(g_element_unchecked_nn("); } else { cc_text(f.out, "=g_ptr(g_element_unchecked("); }
+                        cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, type_id); cc_text(f.out, ","); cc_id(f.out, "g_v", old); cc_text(f.out, "));");
+                        cc_id(f.out, "int64_t g_fc", counter); cc_text(f.out, "="); cc_id(f.out, "g_v", length); cc_text(f.out, "-"); cc_id(f.out, "g_v", old); cc_text(f.out, ";");
+                        if ew == 1 && (ek == TY_INT || ek == TY_BOOL) && p.types[ety].storage == 0 {
+                            cc_id(f.out, "memset(g_fp", counter); cc_text(f.out, ",(int)(unsigned char)"); cc_id(f.out, "g_v", fill);
+                            cc_id(f.out, ",(size_t)g_fc", counter); cc_text(f.out, ");");
+                        } else if ek == TY_INT && p.types[ety].storage == 0 {
+                            cc_text(f.out, "if("); cc_id(f.out, "g_v", fill); cc_id(f.out, "==0)memset(g_fp", counter); cc_text(f.out, ",0,(size_t)g_fc"); cc_number(f.out, counter); cc_text(f.out, "*"); cc_number(f.out, ew); cc_text(f.out, ");");
+                            if (p.types[ety].flags & TF_UNSIGNED) == 0 {
+                                cc_text(f.out, "else if("); cc_id(f.out, "g_v", fill); cc_id(f.out, "==-1)memset(g_fp", counter); cc_text(f.out, ",0xff,(size_t)g_fc"); cc_number(f.out, counter); cc_text(f.out, "*"); cc_number(f.out, ew); cc_text(f.out, ");");
+                            }
+                            cc_id(f.out, "else for(int64_t g_i", counter); cc_text(f.out, "=0;"); cc_id(f.out, "g_i", counter); cc_text(f.out, "<"); cc_id(f.out, "g_fc", counter); cc_text(f.out, ";"); cc_id(f.out, "g_i", counter); cc_text(f.out, "++)memcpy(");
+                            cc_id(f.out, "g_fp", counter); cc_text(f.out, "+(size_t)"); cc_id(f.out, "g_i", counter); cc_text(f.out, "*"); cc_number(f.out, ew);
+                            cc_text(f.out, ",&"); cc_id(f.out, "g_v", fill); cc_text(f.out, ",sizeof("); cc_id(f.out, "g_v", fill); cc_text(f.out, "));");
+                        } else {
+                            cc_id(f.out, "for(int64_t g_i", counter); cc_text(f.out, "=0;"); cc_id(f.out, "g_i", counter); cc_text(f.out, "<"); cc_id(f.out, "g_fc", counter); cc_text(f.out, ";"); cc_id(f.out, "g_i", counter); cc_text(f.out, "++)memcpy(");
+                            cc_id(f.out, "g_fp", counter); cc_text(f.out, "+(size_t)"); cc_id(f.out, "g_i", counter); cc_text(f.out, "*"); cc_number(f.out, ew);
+                            cc_text(f.out, ",&"); cc_id(f.out, "g_v", fill); cc_text(f.out, ",sizeof("); cc_id(f.out, "g_v", fill); cc_text(f.out, "));");
+                        }
+                        cc_text(f.out, "}\n");
+                    }
+                    return result;
+                }
                 if cc_helper_indirect(p, t.element) && cc_needs_clone(p, t.element, 0) { f.fixed_alloc_used = true; }
-                cc_id(f.out, "for(int64_t g_i", counter); cc_text(f.out, "="); cc_id(f.out, "g_v", old); cc_text(f.out, ";"); cc_id(f.out, "g_i", counter); cc_text(f.out, "<"); cc_id(f.out, "g_v", length); cc_text(f.out, ";"); cc_id(f.out, "g_i", counter); cc_text(f.out, "++){"); cc_id(f.out, "g_store_nn_", t.element); cc_text(f.out, "(g_element_unchecked("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, type_id); cc_text(f.out, ","); cc_id(f.out, "g_i", counter); cc_text(f.out, "),"); cc_id(f.out, "g_clone_", t.element); cc_text(f.out, "("); cc_id(f.out, "g_v", fill); cc_text(f.out, "));}\n");
+                cc_id(f.out, "for(int64_t g_i", counter); cc_text(f.out, "="); cc_id(f.out, "g_v", old); cc_text(f.out, ";"); cc_id(f.out, "g_i", counter); cc_text(f.out, "<"); cc_id(f.out, "g_v", length); cc_text(f.out, ";"); cc_id(f.out, "g_i", counter); cc_text(f.out, "++){"); cc_id(f.out, "g_store_nn_", t.element);
+                if base_place.nonnull { cc_text(f.out, "(g_element_unchecked_nn("); } else { cc_text(f.out, "(g_element_unchecked("); }
+                cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, type_id); cc_text(f.out, ","); cc_id(f.out, "g_i", counter); cc_text(f.out, "),"); cc_id(f.out, "g_clone_", t.element); cc_text(f.out, "("); cc_id(f.out, "g_v", fill); cc_text(f.out, "));}\n");
                 return result;
             }
             cc_text(f.out, "if("); cc_id(f.out, "g_v", length); cc_text(f.out, ">"); cc_id(f.out, "g_v", old); cc_text(f.out, ")g_panic(\"resize growth requires fill\");\n");
         } else { cc_text(f.out, "if("); cc_id(f.out, "g_v", length); cc_text(f.out, ">"); cc_id(f.out, "g_v", old); cc_text(f.out, ")g_panic(\"pop count exceeds length\");\n"); }
-        cc_text(f.out, "g_set_len("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, type_id, false); cc_text(f.out, ","); cc_id(f.out, "g_v", length); cc_text(f.out, ");\n"); return result;
+        if base_place.nonnull { cc_text(f.out, "g_set_len_nn("); } else { cc_text(f.out, "g_set_len("); }
+        cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, type_id, false); cc_text(f.out, ","); cc_id(f.out, "g_v", length); cc_text(f.out, ");\n"); return result;
     }
     cc_fail(p, node, "c: reusable slice/slot builtin requires pool runtime integration"); return -1;
 }
@@ -4821,7 +4912,7 @@ recursive fn cc_match(p: Program&, f: CcBody&, node: i64) -> i64 {
         }
         if a.third >= 0 { let condition_guard = cc_to(p, f, a.third, TYPE_BOOL); cc_text(f.out, "if("); cc_id(f.out, "g_v", condition_guard); cc_text(f.out, "){\n"); }
         if result >= 0 && !cc_diverges(p, a.right) {
-            let target = cc_temporary_ref(f, result); let body = cc_construct_into(p, f, a.right, n.type_id, target, cc_value_form(p, n.type_id));
+            let target = cc_temporary_ref(f, result); let body = cc_construct_into(p, f, a.right, n.type_id, target, cc_value_form(p, n.type_id), true, true);
             if body < 0 { cc_fail(p, a.right, "c: match arm result has no value"); }
         } else { cc_expr(p, f, a.right); }
         cc_id(f.out, "goto g_label", done); cc_text(f.out, ";\n"); if a.third >= 0 { cc_text(f.out, "}\n"); }
@@ -4970,9 +5061,12 @@ recursive fn cc_expr(p: Program&, f: CcBody&, node: i64) -> i64 {
     }
     if n.kind == N_FUNCTION_VALUE { return cc_closure_value(p, f, node, node, n.type_id); }
     if n.kind == N_SLICE {
-        let base = cc_base(p, f, n.left); var array: i64 = p.nodes[n.left].type_id;
+        let base_place = cc_base_place(p, f, n.left); let base = base_place.address; let base_nn = base_place.nonnull;
+        var array: i64 = p.nodes[n.left].type_id;
         if cc_kind(p, array) == TY_REF { array = p.types[array].element; }
-        let length = cc_temp(p, f, TYPE_I64); cc_set(f, length); cc_text(f.out, "g_len("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, array, false); cc_text(f.out, ");\n");
+        let length = cc_temp(p, f, TYPE_I64); cc_set(f, length);
+        if base_nn { cc_text(f.out, "g_len_nn("); } else { cc_text(f.out, "g_len("); }
+        cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, array, false); cc_text(f.out, ");\n");
         var low = cc_temp(p, f, TYPE_I64); var high = length;
         if n.right >= 0 { low = cc_to(p, f, n.right, TYPE_I64); }
         if n.third >= 0 { high = cc_to(p, f, n.third, TYPE_I64); }
@@ -4989,8 +5083,8 @@ recursive fn cc_expr(p: Program&, f: CcBody&, node: i64) -> i64 {
         if proven && cc_owner(p, array) && !sequential {
             // g_view also supplies a non-null base for a never-grown array.
             view = cc_temp(p, f, n.type_id);
-            cc_set(f, view); cc_text(f.out, "g_view("); cc_id(f.out, "g_v", base);
-            cc_text(f.out, ","); cc_array_args(p, f.out, array); cc_text(f.out, ");\n");
+            cc_set(f, view); if base_nn { cc_text(f.out, "g_view_nn("); } else { cc_text(f.out, "g_view("); }
+            cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, array); cc_text(f.out, ");\n");
         }
         let result = cc_temp(p, f, n.type_id); cc_set(f, result); cc_text(f.out, "(GSlice){");
         if sequential {
@@ -5005,13 +5099,15 @@ recursive fn cc_expr(p: Program&, f: CcBody&, node: i64) -> i64 {
             if slice_cursor >= 0 {
                 cc_id(f.out, "g_v", slice_cursor);
             } else {
-                cc_text(f.out, "g_element("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, array); cc_text(f.out, ",0,1)");
+                if base_nn { cc_text(f.out, "g_element_nn("); } else { cc_text(f.out, "g_element("); }
+                cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, array); cc_text(f.out, ",0,1)");
             }
         } else if view >= 0 {
             cc_id(f.out, "g_v", view); cc_text(f.out, ".base+(uintptr_t)"); cc_id(f.out, "g_v", low);
             cc_text(f.out, "*"); cc_number(f.out, cc_frame_size(p, p.types[array].element));
         } else {
-            if proven { cc_text(f.out, "g_element_unchecked("); } else { cc_text(f.out, "g_element("); }
+            if proven { if base_nn { cc_text(f.out, "g_element_unchecked_nn("); } else { cc_text(f.out, "g_element_unchecked("); } }
+            else { if base_nn { cc_text(f.out, "g_element_nn("); } else { cc_text(f.out, "g_element("); } }
             cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, array);
             cc_text(f.out, ","); cc_id(f.out, "g_v", low);
             if !proven { cc_text(f.out, ",1"); }
@@ -5025,12 +5121,12 @@ recursive fn cc_expr(p: Program&, f: CcBody&, node: i64) -> i64 {
         if n.type_id >= 0 || !cc_diverges(p, node) { result = cc_result_temp(p, f, node, n.type_id); }
         cc_text(f.out, "if("); cc_id(f.out, "g_v", condition); cc_text(f.out, "){\n");
         if result >= 0 {
-            let destination = cc_temporary_ref(f, result); cc_construct_into(p, f, n.right, n.type_id, destination, cc_value_form(p, n.type_id));
+            let destination = cc_temporary_ref(f, result); cc_construct_into(p, f, n.right, n.type_id, destination, cc_value_form(p, n.type_id), false, true);
         }
         else { cc_expr(p, f, n.right); } cc_text(f.out, "}else{\n");
         if n.third >= 0 {
             if result >= 0 {
-                let destination = cc_temporary_ref(f, result); cc_construct_into(p, f, n.third, n.type_id, destination, cc_value_form(p, n.type_id));
+                let destination = cc_temporary_ref(f, result); cc_construct_into(p, f, n.third, n.type_id, destination, cc_value_form(p, n.type_id), false, true);
             }
             else { cc_expr(p, f, n.third); }
         }
@@ -5056,8 +5152,7 @@ recursive fn cc_expr(p: Program&, f: CcBody&, node: i64) -> i64 {
             let staged = cc_exit_staged(p, exit.type_id, n.left) && cc_values_leave(p, n.left);
             if staged { value = cc_staged_values(p, f, n.left, exit.type_id, destination); }
             else if cc_kind(p, exit.type_id) == TY_TUPLE && p.nodes[n.left].next >= 0 { value = cc_values(p, f, n.left, exit.type_id, destination); }
-            else { value = cc_construct_into(p, f, n.left, exit.type_id, destination); }
-            if value >= 0 && (!staged || cc_kind(p, exit.type_id) == TY_TUPLE) { cc_store(p, f, destination, value, exit.type_id); }
+            else { value = cc_construct_into(p, f, n.left, exit.type_id, destination, 0, false, true); }
         } else if n.left >= 0 { cc_values(p, f, n.left, TYPE_VOID); }
         // A jump out of a staged value drops its notes.
         if f.stages.len > 0 { cc_stage_leave(p, f, index); }
@@ -5167,10 +5262,12 @@ fn cc_emit_extern(p: Program&, out: u8[>..]&, function: i64, needs_env: const bo
         if !same_bytes(name, external_name(p, id)) { continue; }
         if value && !cc_result_indirect(p, result_type) { cc_text(out, "return "); }
         cc_id(out, "g_fn", id);
-        if needs_env[id] { cc_text(out, "(NULL,g_base"); } else { cc_text(out, "(g_base"); }
-        if cc_receives(p, result_type) { cc_text(out, ",g_into"); }
+        var has_arg = false;
+        cc_text(out, "(");
+        if needs_env[id] { cc_text(out, "NULL"); has_arg = true; }
+        if cc_receives(p, result_type) { if has_arg { cc_text(out, ","); } cc_text(out, "g_into"); has_arg = true; }
         var param = p.nodes[function].first; var index = 0;
-        while param >= 0 { cc_text(out, ","); if cc_indirect(p, p.nodes[param].type_id) { cc_text(out, "&"); } cc_param(p, out, function, index); index++; param = p.nodes[param].next; }
+        while param >= 0 { if has_arg { cc_text(out, ","); } if cc_indirect(p, p.nodes[param].type_id) { cc_text(out, "&"); } cc_param(p, out, function, index); has_arg = true; index++; param = p.nodes[param].next; }
         cc_text(out, ");\n"); if cc_tuple_channels(p, result_type) { cc_text(out, "return;\n"); } return;
     }
     if value && cc_tuple_channels(p, result_type) { cc_text(out, "g_foreign="); }
@@ -5228,21 +5325,33 @@ fn cc_emit_extern(p: Program&, out: u8[>..]&, function: i64, needs_env: const bo
 }
 fn cc_emit_signature(p: Program&, out: u8[>..]&, function: i64, needs_env: const bool[:]) {
     cc_id(out, "G_L", function); cc_text(out, " "); if cc_result_indirect(p, cc_function_result(p, function)) { cc_text(out, "void"); } else { cc_type(out, cc_function_result(p, function)); } cc_id(out, " g_fn", function);
-    if needs_env[function] { cc_text(out, "(GClosure *g_env,int64_t g_base"); }
-    else { cc_text(out, "(int64_t g_base"); }
+    var has_arg = false;
+    cc_text(out, "(");
+    if needs_env[function] { cc_text(out, "GClosure *g_env"); has_arg = true; }
     let result = cc_function_result(p, function);
-    if cc_receives(p, result) { cc_text(out, ","); if cc_tuple_channels(p, result) { cc_text(out, "GRef *g_into"); } else { cc_type(out, result); cc_text(out, " *g_into"); } }
+    if cc_receives(p, result) {
+        if has_arg { cc_text(out, ","); }
+        if cc_tuple_channels(p, result) { cc_text(out, "GRef *g_into"); } else { cc_type(out, result); cc_text(out, " *g_into"); }
+        has_arg = true;
+    }
     var param = p.nodes[function].first;
     while param >= 0 {
-        cc_text(out, ","); cc_type(out, p.nodes[param].type_id);
+        if has_arg { cc_text(out, ","); }
+        cc_type(out, p.nodes[param].type_id);
         if cc_indirect(p, p.nodes[param].type_id) { cc_text(out, " *"); cc_id(out, "g_parameter_", p.nodes[param].symbol); }
         else if cc_relative_cell(p, p.nodes[param].type_id) { cc_text(out, " "); cc_id(out, "g_parameter_", p.nodes[param].symbol); }
         else { cc_text(out, " "); cc_id(out, "g_s", p.nodes[param].symbol); }
         if cc_flat_image_reference(p, p.nodes[param].type_id) { cc_text(out, ",GRef "); cc_id(out, "g_image_owner_", p.nodes[param].symbol); }
         if cc_run_reference(p, p.nodes[param].type_id) { cc_text(out, ",GRunRoot *"); cc_id(out, "g_run_owner_", p.nodes[param].symbol); }
+        has_arg = true;
         param = p.nodes[param].next;
     }
-    if (p.nodes[function].flags & F_LOCATED) != 0 { cc_text(out, ",const GLoc *g_at"); }
+    if (p.nodes[function].flags & F_LOCATED) != 0 {
+        if has_arg { cc_text(out, ","); }
+        cc_text(out, "const GLoc *g_at");
+        has_arg = true;
+    }
+    if !has_arg { cc_text(out, "void"); }
     cc_text(out, ")");
 }
 fn cc_parameter_aliases(p: Program&, out: u8[>..]&, function: i64, end: bool = false) {
@@ -5576,7 +5685,7 @@ fn cc_emit_function(program: Program, out: u8[>..]&, function: i64, function_ind
                 if cc_parallel_is_spmd(p, function) { cc_text(out, "};if(g_cpool_run_spmd("); }
                 else { cc_text(out, "};if(g_cpool_run("); }
                 cc_id(out, "g_s", p.nodes[p0].symbol); cc_text(out, ","); cc_id(out, "g_s", p.nodes[p2].symbol);
-                cc_text(out, ".len,g_base,g_cpool_thunk_"); cc_number(out, parallel_range); cc_text(out, ",&g_pkt))return 1;}\n");
+                cc_text(out, ".len,g_region_base,g_cpool_thunk_"); cc_number(out, parallel_range); cc_text(out, ",&g_pkt))return 1;}\n");
             }
         }
     }
@@ -5673,7 +5782,7 @@ fn cc_emit_function(program: Program, out: u8[>..]&, function: i64, function_ind
             cc_coro_body(p, f, n.right, f.coro_inst);
         } else {
             var result = -1;
-            if result_ref >= 0 { result = cc_construct_into(p, f, n.right, result_type, result_ref); }
+            if result_ref >= 0 { result = cc_construct_into(p, f, n.right, result_type, result_ref, 0, true); }
             else { result = cc_expr(p, f, n.right); }
             if returns && result >= 0 {
                 cc_return_store(p, f, result, result_type);
@@ -5683,7 +5792,8 @@ fn cc_emit_function(program: Program, out: u8[>..]&, function: i64, function_ind
             }
         }
     } else { cc_fail(p, function, "c: non-extern function has no body"); }
-    let needs_activation = nonlocal || f.cleanup_used || f.publications_used || f.fixed_alloc_used || (p.unwinding && (f.region_peak > 0 || f.indirect.len > 0));
+    let needs_activation = nonlocal || f.cleanup_used || f.fixed_alloc_used || (p.unwinding && (f.publications_used || f.region_peak > 0 || f.indirect.len > 0));
+    let needs_pub_save = !needs_activation && f.publications_used;
     let needs_watermarks = !needs_activation && f.region_peak > 0;
     cc_text(body, "}\n");
     if f.stage_marks > 0 {
@@ -5695,18 +5805,24 @@ fn cc_emit_function(program: Program, out: u8[>..]&, function: i64, function_ind
     if nonlocal { cc_text(body, "g_return_top=g_frame.parent;\n"); }
     if returns && !cc_tuple_channels(p, result_type) && cc_region_width(p, result_type) > 0 && !cc_result_location(p, result_type) { cc_text(body, "memcpy(g_into,(const void*)&g_result,sizeof g_result);\n"); }
     if needs_activation { cc_text(body, "g_activation_leave(&g_activation);\n"); }
-    else if needs_watermarks {
-        cc_text(body, "g_restore_regions(g_base,"); cc_number(body, f.region_peak); cc_text(body, ",g_watermarks);\n");
+    else {
+        if needs_watermarks {
+            cc_text(body, "g_restore_regions(g_base,"); cc_number(body, f.region_peak); cc_text(body, ",g_watermarks);\n");
+        }
+        if needs_pub_save { cc_text(body, "g_publication_top=g_saved_pub;\n"); }
     }
     if returns && !cc_result_indirect(p, result_type) { cc_text(body, "return g_result;\n"); } else { cc_text(body, "return;\n"); }
     cc_sites(p, out, f.sites, layout);
     if (n.flags & (F_RECURSIVE | F_NONLOCAL | F_EXPORT)) != 0 || n.kind == N_FUNCTION_VALUE || f.has_indirect_call || f.indirect.len > 0 || p.unwinding { cc_text(out, "g_stack_check();\n"); }
     if needs_activation {
-        cc_text(out, "GWatermark g_watermarks["); cc_number(out, f.region_peak + 1); cc_text(out, "];GActivation g_activation;\n");
+        cc_text(out, "int64_t g_base=g_region_base;GWatermark g_watermarks["); cc_number(out, f.region_peak + 1); cc_text(out, "];GActivation g_activation;\n");
         cc_text(out, "g_activation_enter(&g_activation,g_base,"); cc_number(out, f.region_peak); cc_text(out, ",g_watermarks);\n");
-    } else if needs_watermarks {
-        cc_text(out, "GWatermark g_watermarks["); cc_number(out, f.region_peak); cc_text(out, "];\n");
-        cc_text(out, "g_mark_regions(g_base,"); cc_number(out, f.region_peak); cc_text(out, ",g_watermarks);\n");
+    } else {
+        if needs_pub_save { cc_text(out, "GPublication *g_saved_pub=g_publication_top;\n"); }
+        if needs_watermarks {
+            cc_text(out, "int64_t g_base=g_region_base;GWatermark g_watermarks["); cc_number(out, f.region_peak); cc_text(out, "];\n");
+            cc_text(out, "g_mark_regions(g_base,"); cc_number(out, f.region_peak); cc_text(out, ",g_watermarks);\n");
+        }
     }
     if f.stage_marks > 0 {
         cc_text(out, "GRegion *volatile g_stage_regions["); cc_number(out, f.stage_marks); cc_text(out, "]={0};unsigned char *volatile g_stage_tops[");
@@ -5783,6 +5899,7 @@ fn cc_emit_export(p: Program&, out: u8[>..]&, function: i64, needs_env: const bo
     if p.c_host { cc_text(out, "if(!g_initialized)gs_panic(\"goose_init must be called before exported functions\");\n"); }
     cc_text(out, "g_in_goose=1;\n");
     if !p.c_host { cc_text(out, "g_initialize();\n"); }
+    cc_text(out, "int64_t g_saved_base=g_region_base;g_region_base=g_global_regions;\n");
     let direct_return = !return_slice && !cc_result_indirect(p, result) && cc_kind(p, result) != TY_VOID;
     if return_slice {
         cc_text(out, "if(!gs_export_len){g_in_goose=0;gs_panic(\"exported slice length pointer is null\");}\n");
@@ -5800,21 +5917,24 @@ fn cc_emit_export(p: Program&, out: u8[>..]&, function: i64, needs_env: const bo
         if cc_region_width(p, result) > 0 { cc_fail(p, function, "c: exported owning results need a caller destination"); }
     }
     cc_id(out, "g_fn", function);
-    if needs_env[function] { cc_text(out, "(NULL,g_global_regions"); } else { cc_text(out, "(g_global_regions"); }
+    var has_arg = false;
+    cc_text(out, "(");
+    if needs_env[function] { cc_text(out, "NULL"); has_arg = true; }
     if !return_slice {
-        if cc_tuple_channels(p, result) { cc_text(out, ","); cc_id(out, "g_export_channels", function); }
-        else if cc_result_indirect(p, result) { cc_text(out, ",&"); cc_id(out, "g_export_result", function); }
+        if cc_tuple_channels(p, result) { if has_arg { cc_text(out, ","); } cc_id(out, "g_export_channels", function); has_arg = true; }
+        else if cc_result_indirect(p, result) { if has_arg { cc_text(out, ","); } cc_text(out, "&"); cc_id(out, "g_export_result", function); has_arg = true; }
     }
     var param = n.first;
     while param >= 0 {
-        cc_text(out, ",");
+        if has_arg { cc_text(out, ","); }
         let pty = p.nodes[param].type_id;
         if cc_kind(p, pty) == TY_REF { cc_text(out, "g_ref((void*)"); cc_id(out, "g_s", p.nodes[param].symbol); cc_text(out, ")"); }
         else if cc_kind(p, pty) == TY_SLICE { cc_text(out, "(GSlice){g_ref("); cc_id(out, "g_s", p.nodes[param].symbol); cc_text(out, ".data),"); cc_id(out, "g_s", p.nodes[param].symbol); cc_text(out, ".len}"); }
         else { if cc_indirect(p, pty) { cc_text(out, "&"); } cc_id(out, "g_s", p.nodes[param].symbol); }
+        has_arg = true;
         param = p.nodes[param].next;
     }
-    cc_text(out, ");g_in_goose=0;");
+    cc_text(out, ");g_region_base=g_saved_base;g_in_goose=0;");
     if return_slice {
         cc_text(out, "*gs_export_len=g_export_slice.len;return (const uint8_t*)g_address(g_export_slice.base);");
     } else if cc_result_indirect(p, result) {
@@ -6128,7 +6248,7 @@ fn cc_emit_init_chunk(p: Program&, mid_out: u8[>..]&, chunks_out: u8[>..]&, offs
     cc_id(mid_out, "G_FN void g_init_chunk_", chunk_id); cc_text(mid_out, "(int64_t g_base);\n");
     offsets.push(chunks_out.len);
     cc_text(chunks_out, "#if G_IN_UNIT(   )\nGS_COLD_INIT G_FN void "); cc_id(chunks_out, "g_init_chunk_", chunk_id);
-    cc_text(chunks_out, "(int64_t g_base){\nGWatermark g_watermarks["); cc_number(chunks_out, cf.region_peak + 1);
+    cc_text(chunks_out, "(int64_t g_base){\ng_region_base=g_base;GWatermark g_watermarks["); cc_number(chunks_out, cf.region_peak + 1);
     cc_text(chunks_out, "];GActivation g_activation;\ng_activation_enter(&g_activation,g_base,"); cc_number(chunks_out, cf.region_peak);
     cc_text(chunks_out, ",g_watermarks);\n"); cc_sites(p, chunks_out, cf.sites, layout);
     chunks_out.append(cf.out); cc_text(chunks_out, "g_activation_leave(&g_activation);}\n");
@@ -6180,7 +6300,7 @@ fn cc_split_emit_pool_origin(p: Program&, out: u8[>..]&, sym: i64, definition: b
     cc_id(out, "static GRef g_pool_origin_", sym); cc_text(out, "(void)");
     if !definition { cc_text(out, ";\n"); return; }
     cc_text(out, "{GRef base=g_ref(&"); cc_id(out, "g_s", sym); cc_text(out, ");\n");
-    var array = p.symbols[sym].type_id;
+    var array: i64 = p.symbols[sym].type_id;
     while cc_kind(p, array) == TY_REF { cc_text(out, "memcpy(&base,g_address(base),sizeof base);\n"); array = p.types[array].element; }
     cc_text(out, "return (GRef)((uintptr_t)g_element(base,"); cc_array_args(p, out, array); cc_text(out, ",0,1)-(uintptr_t)1);}\n");
 }
@@ -6189,7 +6309,7 @@ fn cc_split_emit_image_bound(p: Program&, out: u8[>..]&, sym: i64, definition: b
     out.format("static int64_t g_image_bound_", sym, "(void)");
     if !definition { out.append(";\n"); return; }
     out.format("{GRef base=g_ref(&g_s", sym, ");\n");
-    var array = p.symbols[sym].type_id; var direct = true;
+    var array: i64 = p.symbols[sym].type_id; var direct = true;
     while cc_kind(p, array) == TY_REF { out.append("memcpy(&base,g_address(base),sizeof base);\n"); array = p.types[array].element; direct = false; }
     if direct && cc_image_type(p, array) { out.append("base=g_ref(((GImage*)g_address(base))->base);\n"); }
     out.append("return g_len(base,"); ci_array_args(p, out, array); out.append(");}\n");
@@ -6222,16 +6342,16 @@ fn cc_split_assemble_unit(p: Program&, tbl: const CcSplitTable&, st: CcSplitUnit
     for target in st.thunks {
         raw.clear();
         cc_text(raw, "static void g_cpool_thunk_"); cc_number(raw, target);
-        cc_text(raw, "(int64_t g_base,const void *g_raw,int64_t g_begin,int64_t g_end){const GPoolCall2 *g_call=(const GPoolCall2*)g_raw;g_fn");
-        cc_number(raw, target); cc_text(raw, "(g_base,g_call->ctx,g_call->out,g_begin,g_end);}\n");
+        cc_text(raw, "(int64_t g_base,const void *g_raw,int64_t g_begin,int64_t g_end){int64_t g_sb=g_region_base;g_region_base=g_base;const GPoolCall2 *g_call=(const GPoolCall2*)g_raw;g_fn");
+        cc_number(raw, target); cc_text(raw, "(g_call->ctx,g_call->out,g_begin,g_end);g_region_base=g_sb;}\n");
         cc_split_rewrite(p, tbl, st, raw, 0, raw.len, thunks_out, false);
     }
     cc_split_sort_by_u64(st.ov_thunks, tbl.fn_stable, sort_tmp);
     for target in st.ov_thunks {
         raw.clear();
         cc_text(raw, "static void g_cpool_ov_thunk_"); cc_number(raw, target);
-        cc_text(raw, "(int64_t g_base,GRef g_ctx,GRef g_out){g_fn");
-        cc_number(raw, target); cc_text(raw, "(g_base,g_ctx,g_out);}\n");
+        cc_text(raw, "(int64_t g_base,GRef g_ctx,GRef g_out){int64_t g_sb=g_region_base;g_region_base=g_base;g_fn");
+        cc_number(raw, target); cc_text(raw, "(g_ctx,g_out);g_region_base=g_sb;}\n");
         cc_split_rewrite(p, tbl, st, raw, 0, raw.len, thunks_out, false);
     }
 
@@ -6687,12 +6807,12 @@ fn generate_c_impl(p: Program&, out: u8[>..]&, split_dir: const u8[:], requested
                 emitted_thunks.push(target);
                 if cc_parallel_is_overlap(p, node) {
                     cc_text(mid_out, "static void g_cpool_ov_thunk_"); cc_number(mid_out, target);
-                    cc_text(mid_out, "(int64_t g_base,GRef g_ctx,GRef g_out){g_fn");
-                    cc_number(mid_out, target); cc_text(mid_out, "(g_base,g_ctx,g_out);}\n");
+                    cc_text(mid_out, "(int64_t g_base,GRef g_ctx,GRef g_out){int64_t g_sb=g_region_base;g_region_base=g_base;g_fn");
+                    cc_number(mid_out, target); cc_text(mid_out, "(g_ctx,g_out);g_region_base=g_sb;}\n");
                 } else {
                     cc_text(mid_out, "static void g_cpool_thunk_"); cc_number(mid_out, target);
-                    cc_text(mid_out, "(int64_t g_base,const void *g_raw,int64_t g_begin,int64_t g_end){const GPoolCall2 *g_call=(const GPoolCall2*)g_raw;g_fn");
-                    cc_number(mid_out, target); cc_text(mid_out, "(g_base,g_call->ctx,g_call->out,g_begin,g_end);}\n");
+                    cc_text(mid_out, "(int64_t g_base,const void *g_raw,int64_t g_begin,int64_t g_end){int64_t g_sb=g_region_base;g_region_base=g_base;const GPoolCall2 *g_call=(const GPoolCall2*)g_raw;g_fn");
+                    cc_number(mid_out, target); cc_text(mid_out, "(g_call->ctx,g_call->out,g_begin,g_end);g_region_base=g_sb;}\n");
                 }
             }
         }
@@ -6850,7 +6970,7 @@ fn generate_c_impl(p: Program&, out: u8[>..]&, split_dir: const u8[:], requested
     var worker_bound = 0; if threads { worker_bound = bound + snapshots; }
     if parallel_pool && bound > worker_bound { worker_bound = bound; }
     cc_number(tail_out, worker_bound);
-    cc_text(tail_out, ");int64_t g_base=g_global_regions;\n");
+    cc_text(tail_out, ");int64_t g_base=g_global_regions;g_region_base=g_base;\n");
     if parallel_pool { cc_text(tail_out, "g_cpool_init("); cc_number(tail_out, worker_bound); cc_text(tail_out, ");\n"); }
     if threads { cc_text(tail_out, "gs_gl=&g_main_globals;\n"); cc_thread_emit_queue_ops(tail_out, queue_keys, 1); }
     cc_text(tail_out, "GWatermark g_watermarks["); cc_number(tail_out, f.region_peak + 1); cc_text(tail_out, "];GActivation g_activation;\n");
@@ -6865,8 +6985,8 @@ fn generate_c_impl(p: Program&, out: u8[>..]&, split_dir: const u8[:], requested
         cc_text(tail_out, "void goose_init(int argc,char **argv){if(g_initialized)return;g_argc=argc;g_argv=argv;g_in_goose=1;g_initialize();");
         if p.entry >= 0 && cc_emittable(p, p.entry) {
             cc_id(tail_out, "g_fn", p.entry);
-            if needs_env[p.entry] { cc_text(tail_out, "(NULL,g_global_regions);"); }
-            else { cc_text(tail_out, "(g_global_regions);"); }
+            if needs_env[p.entry] { cc_text(tail_out, "(NULL);"); }
+            else { cc_text(tail_out, "();"); }
         }
         cc_text(tail_out, "g_in_goose=0;}\n");
         if p.shared { cc_text(tail_out, "#ifdef _WIN32\n__declspec(dllexport)\n#endif\n"); }
@@ -6882,8 +7002,8 @@ fn generate_c_impl(p: Program&, out: u8[>..]&, split_dir: const u8[:], requested
             let result = cc_function_result(p, p.entry);
             if cc_kind(p, result) == TY_INT { cc_text(tail_out, "int g_rc=(int)"); }
             cc_id(tail_out, "g_fn", p.entry);
-            if needs_env[p.entry] { cc_text(tail_out, "(NULL,g_global_regions);"); }
-            else { cc_text(tail_out, "(g_global_regions);"); }
+            if needs_env[p.entry] { cc_text(tail_out, "(NULL);"); }
+            else { cc_text(tail_out, "();"); }
             if cc_kind(p, result) == TY_INT { cc_text(tail_out, "g_in_goose=0;return g_rc;"); }
             else { cc_text(tail_out, "g_in_goose=0;return 0;"); } cc_text(tail_out, "}\n");
         }
@@ -7177,16 +7297,17 @@ fn cc_token_location(p: Program&, out: u8[>..]&, token: i64, layout: const CcEmi
 // The trailing argument of a call at node into a located function (upstream
 // CodeGen::CallerLoc): from a library line of a located function its own
 // g_at, else the call's place, an entry of the caller's g_sites (cc_sites).
-fn cc_call_location(p: Program&, f: CcBody&, node: i64) {
+fn cc_call_location(p: Program&, f: CcBody&, node: i64, has_arg: bool) {
     let token = location_token(p, node);
-    if f.function >= 0 && (p.nodes[f.function].flags & F_LOCATED) != 0 && library_token(p, token) { cc_text(f.out, ",g_at"); return; }
+    if has_arg { cc_text(f.out, ","); }
+    if f.function >= 0 && (p.nodes[f.function].flags & F_LOCATED) != 0 && library_token(p, token) { cc_text(f.out, "g_at"); return; }
     var index = -1;
     for site, i in f.sites {
         if site == token { index = i; break; }
         if site >= 0 && token >= 0 && p.tokens[site].source == p.tokens[token].source && p.tokens[site].line == p.tokens[token].line { index = i; break; }
     }
     if index < 0 { index = f.sites.len; f.sites.push(token); }
-    cc_text(f.out, ",&g_sites["); cc_number(f.out, index); cc_text(f.out, "]");
+    cc_text(f.out, "&g_sites["); cc_number(f.out, index); cc_text(f.out, "]");
 }
 // A body's call places, which a callee reads only on a failing path.
 fn cc_sites(p: Program&, out: u8[>..]&, sites: const i64[:], layout: const CcEmitLayout&) {
@@ -7223,7 +7344,7 @@ recursive fn cc_cast(p: Program&, f: CcBody&, node: i64) -> i64 {
         let fixed = type_index_length(p, target_type); var length = -1;
         if fixed >= 0 { length = cc_temp(p, f, TYPE_I64); cc_set(f, length); cc_number(f.out, fixed); }
         else {
-            var owner = cc_symbol_ref(p, f, symbol, node); var owner_type = p.symbols[symbol].type_id;
+            var owner = cc_symbol_ref(p, f, symbol, node); var owner_type: i64 = p.symbols[symbol].type_id;
             while cc_kind(p, owner_type) == TY_REF { owner = cc_load(p, f, owner, owner_type); owner_type = p.types[owner_type].element; }
             length = cc_temp(p, f, TYPE_I64); cc_set(f, length); cc_text(f.out, "g_len("); cc_id(f.out, "g_v", owner);
             cc_text(f.out, ","); cc_array_args(p, f.out, owner_type, false); cc_text(f.out, ")");

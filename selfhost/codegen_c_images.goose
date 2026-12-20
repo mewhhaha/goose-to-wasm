@@ -409,7 +409,7 @@ fn cc_index_lengths(p: Program&, out: u8[>..]&, used_types: const i32[:], defini
         if !definitions { out.append(";\n"); continue; }
         let fixed = type_index_length(p, tid);
         if fixed >= 0 { out.format("{return ", fixed, ";}\n"); continue; }
-        out.format("{GRef base=g_ref(&g_s", t.pool, ");\n"); var array = p.symbols[t.pool].type_id; var direct = true;
+        out.format("{GRef base=g_ref(&g_s", t.pool, ");\n"); var array: i64 = p.symbols[t.pool].type_id; var direct = true;
         while cc_kind(p, array) == TY_REF { out.append("memcpy(&base,g_address(base),sizeof base);\n"); array = p.types[array].element; direct = false; }
         if direct && cc_image_type(p, array) { out.append("base=g_ref(((GImage*)g_address(base))->base);\n"); }
         out.append("return g_len(base,"); ci_array_args(p, out, array); out.append(");}\n");
