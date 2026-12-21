@@ -362,14 +362,14 @@ let PARSE_PHASE_PARSE: i64 = 0;
 let PARSE_PHASE_INSTALL: i64 = 1;
 let PARSE_PHASE_ABORT: i64 = 2;
 let PARSE_SPMD_MAX_FILES: i64 = 1024;
-let PARSE_SPMD_IDENT_SLOTS: i64 = 16384;
-let PARSE_SPMD_IDENT_CAP: i64 = 12000;
-let PARSE_SPMD_IMPORT_CAP: i64 = 512;
-let PARSE_SPMD_IMPORT_BYTES: i64 = 65536;
+let PARSE_SPMD_IDENT_CAP: i64 = 8192;
+let PARSE_SPMD_IMPORT_CAP: i64 = 128;
+let PARSE_SPMD_IMPORT_BYTES: i64 = 8192;
 
 struct ParseUniqueIdent {
+    packed: u64 = 0, canonical: u64 = 0,
     rel_start: i32 = 0, rel_end: i32 = 0,
-    hash: u32 = 0, canonical: u64 = 0,
+    hash: u32 = 0,
 }
 struct ParseImportRec {
     path_start: i32 = 0, path_len: i32 = 0, tok_offset: i32 = 0,
@@ -413,6 +413,7 @@ struct ParseSpmdCtx {
     round_end: i64&,
     last_source: i64&,
     dfs_files: i64[>..]&,
+    claim_order: i32[>..]&,
 }
 
 fn source_spmd_resolve_import(file_dir: const u8[:], file_library: bool,
@@ -452,6 +453,32 @@ fn source_spmd_grow_metadata(ctx: const ParseSpmdCtx&) {
     gp_grow_u8(ctx.import_bytes, count * PARSE_SPMD_IMPORT_BYTES);
 }
 
+// Order files in [r0..r1) by descending byte size so the largest translation
+// units start immediately at t=0 across all worker counts.
+fn source_spmd_order_round(ctx: const ParseSpmdCtx&, r0: i64, r1: i64) {
+    let n = r1 - r0;
+    var sizes: i64[>..] = [];
+    for fi in r0..r1 {
+        let f = ctx.files[fi];
+        let path = ctx.path_pool[f.path_start..f.path_start + f.path_len];
+        sizes.push(gp_file_size(path));
+        ctx.claim_order.push(fi as i32);
+    }
+    if n <= 1 { return; }
+    for i in 1..n {
+        let key_sz = sizes[i];
+        let key_fi = ctx.claim_order[r0 + i];
+        var j = i - 1;
+        while j >= 0 && sizes[j] < key_sz {
+            sizes[j + 1] = sizes[j];
+            ctx.claim_order[r0 + j + 1] = ctx.claim_order[r0 + j];
+            j -= 1;
+        }
+        sizes[j + 1] = key_sz;
+        ctx.claim_order[r0 + j + 1] = key_fi;
+    }
+}
+
 fn source_spmd_midpoint(ctx: const ParseSpmdCtx&) {
     let r0 = ctx.round_start;
     let r1 = ctx.round_end;
@@ -489,6 +516,7 @@ fn source_spmd_midpoint(ctx: const ParseSpmdCtx&) {
     }
     if next_round_added {
         source_spmd_grow_metadata(ctx);
+        source_spmd_order_round(ctx, r1, ctx.files.len);
         ctx.round_start = r1;
         ctx.round_end = ctx.files.len;
         ctx.phase = PARSE_PHASE_PARSE;
@@ -584,9 +612,8 @@ fn source_spmd_merge_idents(ctx: const ParseSpmdCtx&) {
             let entry = ctx.ident_slab[u];
             let start = f.p_text_base + entry.rel_start as i64;
             let length = (entry.rel_end - entry.rel_start) as i64;
-            let packed, h = ident_hash_pack(p.text[start..start + length]);
-            let meta = if length > 0 && length <= 8 && packed != 0 { intern_ident_short(p, start, length, packed, h) }
-                       else { intern_ident_long(p, start, length, h) };
+            let meta = if length > 0 && length <= 8 && entry.packed != 0 { intern_ident_short(p, start, length, entry.packed, entry.hash) }
+                       else { intern_ident_long(p, start, length, entry.hash) };
             ctx.ident_slab[u].canonical = meta;
         }
     }
@@ -624,7 +651,6 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
         dump_ir: ctx.p.dump_ir, region_profile: w_region_profile, idents: w_idents,
         cache_probes: w_cache_probes, cache_probe_text: w_cache_probe_text, coro: w_coro,
     };
-    var w_htab: i32[>..] = [];
     var imp_name: u8[>..] = [];
     var file_dir: u8[>..] = [];
     var resolved: u8[>..] = [];
@@ -645,9 +671,10 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
             if worker_count > 1 {
                 let slot = gp_spmd_claim(r1 - r0);
                 if slot < 0 { break; }
-                file = r0 + slot;
+                file = ctx.claim_order[r0 + slot] as i64;
             } else {
                 if serial >= r1 { break; }
+                file = ctx.claim_order[serial] as i64;
                 serial++;
             }
             owned.push(file);
@@ -668,7 +695,10 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
             let w_tok_off = w_tokens.len;
             let w_node_off = w_nodes.len;
             local.saw_inline_checkfree = false;
-            lex_source(local, w_src, f.library, false);
+            w_idents.entries.clear();
+            for si in 0..w_idents.slots.len { w_idents.slots[si] = IdentHashSlot {}; }
+            local.ident_count = 0;
+            lex_source(local, w_src, f.library, true);
             var ok = w_diagnostics.len == 0;
             var root: i64 = -1; var has_expansion = false;
             if ok {
@@ -740,54 +770,23 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
                 continue;
             }
 
-            // A slot packs the file's tag and its one-based unique index.
-            // File indices are monotonic within the wave, even across rounds.
-            let tag = ((file + 1) * PARSE_SPMD_IDENT_SLOTS) as i32;
-            if w_htab.len == 0 { w_htab.resize(PARSE_SPMD_IDENT_SLOTS, 0); }
-            let table: i32[:] = w_htab;
-            let ident_start = file * PARSE_SPMD_IDENT_CAP;
-            let idents: ParseUniqueIdent[:] = ctx.ident_slab[ident_start..ident_start + PARSE_SPMD_IDENT_CAP];
-            let tokens: Token[:] = w_tokens[w_tok_off..];
-            let text: const u8[:] = w_text;
-            var u_count: i64 = 0;
-            for tk in 0..tokens.len {
-                let tok: Token& = tokens[tk];
-                if tok.kind != T_IDENT { continue; }
-                let h = tok.integer as u32;
-                let tstart = tok.start;
-                let tend = tok.end;
-                let tlen = tend - tstart;
-                var slot = (h as i64) & (PARSE_SPMD_IDENT_SLOTS - 1);
-                loop {
-                    let entry = table[slot];
-                    if entry <= tag {
-                        if u_count >= idents.len { ok = false; break; }
-                        idents[u_count] = ParseUniqueIdent {
-                            rel_start: (tstart - w_text_start) as i32,
-                            rel_end: (tend - w_text_start) as i32,
-                            hash: h,
-                        };
-                        table[slot] = tag + u_count as i32 + 1;
-                        tok.text_start = u_count as i32;
-                        u_count += 1;
-                        break;
-                    }
-                    let u = (entry - tag - 1) as i64;
-                    let ent = idents[u];
-                    if ent.hash == h && (ent.rel_end - ent.rel_start) as i64 == tlen {
-                        let rs = w_text_start + ent.rel_start as i64;
-                        if same_bytes(text[rs..rs + tlen], text[tstart..tend]) {
-                            tok.text_start = u as i32;
-                            break;
-                        }
-                    }
-                    slot = (slot + 1) & (PARSE_SPMD_IDENT_SLOTS - 1);
-                }
-                if !ok { break; }
-            }
-            if !ok {
+            // Copy this file's already-deduplicated identifiers into its slab slice.
+            let u_count = w_idents.entries.len;
+            if u_count > PARSE_SPMD_IDENT_CAP {
                 ctx.files[file].status = PARSE_SPMD_FALLBACK;
                 continue;
+            }
+            let ident_start = file * PARSE_SPMD_IDENT_CAP;
+            let idents: ParseUniqueIdent[:] = ctx.ident_slab[ident_start..ident_start + u_count];
+            for u in 0..u_count {
+                let ent: const IdentEntry& = w_idents.entries[u];
+                let rs = (ent.start as i64 - w_text_start) as i32;
+                idents[u] = ParseUniqueIdent {
+                    packed: ent.packed,
+                    rel_start: rs,
+                    rel_end: rs + ent.length,
+                    hash: ent.hash,
+                };
             }
             ctx.files[file].raw_len = raw_len;
             ctx.files[file].w_text_start = w_text_start;
@@ -864,7 +863,7 @@ fn source_spmd_install_tokens(ctx: const ParseSpmdCtx&, f: const ParseSpmdFile&,
         dt.start = (dt.start + delta_text) as i32;
         dt.end = (dt.end + delta_text) as i32;
         if dt.kind == T_IDENT {
-            let meta = idents[dt.text_start].canonical;
+            let meta = idents[dt.text_start - 1].canonical;
             dt.text_start = (meta & 0xffffffff) as i32;
             dt.flags = ((meta >> 32) as u8) | (dt.flags & TOK_LIB);
         } else if dt.text_start != 0 {
@@ -884,11 +883,12 @@ fn source_parse_wave_spmd(p: Program&, pending: SourceRequest[>..]&, seen: Sourc
     var import_slab: ParseImportRec[>..] = [];
     var import_bytes: u8[>..] = [];
     var dfs_files: i64[>..] = [];
+    var claim_order: i32[>..] = [];
     var phase: i64 = PARSE_PHASE_PARSE;
     var round_start: i64 = 0;
     var round_end: i64 = 0;
     var participants: i64 = p.jobs;
-    if participants > 16 { participants = 16; }
+    if participants > 8 { participants = 8; }
     if !gp_native_available() { participants = 1; }
     var root_dir: u8[>..] = []; source_directory(root, root_dir);
     var stdlib_buf: u8[>..] = []; stdlib_buf.append(stdlib);
@@ -899,7 +899,7 @@ fn source_parse_wave_spmd(p: Program&, pending: SourceRequest[>..]&, seen: Sourc
         path_pool: path_pool, files: files,
         ident_slab: ident_slab, import_slab: import_slab, import_bytes: import_bytes,
         phase: phase, round_start: round_start, round_end: round_end, last_source: last_source,
-        dfs_files: dfs_files,
+        dfs_files: dfs_files, claim_order: claim_order,
     };
     var at = pending.len;
     while at > 0 {
@@ -912,10 +912,11 @@ fn source_parse_wave_spmd(p: Program&, pending: SourceRequest[>..]&, seen: Sourc
     }
     if files.len < 2 { return false; }
     source_spmd_grow_metadata(ctx);
+    source_spmd_order_round(ctx, 0, files.len);
     round_end = files.len;
     var worker_slots: i64[>..] = [];
     worker_slots.resize(participants, 0);
-    gp_parse_spmd_dispatch(p.jobs, ctx, worker_slots[..]);
+    gp_parse_spmd_dispatch(participants, ctx, worker_slots[..]);
     if phase != PARSE_PHASE_INSTALL { return false; }
     pending.clear();
     // The workers leave expansion binding to this serial pass over final IDs.

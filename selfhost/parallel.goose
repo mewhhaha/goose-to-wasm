@@ -21,6 +21,12 @@ fn gp_spmd_claim(total: i64) -> i64 {
     return -1;
 }
 
+fn gp_overlap_wait_copied() {}
+
+fn gp_file_size(path: const u8[:]) -> i64 {
+    return 0;
+}
+
 fn gp_grow_tokens(arr: Token[>..]&, new_len: i64) {
     while arr.len < new_len { arr.push(Token {}); }
 }

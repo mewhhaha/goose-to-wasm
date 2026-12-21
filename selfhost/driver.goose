@@ -2402,7 +2402,7 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
     var node_extra_slots: i32[>..] = []; node_extra_slots.append(ctx.node_extra_slots);
     var node_extra_direct: i32[>..] = []; node_extra_direct.append(ctx.node_extra_direct);
     var node_extras: NodeExtra[>..] = []; node_extras.append(ctx.node_extras);
-    var inline_sites: InlineSite[>..] = []; inline_sites.append(ctx.inline_sites);
+    var inline_sites: InlineSite[>..] = []; if ctx.inline_sites.len > 0 { inline_sites.append(ctx.inline_sites); }
     var messages: u8[>..] = [];
     var type_buckets: TypeBucket[>..] = []; var type_links: TypeLink[>..] = [];
     var type_scan_marks: i64[>..] = []; var type_holds: i64[>..] = [];

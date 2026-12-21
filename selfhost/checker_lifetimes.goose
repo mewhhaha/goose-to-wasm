@@ -1,5 +1,6 @@
 import model;
 import cache;
+import parallel;
 
 // Provenance is a property of an evaluated value, not of its syntax. All
 // links are stable arena IDs; recursive visits borrow the arenas below.
@@ -16650,6 +16651,7 @@ fn check_lifetimes_full(p: Program&, scope_parent: const i64[>..]&, scope_depth:
         return;
     }
     if res == 3 {
+        gp_overlap_wait_copied();
         p.nodes.resize(nodes); p.types.resize(types); p.type_holds.resize(holds);
         p.diagnostics.clear(); p.messages.resize(messages);
         p.life_isl_hits = 0; p.life_isl_total = 0;
@@ -16660,11 +16662,13 @@ fn check_lifetimes_full(p: Program&, scope_parent: const i64[>..]&, scope_depth:
         }
     }
     if res == 1 {
+        gp_overlap_wait_copied();
         p.nodes.resize(nodes); p.types.resize(types); p.type_holds.resize(holds);
         p.diagnostics.clear(); p.messages.resize(messages);
         p.life_isl_hits = 0; p.life_isl_total = 0;
         res = life_check_attempt(p, scope_parent, scope_depth, scope_functions, pool_references, false, false, true, fp_hex, canon_to_sym, sym_to_canon);
         if res == 3 {
+            gp_overlap_wait_copied();
             p.nodes.resize(nodes); p.types.resize(types); p.type_holds.resize(holds);
             p.diagnostics.clear(); p.messages.resize(messages);
             p.life_isl_hits = 0; p.life_isl_total = 0;
@@ -16677,6 +16681,7 @@ fn check_lifetimes_full(p: Program&, scope_parent: const i64[>..]&, scope_depth:
     }
     // Standalone parameters append synthetic nodes and types. Discard them and
     // any diagnostics from this attempt before rebuilding full class summaries.
+    gp_overlap_wait_copied();
     p.nodes.resize(nodes); p.types.resize(types); p.type_holds.resize(holds);
     p.diagnostics.clear(); p.messages.resize(messages);
     p.life_isl_hits = 0; p.life_isl_total = 0;
@@ -26889,6 +26894,7 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
         life_compute_fingerprint(p, l, standalone, local_pool_refs, omit_reads, orig_type_count,
                                  fn_has_nested[..], fp_hex, canon_to_sym, sym_to_canon);
         if want_disk_life {
+            gp_overlap_wait_copied();
             let cdir = p.cache_probe_text[p.cache_dir_start..p.cache_dir_start + p.cache_dir_len];
             if cache_try_load_life(p, cdir, fp_hex, canon_to_sym) {
                 for idx in 0..p.symbols.len {
@@ -27058,6 +27064,7 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
         return 1;
     }
     if p.diagnostics.len == 0 {
+        gp_overlap_wait_copied();
         for pid in l.pool_check_nodes { p.nodes[pid].flags |= F_POOL_CHECK; }
         life_export_provenance(p, l);
         if ws_life_want_capture && !full && ws_life_fn_fps.len > 0 { ws_life_finalize_capture(p, l, omit_reads, fn_has_nested[..]); }

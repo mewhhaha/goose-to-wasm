@@ -5438,10 +5438,15 @@ fn cc_parallel_builtin_kind(p: Program&, function: i64, needs_env: const bool[:]
         if same_bytes(name, "gp_overlap_copied") && cc_kind(p, result) == TY_VOID { return 16; }
         if same_bytes(name, "gp_overlap_wait") && result == TYPE_BOOL { return 17; }
         if same_bytes(name, "gp_overlap_drop_stashed") && cc_kind(p, result) == TY_VOID { return 21; }
+        if same_bytes(name, "gp_overlap_wait_copied") && cc_kind(p, result) == TY_VOID { return 23; }
         return 0;
     }
     if result == TYPE_I64 && p.nodes[n.first].next < 0 && p.nodes[n.first].type_id == TYPE_I64 && same_bytes(name, "gp_spmd_claim") {
         return 22;
+    }
+    if result == TYPE_I64 && p.nodes[n.first].next < 0 && same_bytes(name, "gp_file_size") {
+        let a = p.nodes[n.first].type_id;
+        if cc_kind(p, a) == TY_SLICE && p.types[a].element == TYPE_U8 { return 24; }
     }
     if result == TYPE_BOOL && p.nodes[n.first].next < 0 {
         let a = p.nodes[n.first].type_id;
@@ -5680,6 +5685,8 @@ fn cc_emit_function(program: Program, out: u8[>..]&, function: i64, function_ind
             else if pb == 20 { cc_text(out, "return g_cpool_overlap_take("); cc_param(p, out, function, 0); cc_text(out, ");"); }
             else if pb == 21 { cc_text(out, "g_cpool_overlap_drop();"); }
             else if pb == 22 { cc_text(out, "return g_cpool_spmd_claim("); cc_param(p, out, function, 0); cc_text(out, ");"); }
+            else if pb == 23 { cc_text(out, "g_cpool_overlap_wait_copied();"); }
+            else if pb == 24 { cc_text(out, "return g_cpool_file_size("); cc_param(p, out, function, 0); cc_text(out, ");"); }
             else {
                 let cname = if pb == 6 { "g_sha256_blocks" } else if pb == 7 { "g_watch_events" } else if pb == 9 { "g_wtime_aot_emit" } else if pb == 10 { "g_watch_write_spliced" } else if pb == 12 { "g_watch_output_matches" } else if pb == 13 { "g_daemon_client" } else if pb == 14 { "g_daemon_serve_next" } else { "g_os_write_atomic" };
                 let argc = if pb == 6 || pb == 13 { 3 } else if pb == 9 { 6 } else if pb == 10 { 8 } else if pb == 12 { 1 } else if pb == 14 { 5 } else { 2 };
@@ -5694,7 +5701,8 @@ fn cc_emit_function(program: Program, out: u8[>..]&, function: i64, function_ind
                 let p0 = n.first; let p1 = p.nodes[p0].next;
                 cc_text(out, "if(g_cpool_overlap_start(g_cpool_ov_thunk_"); cc_number(out, parallel_range);
                 cc_text(out, ","); cc_id(out, "g_s", p.nodes[p0].symbol);
-                cc_text(out, ","); cc_id(out, "g_s", p.nodes[p1].symbol); cc_text(out, "))return 1;\n");
+                cc_text(out, ",sizeof("); cc_type(out, p.types[p.nodes[p0].type_id].element);
+                cc_text(out, "),"); cc_id(out, "g_s", p.nodes[p1].symbol); cc_text(out, "))return 1;\n");
             } else {
                 let p0 = n.first; let p1 = p.nodes[p0].next; let p2 = p.nodes[p1].next;
                 cc_text(out, "if("); cc_id(out, "g_s", p.nodes[p0].symbol); cc_text(out, " > 1 && "); cc_id(out, "g_s", p.nodes[p2].symbol);

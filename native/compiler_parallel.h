@@ -9,8 +9,10 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
+#include <sys/stat.h>
 #else
 #include <pthread.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #endif
 #ifdef __linux__
@@ -333,7 +335,10 @@ static void g_cpool_shutdown_one(GCompilerPool *pool) {
     g_cp_mutex_unlock(&pool->lock);
 }
 
+static void g_cpool_overlap_join_parked(void);
+
 static void g_cpool_shutdown(void) {
+    g_cpool_overlap_join_parked();
     for (int i = 0; i < G_CPOOL_COUNT; i++) {
         g_cpool_shutdown_one(&g_cpools[i]);
     }
@@ -465,27 +470,80 @@ typedef struct {
     int initialized;
     int active;
     int copied;
+    int done;
+    int failed;
+    int release;
+    int parked;
     int64_t tid;
     GOverlapWorkerFn fn;
     GRef ctx;
     GRef out;
+    uint8_t *ctx_buf;
+    size_t ctx_cap;
     uint8_t *stash;
     size_t stash_len;
 } GOverlapState;
 
 G_SHARED GOverlapState g_cpool_overlap;
 
+static int64_t g_cpool_file_size(GSlice path) {
+    if (path.len <= 0 || path.len >= 4096) return 0;
+    char buf[4096];
+    memcpy(buf, g_address(path.base), (size_t)path.len);
+    buf[path.len] = 0;
+#ifdef _WIN32
+    struct _stat64 st;
+    if (_stat64(buf, &st) != 0) return 0;
+    return (int64_t)st.st_size;
+#else
+    struct stat st;
+    if (stat(buf, &st) != 0) return 0;
+    return (int64_t)st.st_size;
+#endif
+}
+
 static void g_cpool_overlap_copied(void) {
     if (!g_cpool_overlap.initialized) return;
     g_cp_mutex_lock(&g_cpool_overlap.lock);
-    g_cpool_overlap.copied = 1;
+#if defined(_MSC_VER) && !defined(__clang__)
+    InterlockedExchange((volatile long *)&g_cpool_overlap.copied, 1);
+#else
+    __atomic_store_n(&g_cpool_overlap.copied, 1, __ATOMIC_RELEASE);
+#endif
     g_cp_cond_broadcast(&g_cpool_overlap.cv);
+    g_cp_mutex_unlock(&g_cpool_overlap.lock);
+}
+
+static void g_cpool_overlap_wait_copied(void) {
+    if (!g_cpool_overlap.initialized || !g_cpool_overlap.active) return;
+#if defined(_MSC_VER) && !defined(__clang__)
+    if (InterlockedCompareExchange((volatile long *)&g_cpool_overlap.copied, 0, 0)) return;
+#else
+    if (__atomic_load_n(&g_cpool_overlap.copied, __ATOMIC_ACQUIRE)) return;
+#endif
+    g_cp_mutex_lock(&g_cpool_overlap.lock);
+    while (!g_cpool_overlap.copied) {
+        g_cp_cond_wait(&g_cpool_overlap.cv, &g_cpool_overlap.lock);
+    }
     g_cp_mutex_unlock(&g_cpool_overlap.lock);
 }
 
 static void g_cpool_overlap_release(void) {
     g_in_goose = 0;
-    g_cpool_overlap_copied();
+    if (g_cpool_overlap.initialized) {
+        g_cp_mutex_lock(&g_cpool_overlap.lock);
+#if defined(_MSC_VER) && !defined(__clang__)
+        InterlockedExchange((volatile long *)&g_cpool_overlap.copied, 1);
+#else
+        __atomic_store_n(&g_cpool_overlap.copied, 1, __ATOMIC_RELEASE);
+#endif
+        if (!g_cpool_overlap.done) {
+            g_cpool_overlap.failed = 1;
+            g_cpool_overlap.done = 1;
+        }
+        g_cp_cond_broadcast(&g_cpool_overlap.cv);
+        g_cp_mutex_unlock(&g_cpool_overlap.lock);
+    }
     g_transfer_drop();
     g_region_pool_release();
 }
@@ -498,54 +556,95 @@ static void g_cpool_overlap_entry(uint8_t *arg) {
     g_in_goose = 1;
     g_cpool_overlap.fn(0, g_cpool_overlap.ctx, g_cpool_overlap.out);
     g_in_goose = 0;
+    g_cp_mutex_lock(&g_cpool_overlap.lock);
+#if defined(_MSC_VER) && !defined(__clang__)
+    InterlockedExchange((volatile long *)&g_cpool_overlap.copied, 1);
+#else
+    __atomic_store_n(&g_cpool_overlap.copied, 1, __ATOMIC_RELEASE);
+#endif
+    g_cpool_overlap.done = 1;
+    g_cp_cond_broadcast(&g_cpool_overlap.cv);
+    while (!g_cpool_overlap.release) {
+        g_cp_cond_wait(&g_cpool_overlap.cv, &g_cpool_overlap.lock);
+    }
+    g_cp_mutex_unlock(&g_cpool_overlap.lock);
+}
+
+static void g_cpool_overlap_join_parked(void) {
+    if (!g_cpool_overlap.initialized || !g_cpool_overlap.parked) return;
+    int64_t tid = g_cpool_overlap.tid;
+    g_cp_mutex_lock(&g_cpool_overlap.lock);
+    g_cpool_overlap.release = 1;
+    g_cp_cond_broadcast(&g_cpool_overlap.cv);
+    g_cp_mutex_unlock(&g_cpool_overlap.lock);
+    g_cpool_overlap.parked = 0;
+    g_cpool_overlap.tid = -1;
+    g_cpool_overlap.stash = NULL;
+    g_cpool_overlap.stash_len = 0;
+    if (tid >= 0) (void)gs_thread_wait(tid, NULL, NULL, "<overlap>", 0);
 }
 
 static void g_cpool_overlap_drop(void) {
-    free(g_cpool_overlap.stash);
     g_cpool_overlap.stash = NULL;
     g_cpool_overlap.stash_len = 0;
 }
 
-static uint8_t g_cpool_overlap_start(GOverlapWorkerFn fn, GRef ctx, GRef out) {
+static uint8_t g_cpool_overlap_start(GOverlapWorkerFn fn, GRef ctx, size_t ctx_size, GRef out) {
     if (!g_cpools[0].initialized || g_cpool_overlap.active) return 0;
     if (!g_cpool_overlap.initialized) {
         g_cp_mutex_init(&g_cpool_overlap.lock);
         g_cp_cond_init(&g_cpool_overlap.cv);
+        g_cpool_overlap.tid = -1;
         g_cpool_overlap.initialized = 1;
     }
+    g_cpool_overlap_join_parked();
     g_cpool_overlap_drop();
+    if (ctx_size > g_cpool_overlap.ctx_cap) {
+        uint8_t *nb = (uint8_t *)realloc(g_cpool_overlap.ctx_buf, ctx_size);
+        if (!nb) return 0;
+        g_cpool_overlap.ctx_buf = nb;
+        g_cpool_overlap.ctx_cap = ctx_size;
+    }
+    memcpy(g_cpool_overlap.ctx_buf, g_address(ctx), ctx_size);
     g_cpool_overlap.active = 1;
     g_cpool_overlap.copied = 0;
+    g_cpool_overlap.done = 0;
+    g_cpool_overlap.failed = 0;
+    g_cpool_overlap.release = 0;
+    g_cpool_overlap.parked = 1;
     g_cpool_overlap.fn = fn;
-    g_cpool_overlap.ctx = ctx;
+    g_cpool_overlap.ctx = g_ref(g_cpool_overlap.ctx_buf);
     g_cpool_overlap.out = out;
     int dummy = 0;
     g_cpool_overlap.tid = gs_thread_start(
         g_worker_run, g_cpool_overlap_release, g_cpool_overlap_entry,
         &dummy, (int64_t)sizeof dummy, 1);
-    g_cp_mutex_lock(&g_cpool_overlap.lock);
-    while (!g_cpool_overlap.copied) {
-        g_cp_cond_wait(&g_cpool_overlap.cv, &g_cpool_overlap.lock);
-    }
-    g_cp_mutex_unlock(&g_cpool_overlap.lock);
     return 1;
 }
 
 static uint8_t g_cpool_overlap_wait(void) {
     if (!g_cpool_overlap.active) return 0;
-    int64_t tid = g_cpool_overlap.tid;
+    g_cp_mutex_lock(&g_cpool_overlap.lock);
+    while (!g_cpool_overlap.done) {
+        g_cp_cond_wait(&g_cpool_overlap.cv, &g_cpool_overlap.lock);
+    }
+    int failed = g_cpool_overlap.failed;
+    g_cp_mutex_unlock(&g_cpool_overlap.lock);
     g_cpool_overlap.active = 0;
-    g_cpool_overlap.tid = -1;
-    return gs_thread_wait(tid, NULL, NULL, "<overlap>", 0);
+    if (failed) {
+        int64_t tid = g_cpool_overlap.tid;
+        g_cpool_overlap.parked = 0;
+        g_cpool_overlap.tid = -1;
+        if (tid >= 0) (void)gs_thread_wait(tid, NULL, NULL, "<overlap>", 0);
+        return 0;
+    }
+    return 1;
 }
 
 static uint8_t g_cpool_overlap_stash(GSlice bytes) {
     g_cpool_overlap_drop();
     if (bytes.len <= 0) return 0;
-    uint8_t *buf = (uint8_t *)malloc((size_t)bytes.len);
-    if (!buf) return 0;
-    memcpy(buf, g_address(bytes.base), (size_t)bytes.len);
-    g_cpool_overlap.stash = buf;
+    g_cpool_overlap.stash = g_address(bytes.base);
     g_cpool_overlap.stash_len = (size_t)bytes.len;
     return 1;
 }
