@@ -2300,7 +2300,9 @@ fn cc_emit_store(p: Program&, out: u8[>..]&, id: i64) {
     if cc_self_run(p, id) { out.format("static void g_store_", id, "(GRef p,g_t", id, " v){g_run_land((GRunRoot*)g_address(p),&v,g_self_skip_", p.types[id].element, ");}\n"); return; }
 
     let t: const Type& = p.types[id]; let width = cc_region_width(p, id);
-    cc_text(out, "static void "); cc_helper_name(p, out, "g_store_", id); cc_text(out, "(GRef p,"); cc_helper_value(p, out, id, "v"); cc_text(out, "){\n"); cc_helper_alias(p, out, id, "v");
+    cc_text(out, "static void "); cc_helper_name(p, out, "g_store_", id); cc_text(out, "(GRef p,"); cc_helper_value(p, out, id, "v"); cc_text(out, "){\n");
+    cc_helper_alias(p, out, id, "v");
+    defer { cc_helper_alias(p, out, id, "v", true); }
     if root_struct_type(p, id) { cc_text(out, "if(memcmp(g_address(p),&v,sizeof v))g_panic(\"root descriptor cannot be copied\");}\n"); return; }
     if cc_image_type(p, id) { cc_text(out, "g_image_copy_into(p,v);}\n"); return; }
     if t.kind == TY_INT && t.storage != 0 { cc_text(out, "gs_zig_write(g_address(p),v);}\n"); return; }
@@ -2315,7 +2317,7 @@ fn cc_emit_store(p: Program&, out: u8[>..]&, id: i64) {
         if (t.flags & TF_OPTIONAL) != 0 { cc_text(out, "1"); } else { cc_text(out, "0"); }
         cc_text(out, ","); cc_relative_origin(p, out, id); cc_text(out, ",\"<native>\",0);}\n"); return;
     }
-    if !cc_needs_clone(p, id, 0) { cc_text(out, "g_move_bytes(g_address(p),&v,sizeof v);}\n"); cc_helper_alias(p, out, id, "v", true); return; }
+    if !cc_needs_clone(p, id, 0) { cc_text(out, "g_move_bytes(g_address(p),&v,sizeof v);}\n"); return; }
     if cc_owner(p, id) {
         // A result built in its destination's region is the same array even
         // when the destination was made before the region was reserved; and
@@ -2385,7 +2387,7 @@ fn cc_emit_store(p: Program&, out: u8[>..]&, id: i64) {
             index++; part = p.nodes[part].next;
         }
     }
-    cc_text(out, "}\n"); cc_helper_alias(p, out, id, "v", true);
+    cc_text(out, "}\n");
 }
 fn cc_emit_clone(p: Program&, out: u8[>..]&, id: i64) {
     let t: const Type& = p.types[id]; if !cc_concrete(p, id) || t.kind == TY_VOID { return; }

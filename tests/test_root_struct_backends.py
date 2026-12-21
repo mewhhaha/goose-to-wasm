@@ -65,10 +65,38 @@ class RootStructBackends(unittest.TestCase):
                     self.assertEqual(result.returncode, 0, result.stderr)
                     self.assertEqual(result.stdout, expected)
 
-    def test_native_emits_owner_storage(self):
-        emitted = self.compile(OWNER, "native", 2, "-o", "owner.c")
+    def test_native_owner_storage(self):
+        result = self.compile(OWNER, "native", 2, "--run", "-o", "owner.c")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.encode(), EXPECTED)
+
+    @unittest.skipUnless(shutil.which("clang"), "requires Clang")
+    def test_split_indirect_root_store(self):
+        # 513 component addresses exceed the 4096-byte by-value limit.
+        # Row needs another store helper after the indirect root store (#54).
+        fields = "".join(f"    x{i}: i64 = 0,\n" for i in range(512))
+        source = self.work / "indirect.goose"
+        source.write_text("root struct State {\n" + fields + """    values: i64[>..] = []
+}
+struct Row { values: i64[>..] = [] }
+fn main() {
+    var state = State { .. };
+    state.values.push(42);
+    var row = Row { .. };
+    row.values.push(state.values[0]);
+    print(row.values);
+}
+""")
+        split = self.work / "split"
+        emitted = self.compile(source, "native", 2, "--c-split-dir", split,
+                               "--c-units", "2", "-o", split / "main.c")
         self.assertEqual(emitted.returncode, 0, emitted.stderr)
-        self.assertGreater((self.work / "owner.c").stat().st_size, 0)
+        units = (split / "manifest.txt").read_text().splitlines()
+        binary = self.work / "indirect"
+        built = subprocess.run(["clang", *units, "-pthread", "-lm", "-o", binary],
+                               cwd=split, capture_output=True, text=True)
+        self.assertEqual(built.returncode, 0, built.stderr)
+        self.assertEqual(subprocess.check_output([binary]), b"[42]\n")
 
 
 if __name__ == "__main__":
