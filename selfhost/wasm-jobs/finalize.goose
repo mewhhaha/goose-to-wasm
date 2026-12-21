@@ -145,6 +145,7 @@ struct CgCsModHdr {
     wasm_outline: bool = false, worker_arrays: bool = false, region_stats: bool = false, bundled_host: bool = false,
     wasm_sparse_stacks: bool = false, wasm_stack_reserve: i64 = 0,
     wasm_multi_memory: bool = false, wasm_multi_memory_count: i64 = 96, wasm_custom_page_sizes: bool = false, mm_base: i64 = -1,
+    mm_known_banks: i64 = -1, mm_overflow: bool = false,
     start_binding: i64 = -1, start_binding_count: i64 = 0, ref_cast_scan: i64 = 0,
     next_data: i64 = 1024, stack_limit: i64 = 0, thunk_count: i64 = 0, late_base: i64 = -1,
     region_count: i64 = 0, global_region_count: i64 = 0,
@@ -910,6 +911,11 @@ thread_fn cg_cs_worker(meta: u8[>..],
     cg_wide = h.wide; cg_region_stats = h.region_stats;
     cg_sparse_stacks = h.wasm_sparse_stacks; cg_sparse_trim = h.wasm_sparse_stacks && h.regions_enabled;
     cg_mm_active = h.wasm_multi_memory && h.regions_enabled; cg_mm_base = h.mm_base;
+    cg_mm_known_banks = h.mm_known_banks; cg_mm_overflow = h.mm_overflow;
+    if cg_mm_active && cg_mm_known_banks > 0 {
+        let sh, bb, om, _ = cg_mm_bit_layout(p, cg_mm_known_banks);
+        cg_mm_shift = sh; cg_mm_bank_bits = bb; cg_mm_off_mask = om;
+    }
     if p.types.len > 0 { cg_cache_types(p); }
 
     var var_elems: bool[>..] = [];
@@ -1270,6 +1276,7 @@ fn cg_cs_build_and_spawn(p: Program&, m: const CgModule&, run_bounds: bool, n_wo
         packet_alloc: m.packet_alloc, worker_entry: m.worker_entry, worker_region_fn: m.worker_region_fn,
         wasm_multi_memory: p.wasm_multi_memory, wasm_multi_memory_count: p.wasm_multi_memory_count,
         wasm_custom_page_sizes: p.wasm_custom_page_sizes, mm_base: m.mm_base,
+        mm_known_banks: cg_mm_known_banks, mm_overflow: cg_mm_overflow,
     };
 
     var meta: u8[>..] = [];

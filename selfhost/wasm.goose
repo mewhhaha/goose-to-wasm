@@ -173,7 +173,7 @@ fn wb_mem_idx<Sink>(out: Sink&, opcode: i64, alignment: i64, memidx: i64, offset
     wb_u(out, memidx);
     wb_u(out, offset);
 }
-fn wb_v128_mem_idx(out: u8[>..]&, simd_op: i64, alignment: i64, memidx: i64, offset: i64) {
+fn wb_v128_mem_idx<Sink>(out: Sink&, simd_op: i64, alignment: i64, memidx: i64, offset: i64) {
     wb_byte(out, 0xfd); wb_u(out, simd_op);
     if memidx == 0 { wb_u(out, alignment & 63); wb_u(out, offset); return; }
     wb_u(out, (alignment & 63) | 64);
