@@ -267,7 +267,7 @@ fn handler_for(module: &str, name: &str) -> Option<Handler> {
         ("env", "gs_f64_digits") => f64_digits,
         ("env", "gs_find_any") => find_any,
         ("env", "gs_find_pair") => find_pair,
-        ("env", "gs_trim_memory") => |_, _| Ok(Out::Integer(0)),
+        ("env", "gs_trim_memory") => os_trim_memory,
         // No process can be started from here: libc's system fails.
         ("env", "system") => |_, _| Ok(Out::Integer(-1)),
         ("wasi_snapshot_preview1", "args_sizes_get") => |caller, values| {
@@ -1130,4 +1130,86 @@ fn monotonic_ns() -> i64 {
 
 fn wall_ns() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |since| since.as_nanos() as i64)
+}
+
+fn os_trim_memory(caller: &mut Caller<'_, Host>, _values: &[Val]) -> Result<Out> {
+    let meta_addr: u64 = match caller.get_export("goose.region_meta") {
+        Some(Extern::Global(g)) => match g.get(&mut *caller) {
+            Val::I64(v) => v as u64,
+            Val::I32(v) => u64::from(v as u32),
+            _ => return Ok(Out::Integer(0)),
+        },
+        _ => return Ok(Out::Integer(0)),
+    };
+    let count: usize = match caller.get_export("goose.region_count") {
+        Some(Extern::Global(g)) => match g.get(&mut *caller) {
+            Val::I32(v) if v >= 0 => v as usize,
+            Val::I64(v) if v >= 0 => usize::try_from(v).unwrap_or(0),
+            _ => return Ok(Out::Integer(0)),
+        },
+        _ => return Ok(Out::Integer(0)),
+    };
+    let active: usize = match caller.get_export("goose.region_active") {
+        Some(Extern::Global(g)) => match g.get(&mut *caller) {
+            Val::I32(v) if v >= 0 => (v as usize).min(count),
+            Val::I64(v) if v >= 0 => usize::try_from(v).unwrap_or(count).min(count),
+            _ => count,
+        },
+        _ => count,
+    };
+    let mem = memory(caller)?;
+    let data = mem.data_mut(&mut *caller);
+    let mem_len = data.len();
+    let Ok(meta_base) = usize::try_from(meta_addr) else {
+        return Ok(Out::Integer(0));
+    };
+    let Some(meta_end) = count.checked_mul(32).and_then(|n| meta_base.checked_add(n)) else {
+        return Ok(Out::Integer(0));
+    };
+    if meta_end > mem_len {
+        return Ok(Out::Integer(0));
+    }
+    #[cfg(unix)]
+    let page_size = {
+        let ps = unsafe { libc::sysconf(libc::_SC_PAGESIZE) };
+        if ps > 0 { ps as usize } else { 4096 }
+    };
+    #[cfg(not(unix))]
+    let page_size: usize = 4096;
+    let host_base = data.as_mut_ptr() as usize;
+    let read_u64 = |buf: &[u8], at: usize| -> usize {
+        let mut bytes = [0u8; 8];
+        bytes.copy_from_slice(&buf[at..at + 8]);
+        usize::try_from(u64::from_le_bytes(bytes)).unwrap_or(usize::MAX)
+    };
+    for i in 0..count {
+        let off = meta_base + i * 32;
+        let cursor = read_u64(data, off);
+        let limit = read_u64(data, off + 8);
+        let base = read_u64(data, off + 16);
+        let high_water = read_u64(data, off + 24);
+        if base == 0 || limit < base || high_water <= base {
+            continue;
+        }
+        let live_top = if i < active { cursor.max(base).min(limit) } else { base };
+        let host_lo = (host_base.saturating_add(live_top).saturating_add(page_size - 1)) & !(page_size - 1);
+        let hi_bound = host_base.saturating_add(limit.min(mem_len)) & !(page_size - 1);
+        let hi_hw = (host_base.saturating_add(high_water.min(mem_len)).saturating_add(page_size - 1)) & !(page_size - 1);
+        let host_hi = hi_hw.min(hi_bound);
+        if host_hi > host_lo {
+            let lo = host_lo - host_base;
+            let len = host_hi - host_lo;
+            #[cfg(unix)]
+            let rc = unsafe { libc::madvise(host_lo as *mut libc::c_void, len, libc::MADV_DONTNEED) };
+            #[cfg(not(unix))]
+            let rc: i32 = -1;
+            if rc == 0 {
+                data[off + 24..off + 32].copy_from_slice(&(lo as u64).to_le_bytes());
+                if i >= active {
+                    data[off..off + 8].copy_from_slice(&(base as u64).to_le_bytes());
+                }
+            }
+        }
+    }
+    Ok(Out::Integer(1))
 }

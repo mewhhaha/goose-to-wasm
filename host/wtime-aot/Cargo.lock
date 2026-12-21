@@ -72,6 +72,7 @@ name = "goose-wtime-aot"
 version = "0.1.0"
 dependencies = [
  "getrandom",
+ "libc",
  "wtime-aot-host",
 ]
 

@@ -50,6 +50,7 @@ struct Options {
     fast: bool,
     threads: Option<i64>,
     memory_limit: usize,
+    memory_limit_explicit: bool,
     cache: Option<PathBuf>,
     inc_cache: Option<PathBuf>,
     timing_json: Option<PathBuf>,
@@ -567,7 +568,7 @@ fn dispatch_import(
         ("env", "gs_log1pf") => Ok(Out::F32(arg_f32(args, 0)?.ln_1p())),
         ("env", "fmod" | "gs_fmod") => Ok(Out::F64(arg_f64(args, 0)? % arg_f64(args, 1)?)),
         ("env", "fmodf" | "gs_fmodf") => Ok(Out::F32(arg_f32(args, 0)? % arg_f32(args, 1)?)),
-        ("env", "gs_trim_memory") => Ok(Out::Int(0)),
+        ("env", "gs_trim_memory") => trim_sparse_memory(caller),
 
         // --- Standard Goose OS externs ---
         ("env", "gs_os_write_stdout") => {
@@ -1401,6 +1402,88 @@ fn dispatch_import(
     }
 }
 
+fn trim_sparse_memory(caller: &mut Caller<'_, HostState>) -> Result<Out, Error> {
+    let meta_addr: u64 = match caller.get_export("goose.region_meta") {
+        Some(Extern::Global(g)) => match g.get(&mut *caller) {
+            Val::I64(v) => v as u64,
+            Val::I32(v) => u64::from(v as u32),
+            _ => return Ok(Out::Int(0)),
+        },
+        _ => return Ok(Out::Int(0)),
+    };
+    let count: usize = match caller.get_export("goose.region_count") {
+        Some(Extern::Global(g)) => match g.get(&mut *caller) {
+            Val::I32(v) if v >= 0 => v as usize,
+            Val::I64(v) if v >= 0 => usize::try_from(v).unwrap_or(0),
+            _ => return Ok(Out::Int(0)),
+        },
+        _ => return Ok(Out::Int(0)),
+    };
+    let active: usize = match caller.get_export("goose.region_active") {
+        Some(Extern::Global(g)) => match g.get(&mut *caller) {
+            Val::I32(v) if v >= 0 => (v as usize).min(count),
+            Val::I64(v) if v >= 0 => usize::try_from(v).unwrap_or(count).min(count),
+            _ => count,
+        },
+        _ => count,
+    };
+    let mem = get_mem(caller)?;
+    let data = mem.data_mut(&mut *caller);
+    let mem_len = data.len();
+    let Ok(meta_base) = usize::try_from(meta_addr) else {
+        return Ok(Out::Int(0));
+    };
+    let Some(meta_end) = count.checked_mul(32).and_then(|n| meta_base.checked_add(n)) else {
+        return Ok(Out::Int(0));
+    };
+    if meta_end > mem_len {
+        return Ok(Out::Int(0));
+    }
+    #[cfg(unix)]
+    let page_size = {
+        let ps = unsafe { libc::sysconf(libc::_SC_PAGESIZE) };
+        if ps > 0 { ps as usize } else { 4096 }
+    };
+    #[cfg(not(unix))]
+    let page_size: usize = 4096;
+    let host_base = data.as_mut_ptr() as usize;
+    let read_u64 = |buf: &[u8], at: usize| -> usize {
+        let mut bytes = [0u8; 8];
+        bytes.copy_from_slice(&buf[at..at + 8]);
+        usize::try_from(u64::from_le_bytes(bytes)).unwrap_or(usize::MAX)
+    };
+    for i in 0..count {
+        let off = meta_base + i * 32;
+        let cursor = read_u64(data, off);
+        let limit = read_u64(data, off + 8);
+        let base = read_u64(data, off + 16);
+        let high_water = read_u64(data, off + 24);
+        if base == 0 || limit < base || high_water <= base {
+            continue;
+        }
+        let live_top = if i < active { cursor.max(base).min(limit) } else { base };
+        let host_lo = (host_base.saturating_add(live_top).saturating_add(page_size - 1)) & !(page_size - 1);
+        let hi_bound = host_base.saturating_add(limit.min(mem_len)) & !(page_size - 1);
+        let hi_hw = (host_base.saturating_add(high_water.min(mem_len)).saturating_add(page_size - 1)) & !(page_size - 1);
+        let host_hi = hi_hw.min(hi_bound);
+        if host_hi > host_lo {
+            let lo = host_lo - host_base;
+            let len = host_hi - host_lo;
+            #[cfg(unix)]
+            let rc = unsafe { libc::madvise(host_lo as *mut libc::c_void, len, libc::MADV_DONTNEED) };
+            #[cfg(not(unix))]
+            let rc: i32 = -1;
+            if rc == 0 {
+                data[off + 24..off + 32].copy_from_slice(&(lo as u64).to_le_bytes());
+                if i >= active {
+                    data[off..off + 8].copy_from_slice(&(base as u64).to_le_bytes());
+                }
+            }
+        }
+    }
+    Ok(Out::Int(1))
+}
+
 fn stamp_of(bytes: &[u8], fast: bool) -> String {
     // Simple FNV-1a 128-bit + length stamp for local `.wtaot` cache validation.
     let mut h1: u64 = 0xcbf2_9ce4_8422_2325;
@@ -1427,6 +1510,7 @@ fn parse_args() -> Result<Options, String> {
     let mut fast = false;
     let mut threads_opt: Option<i64> = None;
     let mut memory_limit = 16usize << 30;
+    let mut memory_limit_explicit = false;
     let mut cache: Option<PathBuf> = None;
     let mut inc_cache: Option<PathBuf> = None;
     let mut timing_json: Option<PathBuf> = None;
@@ -1463,6 +1547,7 @@ fn parse_args() -> Result<Options, String> {
                 .filter(|&mib| mib > 0)
                 .and_then(|mib| mib.checked_mul(1 << 20))
                 .ok_or("invalid --memory-limit-mib value")?;
+            memory_limit_explicit = true;
         } else if arg == "--cache" {
             i += 1;
             let Some(v) = own.get(i) else {
@@ -1503,6 +1588,7 @@ fn parse_args() -> Result<Options, String> {
         fast,
         threads: threads_opt,
         memory_limit,
+        memory_limit_explicit,
         cache,
         inc_cache,
         timing_json,
@@ -1588,7 +1674,12 @@ fn run_module(opts: &Options, engine: &Engine, path: &Path, timing: Option<&mut 
     args.push(path.as_os_str().as_bytes().to_vec());
     args.extend_from_slice(&opts.program_args);
     let has_worker = module.exports().any(|e| e.name() == "goose.worker");
-    let memory_limit = opts.memory_limit;
+    let has_sparse = module.exports().any(|e| e.name() == "goose.region_meta");
+    let memory_limit = if !opts.memory_limit_explicit && has_sparse {
+        opts.memory_limit.max(256usize << 30)
+    } else {
+        opts.memory_limit
+    };
     let linker = build_linker(engine, &module)?;
     let thread_rt = if has_worker {
         // Only the import definitions are common. Each launch still registers

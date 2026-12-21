@@ -762,16 +762,27 @@ export async function runModule(bytes, input = "", programArguments = ["program"
   // keeps each region's high-water mark. GOOSE_REGION_STATS=1 prints the
   // largest; GOOSE_REGION_PROFILE=path writes them all as "index bytes"
   // lines, what --wasm-region-profile reads.
-  if ((process.env.GOOSE_REGION_STATS || process.env.GOOSE_REGION_PROFILE) && instance && instance.exports["goose.region_table"] instanceof WebAssembly.Global) {
-    const table = instance.exports["goose.region_table"].value, wide = typeof table === "bigint", word = wide ? 8 : 4;
+  if ((process.env.GOOSE_REGION_STATS || process.env.GOOSE_REGION_PROFILE) && instance && (instance.exports["goose.region_meta"] instanceof WebAssembly.Global || instance.exports["goose.region_table"] instanceof WebAssembly.Global)) {
     const view = new DataView(instance.exports.memory.buffer);
-    const read = (at) => at + word > view.byteLength ? 0 : wide ? Number(view.getBigUint64(at, true)) : view.getUint32(at, true);
-    const start = address(table), count = instance.exports["goose.region_count"].value;
+    const count = instance.exports["goose.region_count"].value;
     const used = [];
-    for (let region = 0; region < count; region++) {
-      // A region ends in its cursor, its start and its high-water mark.
-      const end = read(start + (region + 1) * word), base = read(end - 2 * word), peak = read(end - word);
-      if (peak > base) used.push([peak - base, region, end - read(start + region * word)]);
+    if (instance.exports["goose.region_meta"] instanceof WebAssembly.Global) {
+      const meta = address(instance.exports["goose.region_meta"].value);
+      const read64 = (at) => at + 8 > view.byteLength ? 0 : Number(view.getBigUint64(at, true));
+      for (let region = 0; region < count; region++) {
+        const slot = meta + region * 32;
+        const limit = read64(slot + 8), base = read64(slot + 16), peak = read64(slot + 24);
+        if (peak > base) used.push([peak - base, region, Math.max(0, limit - base)]);
+      }
+    } else {
+      const table = instance.exports["goose.region_table"].value, wide = typeof table === "bigint", word = wide ? 8 : 4;
+      const read = (at) => at + word > view.byteLength ? 0 : wide ? Number(view.getBigUint64(at, true)) : view.getUint32(at, true);
+      const start = address(table);
+      for (let region = 0; region < count; region++) {
+        // A region ends in its cursor, its start and its high-water mark.
+        const end = read(start + (region + 1) * word), base = read(end - 2 * word), peak = read(end - word);
+        if (peak > base) used.push([peak - base, region, end - read(start + region * word)]);
+      }
     }
     if (process.env.GOOSE_REGION_PROFILE) writeFileSync(process.env.GOOSE_REGION_PROFILE, used.map(([bytes, region]) => `${region} ${bytes}\n`).join(""));
     used.sort((a, b) => b[0] - a[0]);

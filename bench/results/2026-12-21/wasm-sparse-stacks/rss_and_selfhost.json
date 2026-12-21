@@ -1,0 +1,79 @@
+{
+  "rss_trim": {
+    "wasmtime": {
+      "fixed": {
+        "trim_active": true,
+        "base_mib": 17.7,
+        "peak1_mib": 84.49,
+        "after1_mib": 84.49,
+        "reclaimed1_mib": 0.0,
+        "peak2_mib": 84.49,
+        "after2_mib": 84.49,
+        "reclaimed2_mib": 0.0
+      },
+      "sparse": {
+        "trim_active": true,
+        "base_mib": 17.55,
+        "peak1_mib": 81.6,
+        "after1_mib": 17.6,
+        "reclaimed1_mib": 64.0,
+        "peak2_mib": 81.6,
+        "after2_mib": 17.6,
+        "reclaimed2_mib": 64.0
+      }
+    },
+    "wtime-aot": {
+      "fixed": {
+        "trim_active": true,
+        "base_mib": 11.11,
+        "peak1_mib": 77.9,
+        "after1_mib": 77.9,
+        "reclaimed1_mib": 0.0,
+        "peak2_mib": 77.9,
+        "after2_mib": 77.9,
+        "reclaimed2_mib": 0.0
+      },
+      "sparse": {
+        "trim_active": true,
+        "base_mib": 11.11,
+        "peak1_mib": 75.11,
+        "after1_mib": 11.11,
+        "reclaimed1_mib": 64.0,
+        "peak2_mib": 75.11,
+        "after2_mib": 11.11,
+        "reclaimed2_mib": 64.0
+      }
+    },
+    "py-wasmtime": {
+      "fixed": {
+        "trim_active": true,
+        "base_mib": 46.05,
+        "peak1_mib": 112.86,
+        "after1_mib": 112.86,
+        "reclaimed1_mib": 0.0,
+        "peak2_mib": 112.86,
+        "after2_mib": 112.86,
+        "reclaimed2_mib": -0.0
+      },
+      "sparse": {
+        "trim_active": true,
+        "base_mib": 45.72,
+        "peak1_mib": 109.73,
+        "after1_mib": 45.74,
+        "reclaimed1_mib": 63.99,
+        "peak2_mib": 109.74,
+        "after2_mib": 45.75,
+        "reclaimed2_mib": 64.0
+      }
+    }
+  },
+  "selfhost_smoke": {
+    "selfhost_wasm_bytes": 11035381,
+    "selfhost_compile_s": 0.557,
+    "squares_run_wall_s": 4.727,
+    "compile_instantiate_ms": 4619.3,
+    "start_function_ms": 25.5,
+    "squares_wasm_bytes": 712,
+    "squares_sha256": "efb33fde3b943dfe2e9c6be1d93ce1f95dfcbcb8273b724cdecfaa68cef097a8"
+  }
+}

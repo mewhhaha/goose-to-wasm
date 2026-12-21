@@ -8,6 +8,7 @@ The computational kernels execute entirely in compiled WebAssembly.
 from __future__ import annotations
 
 import argparse
+import ctypes
 import hashlib
 import json
 import math
@@ -201,6 +202,8 @@ def create_config():
     config.wasm_multi_value = True
     config.wasm_threads = False
     config.wasm_relaxed_simd = False
+    if sys.maxsize > (1 << 32):
+        config.memory_reservation = 256 << 30
     return config
 
 
@@ -668,6 +671,61 @@ def run_module(data: bytes, stdin: bytes | str | None, *, timing: bool = True,
         write_bytes(caller, pointer, struct.pack("<i", exp))
         return mant
 
+    def trim_memory_host(caller):
+        meta_g = caller.get("goose.region_meta")
+        count_g = caller.get("goose.region_count")
+        if not isinstance(meta_g, wasmtime.Global) or not isinstance(count_g, wasmtime.Global):
+            return 0
+        mem = caller.get("memory")
+        if not isinstance(mem, wasmtime.Memory):
+            return 0
+        meta_base = meta_g.value(caller) & ((1 << 64) - 1)
+        count = int(count_g.value(caller))
+        if count < 0:
+            return 0
+        active_g = caller.get("goose.region_active")
+        active = int(active_g.value(caller)) if isinstance(active_g, wasmtime.Global) else count
+        active = max(0, min(active, count))
+        mem_len = mem.data_len(caller)
+        if meta_base + count * 32 > mem_len:
+            return 0
+        try:
+            page_size = os.sysconf("SC_PAGESIZE")
+            if page_size <= 0:
+                page_size = 4096
+        except (AttributeError, ValueError, OSError):
+            page_size = 4096
+        libc_madvise = None
+        if os.name == "posix":
+            try:
+                libc_handle = ctypes.CDLL(None)
+                libc_madvise = libc_handle.madvise
+                libc_madvise.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_int]
+                libc_madvise.restype = ctypes.c_int
+            except Exception:
+                libc_madvise = None
+        madv_dontneed = 4
+        host_base = ctypes.cast(mem.data_ptr(caller), ctypes.c_void_p).value or 0
+        raw_meta = bytes(mem.read(caller, meta_base, meta_base + count * 32))
+        for i in range(count):
+            off = i * 32
+            cursor, limit, base, high_water = struct.unpack_from("<QQQQ", raw_meta, off)
+            if base == 0 or limit < base or high_water <= base:
+                continue
+            live_top = max(base, min(cursor, limit)) if i < active else base
+            host_lo = (host_base + live_top + page_size - 1) & ~(page_size - 1)
+            hi_bound = (host_base + min(limit, mem_len)) & ~(page_size - 1)
+            hi_hw = (host_base + min(high_water, mem_len) + page_size - 1) & ~(page_size - 1)
+            host_hi = min(hi_hw, hi_bound)
+            if host_hi > host_lo and libc_madvise is not None:
+                rc = libc_madvise(ctypes.c_void_p(host_lo), ctypes.c_size_t(host_hi - host_lo), ctypes.c_int(madv_dontneed))
+                if rc == 0:
+                    lo = host_lo - host_base
+                    mem.write(caller, struct.pack("<Q", lo), meta_base + off + 24)
+                    if i >= active:
+                        mem.write(caller, struct.pack("<Q", base), meta_base + off)
+        return 1
+
     def barrier(value):
         nonlocal sink
         sink = value
@@ -728,7 +786,7 @@ def run_module(data: bytes, stdin: bytes | str | None, *, timing: bool = True,
         ("env", "gs_f64_digits"): (f64_digits_host, True),
         ("env", "gs_find_any"): (sliced("sr", find_any), True),
         ("env", "gs_find_pair"): (sliced("srrr", find_pair), True),
-        ("env", "gs_trim_memory"): (lambda: 0, False),
+        ("env", "gs_trim_memory"): (trim_memory_host, True),
         # stdlib/math.goose and stdlib/json.goose libm externs.
         ("env", "frexp"): (host_frexp, True),
         ("env", "ldexp"): (c_ldexp, False),
@@ -884,19 +942,30 @@ def run_module(data: bytes, stdin: bytes | str | None, *, timing: bool = True,
     if (os.environ.get("GOOSE_REGION_STATS") or os.environ.get("GOOSE_REGION_PROFILE")) and store is not None and linker is not None:
         try:
             exports = instance.exports(store)
-            wide = exports["goose.region_table"].type(store).content == wasmtime.ValType.i64()
-            size, layout = (8, "<Q") if wide else (4, "<I")
-            mask = (1 << (8 * size)) - 1
-            table, count = exports["goose.region_table"].value(store) & mask, exports["goose.region_count"].value(store)
+            count = exports["goose.region_count"].value(store)
             memory, used = exports["memory"], []
             length = memory.data_len(store)
-            read = lambda at: 0 if at + size > length else struct.unpack(layout, bytes(memory.read(store, at, at + size)))[0]
-            for region in range(count):
-                # A region ends in its cursor, its start and its high-water mark.
-                end = read(table + (region + 1) * size)
-                base, peak = read(end - 2 * size), read(end - size)
-                if peak > base:
-                    used.append((peak - base, region, end - read(table + region * size)))
+            if "goose.region_meta" in exports:
+                meta = exports["goose.region_meta"].value(store) & ((1 << 64) - 1)
+                for region in range(count):
+                    slot = meta + region * 32
+                    if slot + 32 > length:
+                        break
+                    _, limit, base, peak = struct.unpack("<QQQQ", bytes(memory.read(store, slot, slot + 32)))
+                    if peak > base:
+                        used.append((peak - base, region, max(0, limit - base)))
+            else:
+                wide = exports["goose.region_table"].type(store).content == wasmtime.ValType.i64()
+                size, layout = (8, "<Q") if wide else (4, "<I")
+                mask = (1 << (8 * size)) - 1
+                table = exports["goose.region_table"].value(store) & mask
+                read = lambda at: 0 if at + size > length else struct.unpack(layout, bytes(memory.read(store, at, at + size)))[0]
+                for region in range(count):
+                    # A region ends in its cursor, its start and its high-water mark.
+                    end = read(table + (region + 1) * size)
+                    base, peak = read(end - 2 * size), read(end - size)
+                    if peak > base:
+                        used.append((peak - base, region, end - read(table + region * size)))
             if os.environ.get("GOOSE_REGION_PROFILE"):
                 Path(os.environ["GOOSE_REGION_PROFILE"]).write_text("".join(f"{region} {count}\n" for count, region, _ in sorted(used, key=lambda item: item[1])))
             used.sort(reverse=True)
