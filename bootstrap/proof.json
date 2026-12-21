@@ -8,9 +8,9 @@
         "/usr/bin/clang-23",
         "--version"
       ],
-      "cwd": "<scratch>/release103/preview",
+      "cwd": "<scratch>/release104/preview",
       "exit_code": 0,
-      "seconds": 0.012566812001750804,
+      "seconds": 0.02064282500941772,
       "stdout_sha256": "df1a43de448352a1992ad8ddd0d1e463c48ab80d633f428f8f36f89cd2a4aec7",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -20,28 +20,225 @@
         "/usr/bin/clang-23",
         "-dumpmachine"
       ],
-      "cwd": "<scratch>/release103/preview",
+      "cwd": "<scratch>/release104/preview",
       "exit_code": 0,
-      "seconds": 0.012084104004316032,
+      "seconds": 0.020050666003953665,
       "stdout_sha256": "1c7da408e283702561a445e700b61c0f55a082230a3cfe323208841221274a6a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build-seed-runtime",
+      "command": [
+        "/usr/bin/clang-23",
+        "-std=gnu11",
+        "-O2",
+        "-DG_RUNTIME_UNIT",
+        "-c",
+        "runtime.c",
+        "-o",
+        "runtime.o"
+      ],
+      "cwd": "<scratch>/release104/preview/cc-build-seed",
+      "exit_code": 0,
+      "seconds": 0.5470281070010969,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build-seed-unit5",
+      "command": [
+        "/usr/bin/clang-23",
+        "-std=gnu11",
+        "-O2",
+        "-DG_UNITS=8",
+        "-DG_UNIT=5",
+        "-c",
+        "seed.c",
+        "-o",
+        "unit5.o"
+      ],
+      "cwd": "<scratch>/release104/preview/cc-build-seed",
+      "exit_code": 0,
+      "seconds": 6.196159138009534,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build-seed-unit3",
+      "command": [
+        "/usr/bin/clang-23",
+        "-std=gnu11",
+        "-O2",
+        "-DG_UNITS=8",
+        "-DG_UNIT=3",
+        "-c",
+        "seed.c",
+        "-o",
+        "unit3.o"
+      ],
+      "cwd": "<scratch>/release104/preview/cc-build-seed",
+      "exit_code": 0,
+      "seconds": 7.863218375001452,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build-seed-unit6",
+      "command": [
+        "/usr/bin/clang-23",
+        "-std=gnu11",
+        "-O2",
+        "-DG_UNITS=8",
+        "-DG_UNIT=6",
+        "-c",
+        "seed.c",
+        "-o",
+        "unit6.o"
+      ],
+      "cwd": "<scratch>/release104/preview/cc-build-seed",
+      "exit_code": 0,
+      "seconds": 8.82859371700033,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build-seed-unit1",
+      "command": [
+        "/usr/bin/clang-23",
+        "-std=gnu11",
+        "-O2",
+        "-DG_UNITS=8",
+        "-DG_UNIT=1",
+        "-c",
+        "seed.c",
+        "-o",
+        "unit1.o"
+      ],
+      "cwd": "<scratch>/release104/preview/cc-build-seed",
+      "exit_code": 0,
+      "seconds": 10.17693029200018,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build-seed-unit4",
+      "command": [
+        "/usr/bin/clang-23",
+        "-std=gnu11",
+        "-O2",
+        "-DG_UNITS=8",
+        "-DG_UNIT=4",
+        "-c",
+        "seed.c",
+        "-o",
+        "unit4.o"
+      ],
+      "cwd": "<scratch>/release104/preview/cc-build-seed",
+      "exit_code": 0,
+      "seconds": 10.92288494099921,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build-seed-unit2",
+      "command": [
+        "/usr/bin/clang-23",
+        "-std=gnu11",
+        "-O2",
+        "-DG_UNITS=8",
+        "-DG_UNIT=2",
+        "-c",
+        "seed.c",
+        "-o",
+        "unit2.o"
+      ],
+      "cwd": "<scratch>/release104/preview/cc-build-seed",
+      "exit_code": 0,
+      "seconds": 11.146332122007152,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build-seed-unit7",
+      "command": [
+        "/usr/bin/clang-23",
+        "-std=gnu11",
+        "-O2",
+        "-DG_UNITS=8",
+        "-DG_UNIT=7",
+        "-c",
+        "seed.c",
+        "-o",
+        "unit7.o"
+      ],
+      "cwd": "<scratch>/release104/preview/cc-build-seed",
+      "exit_code": 0,
+      "seconds": 12.519523904004018,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build-seed-unit0",
+      "command": [
+        "/usr/bin/clang-23",
+        "-std=gnu11",
+        "-O2",
+        "-DG_UNITS=8",
+        "-DG_UNIT=0",
+        "-c",
+        "seed.c",
+        "-o",
+        "unit0.o"
+      ],
+      "cwd": "<scratch>/release104/preview/cc-build-seed",
+      "exit_code": 0,
+      "seconds": 13.120289352009422,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build-seed",
+      "command": [
+        "/usr/bin/clang-23",
+        "-std=gnu11",
+        "-O2",
+        "runtime.o",
+        "unit0.o",
+        "unit1.o",
+        "unit2.o",
+        "unit3.o",
+        "unit4.o",
+        "unit5.o",
+        "unit6.o",
+        "unit7.o",
+        "-lm",
+        "-ldl",
+        "-pthread",
+        "-o",
+        "<scratch>/release104/preview/seed"
+      ],
+      "cwd": "<scratch>/release104/preview/cc-build-seed",
+      "exit_code": 0,
+      "seconds": 0.07772374400519766,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "name": "seed-help",
       "command": [
-        "<scratch>/release103/preview/seed",
+        "<scratch>/release104/preview/seed",
         "--help"
       ],
-      "cwd": "<scratch>/release103/preview",
+      "cwd": "<scratch>/release104/preview",
       "exit_code": 0,
-      "seconds": 0.0019186979916412383,
-      "stdout_sha256": "90443acb23beb6f4f65f68ee8593e1cfbe886468661e8f8849230eeb8d971269",
+      "seconds": 0.0016849590028868988,
+      "stdout_sha256": "6c54bbd99cc15837a0941cfc8bf1e9b1e9b1b9474dd2db2bb8bed29ddf7926db",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "name": "compile-goose",
       "command": [
-        "<scratch>/release103/preview/seed",
+        "<scratch>/release104/preview/seed",
         "sources/main.goose",
         "--stdlib",
         "stdlib",
@@ -49,13 +246,13 @@
         "native",
         "-O2",
         "-o",
-        "<scratch>/release103/preview/compiler.c",
+        "<scratch>/release104/preview/compiler.c",
         "--wasm-deps",
-        "<scratch>/release103/preview/seed-dependencies.json"
+        "<scratch>/release104/preview/seed-dependencies.json"
       ],
-      "cwd": "<scratch>/release103/preview",
+      "cwd": "<scratch>/release104/preview",
       "exit_code": 0,
-      "seconds": 0.43735085098887794,
+      "seconds": 0.4082054610043997,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -72,9 +269,9 @@
         "-o",
         "runtime.o"
       ],
-      "cwd": "<scratch>/release103/preview/cc-build-goose",
+      "cwd": "<scratch>/release104/preview/cc-build-goose",
       "exit_code": 0,
-      "seconds": 0.7454089130042121,
+      "seconds": 0.8040576649946161,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -92,9 +289,9 @@
         "-o",
         "unit5.o"
       ],
-      "cwd": "<scratch>/release103/preview/cc-build-goose",
+      "cwd": "<scratch>/release104/preview/cc-build-goose",
       "exit_code": 0,
-      "seconds": 9.55256206599006,
+      "seconds": 10.607968870986952,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -112,9 +309,9 @@
         "-o",
         "unit3.o"
       ],
-      "cwd": "<scratch>/release103/preview/cc-build-goose",
+      "cwd": "<scratch>/release104/preview/cc-build-goose",
       "exit_code": 0,
-      "seconds": 12.500735734996852,
+      "seconds": 13.266792676004115,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -132,9 +329,9 @@
         "-o",
         "unit6.o"
       ],
-      "cwd": "<scratch>/release103/preview/cc-build-goose",
+      "cwd": "<scratch>/release104/preview/cc-build-goose",
       "exit_code": 0,
-      "seconds": 14.75481300400861,
+      "seconds": 14.220534731008229,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -152,9 +349,9 @@
         "-o",
         "unit1.o"
       ],
-      "cwd": "<scratch>/release103/preview/cc-build-goose",
+      "cwd": "<scratch>/release104/preview/cc-build-goose",
       "exit_code": 0,
-      "seconds": 16.194482581006014,
+      "seconds": 15.687333114998182,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -172,9 +369,9 @@
         "-o",
         "unit2.o"
       ],
-      "cwd": "<scratch>/release103/preview/cc-build-goose",
+      "cwd": "<scratch>/release104/preview/cc-build-goose",
       "exit_code": 0,
-      "seconds": 17.234894818000612,
+      "seconds": 16.76639666200208,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -192,9 +389,9 @@
         "-o",
         "unit4.o"
       ],
-      "cwd": "<scratch>/release103/preview/cc-build-goose",
+      "cwd": "<scratch>/release104/preview/cc-build-goose",
       "exit_code": 0,
-      "seconds": 18.844802497987985,
+      "seconds": 16.869993159998558,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -212,9 +409,9 @@
         "-o",
         "unit7.o"
       ],
-      "cwd": "<scratch>/release103/preview/cc-build-goose",
+      "cwd": "<scratch>/release104/preview/cc-build-goose",
       "exit_code": 0,
-      "seconds": 22.03668980000657,
+      "seconds": 18.530598073994042,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -232,9 +429,9 @@
         "-o",
         "unit0.o"
       ],
-      "cwd": "<scratch>/release103/preview/cc-build-goose",
+      "cwd": "<scratch>/release104/preview/cc-build-goose",
       "exit_code": 0,
-      "seconds": 23.773590276003233,
+      "seconds": 19.313338890002342,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -257,18 +454,18 @@
         "-ldl",
         "-pthread",
         "-o",
-        "<scratch>/release103/preview/goosew"
+        "<scratch>/release104/preview/goosew"
       ],
-      "cwd": "<scratch>/release103/preview/cc-build-goose",
+      "cwd": "<scratch>/release104/preview/cc-build-goose",
       "exit_code": 0,
-      "seconds": 0.07214764499804005,
+      "seconds": 0.06857736500387546,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "name": "verify-selfhost",
       "command": [
-        "<scratch>/release103/preview/goosew",
+        "<scratch>/release104/preview/goosew",
         "sources/main.goose",
         "--stdlib",
         "stdlib",
@@ -276,283 +473,58 @@
         "native",
         "-O2",
         "-o",
-        "<scratch>/release103/preview/next-generation.c"
+        "<scratch>/release104/preview/next-generation.c"
       ],
-      "cwd": "<scratch>/release103/preview",
+      "cwd": "<scratch>/release104/preview",
       "exit_code": 0,
-      "seconds": 0.4263680820004083,
-      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "name": "build-next-generation-runtime",
-      "command": [
-        "/usr/bin/clang-23",
-        "-std=gnu11",
-        "-O2",
-        "-DGS_NO_HIGH_WATER=1",
-        "-DG_RUNTIME_UNIT",
-        "-c",
-        "runtime.c",
-        "-o",
-        "runtime.o"
-      ],
-      "cwd": "<scratch>/release103/preview/cc-build-next-generation",
-      "exit_code": 0,
-      "seconds": 0.7567291259911144,
-      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "name": "build-next-generation-unit5",
-      "command": [
-        "/usr/bin/clang-23",
-        "-std=gnu11",
-        "-O2",
-        "-DGS_NO_HIGH_WATER=1",
-        "-DG_UNITS=8",
-        "-DG_UNIT=5",
-        "-c",
-        "seed.c",
-        "-o",
-        "unit5.o"
-      ],
-      "cwd": "<scratch>/release103/preview/cc-build-next-generation",
-      "exit_code": 0,
-      "seconds": 12.630531974005862,
-      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "name": "build-next-generation-unit3",
-      "command": [
-        "/usr/bin/clang-23",
-        "-std=gnu11",
-        "-O2",
-        "-DGS_NO_HIGH_WATER=1",
-        "-DG_UNITS=8",
-        "-DG_UNIT=3",
-        "-c",
-        "seed.c",
-        "-o",
-        "unit3.o"
-      ],
-      "cwd": "<scratch>/release103/preview/cc-build-next-generation",
-      "exit_code": 0,
-      "seconds": 16.42966843499744,
-      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "name": "build-next-generation-unit6",
-      "command": [
-        "/usr/bin/clang-23",
-        "-std=gnu11",
-        "-O2",
-        "-DGS_NO_HIGH_WATER=1",
-        "-DG_UNITS=8",
-        "-DG_UNIT=6",
-        "-c",
-        "seed.c",
-        "-o",
-        "unit6.o"
-      ],
-      "cwd": "<scratch>/release103/preview/cc-build-next-generation",
-      "exit_code": 0,
-      "seconds": 20.11724085500464,
-      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "name": "build-next-generation-unit1",
-      "command": [
-        "/usr/bin/clang-23",
-        "-std=gnu11",
-        "-O2",
-        "-DGS_NO_HIGH_WATER=1",
-        "-DG_UNITS=8",
-        "-DG_UNIT=1",
-        "-c",
-        "seed.c",
-        "-o",
-        "unit1.o"
-      ],
-      "cwd": "<scratch>/release103/preview/cc-build-next-generation",
-      "exit_code": 0,
-      "seconds": 23.89263569099421,
-      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "name": "build-next-generation-unit4",
-      "command": [
-        "/usr/bin/clang-23",
-        "-std=gnu11",
-        "-O2",
-        "-DGS_NO_HIGH_WATER=1",
-        "-DG_UNITS=8",
-        "-DG_UNIT=4",
-        "-c",
-        "seed.c",
-        "-o",
-        "unit4.o"
-      ],
-      "cwd": "<scratch>/release103/preview/cc-build-next-generation",
-      "exit_code": 0,
-      "seconds": 25.08728413800418,
-      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "name": "build-next-generation-unit2",
-      "command": [
-        "/usr/bin/clang-23",
-        "-std=gnu11",
-        "-O2",
-        "-DGS_NO_HIGH_WATER=1",
-        "-DG_UNITS=8",
-        "-DG_UNIT=2",
-        "-c",
-        "seed.c",
-        "-o",
-        "unit2.o"
-      ],
-      "cwd": "<scratch>/release103/preview/cc-build-next-generation",
-      "exit_code": 0,
-      "seconds": 25.090503985993564,
-      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "name": "build-next-generation-unit7",
-      "command": [
-        "/usr/bin/clang-23",
-        "-std=gnu11",
-        "-O2",
-        "-DGS_NO_HIGH_WATER=1",
-        "-DG_UNITS=8",
-        "-DG_UNIT=7",
-        "-c",
-        "seed.c",
-        "-o",
-        "unit7.o"
-      ],
-      "cwd": "<scratch>/release103/preview/cc-build-next-generation",
-      "exit_code": 0,
-      "seconds": 29.97638222000387,
-      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "name": "build-next-generation-unit0",
-      "command": [
-        "/usr/bin/clang-23",
-        "-std=gnu11",
-        "-O2",
-        "-DGS_NO_HIGH_WATER=1",
-        "-DG_UNITS=8",
-        "-DG_UNIT=0",
-        "-c",
-        "seed.c",
-        "-o",
-        "unit0.o"
-      ],
-      "cwd": "<scratch>/release103/preview/cc-build-next-generation",
-      "exit_code": 0,
-      "seconds": 30.88935806399968,
-      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "name": "build-next-generation",
-      "command": [
-        "/usr/bin/clang-23",
-        "-std=gnu11",
-        "-O2",
-        "runtime.o",
-        "unit0.o",
-        "unit1.o",
-        "unit2.o",
-        "unit3.o",
-        "unit4.o",
-        "unit5.o",
-        "unit6.o",
-        "unit7.o",
-        "-lm",
-        "-ldl",
-        "-pthread",
-        "-o",
-        "<scratch>/release103/preview/next-generation"
-      ],
-      "cwd": "<scratch>/release103/preview/cc-build-next-generation",
-      "exit_code": 0,
-      "seconds": 0.12109859799966216,
-      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "name": "verify-next-generation",
-      "command": [
-        "<scratch>/release103/preview/next-generation",
-        "sources/main.goose",
-        "--stdlib",
-        "stdlib",
-        "--target",
-        "native",
-        "-O2",
-        "-o",
-        "<scratch>/release103/preview/third-generation.c"
-      ],
-      "cwd": "<scratch>/release103/preview",
-      "exit_code": 0,
-      "seconds": 0.7064606220083078,
+      "seconds": 0.4329464890033705,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   ],
   "goose_optimization": 2,
   "requested_goose_optimization": 2,
-  "seed_c_sha256": "042529f7fce4cac55cd1a497331ff652452c5e451b38b0c4547f947cae50a729",
+  "seed_c_sha256": "6516727aefd31b129cac38075fa6b008ab4adda332ee4798c18383f29f09cfb7",
   "cc": "/usr/bin/clang-23",
   "cc_sha256": "f1de5b204f7c866bf70c1db5b6f7831be9031e76891062bef038ce07247eba5b",
   "bootstrap_source_sha256": {
-    "cache.goose": "4f537d21a0fd35d0cabe41dc2e9e4ead9556d0ef25b4597656e3fe56e1f3722d",
-    "checker.goose": "2ece2da901aadf770fdfd4934c0fa69aa99ee26ef7015d909ee33d1b4311f0fe",
-    "checker_lifetimes.goose": "57327a4b450250a8ac93869ef545d9c30419aec9b2727e07f71cbd795b773405",
-    "checker_operations.goose": "6902dc49831359eba367588f9e21455c340e4e077ead0961d111edb1ba6666ae",
+    "cache.goose": "753219930f4e3323f9127ac9dc525de107ba595734d7362b766d450b5641dbe2",
+    "checker.goose": "96852532e5fc4e041de1e9bd5b23a98ab927b758dae91a0f51d6d8dd0a5ce26b",
+    "checker_lifetimes.goose": "f0747bb321f88199d2ac586f720aad7e07269f8fe6f3ff3db70d01bbed292743",
+    "checker_operations.goose": "bdfe98cc5ad2a4293eff513a07d9defd25cd061bb4c3a214006ec71cee7dfea7",
     "checker_rendering.goose": "35ffc62969bcd0f79a0b272121412fea416c61826423077d93afd92c8108f223",
-    "checker_validation.goose": "624e4befa60d997eae7b9918d841d2288b80d9586dd67e51507f6473fb15a858",
-    "codegen.goose": "ae34ca7b5f87f371e3436882c76304a9f701192bd9a9643837298386520f9511",
-    "codegen_c.goose": "d2f4c1651f2709dd45bd6d91bce0834ccabd4ff4c541a1346ad265521f5f60fe",
-    "codegen_c_images.goose": "ca6db76619f8d68d8136034765e6a32620192a4b0397fe56c42415fdb1cc8cb1",
-    "codegen_c_split.goose": "7475f61ec5536d1f0880110a5287c8a761618410cd1d98a2cffc202aef00f6e7",
-    "codegen_c_storage.goose": "1226a76b714261025216d3edaacf43305cb84cda9db88e0a09bb31a3f48247ea",
-    "codegen_c_threads.goose": "1534b8e62ce421a5b033b39cfd2d8daf0fd0e932d04d40bd5f4093f5d226494d",
+    "checker_validation.goose": "dd3ce9f3ceda76812c54e84e4daeb141daf53008ddb4b387d112dccaa0c96e7d",
+    "codegen.goose": "44cafc478969822ad1b9b053babdb4ca98af104be2703a67e98cd61f6e0c42a3",
+    "codegen_c.goose": "39ab1406fe436bb74aa848afbfc6a697ccc75f2e0b4f8fbe518e836066e870fa",
+    "codegen_c_images.goose": "7f201576320b6ff808a937af7479fae9f10a394922d312b33932b93dfaafc8f3",
+    "codegen_c_split.goose": "ee31f5b8e33555640be1218c216a30e58f87b1efb2a7d10f1fc5a34ec8c764b7",
+    "codegen_c_storage.goose": "71c79a0bb579c7ff5256c67d94d9084ef6b051945f8ff9be82e4d2805f9adbf7",
+    "codegen_c_threads.goose": "3fb189b7df68ca91b2fbca45d07288b43923e1e4078c3be7663aa79ea187e9c6",
     "diagnostic_widths.goose": "233c56981a0153398c7e7b6a935778c44f9b328810554aebfed1f5ea0e16b5f7",
-    "driver.goose": "f16c0251f50ecdd5873a84bbc661feaf6a2def69926b716a20eda1961b6de22c",
+    "driver.goose": "9c2e518f8ae0ffcded88cf8f3150f4d62e0c69c30c0b3b20d0acaad61cf79cec",
     "expansion_bind.goose": "62d8481e7843b17ec4faa595cc468edabf80aa1bd61f639eef7763ee3c52c8ca",
     "guide.goose": "02a1184d5fac0d9b8ecdb50276e2b7e33e121654e11ebb33efbeb73524d63308",
-    "lexer.goose": "2e95f119f7f99fa404b6e59e63af586395876099de0d999dfabec8d6a6707448",
+    "lexer.goose": "3229d962a7132828716ca44665f7aac5df0ea7a170297836903bc19c818ce3af",
     "main.goose": "aedbadf2bb4536fc059812d4eeec6151d57de2bf25c1005fa6f5d4470aa45d1e",
-    "model.goose": "2c94c871141bb0dc3142e6e3844e9c6c7073e910b66351a4c245ee32fe4b8a84",
-    "optimizer.goose": "54b5e59cad1ab88ba7c6f5d826cf40febacffcdd3838541e335a821f55632c17",
+    "model.goose": "5f9c0319439f744256555be89e2b713395a91c2cff9efe4786c709d9e6cb07ef",
+    "optimizer.goose": "eae686168e52276003ba52b4f46cf8323bd162bfb2f12ddf9b98c53927a6140e",
     "parallel.goose": "26da8dd3aefa60aec2377823373b3155e98622b0997cf63925d43b66342dec65",
-    "parser.goose": "1f8ae10c97ce78ae536cdbc07aa3d7c6fc3bf3a434fcaf27696816a066723e33",
+    "parser.goose": "da0aa19a45a3475a8b55d628323fcaa48072fa2b22ddc5478174151f9d8dd96a",
     "region_plan.goose": "0ae8d2ada8ecff6ca17b10185897ef31828a0f9e54a3a05210435e8be0816a75",
-    "sources.goose": "2f7f3bb2be734a3e22b025a7274879f2376e969938bc159177b1e6720f8b2066",
-    "thread_plan.goose": "66097b93f6ea71725b4185835d4c47b8146d8258323cfc4a79e6b02de5cd64f0",
-    "wasm.goose": "13c673ff8a977b4faaf56cdda7c459afeef944f6ea5cafd1662f20c9b9903717",
-    "watch.goose": "1ca645a9bf828d9f2fbc96ec6064d9e8032ef74bc3a30ac53eb0e6e1a99af034",
-    "watch_session.goose": "e0f006a1f7bebc50938f8d731aa48f5eed9eb95b98f9c6115cafb4e0373a58da"
+    "sources.goose": "5c88d31362cb4a80df8950acce7caef17d337d88009cc025c783b59bbd28ca2c",
+    "thread_plan.goose": "878081a30cb2f7a382cf1def0cd485e0a8c1525498c2a41ff15787af7339b32d",
+    "wasm.goose": "30871335bcb7a70928df12d40f0b440ae065ad7816305325653a54e9e2b0646f",
+    "watch.goose": "e2800b5200bd4291b0e3c0075ec95c65b53272029385eb9469a7480ca0ee7360",
+    "watch_session.goose": "6753af2a60121ecfd1aabcbfb94a0e9d2c7189adc189f001d1b4fa621c4faadd"
   },
   "input_sha256": {
     "<repo>/selfhost/bootstrap.py": "954baef64390a44241427227f794125fa67bfd40dee201ca3f61ff18e813f17f",
-    "<repo>/bootstrap/seed.json": "fe05f111c3959f9cef2b7fb5a848ec50929d599b019bfe15cbd717673333282e",
-    "<repo>/bootstrap/seed.c.gz": "864632a82d60b278ce1dae15cadf0ec81e9f52e8e026fcf3920e16b470cd3c17",
-    "<repo>/bootstrap/sources.tar.gz": "9e13c65b9b3e66f0f20eb6f4fa3eda6717ec0a50ea1a1073531d19e7ef9bef86",
+    "<repo>/bootstrap/seed.json": "dd1dcf377059b40bc3ef21451692a5490dea09dd04afbf0fa19ea94c2d29b18e",
+    "<repo>/bootstrap/seed.c.gz": "c129123e804bcdca2ccdab519b7fb7c55e3e9718a73d8fdc37310c209ebbd49b",
+    "<repo>/bootstrap/sources.tar.gz": "b245564b6d1079c042093714b3674051ad4cca0ef5135ded2cd36c6d694d17ae",
     "/usr/bin/clang-23": "f1de5b204f7c866bf70c1db5b6f7831be9031e76891062bef038ce07247eba5b",
-    "<repo>/bootstrap/profile.json": "7edfeb0cd670aac6e9fbd81a20c15faf909e5ef943bdaa82fd8ee30305cc7d78",
-    "<repo>/bootstrap/profile.profdata": "df0ac91d032a406bf67aa29b9d30d4aeacf1eeddb0f2ef98f70c096dfd00b8c7",
+    "<repo>/bootstrap/profile.json": "9a17082a7d45cf78b695a0c856de1c92cbfa6b661c1a927089e37cfcabdf5311",
+    "<repo>/bootstrap/profile.profdata": "43945f37e7f2a416de28c60922f7b09ec69622f646a602a6727bac60e4a97ce6",
     "<repo>/native/runtime/runtime.h": "7cece4930fa5a407bc72fc5af99e9402c87b3448efec85c023a0f47bd41258f6",
     "<repo>/native/runtime/runtime_impl.h": "bb4a1b327872c9fdec11cd851421f0ad22ffd338fe4a2459a93215c606820149",
     "<repo>/native/runtime/runtime_threads.h": "6fb375a2ef15271aa150aaf73b8a2d43008f3f4e90ad12ed6067948f4fb9cd39",
@@ -592,28 +564,6 @@
   },
   "builds": {
     "build-seed": {
-      "c_sha256": "042529f7fce4cac55cd1a497331ff652452c5e451b38b0c4547f947cae50a729",
-      "goose_optimization": 2,
-      "profile_used": false,
-      "profile_reason": "compiled as 8 units without profile",
-      "units": 8,
-      "cache": {
-        "hit": true,
-        "key": "5b867e6638d8646e6c0721e9f1c441d919db4fb874eeeceee6c8907d1169467f"
-      }
-    },
-    "build-goose": {
-      "c_sha256": "3bb4c61881b5ab03d04c75cd7d4a90cbb34f259189e8209ee955475ace27a3a6",
-      "goose_optimization": 2,
-      "profile_used": false,
-      "profile_reason": "compiled as 8 units without profile",
-      "units": 8,
-      "cache": {
-        "hit": false,
-        "key": "1d988db864914e0a116795bf20179a25a88a9eb122db2d813587ec68b6f5848e"
-      }
-    },
-    "build-next-generation": {
       "c_sha256": "6516727aefd31b129cac38075fa6b008ab4adda332ee4798c18383f29f09cfb7",
       "goose_optimization": 2,
       "profile_used": false,
@@ -621,7 +571,18 @@
       "units": 8,
       "cache": {
         "hit": false,
-        "key": "71e49f376146c0349d635463e2308064091320ad5426ceb6eb4b6388592281ac"
+        "key": "894342138671c82f3b62a1657762d0ae977ac9e438818afce075fb4e296ad0c7"
+      }
+    },
+    "build-goose": {
+      "c_sha256": "4c5ab6f30552996b850c6bcc11af5717b914d777151f595a3a9b3ac11bd1bf54",
+      "goose_optimization": 2,
+      "profile_used": false,
+      "profile_reason": "compiled as 8 units without profile",
+      "units": 8,
+      "cache": {
+        "hit": false,
+        "key": "5653397e204e4feeb8e116c2b8a9d9457093b86a99449b35e280dfa848460b84"
       }
     }
   },
@@ -633,14 +594,14 @@
     "checker_operations.goose": "bdfe98cc5ad2a4293eff513a07d9defd25cd061bb4c3a214006ec71cee7dfea7",
     "checker_rendering.goose": "35ffc62969bcd0f79a0b272121412fea416c61826423077d93afd92c8108f223",
     "checker_validation.goose": "dd3ce9f3ceda76812c54e84e4daeb141daf53008ddb4b387d112dccaa0c96e7d",
-    "codegen.goose": "44cafc478969822ad1b9b053babdb4ca98af104be2703a67e98cd61f6e0c42a3",
+    "codegen.goose": "d395162010bd10c116c62c1273ff94603bc5b4af1a4cb810a230fdd12e864c4d",
     "codegen_c.goose": "39ab1406fe436bb74aa848afbfc6a697ccc75f2e0b4f8fbe518e836066e870fa",
     "codegen_c_images.goose": "7f201576320b6ff808a937af7479fae9f10a394922d312b33932b93dfaafc8f3",
     "codegen_c_split.goose": "ee31f5b8e33555640be1218c216a30e58f87b1efb2a7d10f1fc5a34ec8c764b7",
     "codegen_c_storage.goose": "71c79a0bb579c7ff5256c67d94d9084ef6b051945f8ff9be82e4d2805f9adbf7",
     "codegen_c_threads.goose": "3fb189b7df68ca91b2fbca45d07288b43923e1e4078c3be7663aa79ea187e9c6",
     "diagnostic_widths.goose": "233c56981a0153398c7e7b6a935778c44f9b328810554aebfed1f5ea0e16b5f7",
-    "driver.goose": "9c2e518f8ae0ffcded88cf8f3150f4d62e0c69c30c0b3b20d0acaad61cf79cec",
+    "driver.goose": "ed020d48674cf206b51f96f4d95201f4fe3f70f4b816e188208f0948dfb8d3c5",
     "expansion_bind.goose": "62d8481e7843b17ec4faa595cc468edabf80aa1bd61f639eef7763ee3c52c8ca",
     "guide.goose": "02a1184d5fac0d9b8ecdb50276e2b7e33e121654e11ebb33efbeb73524d63308",
     "lexer.goose": "3229d962a7132828716ca44665f7aac5df0ea7a170297836903bc19c818ce3af",
@@ -682,13 +643,11 @@
   },
   "stdlib_sha256": {
     "base64.goose": "fa1111ce46e9534311f825880dbd2988953430aeb3f1f52d8f0eaecbbc298a61",
+    "binary.goose": "169b34c6eefb90ab5c1dc3fdb8f90f3bd54291c1cfb74e01e49684707aaaaefc",
     "csv.goose": "a49b0647f4a2f8ca36170e5a184ab6c6e505492434d0a10a5e05127e96da61ba",
     "dictionary.goose": "fb39f896731faf3799e81727f7261849a62bdfbdc92d5fdbc36405a85830f322",
-    "ffi.goose": "e092b245fbe13ee2fdc71599b7b8eb44198e5261cad9600b7681e13ad75a6c2e",
-    "vec.goose": "2cac168c72047834433bfb419734c38455c9429ea045b1273898031c53faa82e",
     "exception.goose": "093863eda5433176750182b597aa6760a93808d86b0c9b713681443d2fb29160",
-    "slice_pool_internal.goose": "34a7eae1269a87c59487e3c15ea13b3332d14d9cd4bee8306bb520fd828eb121",
-    "binary.goose": "169b34c6eefb90ab5c1dc3fdb8f90f3bd54291c1cfb74e01e49684707aaaaefc",
+    "ffi.goose": "e092b245fbe13ee2fdc71599b7b8eb44198e5261cad9600b7681e13ad75a6c2e",
     "json.goose": "6311cac1fc926a26d6f02549ea7aaa86283e50aef1c920eee22d47e77eaa02a2",
     "mat.goose": "25223d15e91b4171316ef372b5914ba99617de363d4ca47223d462c35b36e25a",
     "math.goose": "93c3bc6e99d1be4bca2860bd4b149a3160b3bddc377538ccaaca506e86ecad52",
@@ -696,38 +655,39 @@
     "quat.goose": "8f9bd5dfcc4490590f5a649140c48d44a42d3bf4241f77844fd9298787634f95",
     "regex.goose": "9fb86509727e18997ea0c14d49f39e08243983b62de047738ca1cb516c4627d4",
     "slice_pool.goose": "43795f99b6ddcb2fca8b16840364e8c8abaf5a60eeb68d9164a504f891cd857e",
+    "slice_pool_internal.goose": "34a7eae1269a87c59487e3c15ea13b3332d14d9cd4bee8306bb520fd828eb121",
     "slot_pool.goose": "e392b81a5e891b3b90315770b2c2f79e09b20ea2a7e687bf3e74c9f625933dc4",
-    "std.goose": "3681a0a87091843dd275ba72d368cc54db2926075b57c52fbd8ac9c0fc27fb87"
+    "std.goose": "3681a0a87091843dd275ba72d368cc54db2926075b57c52fbd8ac9c0fc27fb87",
+    "vec.goose": "2cac168c72047834433bfb419734c38455c9429ea045b1273898031c53faa82e"
   },
   "seed_emission_cache": {
     "hit": false,
-    "key": "16f6540ddb9b576338071bd7da7c371adc047678a0b7c6b30457f161f5388777"
+    "key": "5fc8c0674a9d56f63dc92fa87b9f267a5b90f04cd7b964cb82aaba805fe486f1"
   },
-  "generated_c_sha256": "3bb4c61881b5ab03d04c75cd7d4a90cbb34f259189e8209ee955475ace27a3a6",
-  "executable_c_sha256": "6516727aefd31b129cac38075fa6b008ab4adda332ee4798c18383f29f09cfb7",
-  "next_generation_c_sha256": "6516727aefd31b129cac38075fa6b008ab4adda332ee4798c18383f29f09cfb7",
-  "third_generation_c_sha256": "6516727aefd31b129cac38075fa6b008ab4adda332ee4798c18383f29f09cfb7",
+  "generated_c_sha256": "4c5ab6f30552996b850c6bcc11af5717b914d777151f595a3a9b3ac11bd1bf54",
+  "executable_c_sha256": "4c5ab6f30552996b850c6bcc11af5717b914d777151f595a3a9b3ac11bd1bf54",
+  "next_generation_c_sha256": "4c5ab6f30552996b850c6bcc11af5717b914d777151f595a3a9b3ac11bd1bf54",
   "fixed_point": true,
   "executable_build": {
-    "c_sha256": "6516727aefd31b129cac38075fa6b008ab4adda332ee4798c18383f29f09cfb7",
+    "c_sha256": "4c5ab6f30552996b850c6bcc11af5717b914d777151f595a3a9b3ac11bd1bf54",
     "goose_optimization": 2,
     "profile_used": false,
     "profile_reason": "compiled as 8 units without profile",
     "units": 8,
     "cache": {
       "hit": false,
-      "key": "71e49f376146c0349d635463e2308064091320ad5426ceb6eb4b6388592281ac"
+      "key": "5653397e204e4feeb8e116c2b8a9d9457093b86a99449b35e280dfa848460b84"
     }
   },
   "profile_used": false,
   "input_sha256_after": {
     "<repo>/selfhost/bootstrap.py": "954baef64390a44241427227f794125fa67bfd40dee201ca3f61ff18e813f17f",
-    "<repo>/bootstrap/seed.json": "fe05f111c3959f9cef2b7fb5a848ec50929d599b019bfe15cbd717673333282e",
-    "<repo>/bootstrap/seed.c.gz": "864632a82d60b278ce1dae15cadf0ec81e9f52e8e026fcf3920e16b470cd3c17",
-    "<repo>/bootstrap/sources.tar.gz": "9e13c65b9b3e66f0f20eb6f4fa3eda6717ec0a50ea1a1073531d19e7ef9bef86",
+    "<repo>/bootstrap/seed.json": "dd1dcf377059b40bc3ef21451692a5490dea09dd04afbf0fa19ea94c2d29b18e",
+    "<repo>/bootstrap/seed.c.gz": "c129123e804bcdca2ccdab519b7fb7c55e3e9718a73d8fdc37310c209ebbd49b",
+    "<repo>/bootstrap/sources.tar.gz": "b245564b6d1079c042093714b3674051ad4cca0ef5135ded2cd36c6d694d17ae",
     "/usr/bin/clang-23": "f1de5b204f7c866bf70c1db5b6f7831be9031e76891062bef038ce07247eba5b",
-    "<repo>/bootstrap/profile.json": "7edfeb0cd670aac6e9fbd81a20c15faf909e5ef943bdaa82fd8ee30305cc7d78",
-    "<repo>/bootstrap/profile.profdata": "df0ac91d032a406bf67aa29b9d30d4aeacf1eeddb0f2ef98f70c096dfd00b8c7",
+    "<repo>/bootstrap/profile.json": "9a17082a7d45cf78b695a0c856de1c92cbfa6b661c1a927089e37cfcabdf5311",
+    "<repo>/bootstrap/profile.profdata": "43945f37e7f2a416de28c60922f7b09ec69622f646a602a6727bac60e4a97ce6",
     "<repo>/native/runtime/runtime.h": "7cece4930fa5a407bc72fc5af99e9402c87b3448efec85c023a0f47bd41258f6",
     "<repo>/native/runtime/runtime_impl.h": "bb4a1b327872c9fdec11cd851421f0ad22ffd338fe4a2459a93215c606820149",
     "<repo>/native/runtime/runtime_threads.h": "6fb375a2ef15271aa150aaf73b8a2d43008f3f4e90ad12ed6067948f4fb9cd39",
@@ -751,6 +711,6 @@
     "<repo>/native/units.h": "23b0395c15dc4ea9a7fc3545560a49427007d1d1f0019a9a46a920b3de5d5560",
     "<repo>/native/runtime_unit.h": "44be08c60bd41768400c6185ef3ef489b5a3398e17f9bc0d0784f645e36cbfe2"
   },
-  "executable": "<scratch>/release103/preview/goosew",
-  "executable_sha256": "cb87e7532a66833704b39adf7fea24eca093bb06307df042d149b6a5c5d97485"
+  "executable": "<scratch>/release104/preview/goosew",
+  "executable_sha256": "69e38af4e4d87e9a74104c16f12719b6a7c51d35bc6f3cda3f7718c812d483a3"
 }
