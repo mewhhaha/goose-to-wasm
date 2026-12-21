@@ -243,38 +243,51 @@ compiler emits none.
 ### Experimental paged virtual data stacks (`--wasm-paged-stacks`)
 
 Opt-in `--wasm-paged-stacks` replaces fixed physical region partitions with a
-module-internal software MMU backed by a single shared pool of 64 KiB physical
-pages in `memory 0` above the page-aligned activation stack limit. Default
-flag-off code generation is unaffected and byte-identical.
+module-internal software MMU backed by a single shared pool of **4 KiB**
+software pages (sub-paged 16 per 64 KiB Wasm page in `memory 0` above the
+4 KiB-aligned activation stack limit). Default flag-off code generation is
+unaffected and byte-identical.
 
 - **Virtual address tagging:** Sign bit 0 (`va >= 0`) addresses identity-mapped
   physical memory (static data, MMU descriptors, and activation frames) directly
   with zero translation overhead. Sign bit 1 (`va < 0`) tags virtual data-stack
   addresses:
   - **Wasm64 (`--wasm-memory64`):** `va = (1 << 63) | (stack_id << 32) | offset`,
-    giving up to 1 GiB (16,384 × 64 KiB pages) per virtual stack through a single
-    lazily allocated 64 KiB page-table page.
-  - **Wasm32:** `shift` is chosen dynamically from `R` (`16..30`) so
+    giving up to `4 GiB - 4 KiB` (1,048,575 × 4 KiB pages) per virtual stack.
+  - **Wasm32:** `shift` is chosen dynamically from `R` (`12..30`) so
     `va = 0x80000000 | (stack_id << shift) | offset` fits in 32-bit `i32` with
     physical memory capped at `--wasm-max-pages <= 32768` (2 GiB).
-- **Per-stack descriptors & O(1) page recycling:** Each stack keeps an 8-word
-  descriptor in static memory (`cursor_va`, `nonlocal_guard`, `base_va`,
-  `va_limit`, `committed_pages`, `first_page_num`, `pt_phys_addr`, `high_water`).
-  Opening a stack grows 0 physical pages; the first 64 KiB page stores its page
-  number inline in the descriptor (no page-table allocation, branchless lookup
-  via `pt_phys_addr = &desc.first_page_num`). Larger stacks lazily pop a 64 KiB
-  page-table page from the intrusive free-page stack (`global 5`). Scope exit
+- **4 KiB sub-paging, adaptive 2-level radix & O(1) page recycling:** Each stack
+  keeps an 8-word descriptor in static memory (`cursor_va`, `nonlocal_guard`,
+  `base_va`, `va_limit`, `committed_pages`, `first_ppn`, `pt_phys_addr`,
+  `high_water`). Opening a stack commits 0 pages:
+  - `1` page (`<= 4 KiB`): stores `first_ppn` inline in `desc[5]` with
+    `pt_phys_addr = &desc[5]` (0 page-table pages).
+  - `2..1,024` pages (`<= 4 MiB`): lazily allocates one flat 4 KiB page table
+    holding 1,024 × `u32` physical page numbers (`pt_phys_addr` bit 0 = `0`).
+  - `1,025..1,048,575` pages (`4 MiB..4 GiB`): upgrades in place to a 2-level
+    4 KiB radix (`L1[1024] -> L2[1024]`, tagged by `pt_phys_addr = l1 | 1`) with
+    zero entry copying and only 4 KiB of page-table overhead per 4 MiB touched.
+  Allocations pop from the intrusive free-page stack (`global 5`) before bumping
+  `global 6` in 4 KiB increments, growing `memory 0` in 64 KiB Wasm pages only
+  when `$bump_phys` crosses a Wasm page boundary. Scope exit
   (`cg_restore_regions`) and `os::trim_memory()` push freed data and page-table
-  pages back onto `global 5` in O(1) per page without calling `memory.grow` until
-  the free list is empty, and `os::trim_memory()` returns `true`.
-- **Memory operations & host I/O:** Known-physical frame, control, and static
-  accesses remain direct `memory 0` instructions. General loads and stores check
-  `va >= 0` before translating via `pt[page_idx] << 16 | (va & 0xffff)` and
-  dispatching to cold byte-wise helpers when a multi-byte access straddles a
-  64 KiB page boundary. Bulk `copy`/`fill` chunk across contiguous page runs
-  using native `memory.copy`/`memory.fill`. Host I/O (`goose.write`,
-  `goose.abort`, `os::write_stdout`, `os::read_file`, etc.) is wrapped inside
-  the module (using Wasm 3.0 `return_call` on fast-path tail dispatches) with
+  pages back onto `global 5` in O(1) per page and invalidate the software TLB,
+  and `os::trim_memory()` returns `true`.
+- **Inline 2-slot Read/Write Software TLB & host I/O:** Known-physical frame,
+  control, and static accesses remain direct `memory 0` instructions. Eight Wasm
+  globals (`12..19`) cache two recent Read translations (`$tlb_r0`, `$tlb_r1`)
+  and two recent Write translations (`$tlb_w0`, `$tlb_w1`) as `(page_tag, delta)`
+  pairs (`phys = va + delta`, supporting both virtual and physical pages). At
+  `-O2`, loop accesses (`loop_depth > 0`) and byte-equality loops emit an inline
+  combined hit + no-straddle check `(va - tag) <=u (4096 - width)` -> direct
+  `memory 0` load/store, falling back to single-call miss helpers (and cold
+  byte-wise straddle helpers when a virtual multi-byte access crosses a 4 KiB
+  boundary). Non-loop and `-O0` sites call the compact helpers directly (which
+  check the TLB before walking the page table) to keep large modules compact.
+  Bulk `copy`/`fill` chunk across 4 KiB pages using native
+  `memory.copy`/`memory.fill`, and host I/O (`goose.write`, `goose.abort`,
+  `os::write_stdout`, `os::read_file`, etc.) is wrapped inside the module with
   zero host runner changes.
 
 The module defines fresh, zero-initialized memory. Static allocations retain

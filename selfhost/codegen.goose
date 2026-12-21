@@ -181,7 +181,7 @@ struct CgBody {
     abandons: CgAbandon[>..]&,
     // Where a call's effect check sends a nonlocal return in flight while
     // defer bodies or whole assignments are active (cg_block_into, cg_assign).
-    effect_landing: i64 = -1, mmu_base: i64 = -1,
+    effect_landing: i64 = -1, mmu_base: i64 = -1, mmu_inline: bool = false,
     tu0: i32 = 0, tu1: i32 = 0, tu2: i32 = 0, tu3: i32 = 0, tu4: i32 = 0, sroa_used: i32 = 0,
     coro_spans: CgYieldSpan[>..] = [],
 }
@@ -444,8 +444,16 @@ inline fn cg_set(f: CgBody&, slot: i64) {
 var cg_wide: bool = false;
 // --wasm-region-stats: every region keeps its high-water mark.
 var cg_region_stats: bool = false;
-// --wasm-paged-stacks: 64 KiB software-MMU paged virtual data stacks.
+// --wasm-paged-stacks: 4 KiB software-MMU paged virtual data stacks + inline TLB.
 var cg_paged: bool = false;
+let MMU_TLB_R0_TAG: i64 = 12;
+let MMU_TLB_R0_DELTA: i64 = 13;
+let MMU_TLB_R1_TAG: i64 = 14;
+let MMU_TLB_R1_DELTA: i64 = 15;
+let MMU_TLB_W0_TAG: i64 = 16;
+let MMU_TLB_W0_DELTA: i64 = 17;
+let MMU_TLB_W1_TAG: i64 = 18;
+let MMU_TLB_W1_DELTA: i64 = 19;
 let MMU_LOAD8: i64 = 0;
 let MMU_LOAD16: i64 = 1;
 let MMU_LOAD32: i64 = 2;
@@ -472,15 +480,75 @@ let MMU_TRIM: i64 = 22;
 let MMU_XLATE: i64 = 23;
 let MMU_WRITE: i64 = 24;
 let MMU_ABORT: i64 = 25;
-let MMU_LOAD128: i64 = 26;
-let MMU_STORE128: i64 = 27;
-let MMU_LOAD128_SLOW: i64 = 28;
-let MMU_STORE128_SLOW: i64 = 29;
-inline fn cg_mmu_helper_count() -> i64 { if cg_wide { return 30; } return 26; }
+let MMU_TLB_MISS_R: i64 = 26;
+let MMU_TLB_MISS_W: i64 = 27;
+let MMU_LOAD128: i64 = 28;
+let MMU_STORE128: i64 = 29;
+let MMU_LOAD128_SLOW: i64 = 30;
+let MMU_STORE128_SLOW: i64 = 31;
+inline fn cg_mmu_helper_count() -> i64 { if cg_wide { return 32; } return 28; }
 fn cm_mem(f: CgBody&, opcode: i64, alignment: i64, offset: i64) {
     if f.mmu_base < 0 { wb_mem(f.code, opcode, alignment, offset); return; }
+    let do_inline = f.mmu_inline && f.loop_depth > 0;
     if opcode >= 0x28 && opcode <= 0x35 {
         wa_add(f.code, offset);
+        if do_inline {
+            var width: i64 = 4; var res_ty: i64 = 0x7f; var mmu_fn: i64 = MMU_LOAD32;
+            var post1: i64 = 0; var post2: i64 = 0;
+            if opcode == 0x29 { width = 8; res_ty = 0x7e; mmu_fn = MMU_LOAD64; }
+            else if opcode == 0x2a { width = 4; res_ty = 0x7d; mmu_fn = MMU_LOAD32; post1 = 0xbe; }
+            else if opcode == 0x2b { width = 8; res_ty = 0x7c; mmu_fn = MMU_LOAD64; post1 = 0xbf; }
+            else if opcode == 0x2c { width = 1; res_ty = 0x7f; mmu_fn = MMU_LOAD8; post1 = 0xc0; }
+            else if opcode == 0x2d { width = 1; res_ty = 0x7f; mmu_fn = MMU_LOAD8; }
+            else if opcode == 0x2e { width = 2; res_ty = 0x7f; mmu_fn = MMU_LOAD16; post1 = 0xc1; }
+            else if opcode == 0x2f { width = 2; res_ty = 0x7f; mmu_fn = MMU_LOAD16; }
+            else if opcode == 0x30 { width = 1; res_ty = 0x7e; mmu_fn = MMU_LOAD8; post1 = 0xc0; post2 = 0xac; }
+            else if opcode == 0x31 { width = 1; res_ty = 0x7e; mmu_fn = MMU_LOAD8; post1 = 0xad; }
+            else if opcode == 0x32 { width = 2; res_ty = 0x7e; mmu_fn = MMU_LOAD16; post1 = 0xc1; post2 = 0xac; }
+            else if opcode == 0x33 { width = 2; res_ty = 0x7e; mmu_fn = MMU_LOAD16; post1 = 0xad; }
+            else if opcode == 0x34 { width = 4; res_ty = 0x7e; mmu_fn = MMU_LOAD32; post1 = 0xac; }
+            else if opcode == 0x35 { width = 4; res_ty = 0x7e; mmu_fn = MMU_LOAD32; post1 = 0xad; }
+            let u0 = f.tu0; let u1 = f.tu1;
+            let va = cg_temp_local(f, wa());
+            f.code.last_set_local = -1;
+            if width == 1 {
+                wb_op(f.code, 0x22, va);
+                wb_op(f.code, 0x23, MMU_TLB_R0_TAG); wa_op(f.code, 0x6b);
+                wa_const(f.code, 4095); wa_op(f.code, 0x4d);
+                wb_pair(f.code, 0x04, wa() as u8);
+                wb_op(f.code, 0x20, va); wb_op(f.code, 0x23, MMU_TLB_R0_DELTA); wa_op(f.code, 0x6a);
+                wb_byte(f.code, 0x05);
+                wb_op(f.code, 0x20, va); wb_op(f.code, 0x23, MMU_TLB_R1_TAG); wa_op(f.code, 0x6b);
+                wa_const(f.code, 4095); wa_op(f.code, 0x4d);
+                wb_pair(f.code, 0x04, wa() as u8);
+                wb_op(f.code, 0x20, va); wb_op(f.code, 0x23, MMU_TLB_R1_DELTA); wa_op(f.code, 0x6a);
+                wb_byte(f.code, 0x05);
+                wb_op(f.code, 0x20, va); wb_op(f.code, 0x10, f.mmu_base + MMU_TLB_MISS_R);
+                wb_byte(f.code, 0x0b); wb_byte(f.code, 0x0b);
+                wb_mem(f.code, opcode, 0, 0);
+            } else {
+                let lim = 4096 - width;
+                wb_op(f.code, 0x22, va);
+                wb_op(f.code, 0x23, MMU_TLB_R0_TAG); wa_op(f.code, 0x6b);
+                wa_const(f.code, lim); wa_op(f.code, 0x4d);
+                wb_pair(f.code, 0x04, res_ty as u8);
+                wb_op(f.code, 0x20, va); wb_op(f.code, 0x23, MMU_TLB_R0_DELTA); wa_op(f.code, 0x6a);
+                wb_mem(f.code, opcode, 0, 0);
+                wb_byte(f.code, 0x05);
+                wb_op(f.code, 0x20, va); wb_op(f.code, 0x23, MMU_TLB_R1_TAG); wa_op(f.code, 0x6b);
+                wa_const(f.code, lim); wa_op(f.code, 0x4d);
+                wb_pair(f.code, 0x04, res_ty as u8);
+                wb_op(f.code, 0x20, va); wb_op(f.code, 0x23, MMU_TLB_R1_DELTA); wa_op(f.code, 0x6a);
+                wb_mem(f.code, opcode, 0, 0);
+                wb_byte(f.code, 0x05);
+                wb_op(f.code, 0x20, va); wb_op(f.code, 0x10, f.mmu_base + mmu_fn);
+                if post1 != 0 { wb_byte(f.code, post1); }
+                if post2 != 0 { wb_byte(f.code, post2); }
+                wb_byte(f.code, 0x0b); wb_byte(f.code, 0x0b);
+            }
+            f.tu0 = u0; f.tu1 = u1; f.code.last_set_local = -1;
+            return;
+        }
         if opcode == 0x28 { wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD32); }
         else if opcode == 0x29 { wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD64); }
         else if opcode == 0x2a { wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD32); wb_byte(f.code, 0xbe); }
@@ -497,11 +565,65 @@ fn cm_mem(f: CgBody&, opcode: i64, alignment: i64, offset: i64) {
         else if opcode == 0x35 { wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD32); wb_byte(f.code, 0xad); }
         return;
     }
+    var vt: i64 = 0x7f;
+    if opcode == 0x37 || opcode == 0x3c || opcode == 0x3d || opcode == 0x3e { vt = 0x7e; }
+    else if opcode == 0x38 { vt = 0x7d; }
+    else if opcode == 0x39 { vt = 0x7c; }
+    if do_inline {
+        var width: i64 = 4; var mmu_fn: i64 = MMU_STORE32; var pre: i64 = 0;
+        if opcode == 0x37 { width = 8; mmu_fn = MMU_STORE64; }
+        else if opcode == 0x38 { width = 4; mmu_fn = MMU_STORE32; pre = 0xbc; }
+        else if opcode == 0x39 { width = 8; mmu_fn = MMU_STORE64; pre = 0xbd; }
+        else if opcode == 0x3a { width = 1; mmu_fn = MMU_STORE8; }
+        else if opcode == 0x3b { width = 2; mmu_fn = MMU_STORE16; }
+        else if opcode == 0x3c { width = 1; mmu_fn = MMU_STORE8; pre = 0xa7; }
+        else if opcode == 0x3d { width = 2; mmu_fn = MMU_STORE16; pre = 0xa7; }
+        else if opcode == 0x3e { width = 4; mmu_fn = MMU_STORE32; pre = 0xa7; }
+        let u0 = f.tu0; let u1 = f.tu1; let u2 = f.tu2; let u3 = f.tu3;
+        let tv = cg_temp_local(f, vt);
+        let va = cg_temp_local(f, wa());
+        f.code.last_set_local = -1;
+        wb_op(f.code, 0x21, tv);
+        wa_add(f.code, offset);
+        if width == 1 {
+            wb_op(f.code, 0x22, va);
+            wb_op(f.code, 0x23, MMU_TLB_W0_TAG); wa_op(f.code, 0x6b);
+            wa_const(f.code, 4095); wa_op(f.code, 0x4d);
+            wb_pair(f.code, 0x04, wa() as u8);
+            wb_op(f.code, 0x20, va); wb_op(f.code, 0x23, MMU_TLB_W0_DELTA); wa_op(f.code, 0x6a);
+            wb_byte(f.code, 0x05);
+            wb_op(f.code, 0x20, va); wb_op(f.code, 0x23, MMU_TLB_W1_TAG); wa_op(f.code, 0x6b);
+            wa_const(f.code, 4095); wa_op(f.code, 0x4d);
+            wb_pair(f.code, 0x04, wa() as u8);
+            wb_op(f.code, 0x20, va); wb_op(f.code, 0x23, MMU_TLB_W1_DELTA); wa_op(f.code, 0x6a);
+            wb_byte(f.code, 0x05);
+            wb_op(f.code, 0x20, va); wb_op(f.code, 0x10, f.mmu_base + MMU_TLB_MISS_W);
+            wb_byte(f.code, 0x0b); wb_byte(f.code, 0x0b);
+            wb_op(f.code, 0x20, tv); wb_mem(f.code, opcode, 0, 0);
+        } else {
+            let lim = 4096 - width;
+            wb_op(f.code, 0x22, va);
+            wb_op(f.code, 0x23, MMU_TLB_W0_TAG); wa_op(f.code, 0x6b);
+            wa_const(f.code, lim); wa_op(f.code, 0x4d);
+            wb_pair(f.code, 0x04, 0x40);
+            wb_op(f.code, 0x20, va); wb_op(f.code, 0x23, MMU_TLB_W0_DELTA); wa_op(f.code, 0x6a);
+            wb_op(f.code, 0x20, tv); wb_mem(f.code, opcode, 0, 0);
+            wb_byte(f.code, 0x05);
+            wb_op(f.code, 0x20, va); wb_op(f.code, 0x23, MMU_TLB_W1_TAG); wa_op(f.code, 0x6b);
+            wa_const(f.code, lim); wa_op(f.code, 0x4d);
+            wb_pair(f.code, 0x04, 0x40);
+            wb_op(f.code, 0x20, va); wb_op(f.code, 0x23, MMU_TLB_W1_DELTA); wa_op(f.code, 0x6a);
+            wb_op(f.code, 0x20, tv); wb_mem(f.code, opcode, 0, 0);
+            wb_byte(f.code, 0x05);
+            wb_op(f.code, 0x20, va); wb_op(f.code, 0x20, tv);
+            if pre != 0 { wb_byte(f.code, pre); }
+            wb_op(f.code, 0x10, f.mmu_base + mmu_fn);
+            wb_byte(f.code, 0x0b); wb_byte(f.code, 0x0b);
+        }
+        f.tu0 = u0; f.tu1 = u1; f.tu2 = u2; f.tu3 = u3; f.code.last_set_local = -1;
+        return;
+    }
     if offset != 0 {
-        var vt: i64 = 0x7f;
-        if opcode == 0x37 || opcode == 0x3c || opcode == 0x3d || opcode == 0x3e { vt = 0x7e; }
-        else if opcode == 0x38 { vt = 0x7d; }
-        else if opcode == 0x39 { vt = 0x7c; }
         let tv = cg_save(f, vt); wa_add(f.code, offset); cg_get(f, tv);
     }
     if opcode == 0x36 { wb_op(f.code, 0x10, f.mmu_base + MMU_STORE32); }
@@ -516,12 +638,63 @@ fn cm_mem(f: CgBody&, opcode: i64, alignment: i64, offset: i64) {
 }
 fn cm_ws_load(f: CgBody&, offset: i64) {
     if f.mmu_base < 0 { ws_load(f.code, offset); return; }
-    if cg_wide { wa_add(f.code, offset); wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD128); return; }
+    if cg_wide {
+        wa_add(f.code, offset);
+        if f.mmu_inline && f.loop_depth > 0 {
+            let u1 = f.tu1;
+            let va = cg_temp_local(f, 0x7e);
+            f.code.last_set_local = -1;
+            wb_op(f.code, 0x22, va);
+            wb_op(f.code, 0x23, MMU_TLB_R0_TAG); wb_byte(f.code, 0x7d);
+            wb_i64(f.code, 4080); wb_byte(f.code, 0x58);
+            wb_pair(f.code, 0x04, 0x7b);
+            wb_op(f.code, 0x20, va); wb_op(f.code, 0x23, MMU_TLB_R0_DELTA); wb_byte(f.code, 0x7c);
+            wb_triplet(f.code, 0xfd, 0, 0); wb_u(f.code, 0);
+            wb_byte(f.code, 0x05);
+            wb_op(f.code, 0x20, va); wb_op(f.code, 0x23, MMU_TLB_R1_TAG); wb_byte(f.code, 0x7d);
+            wb_i64(f.code, 4080); wb_byte(f.code, 0x58);
+            wb_pair(f.code, 0x04, 0x7b);
+            wb_op(f.code, 0x20, va); wb_op(f.code, 0x23, MMU_TLB_R1_DELTA); wb_byte(f.code, 0x7c);
+            wb_triplet(f.code, 0xfd, 0, 0); wb_u(f.code, 0);
+            wb_byte(f.code, 0x05);
+            wb_op(f.code, 0x20, va); wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD128);
+            wb_byte(f.code, 0x0b); wb_byte(f.code, 0x0b);
+            f.tu1 = u1; f.code.last_set_local = -1;
+            return;
+        }
+        wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD128); return;
+    }
     cm_mem(f, 0x29, 3, offset);
 }
 fn cm_ws_store(f: CgBody&, offset: i64) {
     if f.mmu_base < 0 { ws_store(f.code, offset); return; }
     if cg_wide {
+        if f.mmu_inline && f.loop_depth > 0 {
+            let u1 = f.tu1; let u4 = f.tu4;
+            let tv = cg_temp_local(f, 0x7b);
+            let va = cg_temp_local(f, 0x7e);
+            f.code.last_set_local = -1;
+            wb_op(f.code, 0x21, tv);
+            wa_add(f.code, offset);
+            wb_op(f.code, 0x22, va);
+            wb_op(f.code, 0x23, MMU_TLB_W0_TAG); wb_byte(f.code, 0x7d);
+            wb_i64(f.code, 4080); wb_byte(f.code, 0x58);
+            wb_pair(f.code, 0x04, 0x40);
+            wb_op(f.code, 0x20, va); wb_op(f.code, 0x23, MMU_TLB_W0_DELTA); wb_byte(f.code, 0x7c);
+            wb_op(f.code, 0x20, tv); wb_triplet(f.code, 0xfd, 0x0b, 0); wb_u(f.code, 0);
+            wb_byte(f.code, 0x05);
+            wb_op(f.code, 0x20, va); wb_op(f.code, 0x23, MMU_TLB_W1_TAG); wb_byte(f.code, 0x7d);
+            wb_i64(f.code, 4080); wb_byte(f.code, 0x58);
+            wb_pair(f.code, 0x04, 0x40);
+            wb_op(f.code, 0x20, va); wb_op(f.code, 0x23, MMU_TLB_W1_DELTA); wb_byte(f.code, 0x7c);
+            wb_op(f.code, 0x20, tv); wb_triplet(f.code, 0xfd, 0x0b, 0); wb_u(f.code, 0);
+            wb_byte(f.code, 0x05);
+            wb_op(f.code, 0x20, va); wb_op(f.code, 0x20, tv);
+            wb_op(f.code, 0x10, f.mmu_base + MMU_STORE128);
+            wb_byte(f.code, 0x0b); wb_byte(f.code, 0x0b);
+            f.tu1 = u1; f.tu4 = u4; f.code.last_set_local = -1;
+            return;
+        }
         if offset != 0 { let tv = cg_save(f, 0x7b); wa_add(f.code, offset); cg_get(f, tv); }
         wb_op(f.code, 0x10, f.mmu_base + MMU_STORE128); return;
     }
@@ -3699,8 +3872,9 @@ fn cg_call_host_extern_paged(p: Program&, m: CgModule&, f: CgBody&, node: i64, f
             cg_control(f, 0x05);
             cg_get(f, cnt); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
             let again = cg_begin(f, 0x03, 0x40);
-            cg_get(f, ptr); wa_const(f.code, 65535); wa_op(f.code, 0x71); let off = cg_save(f, wa());
-            wa_const(f.code, 65536); cg_get(f, off); wa_op(f.code, 0x6b); let avail = cg_save(f, wa());
+            // Fast streaming path for stdout/stderr: zero-copy 4 KiB page chunks!
+            cg_get(f, ptr); wa_const(f.code, 4095); wa_op(f.code, 0x71); let off = cg_save(f, wa());
+            wa_const(f.code, 4096); cg_get(f, off); wa_op(f.code, 0x6b); let avail = cg_save(f, wa());
             cg_get(f, cnt); cg_get(f, avail); cg_get(f, cnt); cg_get(f, avail); wa_op(f.code, 0x49); wb_byte(f.code, 0x1b); let chunk = cg_save(f, wa());
             cg_get(f, ptr); wb_op(f.code, 0x10, f.mmu_base + MMU_XLATE);
             if split { cg_get(f, chunk); wa_extend(f.code); }
@@ -3758,7 +3932,7 @@ fn cg_call_host_extern_paged(p: Program&, m: CgModule&, f: CgBody&, node: i64, f
             wa_const(f.code, 0); cg_set(f, p_ptr);
             cg_control(f, 0x05);
             cg_get(f, cnt); if esz != 1 { wb_i64(f.code, esz); wb_byte(f.code, 0x7e); } let b64 = cg_save(f, 0x7e);
-            cg_get(f, b64); wa_const(f.code, 65536); cg_get(f, ptr); wa_const(f.code, 65535); wa_op(f.code, 0x71); wa_op(f.code, 0x6b); wa_extend(f.code); wb_byte(f.code, 0x58);
+            cg_get(f, b64); wa_const(f.code, 4096); cg_get(f, ptr); wa_const(f.code, 4095); wa_op(f.code, 0x71); wa_op(f.code, 0x6b); wa_extend(f.code); wb_byte(f.code, 0x58);
             cg_begin(f, 0x04, 0x40);
             cg_get(f, ptr); wb_op(f.code, 0x10, f.mmu_base + MMU_XLATE); cg_set(f, p_ptr);
             cg_control(f, 0x05);
@@ -3803,7 +3977,7 @@ fn cg_call_host_extern_paged(p: Program&, m: CgModule&, f: CgBody&, node: i64, f
                 cg_get(f, ptr); wa_const(f.code, 0); wa_op(f.code, 0x4e); cg_begin(f, 0x04, 0x40);
                 cg_get(f, ptr); cg_set(f, p_ptr);
                 cg_control(f, 0x05);
-                wa_const(f.code, sz); wa_const(f.code, 65536); cg_get(f, ptr); wa_const(f.code, 65535); wa_op(f.code, 0x71); wa_op(f.code, 0x6b); wa_op(f.code, 0x4d);
+                wa_const(f.code, sz); wa_const(f.code, 4096); cg_get(f, ptr); wa_const(f.code, 4095); wa_op(f.code, 0x71); wa_op(f.code, 0x6b); wa_op(f.code, 0x4d);
                 cg_begin(f, 0x04, 0x40);
                 cg_get(f, ptr); wb_op(f.code, 0x10, f.mmu_base + MMU_XLATE); cg_set(f, p_ptr);
                 cg_control(f, 0x05);
@@ -8915,7 +9089,7 @@ fn cg_emit_packet_alloc(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..
     var defer_stack: u8[>..] = []; var lazy_frame_offs: i64[>..] = [];
     var tp0: i32[>..] = []; var tp1: i32[>..] = []; var tp2: i32[>..] = []; var tp3: i32[>..] = []; var tp4: i32[>..] = [];
     var sroa_types: i32[>..] = []; var sroa_bases: i32[>..] = []; var hoist_muts: i32[>..] = [];
-    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: events, code: WbCode { backing: code }, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, defer_stack: defer_stack, lazy_frame_offs: lazy_frame_offs, tp0: tp0, tp1: tp1, tp2: tp2, tp3: tp3, tp4: tp4, sroa_types: sroa_types, sroa_bases: sroa_bases, hoist_muts: hoist_muts, params: 1, defers: defers, abandons: abandons, mmu_base: m.mmu_base };
+    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: events, code: WbCode { backing: code }, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, defer_stack: defer_stack, lazy_frame_offs: lazy_frame_offs, tp0: tp0, tp1: tp1, tp2: tp2, tp3: tp3, tp4: tp4, sroa_types: sroa_types, sroa_bases: sroa_bases, hoist_muts: hoist_muts, params: 1, defers: defers, abandons: abandons, mmu_base: m.mmu_base, mmu_inline: m.mmu_base >= 0 && p.optimization >= 2 };
     wa_const(f.code, 0); let res = cg_save(f, wa());
     cg_get(f, 0); cg_begin(f, 0x04, 0x40);
     cg_get(f, 0); wa_from_i32(f.code); f.scratch = true; cg_allocate(p, m, f, -1); f.scratch = false; cg_set(f, res);
@@ -8935,7 +9109,7 @@ fn cg_emit_worker_entry(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..
     var defer_stack: u8[>..] = []; var lazy_frame_offs: i64[>..] = [];
     var tp0: i32[>..] = []; var tp1: i32[>..] = []; var tp2: i32[>..] = []; var tp3: i32[>..] = []; var tp4: i32[>..] = [];
     var sroa_types: i32[>..] = []; var sroa_bases: i32[>..] = []; var hoist_muts: i32[>..] = [];
-    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: events, code: WbCode { backing: code }, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, defer_stack: defer_stack, lazy_frame_offs: lazy_frame_offs, tp0: tp0, tp1: tp1, tp2: tp2, tp3: tp3, tp4: tp4, sroa_types: sroa_types, sroa_bases: sroa_bases, hoist_muts: hoist_muts, params: 3, function_index: m.worker_region_fn, defers: defers, abandons: abandons, mmu_base: m.mmu_base };
+    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: events, code: WbCode { backing: code }, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, defer_stack: defer_stack, lazy_frame_offs: lazy_frame_offs, tp0: tp0, tp1: tp1, tp2: tp2, tp3: tp3, tp4: tp4, sroa_types: sroa_types, sroa_bases: sroa_bases, hoist_muts: hoist_muts, params: 3, function_index: m.worker_region_fn, defers: defers, abandons: abandons, mmu_base: m.mmu_base, mmu_inline: m.mmu_base >= 0 && p.optimization >= 2 };
     f.frame = cg_local(f, wa());
     let done = cg_begin(f, 0x02, 0x40);
     var globals: bool[>..] = [];
@@ -9024,7 +9198,7 @@ fn cg_emit_worker_entry(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..
         var pre_dstack: u8[>..] = []; var pre_loffs: i64[>..] = [];
         var pre_tp0: i32[>..] = []; var pre_tp1: i32[>..] = []; var pre_tp2: i32[>..] = []; var pre_tp3: i32[>..] = []; var pre_tp4: i32[>..] = [];
         var pre_st: i32[>..] = []; var pre_sb: i32[>..] = []; var pre_hm: i32[>..] = [];
-        var pf = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: pre_events, code: WbCode { backing: pre_code }, locals: f.locals, slots: pre_slots, addresses: pre_addrs, labels: pre_labels, exits: pre_exits, results: pre_results, destinations: pre_dests, work: pre_work, raw_slots: pre_raw, sequences: pre_seqs, constructions: pre_cons, construction_destinations: pre_cdests, receiving: pre_recv, hoists: pre_hoists, defer_stack: pre_dstack, lazy_frame_offs: pre_loffs, tp0: pre_tp0, tp1: pre_tp1, tp2: pre_tp2, tp3: pre_tp3, tp4: pre_tp4, sroa_types: pre_st, sroa_bases: pre_sb, hoist_muts: pre_hm, params: 3, defers: pre_defs, abandons: pre_abands, mmu_base: m.mmu_base };
+        var pf = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: pre_events, code: WbCode { backing: pre_code }, locals: f.locals, slots: pre_slots, addresses: pre_addrs, labels: pre_labels, exits: pre_exits, results: pre_results, destinations: pre_dests, work: pre_work, raw_slots: pre_raw, sequences: pre_seqs, constructions: pre_cons, construction_destinations: pre_cdests, receiving: pre_recv, hoists: pre_hoists, defer_stack: pre_dstack, lazy_frame_offs: pre_loffs, tp0: pre_tp0, tp1: pre_tp1, tp2: pre_tp2, tp3: pre_tp3, tp4: pre_tp4, sroa_types: pre_st, sroa_bases: pre_sb, hoist_muts: pre_hm, params: 3, defers: pre_defs, abandons: pre_abands, mmu_base: m.mmu_base, mmu_inline: m.mmu_base >= 0 && p.optimization >= 2 };
         wa_const(pf.code, cg_align(worker_frame_bytes, 8));
         pf.scratch = true; cg_allocate(p, m, pf, -1); pf.scratch = false;
         cg_set(pf, worker_frame);
@@ -10944,8 +11118,28 @@ fn cg_byte_equality(p: Program&, m: CgModule&, function: i64, body: u8[>..]&) ->
         else { wa_const(body, step); wa_op(body, 0x49); }
         wb_op(body, 0x0d, depth);
         if m.mmu_base >= 0 {
+            let load = if step == 8 { 0x29 } else if step == 4 { 0x28 } else if step == 2 { 0x2f } else { 0x2d };
             let mmu_fn = if step == 8 { MMU_LOAD64 } else if step == 4 { MMU_LOAD32 } else if step == 2 { MMU_LOAD16 } else { MMU_LOAD8 };
-            for i in 2..4 { wb_op(body, 0x20, i); wb_op(body, 0x10, m.mmu_base + mmu_fn); }
+            if p.optimization >= 2 {
+                let rty: u8 = if step == 8 { 0x7e } else { 0x7f };
+                let lim = 4096 - step;
+                for i in 2..4 {
+                    wb_op(body, 0x20, i); wb_op(body, 0x23, MMU_TLB_R0_TAG); wa_op(body, 0x6b);
+                    wa_const(body, lim); wa_op(body, 0x4d);
+                    wb_pair(body, 0x04, rty);
+                    wb_op(body, 0x20, i); wb_op(body, 0x23, MMU_TLB_R0_DELTA); wa_op(body, 0x6a); wb_mem(body, load, 0, 0);
+                    wb_byte(body, 0x05);
+                    wb_op(body, 0x20, i); wb_op(body, 0x23, MMU_TLB_R1_TAG); wa_op(body, 0x6b);
+                    wa_const(body, lim); wa_op(body, 0x4d);
+                    wb_pair(body, 0x04, rty);
+                    wb_op(body, 0x20, i); wb_op(body, 0x23, MMU_TLB_R1_DELTA); wa_op(body, 0x6a); wb_mem(body, load, 0, 0);
+                    wb_byte(body, 0x05);
+                    wb_op(body, 0x20, i); wb_op(body, 0x10, m.mmu_base + mmu_fn);
+                    wb_byte(body, 0x0b); wb_byte(body, 0x0b);
+                }
+            } else {
+                for i in 2..4 { wb_op(body, 0x20, i); wb_op(body, 0x10, m.mmu_base + mmu_fn); }
+            }
         } else {
             let load = if step == 8 { 0x29 } else if step == 4 { 0x28 } else if step == 2 { 0x2f } else { 0x2d };
             for i in 2..4 { wb_op(body, 0x20, i); wb_mem(body, load, 0, 0); }
@@ -10998,7 +11192,7 @@ fn cg_emit_function(p: Program&, m: CgModule&, function: i64, function_index: i6
     if scratch.reuse.head.len > 0 { scratch.reuse.head.clear(); }
     if scratch.reuse.pairs.len > 0 { scratch.reuse.pairs.clear(); }
     if scratch.reuse.bmin.len > 0 { scratch.reuse.bmin.clear(); }
-    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: scratch.events, code: WbCode { backing: scratch.code }, locals: scratch.locals, slots: slots, addresses: scratch.addresses, labels: scratch.labels, exits: scratch.exits, results: scratch.results, destinations: scratch.destinations, work: scratch.work, raw_slots: scratch.raw_slots, sequences: scratch.sequences, constructions: scratch.constructions, construction_destinations: scratch.construction_destinations, receiving: scratch.receiving, hoists: scratch.hoists, defer_stack: scratch.defer_stack, lazy_frame_offs: scratch.lazy_frame_offs, tp0: scratch.reuse.ends, tp1: scratch.reuse.undo, tp2: scratch.reuse.covers, tp3: scratch.reuse.active_loops, tp4: scratch.reuse.head, sroa_types: scratch.reuse.pairs, sroa_bases: scratch.reuse.bmin, hoist_muts: scratch.reuse.loop_end, slot_base: slot_base, parallel: m.batch.active, function: function, function_index: function_index, elements: elements, defers: scratch.defers, abandons: scratch.abandons, mmu_base: m.mmu_base };
+    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: scratch.events, code: WbCode { backing: scratch.code }, locals: scratch.locals, slots: slots, addresses: scratch.addresses, labels: scratch.labels, exits: scratch.exits, results: scratch.results, destinations: scratch.destinations, work: scratch.work, raw_slots: scratch.raw_slots, sequences: scratch.sequences, constructions: scratch.constructions, construction_destinations: scratch.construction_destinations, receiving: scratch.receiving, hoists: scratch.hoists, defer_stack: scratch.defer_stack, lazy_frame_offs: scratch.lazy_frame_offs, tp0: scratch.reuse.ends, tp1: scratch.reuse.undo, tp2: scratch.reuse.covers, tp3: scratch.reuse.active_loops, tp4: scratch.reuse.head, sroa_types: scratch.reuse.pairs, sroa_bases: scratch.reuse.bmin, hoist_muts: scratch.reuse.loop_end, slot_base: slot_base, parallel: m.batch.active, function: function, function_index: function_index, elements: elements, defers: scratch.defers, abandons: scratch.abandons, mmu_base: m.mmu_base, mmu_inline: m.mmu_base >= 0 && p.optimization >= 2 };
     if function >= 0 && function_index >= 0 && function_index < m.functions.len && m.functions[function_index].node == function {
         f.no_print = m.functions[function_index].no_print;
     }
@@ -12090,7 +12284,7 @@ fn cg_emit_helper(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..]&, ki
         else if arg == m.extend_memory || arg == m.empty_region || arg == m.owner_view || arg == m.frame_alloc { params = 2; diag = 1; }
         else { diag = 3; }
     }
-    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: events, code: WbCode { backing: code }, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, defer_stack: defer_stack, lazy_frame_offs: lazy_frame_offs, tp0: tp0, tp1: tp1, tp2: tp2, tp3: tp3, tp4: tp4, sroa_types: sroa_types, sroa_bases: sroa_bases, hoist_muts: hoist_muts, params: params, diagnostic_line: diag, defers: defers, abandons: abandons, mmu_base: m.mmu_base };
+    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: events, code: WbCode { backing: code }, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, defer_stack: defer_stack, lazy_frame_offs: lazy_frame_offs, tp0: tp0, tp1: tp1, tp2: tp2, tp3: tp3, tp4: tp4, sroa_types: sroa_types, sroa_bases: sroa_bases, hoist_muts: hoist_muts, params: params, diagnostic_line: diag, defers: defers, abandons: abandons, mmu_base: m.mmu_base, mmu_inline: m.mmu_base >= 0 && p.optimization >= 2 };
     if kind == 0 { if checked { cg_emit_spc_push_body(p, m, f); } else { cg_emit_pool_state_body(p, m, f); } }
     else if kind == 1 { cg_sp_body_newnode(p, m, f, checked); }
     else if kind == 2 { cg_sp_body_fix(p, m, f, checked); }
@@ -12127,23 +12321,30 @@ fn cg_emit_helper(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..]&, ki
         cg_get(f, 1); wa_extend(f.code); let bytes = cg_save(f, 0x7e); let reserved = cg_region_reserve_at(p, m, f, 0, bytes, -1);
         cg_region_publish_at(f, reserved.limit, reserved.top); cg_array_set_length(p, m, f, id, 0, count);
         if f.mmu_base >= 0 {
+            // Flush any previous staged host_reserve chunk before issuing a new one.
+            wb_op(f.code, 0x23, 9); wa_const(f.code, ww(3)); wa_op(f.code, 0x6b); let pio = cg_save(f, wa());
+            cg_get(f, pio); wa_load(f.code, ww(2)); let plen = cg_save(f, wa());
+            cg_get(f, plen); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
+            cg_get(f, pio); wa_load(f.code, 0); cg_get(f, pio); wa_load(f.code, ww(1)); cg_get(f, plen);
+            wb_op(f.code, 0x10, f.mmu_base + MMU_COPY);
+            cg_get(f, pio); wa_const(f.code, 0); wa_store(f.code, ww(2));
+            cg_end(f);
             cg_get(f, 1); wa_op(f.code, 0x45); cg_begin(f, 0x04, wa());
             wa_const(f.code, 0);
             cg_control(f, 0x05);
             cg_get(f, reserved.cursor); wa_const(f.code, 0); wa_op(f.code, 0x4e); cg_begin(f, 0x04, wa());
             cg_get(f, reserved.cursor);
             cg_control(f, 0x05);
-            cg_get(f, 1); wa_const(f.code, 65536); cg_get(f, reserved.cursor); wa_const(f.code, 65535); wa_op(f.code, 0x71); wa_op(f.code, 0x6b); wa_op(f.code, 0x4d);
+            cg_get(f, 1); wa_const(f.code, 4096); cg_get(f, reserved.cursor); wa_const(f.code, 4095); wa_op(f.code, 0x71); wa_op(f.code, 0x6b); wa_op(f.code, 0x4d);
             cg_begin(f, 0x04, wa());
             cg_get(f, reserved.cursor); wb_op(f.code, 0x10, f.mmu_base + MMU_XLATE);
             cg_control(f, 0x05);
             let saved_sc = f.scratch; f.scratch = true;
             cg_get(f, 1); cg_allocate(p, m, f, -1); let buf = cg_save(f, wa());
             f.scratch = saved_sc;
-            wb_op(f.code, 0x23, 9); wa_const(f.code, ww(3)); wa_op(f.code, 0x6b); let io = cg_save(f, wa());
-            cg_get(f, io); cg_get(f, reserved.cursor); wa_store(f.code, 0);
-            cg_get(f, io); cg_get(f, buf); wa_store(f.code, ww(1));
-            cg_get(f, io); cg_get(f, 1); wa_store(f.code, ww(2));
+            cg_get(f, pio); cg_get(f, reserved.cursor); wa_store(f.code, 0);
+            cg_get(f, pio); cg_get(f, buf); wa_store(f.code, ww(1));
+            cg_get(f, pio); cg_get(f, 1); wa_store(f.code, ww(2));
             cg_get(f, buf);
             cg_end(f); cg_end(f); cg_end(f);
         } else {
@@ -14643,7 +14844,9 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool) {
 }
 fn cg_module_globals(p: Program&, m: CgModule&, out: u8[>..]&) {
     var count = 5; if m.resolver >= 0 { count = 9; } if m.regions_enabled { count = 12; }
-    if m.pool_global >= 0 { count += 1; } wb_u(out, count);
+    if m.pool_global >= 0 { count += 1; }
+    if m.mmu_base >= 0 { count = 20; }
+    wb_u(out, count);
     for index in 0..count {
         // Every global is an address or an address-sized number but the
         // region index (3) and the region count (8 when regions are enabled).
@@ -14682,38 +14885,47 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
         let stack_base = cg_align(table + table_bytes, 16);
         let max_bytes = p.maximum_pages * 65536;
         if stack_base >= max_bytes { cg_fail(p, -1, "static data exceeds linear memory limit"); return; }
-        let static_pages = (stack_base + 65535) / 65536;
-        var want_stack_pages: i64 = 8;
-        if p.maximum_pages > 512 {
-            want_stack_pages = 16;
+        var want_stack: i64 = 262144;
+        if p.maximum_pages > 4096 {
+            want_stack = 16777216;
+        } else if p.maximum_pages > 512 {
+            want_stack = 2097152;
+        } else if p.maximum_pages <= 4 {
+            want_stack = 16384;
         } else if p.maximum_pages < 32 {
-            want_stack_pages = p.maximum_pages / 4;
-            if want_stack_pages < 1 { want_stack_pages = 1; }
+            want_stack = (max_bytes / 4) & -4096;
+            if want_stack < 16384 { want_stack = 16384; }
         }
-        var stack_pages = want_stack_pages;
-        if stack_pages < static_pages { stack_pages = static_pages; }
-        if stack_pages * 65536 - stack_base < 16384 && stack_pages + 1 <= p.maximum_pages { stack_pages += 1; }
-        if m.region_count > 0 && stack_pages >= p.maximum_pages && static_pages < p.maximum_pages {
-            stack_pages = p.maximum_pages - 1;
-            if stack_pages * 65536 <= stack_base { stack_pages = p.maximum_pages; }
+        var slim = cg_align(stack_base + want_stack, 4096);
+        if m.region_count > 0 {
+            let min_slim = cg_align(stack_base + 4096, 4096);
+            if slim >= max_bytes {
+                slim = max_bytes - 4096;
+                if slim < min_slim { slim = max_bytes; }
+            }
+        } else if slim > max_bytes {
+            slim = max_bytes;
         }
-        m.stack_limit = stack_pages * 65536;
+        m.stack_limit = slim;
         m.next_data = table + table_bytes;
         m.region_table_address = table;
         if cg_wide {
             m.mmu_shift = 32;
-            m.mmu_max_pages = 16384;
+            m.mmu_max_pages = 1048575;
         } else {
             var shift: i64 = 30;
-            while shift > 16 && m.region_count > (1 << (31 - shift)) { shift -= 1; }
+            while shift > 12 && m.region_count > (1 << (31 - shift)) { shift -= 1; }
             if m.region_count > (1 << (31 - shift)) {
                 cg_fail(p, -1, "wasm: too many data regions for wasm32 paged stacks"); return;
             }
             m.mmu_shift = shift;
-            var max_p: i64 = 1 << (shift - 16);
-            if max_p > 16384 { max_p = 16384; }
-            if shift > 16 && max_p == (1 << (shift - 16)) { max_p -= 1; }
-            m.mmu_max_pages = max_p;
+            if shift == 12 {
+                m.mmu_max_pages = 1;
+            } else {
+                var max_p: i64 = (1 << (shift - 12)) - 1;
+                if max_p > 1048575 { max_p = 1048575; }
+                m.mmu_max_pages = max_p;
+            }
         }
         return;
     }
@@ -15566,7 +15778,7 @@ fn cg_emit_batch_bodies(p: Program&, m: CgModule&, buckets: WasmBatchOut[:], beg
                     epoch: rw_epoch,
                 },
             };
-            var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: emit_scratch.events, code: WbCode { backing: sc_code }, locals: emit_scratch.locals, slots: slots, addresses: emit_scratch.addresses, labels: emit_scratch.labels, exits: emit_scratch.exits, results: emit_scratch.results, destinations: emit_scratch.destinations, work: emit_scratch.work, raw_slots: emit_scratch.raw_slots, sequences: emit_scratch.sequences, constructions: emit_scratch.constructions, construction_destinations: emit_scratch.construction_destinations, receiving: emit_scratch.receiving, hoists: emit_scratch.hoists, defer_stack: emit_scratch.defer_stack, lazy_frame_offs: emit_scratch.lazy_frame_offs, tp0: rw_ends, tp1: rw_undo, tp2: rw_covers, tp3: rw_active_loops, tp4: rw_head, sroa_types: rw_pairs, sroa_bases: rw_bmin, hoist_muts: rw_loop_end, slot_base: slot_base, parallel: true, function: item.node, function_index: index, elements: item.elements, defers: emit_scratch.defers, abandons: emit_scratch.abandons, mmu_base: m.mmu_base };
+            var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: emit_scratch.events, code: WbCode { backing: sc_code }, locals: emit_scratch.locals, slots: slots, addresses: emit_scratch.addresses, labels: emit_scratch.labels, exits: emit_scratch.exits, results: emit_scratch.results, destinations: emit_scratch.destinations, work: emit_scratch.work, raw_slots: emit_scratch.raw_slots, sequences: emit_scratch.sequences, constructions: emit_scratch.constructions, construction_destinations: emit_scratch.construction_destinations, receiving: emit_scratch.receiving, hoists: emit_scratch.hoists, defer_stack: emit_scratch.defer_stack, lazy_frame_offs: emit_scratch.lazy_frame_offs, tp0: rw_ends, tp1: rw_undo, tp2: rw_covers, tp3: rw_active_loops, tp4: rw_head, sroa_types: rw_pairs, sroa_bases: rw_bmin, hoist_muts: rw_loop_end, slot_base: slot_base, parallel: true, function: item.node, function_index: index, elements: item.elements, defers: emit_scratch.defers, abandons: emit_scratch.abandons, mmu_base: m.mmu_base, mmu_inline: m.mmu_base >= 0 && p.optimization >= 2 };
             cg_prepare_function(p, m, f, item.node);
             f.done = cg_begin(f, 0x02, 0x40);
             if !f.failed { cg_parameter_copies(p, m, f); }
@@ -15700,6 +15912,7 @@ fn cg_plan_wasm_batches(p: Program&, m: CgModule&, plan: WasmBatchPlan[>..]&, to
                 var body_per_node = 24;
                 if m.pool_global >= 0 { body_per_node = 34; }
                 if p.optimization >= 2 { body_per_node += 10; }
+                if m.mmu_base >= 0 && p.optimization >= 2 { body_per_node += 30; }
                 body_cap = 65536 + nodes * body_per_node + length * 256;
                 call_cap = 512 + nodes / 8 + length * 2;
                 req_cap = 512 + nodes / (if m.pool_global >= 0 { 6 } else { 4 }) + length * 5;
@@ -15960,79 +16173,145 @@ fn cg_mmu_emit_desc_off(out: u8[>..]&, m: CgModule&, va_local: i64) {
         wb_i32(out, 5); wb_byte(out, 0x74);
     }
 }
-fn cg_mmu_emit_xlate_page(out: u8[>..]&, m: CgModule&, va_local: i64) {
-    // Leaves physical page base (page_num << 16, type wa()) on stack for virtual va_local (< 0).
-    cg_mmu_emit_desc_off(out, m, va_local);
-    wa_load(out, m.region_table_address + ww(6));
-    if cg_wide {
-        wb_op(out, 0x20, va_local);
-        wb_i64(out, 14); wb_byte(out, 0x88);
-        wb_i64(out, 65532); wb_byte(out, 0x83);
-        wb_byte(out, 0x7c);
-        wb_mem(out, 0x35, 2, 0);
-        wb_i64(out, 16); wb_byte(out, 0x86);
-    } else {
-        if m.mmu_shift > 16 {
-            let page_mask_bytes = ((1 << (m.mmu_shift - 16)) - 1) << 2;
-            wb_op(out, 0x20, va_local);
-            wb_i32(out, 14); wb_byte(out, 0x76);
-            wb_i32(out, page_mask_bytes); wb_byte(out, 0x71);
-            wb_byte(out, 0x6a);
-        }
-        wb_mem(out, 0x28, 2, 0);
-        wb_i32(out, 16); wb_byte(out, 0x74);
+fn cg_mmu_emit_tlb_invalidate(out: u8[>..]&) {
+    for g in [MMU_TLB_R0_TAG, MMU_TLB_R0_DELTA, MMU_TLB_R1_TAG, MMU_TLB_R1_DELTA,
+              MMU_TLB_W0_TAG, MMU_TLB_W0_DELTA, MMU_TLB_W1_TAG, MMU_TLB_W1_DELTA] {
+        wa_const(out, 0); wb_op(out, 0x24, g);
     }
 }
-fn cg_mmu_emit_load_fast(out: u8[>..]&, m: CgModule&, load_op: i64, width: i64, slow_idx: i64) {
-    // (va: wa) -> i32|i64|v128
-    if width == 1 {
-        wb_u(out, 0);
-        wb_op(out, 0x20, 0); wa_const(out, 0); wa_op(out, 0x4e); wb_pair(out, 0x04, 0x40);
-        wb_op(out, 0x20, 0); wb_mem(out, load_op, 0, 0); wb_byte(out, 0x0f); wb_byte(out, 0x0b);
-        cg_mmu_emit_xlate_page(out, m, 0);
-        wb_op(out, 0x20, 0); wa_const(out, 65535); wa_op(out, 0x71); wa_op(out, 0x72);
-        wb_mem(out, load_op, 0, 0); wb_byte(out, 0x0b);
-        return;
+fn cg_mmu_emit_xlate_page(out: u8[>..]&, m: CgModule&, va_local: i64, pt_local: i64, pidx_local: i64) {
+    // Leaves physical 4 KiB page base (ppn << 12, type wa()) on stack for virtual va_local (< 0).
+    cg_mmu_emit_desc_off(out, m, va_local);
+    wa_load(out, m.region_table_address + ww(6));
+    wb_op(out, 0x22, pt_local);
+    if cg_wide {
+        wb_op(out, 0x20, va_local); wb_i64(out, 12); wb_byte(out, 0x88);
+        wb_i64(out, 1048575); wb_byte(out, 0x83); wb_op(out, 0x21, pidx_local);
+    } else if m.mmu_shift == 12 {
+        wb_i32(out, 0); wb_op(out, 0x21, pidx_local);
+    } else {
+        let pidx_mask = (1 << (m.mmu_shift - 12)) - 1;
+        wb_op(out, 0x20, va_local); wb_i32(out, 12); wb_byte(out, 0x76);
+        wb_i32(out, pidx_mask); wb_byte(out, 0x71); wb_op(out, 0x21, pidx_local);
     }
-    // local 1: off (wa)
-    wb_u(out, 1); wb_u(out, 1); wb_byte(out, wa());
-    wb_op(out, 0x20, 0); wa_const(out, 0); wa_op(out, 0x4e); wb_pair(out, 0x04, 0x40);
-    wb_op(out, 0x20, 0);
+    wa_const(out, 1); wa_op(out, 0x71); wa_op(out, 0x45); wb_pair(out, 0x04, wa() as u8);
+    // Flat 4 KiB table or inline 1-page (pt bit 0 == 0):
+    wb_op(out, 0x20, pt_local);
+    wb_op(out, 0x20, pidx_local); wa_const(out, 2); wa_op(out, 0x74); wa_op(out, 0x6a);
+    if cg_wide { wb_mem(out, 0x35, 2, 0); } else { wb_mem(out, 0x28, 2, 0); }
+    wa_const(out, 12); wa_op(out, 0x74);
+    wb_byte(out, 0x05);
+    // 2-level 4 KiB radix (pt bit 0 == 1): l1 = pt ^ 1 -> l2 = l1[pidx >> 10] << 12 -> l2[pidx & 1023] << 12
+    wb_op(out, 0x20, pt_local); wa_const(out, 1); wa_op(out, 0x73);
+    wb_op(out, 0x20, pidx_local); wa_const(out, 10); wa_op(out, 0x76); wa_const(out, 2); wa_op(out, 0x74); wa_op(out, 0x6a);
+    if cg_wide { wb_mem(out, 0x35, 2, 0); } else { wb_mem(out, 0x28, 2, 0); }
+    wa_const(out, 12); wa_op(out, 0x74);
+    wb_op(out, 0x20, pidx_local); wa_const(out, 1023); wa_op(out, 0x71); wa_const(out, 2); wa_op(out, 0x74); wa_op(out, 0x6a);
+    if cg_wide { wb_mem(out, 0x35, 2, 0); } else { wb_mem(out, 0x28, 2, 0); }
+    wa_const(out, 12); wa_op(out, 0x74);
+    wb_byte(out, 0x0b);
+}
+fn cg_mmu_emit_tlb_miss(out: u8[>..]&, m: CgModule&, t0_tag: i64, t0_delta: i64, t1_tag: i64, t1_delta: i64) {
+    // (va: 0) -> phys_addr (wa); locals 1: tag, 2: delta, 3: pt, 4: pidx
+    wb_u(out, 1); wb_u(out, 4); wb_byte(out, wa());
+    wb_op(out, 0x20, 0); wa_const(out, -4096); wa_op(out, 0x71); wb_op(out, 0x21, 1);
+    wb_op(out, 0x20, 0); wa_const(out, 0); wa_op(out, 0x4e); wb_pair(out, 0x04, wa() as u8);
+    wa_const(out, 0);
+    wb_byte(out, 0x05);
+    cg_mmu_emit_xlate_page(out, m, 0, 3, 4);
+    wb_op(out, 0x20, 1); wa_op(out, 0x6b);
+    wb_byte(out, 0x0b);
+    wb_op(out, 0x21, 2);
+    wb_op(out, 0x23, t0_tag); wb_op(out, 0x24, t1_tag);
+    wb_op(out, 0x23, t0_delta); wb_op(out, 0x24, t1_delta);
+    wb_op(out, 0x20, 1); wb_op(out, 0x24, t0_tag);
+    wb_op(out, 0x20, 2); wb_op(out, 0x24, t0_delta);
+    wb_op(out, 0x20, 0); wb_op(out, 0x20, 2); wa_op(out, 0x6a);
+    wb_byte(out, 0x0b);
+}
+fn cg_mmu_emit_load_fast(out: u8[>..]&, m: CgModule&, load_op: i64, width: i64, slow_idx: i64) {
+    // (va: wa) -> i32|i64|v128; locals 1: tag, 2: delta, 3: pt, 4: pidx
+    let lim = 4096 - width;
+    wb_u(out, 1); wb_u(out, 4); wb_byte(out, wa());
+    // Fast TLB0 / TLB1 check (serves -O0 and non-loop callers with zero PT walk).
+    wb_op(out, 0x20, 0); wb_op(out, 0x23, MMU_TLB_R0_TAG); wa_op(out, 0x6b);
+    wa_const(out, lim); wa_op(out, 0x4d); wb_pair(out, 0x04, 0x40);
+    wb_op(out, 0x20, 0); wb_op(out, 0x23, MMU_TLB_R0_DELTA); wa_op(out, 0x6a);
     if width == 16 { wb_byte(out, 0xfd); wb_u(out, 0); wb_u(out, 0); wb_u(out, 0); }
     else { wb_mem(out, load_op, 0, 0); }
     wb_byte(out, 0x0f); wb_byte(out, 0x0b);
-    wb_op(out, 0x20, 0); wa_const(out, 65535); wa_op(out, 0x71); wb_op(out, 0x22, 1);
-    wa_const(out, 65536 - width); wa_op(out, 0x4b); wb_pair(out, 0x04, 0x40);
-    wb_op(out, 0x20, 0); wb_op(out, 0x10, slow_idx); wb_byte(out, 0x0f); wb_byte(out, 0x0b);
-    cg_mmu_emit_xlate_page(out, m, 0);
-    wb_op(out, 0x20, 1); wa_op(out, 0x72);
+    wb_op(out, 0x20, 0); wb_op(out, 0x23, MMU_TLB_R1_TAG); wa_op(out, 0x6b);
+    wa_const(out, lim); wa_op(out, 0x4d); wb_pair(out, 0x04, 0x40);
+    wb_op(out, 0x20, 0); wb_op(out, 0x23, MMU_TLB_R1_DELTA); wa_op(out, 0x6a);
+    if width == 16 { wb_byte(out, 0xfd); wb_u(out, 0); wb_u(out, 0); wb_u(out, 0); }
+    else { wb_mem(out, load_op, 0, 0); }
+    wb_byte(out, 0x0f); wb_byte(out, 0x0b);
+    // Straddle check for width > 1 on virtual addresses (va < 0).
+    if width > 1 {
+        wb_op(out, 0x20, 0); wa_const(out, 0); wa_op(out, 0x48); wb_pair(out, 0x04, 0x40);
+        wb_op(out, 0x20, 0); wa_const(out, 4095); wa_op(out, 0x71);
+        wa_const(out, lim); wa_op(out, 0x4b); wb_pair(out, 0x04, 0x40);
+        wb_op(out, 0x20, 0); wb_op(out, 0x12, slow_idx); wb_byte(out, 0x0b);
+        wb_byte(out, 0x0b);
+    }
+    // Single-call inline TLB miss fill + load (no nested helper call).
+    wb_op(out, 0x20, 0); wa_const(out, -4096); wa_op(out, 0x71); wb_op(out, 0x21, 1);
+    wb_op(out, 0x20, 0); wa_const(out, 0); wa_op(out, 0x4e); wb_pair(out, 0x04, wa() as u8);
+    wa_const(out, 0);
+    wb_byte(out, 0x05);
+    cg_mmu_emit_xlate_page(out, m, 0, 3, 4);
+    wb_op(out, 0x20, 1); wa_op(out, 0x6b);
+    wb_byte(out, 0x0b);
+    wb_op(out, 0x21, 2);
+    wb_op(out, 0x23, MMU_TLB_R0_TAG); wb_op(out, 0x24, MMU_TLB_R1_TAG);
+    wb_op(out, 0x23, MMU_TLB_R0_DELTA); wb_op(out, 0x24, MMU_TLB_R1_DELTA);
+    wb_op(out, 0x20, 1); wb_op(out, 0x24, MMU_TLB_R0_TAG);
+    wb_op(out, 0x20, 2); wb_op(out, 0x24, MMU_TLB_R0_DELTA);
+    wb_op(out, 0x20, 0); wb_op(out, 0x20, 2); wa_op(out, 0x6a);
     if width == 16 { wb_byte(out, 0xfd); wb_u(out, 0); wb_u(out, 0); wb_u(out, 0); }
     else { wb_mem(out, load_op, 0, 0); }
     wb_byte(out, 0x0b);
 }
 fn cg_mmu_emit_store_fast(out: u8[>..]&, m: CgModule&, store_op: i64, width: i64, slow_idx: i64) {
-    // (va: wa, v: i32|i64|v128) -> ()
-    if width == 1 {
-        wb_u(out, 0);
-        wb_op(out, 0x20, 0); wa_const(out, 0); wa_op(out, 0x4e); wb_pair(out, 0x04, 0x40);
-        wb_op(out, 0x20, 0); wb_op(out, 0x20, 1); wb_mem(out, store_op, 0, 0); wb_byte(out, 0x0f); wb_byte(out, 0x0b);
-        cg_mmu_emit_xlate_page(out, m, 0);
-        wb_op(out, 0x20, 0); wa_const(out, 65535); wa_op(out, 0x71); wa_op(out, 0x72);
-        wb_op(out, 0x20, 1); wb_mem(out, store_op, 0, 0); wb_byte(out, 0x0b);
-        return;
-    }
-    // local 2: off (wa)
-    wb_u(out, 1); wb_u(out, 1); wb_byte(out, wa());
-    wb_op(out, 0x20, 0); wa_const(out, 0); wa_op(out, 0x4e); wb_pair(out, 0x04, 0x40);
-    wb_op(out, 0x20, 0); wb_op(out, 0x20, 1);
+    // (va: wa, v: i32|i64|v128) -> (); locals 2: tag, 3: delta, 4: pt, 5: pidx
+    let lim = 4096 - width;
+    wb_u(out, 1); wb_u(out, 4); wb_byte(out, wa());
+    // Fast TLB0 / TLB1 check (serves -O0 and non-loop callers with zero PT walk).
+    wb_op(out, 0x20, 0); wb_op(out, 0x23, MMU_TLB_W0_TAG); wa_op(out, 0x6b);
+    wa_const(out, lim); wa_op(out, 0x4d); wb_pair(out, 0x04, 0x40);
+    wb_op(out, 0x20, 0); wb_op(out, 0x23, MMU_TLB_W0_DELTA); wa_op(out, 0x6a);
+    wb_op(out, 0x20, 1);
     if width == 16 { wb_byte(out, 0xfd); wb_u(out, 0x0b); wb_u(out, 0); wb_u(out, 0); }
     else { wb_mem(out, store_op, 0, 0); }
     wb_byte(out, 0x0f); wb_byte(out, 0x0b);
-    wb_op(out, 0x20, 0); wa_const(out, 65535); wa_op(out, 0x71); wb_op(out, 0x22, 2);
-    wa_const(out, 65536 - width); wa_op(out, 0x4b); wb_pair(out, 0x04, 0x40);
-    wb_op(out, 0x20, 0); wb_op(out, 0x20, 1); wb_op(out, 0x10, slow_idx); wb_byte(out, 0x0f); wb_byte(out, 0x0b);
-    cg_mmu_emit_xlate_page(out, m, 0);
-    wb_op(out, 0x20, 2); wa_op(out, 0x72);
+    wb_op(out, 0x20, 0); wb_op(out, 0x23, MMU_TLB_W1_TAG); wa_op(out, 0x6b);
+    wa_const(out, lim); wa_op(out, 0x4d); wb_pair(out, 0x04, 0x40);
+    wb_op(out, 0x20, 0); wb_op(out, 0x23, MMU_TLB_W1_DELTA); wa_op(out, 0x6a);
+    wb_op(out, 0x20, 1);
+    if width == 16 { wb_byte(out, 0xfd); wb_u(out, 0x0b); wb_u(out, 0); wb_u(out, 0); }
+    else { wb_mem(out, store_op, 0, 0); }
+    wb_byte(out, 0x0f); wb_byte(out, 0x0b);
+    if width > 1 {
+        wb_op(out, 0x20, 0); wa_const(out, 0); wa_op(out, 0x48); wb_pair(out, 0x04, 0x40);
+        wb_op(out, 0x20, 0); wa_const(out, 4095); wa_op(out, 0x71);
+        wa_const(out, lim); wa_op(out, 0x4b); wb_pair(out, 0x04, 0x40);
+        wb_op(out, 0x20, 0); wb_op(out, 0x20, 1); wb_op(out, 0x12, slow_idx); wb_byte(out, 0x0b);
+        wb_byte(out, 0x0b);
+    }
+    // Single-call inline TLB miss fill + store (no nested helper call).
+    wb_op(out, 0x20, 0); wa_const(out, -4096); wa_op(out, 0x71); wb_op(out, 0x21, 2);
+    wb_op(out, 0x20, 0); wa_const(out, 0); wa_op(out, 0x4e); wb_pair(out, 0x04, wa() as u8);
+    wa_const(out, 0);
+    wb_byte(out, 0x05);
+    cg_mmu_emit_xlate_page(out, m, 0, 4, 5);
+    wb_op(out, 0x20, 2); wa_op(out, 0x6b);
+    wb_byte(out, 0x0b);
+    wb_op(out, 0x21, 3);
+    wb_op(out, 0x23, MMU_TLB_W0_TAG); wb_op(out, 0x24, MMU_TLB_W1_TAG);
+    wb_op(out, 0x23, MMU_TLB_W0_DELTA); wb_op(out, 0x24, MMU_TLB_W1_DELTA);
+    wb_op(out, 0x20, 2); wb_op(out, 0x24, MMU_TLB_W0_TAG);
+    wb_op(out, 0x20, 3); wb_op(out, 0x24, MMU_TLB_W0_DELTA);
+    wb_op(out, 0x20, 0); wb_op(out, 0x20, 3); wa_op(out, 0x6a);
     wb_op(out, 0x20, 1);
     if width == 16 { wb_byte(out, 0xfd); wb_u(out, 0x0b); wb_u(out, 0); wb_u(out, 0); }
     else { wb_mem(out, store_op, 0, 0); }
@@ -16041,21 +16320,14 @@ fn cg_mmu_emit_store_fast(out: u8[>..]&, m: CgModule&, store_op: i64, width: i64
 fn cg_mmu_emit_helpers(m: CgModule&, bodies: u8[>..]&, body: u8[>..]&) {
     let mb = m.mmu_base;
     let desc_shift: i64 = if cg_wide { 6 } else { 5 };
-    // 0: MMU_LOAD8
+    // 0..7: MMU_LOAD8..64, MMU_STORE8..64
     body.clear(); cg_mmu_emit_load_fast(body, m, 0x2d, 1, -1); wb_u(bodies, body.len); wb_raw(bodies, body);
-    // 1: MMU_LOAD16
     body.clear(); cg_mmu_emit_load_fast(body, m, 0x2f, 2, mb + MMU_LOAD16_SLOW); wb_u(bodies, body.len); wb_raw(bodies, body);
-    // 2: MMU_LOAD32
     body.clear(); cg_mmu_emit_load_fast(body, m, 0x28, 4, mb + MMU_LOAD32_SLOW); wb_u(bodies, body.len); wb_raw(bodies, body);
-    // 3: MMU_LOAD64
     body.clear(); cg_mmu_emit_load_fast(body, m, 0x29, 8, mb + MMU_LOAD64_SLOW); wb_u(bodies, body.len); wb_raw(bodies, body);
-    // 4: MMU_STORE8
     body.clear(); cg_mmu_emit_store_fast(body, m, 0x3a, 1, -1); wb_u(bodies, body.len); wb_raw(bodies, body);
-    // 5: MMU_STORE16
     body.clear(); cg_mmu_emit_store_fast(body, m, 0x3b, 2, mb + MMU_STORE16_SLOW); wb_u(bodies, body.len); wb_raw(bodies, body);
-    // 6: MMU_STORE32
     body.clear(); cg_mmu_emit_store_fast(body, m, 0x36, 4, mb + MMU_STORE32_SLOW); wb_u(bodies, body.len); wb_raw(bodies, body);
-    // 7: MMU_STORE64
     body.clear(); cg_mmu_emit_store_fast(body, m, 0x37, 8, mb + MMU_STORE64_SLOW); wb_u(bodies, body.len); wb_raw(bodies, body);
     // 8: MMU_LOAD16_SLOW
     body.clear(); wb_u(body, 0);
@@ -16097,7 +16369,7 @@ fn cg_mmu_emit_helpers(m: CgModule&, bodies: u8[>..]&, body: u8[>..]&) {
     wb_op(body, 0x20, 2); wa_op(body, 0x45); wb_pair(body, 0x04, 0x40); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
     wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wa_op(body, 0x72); wa_const(body, 0); wa_op(body, 0x4e); wb_pair(body, 0x04, 0x40);
     wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wb_op(body, 0x20, 2); wb_copy(body); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
-    // Overlap check: dst >u src && (dst - src) <u len -> backward chunked copy
+    // Overlap check: dst >u src && (dst - src) <u len -> backward 4 KiB chunked copy
     wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wa_op(body, 0x4b);
     wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wa_op(body, 0x6b); wb_op(body, 0x20, 2); wa_op(body, 0x49);
     wb_byte(body, 0x71); wb_pair(body, 0x04, 0x40);
@@ -16105,35 +16377,29 @@ fn cg_mmu_emit_helpers(m: CgModule&, bodies: u8[>..]&, body: u8[>..]&) {
     wb_op(body, 0x20, 1); wb_op(body, 0x20, 2); wa_op(body, 0x6a); wb_op(body, 0x21, 9);
     wb_pair(body, 0x03, 0x40);
     wb_op(body, 0x20, 8); wa_const(body, 1); wa_op(body, 0x6b); wb_op(body, 0x22, 3); wa_const(body, 0); wa_op(body, 0x4e); wb_pair(body, 0x04, wa() as u8);
-    wb_op(body, 0x20, 2); wb_byte(body, 0x05); wb_op(body, 0x20, 3); wa_const(body, 65535); wa_op(body, 0x71); wa_const(body, 1); wa_op(body, 0x6a); wb_byte(body, 0x0b); wb_op(body, 0x21, 4);
+    wb_op(body, 0x20, 2); wb_byte(body, 0x05); wb_op(body, 0x20, 3); wa_const(body, 4095); wa_op(body, 0x71); wa_const(body, 1); wa_op(body, 0x6a); wb_byte(body, 0x0b); wb_op(body, 0x21, 4);
     wb_op(body, 0x20, 9); wa_const(body, 1); wa_op(body, 0x6b); wb_op(body, 0x22, 5); wa_const(body, 0); wa_op(body, 0x4e); wb_pair(body, 0x04, wa() as u8);
-    wb_op(body, 0x20, 2); wb_byte(body, 0x05); wb_op(body, 0x20, 5); wa_const(body, 65535); wa_op(body, 0x71); wa_const(body, 1); wa_op(body, 0x6a); wb_byte(body, 0x0b); wb_op(body, 0x21, 6);
+    wb_op(body, 0x20, 2); wb_byte(body, 0x05); wb_op(body, 0x20, 5); wa_const(body, 4095); wa_op(body, 0x71); wa_const(body, 1); wa_op(body, 0x6a); wb_byte(body, 0x0b); wb_op(body, 0x21, 6);
     wb_op(body, 0x20, 4); wb_op(body, 0x20, 6); wb_op(body, 0x20, 4); wb_op(body, 0x20, 6); wa_op(body, 0x49); wb_byte(body, 0x1b); wb_op(body, 0x22, 7);
     wb_op(body, 0x20, 2); wb_op(body, 0x20, 7); wb_op(body, 0x20, 2); wa_op(body, 0x49); wb_byte(body, 0x1b); wb_op(body, 0x21, 7);
-    wb_op(body, 0x20, 8); wb_op(body, 0x20, 7); wa_op(body, 0x6b); wb_op(body, 0x21, 8);
-    wb_op(body, 0x20, 9); wb_op(body, 0x20, 7); wa_op(body, 0x6b); wb_op(body, 0x21, 9);
-    wb_op(body, 0x20, 8); wa_const(body, 0); wa_op(body, 0x4e); wb_pair(body, 0x04, wa() as u8); wb_op(body, 0x20, 8); wb_byte(body, 0x05);
-    cg_mmu_emit_xlate_page(body, m, 8); wb_op(body, 0x20, 8); wa_const(body, 65535); wa_op(body, 0x71); wa_op(body, 0x72); wb_byte(body, 0x0b);
-    wb_op(body, 0x20, 9); wa_const(body, 0); wa_op(body, 0x4e); wb_pair(body, 0x04, wa() as u8); wb_op(body, 0x20, 9); wb_byte(body, 0x05);
-    cg_mmu_emit_xlate_page(body, m, 9); wb_op(body, 0x20, 9); wa_const(body, 65535); wa_op(body, 0x71); wa_op(body, 0x72); wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 8); wb_op(body, 0x20, 7); wa_op(body, 0x6b); wb_op(body, 0x22, 8); wb_op(body, 0x10, mb + MMU_XLATE);
+    wb_op(body, 0x20, 9); wb_op(body, 0x20, 7); wa_op(body, 0x6b); wb_op(body, 0x22, 9); wb_op(body, 0x10, mb + MMU_XLATE);
     wb_op(body, 0x20, 7); wb_copy(body);
     wb_op(body, 0x20, 2); wb_op(body, 0x20, 7); wa_op(body, 0x6b); wb_op(body, 0x22, 2); wa_truth(body); wb_op(body, 0x0d, 0);
     wb_byte(body, 0x0b); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
-    // Forward chunked copy
+    // Forward 4 KiB chunked copy
     wb_pair(body, 0x03, 0x40);
     wb_op(body, 0x20, 0); wa_const(body, 0); wa_op(body, 0x4e); wb_pair(body, 0x04, 0x40);
     wb_op(body, 0x20, 0); wb_op(body, 0x21, 3); wb_op(body, 0x20, 2); wb_op(body, 0x21, 4);
     wb_byte(body, 0x05);
-    wb_op(body, 0x20, 0); wa_const(body, 65535); wa_op(body, 0x71); wb_op(body, 0x21, 8);
-    cg_mmu_emit_xlate_page(body, m, 0); wb_op(body, 0x20, 8); wa_op(body, 0x72); wb_op(body, 0x21, 3);
-    wa_const(body, 65536); wb_op(body, 0x20, 8); wa_op(body, 0x6b); wb_op(body, 0x21, 4);
+    wb_op(body, 0x20, 0); wb_op(body, 0x10, mb + MMU_XLATE); wb_op(body, 0x21, 3);
+    wa_const(body, 4096); wb_op(body, 0x20, 0); wa_const(body, 4095); wa_op(body, 0x71); wa_op(body, 0x6b); wb_op(body, 0x21, 4);
     wb_byte(body, 0x0b);
     wb_op(body, 0x20, 1); wa_const(body, 0); wa_op(body, 0x4e); wb_pair(body, 0x04, 0x40);
     wb_op(body, 0x20, 1); wb_op(body, 0x21, 5); wb_op(body, 0x20, 2); wb_op(body, 0x21, 6);
     wb_byte(body, 0x05);
-    wb_op(body, 0x20, 1); wa_const(body, 65535); wa_op(body, 0x71); wb_op(body, 0x21, 9);
-    cg_mmu_emit_xlate_page(body, m, 1); wb_op(body, 0x20, 9); wa_op(body, 0x72); wb_op(body, 0x21, 5);
-    wa_const(body, 65536); wb_op(body, 0x20, 9); wa_op(body, 0x6b); wb_op(body, 0x21, 6);
+    wb_op(body, 0x20, 1); wb_op(body, 0x10, mb + MMU_XLATE); wb_op(body, 0x21, 5);
+    wa_const(body, 4096); wb_op(body, 0x20, 1); wa_const(body, 4095); wa_op(body, 0x71); wa_op(body, 0x6b); wb_op(body, 0x21, 6);
     wb_byte(body, 0x0b);
     wb_op(body, 0x20, 4); wb_op(body, 0x20, 6); wb_op(body, 0x20, 4); wb_op(body, 0x20, 6); wa_op(body, 0x49); wb_byte(body, 0x1b); wb_op(body, 0x22, 7);
     wb_op(body, 0x20, 2); wb_op(body, 0x20, 7); wb_op(body, 0x20, 2); wa_op(body, 0x49); wb_byte(body, 0x1b); wb_op(body, 0x21, 7);
@@ -16148,43 +16414,48 @@ fn cg_mmu_emit_helpers(m: CgModule&, bodies: u8[>..]&, body: u8[>..]&) {
     wb_op(body, 0x20, 0); wa_const(body, 0); wa_op(body, 0x4e); wb_pair(body, 0x04, 0x40);
     wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wb_op(body, 0x20, 2); wb_fill(body); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
     wb_pair(body, 0x03, 0x40);
-    wb_op(body, 0x20, 0); wa_const(body, 65535); wa_op(body, 0x71); wb_op(body, 0x21, 3);
-    wa_const(body, 65536); wb_op(body, 0x20, 3); wa_op(body, 0x6b); wb_op(body, 0x22, 4);
+    wb_op(body, 0x20, 0); wa_const(body, 4095); wa_op(body, 0x71); wb_op(body, 0x21, 3);
+    wa_const(body, 4096); wb_op(body, 0x20, 3); wa_op(body, 0x6b); wb_op(body, 0x22, 4);
     wb_op(body, 0x20, 2); wb_op(body, 0x20, 4); wb_op(body, 0x20, 2); wa_op(body, 0x49); wb_byte(body, 0x1b); wb_op(body, 0x21, 4);
-    cg_mmu_emit_xlate_page(body, m, 0); wb_op(body, 0x20, 3); wa_op(body, 0x72);
+    wb_op(body, 0x20, 0); wb_op(body, 0x10, mb + MMU_XLATE);
     wb_op(body, 0x20, 1); wb_op(body, 0x20, 4); wb_fill(body);
     wb_op(body, 0x20, 0); wb_op(body, 0x20, 4); wa_op(body, 0x6a); wb_op(body, 0x21, 0);
     wb_op(body, 0x20, 2); wb_op(body, 0x20, 4); wa_op(body, 0x6b); wb_op(body, 0x22, 2); wa_truth(body); wb_op(body, 0x0d, 0);
     wb_byte(body, 0x0b); wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
-    // 16: MMU_ALLOC_PAGE (line:0(i32)) -> wa; locals 1: head, 2: next_phys, 3: next_page, 4: cur_pages
+    // 16: MMU_ALLOC_PAGE (line:0(i32)) -> wa (4 KiB physical page, sub-paging 64 KiB Wasm pages);
+    // locals 1: head, 2: next_phys, 3: need_wasm_pages, 4: cur_wasm_pages
     body.clear(); wb_u(body, 1); wb_u(body, 4); wb_byte(body, wa());
     wb_op(body, 0x23, 5); wb_op(body, 0x22, 1); wa_truth(body); wb_pair(body, 0x04, 0x40);
     wb_op(body, 0x20, 1); wa_load(body, 0); wb_op(body, 0x24, 5); wb_op(body, 0x20, 1); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
-    wb_op(body, 0x23, 6); wb_op(body, 0x22, 2); wa_const(body, 16); wa_op(body, 0x76); wb_op(body, 0x22, 3);
-    wb_op(body, 0x3f, 0); wb_op(body, 0x22, 4); wa_op(body, 0x4f); wb_pair(body, 0x04, 0x40);
-    wb_op(body, 0x20, 3); wa_const(body, 1); wa_op(body, 0x6a); wb_op(body, 0x20, 4); wa_op(body, 0x6b);
+    wb_op(body, 0x23, 6); wb_op(body, 0x22, 2); wa_const(body, 16); wa_op(body, 0x76); wa_const(body, 1); wa_op(body, 0x6a); wb_op(body, 0x22, 3);
+    wb_op(body, 0x3f, 0); wb_op(body, 0x22, 4); wa_op(body, 0x4b); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 3); wb_op(body, 0x20, 4); wa_op(body, 0x6b);
     wb_op(body, 0x40, 0); wa_const(body, -1); wa_op(body, 0x46); wb_pair(body, 0x04, 0x40);
     wa_const(body, m.mmu_err_region); wb_i32(body, 21); wb_op(body, 0x20, 0); wb_op(body, 0x10, CG_ABORT); wb_byte(body, 0x00);
     wb_byte(body, 0x0b); wb_byte(body, 0x0b);
-    wb_op(body, 0x20, 2); wa_const(body, 65536); wa_op(body, 0x6a); wb_op(body, 0x24, 6);
+    wb_op(body, 0x20, 2); wa_const(body, 4096); wa_op(body, 0x6a); wb_op(body, 0x24, 6);
     wb_op(body, 0x20, 2); wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
-    // 17: MMU_SHRINK_DESC (desc:0, keep:1) -> (); locals 2: committed, 3: pt, 4: pk
-    body.clear(); wb_u(body, 1); wb_u(body, 3); wb_byte(body, wa());
+    // 17: MMU_SHRINK_DESC (desc:0, keep:1) -> (); locals 2: committed, 3: pt, 4: pk, 5: l1, 6: l2
+    body.clear(); wb_u(body, 1); wb_u(body, 5); wb_byte(body, wa());
     wb_op(body, 0x20, 0); wa_load(body, ww(4)); wb_op(body, 0x22, 2); wb_op(body, 0x20, 1); wa_op(body, 0x4d); wb_pair(body, 0x04, 0x40); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
+    // Invalidate all TLB slots before recycling any physical page.
+    cg_mmu_emit_tlb_invalidate(body);
     wb_op(body, 0x20, 2); wa_const(body, 1); wa_op(body, 0x46); wb_pair(body, 0x04, 0x40);
     wb_op(body, 0x20, 0); if cg_wide { wb_mem(body, 0x35, 2, ww(5)); } else { wb_mem(body, 0x28, 2, ww(5)); }
-    wa_const(body, 16); wa_op(body, 0x74); wb_op(body, 0x22, 4); wb_op(body, 0x23, 5); wa_store(body, 0);
+    wa_const(body, 12); wa_op(body, 0x74); wb_op(body, 0x22, 4); wb_op(body, 0x23, 5); wa_store(body, 0);
     wb_op(body, 0x20, 4); wb_op(body, 0x24, 5);
     wb_op(body, 0x20, 0); wa_const(body, 0); wa_store(body, ww(4));
     wb_op(body, 0x20, 0); wa_const(body, 0); wa_store(body, ww(5));
     wb_op(body, 0x20, 0); wa_const(body, 0); wa_store(body, ww(6));
     wb_byte(body, 0x0f); wb_byte(body, 0x0b);
-    wb_op(body, 0x20, 0); wa_load(body, ww(6)); wb_op(body, 0x21, 3);
+    wb_op(body, 0x20, 0); wa_load(body, ww(6)); wb_op(body, 0x22, 3);
+    wa_const(body, 1); wa_op(body, 0x71); wa_op(body, 0x45); wb_pair(body, 0x04, 0x40);
+    // Flat 4 KiB table (2 <= committed <= 1024):
     wb_pair(body, 0x03, 0x40);
     wb_op(body, 0x20, 2); wa_const(body, 1); wa_op(body, 0x6b); wb_op(body, 0x22, 2);
     wa_const(body, 2); wa_op(body, 0x74); wb_op(body, 0x20, 3); wa_op(body, 0x6a);
     if cg_wide { wb_mem(body, 0x35, 2, 0); } else { wb_mem(body, 0x28, 2, 0); }
-    wa_const(body, 16); wa_op(body, 0x74); wb_op(body, 0x22, 4); wb_op(body, 0x23, 5); wa_store(body, 0);
+    wa_const(body, 12); wa_op(body, 0x74); wb_op(body, 0x22, 4); wb_op(body, 0x23, 5); wa_store(body, 0);
     wb_op(body, 0x20, 4); wb_op(body, 0x24, 5);
     wb_op(body, 0x20, 2); wb_op(body, 0x20, 1); wa_op(body, 0x4b); wb_op(body, 0x0d, 0);
     wb_byte(body, 0x0b);
@@ -16201,7 +16472,45 @@ fn cg_mmu_emit_helpers(m: CgModule&, bodies: u8[>..]&, body: u8[>..]&) {
     wb_op(body, 0x20, 3); wb_op(body, 0x23, 5); wa_store(body, 0); wb_op(body, 0x20, 3); wb_op(body, 0x24, 5);
     wb_byte(body, 0x05);
     wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wa_store(body, ww(4));
-    wb_byte(body, 0x0b); wb_byte(body, 0x0b); wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
+    wb_byte(body, 0x0b); wb_byte(body, 0x0b); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
+    // 2-level 4 KiB radix (committed > 1024):
+    wb_op(body, 0x20, 3); wa_const(body, 1); wa_op(body, 0x73); wb_op(body, 0x21, 5);
+    wb_pair(body, 0x03, 0x40);
+    wb_op(body, 0x20, 2); wa_const(body, 1); wa_op(body, 0x6b); wb_op(body, 0x22, 2);
+    wa_const(body, 10); wa_op(body, 0x76); wa_const(body, 2); wa_op(body, 0x74); wb_op(body, 0x20, 5); wa_op(body, 0x6a);
+    if cg_wide { wb_mem(body, 0x35, 2, 0); } else { wb_mem(body, 0x28, 2, 0); }
+    wa_const(body, 12); wa_op(body, 0x74); wb_op(body, 0x22, 6);
+    wb_op(body, 0x20, 2); wa_const(body, 1023); wa_op(body, 0x71); wa_const(body, 2); wa_op(body, 0x74); wa_op(body, 0x6a);
+    if cg_wide { wb_mem(body, 0x35, 2, 0); } else { wb_mem(body, 0x28, 2, 0); }
+    wa_const(body, 12); wa_op(body, 0x74); wb_op(body, 0x22, 4); wb_op(body, 0x23, 5); wa_store(body, 0);
+    wb_op(body, 0x20, 4); wb_op(body, 0x24, 5);
+    wb_op(body, 0x20, 2); wa_const(body, 1023); wa_op(body, 0x71); wa_op(body, 0x45);
+    wb_op(body, 0x20, 2); wa_truth(body); wb_byte(body, 0x71); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 6); wb_op(body, 0x23, 5); wa_store(body, 0); wb_op(body, 0x20, 6); wb_op(body, 0x24, 5);
+    wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 2); wb_op(body, 0x20, 1); wa_op(body, 0x4b); wb_op(body, 0x0d, 0);
+    wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 1); wa_const(body, 1024); wa_op(body, 0x4b); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wa_store(body, ww(4));
+    wb_byte(body, 0x05);
+    wb_op(body, 0x20, 5); if cg_wide { wb_mem(body, 0x35, 2, 0); } else { wb_mem(body, 0x28, 2, 0); }
+    wa_const(body, 12); wa_op(body, 0x74); wb_op(body, 0x21, 6);
+    wb_op(body, 0x20, 5); wb_op(body, 0x23, 5); wa_store(body, 0); wb_op(body, 0x20, 5); wb_op(body, 0x24, 5);
+    wb_op(body, 0x20, 1); wa_op(body, 0x45); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 6); wb_op(body, 0x23, 5); wa_store(body, 0); wb_op(body, 0x20, 6); wb_op(body, 0x24, 5);
+    wb_op(body, 0x20, 0); wa_const(body, 0); wa_store(body, ww(4));
+    wb_op(body, 0x20, 0); wa_const(body, 0); wa_store(body, ww(5));
+    wb_op(body, 0x20, 0); wa_const(body, 0); wa_store(body, ww(6));
+    wb_byte(body, 0x05);
+    wb_op(body, 0x20, 1); wa_const(body, 1); wa_op(body, 0x46); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 6); if cg_wide { wb_mem(body, 0x35, 2, 0); } else { wb_mem(body, 0x28, 2, 0); } wa_store(body, ww(5));
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 0); wa_const(body, ww(5)); wa_op(body, 0x6a); wa_store(body, ww(6));
+    wb_op(body, 0x20, 0); wa_const(body, 1); wa_store(body, ww(4));
+    wb_op(body, 0x20, 6); wb_op(body, 0x23, 5); wa_store(body, 0); wb_op(body, 0x20, 6); wb_op(body, 0x24, 5);
+    wb_byte(body, 0x05);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 6); wa_store(body, ww(6));
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wa_store(body, ww(4));
+    wb_byte(body, 0x0b); wb_byte(body, 0x0b); wb_byte(body, 0x0b); wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
     // 18: MMU_OPEN (header:0(wa), stack_id:1(i32), line:2(i32)) -> wa; locals 3: desc, 4: base_va, 5: va_limit
     body.clear(); wb_u(body, 1); wb_u(body, 3); wb_byte(body, wa());
     wb_op(body, 0x20, 1); wb_op(body, 0x23, 8); wb_byte(body, 0x4f); wb_pair(body, 0x04, 0x40);
@@ -16210,7 +16519,7 @@ fn cg_mmu_emit_helpers(m: CgModule&, bodies: u8[>..]&, body: u8[>..]&) {
     wa_load(body, ww(4)); wa_truth(body); wb_pair(body, 0x04, 0x40);
     wb_op(body, 0x20, 3); wa_const(body, 0); wb_op(body, 0x10, mb + MMU_SHRINK_DESC); wb_byte(body, 0x0b);
     let sign_bit: i64 = if cg_wide { (-9223372036854775807 - 1) } else { -2147483648 };
-    let max_va_bytes: i64 = if !cg_wide && m.mmu_shift == 16 { 65528 } else { m.mmu_max_pages * 65536 };
+    let max_va_bytes: i64 = if !cg_wide && m.mmu_shift == 12 { 4088 } else { m.mmu_max_pages * 4096 };
     wb_op(body, 0x20, 1); wa_from_i32(body); wa_const(body, m.mmu_shift); wa_op(body, 0x74); wa_const(body, sign_bit); wa_op(body, 0x72); wb_op(body, 0x22, 4);
     wa_const(body, max_va_bytes); wa_op(body, 0x6a); wb_op(body, 0x21, 5);
     wb_op(body, 0x20, 3); wb_op(body, 0x20, 4); wa_store(body, 0);
@@ -16225,20 +16534,23 @@ fn cg_mmu_emit_helpers(m: CgModule&, bodies: u8[>..]&, body: u8[>..]&) {
     wb_op(body, 0x20, 0); wb_op(body, 0x20, 4); wc_store(body, 0);
     wb_op(body, 0x20, 0); wb_op(body, 0x20, 3); wc_store(body, 2);
     wb_op(body, 0x20, 4); wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
-    // 19: MMU_COMMIT (desc:0, top:1, line:2(i32)) -> (); locals 3: need, 4: committed, 5: pk, 6: pt
-    body.clear(); wb_u(body, 1); wb_u(body, 4); wb_byte(body, wa());
+    // 19: MMU_COMMIT (desc:0, top:1, line:2(i32)) -> (); locals 3: need, 4: committed, 5: pk, 6: pt, 7: l1, 8: l2
+    body.clear(); wb_u(body, 1); wb_u(body, 6); wb_byte(body, wa());
     wb_op(body, 0x20, 1); wb_op(body, 0x20, 0); wa_load(body, ww(2)); wa_op(body, 0x6b);
-    wa_const(body, 65535); wa_op(body, 0x6a); wa_const(body, 16); wa_op(body, 0x76); wb_op(body, 0x22, 3);
+    wa_const(body, 4095); wa_op(body, 0x6a); wa_const(body, 12); wa_op(body, 0x76); wb_op(body, 0x22, 3);
     wb_op(body, 0x20, 0); wa_load(body, ww(4)); wb_op(body, 0x22, 4); wa_op(body, 0x4d); wb_pair(body, 0x04, 0x40); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
     wb_op(body, 0x20, 3); wa_const(body, m.mmu_max_pages); wa_op(body, 0x4b); wb_pair(body, 0x04, 0x40);
     wa_const(body, m.mmu_err_region); wb_i32(body, 21); wb_op(body, 0x20, 2); wb_op(body, 0x10, CG_ABORT); wb_byte(body, 0x00); wb_byte(body, 0x0b);
     wb_pair(body, 0x03, 0x40);
     wb_op(body, 0x20, 4); wa_op(body, 0x45); wb_pair(body, 0x04, 0x40);
+    // committed == 0: inline first 4 KiB page
     wb_op(body, 0x20, 2); wb_op(body, 0x10, mb + MMU_ALLOC_PAGE); wb_op(body, 0x21, 5);
-    wb_op(body, 0x20, 0); wb_op(body, 0x20, 5); wa_const(body, 16); wa_op(body, 0x76); wa_store(body, ww(5));
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 5); wa_const(body, 12); wa_op(body, 0x76); wa_store(body, ww(5));
     wb_op(body, 0x20, 0); wb_op(body, 0x20, 0); wa_const(body, ww(5)); wa_op(body, 0x6a); wa_store(body, ww(6));
     wb_op(body, 0x20, 0); wa_const(body, 1); wb_op(body, 0x22, 4); wa_store(body, ww(4));
     wb_byte(body, 0x05);
+    wb_op(body, 0x20, 4); wa_const(body, 1024); wa_op(body, 0x49); wb_pair(body, 0x04, 0x40);
+    // 1 <= committed < 1024: flat 4 KiB page table
     wb_op(body, 0x20, 4); wa_const(body, 1); wa_op(body, 0x46); wb_pair(body, 0x04, 0x40);
     wb_op(body, 0x20, 2); wb_op(body, 0x10, mb + MMU_ALLOC_PAGE); wb_op(body, 0x22, 6);
     wb_op(body, 0x20, 0); wb_mem(body, 0x28, 2, ww(5)); wb_mem(body, 0x36, 2, 0);
@@ -16246,9 +16558,32 @@ fn cg_mmu_emit_helpers(m: CgModule&, bodies: u8[>..]&, body: u8[>..]&) {
     wb_byte(body, 0x0b);
     wb_op(body, 0x20, 2); wb_op(body, 0x10, mb + MMU_ALLOC_PAGE); wb_op(body, 0x21, 5);
     wb_op(body, 0x20, 0); wa_load(body, ww(6)); wb_op(body, 0x20, 4); wa_const(body, 2); wa_op(body, 0x74); wa_op(body, 0x6a);
-    wb_op(body, 0x20, 5); wa_const(body, 16); wa_op(body, 0x76); wa_to_i32(body); wb_mem(body, 0x36, 2, 0);
+    wb_op(body, 0x20, 5); wa_const(body, 12); wa_op(body, 0x76); wa_to_i32(body); wb_mem(body, 0x36, 2, 0);
     wb_op(body, 0x20, 0); wb_op(body, 0x20, 4); wa_const(body, 1); wa_op(body, 0x6a); wb_op(body, 0x22, 4); wa_store(body, ww(4));
+    wb_byte(body, 0x05);
+    // committed >= 1024: 2-level 4 KiB radix
+    wb_op(body, 0x20, 4); wa_const(body, 1024); wa_op(body, 0x46); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 2); wb_op(body, 0x10, mb + MMU_ALLOC_PAGE); wb_op(body, 0x22, 7);
+    wb_i32(body, 0); wa_const(body, 4096); wb_fill(body);
+    wb_op(body, 0x20, 7); wb_op(body, 0x20, 0); wa_load(body, ww(6)); wa_const(body, 12); wa_op(body, 0x76); wa_to_i32(body); wb_mem(body, 0x36, 2, 0);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 7); wa_const(body, 1); wa_op(body, 0x72); wa_store(body, ww(6));
+    wb_byte(body, 0x05);
+    wb_op(body, 0x20, 0); wa_load(body, ww(6)); wa_const(body, 1); wa_op(body, 0x73); wb_op(body, 0x21, 7);
     wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 4); wa_const(body, 1023); wa_op(body, 0x71); wa_op(body, 0x45); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 2); wb_op(body, 0x10, mb + MMU_ALLOC_PAGE); wb_op(body, 0x21, 8);
+    wb_op(body, 0x20, 7); wb_op(body, 0x20, 4); wa_const(body, 10); wa_op(body, 0x76); wa_const(body, 2); wa_op(body, 0x74); wa_op(body, 0x6a);
+    wb_op(body, 0x20, 8); wa_const(body, 12); wa_op(body, 0x76); wa_to_i32(body); wb_mem(body, 0x36, 2, 0);
+    wb_byte(body, 0x05);
+    wb_op(body, 0x20, 7); wb_op(body, 0x20, 4); wa_const(body, 10); wa_op(body, 0x76); wa_const(body, 2); wa_op(body, 0x74); wa_op(body, 0x6a);
+    if cg_wide { wb_mem(body, 0x35, 2, 0); } else { wb_mem(body, 0x28, 2, 0); }
+    wa_const(body, 12); wa_op(body, 0x74); wb_op(body, 0x21, 8);
+    wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 2); wb_op(body, 0x10, mb + MMU_ALLOC_PAGE); wb_op(body, 0x21, 5);
+    wb_op(body, 0x20, 8); wb_op(body, 0x20, 4); wa_const(body, 1023); wa_op(body, 0x71); wa_const(body, 2); wa_op(body, 0x74); wa_op(body, 0x6a);
+    wb_op(body, 0x20, 5); wa_const(body, 12); wa_op(body, 0x76); wa_to_i32(body); wb_mem(body, 0x36, 2, 0);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 4); wa_const(body, 1); wa_op(body, 0x6a); wb_op(body, 0x22, 4); wa_store(body, ww(4));
+    wb_byte(body, 0x0b); wb_byte(body, 0x0b);
     wb_op(body, 0x20, 4); wb_op(body, 0x20, 3); wa_op(body, 0x49); wb_op(body, 0x0d, 0);
     wb_byte(body, 0x0b); wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
     // 20: MMU_ENSURE_VA (top:0, line:1(i32)) -> ()
@@ -16282,7 +16617,7 @@ fn cg_mmu_emit_helpers(m: CgModule&, bodies: u8[>..]&, body: u8[>..]&) {
         wb_op(body, 0x20, 0); wb_op(body, 0x23, 3); wb_byte(body, 0x4f); wb_pair(body, 0x04, wa() as u8);
         wa_const(body, 0); wb_byte(body, 0x05);
         wb_op(body, 0x20, 1); wa_load(body, 0); wb_op(body, 0x20, 1); wa_load(body, ww(2)); wa_op(body, 0x6b);
-        wa_const(body, 65535); wa_op(body, 0x6a); wa_const(body, 16); wa_op(body, 0x76); wb_byte(body, 0x0b);
+        wa_const(body, 4095); wa_op(body, 0x6a); wa_const(body, 12); wa_op(body, 0x76); wb_byte(body, 0x0b);
         wb_op(body, 0x22, 3); wb_op(body, 0x20, 2); wa_op(body, 0x49); wb_pair(body, 0x04, 0x40);
         wb_op(body, 0x20, 1); wb_op(body, 0x20, 3); wb_op(body, 0x10, mb + MMU_SHRINK_DESC); wb_byte(body, 0x0b);
         wb_byte(body, 0x0b);
@@ -16290,10 +16625,10 @@ fn cg_mmu_emit_helpers(m: CgModule&, bodies: u8[>..]&, body: u8[>..]&) {
         wb_byte(body, 0x0b); wb_i32(body, 1); wb_byte(body, 0x0b);
     }
     wb_u(bodies, body.len); wb_raw(bodies, body);
-    // 23: MMU_XLATE (va:0) -> wa
-    body.clear(); wb_u(body, 0);
+    // 23: MMU_XLATE (va:0) -> wa; locals 1: pt, 2: pidx
+    body.clear(); wb_u(body, 1); wb_u(body, 2); wb_byte(body, wa());
     wb_op(body, 0x20, 0); wa_const(body, 0); wa_op(body, 0x4e); wb_pair(body, 0x04, 0x40); wb_op(body, 0x20, 0); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
-    cg_mmu_emit_xlate_page(body, m, 0); wb_op(body, 0x20, 0); wa_const(body, 65535); wa_op(body, 0x71); wa_op(body, 0x72);
+    cg_mmu_emit_xlate_page(body, m, 0, 1, 2); wb_op(body, 0x20, 0); wa_const(body, 4095); wa_op(body, 0x71); wa_op(body, 0x72);
     wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
     // 24: MMU_WRITE (ptr:0, len:1(i32)) -> (); locals 2: off(wa), 3: chunk(wa)
     body.clear(); wb_u(body, 1); wb_u(body, 2); wb_byte(body, wa());
@@ -16301,10 +16636,10 @@ fn cg_mmu_emit_helpers(m: CgModule&, bodies: u8[>..]&, body: u8[>..]&) {
     wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wb_op(body, 0x12, CG_WRITE); wb_byte(body, 0x0b);
     wb_op(body, 0x20, 1); wb_byte(body, 0x45); wb_pair(body, 0x04, 0x40); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
     wb_pair(body, 0x03, 0x40);
-    wb_op(body, 0x20, 0); wa_const(body, 65535); wa_op(body, 0x71); wb_op(body, 0x21, 2);
-    wb_op(body, 0x20, 1); wa_from_i32(body); wa_const(body, 65536); wb_op(body, 0x20, 2); wa_op(body, 0x6b); wb_op(body, 0x22, 3);
+    wb_op(body, 0x20, 0); wa_const(body, 4095); wa_op(body, 0x71); wb_op(body, 0x21, 2);
+    wb_op(body, 0x20, 1); wa_from_i32(body); wa_const(body, 4096); wb_op(body, 0x20, 2); wa_op(body, 0x6b); wb_op(body, 0x22, 3);
     wb_op(body, 0x20, 1); wa_from_i32(body); wb_op(body, 0x20, 3); wa_op(body, 0x49); wb_byte(body, 0x1b); wb_op(body, 0x21, 3);
-    cg_mmu_emit_xlate_page(body, m, 0); wb_op(body, 0x20, 2); wa_op(body, 0x72); wb_op(body, 0x20, 3); wa_to_i32(body); wb_op(body, 0x10, CG_WRITE);
+    wb_op(body, 0x20, 0); wb_op(body, 0x10, mb + MMU_XLATE); wb_op(body, 0x20, 3); wa_to_i32(body); wb_op(body, 0x10, CG_WRITE);
     wb_op(body, 0x20, 0); wb_op(body, 0x20, 3); wa_op(body, 0x6a); wb_op(body, 0x21, 0);
     wb_op(body, 0x20, 1); wb_op(body, 0x20, 3); wa_to_i32(body); wb_byte(body, 0x6b); wb_op(body, 0x22, 1); wb_op(body, 0x0d, 0);
     wb_byte(body, 0x0b); wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
@@ -16314,29 +16649,35 @@ fn cg_mmu_emit_helpers(m: CgModule&, bodies: u8[>..]&, body: u8[>..]&) {
     else { wb_u(body, 1); wb_u(body, 3); wb_byte(body, 0x7f); }
     wb_op(body, 0x20, 0); wa_const(body, 0); wa_op(body, 0x4e); wb_pair(body, 0x04, 0x40);
     wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wb_op(body, 0x20, 2); wb_op(body, 0x12, CG_ABORT); wb_byte(body, 0x0b);
-    wb_op(body, 0x20, 0); wa_const(body, 65535); wa_op(body, 0x71); wb_op(body, 0x21, 3);
-    wb_op(body, 0x20, 1); wa_from_i32(body); wa_const(body, 65536); wb_op(body, 0x20, 3); wa_op(body, 0x6b); wa_op(body, 0x4d); wb_pair(body, 0x04, 0x40);
-    cg_mmu_emit_xlate_page(body, m, 0); wb_op(body, 0x20, 3); wa_op(body, 0x72); wb_op(body, 0x20, 1); wb_op(body, 0x20, 2); wb_op(body, 0x12, CG_ABORT); wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 0); wa_const(body, 4095); wa_op(body, 0x71); wb_op(body, 0x21, 3);
+    wb_op(body, 0x20, 1); wa_from_i32(body); wa_const(body, 4096); wb_op(body, 0x20, 3); wa_op(body, 0x6b); wa_op(body, 0x4d); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 0); wb_op(body, 0x10, mb + MMU_XLATE); wb_op(body, 0x20, 1); wb_op(body, 0x20, 2); wb_op(body, 0x12, CG_ABORT); wb_byte(body, 0x0b);
     wb_i32(body, 1024); wb_op(body, 0x20, 1); wb_op(body, 0x20, 1); wb_i32(body, 1024); wb_byte(body, 0x4b); wb_byte(body, 0x1b); wb_op(body, 0x21, 5);
     wb_op(body, 0x23, 0); wb_op(body, 0x22, 4); wb_op(body, 0x20, 5); wa_from_i32(body); wa_op(body, 0x6a); wa_const(body, m.stack_limit); wa_op(body, 0x4d);
     wb_op(body, 0x20, 4); wb_op(body, 0x20, 5); wa_from_i32(body); wa_op(body, 0x6a); wb_op(body, 0x3f, 0); wa_const(body, 16); wa_op(body, 0x74); wa_op(body, 0x4d);
     wb_byte(body, 0x71); wb_pair(body, 0x04, 0x40);
     wb_op(body, 0x20, 4); wb_op(body, 0x20, 0); wb_op(body, 0x20, 5); wa_from_i32(body); wb_op(body, 0x10, mb + MMU_COPY);
     wb_op(body, 0x20, 4); wb_op(body, 0x20, 5); wb_op(body, 0x20, 2); wb_op(body, 0x12, CG_ABORT); wb_byte(body, 0x0b);
-    cg_mmu_emit_xlate_page(body, m, 0); wb_op(body, 0x20, 3); wa_op(body, 0x72);
-    wa_const(body, 65536); wb_op(body, 0x20, 3); wa_op(body, 0x6b); wa_to_i32(body); wb_op(body, 0x20, 2); wb_op(body, 0x12, CG_ABORT);
+    wb_op(body, 0x20, 0); wb_op(body, 0x10, mb + MMU_XLATE);
+    wa_const(body, 4096); wb_op(body, 0x20, 3); wa_op(body, 0x6b); wa_to_i32(body); wb_op(body, 0x20, 2); wb_op(body, 0x12, CG_ABORT);
     wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 26: MMU_TLB_MISS_R (va:0) -> phys_addr (wa)
+    body.clear(); cg_mmu_emit_tlb_miss(body, m, MMU_TLB_R0_TAG, MMU_TLB_R0_DELTA, MMU_TLB_R1_TAG, MMU_TLB_R1_DELTA);
+    wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 27: MMU_TLB_MISS_W (va:0) -> phys_addr (wa)
+    body.clear(); cg_mmu_emit_tlb_miss(body, m, MMU_TLB_W0_TAG, MMU_TLB_W0_DELTA, MMU_TLB_W1_TAG, MMU_TLB_W1_DELTA);
+    wb_u(bodies, body.len); wb_raw(bodies, body);
     if cg_wide {
-        // 26: MMU_LOAD128
+        // 28: MMU_LOAD128
         body.clear(); cg_mmu_emit_load_fast(body, m, 0, 16, mb + MMU_LOAD128_SLOW); wb_u(bodies, body.len); wb_raw(bodies, body);
-        // 27: MMU_STORE128
+        // 29: MMU_STORE128
         body.clear(); cg_mmu_emit_store_fast(body, m, 0, 16, mb + MMU_STORE128_SLOW); wb_u(bodies, body.len); wb_raw(bodies, body);
-        // 28: MMU_LOAD128_SLOW
+        // 30: MMU_LOAD128_SLOW
         body.clear(); wb_u(body, 0);
         wb_op(body, 0x20, 0); wb_op(body, 0x10, mb + MMU_LOAD64); wb_byte(body, 0xfd); wb_u(body, 0x12);
         wb_op(body, 0x20, 0); wa_add(body, 8); wb_op(body, 0x10, mb + MMU_LOAD64); wb_byte(body, 0xfd); wb_u(body, 0x1e); wb_byte(body, 1);
         wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
-        // 29: MMU_STORE128_SLOW
+        // 31: MMU_STORE128_SLOW
         body.clear(); wb_u(body, 0);
         wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wb_byte(body, 0xfd); wb_u(body, 0x1d); wb_byte(body, 0); wb_op(body, 0x10, mb + MMU_STORE64);
         wb_op(body, 0x20, 0); wa_add(body, 8); wb_op(body, 0x20, 1); wb_byte(body, 0xfd); wb_u(body, 0x1d); wb_byte(body, 1); wb_op(body, 0x12, mb + MMU_STORE64);
@@ -16487,7 +16828,8 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
     if m.mmu_base >= 0 {
         for s in [ms_ai, ms_ai, ms_ai, ms_a6, ms_aiv, ms_aiv, ms_aiv, ms_a6v,
                   ms_ai, ms_ai, ms_a6, ms_aiv, ms_aiv, ms_a6v,
-                  ms_aaav, ms_aiav, ms_ia, ms_aav, ms_aiia, ms_aaiv, ms_aiv, ms_iv, ms_vi, ms_aa, ms_aiv, ms_aiiv] {
+                  ms_aaav, ms_aiav, ms_ia, ms_aav, ms_aiia, ms_aaiv, ms_aiv, ms_iv, ms_vi, ms_aa, ms_aiv, ms_aiiv,
+                  ms_aa, ms_aa] {
             wb_u(section, s);
         }
         if cg_wide { for s in [ms_as, ms_asv, ms_as, ms_asv] { wb_u(section, s); } }
@@ -19025,9 +19367,9 @@ fn cg_region_reserve_at(p: Program&, m: CgModule&, f: CgBody&, header: i64, byte
         cg_get(f, bytes); cg_get(f, va_lim); cg_get(f, cursor); wa_op(f.code, 0x6b); wa_extend(f.code); wb_byte(f.code, 0x56); wb_byte(f.code, 0x72);
         cg_trap_if(p, m, f, node, "data region exhausted");
         cg_get(f, cursor); cg_get(f, bytes); wa_wrap(f.code); wa_op(f.code, 0x6a); let top = cg_save(f, wa());
-        // Fast inline check: only call $mmu_commit when (top - base) > (committed_pages << 16).
+        // Fast inline check: only call $mmu_commit when (top - base) > (committed_pages << 12).
         cg_get(f, top); cg_get(f, base); wa_op(f.code, 0x6b);
-        cg_get(f, limit); wa_load(f.code, ww(4)); wa_const(f.code, 16); wa_op(f.code, 0x74);
+        cg_get(f, limit); wa_load(f.code, ww(4)); wa_const(f.code, 12); wa_op(f.code, 0x74);
         wa_op(f.code, 0x4b); cg_begin(f, 0x04, 0x40);
         cg_get(f, limit); cg_get(f, top); cg_diagnostic_line(p, m, f, node);
         wb_op(f.code, 0x10, f.mmu_base + MMU_COMMIT);

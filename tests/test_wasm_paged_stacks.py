@@ -127,6 +127,8 @@ class WasmPagedStacksTests(unittest.TestCase):
             "-o",
             str(out),
         ]
+        if max_pages < 16:
+            cmd.extend(["--wasm-initial-pages", "1"])
         if wide:
             cmd.append("--wasm-memory64")
         if paged:
@@ -448,6 +450,118 @@ fn main() {
             for eng, r in self.run_on_engines(wasm):
                 self.assertEqual(r.returncode, 0, f"{eng} wide={wide}: {r.stderr}")
                 self.assertEqual(r.stdout, expected, f"{eng} wide={wide}")
+
+    def test_4k_subpaging_under_two_wasm_pages(self):
+        # 128 KiB total linear memory (--wasm-max-pages 2): 8 simultaneous live
+        # growable arrays plus repeated inner-scope temporaries would trap under
+        # 64 KiB pages, but succeed cleanly with 4 KiB sub-paging.
+        src = self.write_src(
+            "subpage_2p.goose",
+            """
+import os;
+fn make(v: i64) -> i64[] { [v, v + 1, v + 2, v + 3] }
+fn main() {
+    var a0: i64[>..] = []; var a1: i64[>..] = []; var a2: i64[>..] = []; var a3: i64[>..] = [];
+    var a4: i64[>..] = []; var a5: i64[>..] = []; var a6: i64[>..] = []; var a7: i64[>..] = [];
+    for i in 0..64 {
+        a0.push(i + 1); a1.push(i + 2); a2.push(i + 3); a3.push(i + 4);
+        a4.push(i + 5); a5.push(i + 6); a6.push(i + 7); a7.push(i + 8);
+    }
+    var tmp_sum: i64 = 0;
+    for round in 0..500 {
+        for x in make(round) { tmp_sum += x; }
+    }
+    let trimmed = trim_memory();
+    var live_sum: i64 = 0;
+    for i in 0..64 {
+        live_sum += a0[i] + a1[i] + a2[i] + a3[i] + a4[i] + a5[i] + a6[i] + a7[i];
+    }
+    print(live_sum, " ", tmp_sum, " ", trimmed);
+}
+""",
+        )
+        ref_wasm, _ = self.compile_wasm(src, "subpage_2p_ref.wasm", paged=False, wide=True, max_pages=256)
+        expected = self.run_on_engines(ref_wasm)[0][1].stdout
+        for wide in (False, True):
+            for opt in (0, 2):
+                wasm, _ = self.compile_wasm(
+                    src, f"subpage_2p_{wide}_O{opt}.wasm", paged=True, wide=wide, max_pages=2, opt=opt
+                )
+                for eng, r in self.run_on_engines(wasm):
+                    self.assertEqual(r.returncode, 0, f"{eng} wide={wide} -O{opt}: {r.stderr}")
+                    self.assertEqual(r.stdout, expected, f"{eng} wide={wide} -O{opt}")
+                if self.node:
+                    grown = measure_v8_grown_bytes(self.node, wasm, self.work)
+                    self.assertLessEqual(grown, 2 * 65536, f"exceeded 128 KiB cap: {grown}")
+
+    def test_tlb_invalidation_across_scope_reuse_and_radix_shrink(self):
+        # Exercise inline 2-slot Read/Write TLB invalidation across scope exit,
+        # physical 4 KiB page reuse by distinct virtual stacks, trim_memory(),
+        # and 2-level radix upgrade/demotion across the 4 MiB (1024-page) threshold.
+        src = self.write_src(
+            "tlb_inval.goose",
+            """
+import os;
+fn main() {
+    var acc: i64 = 0;
+    for round in 0..64 {
+        {
+            var x: i64[>..] = [];
+            var y: i64[>..] = [];
+            for i in 0..1024 {
+                x.push(round * 10000 + i);
+                y.push(round * 20000 - i);
+            }
+            for i in 0..1024 {
+                x[i] += y[1023 - i];
+                y[i] ^= x[i];
+            }
+            acc = (acc * 31 + x[0] + x[511] + x[1023] + y[0] + y[1023]) & 2147483647;
+        }
+        // Scope exited -> pages recycled onto free list and TLB invalidated.
+        {
+            var z: i64[>..] = [];
+            for i in 0..1024 {
+                z.push(round * 7 + i * 3 + 1);
+            }
+            // Verify newly allocated pages do not observe stale TLB translations.
+            for i in 0..1024 {
+                let want = round * 7 + i * 3 + 1;
+                if z[i] != want { abort("stale TLB entry detected"); }
+            }
+            acc = (acc * 17 + z[512]) & 2147483647;
+        }
+    }
+    // Cross the 4 MiB (1024 x 4 KiB pages) 2-level radix boundary, then free & reuse.
+    for pass in 0..3 {
+        {
+            var big: i64[>..] = [];
+            big.resize(600000, pass + 11);
+            for i in 0..600000 {
+                if (i & 511) == 0 { big[i] = pass * 1000000 + i; }
+            }
+            acc = (acc + big[0] + big[524288] + big[599999]) & 2147483647;
+        }
+        let _ = trim_memory();
+    }
+    print(acc);
+}
+""",
+        )
+        ref_wasm, _ = self.compile_wasm(src, "tlb_inval_ref.wasm", paged=False, wide=True, max_pages=4096)
+        expected = self.run_on_engines(ref_wasm)[0][1].stdout
+        for wide in (False, True):
+            wasm, _ = self.compile_wasm(src, f"tlb_inval_{wide}.wasm", paged=True, wide=wide, max_pages=256)
+            for eng, r in self.run_on_engines(wasm):
+                self.assertEqual(r.returncode, 0, f"{eng} wide={wide}: {r.stderr}")
+                self.assertEqual(r.stdout, expected, f"{eng} wide={wide}")
+            if self.node:
+                grown = measure_v8_grown_bytes(self.node, wasm, self.work)
+                self.assertLessEqual(
+                    grown,
+                    8 * 1024 * 1024,
+                    f"expected 2-level radix pages to recycle cleanly (<= 8 MiB), got {grown / (1024*1024):.2f} MiB",
+                )
 
 
 if __name__ == "__main__":
