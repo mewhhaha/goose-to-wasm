@@ -224,15 +224,17 @@ def direct_baseline():
 
 def self_build_release():
     """Compare four build paths on each guest using its own upstream reference."""
-    root = BENCH / "results/2026-12-20/self-build-101"
+    root = BENCH / "results/2026-12-21/v2026.6-12"
     hosts = []
     runners = [
-        (1, "Intel(R) Xeon(R) 6973P-C", "Xeon 6973P-C"),
-        (2, "AMD EPYC 9V45 96-Core Processor", "EPYC 9V45"),
-        (3, "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz", "Xeon 8370C"),
-        (4, "AMD EPYC 9V74 80-Core Processor", "EPYC 9V74"),
+        (5, "Intel(R) Xeon(R) 6973P-C", "Xeon 6973P-C"),
+        (6, "AMD EPYC 9V45 96-Core Processor", "EPYC 9V45"),
+        (1, "AMD EPYC 9V45 96-Core Processor", "EPYC 9V45 (runner 1)"),
+        (2, "AMD EPYC 7763 64-Core Processor", "EPYC 7763"),
+        (3, "AMD EPYC 9V74 80-Core Processor", "EPYC 9V74 (runner 3)"),
+        (4, "AMD EPYC 9V74 80-Core Processor", "EPYC 9V74 (runner 4)"),
     ]
-    for i, cpu, label in runners:
+    for idx, (i, cpu, label) in enumerate(runners):
         data = read(root / f"goosew-{i}.json")
         if data["cpu"] != cpu:
             raise ValueError(f"Unexpected CPU for {label}")
@@ -250,7 +252,7 @@ def self_build_release():
         samples = [[b["wall"] for b in builds if b["target"] == target] for target in ("wasm-direct", "aot-x64")]
         if list(map(len, samples)) != [12, 12] or len(j1) != 12 or len(clang) != 3:
             raise ValueError(f"Incomplete self-build comparison on guest {i}")
-        if i <= 2:
+        if idx < 2:
             hosts.append((label, [*map(median, samples), median(c["wall"] for c in clang), ref["wall"]]))
 
     rows = [("Direct Wasm", "goosew → Wasm64"), ("goosew + wtime-aot", "Linux x64"),
