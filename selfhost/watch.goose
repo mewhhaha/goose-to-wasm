@@ -176,7 +176,7 @@ fn watch_index_spellings(p: Program&, start: i64) {
         let t = p.tokens[i];
         if t.kind != T_IDENT { continue; }
         let key = t.text_start;
-        while watch_spelling_index.len <= (key as i64) { watch_spelling_index.push(-1); }
+        while watch_spelling_index.len <= (key) { watch_spelling_index.push(-1); }
         let offset = (i - start) as i32;
         if key <= 0 || watch_spelling_index[key] < begin {
             if key > 0 { watch_spelling_index[key] = watch_spellings.len as i32; }

@@ -305,7 +305,7 @@ struct Source {
     path_start: i64 = 0, path_len: i64 = 0,
     text_start: i64 = 0, text_len: i64 = 0,
     token_start: i64 = 0, token_end: i64 = 0, root: i64 = -1, next_decl: i64 = -1,
-    library: bool = false,
+    library: bool = false, fetched: bool = false, main_thread_only: bool = false,
 }
 struct Token {
     // For T_IDENT, integer holds the spelling hash, text_start the one-based
@@ -781,7 +781,7 @@ fn program_note_cache_probe(p: Program&, kind: i64, path: const u8[:], data: con
 }
 fn bytes_hash(bytes: u8[:]) -> i64 {
     var hash: u32 = 2166136261;
-    for byte in bytes { hash = (hash ^ (byte as u32)) * 16777619; }
+    for byte in bytes { hash = (hash ^ (byte)) * 16777619; }
     return hash;
 }
 fn intern_ident_grow(pool: IdentPool&) {
@@ -820,7 +820,7 @@ fn intern_ident_short(p: Program&, start: i64, length: i64, packed: u64, hash: u
     let pool: IdentPool& = p.idents;
     if 2 * (pool.entries.len + 1) > pool.slots.len { intern_ident_grow(pool); }
     let mask = pool.slots.len - 1;
-    var slot = (hash as i64) & mask;
+    var slot = (hash) & mask;
     loop {
         let hs: const IdentHashSlot& = pool.slots[slot];
         if hs.packed == packed { return hs.meta; }
@@ -832,8 +832,8 @@ fn intern_ident_long(p: Program&, start: i64, length: i64, hash: u32) -> u64 {
     let pool: IdentPool& = p.idents;
     if 2 * (pool.entries.len + 1) > pool.slots.len { intern_ident_grow(pool); }
     let mask = pool.slots.len - 1;
-    var slot = (hash as i64) & mask;
-    let long_key: u64 = ((1 as u64) << 63) | (((length as u64) & 0x7fffffff) << 32) | (hash as u64);
+    var slot = (hash) & mask;
+    let long_key: u64 = ((1 as u64) << 63) | (((length as u64) & 0x7fffffff) << 32) | (hash);
     let text: const u8[:] = p.text;
     loop {
         let hs: const IdentHashSlot& = pool.slots[slot];
@@ -960,7 +960,7 @@ fn diagnose_at(p: Program&, source: i64, start: i64, end: i64, message: const u8
 // Rebuild on growth or after a speculative pass truncates the destination.
 fn diagnostic_slot(source: i64, start: i64, message: const u8[:], mask: i64) -> i64 {
     let _, hash = ident_hash_pack(message);
-    return ((hash as i64) ^ (start * 65537) ^ (source * 16777619)) & mask;
+    return ((hash) ^ (start * 65537) ^ (source * 16777619)) & mask;
 }
 fn diagnostic_duplicate(p: Program&, dest: const Diagnostic[:], slots: i32[>..]&, indexed: i64&,
                         source: i64, start: i64, message: const u8[:]) -> bool {

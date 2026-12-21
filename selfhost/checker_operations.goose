@@ -8,7 +8,7 @@ fn operation_name(p: Program&, at: i64, prefix: u8[:], unique: bool = true) -> i
     for byte in prefix { p.text.push(byte); }
     if unique {
         var value = p.nodes.len;
-        loop { p.text.push(('a' as i64 + value % 26) as u8); value /= 26; if value == 0 { break; } }
+        loop { p.text.push(('a' + value % 26) as u8); value /= 26; if value == 0 { break; } }
     }
     token.end = p.text.len as i32; token.text_start = 0; token.text_len = token.end - token.start;
     let result = p.tokens.len; p.tokens.push(token);

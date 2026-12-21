@@ -79,6 +79,14 @@ static GRef g_relative_load(GRef cell,int width,int optional,GRef pool_origin) {
     if(!pool_origin && width<8 && (bits&(UINT64_C(1)<<(width*8-1))))bits|=UINT64_MAX<<(width*8);
     return (GRef)(origin+(uintptr_t)bits);
 }
+// The compiler proved the signed displacement fits the field. Zero
+// still denotes null and cannot encode an optional link to its own slot.
+static GS_INLINE void g_relative_store_local(GRef cell,GRef value,int width,int optional,const char *file,int line) {
+    uint64_t bits=(uintptr_t)value-(uintptr_t)cell;
+    if(optional && value && !bits)gs_abort(GS_E_RELNULL,file,line);
+    if(optional && !value)bits=0;
+    memcpy(g_address(cell),&bits,(size_t)width);
+}
 static void g_relative_store(GRef cell,GRef value,int width,int optional,GRef pool_origin,const char *file,int line) {
     if(!width) {
         GVarRelative *target=(GVarRelative*)g_address(cell);

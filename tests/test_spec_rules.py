@@ -7,6 +7,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPILER = Path(os.environ.get("GOOSE_COMPILER", ROOT / "build/bin/goosew")).resolve()
@@ -232,7 +233,12 @@ class SpecRules(unittest.TestCase):
 
     def test_variable_element_image(self):
         src = (SPEC / "variable-image.goose").read_text()
-        self.execute(self.native(src), "128 195 193 1\n")
+        expected = "128 195 193 1\n"
+        self.execute(self.native(src), expected)
+        for args in ([], ["--wasm-memory64"]):
+            self.compile(src, "--target", "wasm-direct", *args, "-o", "main.wasm")
+            result = self.run_wasm()
+            self.assertEqual((result.returncode, result.stdout), (0, expected), result.stderr)
 
     def emitted(self, source, level="-O0"):
         output = self.work / "program.c"
@@ -400,6 +406,15 @@ class SpecRules(unittest.TestCase):
                                                       "--check", success=False))
 
     def test_redundant_casts(self):
+        warnings = self.compile(self.upstream("typing/redundant_casts"), "--check")
+        locations = re.findall(r"main.goose:(\d+:\d+): warning: redundant", warnings)
+        self.assertCountEqual(locations, [
+            "40:20", "41:20", "42:24", "43:20", "45:22", "46:46", "47:28",
+            "48:31", "49:16", "54:19", "54:49", "54:60", "67:29",
+        ])
+        calls = self.compile(self.upstream("typing/redundant_call_casts"), "--check")
+        self.assertCountEqual(re.findall(r"main.goose:(\d+:\d+): warning: redundant", calls),
+                              ["20:15", "21:15", "23:11"])
         src = """
             fn main() {
                 var n:i32=7;
@@ -465,6 +480,10 @@ class SpecRules(unittest.TestCase):
         target = re.search(r"g_ref\(g_return_destination\((\d+)\)\)", code)[1]
         self.assertIn(f"g_throw({target},", code)
         self.assertIn(f"g_frame.function={target};", code)
+        self.assertIn("GS_TLS int64_t g_throw_target;", code)
+        self.assertIn("if(__builtin_expect(g_throw_target!=0,0))", code)
+        self.assertNotIn("setjmp(g_frame.", code)
+        self.assertNotIn("longjmp(f->jump", code)
 
     def test_nullable_and_multiple_results(self):
         src = """
@@ -475,9 +494,9 @@ class SpecRules(unittest.TestCase):
         code = self.emitted(src)
         ref = re.search(r"typedef GRef (g_t\d+);", code)[1]
         self.assertRegex(code, rf"{ref} (g_v\d+)=0;\n[^;]+;\ng_v\d+=g_fn\d+\(\1\);")
-        pair = re.search(r"typedef struct g_tuple\d+ \{[^}]+\} (g_t\d+);", code)[1]
-        fn = re.search(rf"^G_L\d+ {pair} (g_fn\d+)\(", code, re.M)[1]
-        self.assertRegex(code, rf"g_v\d+={fn}\(g_v\d+\);")
+        fn = re.search(r"^G_L\d+ (\w+) (g_fn\d+)\(\1 g_s\d+,\1 \*g_out1\)", code, re.M)[2]
+        self.assertRegex(code, rf"(g_v\d+)\.f0={fn}\(g_v\d+,&\1\.f1\);")
+        self.assertIn("*g_out1=g_result.f1;", code)
         for level in ("-O0", "-O2"):
             self.execute(self.native(src, args=(level,)), "34false\n")
 
@@ -485,8 +504,8 @@ class SpecRules(unittest.TestCase):
         src = self.upstream("codegen/relative_result_channels")
         code = self.emitted(src)
         target = re.search(r"g_ref\(g_return_destination\((\d+)\)\)", code)[1]
-        ty = re.search(rf"void g_fn{target}\((g_t\d+) \*g_into,", code)[1]
-        self.assertGreaterEqual(len(re.findall(rf"void g_fn\d+\({ty} \*g_into,.*\) \{{", code)), 2)
+        ty = re.search(rf"void g_fn{target}\([^)]*,(g_t\d+) \*g_into\)", code)[1]
+        self.assertGreaterEqual(len(re.findall(rf"void g_fn\d+\([^)]*,{ty} \*g_into\) \{{", code)), 2)
         self.assertIn("#define g_result (*g_into)", code)
         self.assertIn("g_frame.result=", code)
 
@@ -756,7 +775,7 @@ fn main() { print(reduced(-1),raw(2),read(1)); thread_wait(thread_spawn(worker,2
         # mapped<F> gets two bodies and two distinct block arguments.
         bodies = re.findall(r"^G_L\d+ \w+ (g_fn\d+)\(.*\) \{", code, re.M)
         self.assertEqual(len(bodies), 15 + 2 + 2)
-        blocks = re.findall(r"g_v\d+=(g_fn\d+)\(NULL,g_v\d+\);", code)
+        blocks = re.findall(r"g_v\d+=(g_fn\d+)\(g_v\d+,NULL\);", code)
         self.assertEqual(len(set(blocks)), 2)
         self.assertTrue(set(blocks).issubset(bodies))
 
@@ -817,8 +836,171 @@ fn main() { print(reduced(-1),raw(2),read(1)); thread_wait(thread_spawn(worker,2
             fn make(n:i64) -> i64[>..] { return [n,n+1]; }
             fn main() { var x = make(4); x.append(make(7)); print(x); }
         """
+        code = self.emitted(src)
+        self.assertIn("=g_append_begin(g_v", code)
+        run = code.split("=g_append_begin(g_v", 1)[1].split("g_append_finish(g_v", 1)[0]
+        self.assertNotIn("g_map_", run)
+        self.assertNotIn("g_append_fixed_nn(g_v", code)
+        self.assertEqual(len(re.findall(r"g_init_\d+\(g_ref\(&g_[sv]\d+\),g_base\+", code)), 1)
         for level in ("-O0", "-O2"):
             self.execute(self.native(src, args=(level,)), "[4, 5, 7, 8]\n")
+
+    def test_git_packages(self):
+        # A local repository exercises real Git refs without a network.
+        repo = self.work / "origin"
+        repo.mkdir()
+
+        def git(*args):
+            result = subprocess.run(
+                ["git", "-c", "user.name=Spec", "-c", "user.email=spec@example.org",
+                 "-c", "commit.gpgsign=false", *args],
+                cwd=repo, check=True, capture_output=True, text=True,
+            )
+            return result.stdout.strip()
+
+        git("init", "-q")
+        (repo / "tool.goose").write_text("""
+            import .detail;
+            deprecated "use fresh" fn stale() -> i64 { return detail(); }
+            fn wrapped() -> i64 { return stale(); }
+        """)
+        (repo / "detail.goose").write_text("fn detail() -> i64 { return 7; }")
+        git("add", ".")
+        git("commit", "-qm", "first")
+        git("tag", "v1")
+        (repo / "detail.goose").write_text("fn detail() -> i64 { return 8; }")
+        git("commit", "-qam", "second")
+        git("tag", "v2")
+        git("branch", "feature/stable")
+        commit = git("rev-parse", "--short", "HEAD")
+        url = repo.as_uri()
+        requirement = self.work / "other.goose"
+        requirement.write_text(f'import tool from "{url}@v2";')
+        src = f'import other; import tool from "{url}@v1"; fn main() {{ print(wrapped()); }}'
+        with patch.dict(os.environ, GOOSE_HOME=str(self.work / "cache")):
+            warnings = self.compile(src, "--check", "--jobs", "4")
+            self.assertIn("different ref: v2", warnings)
+            self.assertNotIn("deprecated", warnings)
+            for ref in (commit, "feature/stable"):
+                self.execute(self.native(src.replace("@v1", "@" + ref)), "8\n")
+            repo.rename(self.work / "offline")
+            self.execute(self.native(src), "7\n")
+            self.assertIn("stale is deprecated", self.compile(src.replace("wrapped()", "stale()"), "--check"))
+            requirement.write_text('import tool from "org/elsewhere@v1";')
+            self.assertIn("different source", self.compile(src, "--check", success=False))
+            missing = self.compile("import other; fn main() {}", "--check", success=False)
+            self.assertIn('import tool from "org/elsewhere@v1";', missing)
+
+    def test_main_thread_package(self):
+        from scripts.build_sidecar import settings
+
+        package = self.work / "api"
+        package.mkdir()
+        (package / "api.goose").write_text('import .calls; fn wrapper() { invoke(); }')
+        sidecar = package / "api.build"
+        sidecar.write_text('/* main_thread_only = false; */ main_thread_only = true;')
+        settings(sidecar)
+        for decl in ("extern fn invoke();", 'extern "graphics" { fn invoke(); }'):
+            with self.subTest(decl=decl):
+                (package / "calls.goose").write_text(decl)
+                src = 'import api from "./api"; fn main() { wrapper(); }'
+                self.compile(src, "--check", "--target", "native")
+                src += " thread_fn worker() { wrapper(); }"
+                self.assertIn("main_thread_only", self.compile(src, "--check", success=False))
+                sidecar.write_text("main_thread_only = false;")
+                self.compile(src, "--check")
+                sidecar.write_text("main_thread_only = true;")
+
+    def test_pool_base_and_relative_distance(self):
+        src = """
+            struct Node { v:i64, next: Node&<u32>?, p: Node&<u32 in pool>? }
+            var pool: Node[>..] = [];
+            fn main() {
+                pool.push(Node{v:2});
+                pool.push(Node{v:3});
+                pool[0].next .= pool[1];
+                pool[1].p .= pool[0];
+                let n=pool[1].p;
+                let other=pool[0].next;
+                if n && other {print(n.v,other.v);}
+            }
+        """
+        for level in ("-O0", "-O2"):
+            code = self.emitted(src, level)
+            self.assertEqual(len(re.findall(r"const GRef g_origin0=g_pool_origin_\d+\(\);", code)), 1)
+            self.assertRegex(code, r"g_relative_store\(g_v\d+,g_v\d+,4,1,g_origin0,")
+            self.assertRegex(code, r"g_relative_load\(g_v\d+,4,1,g_origin0\)")
+            self.assertRegex(code, r"g_relative_store_local\(g_v\d+,g_v\d+,4,1,")
+            self.execute(self.native(src, args=(level,)), "23\n")
+        self.compile(src, "--target", "native", "--stack-reserve", "4G", "-o", "large.c")
+        self.assertNotIn("g_relative_store_local(g_v", (self.work / "large.c").read_text())
+
+    def test_root_descriptor(self):
+        src = self.upstream("codegen/root_parameter_identity")
+        code = self.emitted(src)
+        self.assertIn("typedef struct {GRef fields[3];}", code)
+        self.assertRegex(code, r"g_s\d+\.fields\[2\]=g_ref\(g_field_")
+        self.assertRegex(code, r"g_component\(g_v\d+,16\)")
+        for level in ("-O0", "-O2"):
+            self.execute(self.native(src, args=(level,)), "root parameter identity: ok\n")
+
+    def test_append_run(self):
+        src = self.upstream("codegen/append_destination_storage")
+        for level in ("-O0", "-O2"):
+            code = self.emitted(src, level)
+            self.assertIn("=g_append_begin(g_v", code)
+            self.assertIn("g_append_finish(g_v", code)
+            self.assertNotIn("g_append_fixed(g_v", code)
+            self.execute(self.native(src, args=(level,)), "")
+            # One receiver for three conditional calls returning limited,
+            # variable and grow-only arrays, including a zero-length run.
+            mixed = self.emitted(self.upstream("codegen/append_constructed_results"), level)
+            self.assertEqual(mixed.count("=g_append_begin(g_v"), 3)
+            self.assertEqual(mixed.count("g_append_finish(g_v"), 3)
+            self.assertEqual(len(re.findall(r"g_init_\d+\(g_ref\(&g_[sv]\d+\),g_base\+", mixed)), 1)
+
+    def test_variable_record_roundtrip(self):
+        src = (SPEC / "variable-roundtrip.goose").read_text()
+        expected = "true 2 -23\nfalsefalsefalse 000\n"
+        for level in ("-O0", "-O2"):
+            self.execute(self.native(src, args=(level,)), expected)
+            for args in ([], ["--wasm-memory64"]):
+                self.compile(src, "--target", "wasm-direct", level, *args, "-o", "main.wasm")
+                result = self.run_wasm()
+                self.assertEqual((result.returncode, result.stdout), (0, expected), result.stderr)
+
+    def test_member_parameters_and_fixed_outputs(self):
+        code = self.emitted(self.upstream("codegen/member_parameters"))
+        # walk takes two slices separated by a depth and an owner reference.
+        members = r"GRef g_parameter_(\d+)_base,int64_t g_parameter_\1_len"
+        self.assertRegex(code, rf"g_fn\d+\({members},g_t\d+ g_s\d+,g_t\d+ g_s\d+,"
+                               r"GRef g_parameter_(\d+)_base,int64_t g_parameter_\2_len\)")
+        src = """
+            struct Pair { x:i64, y:i64 }
+            fn both(x:i64)-> Pair,i64,Pair { return Pair{x,2},x,Pair{3,x}; }
+            fn main(){ let a,k,c=both(7); print(a.x,k,c.y); }
+        """
+        self.assertRegex(self.emitted(src), r"(g_t\d+) g_fn\d+\(g_t\d+ g_s\d+,g_t\d+ \*g_out1,\1 \*g_out2\)")
+        for level in ("-O0", "-O2"):
+            self.execute(self.native(src, args=(level,)), "777\n")
+
+    def test_hidden_argument_order(self):
+        src = """
+            fn main() {
+                var a: i64 = 10;
+                fn add(n: i64) -> i64[>..] { return [a, n]; }
+                var out = add(3);
+                a = 9;
+                out.append(add(4));
+                print(out);
+            }
+        """
+        code = self.emitted(src)
+        signature = r"^G_L\d+ (g_t\d+) (g_fn\d+)\(g_t\d+ g_s\d+,GClosure \*g_env,\1 \*g_into\)"
+        fn = re.search(signature, code, re.M)[2]
+        self.assertEqual(len(re.findall(rf"={fn}\(g_v\d+,g_v\d+,&g_v\d+\);", code)), 2)
+        for level in ("-O0", "-O2"):
+            self.execute(self.native(src, args=(level,)), "[10, 3, 9, 4]\n")
 
 
 if __name__ == "__main__":

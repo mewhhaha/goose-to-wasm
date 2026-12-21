@@ -743,14 +743,14 @@ inline fn cache_get_u32(data: const u8[:], pos: i64&) -> u32, bool {
 inline fn cache_get_i32(data: const u8[:], pos: i64&) -> i64, bool {
     let v, ok = cache_get_u32(data, pos);
     if !ok { return 0, false; }
-    return (v as! i32) as i64, true;
+    return (v as! i32), true;
 }
 inline fn cache_get_u64(data: const u8[:], pos: i64&) -> u64, bool {
     let lo, ok0 = cache_get_u32(data, pos);
     if !ok0 { return 0, false; }
     let hi, ok1 = cache_get_u32(data, pos);
     if !ok1 { return 0, false; }
-    return (lo as u64) | ((hi as u64) << 32), true;
+    return (lo) | ((hi as u64) << 32), true;
 }
 
 // Content-addressed per-island lifetime summary store (is_<ctx_hex>.isl + optional is_<ctx_hex>.isld).

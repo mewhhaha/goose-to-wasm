@@ -2,7 +2,7 @@ import model;
 
 // These describe native frames. Image sizes and field offsets remain separate.
 struct CcPlace { type_id: i64, address: i64, form: i64 = 0, owner_header: i64 = -1, image_base: i64 = -1, image_end: i64 = -1, nonnull: bool = false }
-struct CcDestination { type_id: i64, header: i64 }
+struct CcDestination { type_id: i64, header: i64, run_value: i64 = -1 }
 struct CcReceiving { ordinal: i64, destination: i64, symbol: i64 = -1, call: i64 = -1 }
 struct CcChannels { value: i64, address: i64, run_capability: i64 = -1 }
 struct CcCursor { symbol: i64, index: i64, address: i64, type_id: i64, node: i64 = -1, owner_header: i64 = -1 }
@@ -310,11 +310,10 @@ recursive fn cc_frame_size(p: Program&, type_id: i64) -> i64 {
     else if cc_self_run(p, type_id) { size = 32; }
     else {
         let t: const Type& = p.types[type_id];
-        // A root owner's frame places its components' frames side by side; the
-        // checked layout (one reference per field) only describes the owner.
+        // A root value is a private descriptor, one address per component.
         if root_struct_type(p, type_id) {
             var field = p.nodes[t.declaration].first;
-            while field >= 0 { if (p.nodes[field].flags & F_PAD) == 0 { size += cc_root_component_size(p, p.nodes[field].type_id); } field = p.nodes[field].next; }
+            while field >= 0 { if (p.nodes[field].flags & F_PAD) == 0 { size += 8; } field = p.nodes[field].next; }
         } else if cc_relative_tail_struct(p, type_id) {
             size = 8 + cc_frame_size(p, p.nodes[t.tail].type_id);
         } else if t.kind == TY_STRUCT && t.declaration >= 0 {
@@ -363,7 +362,7 @@ fn cc_field_offset(p: Program&, type_id: i64, field: i64) -> i64 {
     if root_struct_type(p, id) {
         var offset = 0; var previous = p.nodes[p.types[id].declaration].first;
         while previous >= 0 && previous != field {
-            if (p.nodes[previous].flags & F_PAD) == 0 { offset += cc_root_component_size(p, p.nodes[previous].type_id); } previous = p.nodes[previous].next;
+            if (p.nodes[previous].flags & F_PAD) == 0 { offset += 8; } previous = p.nodes[previous].next;
         }
         return offset;
     }
@@ -589,7 +588,7 @@ fn cc_result_location(p: Program&, type_id: i64) -> bool {
     let cached = cc_memo_get2(p, type_id, 16);
     if cached != 0 { return cached == 2; }
     var res = false;
-    if cc_image_type(p, type_id) || cc_self_run(p, type_id) { res = true; }
+    if root_struct_type(p, type_id) || cc_image_type(p, type_id) || cc_self_run(p, type_id) { res = true; }
     else {
         let kind = cc_kind(p, type_id);
         if kind == TY_TUPLE {
@@ -611,8 +610,10 @@ fn cc_tuple_channels(p: Program&, type_id: i64) -> bool {
     if cc_indirect(p, type_id) { return true; }
     var field = p.types[type_id].first;
     while field >= 0 {
-        let kind = cc_kind(p, p.nodes[field].type_id);
-        if kind == TY_ARRAY || kind == TY_STRUCT || kind == TY_ENUM || kind == TY_TUPLE { return true; }
+        let ty = p.nodes[field].type_id;
+        let kind = cc_kind(p, ty);
+        if kind == TY_TUPLE || (kind == TY_ARRAY || kind == TY_STRUCT || kind == TY_ENUM) &&
+           (!cc_fixed_storage(p, ty) || cc_relative_fields(p, ty) || cc_needs_clone(p, ty, 0)) { return true; }
         field = p.nodes[field].next;
     }
     return false;

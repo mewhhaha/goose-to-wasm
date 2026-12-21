@@ -1850,7 +1850,7 @@ class IncrementalCache(unittest.TestCase):
             "    let lim: i32 = LIMIT;\n"
             "    let u: u64 = 5;\n"
             "    let ok: i64 = if NONNEG < u { 1 } else { 0 };\n"
-            "    return (lim as i64) + ok + ACC.len;\n"
+            "    return lim + ok + ACC.len;\n"
             "}\n"
             "fn side_touch() -> i64 { return 0; }\n"
         )
@@ -1892,7 +1892,7 @@ class IncrementalCache(unittest.TestCase):
                      "    let lim: i32 = LIMIT;\n"
                      "    let u: u64 = 5;\n"
                      "    let ok: i64 = if NONNEG < u { 1 } else { 0 };\n"
-                     "    return (lim as i64) + ok + ACC.len;\n"
+                     "    return lim + ok + ACC.len;\n"
                      "}\n"
                      "fn take_mut(r: i64&) -> i64 { return r; }\n"
                      "fn side_touch() -> i64 { return take_mut(LIMIT); }\n"),
@@ -1909,7 +1909,7 @@ class IncrementalCache(unittest.TestCase):
                      "    let lim: i32 = LIMIT;\n"
                      "    let u: u64 = 5;\n"
                      "    let ok: i64 = if NONNEG < u { 1 } else { 0 };\n"
-                     "    return (lim as i64) + ok + ACC.len;\n"
+                     "    return lim + ok + ACC.len;\n"
                      "}\n"
                      "fn side_touch() -> i64 { return 1; }\n"),
                  lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),

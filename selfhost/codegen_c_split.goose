@@ -528,7 +528,7 @@ fn cc_split_rewrite(p: Program&, tbl: const CcSplitTable&, st: CcSplitUnitState&
             i++; continue;
         }
 
-        // 2. g_t<tid> or g_tuple<tid> or g_throw(<nid> / g_throw_through(<nid>
+        // 2. g_t<tid> or g_tuple<tid> or g_throw(<nid>
         if c2 == 't' {
             if p2 + 1 < to && buf[p2 + 1] >= '0' && buf[p2 + 1] <= '9' {
                 var end_d: i64 = 0;
@@ -546,14 +546,6 @@ fn cc_split_rewrite(p: Program&, tbl: const CcSplitTable&, st: CcSplitUnitState&
                     let ltid = cc_split_intern_type(st, tid);
                     if i > copy_from_at { out.append(buf[copy_from_at..i]); }
                     out.append("g_tuple"); out.format(ltid);
-                    i = end_d; copy_from_at = i; continue;
-                }
-            } else if cc_split_match(buf, p2, to, "throw_through(") {
-                var end_d: i64 = 0;
-                let nid = cc_split_digits(buf, p2 + 14, to, n_lim, end_d);
-                if nid >= 0 && tbl.fn_stable[nid] != 0 {
-                    if i > copy_from_at { out.append(buf[copy_from_at..i]); }
-                    out.append("g_throw_through(0x"); cc_split_hex12(out, tbl.fn_stable[nid]); out.append("LL");
                     i = end_d; copy_from_at = i; continue;
                 }
             } else if cc_split_match(buf, p2, to, "throw(") {

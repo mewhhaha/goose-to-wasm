@@ -16,6 +16,8 @@ static void escape(void) {
     GActivation activation;GWatermark marks[1];g_activation_enter(&activation,0,0,marks);
     GFixed value __attribute__((cleanup(g_fixed_release)))=g_fixed_begin(1200000,1);
     value.data[1199999]=7;int result=value.data[1199999];g_throw(17,&result,sizeof result);
+    assert(g_activation_top==&activation);
+    g_activation_leave(&activation);
 }
 int main(int argc,char **argv) {
     g_runtime_start(argc,argv,0,0);
@@ -28,9 +30,13 @@ int main(int argc,char **argv) {
         recurse(8);assert(value.data[1199999]==1);
     }
     assert(g_fixed_region.stack.top==g_fixed_region.base);
-    GReturnFrame frame={0};volatile int result=0;
-    frame.function=17;frame.activation=&activation;frame.result=(void*)&result;frame.size=sizeof result;frame.publish=publish;g_return_top=&frame;
-    if(!setjmp(frame.jump))escape();
+    int result=0;
+    GReturnFrame frame={.function=17,.result=&result,.size=sizeof result,.publish=publish};
+    g_return_top=&frame;
+    assert(!g_throw_target);
+    escape();
+    assert(g_throw_target==frame.function+1);
+    g_throw_target=0;
     assert(result==7 && g_activation_top==&activation);
     g_return_top=NULL;g_activation_leave(&activation);
     assert(g_fixed_region.stack.top==g_fixed_region.base);

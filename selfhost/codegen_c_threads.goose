@@ -108,6 +108,7 @@ fn cc_thread_emit_global_images(p: Program&, out: u8[>..]&, function: i64, packe
 
 fn cc_thread_emit_receive(p: Program&, out: u8[>..]&, type_id: i64, name: const u8[:], id: i64, slot: i64, static_views: bool = false) {
     let width = cc_region_width(p, type_id);
+    cc_bind_root(p, out, type_id, name, id);
     if width > 0 { out.format("g_init_", type_id, "(g_ref(&", name, id, "),", slot, ");\n"); }
     var prefix: const u8[:] = "g_image_"; if static_views { prefix = "g_global_image_"; }
     out.format(prefix, "read_", type_id, "(g_ref(&", name, id, "),g_transfer_next(&g_cursor,NULL),", slot + width, ");\n");
@@ -150,17 +151,20 @@ fn cc_thread_emit_workers(p: Program&, out: u8[>..]&) {
                 slot++;
             }
         }
-        out.format("g_in_goose=1;g_region_base=", regions, ";g_fn", function, "(NULL");
+        out.format("g_in_goose=1;g_region_base=", regions, ";g_fn", function, "(");
         formal = n.first; ordinal = 0;
         while formal >= 0 {
-            out.append(",");
+            if ordinal > 0 { out.append(","); }
             if cc_indirect(p, p.nodes[formal].type_id) { out.append("&"); }
             if cc_relative_cell(p, p.nodes[formal].type_id) {
                 out.format("g_load_", p.nodes[formal].type_id, "(g_ref(&g_argument", ordinal, "))");
+            } else if cc_kind(p, p.nodes[formal].type_id) == TY_SLICE {
+                out.format("g_argument", ordinal, ".base,g_argument", ordinal, ".len");
             } else { out.format("g_argument", ordinal); }
             ordinal++; formal = p.nodes[formal].next;
         }
-        out.append(");g_in_goose=0;\n}\n");
+        if ordinal > 0 { out.append(","); }
+        out.append("NULL);g_in_goose=0;\n}\n");
         formal = n.first; ordinal = 0;
         while formal >= 0 {
             if cc_indirect(p, p.nodes[formal].type_id) { out.format("#undef g_argument", ordinal, "\n"); }

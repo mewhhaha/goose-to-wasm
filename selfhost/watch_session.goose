@@ -768,7 +768,7 @@ fn ws_scan_old_body(p: const Program&, fn_node: i64, w0_nodes: i64, root: i64,
             if (k == N_CALL || k == N_NAME) && (sym.flags & (S_FUNCTION | S_BUILTIN)) == S_FUNCTION &&
                sym.node >= 0 && sym.node < w0_nodes && sym.node != fn_node {
                 callees.push(n.symbol);
-                if node_origin(p, sym.node) >= 0 { ws_push_unique_i32(spec_order, sym.node as i32); }
+                if node_origin(p, sym.node) >= 0 { ws_push_unique_i32(spec_order, sym.node); }
             }
         }
         // Push in reverse of AST pre-order so stack pops in canonical left-to-right source order!
@@ -795,7 +795,7 @@ fn ws_scan_new_callees(p: const Program&, fn_node: i64, w0_nodes: i64, root: i64
             if (sym.flags & (S_FUNCTION | S_BUILTIN)) == S_FUNCTION &&
                sym.node >= 0 && sym.node < w0_nodes && sym.node != fn_node {
                 callees.push(n.symbol);
-                if node_origin(p, sym.node) >= 0 { ws_push_unique_i32(spec_order, sym.node as i32); }
+                if node_origin(p, sym.node) >= 0 { ws_push_unique_i32(spec_order, sym.node); }
             }
         }
         if n.next >= 0 && nid != root { stack.push(n.next); }

@@ -4492,7 +4492,7 @@ fn check_capture_slow(p: Program&, c: Checker&, symbol: i64) {
         if p.nodes[capture].symbol == symbol { return; }
         last = capture; capture = p.nodes[capture].next;
     }
-    let id = new_node(p, N_BINDING, p.symbols[symbol].name_token); p.nodes[id].symbol = symbol as i32; p.nodes[id].type_id = p.symbols[symbol].type_id as i32;
+    let id = new_node(p, N_BINDING, p.symbols[symbol].name_token); p.nodes[id].symbol = symbol as i32; p.nodes[id].type_id = p.symbols[symbol].type_id;
     if last < 0 { set_node_captures(p, c.function_node, id); } else { p.nodes[last].next = id as i32; }
 }
 fn check_parameter_default_name(p: Program&, c: Checker&, node: i64, functions_only: bool) {
@@ -4598,7 +4598,7 @@ recursive fn check_default_syntax(p: Program&, c: Checker&, ty: i64, token: i64,
     let id = new_node(p, kind, token); p.nodes[id].type_id = ty as i32; p.nodes[id].flags |= F_DEFAULT;
     if kind == N_RECORD {
         check_layout_nominal(p, c, ty);
-        if t.kind == TY_ENUM { p.nodes[id].symbol = p.types[ty].first as i32; }
+        if t.kind == TY_ENUM { p.nodes[id].symbol = p.types[ty].first; }
     } else if kind == N_ARRAY && t.kind == TY_ARRAY && t.array_kind == A_FIXED && t.count > 0 {
         p.nodes[id].kind = N_FILL;
         let element = check_default_syntax(p, c, t.element, token, depth + 1);
@@ -4972,7 +4972,7 @@ recursive fn check_record(p: Program&, c: Checker&, node: i64, expected: i64) ->
     }
     let first = p.types[ty].first; var self_type = ty;
     if p.types[ty].pool >= 0 {
-        p.nodes[node].symbol = p.types[ty].declaration as i32;
+        p.nodes[node].symbol = p.types[ty].declaration;
         if expected >= 0 && p.types[expected].kind == TY_ENUM && p.types[expected].declaration == p.types[p.types[ty].pool].declaration { self_type = expected; }
     }
     var binding: i64 = n_first; var positional = first; var seen_named = false; var seen_positional = false;
@@ -5645,7 +5645,7 @@ recursive fn check_builtin(p: Program&, c: Checker&, node: i64, builtin: i64) ->
     } else if builtin == 7 || builtin == 8 {
         let argument = check_list_at(c, args, 0); check_expression(p, c, argument, -1);
         let worker = validation_resolve_thread(p, argument);
-        if worker >= 0 { p.nodes[argument].symbol = worker as i32; p.nodes[argument].type_id = p.symbols[worker].type_id as i32; }
+        if worker >= 0 { p.nodes[argument].symbol = worker as i32; p.nodes[argument].type_id = p.symbols[worker].type_id; }
         if worker < 0 || p.symbols[worker].node < 0 || (p.nodes[p.symbols[worker].node].flags & F_THREAD) == 0 {
             diagnose(p, n.token, "thread_spawn requires a thread_fn declaration");
         } else {
@@ -6923,7 +6923,7 @@ recursive fn check_narrow_context_float(p: Program&, c: Checker&, node: i64) -> 
         c.returning = false; check_slot_value(p, c, argument, p.nodes[parameter].type_id); c.returning = returning;
         parameter = p.nodes[parameter].next; argument = p.nodes[argument].next;
     }
-    p.nodes[node].type_id = p.types[p.symbols[symbol].type_id].element as i32;
+    p.nodes[node].type_id = p.types[p.symbols[symbol].type_id].element;
     return p.nodes[node].type_id == TYPE_F32;
 }
 
@@ -7330,7 +7330,7 @@ fn check_funval_copy(p: Program&, c: Checker&, node: i64, expected: i64) {
 // A `deprecated` function (§7.15). Repeats the declaration's string when present.
 fn check_warn_deprecated_fn(p: Program&, at_tok: i64, fn_node: i64) {
     if fn_node < 0 || (p.nodes[fn_node].flags & F_DEPRECATED) == 0 { return; }
-    if at_tok < 0 || library_token(p, at_tok) { return; }
+    if at_tok < 0 || library_token(p, at_tok) || p.sources[p.tokens[at_tok].source].fetched { return; }
     var orig = fn_node;
     while node_origin(p, orig) >= 0 { orig = node_origin(p, orig); }
     let ntok = p.nodes[orig].token;
@@ -7617,6 +7617,10 @@ recursive fn check_call(p: Program&, c: Checker&, node: i64, expected: i64) -> i
                 let cp_arg = coro_path_push(c, node, index, index);
                 if p.nodes[original].kind == N_FUNCTION_VALUE && p.nodes[formal].left < 0 { check_funval_copy(p, c, value, p.nodes[formal].type_id); }
                 check_value(p, c, value, p.nodes[formal].type_id);
+                if candidates.count == 1 && (p.nodes[original].flags & F_GENERIC) == 0 &&
+                   p.nodes[original].third < 0 && p.nodes[formal].left >= 0 && index < contextual.written {
+                    check_context_cast(p, c, value, parameter_type);
+                }
                 // A named function's argument is never the returned value, so a
                 // return does not move a local into it (§4.1). Upstream keeps that
                 // move for a block's argument within the returned expression, and
@@ -9353,6 +9357,17 @@ recursive fn check_expr_binary(p: Program&, c: Checker&, node: i64, left: i64, r
                             diag_two_types(p, tok, "numeric operands require compatible types: `", lt, "` and `", rt, "`\n  help: convert one operand explicitly with `as ...`");
                         }
                     }
+                    if op != T_SHL && op != T_SHR && lt == rt {
+                        // Prefer the right-hand warning when the left cast
+                        // already fixes the operator type.
+                        if p.nodes[right].kind == N_CAST && orig_lt == lt &&
+                           p.nodes[left].kind != N_INTEGER && p.nodes[left].kind != N_FLOAT {
+                            check_context_cast(p, c, right, lt);
+                        } else if p.nodes[left].kind == N_CAST && orig_rt == rt &&
+                                  p.nodes[right].kind != N_INTEGER && p.nodes[right].kind != N_FLOAT {
+                            check_context_cast(p, c, left, rt);
+                        }
+                    }
                     // A named zero still traps at runtime (§3.1). Only diagnose
                     // a literal divisor in a constant integer expression.
                     if (op == T_DIV || op == T_MOD) && check_integer(lt) && check_integer(rt) && check_literal_tree(p, right, 0) {
@@ -9468,22 +9483,46 @@ recursive fn check_expr_index(p: Program&, c: Checker&, node: i64, kind: i64, le
         }
     return result;
 }
-// A name has a settled type. A literal needs an independent destination
-// to establish its type. Do not infer redundancy from a folded value.
+// Judge a cast only after its context is known. A flexible literal
+// cannot, on its own, fix the width of the operation beside it.
 recursive fn check_cast_warning(p: Program&, c: Checker&, left: i64, source: i64, dest: i64, expected: i64, flags: i64, tok: i64) {
-    if tok < 0 || (flags & F_SYNTHETIC) != 0 || source > TYPE_F64 || dest > TYPE_F64 { return; }
+    if tok < 0 || (flags & F_SYNTHETIC) != 0 || source < TYPE_BOOL || dest < TYPE_BOOL ||
+       source > TYPE_F64 || dest > TYPE_F64 || library_token(p, tok) || check_in_generic(p, c) { return; }
     let kind = p.nodes[left].kind;
-    if kind != N_NAME && kind != N_INTEGER { return; }
-    let same = source == dest && kind == N_NAME;
-    if !same && (dest != expected || check_conversion(p, c, left, source, dest) < 0) { return; }
-    if library_token(p, tok) || check_in_generic(p, c) { return; }
+    let same = source == dest && (kind == N_NAME || kind == N_MEMBER || kind == N_INDEX ||
+        (kind == N_BINARY || kind == N_IF || kind == N_MATCH || kind == N_CAST) && expected == dest);
+    if !same && (dest != expected || (kind != N_NAME && kind != N_INTEGER && kind != N_CAST) ||
+                 check_conversion(p, c, left, source, dest) < 0) { return; }
     var msg: u8[>..] = [];
     msg.append("redundant `as"); if (flags & F_UNSIGNED) != 0 { msg.append("!"); }
     msg.append(" "); render_type_name(p, dest, msg); msg.append("`: ");
-    msg.append(token_text(p, p.nodes[left].token));
+    if kind == N_NAME || kind == N_INTEGER { msg.append(token_text(p, p.nodes[left].token)); }
+    else { msg.append("the operand"); }
     if same { msg.append(" is already "); } else { msg.append(" converts implicitly to "); }
     render_type_name(p, dest, msg);
     warn(p, tok, msg);
+}
+
+recursive fn check_context_cast(p: Program&, c: Checker&, node: i64, expected: i64) {
+    if node < 0 || expected < TYPE_BOOL || expected > TYPE_F64 { return; }
+    let n = p.nodes[node];
+    if n.kind == N_CAST && n.left >= 0 && n.right >= 0 && p.nodes[n.right].type_id == expected {
+        check_cast_warning(p, c, n.left, p.nodes[n.left].type_id, expected, expected, n.flags, n.token);
+    } else if n.kind == N_CAST && n.left >= 0 && n.right >= 0 && check_float(expected) &&
+              check_integer(p.nodes[n.right].type_id) && check_integer(p.nodes[n.left].type_id) {
+        // A lossless widening on the way to a float does not change
+        // rounding. Only use the selected parameter of an unambiguous call.
+        let original = p.nodes[n.left].type_id;
+        let width = p.nodes[n.right].type_id;
+        if original != width && check_conversion(p, c, n.left, original, expected) >= 0 {
+            check_cast_warning(p, c, n.left, original, width, width, n.flags, n.token);
+        }
+    } else if n.kind == N_BINARY && n.aux == expected && check_float(expected) {
+        // With a contextual float destination a floating literal adopts
+        // that width even after removing the cast on the integer operand.
+        if p.nodes[n.right].kind == N_FLOAT { check_context_cast(p, c, n.left, expected); }
+        if p.nodes[n.left].kind == N_FLOAT { check_context_cast(p, c, n.right, expected); }
+    }
 }
 
 recursive fn check_expr_cast(p: Program&, c: Checker&, node: i64, left: i64, right: i64, flags: i64, tok: i64, expected: i64) -> i64 {
@@ -9495,6 +9534,15 @@ recursive fn check_expr_cast(p: Program&, c: Checker&, node: i64, left: i64, rig
         } else { source = check_value(p, c, left, -1); }
         coro_path_pop(c, cp_cast);
         if source >= 0 && destination >= 0 {
+            // If two nested conversions can both disappear, report only
+            // the outer one. A widening integer step can be bypassed.
+            if p.nodes[left].kind == N_CAST && source != destination && check_integer(source) && check_integer(destination) {
+                let inner = p.nodes[left].left;
+                let original = p.nodes[inner].type_id;
+                if check_integer(original) && check_conversion(p, c, inner, original, destination) >= 0 {
+                    check_context_cast(p, c, left, source);
+                }
+            }
             check_cast_warning(p, c, left, source, destination, expected, flags, tok);
             let sk = p.types[source].kind; let dk = p.types[destination].kind;
             if p.types[destination].index_type >= 0 && p.types[destination].pool >= 0 {
@@ -9597,6 +9645,7 @@ recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64
     } else if kind == N_NAME { let r, early = check_expr_name_slow(p, c, node, tok, n_sym, path_base); if early { return r; } result = r;
     } else if kind == N_UNARY { let r, early = check_expr_unary(p, c, node, left, integer, tok); if early { return r; } result = r;
     } else if kind == N_BINARY { result = check_expr_binary(p, c, node, left, right, integer, tok);
+        if result == expected && check_float(expected) { check_context_cast(p, c, node, expected); }
     } else if kind == N_CALL { result = check_call(p, c, node, expected); }
     else if kind == N_MEMBER { let r, early = check_expr_member(p, c, node, left, tok, path_base); if early { return r; } result = r;
     } else if kind == N_INDEX || kind == N_SLICE { result = check_expr_index(p, c, node, kind, left, right, third, flags, tok);
@@ -11339,7 +11388,7 @@ fn watch_chk_remap_modules(old_to_new_mod: const i32[:], old_to_new_node_off: co
     var in_fn_slots: u8[>..] = [];
     in_fn_slots.resize(watch_chk_fns.len, 0);
     for eidx in watch_chk_fn_slots {
-        if eidx >= 0 && (eidx as i64) < in_fn_slots.len { in_fn_slots[eidx] = 1; }
+        if eidx >= 0 && (eidx) < in_fn_slots.len { in_fn_slots[eidx] = 1; }
     }
     for fi in 0..watch_chk_fns.len {
         let entry: WatchChkFn& = watch_chk_fns[fi];
@@ -12110,10 +12159,10 @@ fn wchk_type_is_unlaid(p: Program&, tid: i64) -> bool {
 fn wchk_note_req_ty(p: Program&, req_tys: i32[>..]&, cur_tid: i64, stid: i32, force_layout: bool) {
     if stid < 0 || cur_tid < 0 || cur_tid >= p.types.len { return; }
     var enc: i32 = -1;
-    if (stid as i64) >= watch_chk_decl_types {
+    if (stid) >= watch_chk_decl_types {
         let need_l = force_layout || !wchk_type_is_unlaid(p, cur_tid);
         enc = if need_l { stid | 0x40000000 } else { stid };
-    } else if (stid as i64) < watch_chk_decl_unlaid.len && watch_chk_decl_unlaid[stid] != 0 {
+    } else if (stid) < watch_chk_decl_unlaid.len && watch_chk_decl_unlaid[stid] != 0 {
         if force_layout || !wchk_type_is_unlaid(p, cur_tid) { enc = stid | 0x40000000; }
     }
     if enc < 0 { return; }
@@ -12241,7 +12290,7 @@ recursive fn wchk_encode_type(p: Program&, tid: i64, depth: i64 = 0) -> i32 {
                       ((t.flags as! u64) * 14029467366897019727) ^ ((t.length_storage as! u64) * 2246822519) ^ ((t.pool as! u64) * 3266489917)) * 1099511628211;
             let k1 = (0x3100000000000002 ^ (k0 >> 27) ^ ((el as! u64) * 14029467366897019727)) * 11400714819323198485;
             store_id = wchk_ty_intern(k0, k1, WatchChkTypeRec {
-                kind: WCHK_TY_REF, a: el, b: t.pool as i32, c: t.count, d: t.flags, e: t.length_storage as i32,
+                kind: WCHK_TY_REF, a: el, b: t.pool, c: t.count, d: t.flags, e: t.length_storage as i32,
             }, watch_chk_empty_i32[..]);
         }
     } else if t.kind == TY_SLICE && t.declaration < 0 && t.pool < 0 &&
@@ -12345,10 +12394,10 @@ recursive fn wchk_encode_type(p: Program&, tid: i64, depth: i64 = 0) -> i32 {
                                 }, watch_chk_empty_i32[..]);
                                 if watch_chk_rev_type_map.len <= pty { watch_chk_rev_type_map.resize(pty + 1, -1); }
                                 watch_chk_rev_type_map[pty] = p_sid;
-                                if watch_chk_type_map.len <= (p_sid as i64) { watch_chk_type_map.resize((p_sid as i64) + 1, -1); }
+                                if watch_chk_type_map.len <= (p_sid) { watch_chk_type_map.resize((p_sid as i64) + 1, -1); }
                                 watch_chk_type_map[p_sid] = pty as i32;
                                 wchk_register_nominal_members_enc(p, pty, p_sid);
-                                wchk_register_nominal_members_dec(p, pty, p_sid as i64);
+                                wchk_register_nominal_members_dec(p, pty, p_sid);
                             }
                             vord += 1; vf = p.nodes[vf].next as i64;
                         }
@@ -12361,10 +12410,10 @@ recursive fn wchk_encode_type(p: Program&, tid: i64, depth: i64 = 0) -> i32 {
     if watch_chk_rev_type_map.len <= tid { watch_chk_rev_type_map.resize(tid + 1, -1); }
     watch_chk_rev_type_map[tid] = store_id;
     if store_id >= 0 {
-        if watch_chk_type_map.len <= (store_id as i64) { watch_chk_type_map.resize((store_id as i64) + 1, -1); }
+        if watch_chk_type_map.len <= (store_id) { watch_chk_type_map.resize((store_id as i64) + 1, -1); }
         watch_chk_type_map[store_id] = tid as i32;
         if watch_chk_types[store_id].kind == WCHK_TY_NOMINAL {
-            wchk_register_nominal_members_dec(p, tid, store_id as i64);
+            wchk_register_nominal_members_dec(p, tid, store_id);
         }
     }
     return store_id;
@@ -12487,7 +12536,7 @@ recursive fn wchk_resolve_type(p: Program&, c: Checker&, store_tid: i64) -> i64 
             }
             if ok && first >= 0 {
                 let d0 = p.diagnostics.len;
-                let inst = check_nominal_instance(p, c, orig_decl, first, dtok as i64);
+                let inst = check_nominal_instance(p, c, orig_decl, first, dtok);
                 if inst >= 0 && p.diagnostics.len == d0 {
                     res = inst;
                     wchk_register_nominal_members_dec(p, res, store_tid);
@@ -12528,16 +12577,16 @@ fn wchk_preresolve_req_types(p: Program&, c: Checker&, req_first: i32, req_count
         let need_layout = (enc & 0x40000000) != 0;
         let stid = enc & 0x3fffffff;
         let want: u8 = if need_layout { 2 } else { 1 };
-        if (stid as i64) < watch_chk_ty_ready.len && watch_chk_ty_ready[stid] >= want { continue; }
-        let cur = wchk_resolve_type(p, c, stid as i64);
+        if (stid) < watch_chk_ty_ready.len && watch_chk_ty_ready[stid] >= want { continue; }
+        let cur = wchk_resolve_type(p, c, stid);
         if cur < 0 { return false; }
         if need_layout {
             wchk_ensure_laid_out(p, c, cur);
             if p.types[cur].kind == TY_STRUCT || p.types[cur].kind == TY_ENUM {
-                wchk_register_nominal_members_dec(p, cur, stid as i64);
+                wchk_register_nominal_members_dec(p, cur, stid);
             }
         }
-        while watch_chk_ty_ready.len <= (stid as i64) { watch_chk_ty_ready.push(0); }
+        while watch_chk_ty_ready.len <= (stid) { watch_chk_ty_ready.push(0); }
         if watch_chk_ty_ready[stid] < want { watch_chk_ty_ready[stid] = want; }
     }
     return true;
@@ -13065,7 +13114,7 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
         if fn_slot < 0 { return; }
         if !scc_member && fn_slot < watch_chk_fn_slots.len && watch_chk_fn_slots[fn_slot] >= 0 {
             old_slot_val = watch_chk_fn_slots[fn_slot];
-            if (!watch_chk_was_replaying && watch_chk_fns[old_slot_val].closed == 0) || (watch_chk_was_replaying && (old_slot_val as i64) >= watch_chk_mark_fns) { return; }
+            if (!watch_chk_was_replaying && watch_chk_fns[old_slot_val].closed == 0) || (watch_chk_was_replaying && (old_slot_val) >= watch_chk_mark_fns) { return; }
         }
         let fn_tok = fn_n.token as i64;
         if fn_tok < 0 { return; }
@@ -13126,7 +13175,7 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
             if ps < 0 || ps >= p.symbols.len || s_pt < 0 { return; }
             wchk_rec.spec_params.push(WatchChkParam {
                 flags: pn.flags & ~F_HAS_EXTRA, type_id: s_pt,
-                sym_flags: p.symbols[ps].flags, slot: p.symbols[ps].slot as i32,
+                sym_flags: p.symbols[ps].flags, slot: p.symbols[ps].slot,
             });
             pm_c = pn.next as i64; pm_o = p.nodes[pm_o].next as i64;
         }
@@ -13238,7 +13287,7 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
         let is_orig = ni < wchk_rec.body_nodes.len;
         let orig_parsed_sc: i32 = if is_orig {
             let rsc = watch_nodes[wm.nodes + (id - mod_base)].scope;
-            if rsc < 0 { -1 } else { (p.sources[sid].token_start + ((rsc as i64) - wm.old_token)) as i32 }
+            if rsc < 0 { -1 } else { (p.sources[sid].token_start + ((rsc) - wm.old_token)) as i32 }
         } else { -2 };
         if nd.scope >= 0 && (!is_orig || nd.scope != orig_parsed_sc) {
             if (nd.scope as i64) >= c.scopes.len {
@@ -13398,7 +13447,7 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
         }
         var sc_enc: i32 = -2;
         if s.scope == fn_scope { sc_enc = -2; }
-        else if s.scope >= 0 && s.scope < watch_chk_decl_scopes { sc_enc = s.scope as i32; }
+        else if s.scope >= 0 && s.scope < watch_chk_decl_scopes { sc_enc = s.scope; }
         else {
             let si = wchk_sc_get(s.scope);
             if si < 0 { return; }
@@ -13406,7 +13455,7 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
         }
         wchk_rec.syms.push(WatchChkSym {
             flags: s.flags, offset: s.offset,
-            type_id: s_stid, index: s.index as i32, slot: s.slot as i32, scope: sc_enc,
+            type_id: s_stid, index: s.index, slot: s.slot, scope: sc_enc,
             node_ref: nref, tok_src: tsrc, tok_off: toff,
         });
     }
@@ -13476,7 +13525,7 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
                                  kind != N_VARIABLE && kind != N_PARAM && kind != N_BINDING;
             let orig_parsed_sc2: i32 = if !is_synth && parser_ns_kind {
                 let rsc = watch_nodes[wm.nodes + (id - mod_base)].scope;
-                if rsc < 0 { -1 } else { (p.sources[sid].token_start + ((rsc as i64) - wm.old_token)) as i32 }
+                if rsc < 0 { -1 } else { (p.sources[sid].token_start + ((rsc) - wm.old_token)) as i32 }
             } else { -2 };
             if !is_synth && parser_ns_kind && nd.scope == orig_parsed_sc2 { sc_enc = -1000000; }
             else if (nd.scope as i64) >= c.scopes.len { sc_enc = -1000001; }
@@ -13507,12 +13556,12 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
                     let mtid, mord = wchk_dmem_get(p, sym_id);
                     if mtid >= 0 {
                         sk = WCHK_SYM_DECL_MEMBER; sv = mtid; sv2 = mord;
-                        let m_cur: i64 = if (mtid as i64) < watch_chk_type_map.len && watch_chk_type_map[mtid] >= 0 { watch_chk_type_map[mtid] as i64 } else { mtid };
+                        let m_cur: i64 = if (mtid) < watch_chk_type_map.len && watch_chk_type_map[mtid] >= 0 { watch_chk_type_map[mtid] as i64 } else { mtid };
                         wchk_note_req_ty(p, wchk_rec.req_tys, m_cur, mtid, true);
                     } else { return; }
                 }
             } else if sym_id < p.symbols.len && (p.symbols[sym_id].flags & S_BUILTIN) != 0 {
-                sk = WCHK_SYM_BUILTIN; sv = p.symbols[sym_id].index as i32;
+                sk = WCHK_SYM_BUILTIN; sv = p.symbols[sym_id].index;
             } else if sym_id == n_sym {
                 sk = WCHK_SYM_SELF_FN;
             } else if sym_id < watch_chk_decls {
@@ -13758,20 +13807,20 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
     wchk_set_replay_key(fn_node, rkey);
     wchk_set_fn_syms(fn_node, -2, wchk_rec.local_syms.len as i32);
     for lsym, li in wchk_rec.local_syms {
-        if watch_fn_local_sym_ord.len <= (lsym as i64) { watch_fn_local_sym_ord.resize((lsym as i64) + 1, -1); }
+        if watch_fn_local_sym_ord.len <= (lsym) { watch_fn_local_sym_ord.resize((lsym as i64) + 1, -1); }
         watch_fn_local_sym_ord[lsym] = li as i32;
     }
 }
 
 inline fn wchk_decode_tok(p: Program&, src: i32, off: i32, dtok_base: i64) -> i64 {
-    if src == -2 { return dtok_base + (off as i64); }
-    if src >= 0 { return p.sources[src].token_start + (off as i64); }
+    if src == -2 { return dtok_base + (off); }
+    if src >= 0 { return p.sources[src].token_start + (off); }
     return -1;
 }
 
 inline fn wchk_decode_node(ref_code: i32, mod_base: i64, synth_base: i64) -> i32 {
     if ref_code == -1 { return -1; }
-    if ref_code >= 0 { return (mod_base + (ref_code as i64)) as i32; }
+    if ref_code >= 0 { return (mod_base + (ref_code)) as i32; }
     return (synth_base + ((-ref_code - 2) as i64)) as i32;
 }
 inline fn wchk_decode_scope(sc_enc: i32, fn_scope: i64, scope_base: i64) -> i32 {
@@ -13957,10 +14006,10 @@ fn wchk_install_body(p: Program&, c: Checker&, fn_node: i64, b: WatchChkBody, is
         else if wn.sym_kind == WCHK_SYM_DECL_MEMBER { dst_sym = watch_chk_decl_mem_nodes[watch_chk_decl_ty_mstart[wn.sym_val] + wn.sym_val2]; }
         else if wn.sym_kind == WCHK_SYM_BUILTIN {
             let b_res: i64 = if dst_tid >= 0 { dst_tid } else { TYPE_VOID };
-            dst_sym = check_builtin_symbol(p, dst_tok as i64, wn.sym_val as i64, b_res) as i32;
+            dst_sym = check_builtin_symbol(p, dst_tok, wn.sym_val as i64, b_res) as i32;
         } else if wn.sym_kind == WCHK_SYM_TY_DECL {
             let dty = wchk_mapped_type(wn.sym_val);
-            dst_sym = p.types[dty].declaration as i32;
+            dst_sym = p.types[dty].declaration;
         } else if wn.sym_kind == WCHK_SYM_TPARAM && tparam_base >= 0 {
             dst_sym = watch_chk_tparam_stack[tparam_base + (wn.sym_val as i64)];
         }
@@ -15494,7 +15543,7 @@ recursive fn check_expand_replace(p: Program&, node: i64, binding: i64, value: i
             if pattern { p.nodes[node].token = actual as i32; p.nodes[node].type_id = type_id as i32; set_node_expansion_binding(p, node, -1); }
             else if p.types[type_id].declaration >= 0 && p.nodes[p.types[type_id].declaration].kind == N_VARIANT && p.nodes[p.types[type_id].declaration].first < 0 {
                 p.nodes[node] = Node { flags: F_CHECKED, kind: N_RECORD, token: n.token, next: n.next,
-                                type_id: type_id as i32, symbol: p.types[type_id].declaration as i32 };
+                                type_id: type_id as i32, symbol: p.types[type_id].declaration };
             } else { set_node_expansion_binding(p, node, -2); }
         }
     }
@@ -15567,10 +15616,10 @@ recursive fn check_expansion_constant(p: Program&, c: Checker&, node: i64, visit
                 if check_float(ty) && (v.kind == N_INTEGER || v.kind == N_FLOAT) {
                     let f = new_node(p, N_FLOAT, n.token); var number = 0.0;
                     if v.kind == N_FLOAT { number = node_float(v); }
-                    if v.kind == N_INTEGER { if (v.flags & F_UNSIGNED) != 0 { number = (v.integer as! u64) as f64; } else { number = v.integer as f64; } }
+                    if v.kind == N_INTEGER { if (v.flags & F_UNSIGNED) != 0 { number = (v.integer as! u64); } else { number = v.integer as f64; } }
                     if ty == TYPE_F32 {
-                        if v.kind == N_INTEGER { if (v.flags & F_UNSIGNED) != 0 { number = ((v.integer as! u64) as f32) as f64; } else { number = (v.integer as f32) as f64; } }
-                        else { number = (number as! f32) as f64; }
+                        if v.kind == N_INTEGER { if (v.flags & F_UNSIGNED) != 0 { number = ((v.integer as! u64) as f32); } else { number = (v.integer as f32); } }
+                        else { number = (number as! f32); }
                     }
                     set_node_float(p.nodes[f], number); return check_expansion_fixed(p, f, ty, n.token);
                 }
@@ -15747,12 +15796,12 @@ recursive fn check_const_float(p: Program&, c: Checker&, value: i64) -> f64 {
     if n.kind == N_CAST {
         let ty = check_numeric_value_type(p, check_resolve_type(p, c, n.right));
         let v = check_const_float(p, c, n.left);
-        if ty == TYPE_F32 { return (v as f32) as f64; }
+        if ty == TYPE_F32 { return (v as f32); }
         return v;
     }
     if n.kind == N_FLOAT { return node_float(n); }
     let constant = check_constant(p, c, value, 0);
-    if constant.type_id == TYPE_U64 { return (constant.value as! u64) as f64; }
+    if constant.type_id == TYPE_U64 { return (constant.value as! u64); }
     return constant.value as f64;
 }
 // A comparison in a const if condition: two constants of one kind (upstream
@@ -15799,7 +15848,7 @@ fn check_const_comparison(p: Program&, c: Checker&, node: i64) -> i64 {
         var x = check_const_float(p, c, left); var y = check_const_float(p, c, right);
         let lt = check_const_float_type(p, c, left); let rt = check_const_float_type(p, c, right);
         if lt == TYPE_F32 && (rt == TYPE_F32 || rt < 0) || rt == TYPE_F32 && (lt == TYPE_F32 || lt < 0) {
-            x = (x as f32) as f64; y = (y as f32) as f64;
+            x = (x as f32); y = (y as f32);
         }
         if x < y { order = -1; } else if x > y { order = 1; }
     } else {
@@ -16224,7 +16273,7 @@ recursive fn coro_layout_resolve_global(p: Program&, c: Checker&, sym: i64, use_
         old_gi = c.variables[vi].global_initialized; old_nar = c.variables[vi].narrowed;
     }
     c.coro_glob_saves.push(CoroGlobalSave {
-        sym: sym as i32, vi: vi as i32, type_id: s.type_id as i32,
+        sym: sym as i32, vi: vi as i32, type_id: s.type_id,
         assigned: old_a, maybeassigned: old_ma, global_initialized: old_gi, narrowed: old_nar as i32,
     });
     var gty: i64 = s.type_id;
@@ -17505,7 +17554,7 @@ recursive fn coro_check_yield(p: Program&, c: Checker&, node: i64) -> i64 {
     // Count distinct yield sites during layout check.
     if c.coro_layout_check {
         var seen = false;
-        for cy in c.coro_checked_yields { if (cy as i64) == node { seen = true; break; } }
+        for cy in c.coro_checked_yields { if (cy) == node { seen = true; break; } }
         if !seen {
             c.coro_checked_yields.push(node as i32);
             p.coro.insts[inst_id].yield_count += 1;
@@ -18213,7 +18262,7 @@ fn check_unlink_symbols_since(p: Program&, c: Checker&, w0_linked: i64, w0_name_
             i -= 1;
             let sym = c.linked[i];
             let bucket = check_name_bucket(c, c.name_hashes[sym], c.link_scopes[sym]);
-            c.name_table[bucket] = p.symbols[sym].name_next as i32;
+            c.name_table[bucket] = p.symbols[sym].name_next;
         }
         c.linked.resize(w0_linked, 0);
         check_rebuild_global_table(p, c);

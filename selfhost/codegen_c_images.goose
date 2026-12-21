@@ -81,6 +81,7 @@ fn ci_fields(p: Program&, out: u8[>..]&, id: i64, operation: i64) {
             if operation != 1 {
                 var base: const u8[:] = "source"; if operation == 3 { base = "dest"; }
                 if t.kind == TY_TUPLE { out.format("g_offset(", base, ",offsetof(g_t", id, ",f", ordinal, "))"); }
+                else if root_struct_type(p, id) { out.format("g_component(", base, ",", cc_field_offset(p, id, field), ")"); }
                 else { out.format("g_offset(", base, ",", cc_field_offset(p, id, field), ")"); }
                 if operation == 0 { out.append("));\n"); }
                 else if operation == 2 { out.append(");\n"); }

@@ -18,7 +18,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-#include <setjmp.h>
 #ifdef GS_DEBUG
 #include <inttypes.h>
 #endif
@@ -445,6 +444,9 @@ static GS_INLINE GRef g_offset(GRef ref,int64_t offset) {
     if(__builtin_expect(!ref,0))g_panic("null reference");
     return ref+(size_t)offset;
 }
+static GS_INLINE GRef g_component(GRef descriptor,int64_t offset) {
+    GRef field;memcpy(&field,g_address(descriptor)+offset,sizeof field);return field;
+}
 #define g_owner(r) (r)
 static GS_INLINE GRef g_moving(GRef root,int64_t offset) {
     unsigned char *base;memcpy(&base,g_address(root),sizeof base);
@@ -766,6 +768,24 @@ static GS_INLINE void g_append_bytes_lit(GRef dst,int kind,const void *src,int64
 static GS_INLINE void g_append_bytes_lit_nn(GRef dst,int kind,const void *src,int64_t count) {
     g_append_bytes_lit_ptr(g_ptr(dst),dst,kind,src,count);
 }
+static GS_INLINE GArray g_append_begin(GRef dst,int64_t width) {
+    GArray a;memcpy(&a,g_address(dst),sizeof a);
+    if(a.data==&g_empty_byte){g_array_place(dst);memcpy(&a,g_address(dst),sizeof a);}
+    a.data+=(size_t)a.len*width;
+    a.region->stack.top=a.data;
+    a.region->capacity=0;
+    a.len=0;
+    return a;
+}
+static GS_INLINE void g_append_finish(GRef dst,GArray run,int64_t width) {
+    GArray a;memcpy(&a,g_address(dst),sizeof a);
+    if(run.len<0 || run.len>INT64_MAX-a.len)g_panic("array length overflow");
+    a.len+=run.len;
+    a.region->capacity=a.len;
+    a.region->width=width;
+    a.region->stack.top=a.data+(size_t)a.len*width;
+    memcpy(g_address(dst),&a,sizeof a);g_header_changed(dst);
+}
 static GS_INLINE void g_append_fixed_ptr(unsigned char *hp,GRef dst,int kind,int64_t fixed,int prefix,int64_t width,unsigned char *sp,GRef src,int skind,int64_t sfixed,int sprefix) {
     if((kind==3 || kind==4) && width>0) {
         int64_t count=g_len_ptr(sp,skind,sfixed,sprefix);
@@ -842,21 +862,22 @@ static GS_INLINE void g_activation_leave(GActivation *frame) {
     g_restore_regions(frame->base,frame->count,frame->marks);g_activation_top=frame->parent;g_publication_top=frame->publications;
 }
 typedef struct GReturnFrame {
-    struct GReturnFrame *parent;int64_t function;jmp_buf jump;void *result;size_t size;
-    void (*publish)(void *,const void *);GActivation *activation;
+    struct GReturnFrame *parent;int64_t function;void *result;size_t size;
+    void (*publish)(void *,const void *);
 } GReturnFrame;
 G_SHARED GS_TLS GReturnFrame *g_return_top;
 static void *g_return_destination(int64_t function) {
     GReturnFrame *frame=g_return_top;while(frame && frame->function!=function)frame=frame->parent;
     if(!frame)g_panic("nonlocal return target is not active");return frame->result;
 }
+// Zero is the ordinary return path. Node zero is a valid target.
+G_SHARED GS_TLS int64_t g_throw_target;
 static void g_throw(int64_t function,const void *value,size_t size) {
     GReturnFrame *f=g_return_top;
     while(f && f->function!=function)f=f->parent;
     if(!f || f->size!=size)g_panic("nonlocal return target is not active");
     if(size)f->publish(f->result,value);
-    while(g_activation_top && g_activation_top!=f->activation)g_activation_leave(g_activation_top);
-    g_return_top=f;longjmp(f->jump,1);
+    g_throw_target=function+1;
 }
 static GS_INLINE int64_t g_div(int64_t a,int64_t b,const char *file,int line) { if(__builtin_expect(!b,0)) g_panic_at("division by zero",file,line); if(__builtin_expect(a==INT64_MIN && b==-1,0)) g_panic_at("integer overflow in division",file,line); return a/b; }
 static GS_INLINE int64_t g_mod(int64_t a,int64_t b,const char *file,int line) { if(__builtin_expect(!b,0)) g_panic_at("division by zero",file,line); if(__builtin_expect(a==INT64_MIN && b==-1,0)) return 0; int64_t r=a%b; if(r<0) { uint64_t magnitude=(uint64_t)b; if(b<0) magnitude=0-magnitude; return (int64_t)((uint64_t)r+magnitude); } return r; }
@@ -864,23 +885,6 @@ static GS_INLINE uint64_t g_udiv(uint64_t a,uint64_t b,const char *file,int line
 static GS_INLINE uint64_t g_umod(uint64_t a,uint64_t b,const char *file,int line) { if(__builtin_expect(!b,0)) g_panic_at("division by zero",file,line); return a%b; }
 static inline void g_print_bytes(GArray *out,const void *p,int64_t n) { if(out) g_bytes(out,p,n); else if(n) fwrite(p,1,(size_t)n,stdout); }
 static inline void g_print_text(GArray *out,const char *s) { g_print_bytes(out,s,(int64_t)strlen(s)); }
-#ifdef GS_UNWINDING
-G_SHARED GS_TLS int64_t g_throw_target;
-static void g_throw_resume(void) {
-    GReturnFrame *f=g_return_top;
-    while(f && f->function!=g_throw_target && f->function!=-1)f=f->parent;
-    if(!f)g_panic("nonlocal return target is not active");
-    while(g_activation_top && g_activation_top!=f->activation)g_activation_leave(g_activation_top);
-    g_return_top=f;longjmp(f->jump,1);
-}
-static void g_throw_through(int64_t function,const void *value,size_t size) {
-    GReturnFrame *f=g_return_top;
-    while(f && f->function!=function)f=f->parent;
-    if(!f || f->size!=size)g_panic("nonlocal return target is not active");
-    if(size)f->publish(f->result,value);
-    g_throw_target=function;g_throw_resume();
-}
-#endif
 #ifdef GS_DEBUG
 static __int128 g_signed_min(int bits) { return -((__int128)1<<(bits-1)); }
 static __int128 g_signed_max(int bits) { return ((__int128)1<<(bits-1))-1; }

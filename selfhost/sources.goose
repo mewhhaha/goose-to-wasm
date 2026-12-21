@@ -7,7 +7,11 @@ import expansion_bind;
 import os;
 
 struct SourceRequest { start: i64, length: i64, token: i64 = -1, package: i64 = -1, source: i64 = -1, index: i64 = -1, library: bool = false }
-struct SourcePackage { name: i64, start: i64, length: i64 }
+struct SourcePackage {
+    name: i64, start: i64, length: i64,
+    repo: i64 = -1, repo_len: i64 = 0, revision: i64 = -1, revision_len: i64 = 0,
+    main_thread_only: bool = false,
+}
 
 fn source_directory(path: const u8[:], out: u8[>..]&) {
     var end = 0;
@@ -253,6 +257,96 @@ fn source_path_spelling(text: const u8[:]) -> bool {
     if text[1] == '/' || text[1] == '\\' { return true; }
     return text[1] == '.' && (text.len == 2 || text[2] == '/' || text[2] == '\\');
 }
+// Canonical repository names let a requirement use GitHub shorthand even
+// when the root names the full URL. Only a root declaration may fetch.
+fn source_repository(source: const u8[:], repo: u8[>..]&) -> i64 {
+    var at = -1; var slashes = 0;
+    for ch, i in source {
+        if ch == '@' { at = i; }
+        if ch < 32 || ch == 127 { return -1; }
+    }
+    if at <= 0 || at + 1 == source.len || source[at + 1] == '-' { return -1; }
+    let url = source[..at];
+    for ch in url { if ch == '/' { slashes++; } }
+    if slashes == 0 || url[0] == '-' { return -1; }
+    if !starts_with(url, "https://") && !starts_with(url, "http://") && !starts_with(url, "file:///") &&
+       !starts_with(url, "ssh://") && !starts_with(url, "git://") && !starts_with(url, "git@") {
+        if slashes == 1 { repo.append("https://github.com/"); }
+        else { repo.append("https://"); }
+    }
+    repo.append(url);
+    if ends_with(repo, ".git") && !starts_with(repo, "file://") { repo.resize(repo.len - 4); }
+    return at;
+}
+
+fn source_fetch(repo: const u8[:], revision: const u8[:], path: u8[>..]&) -> bool {
+    if !env("GOOSE_HOME", path) {
+        if !env("HOME", path) && !env("USERPROFILE", path) { return false; }
+        path.append("/.goose");
+    }
+    if path.len == 0 || !make_dir(path) { return false; }
+    path.append("/pkg");
+    if !make_dir(path) { return false; }
+    path.push('/');
+    cache_sha256_hex(str(repo, "@", revision), path);
+    if is_dir(path) { return true; }
+    let win = driver_is_windows();
+    if win {
+        for ch in str(repo, revision, path) { if ch == '"' || ch == '%' || ch == '!' { return false; } }
+    }
+    // Publish only a completed checkout. A cached ref remains pinned even
+    // when the origin moves or the next compilation runs offline.
+    let tmp = str(path, ".", time_ns());
+    var cmd: u8[>..] = [];
+    cmd.append("git clone -q --no-checkout -- "); driver_quote(cmd, repo, win);
+    cmd.push(' '); driver_quote(cmd, tmp, win);
+    if driver_exec(cmd, win) != 0 { return false; }
+    for i in 0..2 {
+        cmd.clear(); cmd.append("git -C "); driver_quote(cmd, tmp, win);
+        cmd.append(" checkout -q --detach ");
+        if i == 0 { driver_quote(cmd, revision, win); }
+        else { driver_quote(cmd, str("origin/", revision), win); }
+        cmd.append(" --");
+        if driver_exec(cmd, win) == 0 {
+            cmd.clear(); cmd.append("git -C "); driver_quote(cmd, tmp, win);
+            cmd.append(" submodule update -q --init --recursive");
+            if driver_exec(cmd, win) != 0 { return false; }
+            return rename_file(tmp, path) || is_dir(path);
+        }
+    }
+    return false;
+}
+
+// Reuse Goose tokenization so strings and comments in a build file
+// cannot introduce a main-thread restriction.
+fn source_main_thread_only(p: Program&, entry: const u8[:], token: i64) -> bool {
+    if !ends_with(entry, ".goose") { return false; }
+    let path = str(entry[..entry.len - 6], ".build");
+    var bytes: u8[>..] = [];
+    if !watch_read(path, bytes) {
+        program_note_cache_probe(p, CACHE_PROBE_ABSENT_FILE, path); return false;
+    }
+    program_note_cache_probe(p, CACHE_PROBE_FILE, path, bytes);
+    let start = p.text.len; let first = p.tokens.len; let sid = p.sources.len;
+    if sid >= TOKEN_SOURCE_LIMIT { return false; }
+    p.text.append(bytes);
+    p.sources.push(Source { text_start: start, text_len: bytes.len });
+    let before = p.diagnostics.len;
+    lex_source(p, sid, false, false);
+    var only = false; var found = false;
+    for at in first..p.tokens.len {
+        if !token_is(p, at, "main_thread_only") { continue; }
+        if found || at+3 >= p.tokens.len || p.tokens[at+1].kind != T_ASSIGN ||
+           (p.tokens[at+2].kind != T_TRUE && p.tokens[at+2].kind != T_FALSE) || p.tokens[at+3].kind != T_SEMI {
+            diagnose(p, token, "expected one main_thread_only = true or false in the build file"); break;
+        }
+        only = p.tokens[at+2].kind == T_TRUE; found = true;
+    }
+    p.tokens.resize(first);
+    if p.diagnostics.len == before { p.text.resize(start); p.sources.pop(); }
+    return only;
+}
+
 // Upstream's blessed table: names a naked import loads from a remote package
 // when neither a file of the importing package nor a declared package has them.
 fn source_blessed(p: Program&, token: i64) -> bool {
@@ -275,16 +369,23 @@ fn source_import_path(p: Program&, node: i64, directory: const u8[:], root: cons
     if n.left >= 0 {
         let t = p.tokens[n.left];
         let source = p.text[t.text_start..t.text_start + t.text_len];
-        if !source_path_spelling(source) {
-            diagnose(p, n.token, "remote package sources are not yet supported; a package source must be a path"); return false;
+        var repo: u8[>..] = [];
+        var normalized: u8[>..] = [];
+        var ref_at = -1;
+        if source_path_spelling(source) {
+            var raw: u8[>..] = [];
+            if !source_absolute(source) { raw.append(directory); }
+            raw.append(source); source_normalize(raw, normalized);
+        } else {
+            ref_at = source_repository(source, repo);
+            if ref_at < 0 { diagnose(p, n.token, "package source must be a path or a git repository with @ref"); return false; }
         }
-        var raw: u8[>..] = [];
-        if !source_absolute(source) { raw.append(directory); }
-        raw.append(source);
-        var normalized: u8[>..] = []; source_normalize(raw, normalized);
         var index = source_package(p, packages, n.token);
         if root_file {
             if index >= 0 { diagnose(p, n.token, "the package is declared twice"); return false; }
+            if ref_at >= 0 && !source_fetch(repo, source[ref_at+1..], normalized) {
+                diagnose(p, n.token, "cannot fetch package with git at the declared ref"); return false;
+            }
             if !watch_exists(normalized, true) { diagnose(p, n.token, "the package source is not a directory"); return false; }
             program_note_cache_probe(p, CACHE_PROBE_DIR, normalized);
             source_join(normalized, name, out);
@@ -294,17 +395,30 @@ fn source_import_path(p: Program&, node: i64, directory: const u8[:], root: cons
                     diagnose(p, n.token, "two packages have the same root; each package needs a directory of its own"); return false;
                 }
             }
+            let only = source_main_thread_only(p, out, n.token);
             let start = p.text.len; p.text.append(normalized);
-            index = packages.len; packages.push(SourcePackage { name: n.token, start: start, length: normalized.len });
+            var decl = SourcePackage { name: n.token, start: start, length: normalized.len, main_thread_only: only };
+            if ref_at >= 0 {
+                decl.repo = p.text.len; decl.repo_len = repo.len; p.text.append(repo);
+                decl.revision = t.text_start + ref_at + 1; decl.revision_len = t.text_len - ref_at - 1;
+            }
+            index = packages.len; packages.push(decl);
         } else {
             if index < 0 {
-                if source_blessed(p, n.token) {
-                    diagnose(p, n.token, "blessed packages are not yet supported: remote package retrieval is not implemented"); return false;
-                }
-                diagnose(p, n.token, "a package requirement must be declared by the root file: add the same import there"); return false;
+                var msg: u8[>..] = [];
+                msg.append("a package requirement must be declared by the root file: add import ");
+                msg.append(token_text(p, n.token)); msg.append(" from \""); msg.append(source); msg.append("\";");
+                diagnose(p, n.token, msg); return false;
             }
             let declared = packages[index];
-            if !same_bytes(normalized, p.text[declared.start..declared.start + declared.length]) {
+            if ref_at >= 0 && declared.repo >= 0 && same_bytes(repo, p.text[declared.repo..declared.repo + declared.repo_len]) {
+                let chosen = p.text[declared.revision..declared.revision + declared.revision_len];
+                if !same_bytes(source[ref_at+1..], chosen) {
+                    var msg: u8[>..] = [];
+                    msg.append("package requirement uses a different ref: "); msg.append(source[ref_at+1..]);
+                    msg.append("; using the root ref "); msg.append(chosen); warn(p, n.token, msg);
+                }
+            } else if ref_at >= 0 || declared.repo >= 0 || !same_bytes(normalized, p.text[declared.start..declared.start + declared.length]) {
                 diagnose(p, n.token, "required package is declared from a different source"); return false;
             }
             source_join(p.text[declared.start..declared.start + declared.length], name, out);
@@ -952,7 +1066,8 @@ fn load_sources(p: Program&, root: const u8[:], stdlib: const u8[:], tokens_only
     var seen: SourceRequest[>..] = [];
     var seen_index = SourcePathIndex {};
     var packages: SourcePackage[>..] = [];
-    var parallel = p.jobs > 1 && !tokens_only && !watch_active;
+    let root_only = !tokens_only && source_main_thread_only(p, root, -1);
+    var parallel = p.jobs > 1 && !tokens_only && !watch_active && !root_only;
     source_request(p, pending, seen, seen_index, root, -1);
     p.first_decl_source = -1; var last_source = -1;
     while pending.len > 0 {
@@ -979,7 +1094,9 @@ fn load_sources(p: Program&, root: const u8[:], stdlib: const u8[:], tokens_only
         let start = p.text.len;
         p.text.append(contents);
         p.sources.push(Source { path_start: request.start, path_len: request.length,
-                               text_start: start, text_len: contents.len, library: request.library });
+                               text_start: start, text_len: contents.len, library: request.library,
+                               fetched: request.package >= 0 && packages[request.package].repo >= 0,
+                               main_thread_only: if request.package >= 0 { packages[request.package].main_thread_only } else { root_only && !request.library } });
         if watch_active { watch_set_last_probe_sid(source_id); }
         var module: i64 = -1; var has_expansion = false;
         if watch_active && !tokens_only { module, has_expansion = watch_parse(p, source_id); }

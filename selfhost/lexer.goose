@@ -466,7 +466,7 @@ fn lex_tokens_skeleton(p: Program&, start_cur: LexCursor, lib_flag: u8) {
                 while at < raw_len {
                     let d = raw[at];
                     if LEX_IDENT[d] == 0 { break; }
-                    hash = (hash ^ (d as u32)) * 16777619;
+                    hash = (hash ^ (d)) * 16777619;
                     at += 1;
                 }
                 let length = (at - start) as i64;
@@ -480,8 +480,8 @@ fn lex_tokens_skeleton(p: Program&, start_cur: LexCursor, lib_flag: u8) {
                     if intern {
                         if id_slots.len > 0 {
                             let mask = id_slots.len - 1;
-                            let long_key: u64 = ((1 as u64) << 63) | (((length as u64) & 0x7fffffff) << 32) | (h as u64);
-                            var slot = (h as i64) & mask;
+                            let long_key: u64 = ((1 as u64) << 63) | (((length as u64) & 0x7fffffff) << 32) | (h);
+                            var slot = (h) & mask;
                             loop {
                                 let hs: const IdentHashSlot& = id_slots[slot];
                                 if hs.meta == 0 { break; }
@@ -527,7 +527,7 @@ fn lex_tokens_skeleton(p: Program&, start_cur: LexCursor, lib_flag: u8) {
                         if intern {
                             if id_slots.len > 0 {
                                 let mask = id_slots.len - 1;
-                                var slot = (h as i64) & mask;
+                                var slot = (h) & mask;
                                 loop {
                                     let hs: const IdentHashSlot& = id_slots[slot];
                                     if hs.packed == packed { meta = hs.meta; break; }
@@ -764,7 +764,7 @@ fn lex_tokens(p: Program&, start_cur: LexCursor) {
                 while at < raw_len {
                     let d = raw[at];
                     if LEX_IDENT[d] == 0 { break; }
-                    hash = (hash ^ (d as u32)) * 16777619;
+                    hash = (hash ^ (d)) * 16777619;
                     at += 1;
                 }
                 let length = (at - start) as i64;
@@ -778,8 +778,8 @@ fn lex_tokens(p: Program&, start_cur: LexCursor) {
                     if intern {
                         if id_slots.len > 0 {
                             let mask = id_slots.len - 1;
-                            let long_key: u64 = ((1 as u64) << 63) | (((length as u64) & 0x7fffffff) << 32) | (h as u64);
-                            var slot = (h as i64) & mask;
+                            let long_key: u64 = ((1 as u64) << 63) | (((length as u64) & 0x7fffffff) << 32) | (h);
+                            var slot = (h) & mask;
                             loop {
                                 let hs: const IdentHashSlot& = id_slots[slot];
                                 if hs.meta == 0 { break; }
@@ -825,7 +825,7 @@ fn lex_tokens(p: Program&, start_cur: LexCursor) {
                         if intern {
                             if id_slots.len > 0 {
                                 let mask = id_slots.len - 1;
-                                var slot = (h as i64) & mask;
+                                var slot = (h) & mask;
                                 loop {
                                     let hs: const IdentHashSlot& = id_slots[slot];
                                     if hs.packed == packed { meta = hs.meta; break; }

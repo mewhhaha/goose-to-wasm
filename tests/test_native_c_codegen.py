@@ -106,7 +106,7 @@ fn main() {
         self.assertIn("g_push_slot_nn(", prog_c)
         self.assertNotIn("g_push_nn(", prog_c)
         # Ordinary functions omit GClosure *g_env.
-        self.assertNotRegex(prog_c, r"g_fn\d+\(GClosure \*g_env,")
+        self.assertNotRegex(prog_c, r"g_fn\d+\([^)]*,GClosure \*g_env\)")
         # Recursive function keeps g_stack_check(), ordinary non-recursive functions omit it.
         fn_bodies = re.findall(r"G_L\d+ [^\n]+ g_fn\d+\([^\n]*\) \{.*?\n\}\n", prog_c, re.S)
         checked = [b for b in fn_bodies if "g_stack_check();" in b]
@@ -195,9 +195,9 @@ fn main() {
         c_text = self.emit_c(source, name="closures.c")
         prog_c = c_text.split("G_FN void g_initialize(void);", 1)[1]
         # Functions used as closures/function values MUST carry GClosure *g_env.
-        self.assertRegex(prog_c, r"g_fn\d+\(GClosure \*g_env,")
+        self.assertRegex(prog_c, r"g_fn\d+\([^)]*,GClosure \*g_env\)")
         # Plain direct-only functions (main, apply, build_pair) omit GClosure *g_env.
-        self.assertRegex(prog_c, r"g_fn\d+\(int64_t g_base")
+        self.assertRegex(prog_c, r"g_fn\d+\(g_t\d+ g_s\d+,g_t\d+ g_s\d+\)")
 
         for cc in available_compilers():
             for jobs in (1, 3):

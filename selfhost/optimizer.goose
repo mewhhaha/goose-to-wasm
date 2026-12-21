@@ -337,7 +337,7 @@ fn opt_set_integer(p: Program&, o: Optimizer&, node: i64, value: i64, kind: i64)
                            type_id: old.type_id, scope: old.scope };
 }
 fn opt_float_value(p: Program&, type_id: i64, value: f64) -> f64 {
-    if check_numeric_value_type(p, type_id) == TYPE_F32 { return (value as! f32) as f64; }
+    if check_numeric_value_type(p, type_id) == TYPE_F32 { return (value as! f32); }
     return value;
 }
 fn opt_set_float(p: Program&, o: Optimizer&, node: i64, value: f64) {
@@ -560,7 +560,7 @@ recursive fn opt_collect(p: Program&, c: OptCollector&, start_node: i64, deps_on
                     let ret_fn = c.symbols[n.symbol].node;
                     if ret_fn >= 0 && ret_fn != c.cur_fn && ret_fn < c.fn_to_idx.len {
                         let oi = c.fn_to_idx[ret_fn];
-                        if oi >= 0 { opt_collect_dep_val(c, (-1 - (oi as i64)) as i32); }
+                        if oi >= 0 { opt_collect_dep_val(c, (-1 - (oi))); }
                     }
                 }
             } else if !deps_only && kind == N_VARIABLE {
@@ -785,7 +785,7 @@ fn opt_precompute_inline_deps(p: Program&, o: Optimizer&, reachable: const i64[:
     let n = reachable.len;
     if n == 0 { return; }
     for e in dep_edges {
-        if e < 0 { o.ext_owner[-1 - (e as i64)] = 1; }
+        if e < 0 { o.ext_owner[-1 - (e)] = 1; }
     }
     var disc: i32[>..] = []; disc.resize(n, -1);
     var low: i32[>..] = []; low.resize(n, 0);
@@ -1797,7 +1797,7 @@ fn opt_fold_binary(p: Program&, o: Optimizer&, node: i64, n: const Node&) {
         if valid { opt_set_integer(p, o, node, if result { 1 } else { 0 }, N_BOOL); }
     } else if left.kind == N_FLOAT && right.kind == N_FLOAT {
         var a = node_float(left); var b = node_float(right); var value = 0.0; var valid = true;
-        if n.type_id == TYPE_F32 || n.aux == TYPE_F32 { a = (a as! f32) as f64; b = (b as! f32) as f64; }
+        if n.type_id == TYPE_F32 || n.aux == TYPE_F32 { a = (a as! f32); b = (b as! f32); }
         if op == T_PLUS { value = a + b; } else if op == T_MINUS { value = a - b; }
         else if op == T_MUL { value = a * b; } else if op == T_DIV && b != 0.0 { value = a / b; }
         else { valid = false; }
@@ -2000,7 +2000,7 @@ recursive fn opt_node(p: Program&, o: Optimizer&, start_node: i64, start_depth: 
     if n.kind == N_VARIABLE && n.symbol >= 0 && n.first < 0 {
         opt_fact(o, n.symbol);
         if (o.facts[n.symbol].flags & (OPT_FACT_WRITTEN | OPT_FACT_ADDRESSED)) == 0 && opt_literal(p, n.right) {
-            o.facts[n.symbol].literal = n.right as i32;
+            o.facts[n.symbol].literal = n.right;
         }
     } else if n.kind == N_BINARY {
         let lk = p.nodes[n.left].kind;
@@ -2036,10 +2036,10 @@ recursive fn opt_node(p: Program&, o: Optimizer&, start_node: i64, start_depth: 
         } else if source.kind == N_INTEGER && check_float(destination) {
             var value = source.integer as f64;
             let unsigned = check_unsigned(check_numeric_value_type(p, source.type_id));
-            if unsigned { value = (source.integer as! u64) as f64; }
+            if unsigned { value = (source.integer as! u64); }
             if destination == TYPE_F32 {
-                value = (source.integer as f32) as f64;
-                if unsigned { value = ((source.integer as! u64) as f32) as f64; }
+                value = (source.integer as f32);
+                if unsigned { value = ((source.integer as! u64) as f32); }
             }
             opt_set_float(p, o, node, value);
         }
@@ -4832,7 +4832,7 @@ fn opt_prove_bounds_program(p: Program&, o: Optimizer&, count: i64) -> i64 {
             let flags = p.nodes[s.node].flags;
             if (flags & (F_CHECKED | F_REACHABLE)) == (F_CHECKED | F_REACHABLE) &&
                p.nodes[s.node].right >= 0 && validation_checkfree(p, s.node) {
-                cf_prev[s.node] = s.node as i32;
+                cf_prev[s.node] = s.node;
                 todo.push(s.node);
             }
         }

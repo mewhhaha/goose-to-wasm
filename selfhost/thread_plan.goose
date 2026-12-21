@@ -24,7 +24,15 @@ fn thread_type_globals(p: Program&, type_id: i64, globals: bool[>..]&, seen: boo
     }
 }
 
-fn thread_globals(p: Program&, function: i64, globals: bool[>..]&) {
+fn thread_check_external(p: Program&, target: i64, token: i64) {
+    let n = p.nodes[target];
+    if (n.flags & F_EXTERN) == 0 || !p.sources[p.tokens[n.token].source].main_thread_only { return; }
+    var message: u8[>..] = [];
+    message.append("thread_fn cannot call main_thread_only package function ");
+    message.append(token_text(p, n.token)); diagnose(p, token, message);
+}
+
+fn thread_globals(p: Program&, function: i64, globals: bool[>..]&, validate: bool = false) {
     globals.clear();
     globals.resize(p.symbols.len, false);
     var seen: bool[>..] = []; seen.resize(p.nodes.len, false);
@@ -42,7 +50,10 @@ fn thread_globals(p: Program&, function: i64, globals: bool[>..]&) {
             let s = p.symbols[n.symbol];
             thread_type_globals(p, s.type_id, globals, types_seen);
             if (s.flags & S_GLOBAL) != 0 { globals[n.symbol] = true; }
-            if (s.flags & S_FUNCTION) != 0 && s.node >= 0 { work.push(p.nodes[s.node].right); }
+            if (s.flags & S_FUNCTION) != 0 && s.node >= 0 {
+                if validate && n.kind == N_CALL { thread_check_external(p, s.node, n.token); }
+                work.push(p.nodes[s.node].right);
+            }
         }
         // A function value may be invoked indirectly. Its checked body and the
         // bodies of matching call targets participate in the program instance.
@@ -66,7 +77,11 @@ fn thread_globals(p: Program&, function: i64, globals: bool[>..]&) {
             var arm = n.third;
             while arm >= 0 {
                 let selected = p.nodes[arm];
-                if selected.symbol >= 0 { work.push(p.nodes[p.symbols[selected.symbol].node].right); }
+                if selected.symbol >= 0 {
+                    let target = p.symbols[selected.symbol].node;
+                    if validate { thread_check_external(p, target, n.token); }
+                    work.push(p.nodes[target].right);
+                }
                 arm = selected.next;
             }
         } else if n.kind != N_CALL { work.push(n.third); }

@@ -644,7 +644,7 @@ fn check_validate_thread_globals(p: Program&) {
         if p.nodes[function_node].symbol != s_id { continue; }
         let n: const Node& = p.nodes[function_node];
         if n.kind != N_FUNCTION || (n.flags & (F_THREAD | F_CHECKED)) != (F_THREAD | F_CHECKED) { continue; }
-        thread_globals(p, function_node, globals);
+        thread_globals(p, function_node, globals, true);
         for used, symbol in globals {
             if !used { continue; }
             let global: const Symbol& = p.symbols[symbol];

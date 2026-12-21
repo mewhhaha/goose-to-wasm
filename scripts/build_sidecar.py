@@ -33,6 +33,14 @@ def settings(path):
     entries = {}
     while token is not None:
         key = take()
+        if key == "main_thread_only" and key not in entries:
+            take("=")
+            value = take()
+            if value not in ("true", "false"):
+                raise ValueError(f"{path}: main_thread_only must be true or false")
+            entries[key] = value == "true"
+            take(";")
+            continue
         if key in entries or key not in {base + plat for base in FIELDS for plat in PLATFORMS}:
             raise ValueError(f"{path}: duplicate or unsupported C build key {key!r}")
         take("=")
