@@ -4,6 +4,7 @@
 
 ## December 21, 2026
 
+- [Snapshot 103 (`v2026.6-14`) release qualification](../selfhost/results/2026-12-21/snapshot-103/README.md)
 - [Snapshot 102 (`v2026.6-13`) release qualification](../selfhost/results/2026-12-21/snapshot-102/README.md)
 - [Snapshot 101 (`v2026.6-12`) release qualification](../selfhost/results/2026-12-21/snapshot-101/README.md)
 - [`v2026.6-12` PGO self-build across six GitHub Actions runners (Xeon 6973P-C, two EPYC 9V45, two EPYC 9V74, EPYC 7763) with Direct Wasm (`--jobs auto` and `--jobs 1`), wtime-aot, Clang and upstream Goose](results/2026-12-21/v2026.6-12/README.md)
