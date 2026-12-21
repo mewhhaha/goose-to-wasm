@@ -166,6 +166,26 @@ fn wb_copy(out: u8[>..]&) {
     out.append(bytes);
 }
 fn wb_fill<Sink>(out: Sink&) { wb_triplet(out, 0xfc, 11, 0); }
+fn wb_mem_idx<Sink>(out: Sink&, opcode: i64, alignment: i64, memidx: i64, offset: i64) {
+    if memidx == 0 { wb_mem(out, opcode, alignment, offset); return; }
+    wb_byte(out, opcode);
+    wb_u(out, (alignment & 63) | 64);
+    wb_u(out, memidx);
+    wb_u(out, offset);
+}
+fn wb_v128_mem_idx(out: u8[>..]&, simd_op: i64, alignment: i64, memidx: i64, offset: i64) {
+    wb_byte(out, 0xfd); wb_u(out, simd_op);
+    if memidx == 0 { wb_u(out, alignment & 63); wb_u(out, offset); return; }
+    wb_u(out, (alignment & 63) | 64);
+    wb_u(out, memidx);
+    wb_u(out, offset);
+}
+fn wb_copy_idx(out: u8[>..]&, dst_mem: i64, src_mem: i64) {
+    wb_byte(out, 0xfc); wb_u(out, 10); wb_u(out, dst_mem); wb_u(out, src_mem);
+}
+fn wb_fill_idx(out: u8[>..]&, dst_mem: i64) {
+    wb_byte(out, 0xfc); wb_u(out, 11); wb_u(out, dst_mem);
+}
 fn wb_locals_header(out: u8[>..]&, locals: i64[:]) {
     if locals.len == 0 { wb_byte(out, 0); return; }
     var groups = 0; var previous = -1;

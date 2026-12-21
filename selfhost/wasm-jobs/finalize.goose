@@ -143,6 +143,7 @@ struct CgCsModHdr {
     initial_pages: i64 = 1, maximum_pages: i64 = 1, expansion_limit: i64 = 0, stack_reserve: i64 = 0,
     wide: bool = false, debug: bool = false, library: bool = false, unwinding: bool = false,
     wasm_outline: bool = false, worker_arrays: bool = false, region_stats: bool = false, bundled_host: bool = false,
+    wasm_multi_memory: bool = false, wasm_multi_memory_count: i64 = 96, wasm_custom_page_sizes: bool = false, mm_base: i64 = -1,
     start_binding: i64 = -1, start_binding_count: i64 = 0, ref_cast_scan: i64 = 0,
     next_data: i64 = 1024, stack_limit: i64 = 0, thunk_count: i64 = 0, late_base: i64 = -1,
     region_count: i64 = 0, global_region_count: i64 = 0,
@@ -901,8 +902,10 @@ thread_fn cg_cs_worker(meta: u8[>..],
     p.expansion_limit = h.expansion_limit; p.stack_reserve = h.stack_reserve;
     p.wide = h.wide; p.debug = h.debug; p.library = h.library; p.unwinding = h.unwinding;
     p.wasm_outline = h.wasm_outline; p.worker_arrays = h.worker_arrays;
+    p.wasm_multi_memory = h.wasm_multi_memory; p.wasm_multi_memory_count = h.wasm_multi_memory_count; p.wasm_custom_page_sizes = h.wasm_custom_page_sizes;
     p.region_stats = h.region_stats; p.bundled_host = h.bundled_host;
     cg_wide = h.wide; cg_region_stats = h.region_stats;
+    cg_mm_active = h.wasm_multi_memory && h.regions_enabled; cg_mm_base = h.mm_base;
     if p.types.len > 0 { cg_cache_types(p); }
 
     var var_elems: bool[>..] = [];
@@ -978,6 +981,7 @@ thread_fn cg_cs_worker(meta: u8[>..],
         imp_hw_threads: h.imp_hw_threads, imp_thread_spawn: h.imp_thread_spawn, imp_thread_wait: h.imp_thread_wait,
         imp_qput: h.imp_qput, imp_qget: h.imp_qget, imp_qpoll: h.imp_qpoll, imp_qlimit: h.imp_qlimit,
         packet_alloc: h.packet_alloc, worker_entry: h.worker_entry, worker_region_fn: h.worker_region_fn,
+        mm_base: h.mm_base,
     };
     cg_index_bindings(p, m);
     defer { cg_types.clear(); }
@@ -1257,6 +1261,8 @@ fn cg_cs_build_and_spawn(p: Program&, m: const CgModule&, run_bounds: bool, n_wo
         imp_hw_threads: m.imp_hw_threads, imp_thread_spawn: m.imp_thread_spawn, imp_thread_wait: m.imp_thread_wait,
         imp_qput: m.imp_qput, imp_qget: m.imp_qget, imp_qpoll: m.imp_qpoll, imp_qlimit: m.imp_qlimit,
         packet_alloc: m.packet_alloc, worker_entry: m.worker_entry, worker_region_fn: m.worker_region_fn,
+        wasm_multi_memory: p.wasm_multi_memory, wasm_multi_memory_count: p.wasm_multi_memory_count,
+        wasm_custom_page_sizes: p.wasm_custom_page_sizes, mm_base: m.mm_base,
     };
 
     var meta: u8[>..] = [];
