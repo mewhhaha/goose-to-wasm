@@ -222,8 +222,17 @@ class SpecRules(unittest.TestCase):
         self.execute(self.native(src), "")
 
     def test_serialized_ownership(self):
-        self.execute(self.native((SPEC / "storage.goose").read_text()),
-                     "true 11 false 0\n[0, 0]\n[7, 0]\n128 195 193 1\n")
+        src = (SPEC / "storage.goose").read_text()
+        expected = "true 11 false 0\n[0, 0]\n[7, 0]\n"
+        self.execute(self.native(src), expected)
+        for args in ([], ["--wasm-memory64"]):
+            self.compile(src, "--target", "wasm-direct", *args, "-o", "main.wasm")
+            result = self.run_wasm()
+            self.assertEqual((result.returncode, result.stdout), (0, expected), result.stderr)
+
+    def test_variable_element_image(self):
+        src = (SPEC / "variable-image.goose").read_text()
+        self.execute(self.native(src), "128 195 193 1\n")
 
     def emitted(self, source, level="-O0"):
         output = self.work / "program.c"
@@ -727,6 +736,89 @@ fn main() { print(reduced(-1),raw(2),read(1)); thread_wait(thread_spawn(worker,2
                     self.assertIn("data region exhausted", result.stderr)
                 else:
                     self.assertEqual((result.returncode, result.stdout), (0, "200000\n"), result.stderr)
+
+    def test_library_deprecation(self):
+        lib = self.work / "lib"
+        lib.mkdir()
+        (lib / "helpers.goose").write_text("""
+            deprecated "use fresh" fn stale() -> i64 { return 7; }
+            fn wrapped() -> i64 { return stale(); }
+        """)
+        src = "import helpers; fn main() { print(wrapped()); }"
+        self.assertEqual(self.compile(src, "--check", stdlib=lib), "")
+        warning = self.compile(src.replace("wrapped()", "stale()"), "--check", stdlib=lib)
+        self.assertRegex(warning, r"main.goose:1:\d+: warning: stale is deprecated: use fresh")
+
+    def test_specialization_bodies(self):
+        src = self.upstream("codegen/merged_specs")
+        code = self.emitted(src)
+        # 15 non-generic declarations, including two distinct no-ops.
+        # mapped<F> gets two bodies and two distinct block arguments.
+        bodies = re.findall(r"^G_L\d+ \w+ (g_fn\d+)\(.*\) \{", code, re.M)
+        self.assertEqual(len(bodies), 15 + 2 + 2)
+        blocks = re.findall(r"g_v\d+=(g_fn\d+)\(NULL,g_v\d+\);", code)
+        self.assertEqual(len(set(blocks)), 2)
+        self.assertTrue(set(blocks).issubset(bodies))
+
+    def test_resizing_invalidates_index(self):
+        resize = """
+            var xs:i64[>..] = [1,2];
+            fn resize() -> i64,bool { xs.clear(); return 2,true; }
+        """
+        loop = "for i in xs.len { resize(); print(xs[i]); }"
+        for src in (resize + "fn main() {" + loop + "}", "fn main() {" + resize + loop + "}"):
+            self.execute(self.native(src, args=("-O2",)), "", "index 0 out of bounds")
+
+    def test_upstream_bounds_annotations(self):
+        src = self.upstream("optimizer/bce")
+        code = self.emitted(src, "-O2")
+        # Indexed loads carry the source line. Two grow-only callees
+        # preserve all existing indices. Exercise shrinking counterparts
+        # separately in test_resizing_invalidates_index.
+        checked = set(map(int, re.findall(r'(?:g_element_at(?:_nn)?|g_index_fail)\(.*main.goose",(\d+)\);', code)))
+        annotations = {}
+        for i, line in enumerate(src.splitlines(), 1):
+            expr, sep, rule = line.partition("// bce:")
+            if sep:
+                annotations[i] = (rule.split()[0], bool(re.search(r"\[[^]]*\.\.", expr)))
+        self.assertEqual(len(annotations), 103)
+        keep = {i for i, pair in annotations.items() if pair == ("keep", False)}
+        self.assertEqual(len(keep), 24)
+        self.assertLessEqual(keep - checked, {628, 665})
+        elide = {i for i, pair in annotations.items() if pair == ("elide", False)}
+        # Conservative checks are allowed by §10.5. Detect new missed
+        # opportunities without requiring today's extras to stay forever.
+        extra = {36, 48, 73, 160, 165, 177, 186, 209, 225, 239, 351, 354, 412, 419, 437, 463,
+                 494, 510, 515, 543, 546, 605, 614, 624, 681, 703, 706, 714, 716, 834, 852}
+        self.assertEqual(len(elide), 68)
+        self.assertLessEqual(elide & checked, extra)
+
+        # Slice guards carry no source line. Compile each annotated
+        # function alone, with an unknown caller, to locate its guards.
+        slices = {i for i, (_, is_slice) in annotations.items() if is_slice}
+        for match in re.finditer(r"^fn (\w+).*?^\}", src, re.M | re.S):
+            start = src.count("\n", 0, match.start()) + 1
+            lines = slices.intersection(range(start, start + len(match[0].splitlines())))
+            if not lines:
+                continue
+            with self.subTest(function=match[1]):
+                code = self.emitted("export " + match[0] + "\nfn main() {}", "-O2")
+                count = code.count('g_panic("slice bounds out of range")')
+                required = sum(annotations[i][0] == "keep" for i in lines)
+                self.assertGreaterEqual(count, required)
+                # Full slices and the guarded head have no explicit check.
+                allowed = len(lines - {137, 185})
+                self.assertLessEqual(count, allowed)
+                slices.difference_update(lines)
+        self.assertFalse(slices)
+
+    def test_append_result(self):
+        src = """
+            fn make(n:i64) -> i64[>..] { return [n,n+1]; }
+            fn main() { var x = make(4); x.append(make(7)); print(x); }
+        """
+        for level in ("-O0", "-O2"):
+            self.execute(self.native(src, args=(level,)), "[4, 5, 7, 8]\n")
 
 
 if __name__ == "__main__":

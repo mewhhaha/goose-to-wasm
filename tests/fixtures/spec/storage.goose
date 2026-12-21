@@ -1,7 +1,4 @@
 struct Node { v:i32, next: Node&<u32>? }
-struct Item { value: varint }
-var calls = 0;
-fn item() -> Item { calls++; return Item { calls }; }
 fn main() {
     var pool: Node[>..] = [];
     let a: Node& = pool.push(Node { v: 11 });
@@ -25,8 +22,4 @@ fn main() {
     print(old);
     fresh[0] = 7;
     print(old);
-    var items: Item[>..] = [];
-    for i in 128 { items.push(item()); }
-    let bytes = items.to_bytes();
-    print(calls, " ", bytes.len, " ", bytes[0], " ", bytes[1]);
 }
