@@ -16,6 +16,18 @@ Use `--filter corpus/`, `--levels 0`, `--targets native`, `--engine v8` or `--fr
 
 `--native-cache DIR` reuses successful GCC builds keyed by tool, flags and direct inputs. Cases with `native_sources` rebuild because their transitive headers are untracked. `--native-units N` builds program units beside a reusable runtime unit. `--prune-native-cache` removes entries the run did not use.
 
+## Specification coverage
+
+The [Goose specification map](../docs/SPEC_COVERAGE.md) links each rule group to its pinned lines and gives exact case IDs. To inspect an upstream test, look up its `source` in [cases.json](conformance/cases.json) and read the path after `upstream:` from the archive. For example, the following commands show a test of left-to-right evaluation and run its contracts.
+
+```sh
+tar -xOzf tests/conformance/upstream.tar.gz test/codegen/evaluation_order.goose
+.venv/bin/python tests/conformance.py --compiler build/bin/goosew \
+  --filter upstream/codegen/evaluation_order --output-dir build/spec-evaluation-order
+```
+
+Edit the Markdown table directly when adding evidence. Run `python3 tests/test_spec_coverage.py` to check the ranges, case IDs, test methods, target and rejection labels, known failures and chapter totals offline. When updating the upstream pin, review changed wording and update the normative ranges in the test. The reviewed `docs/goose_spec.md` at `052dc6ff` has SHA-256 `81e52c462b13b679a3405af126b3b7207442f1b3f0c081d824fda1b2728e6e5c`.
+
 ## Smaller checkouts
 
 Qualification skips historical result payloads. To use the same source tree locally, start a fresh checkout with a blob filter so Git can skip downloading the excluded files.
