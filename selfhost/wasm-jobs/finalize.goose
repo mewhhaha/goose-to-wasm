@@ -143,12 +143,13 @@ struct CgCsModHdr {
     initial_pages: i64 = 1, maximum_pages: i64 = 1, expansion_limit: i64 = 0, stack_reserve: i64 = 0,
     wide: bool = false, debug: bool = false, library: bool = false, unwinding: bool = false,
     wasm_outline: bool = false, worker_arrays: bool = false, region_stats: bool = false, bundled_host: bool = false,
+    wasm_sparse_stacks: bool = false, wasm_stack_reserve: i64 = 0,
     start_binding: i64 = -1, start_binding_count: i64 = 0, ref_cast_scan: i64 = 0,
     next_data: i64 = 1024, stack_limit: i64 = 0, thunk_count: i64 = 0, late_base: i64 = -1,
     region_count: i64 = 0, global_region_count: i64 = 0,
     regions_enabled: bool = false, nonlocal_returns: bool = false, ordinary_owners: bool = false,
     safe_refs: bool = false, omit_publications: bool = false,
-    region_table_address: i64 = 0, host_reserve: i64 = -1, host_reserve_type: i64 = -1,
+    region_table_address: i64 = 0, region_meta_address: i64 = 0, host_reserve: i64 = -1, host_reserve_type: i64 = -1,
     start: i64 = -1, allocator: i64 = -1, float_wrap: i64 = -1, resolver: i64 = -1, forward_helper: i64 = -1,
     copy_both_helper: i64 = -1, copy_src_helper: i64 = -1, copy_dst_helper: i64 = -1, resolve_slice_helper: i64 = -1,
     header_helper: i64 = -1, prefix_helper: i64 = -1, pool_global: i64 = -1,
@@ -901,8 +902,10 @@ thread_fn cg_cs_worker(meta: u8[>..],
     p.expansion_limit = h.expansion_limit; p.stack_reserve = h.stack_reserve;
     p.wide = h.wide; p.debug = h.debug; p.library = h.library; p.unwinding = h.unwinding;
     p.wasm_outline = h.wasm_outline; p.worker_arrays = h.worker_arrays;
+    p.wasm_sparse_stacks = h.wasm_sparse_stacks; p.wasm_stack_reserve = h.wasm_stack_reserve;
     p.region_stats = h.region_stats; p.bundled_host = h.bundled_host;
     cg_wide = h.wide; cg_region_stats = h.region_stats;
+    cg_sparse_stacks = h.wasm_sparse_stacks; cg_sparse_trim = h.wasm_sparse_stacks && h.regions_enabled;
     if p.types.len > 0 { cg_cache_types(p); }
 
     var var_elems: bool[>..] = [];
@@ -960,7 +963,7 @@ thread_fn cg_cs_worker(meta: u8[>..],
         region_count: h.region_count, global_region_count: h.global_region_count,
         regions_enabled: h.regions_enabled, nonlocal_returns: h.nonlocal_returns, ordinary_owners: h.ordinary_owners,
         safe_refs: h.safe_refs, omit_publications: h.omit_publications,
-        region_table_address: h.region_table_address, host_reserve: h.host_reserve, host_reserve_type: h.host_reserve_type,
+        region_table_address: h.region_table_address, region_meta_address: h.region_meta_address, host_reserve: h.host_reserve, host_reserve_type: h.host_reserve_type,
         start: h.start, allocator: h.allocator, float_wrap: h.float_wrap, resolver: h.resolver, forward_helper: h.forward_helper,
         copy_both_helper: h.copy_both_helper, copy_src_helper: h.copy_src_helper, copy_dst_helper: h.copy_dst_helper, resolve_slice_helper: h.resolve_slice_helper,
         header_helper: h.header_helper, prefix_helper: h.prefix_helper, pool_global: h.pool_global,
@@ -1234,12 +1237,13 @@ fn cg_cs_build_and_spawn(p: Program&, m: const CgModule&, run_bounds: bool, n_wo
         initial_pages: p.initial_pages, maximum_pages: p.maximum_pages, expansion_limit: p.expansion_limit, stack_reserve: p.stack_reserve,
         wide: p.wide, debug: p.debug, library: p.library, unwinding: p.unwinding,
         wasm_outline: p.wasm_outline, worker_arrays: p.worker_arrays, region_stats: p.region_stats, bundled_host: p.bundled_host,
+        wasm_sparse_stacks: p.wasm_sparse_stacks, wasm_stack_reserve: p.wasm_stack_reserve,
         start_binding: m.start_binding, start_binding_count: m.start_binding_count, ref_cast_scan: m.ref_cast_scan,
         next_data: m.next_data, stack_limit: m.stack_limit, thunk_count: m.thunk_count, late_base: m.late_base,
         region_count: m.region_count, global_region_count: m.global_region_count,
         regions_enabled: m.regions_enabled, nonlocal_returns: m.nonlocal_returns, ordinary_owners: m.ordinary_owners,
         safe_refs: m.safe_refs, omit_publications: m.omit_publications,
-        region_table_address: m.region_table_address, host_reserve: m.host_reserve, host_reserve_type: m.host_reserve_type,
+        region_table_address: m.region_table_address, region_meta_address: m.region_meta_address, host_reserve: m.host_reserve, host_reserve_type: m.host_reserve_type,
         start: m.start, allocator: m.allocator, float_wrap: m.float_wrap, resolver: m.resolver, forward_helper: m.forward_helper,
         copy_both_helper: m.copy_both_helper, copy_src_helper: m.copy_src_helper, copy_dst_helper: m.copy_dst_helper, resolve_slice_helper: m.resolve_slice_helper,
         header_helper: m.header_helper, prefix_helper: m.prefix_helper, pool_global: m.pool_global,

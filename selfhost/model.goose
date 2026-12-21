@@ -687,6 +687,7 @@ struct Program {
     // seen to need (--wasm-region-profile), the weight of its share of memory;
     // region_stats makes the module keep each region's high-water mark.
     region_profile: i64[>..]&, region_stats: bool = false, bundled_host: bool = false, wasm_outline: bool = false, worker_arrays: bool = false,
+    wasm_sparse_stacks: bool = false, wasm_stack_reserve: i64 = 0,
     // Each identifier has one stable number, even when the probe table grows.
     idents: IdentPool&, ident_count: i64 = 0,
     // Incremental build cache observation log (populated only when --cache-dir is active).

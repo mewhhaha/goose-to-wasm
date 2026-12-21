@@ -60,6 +60,7 @@ dependencies = [
 name = "goose-wtime-aot"
 version = "0.1.0"
 dependencies = [
+ "libc",
  "wtime-aot-host",
 ]
 

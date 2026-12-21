@@ -418,6 +418,42 @@ moves the memory. Data regions are shares of the declared maximum, which is
 the reason to declare a large one where the engine allows it: only touched
 pages cost memory. Where it does not, a region profile sizes the shares.
 
+### Sparse Wasm64 data stacks (`--wasm-sparse-stacks`)
+
+`--wasm-sparse-stacks` (requires `--wasm-memory64`) gives each of the module's
+`R` data regions a dedicated virtual stride of `--wasm-stack-reserve SIZE`
+(parsing `K`/`M`/`G`/`T` suffixes; default `64M`, with a 64 KiB unusable guard
+gap at the top of each stride when `SIZE >= 128K`, mirroring native
+`GS_STACK_GAP`). The module's declared maximum page count is automatically
+raised to cover `stack_limit + R * stride` unless `--wasm-max-pages` is already
+larger.
+
+Instead of placing each region's metadata at `end - 4w` (which forces
+`memory.grow` up to `end` and touches the top page on region open),
+`--wasm-sparse-stacks` allocates a 32-byte-aligned static `region_meta` table
+in low linear memory (`R * 4` `u64` words: `cursor`, `limit`, `base`,
+`high_water`), followed by a zero-initialized `region_guard` table (`R` `u64`
+words) for nonlocal-return unwinding:
+
+- Opening a region writes only `cursor = base` in low static memory with **zero
+  `memory.grow`** and preserves `high_water` across scope reuse.
+- Reserving space checks `cursor + bytes <= limit` (trapping `"data stack
+  overflow"` on overflow), updates `high_water = max(high_water, top)`, and
+  calls `memory.grow` only up to `top` (never `end`).
+- Modules export `goose.region_meta` (global 12), `goose.region_count`
+  (global 8), and `goose.region_active` (global 3), and route `os::trim_memory`
+  to the host import `env.gs_trim_memory`.
+- Native Wasm64 hosts (`goose-wasmtime`, `scripts/run_wasmtime.py`, and
+  `goose-wtime-aot`) implement `env.gs_trim_memory` by walking `region_meta`,
+  computing the page-aligned unused tail `[align_up(live_top), align_up(high_water))`
+  (using `base` as `live_top` for inactive regions `i >= region_active`),
+  issuing OS `madvise(MADV_DONTNEED)` on Unix/Linux to return physical pages to
+  the kernel immediately, updating `high_water`, and returning `true` (`1`).
+- On V8 (`scripts/run_wasm.mjs`), sparse Wasm64 modules execute cleanly within
+  V8's 16 GiB linear-memory ceiling (e.g., `--wasm-stack-reserve 16M`), while
+  `env.gs_trim_memory` returns `false` (`0`) because Node/V8 does not expose a
+  JS page-discard API (even under `--experimental-wasm-memory-control`).
+
 An array's element count is 64 bits too: `push`, `append`, `resize` and
 literals with a repetition count check it against 2^62 - 1 instead of
 2^32 - 1, and its product with the element size before it is formed. What an

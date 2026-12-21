@@ -95,7 +95,7 @@ struct CgModule {
     region_count: i64 = 0, global_region_count: i64 = 0, regions_enabled: bool = false,
     nonlocal_returns: bool = false, ordinary_owners: bool = false, safe_refs: bool = false, omit_publications: bool = false,
     publication_required: bool = false, inline_aborts: bool = false,
-    region_table_address: i64 = 0, host_reserve: i64 = -1, host_reserve_type: i64 = -1,
+    region_table_address: i64 = 0, region_meta_address: i64 = 0, host_reserve: i64 = -1, host_reserve_type: i64 = -1,
     start: i64 = -1, allocator: i64 = -1, float_wrap: i64 = -1, resolver: i64 = -1, forward_helper: i64 = -1,
     copy_both_helper: i64 = -1, copy_src_helper: i64 = -1, copy_dst_helper: i64 = -1, resolve_slice_helper: i64 = -1,
     header_helper: i64 = -1, prefix_helper: i64 = -1, pool_global: i64 = -1,
@@ -443,6 +443,10 @@ inline fn cg_set(f: CgBody&, slot: i64) {
 var cg_wide: bool = false;
 // --wasm-region-stats: every region keeps its high-water mark.
 var cg_region_stats: bool = false;
+// --wasm-sparse-stacks: Wasm64 sparse data stacks with static low-memory region
+// metadata, on-demand memory.grow up to cursor top, and real host trim_memory().
+var cg_sparse_stacks: bool = false;
+var cg_sparse_trim: bool = false;
 var cg_type_memos_frozen: bool = false;
 var cg_cur_allow_publications: bool = false;
 // The value type of an address, and of a slice.
@@ -2870,7 +2874,7 @@ fn cg_run_abandons(p: Program&, m: CgModule&, f: CgBody&, mark: i64, effect_loca
         var guarded = false;
         let lim = cg_region_cursor_slot(f, item.header);
         if effect_local >= 0 {
-            cg_get(f, lim); wa_load(f.code, ww(1)); cg_get(f, effect_local); wa_op(f.code, 0x47);
+            cg_region_guard_load(f, lim); cg_get(f, effect_local); wa_op(f.code, 0x47);
             guarded = true;
         }
         for kl in kept_limits {
@@ -2916,7 +2920,7 @@ fn cg_intrinsic(p: Program&, function: i64) -> i64 {
     }
     var parameter = p.nodes[function].first;
     if parameter < 0 {
-        if same_bytes(name, "gs_trim_memory") && cg_result_type(p, function) == TYPE_BOOL { return CG_CONST_TRUE; }
+        if !cg_sparse_trim && same_bytes(name, "gs_trim_memory") && cg_result_type(p, function) == TYPE_BOOL { return CG_CONST_TRUE; }
         return 0;
     }
     let id = p.nodes[parameter].type_id; let w = cg_wasm_type(p, id);
@@ -4435,7 +4439,12 @@ recursive fn cg_emit_return(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
             cg_get(f, frame); cg_get(f, f.work[attempt_mark + ordinal * 2 + 1]); wa_store(f.code, metadata + ww(1));
             cg_get(f, frame); wa_load(f.code, metadata); let original = cg_save(f, wa());
             let original_tail = cg_region_header(p, f, id, original);
-            cg_get(f, original_tail); wc_load(f.code, 2); cg_get(f, frame); wa_store(f.code, ww(1));
+            if !cg_sparse_stacks {
+                cg_get(f, original_tail); wc_load(f.code, 2); cg_get(f, frame); wa_store(f.code, ww(1));
+            } else {
+                let orig_slot = cg_region_cursor_slot(f, original_tail);
+                cg_region_guard_store(f, orig_slot, frame);
+            }
         }
     }
     // The values are in the target's channels; abandoned whole assignments are
@@ -4460,7 +4469,7 @@ recursive fn cg_region_limited_assignment(p: Program&, m: CgModule&, f: CgBody&,
         cg_get(f, end); cg_get(f, source_base); wa_op(f.code, 0x6b); bytes = cg_save(f, wa());
     } else { cg_get(f, count); wa_const(f.code, cg_size(p, element)); wa_op(f.code, 0x6c); bytes = cg_save(f, wa()); }
     cg_get(f, base); wa_extend(f.code); cg_get(f, bytes); wa_extend(f.code); wb_byte(f.code, 0x7c); let end = cg_save(f, 0x7e);
-    cg_get(f, end); cg_get(f, header); wc_load(f.code, 2); wa_extend(f.code); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "array image exceeds data region");
+    cg_get(f, end); cg_region_bound(m, f, header); wa_extend(f.code); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "array image exceeds data region");
     cg_get(f, end); wa_wrap(f.code); let copied_end = cg_save(f, wa()); cg_ensure_memory(p, m, f, copied_end, node);
     cg_get(f, base); cg_get(f, source_base); cg_get(f, bytes); wb_copy(f.code); cg_owner_set_length(p, m, f, header, count, node);
     if cg_encoded_scalar(p, element) { cg_region_publish(f, header, copied_end); }
@@ -9488,7 +9497,7 @@ recursive fn cg_expr_body(p: Program&, m: CgModule&, f: CgBody&, node: i64, type
     cg_body_fail(p, f, node, "wasm: checked AST node has no binary lowering");
 }
 fn cg_ensure_memory(p: Program&, m: CgModule&, f: CgBody&, top: i64, node: i64) {
-    if p.initial_pages == p.maximum_pages {
+    if !cg_sparse_stacks && p.initial_pages == p.maximum_pages {
         cg_get(f, top); wa_const(f.code, p.maximum_pages * 65536); wa_op(f.code, 0x4b);
         cg_trap_if(p, m, f, node, "linear memory exhausted"); return;
     }
@@ -10342,7 +10351,7 @@ fn cg_emit_prelude(p: Program&, m: CgModule&, f: CgBody&) {
             let top = if f.defer_prelude && f.frame_spliced { let t = cg_local(f, wa()); cg_set(f, t); t } else { cg_save(f, wa()) };
             // With fixed memory, every valid frame is already committed. A frame
             // that fits the remaining address bits also cannot wrap the addition.
-            let fixed = p.initial_pages == p.maximum_pages;
+            let fixed = !cg_sparse_stacks && p.initial_pages == p.maximum_pages;
             let check_wrap = !fixed || bytes < 0 || !cg_wide && bytes > 4294967295 - p.maximum_pages * 65536;
             if check_wrap { cg_get(f, top); cg_get(f, f.frame); wa_op(f.code, 0x49); }
             cg_get(f, top);
@@ -10417,7 +10426,12 @@ fn cg_emit_epilogue(p: Program&, m: CgModule&, f: CgBody&) {
             } else if f.effect_metadata >= 0 && cg_region_value(p, id) {
                 cg_frame_address(f, f.effect + f.effect_metadata + i * ww(3)); wa_load(f.code, 0); let original = cg_save(f, wa());
                 let original_tail = cg_region_header(p, f, id, original);
-                cg_get(f, original_tail); wc_load(f.code, 2); wa_const(f.code, 0); wa_store(f.code, ww(1));
+                if !cg_sparse_stacks {
+                    cg_get(f, original_tail); wc_load(f.code, 2); wa_const(f.code, 0); wa_store(f.code, ww(1));
+                } else {
+                    let orig_slot = cg_region_cursor_slot(f, original_tail);
+                    cg_region_guard_store(f, orig_slot, -1);
+                }
                 cg_frame_address(f, f.effect + f.effect_metadata + i * ww(3) + ww(1)); wa_load(f.code, 0); let start = cg_save(f, wa());
                 cg_frame_address(f, f.effect + f.effect_metadata + i * ww(3) + ww(2)); wa_load(f.code, 0); let entry = cg_save(f, wa());
                 cg_frame_address(f, f.effect + offset); let stage = cg_save(f, wa());
@@ -11689,7 +11703,7 @@ fn cg_emit_frame_alloc(p: Program&, m: CgModule&, f: CgBody&) {
     cg_get(f, old); wb_byte(f.code, 0x0f);
     cg_end(f);
     cg_get(f, old); cg_get(f, 0); wa_op(f.code, 0x6a); let top = cg_save(f, wa());
-    let fixed = p.initial_pages == p.maximum_pages;
+    let fixed = !cg_sparse_stacks && p.initial_pages == p.maximum_pages;
     cg_get(f, top); cg_get(f, old); wa_op(f.code, 0x49);
     cg_get(f, top);
     if m.regions_enabled { wb_op(f.code, 0x23, 10); } else { wa_const(f.code, m.stack_limit); }
@@ -14031,6 +14045,7 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool) {
         }
     }
     p.unwinding = m.nonlocal_returns && mark_unwinding_functions(p);
+    cg_sparse_trim = cg_sparse_stacks && !ps.helpers.pool && ps.region_ok && ps.region_owns;
     var sig_args: u8[>..] = []; var sig_results: u8[>..] = [];
     var sig_types: i64[>..] = []; var sig_bytes: u8[>..] = [];
     var sig_scratch = CgSignatureScratch { args: sig_args, results: sig_results, types: sig_types, bytes: sig_bytes };
@@ -14244,7 +14259,7 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool) {
     }
 }
 fn cg_module_globals(p: Program&, m: CgModule&, out: u8[>..]&) {
-    var count = 5; if m.resolver >= 0 { count = 9; } if m.regions_enabled { count = 12; }
+    var count = 5; if m.resolver >= 0 { count = 9; } if m.regions_enabled { count = if cg_sparse_stacks { 13 } else { 12 }; }
     if m.pool_global >= 0 { count += 1; } wb_u(out, count);
     for index in 0..count {
         // Every global is an address or an address-sized number but the
@@ -14258,6 +14273,7 @@ fn cg_module_globals(p: Program&, m: CgModule&, out: u8[>..]&) {
             if index == 6 || index == 10 { initial = m.stack_limit; }
             if index == 8 { initial = m.region_count; }
             if index == 9 { initial = m.region_table_address; }
+            if cg_sparse_stacks && index == 12 { initial = m.region_meta_address; }
         } else if index == 7 { initial = -1; }
         if global_type == 0x7e { wb_i64(out, initial); } else { wb_i32(out, initial); } wb_byte(out, 0x0b);
     }
@@ -14271,6 +14287,73 @@ fn cg_module_globals(p: Program&, m: CgModule&, out: u8[>..]&) {
 // starts, and after the last where memory ends.
 fn cg_layout_regions(p: Program&, m: CgModule&) {
     if !m.regions_enabled { return; }
+    if cg_sparse_stacks {
+        // Sparse Wasm64 data stacks: each of the R regions gets its own fixed
+        // virtual stride (--wasm-stack-reserve, default 64 MiB), with a 64 KiB
+        // guard gap at the top of each stride (when stride >= 128 KiB).
+        // Per-region metadata [cursor, limit, base, high_water] lives in a
+        // 32-byte-aligned static array `region_meta` in low linear memory,
+        // followed by a zero-initialized `region_guard` array (R u64 words)
+        // for nonlocal-return unwinding.
+        var stride = if p.wasm_stack_reserve > 0 { p.wasm_stack_reserve } else { 67108864 };
+        stride = (stride + 65535) & -65536;
+        let gap: i64 = if stride >= 131072 { 65536 } else { 0 };
+        var table: i64 = 0;
+        if cg_region_stats {
+            m.next_data = cg_align(m.next_data, 8);
+            table = m.next_data;
+            m.next_data = table + ww(m.region_count + 1);
+        }
+        let meta = cg_align(m.next_data, 32);
+        let meta_bytes = m.region_count * 32;
+        let guard_bytes = m.region_count * 8;
+        let guard_end = meta + meta_bytes + guard_bytes;
+        let stack_base = cg_align(guard_end, 16);
+        var stack_bytes = stride / 4;
+        if stack_bytes < 262144 { stack_bytes = stride; }
+        if stack_bytes < 262144 { stack_bytes = 262144; }
+        if stack_bytes > 67108864 { stack_bytes = 67108864; }
+        if m.has_threads && stack_bytes < 4194304 { stack_bytes = 4194304; }
+        m.stack_limit = cg_align(stack_base + stack_bytes, 65536);
+        let max_mem_bytes: i64 = 4294967296 * 65536;
+        if m.stack_limit >= max_mem_bytes || (m.region_count > 0 && stride > (max_mem_bytes - m.stack_limit) / m.region_count) {
+            cg_fail(p, -1, "sparse data stacks exceed 2^48-byte memory64 limit"); return;
+        }
+        let needed_bytes = m.stack_limit + m.region_count * stride;
+        let needed_pages = (needed_bytes + 65535) / 65536;
+        if needed_pages > 4294967296 {
+            cg_fail(p, -1, "sparse data stacks exceed 2^48-byte memory64 limit"); return;
+        }
+        if needed_pages > p.maximum_pages { p.maximum_pages = needed_pages; }
+        if cg_region_stats {
+            var tab_enc: u8[>..] = [];
+            var base = m.stack_limit;
+            for index in 0..m.region_count {
+                for part in 0..8 { wb_byte(tab_enc, base >> (part * 8)); }
+                base += stride;
+            }
+            for part in 0..8 { wb_byte(tab_enc, needed_bytes >> (part * 8)); }
+            let tat = m.data.len; m.data.append(tab_enc);
+            m.segments.push(CgSegment { address: table, start: tat, count: tab_enc.len });
+            m.region_table_address = table;
+        }
+        var meta_enc: u8[>..] = [];
+        for index in 0..m.region_count {
+            let base = m.stack_limit + index * stride;
+            let limit = base + stride - gap;
+            for part in 0..8 { wb_byte(meta_enc, base >> (part * 8)); }
+            for part in 0..8 { wb_byte(meta_enc, limit >> (part * 8)); }
+            for part in 0..8 { wb_byte(meta_enc, base >> (part * 8)); }
+            for part in 0..8 { wb_byte(meta_enc, base >> (part * 8)); }
+        }
+        if meta_enc.len > 0 {
+            let mat = m.data.len; m.data.append(meta_enc);
+            m.segments.push(CgSegment { address: meta, start: mat, count: meta_enc.len });
+        }
+        m.region_meta_address = meta;
+        m.next_data = guard_end;
+        return;
+    }
     m.next_data = cg_align(m.next_data, wa_bytes()); let table = m.next_data;
     let stack_base = cg_align(table + ww(m.region_count + 1), 16); let bytes = p.maximum_pages * 65536;
     if stack_base >= bytes { cg_fail(p, -1, "static data exceeds linear memory limit"); return; }
@@ -14701,7 +14784,11 @@ fn cg_watch_module_hash(p: Program&, m: const CgModule&) -> u64, u64 {
                      (if p.reachable_program { 4 } else { 0 }) | (if m.regions_enabled { 8 } else { 0 }) |
                      (if m.nonlocal_returns { 16 } else { 0 }) | (if m.ordinary_owners { 32 } else { 0 }) |
                      (if m.safe_refs { 64 } else { 0 }) | (if m.omit_publications { 128 } else { 0 }) |
-                     (if p.region_stats { 256 } else { 0 }));
+                     (if p.region_stats { 256 } else { 0 }) | (if p.wasm_sparse_stacks { 512 } else { 0 }));
+    if p.wasm_sparse_stacks {
+        cache_sp_i64(sp, p.wasm_stack_reserve);
+        cache_sp_i64(sp, m.region_meta_address);
+    }
     cache_sp_i64(sp, p.initial_pages);
     cache_sp_i64(sp, p.maximum_pages);
     cache_sp_i64(sp, m.stack_limit); cache_sp_i64(sp, m.thunk_count); cache_sp_i64(sp, m.late_base);
@@ -15439,8 +15526,12 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
     // The checked layout decides the memory: 8-byte pointers are 64-bit
     // memory. Set before anything is collected, laid out or emitted.
     cg_wide = p.pointer_bytes == 8; cg_region_stats = p.region_stats;
+    cg_sparse_stacks = p.wasm_sparse_stacks; cg_sparse_trim = false;
     watch_reused_wasm_bodies = 0;
     if p.diagnostics.len > 0 { return; }
+    if cg_sparse_stacks && !cg_wide {
+        cg_fail(p, -1, "--wasm-sparse-stacks requires --wasm-memory64"); return;
+    }
     if cg_wide {
         // Up to 2^48 bytes; an engine has its own cap (V8: 262,144 pages).
         if p.initial_pages < 1 || p.initial_pages > p.maximum_pages || p.maximum_pages > 4294967296 {
@@ -15636,12 +15727,24 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
     var export_count = 2; for item in m.functions { if (p.nodes[item.node].flags & F_EXPORT) != 0 { export_count++; } }
     // For a host: goose.reserve, which a host appends to a growable byte
     // array with, and, with --wasm-region-stats, the region table's address
-    // and the number of regions, to report what each region held.
+    // and the number of regions, to report what each region held. With
+    // --wasm-sparse-stacks, export goose.region_meta, goose.region_count,
+    // and goose.region_active for OS-level trim_memory() reclamation.
     let region_words = m.regions_enabled && cg_region_stats;
-    if region_words { export_count += 2; } if m.host_reserve >= 0 { export_count += 1; }
+    let sparse_words = m.regions_enabled && cg_sparse_stacks;
+    if sparse_words {
+        export_count += 3;
+        if region_words { export_count += 1; }
+    } else if region_words { export_count += 2; }
+    if m.host_reserve >= 0 { export_count += 1; }
     if m.has_threads { export_count += 2; }
     wb_u(section, export_count); wb_export(section, "memory", 2, 0); wb_export(section, "_start", 0, m.start);
-    if region_words { wb_export(section, "goose.region_table", 3, 9); wb_export(section, "goose.region_count", 3, 8); }
+    if sparse_words {
+        wb_export(section, "goose.region_meta", 3, 12);
+        wb_export(section, "goose.region_count", 3, 8);
+        wb_export(section, "goose.region_active", 3, 3);
+        if region_words { wb_export(section, "goose.region_table", 3, 9); }
+    } else if region_words { wb_export(section, "goose.region_table", 3, 9); wb_export(section, "goose.region_count", 3, 8); }
     if m.host_reserve >= 0 { wb_export(section, "goose.reserve", 0, m.host_reserve); }
     if m.has_threads {
         wb_export(section, "goose.packet_alloc", 0, m.packet_alloc);
@@ -15703,7 +15806,7 @@ struct CgWsMeta {
     next_data: i64 = 1024, stack_limit: i64 = 0, thunk_count: i64 = 0, late_base: i64 = -1,
     region_count: i64 = 0, global_region_count: i64 = 0, regions_enabled: bool = false,
     nonlocal_returns: bool = false, ordinary_owners: bool = false, safe_refs: bool = false, omit_publications: bool = false,
-    region_table_address: i64 = 0, host_reserve: i64 = -1, host_reserve_type: i64 = -1,
+    region_table_address: i64 = 0, region_meta_address: i64 = 0, host_reserve: i64 = -1, host_reserve_type: i64 = -1,
     start: i64 = -1, allocator: i64 = -1, float_wrap: i64 = -1, resolver: i64 = -1, forward_helper: i64 = -1,
     copy_both_helper: i64 = -1, copy_src_helper: i64 = -1, copy_dst_helper: i64 = -1, resolve_slice_helper: i64 = -1,
     header_helper: i64 = -1, prefix_helper: i64 = -1, pool_global: i64 = -1,
@@ -15747,6 +15850,8 @@ var cg_ws_want_capture: bool = false;
 var cg_ws_valid: bool = false;
 var cg_ws_wide: bool = false;
 var cg_ws_region_stats: bool = false;
+var cg_ws_sparse_stacks: bool = false;
+var cg_ws_stack_reserve: i64 = 0;
 var cg_ws_prescan_batch: bool = false;
 var cg_ws_region_ok_initial: bool = false;
 var cg_ws_disk_base_layout: bool = false;
@@ -16000,6 +16105,8 @@ fn cg_ws_finalize_capture(p: const Program&, m: const CgModule&, store: CgWsModu
     cg_ws_clear_pending();
     cg_ws_wide = cg_wide;
     cg_ws_region_stats = cg_region_stats;
+    cg_ws_sparse_stacks = cg_sparse_stacks;
+    cg_ws_stack_reserve = p.wasm_stack_reserve;
     cg_ws_meta.start_binding = m.start_binding; cg_ws_meta.start_binding_count = m.start_binding_count;
     cg_ws_meta.ref_cast_scan = m.ref_cast_scan;
     cg_ws_meta.next_data = m.next_data; cg_ws_meta.stack_limit = m.stack_limit;
@@ -16009,6 +16116,7 @@ fn cg_ws_finalize_capture(p: const Program&, m: const CgModule&, store: CgWsModu
     cg_ws_meta.nonlocal_returns = m.nonlocal_returns; cg_ws_meta.ordinary_owners = m.ordinary_owners;
     cg_ws_meta.safe_refs = m.safe_refs; cg_ws_meta.omit_publications = m.omit_publications;
     cg_ws_meta.region_table_address = m.region_table_address;
+    cg_ws_meta.region_meta_address = m.region_meta_address;
     cg_ws_meta.host_reserve = m.host_reserve; cg_ws_meta.host_reserve_type = m.host_reserve_type;
     cg_ws_meta.start = m.start; cg_ws_meta.allocator = m.allocator; cg_ws_meta.float_wrap = m.float_wrap;
     cg_ws_meta.resolver = m.resolver; cg_ws_meta.forward_helper = m.forward_helper;
@@ -16468,7 +16576,7 @@ fn cg_ws_splice_emit_bodies(p: Program&, store: const CgWsModuleStore&, edited_i
         late_base: cg_ws_meta.late_base, region_count: cg_ws_meta.region_count, global_region_count: cg_ws_meta.global_region_count,
         regions_enabled: cg_ws_meta.regions_enabled, nonlocal_returns: cg_ws_meta.nonlocal_returns,
         ordinary_owners: cg_ws_meta.ordinary_owners, safe_refs: cg_ws_meta.safe_refs, omit_publications: cg_ws_meta.omit_publications,
-        region_table_address: cg_ws_meta.region_table_address, host_reserve: cg_ws_meta.host_reserve, host_reserve_type: cg_ws_meta.host_reserve_type,
+        region_table_address: cg_ws_meta.region_table_address, region_meta_address: cg_ws_meta.region_meta_address, host_reserve: cg_ws_meta.host_reserve, host_reserve_type: cg_ws_meta.host_reserve_type,
         start: cg_ws_meta.start, allocator: cg_ws_meta.allocator, float_wrap: cg_ws_meta.float_wrap,
         resolver: cg_ws_meta.resolver, forward_helper: cg_ws_meta.forward_helper,
         copy_both_helper: cg_ws_meta.copy_both_helper, copy_src_helper: cg_ws_meta.copy_src_helper,
@@ -16798,7 +16906,8 @@ fn cg_ws_try_splice(p: Program&, store: CgWsModuleStore&, edited_fns: const i32[
                     w0_types: i64, w0_nodes: i64, w0_syms: i64,
                     out_path: const u8[:], is_aot: bool, out_buf: u8[>..]&) -> i64 {
     if !cg_ws_valid || p.diagnostics.len > 0 || p.optimization != 0 { return -1; }
-    if (p.pointer_bytes == 8) != cg_ws_wide || p.region_stats != cg_ws_region_stats { return -1; }
+    if (p.pointer_bytes == 8) != cg_ws_wide || p.region_stats != cg_ws_region_stats ||
+       p.wasm_sparse_stacks != cg_ws_sparse_stacks || p.wasm_stack_reserve != cg_ws_stack_reserve { return -1; }
     if any_line_shift {
         if cg_ws_ext_overflow || (sid >= 0 && sid < cg_ws_src_ext_ovf.len && cg_ws_src_ext_ovf[sid] != 0) { return -1; }
         for ext in cg_ws_ext_lines {
@@ -16810,6 +16919,8 @@ fn cg_ws_try_splice(p: Program&, store: CgWsModuleStore&, edited_fns: const i32[
 
     cg_wide = cg_ws_wide;
     cg_region_stats = cg_ws_region_stats;
+    cg_sparse_stacks = cg_ws_sparse_stacks;
+    cg_sparse_trim = cg_ws_sparse_stacks && cg_ws_meta.regions_enabled;
     watch_reused_wasm_bodies = 0;
 
     // Guard 1: unsafe ref casts in new nodes.
@@ -17428,7 +17539,7 @@ fn cg_region_relative(p: Program&, m: CgModule&, f: CgBody&, id: i64, header: i6
     let top = cg_write_uleb(p, f, start, encoded); cg_region_publish(f, header, top); return start;
 }
 fn cg_validate_region_array(p: Program&, m: CgModule&, f: CgBody&, id: i64, header: i64, node: i64) {
-    cg_owner_read_base(p, m, f, header, node); let base = cg_save(f, wa()); cg_get(f, header); wc_load(f.code, 2); let limit = cg_save(f, wa());
+    cg_owner_read_base(p, m, f, header, node); let base = cg_save(f, wa()); cg_region_bound(m, f, header); let limit = cg_save(f, wa());
     cg_get(f, base); cg_get(f, limit); wa_op(f.code, 0x4b); cg_trap_if(p, m, f, node, "array image exceeds data region");
     cg_owner_read_length(p, m, f, header, node); let count = cg_save(f, wa()); var extent = count;
     if p.types[id].array_kind == A_LIMITED {
@@ -17473,7 +17584,7 @@ fn cg_finish_value_array(p: Program&, m: CgModule&, f: CgBody&, source: i64, des
     if image && p.types[id].length_storage == 0 { cg_get(f, count); wa_extend(f.code); let wide = cg_save(f, 0x7e); prefix = cg_uleb_width(p, f, wide); }
     else { if image { width = p.types[id].length_storage; } wa_const(f.code, width); prefix = cg_save(f, wa()); }
     cg_get(f, anchor); wa_extend(f.code); cg_get(f, prefix); wa_extend(f.code); wb_byte(f.code, 0x7c); cg_get(f, bytes); wa_extend(f.code); wb_byte(f.code, 0x7c); let end64 = cg_save(f, 0x7e);
-    cg_get(f, end64); cg_get(f, header); wc_load(f.code, 2); wa_extend(f.code); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "data region exhausted");
+    cg_get(f, end64); cg_region_bound(m, f, header); wa_extend(f.code); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "data region exhausted");
     cg_get(f, end64); wa_wrap(f.code); let top = cg_save(f, wa()); cg_ensure_memory(p, m, f, top, node);
     cg_get(f, anchor); cg_get(f, prefix); wa_op(f.code, 0x6a); let pointer = cg_save(f, wa());
     cg_get(f, pointer); cg_get(f, elements); cg_get(f, bytes); wb_copy(f.code);
@@ -17497,7 +17608,7 @@ fn cg_finish_region_array(p: Program&, m: CgModule&, f: CgBody&, original: i64, 
             cg_get(f, original); wc_load(f.code, 4); cg_set(f, anchor); cg_end(f);
         }
         cg_get(f, start); cg_get(f, anchor); wa_op(f.code, 0x49); cg_get(f, start); cg_get(f, finish); wa_op(f.code, 0x4b); wb_byte(f.code, 0x72);
-        cg_get(f, finish); cg_get(f, original); wc_load(f.code, 2); wa_op(f.code, 0x4b); wb_byte(f.code, 0x72); cg_trap_if(p, m, f, node, "invalid array image landing span");
+        cg_get(f, finish); cg_region_bound(m, f, original); wa_op(f.code, 0x4b); wb_byte(f.code, 0x72); cg_trap_if(p, m, f, node, "invalid array image landing span");
         cg_get(f, finish); cg_get(f, start); wa_op(f.code, 0x6b); let bytes = cg_save(f, wa());
         if !image {
             let element = p.types[id].element;
@@ -17548,7 +17659,7 @@ fn cg_finish_enum(p: Program&, m: CgModule&, f: CgBody&, id: i64, owner: i64, st
         cg_get(f, owner); wc_load(f.code, 0); let base = cg_save(f, wa()); let finish = cg_region_cursor(f, owner);
         cg_get(f, finish); cg_get(f, start); wa_op(f.code, 0x6b); let bytes = cg_save(f, wa());
         cg_get(f, base); wa_extend(f.code); cg_get(f, bytes); wa_extend(f.code); wb_byte(f.code, 0x7c); let top64 = cg_save(f, 0x7e);
-        cg_get(f, start); cg_get(f, finish); wa_op(f.code, 0x4b); cg_get(f, top64); cg_get(f, owner); wc_load(f.code, 2); wa_extend(f.code); wb_byte(f.code, 0x56); wb_byte(f.code, 0x72); cg_trap_if(p, m, f, node, "invalid enum image landing span");
+        cg_get(f, start); cg_get(f, finish); wa_op(f.code, 0x4b); cg_get(f, top64); cg_region_bound(m, f, owner); wa_extend(f.code); wb_byte(f.code, 0x56); wb_byte(f.code, 0x72); cg_trap_if(p, m, f, node, "invalid enum image landing span");
         cg_get(f, top64); wa_wrap(f.code); let top = cg_save(f, wa()); cg_ensure_memory(p, m, f, top, node);
         cg_get(f, base); cg_get(f, start); cg_get(f, bytes); wb_copy(f.code); cg_region_publish(f, owner, top);
     }
@@ -17749,7 +17860,7 @@ fn cg_finish_record_image(p: Program&, m: CgModule&, f: CgBody&, id: i64, owner:
         let base = cg_record_physical_base(p, m, f, id, owner, node); let finish = cg_region_cursor(f, header);
         cg_get(f, finish); cg_get(f, start); wa_op(f.code, 0x6b); let bytes = cg_save(f, wa());
         cg_get(f, base); wa_extend(f.code); cg_get(f, bytes); wa_extend(f.code); wb_byte(f.code, 0x7c); let top64 = cg_save(f, 0x7e);
-        cg_get(f, start); cg_get(f, finish); wa_op(f.code, 0x4b); cg_get(f, top64); cg_get(f, header); wc_load(f.code, 2); wa_extend(f.code); wb_byte(f.code, 0x56); wb_byte(f.code, 0x72); cg_trap_if(p, m, f, node, "invalid record image landing span");
+        cg_get(f, start); cg_get(f, finish); wa_op(f.code, 0x4b); cg_get(f, top64); cg_region_bound(m, f, header); wa_extend(f.code); wb_byte(f.code, 0x56); wb_byte(f.code, 0x72); cg_trap_if(p, m, f, node, "invalid record image landing span");
         cg_get(f, top64); wa_wrap(f.code); let top = cg_save(f, wa()); cg_ensure_memory(p, m, f, top, node);
         cg_get(f, base); cg_get(f, start); cg_get(f, bytes); wb_copy(f.code); cg_region_publish(f, header, top);
     }
@@ -18110,9 +18221,54 @@ fn cg_region_header(p: Program&, f: CgBody&, id: i64, owner: i64) -> i64 {
     }
     cg_get(f, owner); wa_add(f.code, offset); return cg_save(f, wa());
 }
+// Leaves the region's upper address bound on the Wasm stack.
+// In fixed-region mode, header word 2 IS the upper bound (end - 4w).
+// In sparse-stack mode, header word 2 is normally a static region_meta slot
+// in [region_meta, region_meta + region_count * 32) whose word 1 holds limit;
+// scratch/unpacked byte-record controls store a direct end address in word 2.
+fn cg_region_bound(m: CgModule&, f: CgBody&, header: i64) {
+    if !cg_sparse_stacks || !m.regions_enabled {
+        cg_get(f, header); wc_load(f.code, 2);
+        return;
+    }
+    cg_get(f, header); wc_load(f.code, 2); let w2 = cg_save(f, wa());
+    cg_get(f, w2); wb_op(f.code, 0x23, 12); wa_op(f.code, 0x6b);
+    wb_op(f.code, 0x23, 8); wa_from_i32(f.code); wa_const(f.code, 5); wa_op(f.code, 0x74);
+    wa_op(f.code, 0x49);
+    cg_begin(f, 0x04, wa());
+    cg_get(f, w2); wa_load(f.code, ww(1));
+    cg_control(f, 0x05);
+    cg_get(f, w2);
+    cg_end(f);
+}
+fn cg_region_guard_load(f: CgBody&, slot: i64) {
+    if !cg_sparse_stacks {
+        cg_get(f, slot); wa_load(f.code, ww(1));
+        return;
+    }
+    wb_op(f.code, 0x23, 12);
+    wb_op(f.code, 0x23, 8); wa_from_i32(f.code); wa_const(f.code, 5); wa_op(f.code, 0x74); wa_op(f.code, 0x6a);
+    cg_get(f, slot); wb_op(f.code, 0x23, 12); wa_op(f.code, 0x6b); wa_const(f.code, 2); wa_op(f.code, 0x76); wa_op(f.code, 0x6a);
+    wa_load(f.code, 0);
+}
+fn cg_region_guard_store(f: CgBody&, slot: i64, value_local: i64) {
+    if !cg_sparse_stacks {
+        cg_get(f, slot);
+        if value_local >= 0 { cg_get(f, value_local); } else { wa_const(f.code, 0); }
+        wa_store(f.code, ww(1));
+        return;
+    }
+    wb_op(f.code, 0x23, 12);
+    wb_op(f.code, 0x23, 8); wa_from_i32(f.code); wa_const(f.code, 5); wa_op(f.code, 0x74); wa_op(f.code, 0x6a);
+    cg_get(f, slot); wb_op(f.code, 0x23, 12); wa_op(f.code, 0x6b); wa_const(f.code, 2); wa_op(f.code, 0x76); wa_op(f.code, 0x6a);
+    if value_local >= 0 { cg_get(f, value_local); } else { wa_const(f.code, 0); }
+    wa_store(f.code, 0);
+}
 // A region ends in four address-sized words: its cursor, its in-flight
 // nonlocal return guard, its start and its high-water mark (kept with
 // --wasm-region-stats, staying at end-2w and end-1w for hosts).
+// With --wasm-sparse-stacks, each region's 4 words [cursor, limit, base, high_water]
+// live in low static memory (`region_meta`, global 12) instead of at `end - 4w`.
 fn cg_region_cursor_slot(f: CgBody&, header: i64) -> i64 {
     cg_get(f, header); wc_load(f.code, 2); return cg_save(f, wa());
 }
@@ -18129,8 +18285,28 @@ fn cg_region_publish_at(f: CgBody&, slot: i64, top: i64) {
 fn cg_region_publish(f: CgBody&, header: i64, top: i64) {
     let slot = cg_region_cursor_slot(f, header);
     cg_region_publish_at(f, slot, top);
+    if cg_sparse_stacks && !cg_region_stats {
+        cg_get(f, top); cg_get(f, slot); wa_load(f.code, ww(3)); wa_op(f.code, 0x4b); cg_begin(f, 0x04, 0x40);
+        cg_get(f, slot); cg_get(f, top); wa_store(f.code, ww(3)); cg_end(f);
+    }
 }
 fn cg_region_reserve_at(p: Program&, m: CgModule&, f: CgBody&, header: i64, bytes: i64, node: i64) -> CgReserved {
+    if cg_sparse_stacks {
+        let slot = cg_region_cursor_slot(f, header);
+        cg_get(f, slot); wa_load(f.code, 0); let cursor = cg_save(f, wa());
+        cg_get(f, slot); wa_load(f.code, ww(1)); let bound = cg_save(f, wa());
+        // Combined bounds check: cursor < base || cursor > bound || bytes > (bound - cursor).
+        cg_get(f, cursor); cg_get(f, slot); wa_load(f.code, ww(2)); wa_op(f.code, 0x49);
+        cg_get(f, cursor); cg_get(f, bound); wa_op(f.code, 0x4b); wb_byte(f.code, 0x72);
+        cg_get(f, bytes); cg_get(f, bound); cg_get(f, cursor); wa_op(f.code, 0x6b); wa_extend(f.code); wb_byte(f.code, 0x56); wb_byte(f.code, 0x72);
+        cg_trap_if(p, m, f, node, "data stack overflow");
+        cg_get(f, cursor); cg_get(f, bytes); wa_wrap(f.code); wa_op(f.code, 0x6a); let top = cg_save(f, wa());
+        // Track high_water for OS trim_memory() and grow memory ONLY up to top (not end).
+        cg_get(f, top); cg_get(f, slot); wa_load(f.code, ww(3)); wa_op(f.code, 0x4b); cg_begin(f, 0x04, 0x40);
+        cg_get(f, slot); cg_get(f, top); wa_store(f.code, ww(3)); cg_end(f);
+        cg_ensure_memory(p, m, f, top, node);
+        return CgReserved { cursor: cursor, limit: slot, top: top };
+    }
     let limit = cg_region_cursor_slot(f, header);
     cg_get(f, limit); wa_load(f.code, 0); let cursor = cg_save(f, wa());
     // One combined bounds check: cursor < base || cursor > limit || bytes > (limit - cursor).
@@ -18162,6 +18338,20 @@ fn cg_region_open(p: Program&, m: CgModule&, f: CgBody&, header: i64, global_reg
         cg_ensure_region_mark(f);
         cg_get(f, region); wb_i32(f.code, 1); wb_byte(f.code, 0x6a); wb_op(f.code, 0x24, 3);
         f.acquisitions++; f.region_live += 1; if f.region_live > f.region_peak { f.region_peak = f.region_live; }
+    }
+    if cg_sparse_stacks {
+        // Static metadata slot lives in low linear memory (global 12 + region * 32).
+        // Zero memory.grow on open; preserve high_water across reopens until trim_memory().
+        wb_op(f.code, 0x23, 12);
+        cg_get(f, region); wa_from_i32(f.code); wa_const(f.code, 5); wa_op(f.code, 0x74); wa_op(f.code, 0x6a);
+        let slot = cg_save(f, wa());
+        cg_get(f, slot); wa_load(f.code, ww(2)); let base = cg_save(f, wa());
+        cg_get(f, header); cg_clear_bytes(p, f, wc_bytes());
+        cg_get(f, header); cg_get(f, base); wc_store(f.code, 0);
+        cg_get(f, header); cg_get(f, slot); wc_store(f.code, 2);
+        cg_get(f, slot); cg_get(f, base); wa_store(f.code, 0);
+        if m.nonlocal_returns { cg_region_guard_store(f, slot, -1); }
+        return base;
     }
     // The region table (global 9) holds where each region starts, and after
     // the last where memory ends. The region's own four words end it.
@@ -18262,7 +18452,7 @@ fn cg_patch_uleb_length(p: Program&, m: CgModule&, f: CgBody&, header: i64, coun
     cg_get(f, image); cg_get(f, previous); wa_op(f.code, 0x6a); let source = cg_save(f, wa()); let finish = cg_region_cursor(f, header);
     cg_get(f, finish); cg_get(f, source); wa_op(f.code, 0x49); cg_trap_if(p, m, f, node, "invalid ULEB construction suffix");
     cg_get(f, finish); wa_extend(f.code); cg_get(f, width); wa_extend(f.code); wb_byte(f.code, 0x7c); cg_get(f, previous); wa_extend(f.code); wb_byte(f.code, 0x7d); let end = cg_save(f, 0x7e);
-    cg_get(f, end); cg_get(f, header); wc_load(f.code, 2); wa_extend(f.code); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "data region exhausted");
+    cg_get(f, end); cg_region_bound(m, f, header); wa_extend(f.code); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "data region exhausted");
     cg_get(f, end); wa_wrap(f.code); let top = cg_save(f, wa()); cg_ensure_memory(p, m, f, top, node);
     cg_get(f, image); cg_get(f, width); wa_op(f.code, 0x6a); let destination = cg_save(f, wa());
     cg_get(f, destination); cg_get(f, source); cg_get(f, finish); cg_get(f, source); wa_op(f.code, 0x6b); wb_copy(f.code); cg_write_uleb(p, f, image, value);
@@ -18733,7 +18923,7 @@ fn cg_byte_field(p: Program&, m: CgModule&, f: CgBody&, id: i64, header: i64, wa
             let bytes = if (n.flags & F_PAD) != 0 { node_layout_aux(p, field, n.aux) } else { cg_size(p, n.type_id) };
             cg_get(f, cursor); wa_const(f.code, bytes); wa_op(f.code, 0x6a); cg_set(f, cursor);
         }
-        cg_get(f, cursor); cg_get(f, header); wc_load(f.code, 2); wa_op(f.code, 0x4b);
+        cg_get(f, cursor); cg_region_bound(m, f, header); wa_op(f.code, 0x4b);
         cg_trap_if(p, m, f, node, "byte-record field exceeds data region");
         field = n.next;
     }
@@ -18891,7 +19081,7 @@ recursive fn cg_enum_image_bytes(p: Program&, m: CgModule&, f: CgBody&, id: i64,
     cg_abort(p, m, f, node, "invalid enum tag"); cg_end(f);
     if m.regions_enabled {
         cg_get(f, owner); wc_load(f.code, 0); wa_extend(f.code); cg_get(f, result); wa_extend(f.code); wb_byte(f.code, 0x7c); let end = cg_save(f, 0x7e);
-        cg_get(f, end); cg_get(f, owner); wc_load(f.code, 2); wa_extend(f.code); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "enum image exceeds data region");
+        cg_get(f, end); cg_region_bound(m, f, owner); wa_extend(f.code); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "enum image exceeds data region");
         cg_get(f, end); wa_wrap(f.code); let top = cg_save(f, wa()); cg_ensure_memory(p, m, f, top, node);
     }
     return result;

@@ -1,0 +1,1176 @@
+{
+  "schema": "goose-datastack-experiment-v1",
+  "candidate_label": "Sparse Wasm64 + madvise",
+  "candidate_flags": [
+    "--wasm-sparse-stacks",
+    "--wasm-stack-reserve",
+    "16M"
+  ],
+  "budget_pages": 256,
+  "budget_mib": 16.0,
+  "roomy_pages": 4096,
+  "samples": 5,
+  "widths": [
+    64
+  ],
+  "engines": [
+    "v8",
+    "wasmtime",
+    "wtime-aot"
+  ],
+  "host": {
+    "platform": "Linux-7.3.9-1-cachyos-x86_64-with-glibc2.44",
+    "machine": "x86_64",
+    "cpu_count": 16
+  },
+  "workloads": {
+    "live_aliases": {
+      "source": "live_aliases.goose",
+      "expected_sha256": "88bbc9b4fbfb55c99cde812e28e986ca02da609b8ba189e79e5ad023bbe259cb",
+      "widths": {
+        "64": {
+          "baseline_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 33.1,
+            "wasm_bytes": 15981,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/live_aliases.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR4-Sparse-Wasm64-Engineer-self-9fabd3e6/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-sparse-stacks/wasm/live_aliases.base.w64.wasm",
+              "--wasm-memory64"
+            ]
+          },
+          "candidate_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 39.96,
+            "wasm_bytes": 16445,
+            "stderr": "",
+            "cmd": [
+              "build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/live_aliases.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR4-Sparse-Wasm64-Engineer-self-9fabd3e6/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-sparse-stacks/wasm/live_aliases.cand.w64.wasm",
+              "--wasm-memory64",
+              "--wasm-sparse-stacks",
+              "--wasm-stack-reserve",
+              "16M"
+            ]
+          },
+          "grown_mib": {
+            "baseline_budget": null,
+            "baseline_roomy": 256.0,
+            "candidate_budget": 36.62
+          },
+          "engines": {
+            "v8": {
+              "baseline_budget": {
+                "ok": false,
+                "count": 1,
+                "error": "goose runtime error: data region exhausted (line 15)"
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 40.35,
+                "start_ms_min": 37.568,
+                "start_ms_max": 79.389,
+                "start_ms_mad": 1.922,
+                "engine_total_ms_median": 42.227,
+                "wall_ms_median": 187.246,
+                "max_rss_mib_median": 76.07
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 41.652,
+                "start_ms_min": 34.416,
+                "start_ms_max": 53.216,
+                "start_ms_mad": 7.236,
+                "engine_total_ms_median": 42.823,
+                "wall_ms_median": 143.549,
+                "max_rss_mib_median": 73.76
+              }
+            },
+            "wasmtime": {
+              "baseline_budget": {
+                "ok": false,
+                "count": 1,
+                "error": "goose runtime error: data region exhausted (line 15)"
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 15.836,
+                "start_ms_min": 13.095,
+                "start_ms_max": 39.376,
+                "start_ms_mad": 2.741,
+                "engine_total_ms_median": 44.543,
+                "wall_ms_median": 54.812,
+                "max_rss_mib_median": 27.16
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 24.052,
+                "start_ms_min": 18.571,
+                "start_ms_max": 44.685,
+                "start_ms_mad": 5.481,
+                "engine_total_ms_median": 45.891,
+                "wall_ms_median": 78.319,
+                "max_rss_mib_median": 25.28
+              }
+            },
+            "wtime-aot": {
+              "baseline_budget": {
+                "ok": false,
+                "count": 1,
+                "error": "goose runtime error: data region exhausted (line 15)"
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 29.63,
+                "start_ms_min": 25.137,
+                "start_ms_max": 38.163,
+                "start_ms_mad": 3.592,
+                "engine_total_ms_median": 47.593,
+                "wall_ms_median": 52.979,
+                "max_rss_mib_median": 22.35
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 37.303,
+                "start_ms_min": 24.645,
+                "start_ms_max": 41.584,
+                "start_ms_mad": 4.281,
+                "engine_total_ms_median": 54.29,
+                "wall_ms_median": 59.026,
+                "max_rss_mib_median": 21.66
+              }
+            }
+          }
+        }
+      }
+    },
+    "asymmetric_skew": {
+      "source": "asymmetric_skew.goose",
+      "expected_sha256": "239484ae87b9c7451474c9094e41a77bacc29cc2be9695c4643096f57365b858",
+      "widths": {
+        "64": {
+          "baseline_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 18.43,
+            "wasm_bytes": 9354,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/asymmetric_skew.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR4-Sparse-Wasm64-Engineer-self-9fabd3e6/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-sparse-stacks/wasm/asymmetric_skew.base.w64.wasm",
+              "--wasm-memory64"
+            ]
+          },
+          "candidate_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 13.6,
+            "wasm_bytes": 9767,
+            "stderr": "",
+            "cmd": [
+              "build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/asymmetric_skew.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR4-Sparse-Wasm64-Engineer-self-9fabd3e6/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-sparse-stacks/wasm/asymmetric_skew.cand.w64.wasm",
+              "--wasm-memory64",
+              "--wasm-sparse-stacks",
+              "--wasm-stack-reserve",
+              "16M"
+            ]
+          },
+          "grown_mib": {
+            "baseline_budget": null,
+            "baseline_roomy": 256.0,
+            "candidate_budget": 244.12
+          },
+          "engines": {
+            "v8": {
+              "baseline_budget": {
+                "ok": false,
+                "count": 1,
+                "error": "goose runtime error: data region exhausted (line 17)"
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 33.98,
+                "start_ms_min": 25.777,
+                "start_ms_max": 61.437,
+                "start_ms_mad": 4.219,
+                "engine_total_ms_median": 34.692,
+                "wall_ms_median": 169.929,
+                "max_rss_mib_median": 77.11
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 51.995,
+                "start_ms_min": 41.256,
+                "start_ms_max": 73.735,
+                "start_ms_mad": 1.989,
+                "engine_total_ms_median": 52.513,
+                "wall_ms_median": 197.384,
+                "max_rss_mib_median": 102.34
+              }
+            },
+            "wasmtime": {
+              "baseline_budget": {
+                "ok": false,
+                "count": 1,
+                "error": "goose runtime error: data region exhausted (line 17)"
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 20.665,
+                "start_ms_min": 12.913,
+                "start_ms_max": 40.546,
+                "start_ms_mad": 6.682,
+                "engine_total_ms_median": 71.601,
+                "wall_ms_median": 83.073,
+                "max_rss_mib_median": 28.86
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 29.223,
+                "start_ms_min": 18.506,
+                "start_ms_max": 47.832,
+                "start_ms_mad": 9.426,
+                "engine_total_ms_median": 82.351,
+                "wall_ms_median": 94.848,
+                "max_rss_mib_median": 55.33
+              }
+            },
+            "wtime-aot": {
+              "baseline_budget": {
+                "ok": false,
+                "count": 1,
+                "error": "goose runtime error: data region exhausted (line 17)"
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 18.864,
+                "start_ms_min": 13.134,
+                "start_ms_max": 30.047,
+                "start_ms_mad": 4.468,
+                "engine_total_ms_median": 43.452,
+                "wall_ms_median": 49.705,
+                "max_rss_mib_median": 23.85
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 24.373,
+                "start_ms_min": 16.802,
+                "start_ms_max": 42.21,
+                "start_ms_mad": 7.571,
+                "engine_total_ms_median": 47.081,
+                "wall_ms_median": 57.12,
+                "max_rss_mib_median": 49.66
+              }
+            }
+          }
+        }
+      }
+    },
+    "lockstep_growth": {
+      "source": "lockstep_growth.goose",
+      "expected_sha256": "5d1d4233006f214c25406e3704ae6d96ebd1f83835c6ddf9c771e745ca86695e",
+      "widths": {
+        "64": {
+          "baseline_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 23.31,
+            "wasm_bytes": 3012,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/lockstep_growth.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR4-Sparse-Wasm64-Engineer-self-9fabd3e6/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-sparse-stacks/wasm/lockstep_growth.base.w64.wasm",
+              "--wasm-memory64"
+            ]
+          },
+          "candidate_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 13.08,
+            "wasm_bytes": 3159,
+            "stderr": "",
+            "cmd": [
+              "build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/lockstep_growth.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR4-Sparse-Wasm64-Engineer-self-9fabd3e6/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-sparse-stacks/wasm/lockstep_growth.cand.w64.wasm",
+              "--wasm-memory64",
+              "--wasm-sparse-stacks",
+              "--wasm-stack-reserve",
+              "16M"
+            ]
+          },
+          "grown_mib": {
+            "baseline_budget": 16.0,
+            "baseline_roomy": 256.0,
+            "candidate_budget": 54.06
+          },
+          "engines": {
+            "v8": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 40.833,
+                "start_ms_min": 22.514,
+                "start_ms_max": 64.954,
+                "start_ms_mad": 10.799,
+                "engine_total_ms_median": 41.399,
+                "wall_ms_median": 216.587,
+                "max_rss_mib_median": 73.62
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 37.444,
+                "start_ms_min": 25.212,
+                "start_ms_max": 58.105,
+                "start_ms_mad": 4.174,
+                "engine_total_ms_median": 41.957,
+                "wall_ms_median": 185.034,
+                "max_rss_mib_median": 77.16
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 58.089,
+                "start_ms_min": 42.874,
+                "start_ms_max": 66.295,
+                "start_ms_mad": 8.205,
+                "engine_total_ms_median": 60.86,
+                "wall_ms_median": 185.557,
+                "max_rss_mib_median": 75.9
+              }
+            },
+            "wasmtime": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 16.972,
+                "start_ms_min": 15.501,
+                "start_ms_max": 19.886,
+                "start_ms_mad": 1.393,
+                "engine_total_ms_median": 43.134,
+                "wall_ms_median": 54.904,
+                "max_rss_mib_median": 24.75
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 16.225,
+                "start_ms_min": 11.295,
+                "start_ms_max": 20.901,
+                "start_ms_mad": 2.747,
+                "engine_total_ms_median": 36.391,
+                "wall_ms_median": 44.937,
+                "max_rss_mib_median": 28.6
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 29.358,
+                "start_ms_min": 16.3,
+                "start_ms_max": 32.69,
+                "start_ms_mad": 3.332,
+                "engine_total_ms_median": 40.357,
+                "wall_ms_median": 56.031,
+                "max_rss_mib_median": 27.25
+              }
+            },
+            "wtime-aot": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 19.47,
+                "start_ms_min": 10.353,
+                "start_ms_max": 23.224,
+                "start_ms_mad": 3.755,
+                "engine_total_ms_median": 37.05,
+                "wall_ms_median": 40.349,
+                "max_rss_mib_median": 21.66
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 14.484,
+                "start_ms_min": 10.346,
+                "start_ms_max": 19.487,
+                "start_ms_mad": 3.114,
+                "engine_total_ms_median": 27.643,
+                "wall_ms_median": 33.385,
+                "max_rss_mib_median": 23.88
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 14.554,
+                "start_ms_min": 11.771,
+                "start_ms_max": 18.915,
+                "start_ms_mad": 1.639,
+                "engine_total_ms_median": 29.852,
+                "wall_ms_median": 37.708,
+                "max_rss_mib_median": 22.52
+              }
+            }
+          }
+        }
+      }
+    },
+    "sort_throughput": {
+      "source": "sort_throughput.goose",
+      "expected_sha256": "7834dcc57e3db397c1883b4d4c93d286acbc6922cdcbf6c8841f8d30c5cc4e34",
+      "widths": {
+        "64": {
+          "baseline_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 12.38,
+            "wasm_bytes": 15514,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/sort_throughput.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR4-Sparse-Wasm64-Engineer-self-9fabd3e6/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-sparse-stacks/wasm/sort_throughput.base.w64.wasm",
+              "--wasm-memory64"
+            ]
+          },
+          "candidate_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 22.58,
+            "wasm_bytes": 15616,
+            "stderr": "",
+            "cmd": [
+              "build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/sort_throughput.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR4-Sparse-Wasm64-Engineer-self-9fabd3e6/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-sparse-stacks/wasm/sort_throughput.cand.w64.wasm",
+              "--wasm-memory64",
+              "--wasm-sparse-stacks",
+              "--wasm-stack-reserve",
+              "16M"
+            ]
+          },
+          "grown_mib": {
+            "baseline_budget": 16.0,
+            "baseline_roomy": 256.0,
+            "candidate_budget": 22.0
+          },
+          "engines": {
+            "v8": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 80.756,
+                "start_ms_min": 59.021,
+                "start_ms_max": 122.231,
+                "start_ms_mad": 19.229,
+                "engine_total_ms_median": 81.37,
+                "wall_ms_median": 232.421,
+                "max_rss_mib_median": 72.68
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 98.115,
+                "start_ms_min": 52.757,
+                "start_ms_max": 115.878,
+                "start_ms_mad": 11.551,
+                "engine_total_ms_median": 98.653,
+                "wall_ms_median": 222.326,
+                "max_rss_mib_median": 72.56
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 95.581,
+                "start_ms_min": 80.626,
+                "start_ms_max": 149.206,
+                "start_ms_mad": 14.955,
+                "engine_total_ms_median": 98.417,
+                "wall_ms_median": 237.817,
+                "max_rss_mib_median": 66.72
+              }
+            },
+            "wasmtime": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 135.043,
+                "start_ms_min": 62.617,
+                "start_ms_max": 160.019,
+                "start_ms_mad": 24.975,
+                "engine_total_ms_median": 169.717,
+                "wall_ms_median": 183.216,
+                "max_rss_mib_median": 22.78
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 133.327,
+                "start_ms_min": 59.715,
+                "start_ms_max": 190.539,
+                "start_ms_mad": 48.806,
+                "engine_total_ms_median": 166.446,
+                "wall_ms_median": 178.353,
+                "max_rss_mib_median": 22.86
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 106.249,
+                "start_ms_min": 102.426,
+                "start_ms_max": 187.61,
+                "start_ms_mad": 3.823,
+                "engine_total_ms_median": 144.203,
+                "wall_ms_median": 157.9,
+                "max_rss_mib_median": 21.78
+              }
+            },
+            "wtime-aot": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 150.619,
+                "start_ms_min": 130.684,
+                "start_ms_max": 167.755,
+                "start_ms_mad": 11.25,
+                "engine_total_ms_median": 181.35,
+                "wall_ms_median": 189.8,
+                "max_rss_mib_median": 21.78
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 122.875,
+                "start_ms_min": 112.225,
+                "start_ms_max": 187.166,
+                "start_ms_mad": 10.65,
+                "engine_total_ms_median": 152.673,
+                "wall_ms_median": 166.517,
+                "max_rss_mib_median": 21.78
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 143.994,
+                "start_ms_min": 62.554,
+                "start_ms_max": 171.696,
+                "start_ms_mad": 27.702,
+                "engine_total_ms_median": 167.199,
+                "wall_ms_median": 176.06,
+                "max_rss_mib_median": 21.78
+              }
+            }
+          }
+        }
+      }
+    },
+    "scope_churn": {
+      "source": "scope_churn.goose",
+      "expected_sha256": "ebe48f42e248d62118a029e5f65926df0881162e3d015902695ce9b9e4bfe19e",
+      "widths": {
+        "64": {
+          "baseline_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 34.82,
+            "wasm_bytes": 14480,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/scope_churn.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR4-Sparse-Wasm64-Engineer-self-9fabd3e6/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-sparse-stacks/wasm/scope_churn.base.w64.wasm",
+              "--wasm-memory64"
+            ]
+          },
+          "candidate_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 14.34,
+            "wasm_bytes": 16109,
+            "stderr": "",
+            "cmd": [
+              "build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/scope_churn.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR4-Sparse-Wasm64-Engineer-self-9fabd3e6/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-sparse-stacks/wasm/scope_churn.cand.w64.wasm",
+              "--wasm-memory64",
+              "--wasm-sparse-stacks",
+              "--wasm-stack-reserve",
+              "16M"
+            ]
+          },
+          "grown_mib": {
+            "baseline_budget": 16.0,
+            "baseline_roomy": 256.0,
+            "candidate_budget": 37.06
+          },
+          "engines": {
+            "v8": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 584.642,
+                "start_ms_min": 281.711,
+                "start_ms_max": 708.419,
+                "start_ms_mad": 123.777,
+                "engine_total_ms_median": 588.683,
+                "wall_ms_median": 829.64,
+                "max_rss_mib_median": 65.66
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 545.9,
+                "start_ms_min": 525.725,
+                "start_ms_max": 643.104,
+                "start_ms_mad": 20.175,
+                "engine_total_ms_median": 550.737,
+                "wall_ms_median": 806.809,
+                "max_rss_mib_median": 65.62
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 644.151,
+                "start_ms_min": 508.806,
+                "start_ms_max": 683.002,
+                "start_ms_mad": 31.976,
+                "engine_total_ms_median": 644.824,
+                "wall_ms_median": 884.248,
+                "max_rss_mib_median": 63.77
+              }
+            },
+            "wasmtime": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 283.792,
+                "start_ms_min": 228.051,
+                "start_ms_max": 345.924,
+                "start_ms_mad": 16.598,
+                "engine_total_ms_median": 318.577,
+                "wall_ms_median": 331.248,
+                "max_rss_mib_median": 21.78
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 257.213,
+                "start_ms_min": 165.831,
+                "start_ms_max": 296.916,
+                "start_ms_mad": 25.489,
+                "engine_total_ms_median": 277.74,
+                "wall_ms_median": 284.981,
+                "max_rss_mib_median": 21.78
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 371.681,
+                "start_ms_min": 313.831,
+                "start_ms_max": 442.182,
+                "start_ms_mad": 26.351,
+                "engine_total_ms_median": 413.228,
+                "wall_ms_median": 428.484,
+                "max_rss_mib_median": 21.78
+              }
+            },
+            "wtime-aot": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 211.742,
+                "start_ms_min": 131.599,
+                "start_ms_max": 262.655,
+                "start_ms_mad": 34.594,
+                "engine_total_ms_median": 235.198,
+                "wall_ms_median": 243.31,
+                "max_rss_mib_median": 21.78
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 162.343,
+                "start_ms_min": 105.892,
+                "start_ms_max": 220.489,
+                "start_ms_mad": 19.512,
+                "engine_total_ms_median": 185.723,
+                "wall_ms_median": 200.341,
+                "max_rss_mib_median": 21.78
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 307.209,
+                "start_ms_min": 159.709,
+                "start_ms_max": 366.833,
+                "start_ms_mad": 59.624,
+                "engine_total_ms_median": 330.025,
+                "wall_ms_median": 361.704,
+                "max_rss_mib_median": 21.78
+              }
+            }
+          }
+        }
+      }
+    },
+    "sorting": {
+      "source": "sorting.goose",
+      "expected_sha256": "cfed1a4061c2db639e7fad2c677cf6444b96d4a42740426746e34d1bd1be9341",
+      "widths": {
+        "64": {
+          "baseline_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 80.47,
+            "wasm_bytes": 76871,
+            "stderr": "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR4-Sparse-Wasm64-Engineer-self-9fabd3e6/examples/sorting.goose:47:5: warning: copy_into is deprecated: use copy_from\n  47 |     copy_into(xs, tmp[..xs.len]);\n     |     ^~~~~~~~~",
+            "cmd": [
+              "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR4-Sparse-Wasm64-Engineer-self-9fabd3e6/examples/sorting.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR4-Sparse-Wasm64-Engineer-self-9fabd3e6/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-sparse-stacks/wasm/sorting.base.w64.wasm",
+              "--wasm-memory64"
+            ]
+          },
+          "candidate_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 69.38,
+            "wasm_bytes": 77959,
+            "stderr": "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR4-Sparse-Wasm64-Engineer-self-9fabd3e6/examples/sorting.goose:47:5: warning: copy_into is deprecated: use copy_from\n  47 |     copy_into(xs, tmp[..xs.len]);\n     |     ^~~~~~~~~",
+            "cmd": [
+              "build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR4-Sparse-Wasm64-Engineer-self-9fabd3e6/examples/sorting.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR4-Sparse-Wasm64-Engineer-self-9fabd3e6/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-sparse-stacks/wasm/sorting.cand.w64.wasm",
+              "--wasm-memory64",
+              "--wasm-sparse-stacks",
+              "--wasm-stack-reserve",
+              "16M"
+            ]
+          },
+          "grown_mib": {
+            "baseline_budget": 12.81,
+            "baseline_roomy": 204.81,
+            "candidate_budget": 100.12
+          },
+          "engines": {
+            "v8": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 1213.227,
+                "start_ms_min": 1124.986,
+                "start_ms_max": 1515.972,
+                "start_ms_mad": 79.1,
+                "engine_total_ms_median": 1226.429,
+                "wall_ms_median": 1450.757,
+                "max_rss_mib_median": 63.12
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 1422.046,
+                "start_ms_min": 1032.725,
+                "start_ms_max": 1663.852,
+                "start_ms_mad": 241.806,
+                "engine_total_ms_median": 1429.913,
+                "wall_ms_median": 1680.528,
+                "max_rss_mib_median": 65.74
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 1613.286,
+                "start_ms_min": 1227.861,
+                "start_ms_max": 2008.328,
+                "start_ms_mad": 302.19,
+                "engine_total_ms_median": 1615.442,
+                "wall_ms_median": 1786.844,
+                "max_rss_mib_median": 63.98
+              }
+            },
+            "wasmtime": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 649.345,
+                "start_ms_min": 581.237,
+                "start_ms_max": 735.419,
+                "start_ms_mad": 46.009,
+                "engine_total_ms_median": 754.572,
+                "wall_ms_median": 773.178,
+                "max_rss_mib_median": 27.09
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 523.517,
+                "start_ms_min": 417.376,
+                "start_ms_max": 701.153,
+                "start_ms_mad": 59.49,
+                "engine_total_ms_median": 625.271,
+                "wall_ms_median": 650.546,
+                "max_rss_mib_median": 28.92
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 548.448,
+                "start_ms_min": 472.148,
+                "start_ms_max": 613.191,
+                "start_ms_mad": 58.286,
+                "engine_total_ms_median": 699.474,
+                "wall_ms_median": 714.765,
+                "max_rss_mib_median": 27.05
+              }
+            },
+            "wtime-aot": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 376.887,
+                "start_ms_min": 311.323,
+                "start_ms_max": 475.502,
+                "start_ms_mad": 65.564,
+                "engine_total_ms_median": 495.537,
+                "wall_ms_median": 509.183,
+                "max_rss_mib_median": 21.78
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 363.593,
+                "start_ms_min": 246.48,
+                "start_ms_max": 482.094,
+                "start_ms_mad": 59.498,
+                "engine_total_ms_median": 475.866,
+                "wall_ms_median": 482.098,
+                "max_rss_mib_median": 21.78
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 325.382,
+                "start_ms_min": 272.072,
+                "start_ms_max": 528.514,
+                "start_ms_mad": 53.309,
+                "engine_total_ms_median": 444.669,
+                "wall_ms_median": 455.097,
+                "max_rss_mib_median": 21.78
+              }
+            }
+          }
+        }
+      }
+    },
+    "sieve": {
+      "source": "sieve.goose",
+      "expected_sha256": "08895a562abaddd9d176a6466d508dfc034521cf8c32815a1d6b85cc0851c446",
+      "widths": {
+        "64": {
+          "baseline_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 71.14,
+            "wasm_bytes": 18090,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR4-Sparse-Wasm64-Engineer-self-9fabd3e6/examples/sieve.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR4-Sparse-Wasm64-Engineer-self-9fabd3e6/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-sparse-stacks/wasm/sieve.base.w64.wasm",
+              "--wasm-memory64"
+            ]
+          },
+          "candidate_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 28.78,
+            "wasm_bytes": 18246,
+            "stderr": "",
+            "cmd": [
+              "build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR4-Sparse-Wasm64-Engineer-self-9fabd3e6/examples/sieve.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR4-Sparse-Wasm64-Engineer-self-9fabd3e6/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-sparse-stacks/wasm/sieve.cand.w64.wasm",
+              "--wasm-memory64",
+              "--wasm-sparse-stacks",
+              "--wasm-stack-reserve",
+              "16M"
+            ]
+          },
+          "grown_mib": {
+            "baseline_budget": 16.0,
+            "baseline_roomy": 256.0,
+            "candidate_budget": 36.12
+          },
+          "engines": {
+            "v8": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 7.968,
+                "start_ms_min": 4.562,
+                "start_ms_max": 11.723,
+                "start_ms_mad": 3.035,
+                "engine_total_ms_median": 8.491,
+                "wall_ms_median": 178.129,
+                "max_rss_mib_median": 67.07
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 12.345,
+                "start_ms_min": 8.048,
+                "start_ms_max": 15.788,
+                "start_ms_mad": 1.21,
+                "engine_total_ms_median": 14.085,
+                "wall_ms_median": 176.781,
+                "max_rss_mib_median": 67.03
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 15.081,
+                "start_ms_min": 9.898,
+                "start_ms_max": 15.918,
+                "start_ms_mad": 0.838,
+                "engine_total_ms_median": 15.715,
+                "wall_ms_median": 232.801,
+                "max_rss_mib_median": 63.4
+              }
+            },
+            "wasmtime": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 2.706,
+                "start_ms_min": 1.443,
+                "start_ms_max": 5.924,
+                "start_ms_mad": 1.263,
+                "engine_total_ms_median": 37.035,
+                "wall_ms_median": 54.485,
+                "max_rss_mib_median": 21.78
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 2.038,
+                "start_ms_min": 1.52,
+                "start_ms_max": 7.261,
+                "start_ms_mad": 0.519,
+                "engine_total_ms_median": 40.64,
+                "wall_ms_median": 59.851,
+                "max_rss_mib_median": 21.78
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 2.751,
+                "start_ms_min": 1.953,
+                "start_ms_max": 5.808,
+                "start_ms_mad": 0.797,
+                "engine_total_ms_median": 42.325,
+                "wall_ms_median": 55.136,
+                "max_rss_mib_median": 21.78
+              }
+            },
+            "wtime-aot": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 2.995,
+                "start_ms_min": 1.116,
+                "start_ms_max": 6.574,
+                "start_ms_mad": 1.634,
+                "engine_total_ms_median": 38.503,
+                "wall_ms_median": 45.216,
+                "max_rss_mib_median": 21.78
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 2.889,
+                "start_ms_min": 1.132,
+                "start_ms_max": 7.018,
+                "start_ms_mad": 0.177,
+                "engine_total_ms_median": 44.243,
+                "wall_ms_median": 53.055,
+                "max_rss_mib_median": 21.78
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 0.904,
+                "start_ms_min": 0.853,
+                "start_ms_max": 0.961,
+                "start_ms_mad": 0.016,
+                "engine_total_ms_median": 31.388,
+                "wall_ms_median": 45.871,
+                "max_rss_mib_median": 21.78
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

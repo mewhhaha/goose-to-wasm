@@ -23,6 +23,8 @@ use crate::pytext::{normalized_path, repr_str};
 /// front so that growing the memory never moves it.
 pub const HOSTED_STACK_BYTES: usize = 512 << 20;
 pub const HOSTED_RESERVATION_BYTES: u64 = 1 << 40;
+#[cfg(target_pointer_width = "64")]
+pub const DEFAULT_SPARSE_RESERVATION_BYTES: u64 = 256 << 30;
 
 /// The Wasmtime this host is built with, read from Cargo.lock by build.rs.
 pub const WASMTIME_VERSION: &str = env!("GOOSE_WASMTIME_VERSION");
@@ -53,6 +55,9 @@ pub fn create_config_with_options(hosted: bool, fast_jit: bool) -> Config {
         config.async_stack_size(HOSTED_STACK_BYTES + (1 << 20));
         config.max_wasm_stack(HOSTED_STACK_BYTES);
         config.memory_reservation(HOSTED_RESERVATION_BYTES);
+    } else {
+        #[cfg(target_pointer_width = "64")]
+        config.memory_reservation(DEFAULT_SPARSE_RESERVATION_BYTES);
     }
     config
 }
@@ -76,6 +81,9 @@ pub fn create_winch_config(hosted: bool) -> Config {
         config.async_stack_size(HOSTED_STACK_BYTES + (1 << 20));
         config.max_wasm_stack(HOSTED_STACK_BYTES);
         config.memory_reservation(HOSTED_RESERVATION_BYTES);
+    } else {
+        #[cfg(target_pointer_width = "64")]
+        config.memory_reservation(DEFAULT_SPARSE_RESERVATION_BYTES);
     }
     config
 }
@@ -589,16 +597,42 @@ fn region_stats_requested() -> bool {
 
 fn read_region_usage(store: &mut Store<Host>, instance: Instance) -> Option<(i64, i128, Vec<(i128, i64, i128)>)> {
     let mut global = |name: &str| instance.get_global(&mut *store, name).map(|global| global.get(&mut *store));
+    let count: i64 = match global("goose.region_count") {
+        Some(Val::I32(count)) => count.into(),
+        Some(Val::I64(count)) => count,
+        _ => return None,
+    };
+    if let Some(Val::I64(meta)) = global("goose.region_meta") {
+        let meta = i128::from(meta as u64);
+        let memory = instance.get_memory(&mut *store, "memory")?;
+        let data = memory.data(&*store);
+        let length = data.len() as i128;
+        let read64 = |at: i128| -> Option<i128> {
+            if at + 8 > length {
+                return Some(0);
+            }
+            let at = usize::try_from(at).ok()?;
+            let mut word = [0u8; 8];
+            word.copy_from_slice(&data[at..at + 8]);
+            Some(u64::from_le_bytes(word).into())
+        };
+        let mut used = Vec::new();
+        for region in 0..count {
+            let slot = meta + i128::from(region) * 32;
+            let limit = read64(slot + 8)?;
+            let base = read64(slot + 16)?;
+            let peak = read64(slot + 24)?;
+            if peak > base {
+                used.push((peak - base, region, limit.saturating_sub(base)));
+            }
+        }
+        return Some((count, length, used));
+    }
     // The table is count + 1 words, each as wide as an address: where each
     // region starts, and after the last where memory ends.
     let (table, size): (i128, i128) = match global("goose.region_table") {
         Some(Val::I64(table)) => ((table as u64).into(), 8),
         Some(Val::I32(table)) => ((table as u32).into(), 4),
-        _ => return None,
-    };
-    let count: i64 = match global("goose.region_count") {
-        Some(Val::I32(count)) => count.into(),
-        Some(Val::I64(count)) => count,
         _ => return None,
     };
     let memory = instance.get_memory(&mut *store, "memory")?;
