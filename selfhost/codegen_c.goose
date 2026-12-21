@@ -1267,6 +1267,27 @@ recursive fn cc_place_location(p: Program&, f: CcBody&, node: i64) -> CcPlace {
         return CcPlace { type_id: type_id, address: ref };
     }
     if n.kind == N_INDEX {
+        var array: i64 = p.nodes[n.left].type_id;
+        if cc_kind(p, array) == TY_REF { array = p.types[array].element; }
+        if cc_kind(p, array) != TY_ARRAY && cc_kind(p, array) != TY_SLICE { cc_fail(p, node, "c: indexing a non-array"); return CcPlace { type_id: -1, address: -1 }; }
+        // Goose §2 samples the receiver before the index runs. Keep a view
+        // of the original storage and length, not a copy of the elements.
+        if cc_array_kind(p, array) != A_FIXED && !cg_index_readonly(p, n.right) &&
+           !cc_self_run(p, array) && cc_size_class(p, type_id) == 0 {
+            let receiver = cc_base_place(p, f, n.left);
+            let view = f.serial; f.serial++;
+            f.out.format("GSlice g_v", view, "=");
+            if receiver.nonnull { cc_text(f.out, "g_view_nn("); } else { cc_text(f.out, "g_view("); }
+            cc_id(f.out, "g_v", receiver.address); cc_text(f.out, ","); cc_array_args(p, f.out, array); cc_text(f.out, ");\n");
+            let index = cc_to(p, f, n.right, TYPE_I64);
+            let ref = cc_ref_start(f);
+            let proven = (n.flags & F_BOUNDS_PROVEN) != 0;
+            if proven { cc_text(f.out, "g_element_unchecked_nn("); } else { cc_text(f.out, "g_element_at_nn("); }
+            f.out.format("g_ref(&g_v", view, "),", A_SLICE, ",-1,0,", cc_frame_size(p, type_id), ",g_v", index);
+            if !proven { cc_text(f.out, ",0,"); cc_location(p, f, node); }
+            cc_text(f.out, ");\n");
+            return CcPlace { type_id: type_id, address: ref, nonnull: true };
+        }
         if p.nodes[n.left].kind == N_NAME && cc_direct_symbol(p, f, p.nodes[n.left].symbol) {
             let sym = p.nodes[n.left].symbol; let stype = p.symbols[sym].type_id;
             if (cc_owner(p, stype) || cc_kind(p, stype) == TY_SLICE) && !cc_self_run(p, stype) && cc_size_class(p, type_id) == 0 {
@@ -1291,8 +1312,6 @@ recursive fn cc_place_location(p: Program&, f: CcBody&, node: i64) -> CcPlace {
             }
         }
         let base_place = cc_base_place(p, f, n.left); let base = base_place.address; let index = cc_to(p, f, n.right, TYPE_I64);
-        var array: i64 = p.nodes[n.left].type_id; if cc_kind(p, array) == TY_REF { array = p.types[array].element; }
-        if cc_kind(p, array) != TY_ARRAY && cc_kind(p, array) != TY_SLICE { cc_fail(p, node, "c: indexing a non-array"); return CcPlace { type_id: -1, address: -1 }; }
         if cc_self_run(p, array) {
             let capability = cc_run_require(p, f, base, node); if capability < 0 { return CcPlace { type_id: -1, address: -1 }; }
             let image = cc_temp(p, f, type_id, true, false); cc_set(f, image); cc_text(f.out, "g_run_view("); cc_id(f.out, "g_run_cap", capability); cc_text(f.out, ","); cc_id(f.out, "g_v", index); cc_text(f.out, ","); cc_run_skip(p, f, array); cc_text(f.out, ");\n");

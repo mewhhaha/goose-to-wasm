@@ -189,6 +189,56 @@ fn main() {
             parse_only=True,
         )
 
+    def test_index_samples_receiver_before_growth(self):
+        # Goose §2. An index can append an element, but the access still
+        # uses the original length. Growing first in a statement is valid.
+        source = """\
+struct Entry { value: i64 = 0 }
+struct State { entries: Entry[>..] = [] }
+fn add(s: State&) -> i64 {
+    let i = s.entries.len;
+    s.entries.push(Entry {});
+    return i;
+}
+fn touch(s: State&) -> i64 {
+    s.entries[0].value += 1;
+    return 0;
+}
+fn main() {
+    var s = State {};
+    let i = add(s);
+    s.entries[i].value = 41;
+    print(s.entries[touch(s)].value);
+    s.entries[add(s)].value = 17;
+}
+"""
+        self.assert_all_targets_abort("index_field_growth", source, "42\n", "out of bounds")
+        self.assert_all_targets_abort("index_local_growth", """\
+fn add(xs: i64[>..]&) -> i64 {
+    xs.push(7);
+    return 0;
+}
+fn main() {
+    var xs: i64[>..] = [];
+    print(xs[add(xs)]);
+}
+""", "", "out of bounds")
+
+    def test_index_keeps_original_slice_when_rebound(self):
+        self.assert_all_targets_match("index_slice_rebind", """\
+fn change(s: i64[:]&, other: i64[:]) -> i64 {
+    s = other;
+    return 0;
+}
+fn main() {
+    var a: i64[1] = [1];
+    var b: i64[1] = [2];
+    var s = a[..];
+    print(s[change(s, b[..])]);
+    print(s[0]);
+}
+""", "1\n2\n")
+
     def test_checked_index_of(self):
         ok_src = """\
 fn find_in(xs: const i64[>..]&, p: const i64&) -> i64 {
