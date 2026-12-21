@@ -27,6 +27,7 @@ int main(int argc,char **argv) {
         uintptr_t down_addr=base-(uintptr_t)minimum;
         if(down_addr<=base){GRef down=(GRef)down_addr;g_relative_store(cell,down,width,0,0,"relative test",1);assert(g_relative_load(cell,width,0,0)==down);}
         g_relative_store(cell,0,width,1,0,"relative test",1);assert(!g_relative_load(cell,width,1,0));
+        for(int i=0;i<width;i++)assert(bytes[9+i]==0);
         g_relative_store(cell,cell,width,0,0,"relative test",1);assert(g_relative_load(cell,width,0,0)==cell);
         rejected(cell,cell,width,1,0);
         if(width<8){rejected(cell,(GRef)(base+(uintptr_t)maximum+1),width,0,0);rejected(cell,(GRef)(base-(uintptr_t)minimum-1),width,0,0);}
@@ -43,7 +44,13 @@ int main(int argc,char **argv) {
         g_relative_store(cell,hi,width,1,pool,"relative test",1);
         assert(g_relative_load(cell,width,1,pool)==hi);
         rejected(cell,(GRef)(pool_addr+(uintptr_t)maximum+1),width,1,pool);
-        g_relative_store(cell,pool+1,width,1,pool,"relative test",1);assert(g_relative_load(cell,width,1,pool)==pool+1);
+        /* The pool origin is one byte before the first element. */
+        for(int i=0;i<width;i++)assert(bytes[9+i]==0xff);
+        g_relative_store(cell,pool+1,width,1,pool,"relative test",1);
+        assert(g_relative_load(cell,width,1,pool)==pool+1 && bytes[9]==1);
+        for(int i=1;i<width;i++)assert(bytes[9+i]==0);
+        g_relative_store(cell,NULL,width,1,pool,"relative test",1);
+        for(int i=0;i<width;i++)assert(bytes[9+i]==0);
     }
     puts("native relative cells ok");return 0;
 }

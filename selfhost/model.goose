@@ -588,7 +588,7 @@ inline fn ident_hash_pack(bytes: const u8[:]) -> u64, u32 {
     var h = ((prod >> 32) ^ (prod >> 48)) as! u32;
     if bytes.len <= 8 { return packed, h; }
     for i in 8..bytes.len { h = (h ^ (bytes[i] as u32)) * 16777619; }
-    return 0 as u64, h;
+    return 0, h;
 }
 
 root struct CoroData {
@@ -655,7 +655,7 @@ struct Program {
     library: bool = false,
     // c_host: --header or --shared C-host build (checks reachable exports/main/threads
     // without checking unreached functions; emits goose_init/goose_exit instead of main).
-    c_host: bool = false, shared: bool = false, separate_runtime: bool = false,
+    c_target: bool = false, c_host: bool = false, shared: bool = false, separate_runtime: bool = false,
     // check_only: --check or --parse, where a program that declares no main
     // is checked on its own (upstream nomain). reachable_program: unreached
     // functions are not checked (the reference checker's
@@ -782,7 +782,7 @@ fn program_note_cache_probe(p: Program&, kind: i64, path: const u8[:], data: con
 fn bytes_hash(bytes: u8[:]) -> i64 {
     var hash: u32 = 2166136261;
     for byte in bytes { hash = (hash ^ (byte as u32)) * 16777619; }
-    return hash as i64;
+    return hash;
 }
 fn intern_ident_grow(pool: IdentPool&) {
     let new_size = if pool.slots.len > 0 { pool.slots.len * 2 } else { 1024 };
@@ -853,7 +853,7 @@ fn intern_ident_token(p: Program&, token_id: i64) {
     let packed, h = ident_hash_pack(p.text[start..start + length]);
     let meta = if length > 0 && length <= 8 && packed != 0 { intern_ident_short(p, start, length, packed, h) }
                else { intern_ident_long(p, start, length, h) };
-    p.tokens[token_id].integer = h as i64;
+    p.tokens[token_id].integer = h;
     p.tokens[token_id].text_start = (meta & 0xffffffff) as i32;
     p.tokens[token_id].flags = ((meta >> 32) as u8) | (p.tokens[token_id].flags & TOK_LIB);
 }

@@ -194,7 +194,7 @@ def compile_native(args, cc, generated, text, artifact, stage, report, sidecars)
     package_objects, libraries = [], []
     package_ms = 0.0
     for package in sidecars:
-        extra = [*(f"-I{p}" for p in package["c_include"]), *(f"-D{d}" for d in package["c_defines"]),
+        extra = [*(f"-I{p}" for p in package["c_include"]), "-I", str(ROOT / "native/runtime"), *(f"-D{d}" for d in package["c_defines"]),
                  *package["c_flags_cc"]]
         for src in package["c_sources"]:
             obj = stage / f"package-{len(package_objects)}.o"
@@ -247,7 +247,7 @@ def build(args):
     protected = {source, compiler, *(p.resolve() for p in args.c_source), *(p.resolve() for p in args.include)}
     sidecars = []
     if args.build_file:
-        from build_sidecar import settings
+        from build_sidecar import bind_libraries, settings
         if args.backend != "native":
             raise ValueError("--build-file requires the native backend")
         for path in args.build_file:
@@ -315,6 +315,9 @@ def build(args):
                 report.update(cc=str(Path(cc).resolve()), cc_sha256=digest(cc))
             else:
                 text = generated.read_text()
+                if sidecars:
+                    text = bind_libraries(text, sidecars)
+                    generated.write_text(text)
                 headers = [*args.include, *(h for package in sidecars for h in package["c_headers"])]
                 if headers:
                     names = [h.resolve().as_posix() for h in headers]

@@ -927,7 +927,7 @@ fn cg_bound_regions(p: Program&, m: CgModule&) {
 inline fn cg_elements_function(m: CgModule&, symbol: i64) -> i64 {
     if symbol < 0 || symbol >= m.functions_by_symbol.len { return -1; }
     let elements = m.functions_by_symbol[symbol].elements;
-    if elements >= 0 { return elements as i64; }
+    if elements >= 0 { return elements; }
     return m.functions_by_symbol[symbol].first as i64;
 }
 fn cg_elements_table(m: CgModule&) -> i64 {
@@ -9538,7 +9538,7 @@ recursive fn cg_coro_index(p: Program&, f: CgBody&, node: i64) -> i64, i64 {
             let blo, bhi = cg_coro_index(p, f, an.right);
             if blo <= bhi { if alo > ahi { alo = blo; } ahi = bhi; }
             if alo <= ahi {
-                f.coro_spans.push(CgYieldSpan { node: arm as i32, lo: alo as i32, hi: ahi as i32 });
+                f.coro_spans.push(CgYieldSpan { node: arm, lo: alo as i32, hi: ahi as i32 });
                 if lo > hi { lo = alo; } hi = ahi;
             }
             arm = an.next;
@@ -10580,7 +10580,7 @@ fn cg_finish_body(p: Program&, m: CgModule&, f: CgBody&, scratch: CgEmitScratch&
         for patch_off in f.lazy_frame_offs { wb_sleb5_patch(scratch.code, patch_off, aligned_bytes); }
         if f.frame_line_enc && m.batch.active {
             for patch_off in f.lazy_frame_offs {
-                let item = CgFixup { raw_off: patch_off + 6, dummy_len: 5 as u8, req_idx: f.frame_line_delta, enc_kind: CG_ENC_LINE };
+                let item = CgFixup { raw_off: patch_off + 6, dummy_len: 5, req_idx: f.frame_line_delta, enc_kind: CG_ENC_LINE };
                 let end = m.batch.fixups_len;
                 if end == m.batch.fixups.len { m.batch.fixups.push(item); } else { m.batch.fixups[end] = item; }
                 m.batch.fixups_len = end + 1;
@@ -11951,7 +11951,7 @@ fn cg_root_layouts(p: Program&) {
             }
             field = p.nodes[field].next;
         }
-        p.types[id].size = cg_align(offset, align); p.types[id].align = align as i32;
+        p.types[id].size = cg_align(offset, align); p.types[id].align = align;
     }
 }
 // The data regions a global of this type owns: one per component that owns
@@ -12112,7 +12112,7 @@ inline fn cg_type_borrows_cached(p: Program&, ps: CgPrescan&, id: i64) -> bool {
         let c = (ps.type_cache[id] >> 3) & 3;
         if c != 0 { return c == 2; }
         let v = cg_type_borrows(p, id, 0);
-        ps.type_cache[id] |= if v { 16 as u16 } else { 8 as u16 };
+        ps.type_cache[id] |= if v { 16 } else { 8 };
         return v;
     }
     return cg_type_borrows(p, id, 0);
@@ -13659,7 +13659,7 @@ fn cg_check_region_inputs(p: Program&, m: CgModule&, ps: CgPrescan&) {
     }
     let prefill = !p.wasm_outline && !cg_ws_want_capture && !(p.jobs > 1 && m.functions.len >= 64);
     ps.region_prefilled = prefill;
-    m.region_memo.resize(p.nodes.len, if prefill { 1 as u8 } else { 0 as u8 });
+    m.region_memo.resize(p.nodes.len, if prefill { 1 } else { 0 });
 }
 recursive fn cg_is_static_zero_expr(p: Program&, expr: i64, id: i64, depth: i64) -> bool {
     if expr < 0 || id < 0 || id >= p.types.len || depth > 24 { return false; }
@@ -13738,7 +13738,7 @@ fn cg_try_extract_const_array_bytes(p: Program&, node: i64, id: i64, raw: u8[>..
         let cn: const Node& = p.nodes[cur];
         if et.kind == TY_BOOL {
             if neg || cn.kind != N_BOOL { return false; }
-            raw.push(if cn.integer != 0 { 1 as u8 } else { 0 as u8 });
+            raw.push(if cn.integer != 0 { 1 } else { 0 });
         } else if et.kind == TY_INT {
             if cn.kind != N_INTEGER { return false; }
             var bits: u64 = cn.integer as! u64;
@@ -15987,7 +15987,7 @@ fn cg_ws_finalize_capture(p: const Program&, m: const CgModule&, store: CgWsModu
         csr_tot += cg_ws_src_fn_cnt[s];
         cg_ws_src_fn_cnt[s] = 0;
     }
-    cg_ws_src_fns.clear(); cg_ws_src_fns.resize(csr_tot as i64, -1);
+    cg_ws_src_fns.clear(); cg_ws_src_fns.resize(csr_tot, -1);
     for i in 0..fcount {
         let fnode = m.functions[i].node;
         if fnode >= 0 && fnode < p.nodes.len {
@@ -16847,7 +16847,7 @@ fn cg_ws_try_splice(p: Program&, store: CgWsModuleStore&, edited_fns: const i32[
             let psym = p.nodes[pm].symbol;
             if psym >= 0 && psym < p.symbols.len {
                 let fl = p.symbols[psym].flags;
-                cg_ws_pend_sym_flags.push(CgWsFlagUndo { id: psym as i32, pre: fl, post: fl });
+                cg_ws_pend_sym_flags.push(CgWsFlagUndo { id: psym, pre: fl, post: fl });
                 p.symbols[psym].flags &= ~(CG_ADDRESS_TAKEN | CG_NO_SROA);
             }
             pm = p.nodes[pm].next;
@@ -18443,7 +18443,7 @@ fn cg_try_const_array_copy(p: Program&, m: CgModule&, f: CgBody&, node: i64, id:
         let cn: const Node& = p.nodes[cur];
         if et.kind == TY_BOOL {
             if neg || cn.kind != N_BOOL { return false; }
-            raw.push(if cn.integer != 0 { 1 as u8 } else { 0 as u8 });
+            raw.push(if cn.integer != 0 { 1 } else { 0 });
         } else if et.kind == TY_INT {
             if cn.kind != N_INTEGER { return false; }
             var bits: u64 = cn.integer as! u64;

@@ -25,16 +25,6 @@
 #ifdef _WIN32
 #define flockfile(f) _lock_file(f)
 #define funlockfile(f) _unlock_file(f)
-#ifdef GS_NEED_DLOPEN
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#include <windows.h>
-#endif
-#else
-#ifdef GS_NEED_DLOPEN
-#include <dlfcn.h>
-#endif
 #endif
 /* GCC 16.2 propagates an incorrect known-bit mask through specialised
    integer min/max calls (the stdlib exact formatting precision becomes zero). */
@@ -1019,41 +1009,6 @@ static GS_INLINE float g_f32_from_bits(uint32_t u) { float f; memcpy(&f,&u,4); r
 static GS_INLINE double g_f64_from_bits(uint64_t u) { double f; memcpy(&f,&u,8); return f; }
 static GS_INLINE uint32_t g_f32_to_bits(float f) { uint32_t u; memcpy(&u,&f,4); return u; }
 static GS_INLINE uint64_t g_f64_to_bits(double f) { uint64_t u; memcpy(&u,&f,8); return u; }
-#ifdef GS_NEED_DLOPEN
-#ifdef _WIN32
-static void *g_external(const char *library,const char *name) {
-    void *p=NULL;
-    if(!library || !strcmp(library,"libc.so.6")) {
-        HMODULE h=GetModuleHandleA(NULL); if(h) p=(void *)GetProcAddress(h,name);
-        if(!p) { h=GetModuleHandleA("ucrtbase.dll"); if(!h) h=LoadLibraryA("ucrtbase.dll"); if(h) p=(void *)GetProcAddress(h,name); }
-        if(!p) { h=GetModuleHandleA("msvcrt.dll"); if(!h) h=LoadLibraryA("msvcrt.dll"); if(h) p=(void *)GetProcAddress(h,name); }
-    } else {
-        HMODULE h=LoadLibraryA(library);
-        if(!h) { char msg[512]; snprintf(msg,sizeof msg,"cannot load %s: Windows error %lu",library,(unsigned long)GetLastError()); g_panic(msg); }
-        p=(void *)GetProcAddress(h,name);
-    }
-    if(!p) { char msg[512]; snprintf(msg,sizeof msg,"undefined symbol: %s",name); g_panic(msg); }
-    return p;
-}
-#else
-#if defined(__GLIBC__)
-#include <gnu/lib-names.h>
-#endif
-static void *g_external(const char *library,const char *name) { void *handle=RTLD_DEFAULT;
-#ifdef __APPLE__
-    if(library && strcmp(library,"libc.so.6")!=0) { handle=dlopen(library,RTLD_NOW|RTLD_LOCAL); if(!handle) g_panic(dlerror()); }
-#else
-    if(library) { handle=dlopen(library,RTLD_NOW|RTLD_LOCAL); if(!handle) g_panic(dlerror()); }
-#endif
-    void *p=dlsym(handle,name); if(p) return p;
-    char message[512]; const char *error=dlerror(); snprintf(message,sizeof message,"%s",error?error:"undefined symbol");
-#if defined(__GLIBC__) && defined(LIBM_SO)
-    /* Linkers that default to --as-needed drop -lm when no call reaches it directly. */
-    if(!library) { void *math=dlopen(LIBM_SO,RTLD_NOW|RTLD_GLOBAL); if(math) p=dlsym(math,name); }
-#endif
-    if(!p) g_panic(message); return p; }
-#endif
-#endif
 #ifdef __USER_LABEL_PREFIX__
 #define G_ASM_STR2(x) #x
 #define G_ASM_STR(x) G_ASM_STR2(x)
@@ -1063,6 +1018,28 @@ static void *g_external(const char *library,const char *name) { void *handle=RTL
 #else
 #define G_ASM_SYM(n) n
 #endif
+/* The first two fields of a GArray are the packed header from goose.h.
+   A C builder borrows that header and its stack, even on the first append. */
+typedef struct { GRef header; gs_stack *stack; } GForeignBuilder;
+static GS_INLINE GForeignBuilder g_foreign_builder(GRef r,int64_t width) {
+    GArray a;
+    memcpy(&a,g_address(r),sizeof a);
+    if(a.data==&g_empty_byte) {
+        g_array_place(r);
+        memcpy(&a,g_address(r),sizeof a);
+    }
+    a.region->width=width;
+    a.region->stack.top=a.data+a.len*width;
+    return (GForeignBuilder){r,&a.region->stack};
+}
+static GS_INLINE void g_foreign_commit(GForeignBuilder *builder) {
+    GArray a;
+    memcpy(&a,g_address(builder->header),sizeof a);
+    if(a.len<0 || (a.region->width && (uint64_t)a.len>a.region->usable/a.region->width) ||
+       a.data+a.len*a.region->width!=builder->stack->top)g_panic("inconsistent foreign builder");
+    a.region->capacity=a.len;
+    g_header_changed(builder->header);
+}
 typedef struct { void *data; int64_t len; } GForeignSlice;
 static GS_INLINE GForeignSlice g_foreign_slice(GSlice s) { GForeignSlice r={g_address(s.base),s.len}; return r; }
 static GS_INLINE int g_trim_memory(void) {

@@ -221,6 +221,9 @@ fn validation_zero_layout(p: Program&, type_id: i64) -> bool {
 recursive fn validation_element_layout(p: Program&, type_id: i64, token: i64) {
     if type_id < 0 { return; }
     let t: const Type& = p.types[type_id];
+    if t.kind == TY_ARRAY && t.size > MAX_VALUE_BYTES {
+        diagnose(p, token, "array layout exceeds the 2^48 limit on bytes or elements");
+    }
     if t.kind == TY_ARRAY || t.kind == TY_SLICE { validation_root_placement(p, type_id, token, "nested"); }
     if (t.kind == TY_ARRAY || t.kind == TY_SLICE) && validation_zero_layout(p, t.element) {
         diagnose(p, token, "array and slice elements cannot use zero-length arrays or empty variant types");
@@ -439,7 +442,9 @@ fn validation_c_keyword(name: u8[:]) -> bool {
     return false;
 }
 fn validation_extern_diagnostic(p: Program&, function_node: i64, parameter: i64, reason: u8[:]) {
-    var message: u8[>..] = []; message.append("extern fn ");
+    var message: u8[>..] = [];
+    if (p.nodes[function_node].flags & F_EXPORT) != 0 { message.append("export fn "); }
+    else { message.append("extern fn "); }
     message.append(token_text(p, p.nodes[function_node].token));
     if parameter >= 0 { message.append(": parameter "); message.append(token_text(p, p.nodes[parameter].token)); }
     message.append(": "); message.append(reason);
@@ -456,6 +461,17 @@ fn validation_extern_padding(p: Program&, function_node: i64, parameter: i64, ty
 }
 recursive fn validation_function(p: Program&, node: i64) {
     let n: const Node& = p.nodes[node];
+    // WebAssembly exports can have multiple results. The C boundary
+    // requires an explicit signature even for an unused export (§7.11).
+    let exported = p.c_target && (n.flags & F_EXPORT) != 0;
+    if exported {
+        if n.third >= 0 || (n.flags & F_GENERIC) != 0 {
+            validation_extern_diagnostic(p, node, -1, "cannot be generic"); return;
+        }
+        if n.left < 0 && n.type_id >= 0 && p.types[n.type_id].element > TYPE_VOID {
+            validation_extern_diagnostic(p, node, -1, "a returned value needs an explicit result type");
+        }
+    }
     // Generic declarations are checked when instantiated. Their concrete
     // clones retain the origin, so an attempted generic extern call is still
     // refused even though its argument types have become concrete.
@@ -488,14 +504,19 @@ recursive fn validation_function(p: Program&, node: i64) {
         if param.type_id >= 0 && p.types[param.type_id].kind == TY_ARRAY && type_holds_linear(p, p.types[param.type_id].element) {
             diagnose(p, param.token, "an array of linear-holding elements cannot pass by value; pass it by reference (&)");
         }
-        if external {
+        if external || exported {
             let reason = validation_c_param_reason(p, param.type_id);
             if param.left < 0 { validation_extern_diagnostic(p, node, parameter, "parameter needs a type"); }
+            else if exported && param.right >= 0 { validation_extern_diagnostic(p, node, parameter, "cannot have a default"); }
+            else if exported && param.type_id >= 0 && p.types[param.type_id].kind == TY_REF && p.types[param.type_id].element >= 0 &&
+                    p.types[p.types[param.type_id].element].kind == TY_ARRAY && p.types[p.types[param.type_id].element].array_kind == A_GROW {
+                validation_extern_diagnostic(p, node, parameter, "builders and reusable pools cannot cross an export");
+            }
             else if validation_c_nested_ref(p, param.left) {
                 validation_extern_diagnostic(p, node, parameter, "nested references and slices do not cross");
             }
             else if reason.len > 0 { validation_extern_diagnostic(p, node, parameter, reason); }
-            else { validation_extern_padding(p, node, parameter, param.type_id); }
+            else if external { validation_extern_padding(p, node, parameter, param.type_id); }
         }
         parameter = param.next;
     }
@@ -507,14 +528,18 @@ recursive fn validation_function(p: Program&, node: i64) {
         if type_id >= 0 && p.types[type_id].kind == TY_ARRAY && type_holds_linear(p, p.types[type_id].element) {
             diagnose(p, p.nodes[result].token, "an array of linear-holding elements cannot be returned by value");
         }
-        if external {
+        if exported && type_id >= 0 && p.types[type_id].kind == TY_SLICE {
+            if (p.types[type_id].flags & TF_CONST) == 0 || p.types[type_id].element != TYPE_U8 {
+                validation_extern_diagnostic(p, node, -1, "only a read-only byte slice may be returned to C");
+            }
+        } else if external || exported {
             let reason = validation_c_value_reason(p, type_id);
             if reason.len > 0 { validation_extern_diagnostic(p, node, -1, reason); }
-            else { validation_extern_padding(p, node, -1, type_id); }
+            else if external { validation_extern_padding(p, node, -1, type_id); }
         }
         results += 1; result = p.nodes[result].next;
     }
-    if external && results > 1 { validation_extern_diagnostic(p, node, -1, "returns at most one value"); }
+    if (external || exported) && results > 1 { validation_extern_diagnostic(p, node, -1, "returns at most one value"); }
 }
 
 struct ValidationThreadFamily { worker: i64 = -1, count: i64 = 0 }
@@ -685,7 +710,7 @@ fn check_validate_prepare_types_range(p: Program&, first_type: i64, elem_bad: bo
         if t.kind == TY_INT && t.index_type >= 0 && t.pool >= 0 { has_index_owners = true; }
         if t.kind == TY_ARRAY || t.kind == TY_SLICE {
             let elem = t.element;
-            if root_struct_type(p, elem) || validation_zero_layout(p, elem) || (elem >= 0 && p.types[elem].kind == TY_FN) {
+            if t.size > MAX_VALUE_BYTES || root_struct_type(p, elem) || validation_zero_layout(p, elem) || (elem >= 0 && p.types[elem].kind == TY_FN) {
                 elem_bad[tid] = true;
             }
         }

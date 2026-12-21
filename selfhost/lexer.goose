@@ -165,13 +165,13 @@ fn lex_escape(p: Program&, l: LexCursor&, token: i64) -> i64 {
         diagnose(p, token, "unterminated literal"); return -1;
     }
     let c = lex_take(p, l);
-    if c != '\\' { return c as i64; }
+    if c != '\\' { return c; }
     let e = lex_take(p, l);
     if e == 'n' { return 10; }
     if e == 'r' { return 13; }
     if e == 't' { return 9; }
     if e == '0' { return 0; }
-    if e == '\\' || e == '"' || e == '\'' { return e as i64; }
+    if e == '\\' || e == '"' || e == '\'' { return e; }
     if e == 0 { diagnose(p, token, "unterminated literal"); return -1; }
     if e == 'x' {
         let a = lex_hex(lex_peek(p, l));
@@ -182,7 +182,7 @@ fn lex_escape(p: Program&, l: LexCursor&, token: i64) -> i64 {
         return 0;
     }
     diagnose(p, token, "unknown escape sequence");
-    return e as i64;
+    return e;
 }
 
 // An underscore in a number separates two digits of its radix: 1_000, 0xFF_AA.
@@ -448,7 +448,7 @@ fn lex_tokens_skeleton(p: Program&, start_cur: LexCursor, lib_flag: u8) {
         }
         if cls == 2 {
             let start = at;
-            var packed: u64 = c as u64;
+            var packed: u64 = c;
             at += 1;
             var shift: u64 = 8;
             while at < raw_len {
@@ -547,7 +547,7 @@ fn lex_tokens_skeleton(p: Program&, start_cur: LexCursor, lib_flag: u8) {
             }
             let token_id = tokens.len;
             tokens.push(Token {
-                integer: h as i64, start: start as i32, end: at as i32,
+                integer: h, start: start as i32, end: at as i32,
                 text_start: (meta & 0xffffffff) as i32, line: line as i32,
                 source: source_u16, kind: kw as u8, flags: ((meta >> 32) as u8) | lib_flag,
             });
@@ -746,7 +746,7 @@ fn lex_tokens(p: Program&, start_cur: LexCursor) {
         }
         if cls == 2 {
             let start = at;
-            var packed: u64 = c as u64;
+            var packed: u64 = c;
             at += 1;
             var shift: u64 = 8;
             while at < raw_len {
@@ -845,7 +845,7 @@ fn lex_tokens(p: Program&, start_cur: LexCursor) {
             }
             if tn >= 64 { tokens.append(tbuf[..]); tn = 0; }
             tbuf[tn] = Token {
-                integer: h as i64, start: start as i32, end: at as i32,
+                integer: h, start: start as i32, end: at as i32,
                 text_start: (meta & 0xffffffff) as i32, line: line as i32,
                 source: source_u16, kind: kw as u8, flags: ((meta >> 32) as u8) | lib_flag,
             };

@@ -4,7 +4,7 @@ import re
 import sys
 
 TOKEN = re.compile(r'\s+|//[^\n]*|/\*.*?\*/|"(?:[^"\\\n]|\\.)*"|[a-zA-Z_][a-zA-Z_0-9]*|[][=;,]|.', re.S)
-FIELDS = ("c_sources", "c_headers", "c_include", "c_defines", "c_flags_cc", "c_flags_msvc", "c_libs")
+FIELDS = ("c_sources", "c_headers", "c_include", "c_defines", "c_flags_cc", "c_flags_msvc", "c_libs", "dylibs")
 PLATFORMS = ("", "_windows", "_linux", "_macos")
 
 
@@ -54,3 +54,30 @@ def settings(path):
     for key in ("c_sources", "c_headers", "c_include"):
         result[key] = [(path.parent / value).resolve(strict=True) for value in result[key]]
     return result
+
+
+def bind_libraries(text, packages):
+    """Apply .build mappings to the compiler's gs_dllib table, in sidecar order."""
+    overrides = {}
+    for package in packages:
+        for entry in package["dylibs"]:
+            name, sep, spelling = entry.partition("=")
+            if not sep or not name or not spelling or "\0" in spelling:
+                raise ValueError(f"expected a dylibs name=spelling, got {entry!r}")
+            overrides[name] = spelling
+    if not overrides:
+        return text
+
+    def replace(match):
+        # cc_bytes emits C octal escapes for underscores and UTF-8 bytes.
+        name = ast.literal_eval("b" + match[1]).decode("utf-8")
+        if name not in overrides:
+            return match[0]
+        spelling = overrides.pop(name)
+        escaped = "".join(f"\\{byte:03o}" for byte in spelling.encode("utf-8"))
+        return "{" + match[1] + (',"' + escaped + '"') * 3 + "},"
+
+    text = re.sub(r'^\{("(?:[^"\\\n]|\\.)*"),NULL,NULL,NULL\},$', replace, text, flags=re.M)
+    if overrides:
+        raise ValueError("unrecognized dylibs name: " + ", ".join(sorted(overrides)))
+    return text

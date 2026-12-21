@@ -19,25 +19,10 @@ fn cc_queue_key(p: Program&, type_id: i64) -> i64 {
     return thread_queue_key(p, type_id);
 }
 
-fn cc_queue_type(p: Program&, node: i64) -> i64 {
-    let n = p.nodes[node];
-    if n.kind != N_CALL || n.symbol < 0 { return -1; }
-    let symbol = p.symbols[n.symbol];
-    if (symbol.flags & S_BUILTIN) == 0 || symbol.index < 10 || symbol.index > 13 { return -1; }
-    if symbol.index == 10 {
-        if n.first < 0 { return -1; }
-        var ty: i64 = p.nodes[n.first].type_id;
-        while ty >= 0 && p.types[ty].kind == TY_REF { ty = p.types[ty].element; }
-        return ty;
-    }
-    if n.left < 0 || p.nodes[n.left].first < 0 { return -1; }
-    return p.nodes[p.nodes[n.left].first].type_id;
-}
-
 fn cc_thread_queue_keys(p: Program&, keys: i32[>..]&) {
     var seen: bool[>..] = []; seen.resize(p.types.len, false);
     for n, node in p.nodes {
-        let key = cc_queue_key(p, cc_queue_type(p, node));
+        let key = cc_queue_key(p, thread_queue_type(p, node));
         if key < 0 || seen[key] { continue; }
         seen[key] = true; keys.push(key as i32);
     }

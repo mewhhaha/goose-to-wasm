@@ -16,9 +16,7 @@ import checker_lifetimes;
 import os;
 
 // Process execution is an OS service; compiler stages run in this program.
-extern "libc.so.6" {
-    fn driver_system(command: const u8&) -> i32 = "system";
-}
+extern fn driver_system(command: const u8&) -> i32 = "system";
 
 struct DriverOptions {
     source_arg: i64 = -1, output_arg: i64 = -1, stdlib_arg: i64 = -1,
@@ -1734,7 +1732,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                                 while ni > 0 {
                                     ni -= 1;
                                     let binding = p.nodes.len;
-                                    p.nodes.push(Node { integer: nr_ords[ni], kind: N_BINDING as i32, next: node_named_results(p, fn_node),
+                                    p.nodes.push(Node { integer: nr_ords[ni], kind: N_BINDING, next: node_named_results(p, fn_node),
                                                         symbol: nr_syms[ni] as i32 });
                                     set_node_named_results(p, fn_node, binding);
                                 }
@@ -1962,7 +1960,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                 }
                 let link_shared = o.shared && !ends_with(paths[output_start..output_end], ".c");
                 p.dump_ir = o.dump_ir; p.optimization = o.optimization; p.jobs = gp_effective_jobs(o.jobs); p.debug = o.debug; p.library = o.library;
-                p.c_host = o.header_arg >= 0 || o.shared; p.shared = o.shared;
+                p.c_target = o.target == 1; p.c_host = o.header_arg >= 0 || o.shared; p.shared = o.shared;
                 p.separate_runtime = o.header_arg >= 0 && !o.standalone && !link_shared;
                 p.check_only = o.check || o.parse; p.reachable_program = o.reachable_program; p.expansion_limit = o.expansion_limit; p.stack_reserve = o.stack_reserve;
                 p.wasm_outline = o.wasm_outline; p.worker_arrays = o.worker_arrays;
@@ -2524,7 +2522,7 @@ fn driver_emit_cloned_opt(p: Program&, o: const DriverOptions&, output: u8[>..]&
     wp.saw_inline_checkfree = p.saw_inline_checkfree; wp.has_checked_checkfree = p.has_checked_checkfree;
     wp.unwinding = p.unwinding; wp.leaving_marked = p.leaving_marked;
     wp.optimization = p.optimization; wp.jobs = p.jobs; wp.debug = p.debug; wp.library = p.library;
-    wp.c_host = p.c_host; wp.shared = p.shared; wp.separate_runtime = p.separate_runtime;
+    wp.c_target = p.c_target; wp.c_host = p.c_host; wp.shared = p.shared; wp.separate_runtime = p.separate_runtime;
     wp.check_only = p.check_only; wp.reachable_program = p.reachable_program;
     wp.expansion_limit = p.expansion_limit; wp.stack_reserve = p.stack_reserve;
     wp.pointer_bytes = p.pointer_bytes; wp.wide = p.wide;

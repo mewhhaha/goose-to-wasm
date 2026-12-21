@@ -345,7 +345,7 @@ fn opt_set_float(p: Program&, o: Optimizer&, node: i64, value: f64) {
     let old: const Node& = p.nodes[node];
     opt_invalidate_dependencies(o, node);
     var replacement = Node { flags: (old.flags & ~F_HAS_EXTRA) | F_CHECKED,
-                      kind: N_FLOAT as i32, token: old.token, next: old.next, type_id: old.type_id, scope: old.scope };
+                      kind: N_FLOAT, token: old.token, next: old.next, type_id: old.type_id, scope: old.scope };
     set_node_float(replacement, opt_float_value(p, old.type_id, value));
     p.nodes[node] = replacement;
 }
@@ -353,7 +353,7 @@ fn opt_empty(p: Program&, o: Optimizer&, node: i64) {
     opt_ws_note_node(p, node);
     let old: const Node& = p.nodes[node];
     opt_invalidate_dependencies(o, node);
-    p.nodes[node] = Node { flags: F_CHECKED, kind: N_EMPTY as i32, token: old.token, next: old.next,
+    p.nodes[node] = Node { flags: F_CHECKED, kind: N_EMPTY, token: old.token, next: old.next,
                            type_id: TYPE_VOID as i32, scope: old.scope };
 }
 fn opt_set_next(p: Program&, o: Optimizer&, node: i64, next: i64) {
@@ -1207,7 +1207,7 @@ recursive fn opt_clone(p: Program&, o: Optimizer&, node: i64, callee: i64, targe
             }
         }
     } else if is_ret_callee {
-        n.kind = N_BREAK as i32; n.symbol = target as i32; n.flags &= ~F_NONLOCAL;
+        n.kind = N_BREAK; n.symbol = target as i32; n.flags &= ~F_NONLOCAL;
         if o.track_bounds { opt_mark_break(o, target); }
     } else if in_fix && kind == N_RETURN && o.current_function >= 0 && n.symbol == p.nodes[o.current_function].symbol {
         n.flags &= ~F_NONLOCAL;
@@ -1397,7 +1397,7 @@ fn opt_capture(p: Program&, o: Optimizer&, function_node: i64, symbol: i64) {
     var binding = node_captures(p, function_node); var last = -1;
     while binding >= 0 { if p.nodes[binding].symbol == symbol { return; } last = binding; binding = p.nodes[binding].next; }
     let name_token = p.symbols[symbol].name_token; let type_id = p.symbols[symbol].type_id;
-    let capture = new_node(p, N_BINDING, name_token); p.nodes[capture].symbol = symbol as i32; p.nodes[capture].type_id = type_id as i32;
+    let capture = new_node(p, N_BINDING, name_token); p.nodes[capture].symbol = symbol as i32; p.nodes[capture].type_id = type_id;
     if last < 0 { set_node_captures(p, function_node, capture); }
     else { opt_invalidate_dependencies(o, last); p.nodes[last].next = capture as i32; }
     p.nodes[function_node].flags |= F_CAPTURE; p.symbols[symbol].flags |= S_CAPTURE;
@@ -1652,7 +1652,7 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
         if f_prov >= 0 { o.clone_has_pos_prov = true; }
         let local = p.nodes.len; let lsym = p.symbols.len; let slot = o.next_slot; o.next_slot++;
         p.symbols.push(Symbol { name_token: f_tok, type_id: f_ty, node: local as i32, scope: -2, slot: slot as i32, owner: o.current_function as i32, provenance: f_prov });
-        p.nodes.push(Node { flags: F_CHECKED, kind: N_VARIABLE as i32, token: f_tok, right: argument as i32, type_id: f_ty, symbol: lsym as i32, scope: call_scope });
+        p.nodes.push(Node { flags: F_CHECKED, kind: N_VARIABLE, token: f_tok, right: argument, type_id: f_ty, symbol: lsym as i32, scope: call_scope });
         opt_set_new_origin(p, local, formal);
         if o.has_sites && library_token(p, f_tok) { opt_note_site(p, o, formal, local); }
         if f_tail < 0 { f_head = local as i32; } else { p.nodes[f_tail].next = local as i32; }
@@ -1661,7 +1661,7 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
         nformals++;
         opt_copy_fact(o, f_sym, lsym);
         if (o.facts[lsym].flags & (OPT_FACT_WRITTEN | OPT_FACT_ADDRESSED)) == 0 && opt_literal(p, argument) {
-            o.facts[lsym].literal = argument as i32; any_lit_arg = true;
+            o.facts[lsym].literal = argument; any_lit_arg = true;
         }
         if o.track_bounds && (o.facts[f_sym].flags & OPT_FACT_INDEX_VAR) != 0 {
             opt_mark_inline_index_vars(p, o, argument);
@@ -1710,11 +1710,11 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
     let coerced = if (call_flags & F_HAS_EXTRA) != 0 { node_coerced_type(p, node) } else { -1 };
     opt_invalidate_dependencies(o, node);
     p.nodes[node] = Node {
-        flags: F_CHECKED | F_EARLY | F_HAS_EXTRA | (call_flags & (F_DIVERGES | F_TAIL)), kind: N_BLOCK as i32,
+        flags: F_CHECKED | F_EARLY | F_HAS_EXTRA | (call_flags & (F_DIVERGES | F_TAIL)), kind: N_BLOCK,
         token: call_tok, first: f_head, last: f_tail as i32, next: call_next,
-        type_id: call_ty, symbol: call_symbol as i32, scope: call_scope,
+        type_id: call_ty, symbol: call_symbol, scope: call_scope,
     };
-    node_extra_put(p, node, NodeExtra { origin: callee_node as i32, coerced_type: coerced as i32 });
+    node_extra_put(p, node, NodeExtra { origin: callee_node, coerced_type: coerced });
     if opt_type_may_need_nr(p, call_ty) { o.inlined_blocks.push(node); }
     let meta = o.fn_meta[fi];
     let needs_reopt = any_lit_arg || o.clone_has_cap || (meta & OPT_META_SPECIAL) != 0 || o.hit_depth_limit ||
@@ -1722,7 +1722,7 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
     if !needs_reopt {
         if p.optimization > 0 && (meta & OPT_META_HAS_INDEX) != 0 { o.has_index = true; }
     } else if !o.hit_depth_limit {
-        var stmt: i64 = b_first as i64;
+        var stmt: i64 = b_first;
         while stmt >= 0 { let snext = p.nodes[stmt].next as i64; if opt_descend(p, o, stmt, 2) { opt_node(p, o, stmt, 2); } stmt = snext; }
         opt_clean_block(p, o, node);
     } else { opt_node(p, o, node, 1); }
@@ -1849,7 +1849,7 @@ fn opt_clean_block(p: Program&, o: Optimizer&, node: i64) {
     }
     if p.nodes[node].first != first || p.nodes[node].last != last {
         if p.nodes[node].first != first { opt_invalidate_dependencies(o, node); }
-        p.nodes[node].first = first as i32; p.nodes[node].last = last as i32;
+        p.nodes[node].first = first; p.nodes[node].last = last as i32;
     }
 }
 recursive fn opt_node(p: Program&, o: Optimizer&, start_node: i64, start_depth: i64) {
@@ -4782,7 +4782,7 @@ recursive fn opt_scan_checkfree_calls(p: Program&, node: i64, active_cf: i64, ow
             var inner_cf = active_cf;
             if enters {
                 if owner_fn >= 0 && owner_fn < has_inlined_cf.len { has_inlined_cf[owner_fn] = true; }
-                if cf_prev[origin] < 0 { cf_prev[origin] = origin as i32; }
+                if cf_prev[origin] < 0 { cf_prev[origin] = origin; }
                 inner_cf = origin;
             } else if active_cf >= 0 {
                 if cf_prev[origin] < 0 { cf_prev[origin] = active_cf as i32; }

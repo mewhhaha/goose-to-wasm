@@ -35,7 +35,6 @@ root struct CcSplitUnitState {
     loc_map: i32[>..] = [],        // raw sym -> per-fn local ordinal (-1 if unseen)
     loc_syms: i32[>..] = [],
     // Detected per-unit optional runtime feature flags.
-    has_dlopen: bool = false,
     has_relative: bool = false,
     has_pools: bool = false,
     has_slice_pool: bool = false,
@@ -410,7 +409,7 @@ fn cc_split_unit_reset(st: CcSplitUnitState&) {
     st.image_bounds.clear();
     for sid in st.loc_syms { st.loc_map[sid] = -1; }
     st.loc_syms.clear();
-    st.has_dlopen = false; st.has_relative = false; st.has_pools = false;
+    st.has_relative = false; st.has_pools = false;
     st.has_slice_pool = false; st.has_images = false; st.has_runs = false;
     st.has_cpool = false; st.has_editor = false; st.has_sha = false;
     st.has_watch = false; st.has_daemon = false; st.has_wtime_aot = false; st.has_gloc = false;
@@ -450,7 +449,7 @@ inline fn cc_split_mark_glob(p: Program&, st: CcSplitUnitState&, sid: i64) {
         let owner = p.symbols[sid].component_owner;
         if owner >= 0 && !st.glob_seen[owner] {
             st.glob_seen[owner] = true;
-            st.globs.push(owner as i32);
+            st.globs.push(owner);
         }
     }
 }
@@ -702,7 +701,7 @@ fn cc_split_rewrite(p: Program&, tbl: const CcSplitTable&, st: CcSplitUnitState&
             }
         }
 
-        // 7. g_cpool_thunk_<nid>, g_cpool_*, g_external, g_editor_tool, g_export*, g_ext_*, g_sha256_blocks, g_slice_pool_*, g_watch_events, g_wtime_aot_emit
+        // 7. g_cpool_thunk_<nid>, g_cpool_*, g_editor_tool, g_export*, g_ext_*, g_sha256_blocks, g_slice_pool_*, g_watch_events, g_wtime_aot_emit
         if c2 == 'c' {
             if cc_split_match(buf, p2, to, "cpool_thunk_") {
                 var end_d: i64 = 0;
@@ -731,9 +730,7 @@ fn cc_split_rewrite(p: Program&, tbl: const CcSplitTable&, st: CcSplitUnitState&
                 i++; continue;
             }
         } else if c2 == 'e' {
-            if cc_split_match(buf, p2, to, "external(") {
-                st.has_dlopen = true; i++; continue;
-            } else if cc_split_match(buf, p2, to, "editor_tool(") {
+            if cc_split_match(buf, p2, to, "editor_tool(") {
                 st.has_editor = true; i++; continue;
             } else if cc_split_match(buf, p2, to, "export_channels") {
                 var end_d: i64 = 0;

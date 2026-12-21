@@ -644,7 +644,7 @@ fn cache_restore_life(p: Program&, fp_hex: const u8[:], canon_to_sym: const i64[
                 j -= 1;
                 let owner_sym = canon_to_sym[list_owners[st + j]];
                 let node = p.nodes.len;
-                p.nodes.push(Node { kind: N_BINDING as i32, next: proof as i32, symbol: owner_sym as i32 });
+                p.nodes.push(Node { kind: N_BINDING, next: proof as i32, symbol: owner_sym as i32 });
                 proof = node;
             }
             p.symbols[sym].provenance = proof as i32;
