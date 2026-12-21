@@ -32,3 +32,10 @@ jobs:
     needs: [approve-branch-pr]
     if: always() && (needs.approve-branch-pr.result == 'success' || needs.approve-branch-pr.result == 'skipped')
     uses: ./.github/workflows/_qualify.yml
+
+  differential:
+    needs: [approve-branch-pr]
+    if: always() && (needs.approve-branch-pr.result == 'success' || needs.approve-branch-pr.result == 'skipped')
+    uses: ./.github/workflows/differential.yml
+    with:
+      count: ${{ github.event_name == 'pull_request' && 250 || 2000 }}

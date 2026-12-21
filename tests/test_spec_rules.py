@@ -405,6 +405,23 @@ class SpecRules(unittest.TestCase):
         self.assertIn("aggregate layout", self.compile(src % limit, "--target", "native",
                                                       "--check", success=False))
 
+    def test_reference_field_warning(self):
+        src = (ROOT / "tests/fixtures/contracts/upstream-differential/reference-field.goose").read_text()
+        diagnostics = self.compile(src, "--check")
+        self.assertEqual(re.findall(r"main.goose:(\d+):\d+: warning: redundant &", diagnostics), ["5", "7"])
+        self.assertNotIn("redundant &", self.compile(src.replace("&n }", "n }").replace("&end", "end"), "--check"))
+
+    def test_contextual_widening(self):
+        fixtures = ROOT / "tests/fixtures/contracts/upstream-differential"
+        for name, lines in [("field-after-varint", [3]), ("contextual-widening", [2, 5, 6])]:
+            src = (fixtures / (name + ".goose")).read_text()
+            diagnostics = self.compile(src, "--check")
+            locations = re.findall(r"main.goose:(\d+):\d+: warning: redundant", diagnostics)
+            self.assertCountEqual([int(line) for line in locations], lines)
+        # A negative literal cannot fix the width of the subtraction.
+        for level in ("-O0", "-O2"):
+            self.execute(self.native(src, args=(level,)), "7 15.25 -5\n")
+
     def test_redundant_casts(self):
         warnings = self.compile(self.upstream("typing/redundant_casts"), "--check")
         locations = re.findall(r"main.goose:(\d+:\d+): warning: redundant", warnings)

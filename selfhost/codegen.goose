@@ -270,7 +270,7 @@ fn cg_unsigned(p: Program&, id: i64) -> bool {
     return (p.types[id].flags & TF_UNSIGNED) != 0;
 }
 fn cg_wasm_type(p: Program&, id: i64) -> i64 {
-    if id >= 0 && id < cg_types.len { return cg_types[id].wasm as i64; }
+    if id >= 0 && id < cg_types.len { return cg_types[id].wasm; }
     let kind = cg_type_kind(p, id);
     if kind == TY_VOID { return 0x40; }
     if kind == TY_SLICE { return ws(); }
@@ -346,17 +346,17 @@ fn cg_local(f: CgBody&, wasm_type: i64) -> i64 {
 recursive fn cg_temp_local_rare(f: CgBody&, wasm_type: i64) -> i64 {
     if wasm_type == 0x7d {
         let u = f.tu2 as i64; f.tu2 = (u + 1) as i32;
-        if u < f.tp2.len { return f.tp2[u] as i64; }
+        if u < f.tp2.len { return f.tp2[u]; }
         let slot = cg_local(f, 0x7d); f.tp2.push(slot as i32); return slot;
     }
     if wasm_type == 0x7c {
         let u = f.tu3 as i64; f.tu3 = (u + 1) as i32;
-        if u < f.tp3.len { return f.tp3[u] as i64; }
+        if u < f.tp3.len { return f.tp3[u]; }
         let slot = cg_local(f, 0x7c); f.tp3.push(slot as i32); return slot;
     }
     if wasm_type == 0x7b {
         let u = f.tu4 as i64; f.tu4 = (u + 1) as i32;
-        if u < f.tp4.len { return f.tp4[u] as i64; }
+        if u < f.tp4.len { return f.tp4[u]; }
         let slot = cg_local(f, 0x7b); f.tp4.push(slot as i32); return slot;
     }
     return cg_local(f, wasm_type);
@@ -369,12 +369,12 @@ recursive fn cg_temp_grow(f: CgBody&, wasm_type: i64) -> i64 {
 inline fn cg_temp_local(f: CgBody&, wasm_type: i64) -> i64 {
     if wasm_type == 0x7e {
         let u = f.tu1 as i64; f.tu1 = (u + 1) as i32;
-        if u < f.tp1.len { return f.tp1[u] as i64; }
+        if u < f.tp1.len { return f.tp1[u]; }
         return cg_temp_grow(f, 0x7e);
     }
     if wasm_type == 0x7f {
         let u = f.tu0 as i64; f.tu0 = (u + 1) as i32;
-        if u < f.tp0.len { return f.tp0[u] as i64; }
+        if u < f.tp0.len { return f.tp0[u]; }
         return cg_temp_grow(f, 0x7f);
     }
     return cg_temp_local_rare(f, wasm_type);
@@ -709,7 +709,7 @@ fn cg_data(m: CgModule&, bytes: u8[:]) -> i64 {
     }
     // Bypass the full hash for common messages. Always compare the bytes.
     var recent: i64 = 0;
-    if bytes.len > 0 { recent = ((bytes.len * 31) ^ (bytes[0] as i64) ^ ((bytes[bytes.len - 1] as i64) << 3)) & 255; }
+    if bytes.len > 0 { recent = ((bytes.len * 31) ^ (bytes[0]) ^ ((bytes[bytes.len - 1] as i64) << 3)) & 255; }
     let cached = m.recent_segments[recent];
     if cached > 0 {
         let segment: const CgSegment& = m.segments[cached - 1];
@@ -794,10 +794,10 @@ recursive fn cg_line_watch(p: Program&, m: CgModule&, f: CgBody&, token: i64, li
             if next_decl >= 0 && next_decl < p.nodes.len {
                 let ntok = p.nodes[next_decl].token;
                 if ntok >= 0 && ntok < p.tokens.len && p.tokens[ntok].source == tsrc {
-                    f_end = p.tokens[ntok].start as i64;
+                    f_end = p.tokens[ntok].start;
                 }
             }
-            if p.tokens[token].start >= p.tokens[ftok].start && (p.tokens[token].start as i64) < f_end {
+            if p.tokens[token].start >= p.tokens[ftok].start && (p.tokens[token].start) < f_end {
                 in_fn_span = true;
             }
         }
@@ -899,7 +899,7 @@ fn cg_trap_if(p: Program&, m: CgModule&, f: CgBody&, node: i64, text: u8[:]) {
 }
 inline fn cg_function(m: CgModule&, symbol: i64) -> i64 {
     if symbol < 0 || symbol >= m.functions_by_symbol.len { return -1; }
-    return m.functions_by_symbol[symbol].first as i64;
+    return m.functions_by_symbol[symbol].first;
 }
 fn cg_region_call(m: CgModule&, f: CgBody&, callee: i64, node: i64) {
     if !m.regions_enabled || callee < 0 { return; }
@@ -928,7 +928,7 @@ inline fn cg_elements_function(m: CgModule&, symbol: i64) -> i64 {
     if symbol < 0 || symbol >= m.functions_by_symbol.len { return -1; }
     let elements = m.functions_by_symbol[symbol].elements;
     if elements >= 0 { return elements; }
-    return m.functions_by_symbol[symbol].first as i64;
+    return m.functions_by_symbol[symbol].first;
 }
 fn cg_elements_table(m: CgModule&) -> i64 {
     var bytes: u8[>..] = [];
@@ -3211,7 +3211,7 @@ fn cg_sroa_temp_locals(p: Program&, f: CgBody&, id: i64) -> i64 {
     let u = f.sroa_used as i64;
     let n = f.sroa_types.len;
     for k in u..n {
-        if cg_same_sroa_struct(p, f.sroa_types[k] as i64, id) {
+        if cg_same_sroa_struct(p, f.sroa_types[k], id) {
             let base = f.sroa_bases[k] as i64;
             if k != u {
                 let tt = f.sroa_types[u]; f.sroa_types[u] = f.sroa_types[k]; f.sroa_types[k] = tt;
@@ -3620,7 +3620,7 @@ recursive fn cg_call(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
                 let asl: const CgSlot& = f.slots[cg_slot_at(f, asym)];
                 let elem_ty = p.types[id].element;
                 if asl.sroa_count > 0 && cg_same_sroa_struct(p, cg_sroa_sym_type(p, asym), elem_ty) {
-                    let root_sym: i64 = if asl.sroa_alias >= 0 { asl.sroa_alias as i64 } else { asym };
+                    let root_sym: i64 = if asl.sroa_alias >= 0 { asl.sroa_alias } else { asym };
                     let spill_off = cg_sroa_spill_offset(p, f, root_sym);
                     cg_sroa_store_to_frame(p, f, elem_ty, asl.local, spill_off);
                     cg_frame_address(f, spill_off);
@@ -9573,7 +9573,7 @@ fn cg_yield_span(f: CgBody&, node: i64) -> i64, i64 {
     if f.coro_inst < 0 || node < 0 { return 1, 0; }
     let key = node as i32;
     for sp in f.coro_spans {
-        if sp.node == key { return sp.lo as i64, sp.hi as i64; }
+        if sp.node == key { return sp.lo, sp.hi; }
     }
     return 1, 0;
 }
@@ -9758,7 +9758,7 @@ recursive fn cg_coro_yield(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
         cg_to(p, m, f, n.left, yield_ty);
         if !cg_diverges(p, n.left) { cg_set(f, f.results[0]); }
     }
-    for ki in (cy.kept_start as i64)..(cy.kept_start as i64) + (cy.kept_len as i64) {
+    for ki in (cy.kept_start as i64)..(cy.kept_start as i64) + (cy.kept_len) {
         let kp = p.coro.kept[ki];
         if kp.store_node >= 0 { cg_statement(p, m, f, kp.store_node); }
     }
@@ -9771,7 +9771,7 @@ recursive fn cg_coro_yield(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     cg_end(f);
     // Resume landing: clear dispatch state and reload kept locals.
     wb_i32(f.code, 0); cg_set(f, f.coro_state);
-    for ki in (cy.kept_start as i64)..(cy.kept_start as i64) + (cy.kept_len as i64) {
+    for ki in (cy.kept_start as i64)..(cy.kept_start as i64) + (cy.kept_len) {
         let kp = p.coro.kept[ki];
         if kp.load_node < 0 { continue; }
         let sym = kp.sym as i64;
@@ -9792,7 +9792,7 @@ recursive fn cg_coro_yield(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
         let etag = cg_save(f, 0x7f);
         for ai in 0..(cy.accepts_len as i64) {
             cg_get(f, etag);
-            wb_i32(f.code, p.coro.accepts[(cy.accepts_start as i64) + ai] as i64);
+            wb_i32(f.code, p.coro.accepts[(cy.accepts_start) + ai] as i64);
             wb_byte(f.code, 0x47);
             if ai > 0 { wb_byte(f.code, 0x71); }
         }
@@ -10312,10 +10312,10 @@ fn cg_init_defer(p: Program&, m: CgModule&, f: CgBody&) {
                 if next_decl >= 0 && next_decl < p.nodes.len {
                     let ntok = p.nodes[next_decl].token;
                     if ntok >= 0 && ntok < p.tokens.len && p.tokens[ntok].source == tsrc {
-                        f_end = p.tokens[ntok].start as i64;
+                        f_end = p.tokens[ntok].start;
                     }
                 }
-                if p.tokens[token].start >= p.tokens[ftok].start && (p.tokens[token].start as i64) < f_end {
+                if p.tokens[token].start >= p.tokens[ftok].start && (p.tokens[token].start) < f_end {
                     in_fn_span = true;
                 }
             }
@@ -10757,14 +10757,14 @@ fn cg_finish_body(p: Program&, m: CgModule&, f: CgBody&, scratch: CgEmitScratch&
         parameter_edits = true;
         if strip_g3 {
             let delta = scratch.body.len - cursor;
-            while event_read < scratch.events.len && (scratch.events[event_read].start as i64) < use.start {
+            while event_read < scratch.events.len && (scratch.events[event_read].start) < use.start {
                 var ev = scratch.events[event_read];
-                ev.start = ((ev.start as i64) + delta) as i32;
-                ev.operand = ((ev.operand as i64) + delta) as i32;
+                ev.start = ((ev.start) + delta) as i32;
+                ev.operand = ((ev.operand) + delta) as i32;
                 scratch.events[event_write] = ev;
                 event_read++; event_write++;
             }
-            while event_read < scratch.events.len && (scratch.events[event_read].start as i64) < use.end { event_read++; }
+            while event_read < scratch.events.len && (scratch.events[event_read].start) < use.end { event_read++; }
         }
         if fixup_read < m.batch.fixups_len {
             cg_copy_fixups(m.batch.fixups[..m.batch.fixups_len], fixup_read, fixup_write, use.start, scratch.body.len - cursor);
@@ -10783,8 +10783,8 @@ fn cg_finish_body(p: Program&, m: CgModule&, f: CgBody&, scratch: CgEmitScratch&
         let delta = scratch.body.len - cursor;
         while event_read < scratch.events.len {
             var ev = scratch.events[event_read];
-            ev.start = ((ev.start as i64) + delta) as i32;
-            ev.operand = ((ev.operand as i64) + delta) as i32;
+            ev.start = ((ev.start) + delta) as i32;
+            ev.operand = ((ev.operand) + delta) as i32;
             scratch.events[event_write] = ev;
             event_read++; event_write++;
         }
@@ -12875,7 +12875,7 @@ recursive fn cg_prescan_node(p: Program&, m: CgModule&, ps: CgPrescan&, node: i6
         if ps.cur_fn_idx >= 0 { ps.cur_no_sroa = true; ps.cur_arena_ok = false; }
         if n.aux >= 0 && n.aux < p.coro.yields.len {
             let cy = p.coro.yields[n.aux];
-            for ki in (cy.kept_start as i64)..(cy.kept_start as i64) + (cy.kept_len as i64) {
+            for ki in (cy.kept_start as i64)..(cy.kept_start as i64) + (cy.kept_len) {
                 let kp = p.coro.kept[ki];
                 if kp.store_node >= 0 { ownership |= cg_prescan_node(p, m, ps, kp.store_node, mark_val, primary); }
                 if kp.load_node >= 0 { ownership |= cg_prescan_node(p, m, ps, kp.load_node, mark_val, primary); }
@@ -13849,7 +13849,7 @@ fn cg_try_extract_const_array_bytes(p: Program&, node: i64, id: i64, raw: u8[>..
             if cn.kind == N_FLOAT { val = node_float(cn); }
             else if cn.kind == N_INTEGER {
                 if cg_unsigned(p, cn.type_id) { val = (cn.integer as! u64); }
-                else { val = cn.integer as f64; }
+                else { val = cn.integer; }
             } else { return false; }
             if neg { val = -val; }
             if esize == 4 {
@@ -14087,9 +14087,9 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool) {
         for index in 0..ordinary_count {
             if !m.functions[index].arena_local { continue; }
             let start = ps.fn_edge_start[index] as i64;
-            let end = start + (ps.fn_edge_count[index] as i64);
+            let end = start + (ps.fn_edge_count[index]);
             for ei in start..end {
-                let target = cg_function(m, ps.arena_edges[ei] as i64);
+                let target = cg_function(m, ps.arena_edges[ei]);
                 if target < 0 || !m.functions[target].arena_local {
                     m.functions[index].arena_local = false; changed = true; break;
                 }
@@ -14117,9 +14117,9 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool) {
         for index in 0..ordinary_count {
             if !m.functions[index].arena_local || (m.functions[index].heap_flags & 4) != 0 { continue; }
             let start = ps.fn_edge_start[index] as i64;
-            let end = start + (ps.fn_edge_count[index] as i64);
+            let end = start + (ps.fn_edge_count[index]);
             for ei in start..end {
-                let target = cg_function(m, ps.arena_edges[ei] as i64);
+                let target = cg_function(m, ps.arena_edges[ei]);
                 if target >= 0 && (m.functions[target].heap_flags & 4) != 0 {
                     m.functions[index].heap_flags |= 4; changed = true; break;
                 }
@@ -14620,7 +14620,7 @@ inline fn cg_watch_hash_prov(p: Program&, owner_fn: i64, base_sym: i64, prov: i6
                    else if ow < p.symbols.len && p.symbols[ow].owner == owner_fn { 0x40000000 + p.symbols[ow].slot }
                    else { 0x50000000 + (ow - base_sym) };
         h = (h ^ ((norm as! u64) * 14029467366897019727)) * 1099511628211;
-        proof = p.nodes[proof].next as i64;
+        proof = p.nodes[proof].next;
         steps += 1;
     }
     return h ^ ((steps as! u64) * 2654435761);
@@ -14658,7 +14658,7 @@ inline fn cg_watch_fn_prov_hash(p: Program&, m: const CgModule&, item: const CgF
             let s: const Symbol& = p.symbols[ps];
             h = (h ^ cg_watch_hash_prov(p, item.node, base_sym, s.provenance) ^ ((s.flags as! u64) * 11400714819323198485)) * 1099511628211;
         }
-        pm = p.nodes[pm].next as i64;
+        pm = p.nodes[pm].next;
     }
     return h ^ ((cnt as! u64) * 0x9e3779b97f4a7c15);
 }
@@ -14685,8 +14685,8 @@ recursive fn cg_watch_hash_type(p: Program&, sp: CacheSponge256&, tid: i64, dept
     if t.kind == TY_TUPLE || t.kind == TY_FN {
         var part = t.first as i64;
         while part >= 0 && part < p.nodes.len {
-            cg_watch_hash_type(p, sp, p.nodes[part].type_id as i64, depth + 1);
-            part = p.nodes[part].next as i64;
+            cg_watch_hash_type(p, sp, p.nodes[part].type_id, depth + 1);
+            part = p.nodes[part].next;
         }
     }
 }
@@ -14763,7 +14763,7 @@ fn cg_watch_module_hash(p: Program&, m: const CgModule&) -> u64, u64 {
                             let sid = p.tokens[otok].source as i64;
                             cache_sp_i64(sp, sid);
                             if sid >= 0 && sid < p.sources.len {
-                                cache_sp_i64(sp, (p.tokens[otok].start as i64) - p.sources[sid].text_start);
+                                cache_sp_i64(sp, (p.tokens[otok].start) - p.sources[sid].text_start);
                             }
                         }
                     }
@@ -14780,13 +14780,13 @@ fn cg_watch_module_hash(p: Program&, m: const CgModule&) -> u64, u64 {
                     var pm = p.nodes[f.node].first as i64;
                     var pcnt = 0;
                     while pm >= 0 {
-                        cg_watch_hash_type(p, sp, p.nodes[pm].type_id as i64, 0);
-                        pcnt += 1; pm = p.nodes[pm].next as i64;
+                        cg_watch_hash_type(p, sp, p.nodes[pm].type_id, 0);
+                        pcnt += 1; pm = p.nodes[pm].next;
                     }
                     cache_sp_i64(sp, pcnt);
                     let fty = fs.type_id as i64;
                     if fty >= 0 && fty < p.types.len {
-                        cg_watch_hash_type(p, sp, p.types[fty].element as i64, 0);
+                        cg_watch_hash_type(p, sp, p.types[fty].element, 0);
                     }
                     let sbh: u64 = if f.node < watch_fn_spec_bind_h.len { watch_fn_spec_bind_h[f.node] } else { 0 };
                     cache_sp_i64(sp, sbh as! i64);
@@ -14872,7 +14872,7 @@ fn cg_note_wasm_body(p: Program&, m: CgModule&, bucket: WasmBatchOut&, index: i6
                 for ci in 0..result.calls_len {
                     let cn = m.region_calls[cstart + ci].node;
                     if cn == old_fn { m.region_calls[cstart + ci].node = item.node; }
-                    else if ent.replay_key < 1000000 && ent.mod_base >= 0 && cn >= (ent.mod_base as i64) && cn < (ent.mod_end as i64) && old_body >= 0 && new_body >= 0 {
+                    else if ent.replay_key < 1000000 && ent.mod_base >= 0 && cn >= (ent.mod_base) && cn < (ent.mod_end) && old_body >= 0 && new_body >= 0 {
                         m.region_calls[cstart + ci].node = new_body + (cn - old_body);
                     } else {
                         m.region_calls[cstart + ci].node = item.node;
@@ -15029,7 +15029,7 @@ fn cg_prepare_packed_wasm(p: Program&, m: CgModule&, buckets: WasmBatchOut[:], o
                         let tok_i = result.ext_line_toks[ei_l];
                         if tok_i >= 0 && (tok_i) < p.tokens.len {
                             let tk = p.tokens[tok_i];
-                            cg_ws_push_ext_line(tok_i, tk.line, tk.source as i32);
+                            cg_ws_push_ext_line(tok_i, tk.line, tk.source);
                         }
                     }
                     if oc > 4 {
@@ -16126,7 +16126,7 @@ fn cg_ws_rollback(p: Program&, store: CgWsModuleStore&, w0_types: i64, w0_nodes:
     }
     // Restore any pre-W0 parameter symbol flags touched by cg_ws_try_splice.
     for fu in cg_ws_pend_sym_flags {
-        if fu.id >= 0 && (fu.id as i64) < w0_syms && (fu.id as i64) < p.symbols.len {
+        if fu.id >= 0 && (fu.id) < w0_syms && (fu.id) < p.symbols.len {
             p.symbols[fu.id].flags = fu.pre;
         }
     }
@@ -16225,7 +16225,7 @@ fn cg_ws_commit_patch(p: const Program&, store: CgWsModuleStore&, cg_sym_ids: i3
                 let tok_i = pf.wf_result.ext_line_toks[ei_l];
                 if tok_i >= 0 && (tok_i) < p.tokens.len {
                     let tk = p.tokens[tok_i];
-                    cg_ws_push_ext_line(tok_i, tk.line, tk.source as i32);
+                    cg_ws_push_ext_line(tok_i, tk.line, tk.source);
                 }
             }
             if oc > 4 { cg_ws_ext_overflow = true; }
@@ -16348,9 +16348,9 @@ fn cg_ws_resolve_ro(store: const CgWsModuleStore&, late_base: i64, reqs: const C
 fn cg_ws_res_first_fn(packed: i64) -> i64 {
     let kind = packed & 3;
     let id = packed >> 2;
-    if kind == 0 { return if id >= 0 && id < cg_ws_seg_first_fn.len { cg_ws_seg_first_fn[id] as i64 } else { 2147483647 }; }
-    if kind == 1 { return if id >= 0 && id < cg_ws_helper_first_fn.len { cg_ws_helper_first_fn[id] as i64 } else { 2147483647 }; }
-    return if id >= 0 && id < cg_ws_sig_first_fn.len { cg_ws_sig_first_fn[id] as i64 } else { 2147483647 };
+    if kind == 0 { return if id >= 0 && id < cg_ws_seg_first_fn.len { cg_ws_seg_first_fn[id] } else { 2147483647 }; }
+    if kind == 1 { return if id >= 0 && id < cg_ws_helper_first_fn.len { cg_ws_helper_first_fn[id] } else { 2147483647 }; }
+    return if id >= 0 && id < cg_ws_sig_first_fn.len { cg_ws_sig_first_fn[id] } else { 2147483647 };
 }
 
 fn cg_ws_check_res_invariance(idx: i64, old_res: const i64[:], new_res: const i64[:]) -> bool {
@@ -16802,7 +16802,7 @@ fn cg_ws_try_splice(p: Program&, store: CgWsModuleStore&, edited_fns: const i32[
     if any_line_shift {
         if cg_ws_ext_overflow || (sid >= 0 && sid < cg_ws_src_ext_ovf.len && cg_ws_src_ext_ovf[sid] != 0) { return -1; }
         for ext in cg_ws_ext_lines {
-            if (ext.sid as i64) == sid && (ext.tok as i64) < p.tokens.len && p.tokens[ext.tok].line != ext.orig_line {
+            if (ext.sid) == sid && (ext.tok) < p.tokens.len && p.tokens[ext.tok].line != ext.orig_line {
                 return -1;
             }
         }
@@ -16978,7 +16978,7 @@ fn cg_ws_try_splice(p: Program&, store: CgWsModuleStore&, edited_fns: const i32[
         var rc: RegionCall[>..] = [];
         for i in 0..store.functions.len {
             var pfi: i64 = -1;
-            for j in 0..cg_ws_pend_fns.len { if cg_ws_pend_fns[j].idx as i64 == i { pfi = j; break; } }
+            for j in 0..cg_ws_pend_fns.len { if cg_ws_pend_fns[j].idx == i { pfi = j; break; } }
             if pfi >= 0 {
                 let pf = cg_ws_pend_fns[pfi];
                 if pf.rcall_len > 0 { rc.append(cg_ws_pend_rcalls[pf.rcall_off..pf.rcall_off + pf.rcall_len]); }
@@ -18554,7 +18554,7 @@ fn cg_try_const_array_copy(p: Program&, m: CgModule&, f: CgBody&, node: i64, id:
             if cn.kind == N_FLOAT { val = node_float(cn); }
             else if cn.kind == N_INTEGER {
                 if cg_unsigned(p, cn.type_id) { val = (cn.integer as! u64); }
-                else { val = cn.integer as f64; }
+                else { val = cn.integer; }
             } else { return false; }
             if neg { val = -val; }
             if esize == 4 {

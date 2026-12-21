@@ -521,7 +521,7 @@ fn lex_tokens_skeleton(p: Program&, start_cur: LexCursor, lib_flag: u8) {
                     let prod = packed * LEX_KW8_MUL;
                     let kslot = ((prod >> 57) as i64) & 127;
                     if LEX_KW8_PACKED[kslot] == packed {
-                        kw = LEX_KW8_KIND[kslot] as i64;
+                        kw = LEX_KW8_KIND[kslot];
                     } else {
                         h = ((prod >> 32) ^ (prod >> 48)) as! u32;
                         if intern {
@@ -819,7 +819,7 @@ fn lex_tokens(p: Program&, start_cur: LexCursor) {
                     let prod = packed * LEX_KW8_MUL;
                     let kslot = ((prod >> 57) as i64) & 127;
                     if LEX_KW8_PACKED[kslot] == packed {
-                        kw = LEX_KW8_KIND[kslot] as i64;
+                        kw = LEX_KW8_KIND[kslot];
                     } else {
                         h = ((prod >> 32) ^ (prod >> 48)) as! u32;
                         if intern {
@@ -1104,7 +1104,7 @@ fn lex_float(text: const u8[:], radix: i64) -> f64 {
         at++; var negative = false;
         if at < text.len && (text[at] == '+' || text[at] == '-') { negative = text[at] == '-'; at++; }
         while at < text.len {
-            if text[at] != '_' && exponent < 1000000 { exponent = exponent * 10 + (text[at] as i64) - 48; }
+            if text[at] != '_' && exponent < 1000000 { exponent = exponent * 10 + (text[at]) - 48; }
             at++;
         }
         if negative { exponent = -exponent; }

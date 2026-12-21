@@ -1,0 +1,32 @@
+{
+  "packed_layout_boundaries/5e21f78e5a": {
+    "cause": "upstream missing warning",
+    "fingerprint": "56bb7b26999ccb57835660159faa2e62929095c152b2b937781be9d86c283c54",
+    "issues": [
+      "native-O0:warnings",
+      "native-O2:warnings",
+      "wasm32-O0:warnings",
+      "wasm32-O2:warnings",
+      "wasm64-O0:warnings",
+      "wasm64-O2:warnings"
+    ],
+    "reason": "Another return reads the local through a saved reference. A copy and warning are required. See docs/RETURN_COPY.md.",
+    "review": "Recheck on any upstream, source, output or warning change.",
+    "spec": "\u00a77.3 lines 2901\u20132915"
+  },
+  "packed_layout_boundaries/a2c9be902f": {
+    "cause": "upstream missing warning",
+    "fingerprint": "5eec042fd5f9883db19c31897694cc9904853928cf2dd830c165b49befadbd8b",
+    "issues": [
+      "native-O0:warnings",
+      "native-O2:warnings",
+      "wasm32-O0:warnings",
+      "wasm32-O2:warnings",
+      "wasm64-O0:warnings",
+      "wasm64-O2:warnings"
+    ],
+    "reason": "Another return reads the local through a saved reference. A copy and warning are required. See docs/RETURN_COPY.md.",
+    "review": "Recheck on any upstream, source, output or warning change.",
+    "spec": "\u00a77.3 lines 2901\u20132915"
+  }
+}

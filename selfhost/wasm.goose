@@ -441,7 +441,7 @@ fn wb_reuse_body(out: u8[>..]&, locals: i64[>..]&, code: u8[>..]&, params: i64, 
                     let estart = e.start as i64;
                     if estart == chain_end {
                         let top_ei = s.loop_end[stack_len - 1] as i64;
-                        if (events[top_ei].operand as i64) == loc {
+                        if (events[top_ei].operand) == loc {
                             let req = s.covers[stack_len - 1];
                             s.pairs.push(top_ei as i32);
                             s.pairs.push((first_event + ei) as i32);
@@ -464,7 +464,7 @@ fn wb_reuse_body(out: u8[>..]&, locals: i64[>..]&, code: u8[>..]&, params: i64, 
                     if stack_len >= s.covers.len { s.covers.resize(stack_len + 16, -1); }
                     s.covers[stack_len] = -1;
                     stack_len++;
-                    chain_end = estart + wb_local_len(e.operand as i64);
+                    chain_end = estart + wb_local_len(e.operand);
                 }
             } else if op >= 0x02 && op <= 0x04 {
                 max_frames++;
@@ -473,11 +473,11 @@ fn wb_reuse_body(out: u8[>..]&, locals: i64[>..]&, code: u8[>..]&, params: i64, 
             } else if no_regions && op == 0x24 && (e.operand as i64) == 3 && ei > 0 {
                 let prev: WbEvent& = seg[ei - 1];
                 if (prev.opcode as i64) == 0x20 && prev.action == WB_KEEP &&
-                   (prev.start as i64) + wb_local_len(prev.operand as i64) == (e.start as i64) {
+                   (prev.start) + wb_local_len(prev.operand) == (e.start) {
                     prev.action = WB_OMIT; e.action = WB_OMIT;
                     linfo[prev.operand as i64].reads--;
                     let pn = s.pairs.len;
-                    if pn >= 3 && (s.pairs[pn - 2] as i64) == first_event + ei - 1 {
+                    if pn >= 3 && (s.pairs[pn - 2]) == first_event + ei - 1 {
                         s.pairs.resize(pn - 3);
                     }
                 }
@@ -624,7 +624,7 @@ fn wb_reuse_body(out: u8[>..]&, locals: i64[>..]&, code: u8[>..]&, params: i64, 
             } else if op == 0x0c || op == 0x0d {
                 if index < frame_len { frames[frame_len - 1 - index].branched = true; }
             } else if op == 0x0e {
-                var cursor = base + (event.start as i64) + 1; let count = wb_read_unsigned(bytes, cursor);
+                var cursor = base + (event.start) + 1; let count = wb_read_unsigned(bytes, cursor);
                 for target in 0..count + 1 {
                     let label = wb_read_unsigned(bytes, cursor);
                     if label < frame_len { frames[frame_len - 1 - label].branched = true; }
@@ -744,7 +744,7 @@ fn wb_reuse_body(out: u8[>..]&, locals: i64[>..]&, code: u8[>..]&, params: i64, 
             let mapped = base_slot + skip;
             li.first = mapped as i32;
             if mapped >= 128 && wb_local_len(mapped) > wb_local_len(member) { can_grow = true; }
-            member = li.next as i64;
+            member = li.next;
         }
         slot_count += ends_len;
         wb_u(out, ends_len); wb_byte(out, kind);

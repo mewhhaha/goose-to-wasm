@@ -267,7 +267,7 @@ recursive fn cc_variable_prefix_frame(p: Program&, id: i64) -> bool {
 recursive fn cc_region_width(p: Program&, type_id: i64) -> i64 {
     if type_id < 0 || type_id >= p.types.len { return 0; }
     if p.types[type_id].cc_memo_id == (type_id as i32) && (p.types[type_id].cc_memo_flags & (1 << 20)) != 0 {
-        return p.types[type_id].cc_region_width_cache as i64;
+        return p.types[type_id].cc_region_width_cache;
     }
     var result: i64 = 0;
     if cc_image_type(p, type_id) { result = 1; }

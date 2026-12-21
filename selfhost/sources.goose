@@ -724,7 +724,7 @@ fn source_spmd_merge_idents(ctx: const ParseSpmdCtx&) {
         let ident_start = fi * PARSE_SPMD_IDENT_CAP;
         for u in ident_start..ident_start + f.ident_count {
             let entry = ctx.ident_slab[u];
-            let start = f.p_text_base + entry.rel_start as i64;
+            let start = f.p_text_base + entry.rel_start;
             let length = (entry.rel_end - entry.rel_start) as i64;
             let meta = if length > 0 && length <= 8 && entry.packed != 0 { intern_ident_short(p, start, length, entry.packed, entry.hash) }
                        else { intern_ident_long(p, start, length, entry.hash) };
@@ -785,10 +785,10 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
             if worker_count > 1 {
                 let slot = gp_spmd_claim(r1 - r0);
                 if slot < 0 { break; }
-                file = ctx.claim_order[r0 + slot] as i64;
+                file = ctx.claim_order[r0 + slot];
             } else {
                 if serial >= r1 { break; }
-                file = ctx.claim_order[serial] as i64;
+                file = ctx.claim_order[serial];
                 serial++;
             }
             owned.push(file);
@@ -894,7 +894,7 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
             let idents: ParseUniqueIdent[:] = ctx.ident_slab[ident_start..ident_start + u_count];
             for u in 0..u_count {
                 let ent: const IdentEntry& = w_idents.entries[u];
-                let rs = (ent.start as i64 - w_text_start) as i32;
+                let rs = (ent.start - w_text_start) as i32;
                 idents[u] = ParseUniqueIdent {
                     packed: ent.packed,
                     rel_start: rs,

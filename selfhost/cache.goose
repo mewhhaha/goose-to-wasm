@@ -32,7 +32,7 @@ fn cache_sha256_blocks(h: u32[8]&, buf: const u8[:], start: i64, end: i64) {
             w[i] = ((buf[j] as u32) << 24) |
                    ((buf[j + 1] as u32) << 16) |
                    ((buf[j + 2] as u32) << 8) |
-                   (buf[j + 3] as u32);
+                   (buf[j + 3]);
         }
         for i in 16..64 {
             let wm15 = w[i - 15];
@@ -101,7 +101,7 @@ fn cache_sp_bytes(s: CacheSponge256&, data: const u8[:]) {
     var pos: i64 = 0;
     let limit = data.len - 8;
     while pos <= limit {
-        let m: u64 = (data[pos] as u64) |
+        let m: u64 = (data[pos]) |
                      ((data[pos + 1] as u64) << 8) |
                      ((data[pos + 2] as u64) << 16) |
                      ((data[pos + 3] as u64) << 24) |
@@ -687,7 +687,7 @@ fn cache_build_life_cert(p: Program&, fp_hex: const u8[:], canon_to_sym: const i
                 let oc = sym_to_canon[own_sym] as i64;
                 if oc < 0 { out.clear(); return false; }
                 owners.push(oc);
-                at = p.nodes[at].next as i64;
+                at = p.nodes[at].next;
             }
             out.append("L "); out.format(owners.len);
             for oc in owners { out.push(' '); out.format(oc); }
@@ -736,7 +736,7 @@ inline fn cache_get_u8(data: const u8[:], pos: i64&) -> i64, bool {
 }
 inline fn cache_get_u32(data: const u8[:], pos: i64&) -> u32, bool {
     if pos + 4 > data.len { return 0, false; }
-    let v: u32 = (data[pos] as u32) | ((data[pos + 1] as u32) << 8) | ((data[pos + 2] as u32) << 16) | ((data[pos + 3] as u32) << 24);
+    let v: u32 = (data[pos]) | ((data[pos + 1] as u32) << 8) | ((data[pos + 2] as u32) << 16) | ((data[pos + 3] as u32) << 24);
     pos += 4;
     return v, true;
 }

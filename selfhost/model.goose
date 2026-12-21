@@ -587,7 +587,7 @@ inline fn ident_hash_pack(bytes: const u8[:]) -> u64, u32 {
     let prod = packed * LEX_KW8_MUL;
     var h = ((prod >> 32) ^ (prod >> 48)) as! u32;
     if bytes.len <= 8 { return packed, h; }
-    for i in 8..bytes.len { h = (h ^ (bytes[i] as u32)) * 16777619; }
+    for i in 8..bytes.len { h = (h ^ (bytes[i])) * 16777619; }
     return 0, h;
 }
 
@@ -794,7 +794,7 @@ fn intern_ident_grow(pool: IdentPool&) {
     for i in 0..pool.entries.len {
         let ent: const IdentEntry& = pool.entries[i];
         let meta: u64 = ((i + 1) as u64) | ((ent.ctx_kw as u64) << 32);
-        var slot = (ent.hash as i64) & new_mask;
+        var slot = (ent.hash) & new_mask;
         while pool.slots[slot].meta != 0 { slot = (slot + 1) & new_mask; }
         pool.slots[slot] = IdentHashSlot { packed: ent.packed, meta: meta };
     }

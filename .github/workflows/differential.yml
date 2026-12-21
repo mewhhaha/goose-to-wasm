@@ -1,0 +1,117 @@
+name: Goose differential tests
+
+on:
+  workflow_call:
+    inputs:
+      count:
+        type: number
+        required: true
+  workflow_dispatch:
+  schedule:
+    - cron: '17 2 * * 1-6'
+    - cron: '17 2 * * 0'
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      count: ${{ steps.plan.outputs.count }}
+      seed: ${{ steps.plan.outputs.seed }}
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - id: plan
+        env:
+          REQUESTED: ${{ inputs.count }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          count = int(os.environ['REQUESTED'] or 250)
+          seed = 1
+          if os.environ['SCHEDULE']:
+              count = 25000
+              if os.environ['SCHEDULE'].endswith(' 0'):
+                  count = 100000
+              seed = int(os.environ['GITHUB_RUN_ID'])
+          shards = (count + 6249) // 6250
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              print(f'count={count}', file=out)
+              print(f'seed={seed}', file=out)
+              print('shards=' + json.dumps(list(range(shards))), file=out)
+          PY
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: host
+      - name: Build the locked Wasmtime host once for all shards
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal
+          cargo +1.99.1 build --release --locked --manifest-path host/rust/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: differential-host
+          path: host/rust/target/release/goose-wasmtime
+          retention-days: 1
+
+  compare:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    env:
+      GOOSE_UPSTREAM: ${{ github.workspace }}/build/goose-v2026.6-linux-x64/goose
+      COUNT: ${{ needs.plan.outputs.count }}
+      SEED: ${{ needs.plan.outputs.seed }}
+      SHARD: ${{ matrix.shard }}
+      SHARDS: ${{ strategy.job-total }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/bench/results/
+            !/selfhost/results/
+      - uses: actions/download-artifact@v4
+        with:
+          name: differential-host
+          path: host/rust/target/release
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pin both compilers and Wasmtime
+        run: |
+          mkdir -p build
+          curl --retry 3 -fsSL https://github.com/aardappel/goose/releases/download/v2026.6/goose-v2026.6-linux-x64.tar.gz -o build/ref.tgz
+          echo '76a4b32b72f8af6e2dbe117a7bcb39318a95781c1f0292e27bc946a83702640b  build/ref.tgz' | sha256sum -c
+          tar -xf build/ref.tgz -C build
+          chmod +x host/rust/target/release/goose-wasmtime
+          python scripts/bootstrap.py --verify --cc clang --jobs 4
+          python -m unittest tests.test_differential
+      - name: Compare generated programs
+        run: |
+          python tests/differential_runner.py generate --count "$COUNT" --seed "$SEED" \
+            --shard "$SHARD" --shards "$SHARDS" --jobs 4 --cc clang \
+            --output build/differential/generated
+      - name: Check paired programs and host interactions
+        if: ${{ !cancelled() && matrix.shard == 0 }}
+        run: |
+          python tests/differential_runner.py expand --seed "$SEED" --jobs 4 --cc clang \
+            --output build/differential/expanded
+      - name: Publish inputs, raw results and failure bundles
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: differential-${{ matrix.shard }}
+          path: build/differential/
+          if-no-files-found: error
+          retention-days: 7

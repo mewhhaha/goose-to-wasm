@@ -41,7 +41,8 @@ UNIT_TESTS = ['tests.test_frontend_scaling', 'tests.test_conformance_runner', 't
               'tests.test_zero_stores', 'tests.test_owner_view_host', 'tests.test_ordinary_owner_modes', 'tests.test_aggregate_print', 'tests.test_while_unroll', 'tests.test_fixed_memory_frames', 'tests.test_holder_walks',
               'tests.test_data_segments', 'tests.test_fixed_memory_ops', 'tests.test_diagnostics',
               'tests.test_wtime_host', 'tests.test_web_stdlib', 'tests.test_wasm_threads', 'tests.test_incremental_cache',
-              'tests.test_v2026_5', 'tests.test_v2026_6', 'tests.test_upstream_fixes', 'tests.test_spec_coverage', 'tests.test_spec_rules']
+              'tests.test_v2026_5', 'tests.test_v2026_6', 'tests.test_upstream_fixes', 'tests.test_spec_coverage', 'tests.test_spec_rules',
+              'tests.test_differential']
 
 
 def run(name, command, log, env=None):

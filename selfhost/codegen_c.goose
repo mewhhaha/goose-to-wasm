@@ -953,7 +953,7 @@ fn cc_analyze_functions(p: Program&, emittable: const i32[:], checked_fns: const
             for ei in 0..edge_caller.len {
                 let callee = edge_callee[ei] as i64;
                 if node_captures(p, callee) >= 0 {
-                    if cc_capture_call(p, edge_caller[ei] as i64, callee) { changed = true; }
+                    if cc_capture_call(p, edge_caller[ei], callee) { changed = true; }
                 }
             }
         }
@@ -2801,7 +2801,7 @@ recursive fn cc_coro_yield(p: Program&, f: CcBody&, node: i64) -> i64 {
         }
     }
     // 2. Store kept locals & var parameters into the frame.
-    for ki in (cy.kept_start as i64)..(cy.kept_start as i64) + (cy.kept_len as i64) {
+    for ki in (cy.kept_start as i64)..(cy.kept_start as i64) + (cy.kept_len) {
         let kp = p.coro.kept[ki];
         if kp.store_node >= 0 { cc_expr(p, f, kp.store_node); }
     }
@@ -2819,7 +2819,7 @@ recursive fn cc_coro_yield(p: Program&, f: CcBody&, node: i64) -> i64 {
     cc_text(f.out, "goto g_return;\n");
     // 4. Resume landing label + reload kept locals from frame.
     cc_id(f.out, "g_coro_", ord); cc_text(f.out, ":;\n");
-    for ki in (cy.kept_start as i64)..(cy.kept_start as i64) + (cy.kept_len as i64) {
+    for ki in (cy.kept_start as i64)..(cy.kept_start as i64) + (cy.kept_len) {
         let kp = p.coro.kept[ki];
         if kp.load_node < 0 { continue; }
         let sym = kp.sym as i64;
@@ -2847,7 +2847,7 @@ recursive fn cc_coro_yield(p: Program&, f: CcBody&, node: i64) -> i64 {
         for ai in 0..(cy.accepts_len as i64) {
             if ai > 0 { cc_text(f.out, "&&"); }
             cc_id(f.out, "g_ctag", tag_v); cc_text(f.out, "!=");
-            cc_number(f.out, p.coro.accepts[(cy.accepts_start as i64) + ai] as i64);
+            cc_number(f.out, p.coro.accepts[(cy.accepts_start) + ai]);
         }
         cc_text(f.out, ")gs_abort(GS_E_COROANSWER,"); cc_location(p, f, node); cc_text(f.out, ");\n");
         if cy.accepts_len == 1 {

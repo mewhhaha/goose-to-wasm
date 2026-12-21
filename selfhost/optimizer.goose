@@ -525,7 +525,7 @@ recursive fn opt_collect(p: Program&, c: OptCollector&, start_node: i64, deps_on
             if n.left >= 0 { opt_collect(p, c, n.left, deps_only); }
             if !deps_only && n.aux >= 0 && n.aux < p.coro.yields.len {
                 let cy = p.coro.yields[n.aux];
-                for ki in (cy.kept_start as i64)..(cy.kept_start as i64) + (cy.kept_len as i64) {
+                for ki in (cy.kept_start as i64)..(cy.kept_start as i64) + (cy.kept_len) {
                     let kp = p.coro.kept[ki];
                     if kp.sym >= 0 { opt_collect_fact(c, kp.sym, OPT_FACT_WRITTEN | OPT_FACT_DIRECT_WRITTEN, 0); }
                     if kp.store_node >= 0 { opt_collect(p, c, kp.store_node, false); }
@@ -805,7 +805,7 @@ fn opt_precompute_inline_deps(p: Program&, o: Optimizer&, reachable: const i64[:
             let top = dfs_node.len - 1;
             let u = dfs_node[top] as i64;
             let e_at = dfs_edge[top] as i64;
-            let e_end = (edge_first[u] as i64) + (edge_count[u] as i64);
+            let e_end = (edge_first[u] as i64) + (edge_count[u]);
             if e_at < e_end {
                 dfs_edge[top] = (e_at + 1) as i32;
                 let v = dep_edges[e_at] as i64;
@@ -842,7 +842,7 @@ fn opt_precompute_inline_deps(p: Program&, o: Optimizer&, reachable: const i64[:
                         if (wf & OPT_PRE_UNKNOWN) != 0 { unk = true; }
                         if (wf & OPT_PRE_STRICT_BAD) != 0 { sbad = true; }
                         let f0 = edge_first[w] as i64;
-                        let f1 = f0 + (edge_count[w] as i64);
+                        let f1 = f0 + (edge_count[w]);
                         for ei in f0..f1 {
                             let v = dep_edges[ei] as i64;
                             if v < 0 { continue; }
@@ -1085,7 +1085,7 @@ recursive fn opt_separate_call(p: Program&, o: Optimizer&, symbol: i64, query: c
         let oi = o.fn_to_idx[query.owner] as i64;
         if oi >= 0 && oi < o.pre_fn_count && o.ext_owner[oi] == 0 {
             let vcid = o.scc_id[fi] as i64;
-            if vcid >= 0 && vcid < (o.scc_id[oi] as i64) && o.scc_unk[vcid] == 0 && (!query.strict || o.scc_sbad[vcid] == 0) {
+            if vcid >= 0 && vcid < (o.scc_id[oi]) && o.scc_unk[vcid] == 0 && (!query.strict || o.scc_sbad[vcid] == 0) {
                 return false;
             }
         }
@@ -1251,7 +1251,7 @@ recursive fn opt_clone(p: Program&, o: Optimizer&, node: i64, callee: i64, targe
         }
     } else if (kind == N_BINDING || kind == N_VARIABLE) && n.symbol >= 0 && n.symbol < p.symbols.len {
         if p.symbols[n.symbol].node == node {
-            opt_push_map(o, n.symbol as i64, opt_clone_local_sym(p, o, result, n.symbol as i64));
+            opt_push_map(o, n.symbol, opt_clone_local_sym(p, o, result, n.symbol));
         } else if in_fix && kind == N_VARIABLE {
             let sym = n.symbol as i64;
             if sym < o.sym_remap.len && o.sym_remap[sym] >= 0 { p.nodes[result].symbol = o.sym_remap[sym]; }
@@ -1374,11 +1374,11 @@ fn opt_tmpl_apply(p: Program&, o: Optimizer&, fi: i64, target: i64, nformals: i6
     }
     var lslot = nformals;
     for fi2 in t.f0..t.f1 {
-        let fx = o.tmpl_fix[fi2]; let dst = base + (fx.rel as i64); let fk = fx.kind;
-        if fk == 5 { o.tmpl_smap[lslot] = opt_clone_local_sym(p, o, dst, fx.val as i64) as i32; lslot++; }
+        let fx = o.tmpl_fix[fi2]; let dst = base + (fx.rel); let fk = fx.kind;
+        if fk == 5 { o.tmpl_smap[lslot] = opt_clone_local_sym(p, o, dst, fx.val) as i32; lslot++; }
         else if fk == 1 { p.nodes[dst].symbol = target as i32; if o.track_bounds { opt_mark_break(o, target); } }
         else if fk == 2 {
-            let tgt = base + (fx.val as i64); p.nodes[dst].symbol = tgt as i32;
+            let tgt = base + (fx.val); p.nodes[dst].symbol = tgt as i32;
             if p.nodes[dst].kind == N_BREAK && o.track_bounds { opt_mark_break(o, tgt); }
         } else {
             node_extra_put(p, dst, o.tmpl_extras[fx.val]);
@@ -1700,8 +1700,8 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
     o.site = outer_site;
     let b_first = p.nodes[body].first;
     if b_first >= 0 {
-        if f_tail >= 0 { p.nodes[f_tail].next = b_first; f_tail = p.nodes[body].last as i64; }
-        else { f_head = b_first; f_tail = p.nodes[body].last as i64; }
+        if f_tail >= 0 { p.nodes[f_tail].next = b_first; f_tail = p.nodes[body].last; }
+        else { f_head = b_first; f_tail = p.nodes[body].last; }
     }
     if opt_ws_recording {
         opt_ws_note_node(p, node);

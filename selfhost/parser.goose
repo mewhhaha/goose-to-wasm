@@ -681,7 +681,7 @@ recursive fn parse_primary(p: Program&, c: ParseCursor&) -> i64 {
         else if kind == T_NULLLIT { node_kind = N_NULL; }
         else if kind == T_SELF { node_kind = N_NAME; }
         let literal: const Token& = c.tokens[token];
-        let flags: i64 = if kind == T_STRLIT { literal.flags as i64 } else { 0 };
+        let flags: i64 = if kind == T_STRLIT { literal.flags } else { 0 };
         return parse_append_node(p, Node {
             integer: if kind == T_TRUE { 1 } else { literal.integer },
             flags: flags,
@@ -1030,7 +1030,7 @@ recursive fn parse_clone_ast(p: Program&, node: i64) -> i64 {
     var ch = orig.first as i64; var cf: i64 = -1; var cl: i64 = -1;
     while ch >= 0 {
         parse_link(p, cf, cl, parse_clone_ast(p, ch));
-        ch = p.nodes[ch].next as i64;
+        ch = p.nodes[ch].next;
     }
     p.nodes[id].first = cf as i32; p.nodes[id].last = cl as i32;
     if orig.left >= 0 {
@@ -1040,7 +1040,7 @@ recursive fn parse_clone_ast(p: Program&, node: i64) -> i64 {
             var old = p.nodes[orig.left].next as i64; var prev = nl;
             while old >= 0 {
                 let cp = parse_clone_ast(p, old); p.nodes[prev].next = cp as i32; prev = cp;
-                old = p.nodes[old].next as i64;
+                old = p.nodes[old].next;
             }
         }
     }
@@ -1052,7 +1052,7 @@ recursive fn parse_clone_ast(p: Program&, node: i64) -> i64 {
             var old = p.nodes[orig.third].next as i64; var prev = nt;
             while old >= 0 {
                 let cp = parse_clone_ast(p, old); p.nodes[prev].next = cp as i32; prev = cp;
-                old = p.nodes[old].next as i64;
+                old = p.nodes[old].next;
             }
         }
     }
@@ -1063,7 +1063,7 @@ fn parse_clone_list(p: Program&, head: i64) -> i64 {
     var cur = head;
     while cur >= 0 {
         parse_link(p, first, last, parse_clone_ast(p, cur));
-        cur = p.nodes[cur].next as i64;
+        cur = p.nodes[cur].next;
     }
     return first;
 }
@@ -1080,7 +1080,7 @@ fn parse_coro_frame_ref_type(p: Program&, fn_node: i64) -> i64 {
         p.nodes[ga].integer = p.nodes[gp].token;
         p.nodes[ga].aux = 1;
         parse_link(p, af, al, ga);
-        gp = p.nodes[gp].next as i64;
+        gp = p.nodes[gp].next;
     }
     p.nodes[tn].first = af as i32; p.nodes[tn].last = al as i32;
     let rf = parse_node(p, N_TYPE_REF, fn_n.token);
@@ -1112,7 +1112,7 @@ fn parse_declare_frame(p: Program&, fn_node: i64, yield_type_node: i64, resume_t
         if (pn.flags & F_VAR) == 0 { p.nodes[fld].flags |= F_CONST; }
         append_child(p, frame_struct, fld);
         param_count += 1;
-        pm = pn.next as i64;
+        pm = pn.next;
     }
     let coro_tok = coro_synth_ident(p, base_tok, "coro#");
     let st_fld = parse_node(p, N_FIELD, coro_tok);
@@ -1140,7 +1140,7 @@ fn parse_declare_frame(p: Program&, fn_node: i64, yield_type_node: i64, resume_t
 
     var result_count: i64 = 0;
     var rt = fn_n.left as i64;
-    while rt >= 0 { result_count += 1; rt = p.nodes[rt].next as i64; }
+    while rt >= 0 { result_count += 1; rt = p.nodes[rt].next; }
     var result_fn: i64 = -1;
     if result_count > 0 {
         var xname: u8[>..] = []; xname.append(token_text(p, base_tok)); xname.append("#result");
