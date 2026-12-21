@@ -6,5 +6,6 @@ rust-version = "1.99"
 description = "Thin safe-Rust wtime host wrapper for Direct Goose Wasm32/Wasm64 and squid-lang Wasm64 modules"
 
 [dependencies]
+getrandom = "0.4.3"
 wtime-runtime = { path = "../../../wtime/crates/wtime-runtime", features = ["compact-executor", "register-executor"] }
 wtime-types = { path = "../../../wtime/crates/wtime-types" }

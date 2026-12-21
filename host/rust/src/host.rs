@@ -934,15 +934,8 @@ fn os_random_bytes(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out>
     if length > 0 {
         let len = usize::try_from(length).map_err(|_| failure("invalid random_bytes length"))?;
         let mut buf = vec![0u8; len];
-        let mut filled = false;
-        if let Ok(mut f) = fs::File::open("/dev/urandom") {
-            filled = f.read_exact(&mut buf).is_ok();
-        }
-        if !filled {
-            for chunk in buf.chunks_mut(8) {
-                let r = random_u64().to_le_bytes();
-                chunk.copy_from_slice(&r[..chunk.len()]);
-            }
+        if getrandom::fill(&mut buf).is_err() {
+            return Ok(Out::Integer(0));
         }
         write_bytes(caller, pointer, &buf)?;
     }

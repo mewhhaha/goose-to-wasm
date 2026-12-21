@@ -16,6 +16,7 @@ name = "goose_wasmtime"
 path = "src/lib.rs"
 
 [dependencies]
+getrandom = "0.4.3"
 libc = "0.2"
 sha2 = "0.10"
 

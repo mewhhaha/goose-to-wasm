@@ -199,6 +199,8 @@ let TY_FN: i64 = 10;
 let TY_GENERIC: i64 = 11;
 let TY_NAME: i64 = 12;
 let TY_TUPLE: i64 = 13;
+// Interned specialization argument. Only its count participates in inference.
+let TY_EXTENT: i64 = 14;
 let TYPE_UNKNOWN: i64 = -1;
 let TYPE_VOID: i64 = 0;
 let TYPE_BOOL: i64 = 1;

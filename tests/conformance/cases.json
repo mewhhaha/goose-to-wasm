@@ -17251,13 +17251,13 @@
     },
     {
       "id": "upstream/errors/const_for_arity",
-      "source": "upstream:test/errors/const_for_arity.goose",
+      "source": "tests/fixtures/upstream-a051413d/errors/const_for_arity.goose",
       "phase": "parse-error",
       "target": "native",
       "levels": [
         0
       ],
-      "provenance": "pinned upstream rejection fixture"
+      "provenance": "upstream a051413d permits three field bindings and rejects four"
     },
     {
       "id": "upstream/errors/const_for_duplicate_binding",

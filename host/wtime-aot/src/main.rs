@@ -893,18 +893,8 @@ fn dispatch_import(
             let (ptr, len) = read_slice_arg(args, 0, args.len() > 1)?;
             if len > 0 {
                 let mut buf = vec![0u8; len];
-                let mut filled = false;
-                if let Ok(mut f) = File::open("/dev/urandom") {
-                    filled = f.read_exact(&mut buf).is_ok();
-                }
-                if !filled {
-                    for chunk in buf.chunks_mut(8) {
-                        let mix = caller.data().start_instant.elapsed().as_nanos() as u64
-                            ^ (u64::from(std::process::id()) << 32)
-                            ^ caller.data().next_owner.fetch_add(1, Ordering::Relaxed);
-                        let raw = mix.to_le_bytes();
-                        chunk.copy_from_slice(&raw[..chunk.len()]);
-                    }
+                if getrandom::fill(&mut buf).is_err() {
+                    return Ok(Out::Int(0));
                 }
                 write_mem(caller, ptr, &buf)?;
             }

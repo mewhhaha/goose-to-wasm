@@ -60,6 +60,9 @@ GS_API uint8_t gs_trim_memory(void);
 #define G_SPAN_HEADROOM(base) (((size_t)((const gs_sphead *)(base))->height+2)*GS_SPAN_NODE)
 #endif
 
+#ifndef G_EMBEDDED_STORAGE
+#include "copy.h"
+#endif
 #ifndef G_STORAGE_CORE_TYPES
 #define G_STORAGE_CORE_TYPES 1
 typedef unsigned char *GRef;
@@ -664,7 +667,7 @@ static GS_INLINE GRef g_push_ptr(unsigned char *hp,GRef r,int kind,int64_t fixed
             if(__builtin_expect(data!=&g_empty_byte && reg!=NULL,1)) {
                 int64_t len; memcpy(&len,hp+offsetof(GArray,len),sizeof len);
                 unsigned char *dst=data+(uint64_t)len*(uint64_t)width;
-                memcpy(dst,v,(size_t)width);
+                g_copy_bytes(dst,v,(size_t)width);
                 int64_t next=len+1;
                 memcpy(hp+offsetof(GArray,len),&next,sizeof next);
                 if(next>reg->capacity) reg->capacity=next;
@@ -683,7 +686,7 @@ static GS_INLINE GRef g_push_ptr(unsigned char *hp,GRef r,int kind,int64_t fixed
             size_t avail=reg->usable;
             size_t used=(size_t)((uintptr_t)dst-(uintptr_t)reg->base);
             if(__builtin_expect(avail>=(size_t)width && used<=avail-(size_t)width,1)) {
-                memcpy(dst,v,(size_t)width);
+                g_copy_bytes(dst,v,(size_t)width);
                 int64_t next=len+1;
                 memcpy(hp+offsetof(GArray,len),&next,sizeof next);
                 if(next>reg->capacity) reg->capacity=next;
@@ -716,7 +719,7 @@ static GS_INLINE void g_append_slice_ptr(unsigned char *hp,GRef dst,int kind,int
             int64_t len; memcpy(&len,hp+offsetof(GArray,len),sizeof len);
             unsigned char *out=data+(size_t)len*(size_t)width;
             size_t bytes=(size_t)count*(size_t)width;
-            memmove(out,g_ptr(src.base),bytes);
+            g_move_bytes(out,g_ptr(src.base),bytes);
             int64_t next=len+count;
             memcpy(hp+offsetof(GArray,len),&next,sizeof next);
             if(next>reg->capacity)reg->capacity=next;
@@ -746,7 +749,7 @@ static GS_INLINE void g_append_bytes_lit_ptr(unsigned char *hp,GRef dst,int kind
         if(__builtin_expect(data!=&g_empty_byte && reg!=NULL,1)) {
             int64_t len; memcpy(&len,hp+offsetof(GArray,len),sizeof len);
             unsigned char *out=data+(size_t)len;
-            memcpy(out,src,(size_t)count);
+            g_copy_bytes(out,src,(size_t)count);
             int64_t next=len+count;
             memcpy(hp+offsetof(GArray,len),&next,sizeof next);
             if(next>reg->capacity)reg->capacity=next;
@@ -798,7 +801,7 @@ static GS_INLINE void g_append_fixed_ptr(unsigned char *hp,GRef dst,int kind,int
                 unsigned char *out=data+(size_t)len*(size_t)width;
                 size_t bytes=(size_t)count*(size_t)width;
                 const unsigned char *in=g_ptr(g_element_unchecked_ptr(sp,skind,sfixed,sprefix,width,0));
-                memmove(out,in,bytes);
+                g_move_bytes(out,in,bytes);
                 int64_t next=len+count;
                 memcpy(hp+offsetof(GArray,len),&next,sizeof next);
                 if(next>reg->capacity)reg->capacity=next;
@@ -833,7 +836,7 @@ static GS_NOINLINE void g_bytes(GArray *out,const void *p,int64_t n) {
         size_t avail=reg->usable;
         size_t used=(size_t)((uintptr_t)dst-(uintptr_t)reg->base);
         if(__builtin_expect((uint64_t)n<=(uint64_t)avail && used<=avail-(size_t)n,1)) {
-            memmove(dst,p,(size_t)n);
+            g_move_bytes(dst,p,(size_t)n);
             int64_t next=out->len+n;
             out->len=next;
             if(next>reg->capacity)reg->capacity=next;

@@ -48,7 +48,7 @@ static void g_image_copy_into(GRef destination,GImage source) {
     if(image.base==source.base) {
         image.end=source.end;memcpy(g_address(destination),&image,sizeof image);g_header_changed(destination);return;
     }
-    if(bytes)memmove(image.base,source.base,(size_t)bytes);
+    if(bytes)g_move_bytes(image.base,source.base,(size_t)bytes);
     image.region->stack.top=image.base;g_image_finish(destination,image.base+bytes);
 }
 static int64_t g_image_add(int64_t total,int64_t bytes) {
@@ -101,11 +101,11 @@ static void g_image_limited_assign(GRef destination,GImage source,int64_t width)
     uint8_t *target=g_address(destination);int64_t count=(int64_t)g_read_length(source.base+4,4);
     if(count>(int64_t)g_read_length(target,4))g_panic("limited array capacity exceeded");
     int64_t bytes=g_image_product(count,width);g_write_length(target+4,4,(uint64_t)count);
-    if(bytes)memmove(target+8,source.base+8,(size_t)bytes);
+    if(bytes)g_move_bytes(target+8,source.base+8,(size_t)bytes);
 }
 static const uint8_t *g_image_copy(const uint8_t *image,int64_t bytes,int64_t slot) {
     GArray saved=g_array(slot);g_reserve(g_ref(&saved),3,-1,0,1,bytes);
-    if(bytes)memcpy(saved.data,image,(size_t)bytes);g_set_len(g_ref(&saved),3,-1,0,bytes);return saved.data;
+    if(bytes)g_copy_bytes(saved.data,image,(size_t)bytes);g_set_len(g_ref(&saved),3,-1,0,bytes);return saved.data;
 }
 static uint8_t *g_image_data(GRef source,int kind,int64_t fixed,int prefix) {
     if(kind==5){GSlice value;memcpy(&value,g_address(source),sizeof value);return g_address(value.base);}

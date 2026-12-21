@@ -385,7 +385,8 @@ struct LifeExit { node: i32, next: i32, value: LifeValue, destination: i32 = 0, 
 struct LifeFuture { node: i64, frame: i64, scope: i64, loop_scope: i64 = -1, last: i64 = -1, seq_id: i64 = 0, step: i32 = 0 }
 struct LifeFutureExit { frame: i64 = -1, scope: i64 = -1, before: i64 = 0 }
 struct LifeDefer { node: i32, scope: i32, frame: i32 }
-struct LifeDeferTarget { node: i32, defer_mark: i32, hold_mark: i32 = 0 }
+struct LifeDeferTarget { node: i32, defer_mark: i32, hold_mark: i32 = 0, writes: i32 = -1 }
+struct LifeDeferWrite { root: i32 = -1, cell: i32 = -1, value: i32, next: i32 = -1 }
 struct LifeSpanSlot { start: i32 = -1, last: i32 = -1, body: i32 = -1 }
 // A question a shrink check has asked of a live cell, and its answer
 // (life_shrink_array): a reference's pointee type and what it refers to, or
@@ -743,6 +744,7 @@ root struct Lifetimes {
     summary_l1_mask: i64 = 0, assume_l1_mask: i64 = 0, list_l1_mask: i64 = 0,
     list2_l1_mask: i64 = 0, atom_l1_mask: i64 = 0, typed_held_mask: u64 = 0,
     val_kill_epoch: i64 = 0,
+    capture_defer: bool = false, defer_writes: LifeDeferWrite[>..] = [],
     defers: LifeDefer[>..] = [], defer_targets: LifeDeferTarget[>..] = [], defer_run: LifeDefer[>..] = [], defer_floor: i64 = 0,
     bypass_memo: u8[>..] = [],
     dirty_gcells: i32[>..] = [], dirty_groots: i32[>..] = [],
@@ -2698,6 +2700,7 @@ fn life_set_live(l: Lifetimes&, cell: i64, live: bool) {
 }
 inline fn life_set_live_contents(l: Lifetimes&, root: i64, value: i64) {
     if l.roots[root].live_contents != value {
+        if l.capture_defer { l.defer_writes.push(LifeDeferWrite { root: root as i32, value: l.roots[root].live_contents }); }
         if value != 0 && (l.sets[value].flags & 8) != 0 { l.any_byteview_contents = true; }
         if l.par_val_worker && l.roots[root].frame == 0 && l.roots[root].class_frame < 0 { l.par_groot_mutated += 1; }
         l.roots[root].live_contents = value as i32;
@@ -2718,6 +2721,7 @@ inline fn life_set_live_contents(l: Lifetimes&, root: i64, value: i64) {
 inline fn life_set_live_refs(l: Lifetimes&, cell: i64, value: i64) {
     let old = l.cells[cell].live_refs as i64;
     if old != value {
+        if l.capture_defer { l.defer_writes.push(LifeDeferWrite { cell: cell as i32, value: old as i32 }); }
         if l.par_val_worker && l.cells[cell].frame == 0 { l.par_groot_mutated += 1; }
         l.cells[cell].live_refs = value as i32;
         l.live_epoch += 1;
@@ -9703,7 +9707,7 @@ fn life_map_set(p: const Program&, l: Lifetimes&, set: i64, m: const LifeMap&, s
                 var held = life_typed_set(p, l, m.classes, m.base, m.sets, ts_serial, x.root); fresh = false; read_live_held = true;
                 if !x.exact && x.from == x.root { held = life_referable(p, l, life_held(p, l, held), cty); }
                 else if !x.exact { held = life_deep(p, l, held, cty); }
-                var want: i64 = -1; if x.exact || stored != 0 && !x.byteview { want = x.target_type; }
+                var want: i64 = -1; if !x.byteview && (x.exact || stored != 0) { want = x.target_type; }
                 if stored != 0 && x.exact && !x.byteview && x.target_type < 0 && cty >= 0 { x.target_type = cty; }
                 life_map_onto(p, l, out, held, x, 0, !x.exact, want);
                 continue;
@@ -9736,7 +9740,7 @@ fn life_map_set(p: const Program&, l: Lifetimes&, set: i64, m: const LifeMap&, s
             if whole_len < 16 { whole[whole_len] = source; whole_len += 1; continue; }
             life_build_add(l, out, source); continue;
         }
-        var want: i64 = -1; if k >= m.base && (x.exact && !read || stored != 0 && !x.byteview) { want = x.target_type; }
+        var want: i64 = -1; if k >= m.base && !x.byteview && (x.exact && !read || stored != 0) { want = x.target_type; }
         if stored != 0 && k < m.base && x.exact && !x.byteview && x.target_type < 0 && l.class_roots[l.roots[x.root].class_root].class_pointee >= 0 { x.target_type = l.class_roots[l.roots[x.root].class_root].class_pointee; }
         life_map_onto(p, l, out, source, x, bound, read, want, stored != 0 && k < m.base, l.map_entries[m.sets + k].type_id);
     }
@@ -9817,67 +9821,6 @@ fn life_class_active(l: Lifetimes&, function_node: i64, selected_result: i64) ->
         at = l.frames[at].next_function;
     }
     return -1;
-}
-// Joins what a call passes into the classes of one record of a frame's key
-// (map_entries from `sets`): each class of the record takes the whole set.
-// Returns where the record ends.
-fn life_set_has_nonstatic(l: Lifetimes&, set: i64) -> bool {
-    var at = l.sets[set].first;
-    while at >= 0 { if l.alts[at].root != 0 { return true; } at = l.alts[at].next; }
-    return false;
-}
-fn life_remap_record(l: Lifetimes&, sets: i64, at: i64, set: i64, unkeyed: bool&) -> i64 {
-    var count = l.class_keys[at]; var cursor = at + 1; if count < 0 { count = 1; }
-    var mapped_any = false;
-    for item in 0..count {
-        let index = l.class_keys[cursor]; cursor += 5;
-        if index >= 0 { mapped_any = true; let joined = life_join(l, l.map_entries[sets + index].set, set); l.map_entries[sets + index].set = joined as i32; }
-    }
-    if !mapped_any && life_set_has_nonstatic(l, set) { unkeyed = true; }
-    return cursor;
-}
-recursive fn life_taint_unkeyed_holder(p: const Program&, l: Lifetimes&, value: LifeValue, poison: i64) -> LifeValue {
-    var out = value;
-    if value.type_id >= 0 {
-        if life_is_ref(p, value.type_id) {
-            out.refs = life_join(l, out.refs, poison) as i32;
-        } else if life_holds(p, value.type_id) {
-            out.contents = life_join(l, out.contents, poison) as i32;
-        }
-    }
-    if value.tuple >= 0 {
-        var items = LifeItemList {}; var item = value.tuple;
-        while item >= 0 { let tv = life_taint_unkeyed_holder(p, l, l.items[item].value, poison); life_append(l, items, tv); item = l.items[item].next; }
-        out.tuple = items.first as i32;
-    }
-    return out;
-}
-// A call to a function whose class-keyed frame is being evaluated comes back
-// to that frame whatever it passes (upstream: a back edge reuses the spec in
-// progress whatever its roots), so one frame of a function is open at a
-// time. Where the call's key is not the frame's, its classes are read by
-// position: a class a parameter names is whatever the call passes for that
-// parameter. The frame's assumptions are then checked against that reading.
-fn life_class_remap(p: const Program&, l: Lifetimes&, target: i64, arguments: i64, destination: i64, receiver_sensitive: bool) -> bool {
-    let sets = l.map_entries.len; let count = l.frames[target].class_base; let key = l.frames[target].key;
-    let function_node = l.frames[target].function_node;
-    l.map_entries.resize(sets + count, LifeMapEntry { set: 0 });
-    var unkeyed = false;
-    var cursor = key + 2; var input = arguments; var formal = p.nodes[function_node].first;
-    while formal >= 0 {
-        var value = LifeValue {};
-        if input >= 0 { value = life_coerce(p, l, l.items[input].value, p.nodes[formal].type_id); input = l.items[input].next; }
-        let kind = l.class_keys[cursor]; cursor += 1;
-        let arg_set = life_fold(l, life_value_roots(p, value));
-        if kind != 0 { cursor = life_remap_record(l, sets, cursor, arg_set, unkeyed); }
-        else if life_set_has_nonstatic(l, arg_set) { unkeyed = true; }
-        formal = p.nodes[formal].next;
-    }
-    var dummy = false;
-    if receiver_sensitive { let kind = l.class_keys[cursor]; cursor += 1; if kind != 0 { cursor = life_remap_record(l, sets, cursor, destination, dummy); } }
-    else { l.map_entries[sets + count - 1].set = destination as i32; l.map_entries[sets + count - 1].type_id = life_dest_reached(l, destination) as i32; }
-    l.map_entries.resize(l.map_entries.len + 4 * count, LifeMapEntry {});
-    return unkeyed;
 }
 recursive fn life_value_same(l: Lifetimes&, a: LifeValue, b: LifeValue) -> bool {
     if a.type_id != b.type_id || a.place != b.place || a.refs != b.refs || a.contents != b.contents ||
@@ -10696,17 +10639,8 @@ recursive fn life_class_call(p: const Program&, l: Lifetimes&, function_node: i6
         c = life_classify(p, l, function_node, arguments, destination, receiver_sensitive, selected_result);
         target = life_class_frame(l, c); depth_count = c.depth_count;
     }
-    var unkeyed_back = false;
-    if cached < 0 && (target < 0 || !l.frames[target].active) {
-        let open = life_class_active(l, function_node, selected_result);
-        if open >= 0 {
-            // Recursive remapping depends on the active call chain.
-            // Never install its map under the ordinary argument key.
-            target = open; depth_count = 0; slot = -1;
-            l.map_entries.resize(c.sets); l.map_depths.resize(c.depths);
-            unkeyed_back = life_class_remap(p, l, target, arguments, destination, receiver_sensitive);
-        }
-    }
+    // A recursive call can change which arguments alias or refer to static
+    // storage. Reuse an active frame only for an identical class key.
     var was_new = false;
     if target < 0 { target = life_class_new(p, l, function_node, call, selected_result, receiver_sensitive, c); was_new = true; }
     if l.par_val_worker && (was_new || !l.frames[target].discovered) {
@@ -11182,11 +11116,7 @@ recursive fn life_class_call(p: const Program&, l: Lifetimes&, function_node: i6
     }
     if back_edge {
         result = life_cycle_value(l, result);
-        if unkeyed_back {
-            let temp = life_temporary(p, l, call);
-            let poison = life_single(l, l.alts[l.sets[temp].first].root, false, -1, false);
-            result = life_taint_unkeyed_holder(p, l, result, poison);
-        }
+
     }
     l.map_entries.resize(c.sets); l.map_depths.resize(c.depths);
     return result;
@@ -12411,8 +12341,8 @@ recursive fn life_eval_void(p: const Program&, l: Lifetimes&, node: i64) {
     if kind == N_BREAK { life_eval_break(p, l, n, 0, -1); return; }
     if kind == N_CONTINUE {
         if n.symbol >= 0 && l.defers.len > l.defer_floor {
-            let target_mark = life_defer_target_mark(l, n.symbol);
-            if target_mark >= 0 { life_run_defers(p, l, target_mark, false, l.frame, p.nodes[n.symbol].scope, n.symbol, life_defer_target_hold_mark(l, n.symbol)); }
+            let target = life_defer_target(l, n.symbol);
+            if target >= 0 { life_run_defers(p, l, l.defer_targets[target].defer_mark, false, l.frame, p.nodes[n.symbol].scope, n.symbol, l.defer_targets[target].hold_mark); }
         }
         return;
     }
@@ -12536,8 +12466,8 @@ recursive fn life_eval(p: const Program&, l: Lifetimes&, node: i64, destination:
     if kind == N_BREAK { life_eval_break(p, l, n, destination, selected_result); return out; }
     if kind == N_CONTINUE {
         if n.symbol >= 0 && l.defers.len > l.defer_floor {
-            let target_mark = life_defer_target_mark(l, n.symbol);
-            if target_mark >= 0 { life_run_defers(p, l, target_mark, false, l.frame, p.nodes[n.symbol].scope, n.symbol, life_defer_target_hold_mark(l, n.symbol)); }
+            let target = life_defer_target(l, n.symbol);
+            if target >= 0 { life_run_defers(p, l, l.defer_targets[target].defer_mark, false, l.frame, p.nodes[n.symbol].scope, n.symbol, l.defer_targets[target].hold_mark); }
         }
         return out;
     }
@@ -13068,20 +12998,11 @@ fn life_push_active_defers(p: const Program&, l: Lifetimes&, from: i64, to: i64)
     }
 }
 
-fn life_defer_target_mark(l: Lifetimes&, target_node: i64) -> i64 {
-    var i = l.defer_targets.len - 1;
-    while i >= 0 {
-        if (l.defer_targets[i].node) == target_node { return l.defer_targets[i].defer_mark; }
+fn life_defer_target(l: Lifetimes&, node: i64) -> i64 {
+    var i = l.defer_targets.len;
+    while i > 0 {
         i -= 1;
-    }
-    return -1;
-}
-
-fn life_defer_target_hold_mark(l: Lifetimes&, target_node: i64) -> i64 {
-    var i = l.defer_targets.len - 1;
-    while i >= 0 {
-        if (l.defer_targets[i].node) == target_node { return l.defer_targets[i].hold_mark; }
-        i -= 1;
+        if l.defer_targets[i].node == node { return i; }
     }
     return -1;
 }
@@ -13269,6 +13190,7 @@ recursive fn life_eval_block(p: const Program&, l: Lifetimes&, node: i64, n: con
         life_run_defers(p, l, defer_mark, true, -1, -2);
         if !l.discovery { life_pop_holds(l, held); }
     }
+    if l.defer_targets.len > target_mark && l.defer_targets[target_mark].writes >= 0 { life_join_breaks(l, target_mark); }
     l.defer_targets.resize(target_mark);
     if !l.nodes_prepared || node >= l.ro.node_flags.len || (l.ro.node_flags[node] & NF_HAS_EXIT) != 0 {
         let exit = life_find_exit(l, node);
@@ -13529,6 +13451,38 @@ recursive fn life_eval_loop(p: const Program&, l: Lifetimes&, node: i64, n: cons
     return;
 }
 
+// A break runs deferred statements on its own path. Keep their live
+// references for the destination, but restore the pre-exit state before
+// checking the fallthrough path (which runs the same defers independently).
+fn life_save_break(l: Lifetimes&, mark: i64, target: i64) {
+    var i = l.defer_writes.len;
+    while i > mark {
+        i -= 1;
+        let change = l.defer_writes[i];
+        if change.root >= 0 {
+            l.defer_writes[i].value = l.roots[change.root].live_contents;
+            life_set_live_contents(l, change.root, change.value);
+        } else {
+            l.defer_writes[i].value = l.cells[change.cell].live_refs;
+            life_set_live_refs(l, change.cell, change.value);
+        }
+        l.defer_writes[i].next = l.defer_targets[target].writes;
+        l.defer_targets[target].writes = i as i32;
+    }
+}
+fn life_join_breaks(l: Lifetimes&, target: i64) {
+    var i = l.defer_targets[target].writes;
+    while i >= 0 {
+        let change = l.defer_writes[i]; i = change.next;
+        if change.root >= 0 {
+            life_set_live_contents(l, change.root, life_join(l, l.roots[change.root].live_contents, change.value));
+        } else {
+            life_set_live_refs(l, change.cell, life_join(l, l.cells[change.cell].live_refs, change.value));
+        }
+    }
+    if target == 0 { l.defer_writes.clear(); }
+}
+
 recursive fn life_eval_break(p: const Program&, l: Lifetimes&, n: const Node&, destination: i64, selected_result: i64) {
     let held = l.hold_count;
     if n.left >= 0 {
@@ -13544,8 +13498,17 @@ recursive fn life_eval_break(p: const Program&, l: Lifetimes&, n: const Node&, d
         if !l.discovery { life_hold(l, value, n.left); }
     }
     if n.symbol >= 0 && l.defers.len > l.defer_floor {
-        let target_mark = life_defer_target_mark(l, n.symbol);
-        if target_mark >= 0 { life_run_defers(p, l, target_mark, false, l.frame, p.nodes[n.symbol].scope, -1, life_defer_target_hold_mark(l, n.symbol)); }
+        let target = life_defer_target(l, n.symbol);
+        if target >= 0 {
+            let mark = l.defer_writes.len;
+            let isolate = !l.discovery && !l.capture_defer && p.nodes[n.symbol].kind == N_BLOCK;
+            if isolate { l.capture_defer = true; }
+            life_run_defers(p, l, l.defer_targets[target].defer_mark, false, l.frame, p.nodes[n.symbol].scope, -1, l.defer_targets[target].hold_mark);
+            if isolate {
+                l.capture_defer = false;
+                life_save_break(l, mark, target);
+            }
+        }
     }
     if !l.discovery { life_pop_holds(l, held); }
 }

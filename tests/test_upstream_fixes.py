@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Upstream Goose fixes after v2026.6 (through 756766ce), and the open reports they leave.
+"""Regression tests for post-v2026.6 Goose changes. See docs/UPSTREAM_FIXES.md.
 
-fixtures/upstream-756766ce holds upstream's own tests, unchanged. The sources
-below are ours, for the cases upstream has no test of.
+The two upstream fixture directories hold unchanged upstream programs.
+Inline programs exercise the corresponding local implementations.
 """
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
@@ -19,6 +19,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 COMPILER = Path(os.environ.get("GOOSE_COMPILER", ROOT / "build/bin/goosew")).resolve()
 FIXTURES = Path(__file__).resolve().parent / "fixtures/upstream-756766ce"
+LATEST = FIXTURES.with_name("upstream-a051413d")
 STDLIB = ROOT / "stdlib"
 NARROW = "optional reference must be narrowed before dereferencing"
 LINKED = "cannot be received as Node[>..<]: a link stored between its elements would name one a shrink frees"
@@ -360,7 +361,7 @@ class UpstreamFixes(unittest.TestCase):
             runs += [(f"native -O{level}", self.native, f"{name}-n{level}", level) for level in (0, 2)]
         if self.hosts:
             runs += [(f"wasm -O{level}", self.wasm, f"{name}-w{level}", level) for level in (0, 2)]
-            runs.append(("wasm64 -O2", self.wasm, f"{name}-m2", 2, "--wasm-memory64"))
+            runs += [(f"wasm64 -O{level}", self.wasm, f"{name}-m{level}", level, "--wasm-memory64") for level in (0, 2)]
         for label, run, *arguments in runs:
             result = run(source, *arguments)
             self.assertEqual((result.returncode, result.stdout), (0, expected), f"{label}: {result.stderr}")
@@ -379,6 +380,218 @@ class UpstreamFixes(unittest.TestCase):
             for name, outcome in pending:
                 with self.subTest(case=name):
                     outcome.result()
+
+    def test_post_release_programs(self):
+        sources = sorted(f for f in LATEST.glob("*/*.goose") if not f.parent.name.startswith("errors"))
+        self.assertEqual(len(sources), 15)
+        self.each(self.check_output, [
+            (f.stem, f, (LATEST / "expected" / (f.stem + ".out")).read_text()) for f in sources])
+
+    def test_post_release_errors(self):
+        shrink = "array shrink invalidates a reference or holder"
+        overload = "no overload matches this call"
+        reasons = {
+            "const_for_field_type_value": "const for binding is not a value",
+            "cycle_block_return_backedge": shrink,
+            "cycle_outside_rebind_backedge": shrink,
+            "cycle_outside_store_backedge": shrink,
+            "cycle_backedge_field": "index_of requires an exact element root",
+            "cycle_backedge_growshrink": "reference into grow-shrink elements cannot be stored",
+            "cycle_backedge_null": shrink,
+            "cycle_backedge_null_global": shrink,
+            "cycle_backedge_null_local": "stored reference does not outlive",
+            "cycle_backedge_static": shrink,
+            "defer_shrink_retargeted_break": shrink,
+            "defer_shrink_retargeted_funval": shrink,
+            "defer_shrink_retargeted_view": shrink,
+            "holder_derived_byte_view_store": shrink,
+            "integer_generic_as_type": "integer generic parameter is a value",
+            "integer_generic_conflicting_extents": overload,
+            "integer_generic_nondirect_extent": "extent must be a direct parameter name",
+            "integer_generic_not_array": "an integer generic parameter has no fields",
+            "integer_generic_runtime_capacity": overload,
+            "integer_generic_uninferred": overload,
+            "varmode_const_subst_write": "assignment cannot change read-only storage",
+        }
+        for source in (LATEST / "errors_tc").glob("match_u64_*.goose"):
+            reasons[source.stem] = "match pattern does not fit the scrutinee type u64"
+        sources = sorted((LATEST / "errors_tc").glob("*.goose"))
+        sources.append(LATEST / "errors/integer_generic_as_type.goose")
+        self.assertEqual(len(sources), 29)
+        self.each(self.check_rejected, [(f.stem, f, reasons[f.stem]) for f in sources])
+
+    def test_deferred_shrink_at_exit(self):
+        # Goose #617. A binding can change between defer and the exit.
+        cases = {
+            "retarget_owner": """
+fn main() {
+    var a: u8[>..] = [1];
+    var b: u8[>..] = [2];
+    let view = a[..];
+    var p .= b;
+    { defer p.clear(); p .= a; }
+    print(view[0]);
+}
+""",
+            "retarget_argument": """
+fn clear_then_read(a: u8[>..]&, s: const u8[:]) { a.clear(); print(s[0]); }
+fn main() {
+    var a: u8[>..] = [1];
+    var b: u8[>..] = [2];
+    var p .= a;
+    { defer clear_then_read(b, p[..]); p .= b; }
+}
+""",
+            "retarget_between_defers": """
+fn set(s: u8[:]&, b: u8[>..]&) { s = b[..]; }
+fn main() {
+    var a: u8[>..] = [1];
+    var b: u8[>..] = [2];
+    let s = a[..];
+    defer print(s[0]);
+    defer b.clear();
+    set(s, b);
+}
+""",
+            "join_break_store": """
+fn main() {
+    var a: u8[>..] = [1];
+    var refs: (u8&)[>..] = [];
+    let n = block {
+        if a.len > 0 { defer refs.push(a[0]); break 1; }
+        2
+    };
+    a.clear();
+    print(n, refs[0]);
+}
+""",
+        }
+        self.each(self.check_rejected, [(name, self.sources(name, {"main.goose": src}),
+                                       "array shrink invalidates") for name, src in cases.items()])
+
+    def test_root_field_whole_assignment(self):
+        # Goose #618. The old field must stay readable until replacement.
+        common = """
+root struct List { next: List&?, data: u8[>..] }
+fn follow(x: List&) -> List& {
+    let n = x.next;
+    if n { return n; }
+    return x;
+}
+fn field(x: List&) -> u8[>..]& { return follow(x).data; }
+fn reverse(x: List&) -> u8[>..] { [follow(x).data[1], follow(x).data[0]] }
+"""
+        cases = {}
+        for tag, scope, dest, link in [
+            ("global", "global", "tail.data", "head"),
+            ("chain", "local", "tail.data", "follow(head)"),
+            ("alias", "local", "slot", "head"),
+        ]:
+            variables = "var tail = List { null, [8, 3] };"
+            owner = "tail"
+            if tag == "chain":
+                variables += "var middle = List { tail, [4] };"
+                owner = "middle"
+            variables += f"var head = List {{ {owner}, [2] }};"
+            prefix = common + "fn main() {" + variables
+            if scope == "global":
+                prefix = common + variables + "fn main() {"
+            if tag == "alias":
+                prefix += "let slot: u8[>..]& = field(head);"
+            for name, expr in [("direct", f"[follow({link}).data[1], follow({link}).data[0]]"),
+                               ("call", f"reverse({link})")]:
+                cases[tag + "_" + name] = prefix + f"{dest} = {expr}; print(tail.data); }}"
+        self.each(self.check_rejected, [(name, self.sources(name, {"main.goose": src}),
+                                       "whole assignment reads storage") for name, src in cases.items()])
+
+    def test_data_stack_copy(self):
+        if not self.cc:
+            self.skipTest("native C compiler required")
+        src = ROOT / "tests/fixtures/windows_commit_copy.goose"
+        result = self.native(src, "commit_copy", 2)
+        self.assertEqual((result.returncode, result.stdout), (0, "125 5000000\n"), result.stderr)
+
+    def entropy_source(self):
+        return self.sources("entropy", {"main.goose": """
+import os;
+fn main() {
+    var bytes: u8[513] = [0; 513];
+    print(random_bytes(bytes[..0]), " ", random_bytes(bytes[..]));
+}
+"""})
+
+    def test_random_bytes(self):
+        self.check_output("os_entropy", self.entropy_source(), "true true\n")
+
+    def test_random_bytes_wasm_failure(self):
+        module = self.work / "entropy.wasm"
+        self.compile(self.entropy_source(), module, "--target", "wasm-direct")
+        for host, command in self.hosts:
+            if host == "wasmtime":
+                option = "-c"
+                program = """
+from pathlib import Path
+import sys
+from unittest.mock import patch
+from scripts.run_wasmtime import run_module
+with patch("os.urandom", side_effect=OSError("entropy unavailable")):
+    result = run_module(Path(sys.argv[1]).read_bytes(), b"", timing=False)
+sys.stdout.buffer.write(result["stdout"])
+sys.exit(result["exit_code"])
+"""
+            elif host == "node":
+                option = "-e"
+                program = """
+const crypto = require("node:crypto");
+crypto.randomBytes = () => { throw new Error("entropy unavailable"); };
+require("node:module").syncBuiltinESMExports();
+import("./scripts/run_wasm.mjs").then(async ({ runModule }) => {
+    const result = await runModule(require("node:fs").readFileSync(process.argv[1]));
+    process.stdout.write(result.stdout);
+    process.exitCode = result.exitCode;
+});
+"""
+            else:
+                continue
+            with self.subTest(host=host):
+                result = self.run_cmd(command[0], option, program, module, cwd=ROOT)
+                self.assertEqual((result.returncode, result.stdout), (0, "true false\n"), result.stderr)
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "uses GNU ld wrapping")
+    def test_random_bytes_os_failure(self):
+        if not self.cc:
+            self.skipTest("native C compiler required")
+        src = self.entropy_source()
+        c_file = self.work / "entropy.c"
+        self.compile(src, c_file, "--target", "native", "--standalone")
+        with c_file.open("a") as out:
+            out.write("""
+int __wrap_getentropy(void *buf, size_t n) {
+    static int calls;
+    if (n > 256 || !n) abort();
+    if (++calls == 2) { errno = EIO; return -1; }
+    memset(buf, 1, n);
+    return 0;
+}
+""")
+        exe = self.work / "entropy-test"
+        built = self.run_cmd(self.cc, "-std=gnu11", c_file, "-Wl,--wrap=getentropy", "-pthread", "-lm", "-o", exe)
+        self.assertEqual(built.returncode, 0, built.stderr)
+        run = self.run_cmd(exe)
+        self.assertEqual((run.returncode, run.stdout), (0, "true false\n"))
+
+    def test_relative_reference_after_growth(self):
+        src = self.sources("relative_growth", {"main.goose": """
+struct Holder { a: i64, b: i64, links: (i64&<u64>)[>..] }
+fn main() {
+    var h = Holder { 10, 25, [] };
+    h.links.push(h.b);
+    for i in 16 { h.links.push(h.a); }
+    h.b = 30;
+    print(h.links[0], " ", h.links[16]);
+}
+"""})
+        self.check_output("relative_growth", src, "30 10\n")
 
     def test_upstream_accepted(self):
         sources = sorted((FIXTURES / "accepted").glob("*.goose"))

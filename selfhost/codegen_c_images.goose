@@ -68,8 +68,8 @@ fn ci_fields(p: Program&, out: u8[>..]&, id: i64, operation: i64) {
             let padding = node_layout_aux(p, field, n.aux);
             if operation == 0 { out.format("size=g_image_add(size,", padding, ");\n"); }
             else if operation == 1 { out.format("image+=", padding, ";\n"); }
-            else if operation == 2 { out.format("memcpy(image,g_address(g_offset(source,", cc_field_offset(p, id, field), ")),", padding, ");image+=", padding, ";\n"); }
-            else { out.format("memcpy(g_address(g_offset(dest,", cc_field_offset(p, id, field), ")),image,", padding, ");image+=", padding, ";\n"); }
+            else if operation == 2 { out.format("g_copy_bytes(image,g_address(g_offset(source,", cc_field_offset(p, id, field), ")),", padding, ");image+=", padding, ";\n"); }
+            else { out.format("g_copy_bytes(g_address(g_offset(dest,", cc_field_offset(p, id, field), ")),image,", padding, ");image+=", padding, ";\n"); }
         } else {
             if operation == 0 { out.format("size=g_image_add(size,g_image_size_", n.type_id, "("); }
             else if operation == 1 {
@@ -169,18 +169,18 @@ fn ci_emit_type(p: Program&, out: u8[>..]&, id: i64, static_views: bool = false)
                 out.append("GArray value;memcpy(&value,g_address(source),sizeof value);const uint8_t *end=value.data;\n");
                 out.format("for(int64_t i=0;i<value.len;i++)end=g_physical_skip_", t.element, "(end);int64_t bytes=end-value.data;\n");
                 if operation == 0 { out.append("return g_image_add(8,bytes);\n"); }
-                else { out.append("image=g_image_count_write(image,8,value.len);if(bytes)memmove(image,value.data,(size_t)bytes);return image+bytes;\n"); }
+                else { out.append("image=g_image_count_write(image,8,value.len);if(bytes)g_move_bytes(image,value.data,(size_t)bytes);return image+bytes;\n"); }
             } else {
                 out.append("int64_t count;image=g_image_count_read(image,8,&count);const uint8_t *data=image;\n");
                 out.format("for(int64_t i=0;i<count;i++)image=g_physical_skip_", t.element, "(image);\n");
                 if operation == 3 {
-                    out.append("GArray value;memcpy(&value,g_address(dest),sizeof value);int64_t bytes=image-data;g_begin_builder(dest);uint8_t *target=g_image_space(value.region,bytes);if(bytes)memmove(target,data,(size_t)bytes);g_image_commit(dest,target+bytes,count);\n");
+                    out.append("GArray value;memcpy(&value,g_address(dest),sizeof value);int64_t bytes=image-data;g_begin_builder(dest);uint8_t *target=g_image_space(value.region,bytes);if(bytes)g_move_bytes(target,data,(size_t)bytes);g_image_commit(dest,target+bytes,count);\n");
                 }
                 out.append("return image;\n");
             }
         } else if cc_image_type(p, id) && operation != 1 {
             if operation == 0 { out.append("GImage value;memcpy(&value,g_address(source),sizeof value);return g_image_span(value);\n"); }
-            else if operation == 2 { out.append("GImage value;memcpy(&value,g_address(source),sizeof value);int64_t bytes=g_image_span(value);if(bytes)memmove(image,value.base,(size_t)bytes);return image+bytes;\n"); }
+            else if operation == 2 { out.append("GImage value;memcpy(&value,g_address(source),sizeof value);int64_t bytes=g_image_span(value);if(bytes)g_move_bytes(image,value.base,(size_t)bytes);return image+bytes;\n"); }
             else { out.format("const uint8_t *end=g_image_skip_", id, "(image);g_image_copy_into(dest,(GImage){(uint8_t*)image,(uint8_t*)end,NULL});return end;\n"); }
         } else if t.kind == TY_REF && t.length_storage == 0 && operation == 1 {
             out.append("return image+gs_uleb_size(image);\n");
@@ -188,21 +188,21 @@ fn ci_emit_type(p: Program&, out: u8[>..]&, id: i64, static_views: bool = false)
             let bytes = cc_frame_size(p, id);
             if operation == 0 { out.format("return ", bytes, ";\n"); }
             else if operation == 1 { out.format("return image+", bytes, ";\n"); }
-            else if operation == 2 { if bytes > 0 { out.format("memcpy(image,g_address(source),", bytes, ");"); } out.format("return image+", bytes, ";\n"); }
-            else { if bytes > 0 { out.format("memcpy(g_address(dest),image,", bytes, ");"); } out.format("return image+", bytes, ";\n"); }
+            else if operation == 2 { if bytes > 0 { out.format("g_copy_bytes(image,g_address(source),", bytes, ");"); } out.format("return image+", bytes, ";\n"); }
+            else { if bytes > 0 { out.format("g_copy_bytes(g_address(dest),image,", bytes, ");"); } out.format("return image+", bytes, ";\n"); }
         } else if t.kind == TY_REF {
             if t.length_storage >= 0 { out.append("g_panic(\"relative value requires its containing image\");"); if operation == 0 { out.append("return 0;\n"); } else { out.append("return image;\n"); } }
             else if operation == 0 { out.append("return 8;\n"); }
             else if operation == 1 { out.append("return image+8;\n"); }
             else if operation == 2 {
                 if (t.flags & TF_CONST) == 0 && (p.types[t.element].flags & TF_CONST) == 0 { out.append("GRef value;memcpy(&value,g_address(source),8);if(value)g_panic(\"mutable reference cannot enter a transfer image\");\n"); }
-                out.append("memcpy(image,g_address(source),8);return image+8;\n");
-            } else { out.append("memcpy(g_address(dest),image,8);return image+8;\n"); }
+                out.append("g_copy_bytes(image,g_address(source),8);return image+8;\n");
+            } else { out.append("g_copy_bytes(g_address(dest),image,8);return image+8;\n"); }
         } else if t.kind == TY_INT && t.storage == 1 {
             if operation == 0 { out.append("int64_t value;memcpy(&value,g_address(source),8);return g_image_uleb_width(((uint64_t)value<<1)^(uint64_t)(value>>63));\n"); }
             else if operation == 1 { out.append("return image+gs_uleb_size(image);\n"); }
             else if operation == 2 { out.append("int64_t value;memcpy(&value,g_address(source),8);return image+gs_zig_write(image,value);\n"); }
-            else { out.append("int64_t value=gs_zig_read(image);memcpy(g_address(dest),&value,8);return image+gs_uleb_size(image);\n"); }
+            else { out.append("int64_t value=gs_zig_read(image);g_copy_bytes(g_address(dest),&value,8);return image+gs_uleb_size(image);\n"); }
         } else if t.kind == TY_ARRAY || t.kind == TY_SLICE {
             ci_array_header(p, out, id, operation);
             if operation == 0 {
@@ -217,7 +217,7 @@ fn ci_emit_type(p: Program&, out: u8[>..]&, id: i64, static_views: bool = false)
                 out.append("for(int64_t i=0;i<"); if t.kind == TY_ARRAY && t.array_kind == A_LIMITED { out.append("count"); } else { out.append("slots"); }
                 out.format(";i++)image=g_image_write_", t.element, "(image,"); ci_element(p, out, id, "source"); out.append(");\n");
                 if t.kind == TY_ARRAY && t.array_kind == A_LIMITED {
-                    out.append("if(slots>count){memcpy(image,g_image_data(source,"); ci_array_args(p, out, id); out.format(")+count*", cc_frame_size(p, t.element), ",(size_t)(slots-count)*", p.types[t.element].size, ");image+=(slots-count)*", p.types[t.element].size, ";}\n");
+                    out.append("if(slots>count){g_copy_bytes(image,g_image_data(source,"); ci_array_args(p, out, id); out.format(")+count*", cc_frame_size(p, t.element), ",(size_t)(slots-count)*", p.types[t.element].size, ");image+=(slots-count)*", p.types[t.element].size, ";}\n");
                 }
                 out.append("return image;\n");
             } else {
@@ -231,8 +231,8 @@ fn ci_emit_type(p: Program&, out: u8[>..]&, id: i64, static_views: bool = false)
                 }
                 out.append("for(int64_t i=0;i<"); if t.kind == TY_ARRAY && t.array_kind == A_LIMITED { out.append("count"); } else { out.append("slots"); }
                 out.format(";i++)image=g_image_unpack_", t.element, "(g_ref(data+i*", cc_frame_size(p, t.element), "),image);\n");
-                if t.kind == TY_ARRAY && t.array_kind == A_LIMITED { out.format("if(slots>count){memcpy(data+count*", cc_frame_size(p, t.element), ",image,(size_t)(slots-count)*", p.types[t.element].size, ");image+=(slots-count)*", p.types[t.element].size, ";}\n"); }
-                if t.kind == TY_SLICE { out.append("GSlice value={g_ref(data),count};memcpy(g_address(dest),&value,sizeof value);\n"); }
+                if t.kind == TY_ARRAY && t.array_kind == A_LIMITED { out.format("if(slots>count){g_copy_bytes(data+count*", cc_frame_size(p, t.element), ",image,(size_t)(slots-count)*", p.types[t.element].size, ");image+=(slots-count)*", p.types[t.element].size, ";}\n"); }
+                if t.kind == TY_SLICE { out.append("GSlice value={g_ref(data),count};g_copy_bytes(g_address(dest),&value,sizeof value);\n"); }
                 else if t.array_kind != A_FIXED { out.append("g_set_len(dest,"); ci_array_args(p, out, id); out.append(",count);\n"); }
                 out.append("return image;\n");
             }

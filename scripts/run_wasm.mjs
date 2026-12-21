@@ -449,7 +449,14 @@ export async function runModule(bytes, input = "", programArguments = ["program"
         let ptr, len;
         if (wide) { ptr = rest[0]; len = address(rest[1]); }
         else { const packed = BigInt.asUintN(64, rest[0]); ptr = Number(packed & 0xffffffffn); len = Number(packed >> 32n); }
-        if (len > 0) memoryView(ptr, len).set(randomBytes(len));
+        if (len > 0) {
+          const view = memoryView(ptr, len);
+          try {
+            view.set(randomBytes(len));
+          } catch {
+            return 0;
+          }
+        }
         return 1;
       },
       gs_f64_digits: (x, ...rest) => {

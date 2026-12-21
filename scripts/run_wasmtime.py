@@ -507,7 +507,11 @@ def run_module(data: bytes, stdin: bytes | str | None, *, timing: bool = True,
             packed = rest[0] & ((1 << 64) - 1)
             ptr, length = packed & 0xffffffff, packed >> 32
         if length > 0:
-            write_bytes(caller, ptr, os.urandom(length))
+            try:
+                data = os.urandom(length)
+            except OSError:
+                return 0
+            write_bytes(caller, ptr, data)
         return 1
 
     def f64_digits_host(caller, x, *rest):

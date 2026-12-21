@@ -40,9 +40,13 @@
 #endif
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
+#include <sys/random.h>
 #endif
 #endif
 
+#ifndef G_EMBEDDED_STORAGE
+#include "copy.h"
+#endif
 #ifndef G_STORAGE_CORE_TYPES
 #define G_STORAGE_CORE_TYPES 1
 typedef unsigned char *GRef;
@@ -244,7 +248,7 @@ GS_API GS_NOINLINE __attribute__((cold)) GRef g_push_slot_slow(GRef r,int kind,i
 GS_API GS_NOINLINE __attribute__((cold)) GRef g_push_slow(GRef r,int kind,int64_t fixed,int prefix,int64_t width,const void *v, GPublication *top) {
     int64_t n=g_rt_len(r,kind,fixed,prefix);if(n==INT64_MAX)g_panic("array length overflow");g_rt_reserve(r,kind,fixed,prefix,width,n+1,top);
     g_rt_set_len(r,kind,fixed,prefix,n+1,top); GRef dst=g_rt_element(r,kind,fixed,prefix,width,n,0);
-    if(width)memcpy(g_rt_addr(dst),v,(size_t)width); return dst;
+    if(width)g_copy_bytes(g_rt_addr(dst),v,(size_t)width); return dst;
 }
 
 GS_API GS_NOINLINE __attribute__((cold)) void g_append_fixed_slow(GRef dst,int kind,int64_t fixed,int prefix,int64_t width,GRef src,int skind,int64_t sfixed,int sprefix, GPublication *top) {
@@ -252,7 +256,7 @@ GS_API GS_NOINLINE __attribute__((cold)) void g_append_fixed_slow(GRef dst,int k
     int64_t old=g_rt_len(dst,kind,fixed,prefix);
     if(count<0 || count>INT64_MAX-old)g_panic("array length overflow");
     g_rt_reserve(dst,kind,fixed,prefix,width,old+count,top);
-    if(count && width)memmove(g_rt_addr(g_rt_element(dst,kind,fixed,prefix,width,old,1)),g_rt_addr(g_rt_element(src,skind,sfixed,sprefix,width,0,1)),(size_t)count*(size_t)width);
+    if(count && width)g_move_bytes(g_rt_addr(g_rt_element(dst,kind,fixed,prefix,width,old,1)),g_rt_addr(g_rt_element(src,skind,sfixed,sprefix,width,0,1)),(size_t)count*(size_t)width);
     g_rt_set_len(dst,kind,fixed,prefix,old+count,top);
 }
 
@@ -265,13 +269,13 @@ GS_API void g_append_bytes_impl(GRef r,int kind,int64_t fixed,int prefix,const v
     if(count<0 || count>INT64_MAX-old)g_panic("array length overflow");
     if(kind==2 && count>g_rt_cap(r,kind,fixed)-old)g_panic("limited array capacity exceeded");
     g_rt_reserve(r,kind,fixed,prefix,1,old+count,top);
-    if(count)memmove(g_rt_addr(g_rt_element(r,kind,fixed,prefix,1,old,1)),data,(size_t)count);
+    if(count)g_move_bytes(g_rt_addr(g_rt_element(r,kind,fixed,prefix,1,old,1)),data,(size_t)count);
     g_rt_set_len(r,kind,fixed,prefix,old+count,top);
 }
 
 GS_API GS_NOINLINE __attribute__((cold)) void g_bytes_slow(GArray *out,const void *p,int64_t n, GPublication *top) {
     GRef r=(GRef)out; g_rt_reserve(r,3,-1,0,1,out->len+n,top);
-    memmove(out->data+out->len,p,(size_t)n); out->len+=n;
+    g_move_bytes(out->data+out->len,p,(size_t)n); out->len+=n;
 }
 
 static GS_INLINE void g_rt_bytes(GArray *out,const void *p,int64_t n) {
@@ -282,7 +286,7 @@ static GS_INLINE void g_rt_bytes(GArray *out,const void *p,int64_t n) {
         size_t avail=reg->usable;
         size_t used=(size_t)((uintptr_t)dst-(uintptr_t)reg->base);
         if(__builtin_expect((uint64_t)n<=(uint64_t)avail && used<=avail-(size_t)n,1)) {
-            memmove(dst,p,(size_t)n);
+            g_move_bytes(dst,p,(size_t)n);
             int64_t next=out->len+n;
             out->len=next;
             if(next>reg->capacity)reg->capacity=next;
@@ -308,7 +312,7 @@ GS_API int64_t g_f64_digits(double x,GSlice out,GRef point) {
     if(x!=x||isinf(x)||x==0)return 0;
     uint64_t b; memcpy(&b,&x,8); int e=(int)(b>>52)&0x7FF; uint64_t f=b&(((uint64_t)1<<52)-1);
     char d[20]; int k,n=gs_float_digits(e?f|(uint64_t)1<<52:f,(e?e-1:0)-1074,53,-1074,d,&k);
-    if(n>out.len)n=(int)out.len; if(n>0)memcpy(g_rt_addr(out.base),d,(size_t)n);
+    if(n>out.len)n=(int)out.len; if(n>0)g_copy_bytes(g_rt_addr(out.base),d,(size_t)n);
     int64_t p=k; memcpy(g_rt_addr(point),&p,8); return n;
 }
 
@@ -556,8 +560,32 @@ GS_API int g_os_read_stdin_max(GRef out,int64_t max) {
 }
 
 GS_API int g_os_random_bytes(GSlice out) {
-    unsigned char *p=(unsigned char*)g_rt_addr(out.base); int64_t n=out.len,i=0;
-    while(i<n){uint64_t r=g_os_random();int64_t k=n-i;if(k>8)k=8;memcpy(p+i,&r,(size_t)k);i+=k;} return 1;
+    if (!out.len) return 1;
+    if (out.len < 0 || (uint64_t)out.len > SIZE_MAX) return 0;
+    unsigned char *p = (unsigned char *)g_rt_addr(out.base);
+    size_t n = (size_t)out.len;
+#ifdef _WIN32
+    HMODULE lib = LoadLibraryExW(L"bcryptprimitives.dll", NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
+    if (!lib) return 0;
+    typedef BOOL (WINAPI *ProcessRandom)(PBYTE, SIZE_T);
+    ProcessRandom fill = (ProcessRandom)GetProcAddress(lib, "ProcessPrng");
+    int ok = fill && fill(p, n);
+    FreeLibrary(lib);
+    return ok;
+#elif defined(__ANDROID__) && __ANDROID_API__ < 28
+    return 0;
+#else
+    /* getentropy accepts at most 256 bytes. The seed fallback is never
+       appropriate for random_bytes, even after a partial fill. */
+    while (n) {
+        size_t part = n;
+        if (part > 256) part = 256;
+        if (getentropy(p, part) != 0) return 0;
+        p += part;
+        n -= part;
+    }
+    return 1;
+#endif
 }
 
 GS_API int64_t g_os_read_file_range(GSlice path, int64_t offset, int64_t limit, GRef out) {

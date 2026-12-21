@@ -633,7 +633,7 @@ fn main() { print(reduced(-1),raw(2),read(1)); thread_wait(thread_spawn(worker,2
             }
         """
         code = self.emitted(src)
-        site = "if(source.len)memmove(target.data,source.data,"
+        site = "if(source.len)g_move_bytes(target.data,source.data,"
         self.assertIn(site, code)
         code = code.replace(site, 'if(source.len)printf("move %lld\\n",(long long)source.len);' + site)
         path = self.work / "count.c"

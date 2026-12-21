@@ -1,5 +1,7 @@
 # Golden output includes intentional trailing blank lines.
 examples/*.goose text eol=lf
 examples/expected/*.out text eol=lf whitespace=-blank-at-eof
+# This upstream program prints a space after the last item.
+tests/fixtures/upstream-a051413d/expected/cycle_backedge_own_classes.out text eol=lf whitespace=-blank-at-eol
 # Unified diff context keeps a space on empty lines.
 bench/results/**/*.patch whitespace=-blank-at-eol,-blank-at-eof

@@ -924,7 +924,7 @@ recursive fn parse_const_for(p: Program&, c: ParseCursor&, context: i64) -> i64 
         }
     }
     var arity = 1; if source_kind == 1 || source_kind == 3 { arity = 2; }
-    if count != arity { parse_error(p, c, "const for source has the wrong number of bindings"); }
+    if count != arity && !(source_kind == 1 && count == 3) { parse_error(p, c, "const for source has the wrong number of bindings"); }
     p.nodes[id].left = source as i32; p.nodes[id].integer = source_kind;
     var body: i64 = -1;
     if context == 1 { body = parse_record(p, c, -1, true); }
@@ -964,13 +964,16 @@ recursive fn parse_const_if_branch(p: Program&, c: ParseCursor&, context: i64) -
     }
     return parse_block(p, c);
 }
-recursive fn parse_generics(p: Program&, c: ParseCursor&) -> i64 {
+recursive fn parse_generics(p: Program&, c: ParseCursor&, integer_parameters: bool = false) -> i64 {
     if !parse_accept(c, T_LT) { return -1; }
     var first: i64 = -1; var last: i64 = -1;
     loop {
-        let at = c.at; let token = parse_expect(p, c, T_IDENT, "expected type parameter name");
+        let at = c.at;
+        let extent = integer_parameters && parse_accept(c, T_TI64);
+        let token = parse_expect(p, c, T_IDENT, "expected type parameter name");
         parse_duplicate(p, c, first, token); let generic = parse_node(p, N_TYPE_PARAM, token);
-        if parse_accept(c, T_COLON) { let bound = parse_type(p, c); p.nodes[generic].left = bound as i32; }
+        if extent { p.nodes[generic].integer = TYPE_I64; }
+        else if parse_accept(c, T_COLON) { let bound = parse_type(p, c); p.nodes[generic].left = bound as i32; }
         parse_link(p, first, last, generic);
         if c.at == at || !parse_accept(c, T_COMMA) || parse_kind(c) == T_GT || parse_kind(c) == T_SHR { break; }
     }
@@ -1260,7 +1263,7 @@ recursive fn parse_function(p: Program&, c: ParseCursor&, nested: bool, inherite
     let id = parse_node(p, N_FUNCTION, p.nodes[name].token); p.nodes[id].flags = flags;
     p.nodes[id].scope = c.namespace_token as i32; p.nodes[id].integer = symbol;
     if library >= 0 { p.nodes[id].aux = library as i32; }
-    let generic = parse_generics(p, c); p.nodes[id].third = generic as i32;
+    let generic = parse_generics(p, c, (flags & (F_CORO | F_EXTERN)) == 0); p.nodes[id].third = generic as i32;
     let open = parse_expect(p, c, T_LPAREN, "expected ( after function name");
     let params = parse_parameters(p, c, T_RPAREN, true); p.nodes[id].first = params as i32;
     parse_expect_close(p, c, T_RPAREN, open, "expected ) after function parameters");
@@ -1521,7 +1524,7 @@ recursive fn parse_block(p: Program&, c: ParseCursor&) -> i64 {
 inline fn parse_at_const_assert(c: ParseCursor&) -> bool {
     if parse_kind(c) != T_CONST || parse_ahead(c) != T_IDENT || (c.tokens[c.at + 1].flags & 0x7f) != CTX_ASSERT { return false; }
     let after = parse_ahead(c, 2);
-    return after != T_ASSIGN && after != T_COLON;
+    return after != T_ASSIGN && after != T_COLON && after != T_COMMA && after != T_DOTASSIGN;
 }
 fn parse_const_assert(p: Program&, c: ParseCursor&) -> i64 {
     c.has_expansion = true;

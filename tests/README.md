@@ -16,6 +16,10 @@ Use `--filter corpus/`, `--levels 0`, `--targets native`, `--engine v8` or `--fr
 
 `--native-cache DIR` reuses successful GCC builds keyed by tool, flags and direct inputs. Cases with `native_sources` rebuild because their transitive headers are untracked. `--native-units N` builds program units beside a reusable runtime unit. `--prune-native-cache` removes entries the run did not use.
 
+## Upstream reports
+
+The [regression tracker](../docs/UPSTREAM_FIXES.md) links upstream issues and fixes to individual test programs. Run `.venv/bin/python -m unittest tests.test_upstream_fixes` after bootstrapping. The four-binding parse error runs with the conformance manifest.
+
 ## Specification coverage
 
 The [Goose specification map](../docs/SPEC_COVERAGE.md) links each rule group to its pinned lines and gives exact case IDs. To inspect an upstream test, look up its `source` in [cases.json](conformance/cases.json) and read the path after `upstream:` from the archive. For example, the following commands show a test of left-to-right evaluation and run its contracts.

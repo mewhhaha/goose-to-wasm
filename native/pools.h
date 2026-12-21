@@ -120,7 +120,7 @@ static GSlice g_pool_slice_resize(GRef header,GSlice old,int64_t count,int64_t w
         }
         if(index>INT64_MAX-count)g_panic("pool slice length overflow");
         int64_t end=index+count;g_reserve(header,3,-1,0,width,end);
-        if(old.len)memmove(value.data+(size_t)index*(size_t)width,g_address(old.base),(size_t)old.len*(size_t)width);
+        if(old.len)g_move_bytes(value.data+(size_t)index*(size_t)width,g_address(old.base),(size_t)old.len*(size_t)width);
         if(end>value.len)g_set_len(header,3,-1,0,end);
     }
     return (GSlice){g_moving(header,index*width),count};
@@ -135,7 +135,7 @@ static uint8_t *g_pool_image_write(uint8_t *image,GRef header) {
     int64_t bytes=g_pool_image_size(header)-8;memcpy(image,&owner->free_count,8);
     if(bytes) {
         GPoolBuffer *buffer=owner->freelist->pool_buffer;
-        memcpy(image+8,buffer->data+buffer->entry,(size_t)bytes);
+        g_copy_bytes(image+8,buffer->data+buffer->entry,(size_t)bytes);
     }
     return image+8+bytes;
 }
@@ -145,7 +145,7 @@ static const uint8_t *g_pool_image_read(GRef header,const uint8_t *image,int64_t
     if(count<0 || count>INT64_MAX/width)g_panic("invalid pool image length");int64_t bytes=count*width;
     if(bytes) {
         GPoolBuffer *buffer=g_pool_require(owner->freelist,(size_t)bytes);
-        memcpy(buffer->data+buffer->entry,image+8,(size_t)bytes);
+        g_copy_bytes(buffer->data+buffer->entry,image+8,(size_t)bytes);
         buffer->used+=(size_t)bytes;
     }
     owner->free_count=count;return image+8+bytes;

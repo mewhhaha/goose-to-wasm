@@ -273,6 +273,8 @@ jobs:
           if ($wasmRunOut -ne "sum=140") { throw "Unexpected default --run output: $wasmRunOut" }
           $nativeRunOut = (.\build\bin\goosew.exe examples\squares.goose --target native -O2 -o "$env:TEMP\squares.c" --run).Trim()
           if ($nativeRunOut -ne "sum=140") { throw "Unexpected native --run output: $nativeRunOut" }
+          $copyOut = (.\build\bin\goosew.exe tests\fixtures\windows_commit_copy.goose --target native -O2 -o "$env:TEMP\commit-copy.c" --run).Trim()
+          if ($copyOut -ne "125 5000000") { throw "Data-stack copy failed (Goose #619) $copyOut" }
           python -c 'import os, pathlib; q = chr(34); p = "caf" + chr(233) + ".txt"; pathlib.Path(os.environ["TEMP"], "utf8_probe.goose").write_text(f"import os;\nfn main() {{ let p = {q}{p}{q}; let ok = write_file(p, {q}hi{q}); var out: u8[>..] = []; let rd = read_file(p, out); let rm = delete_file(p); print(ok, rd, rm, out); }}\n", encoding="utf-8")'
           $utf8Out = (.\build\bin\goosew.exe "$env:TEMP\utf8_probe.goose" --target native -O2 -o "$env:TEMP\utf8_probe.c" --run).Trim()
           if ($utf8Out -ne "truetruetruehi") { throw "Unexpected UTF-16 Win32 output: $utf8Out" }

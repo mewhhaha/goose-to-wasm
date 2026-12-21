@@ -6890,6 +6890,22 @@ fn cg_array_reserve(p: Program&, m: CgModule&, f: CgBody&, id: i64, base: i64, c
     cg_get(f, bytes64); wa_wrap(f.code); cg_allocate(p, m, f, node); let pointer = cg_save(f, wa());
     cg_array_pointer(p, m, f, id, base); let original = cg_save(f, wa());
     cg_get(f, pointer); cg_get(f, original); cg_array_length(p, m, f, id, base); wa_const(f.code, cg_size(p, p.types[id].element)); wa_op(f.code, 0x6c); wb_copy(f.code);
+    // A slot-relative offset to a field outside the buffer changes when
+    // growth moves the slot. Decode before publishing the forwarding span.
+    let element = p.types[id].element;
+    if cg_relative_type(p, element) && p.types[element].pool < 0 && p.types[element].length_storage > 0 {
+        cg_array_length(p, m, f, id, base); let remaining = cg_save(f, wa());
+        cg_get(f, original); let src = cg_save(f, wa());
+        cg_get(f, pointer); let dst = cg_save(f, wa());
+        let done = cg_begin(f, 0x02, 0x40); let again = cg_begin(f, 0x03, 0x40);
+        cg_get(f, remaining); wa_op(f.code, 0x45); cg_branch(p, f, done, true);
+        cg_get(f, src); cg_read_relative(p, m, f, element, node); let target = cg_save(f, wa());
+        cg_write_relative(p, m, f, element, dst, target, node);
+        cg_get(f, src); wa_add(f.code, cg_size(p, element)); cg_set(f, src);
+        cg_get(f, dst); wa_add(f.code, cg_size(p, element)); cg_set(f, dst);
+        cg_get(f, remaining); wa_const(f.code, 1); wa_op(f.code, 0x6b); cg_set(f, remaining);
+        cg_branch(p, f, again, false); cg_end(f); cg_end(f);
+    }
     cg_get(f, old_capacity); wa_const(f.code, cg_size(p, p.types[id].element)); wa_op(f.code, 0x6c); let old_bytes = cg_save(f, wa()); cg_forward_span(p, m, f, original, old_bytes, pointer);
     cg_get(f, base); cg_get(f, pointer); wc_store(f.code, 0);
     cg_get(f, base); cg_get(f, pointer); cg_get(f, bytes64); wa_wrap(f.code); wa_op(f.code, 0x6a); wc_store(f.code, 2);
@@ -17188,7 +17204,8 @@ fn cg_relative_origin(p: Program&, m: CgModule&, f: CgBody&, id: i64, slot: i64,
 // Takes the address of the slot and leaves the reference, an address.
 fn cg_read_relative(p: Program&, m: CgModule&, f: CgBody&, id: i64, node: i64) {
     let t: const Type& = p.types[id]; let slot = cg_save(f, wa()); let origin = cg_relative_origin(p, m, f, id, slot, node);
-    if cg_image_owner(p, t.element) || cg_enum_image(p, t.element) {
+    // A pool stores addressable element headers, including for variable images.
+    if t.pool < 0 && (cg_image_owner(p, t.element) || cg_enum_image(p, t.element)) {
         cg_body_fail(p, f, node, "wasm: a relative reference to a variable image requires a borrowed image view"); wa_const(f.code, 0); return;
     }
     if t.length_storage == 0 {
