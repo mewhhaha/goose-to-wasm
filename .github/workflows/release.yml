@@ -118,6 +118,8 @@ jobs:
           cp -r stdlib-web "/tmp/${LINUX_DIR}/stdlib-web"
           cp -r host/web "/tmp/${LINUX_DIR}/host/web"
           cp LICENSE README.md "/tmp/${LINUX_DIR}/"
+          mkdir -p "/tmp/${LINUX_DIR}/native/runtime"
+          cp native/runtime/LICENSE native/runtime/NOTICE "/tmp/${LINUX_DIR}/native/runtime/"
           tar -czf "dist/${LINUX_DIR}.tar.gz" -C /tmp "${LINUX_DIR}"
           python3 scripts/check_native_archive.py "dist/${LINUX_DIR}.tar.gz"
 
@@ -130,6 +132,8 @@ jobs:
           cp -r host/web "/tmp/${WASM_DIR}/host/web"
           cp scripts/run_wasmtime.py scripts/run_wasm.mjs "/tmp/${WASM_DIR}/scripts/"
           cp LICENSE README.md "/tmp/${WASM_DIR}/"
+          mkdir -p "/tmp/${WASM_DIR}/native/runtime"
+          cp native/runtime/LICENSE native/runtime/NOTICE "/tmp/${WASM_DIR}/native/runtime/"
           tar -czf "dist/${WASM_DIR}.tar.gz" -C /tmp "${WASM_DIR}"
           cp /tmp/goosew.wasm "dist/goosew-${TAG}-wasm64.wasm"
           ls -lh dist/
@@ -194,6 +198,8 @@ jobs:
           cp -r stdlib-web "/tmp/${PKG}/stdlib-web"
           cp -r host/web "/tmp/${PKG}/host/web"
           cp LICENSE README.md "/tmp/${PKG}/"
+          mkdir -p "/tmp/${PKG}/native/runtime"
+          cp native/runtime/LICENSE native/runtime/NOTICE "/tmp/${PKG}/native/runtime/"
           tar -czf "dist/${PKG}.tar.gz" -C /tmp "${PKG}"
           python3 scripts/check_native_archive.py "dist/${PKG}.tar.gz"
           ls -lh dist/
@@ -283,6 +289,8 @@ jobs:
           Copy-Item -Recurse stdlib-web (Join-Path $stage "stdlib-web")
           Copy-Item -Recurse host\web (Join-Path $stage "host\web")
           Copy-Item LICENSE, README.md $stage
+          $runtime = New-Item -ItemType Directory -Force -Path (Join-Path $stage "native/runtime")
+          Copy-Item native/runtime/LICENSE, native/runtime/NOTICE $runtime.FullName
           Compress-Archive -Path $stage -DestinationPath "dist\$pkg.zip" -Force
           python scripts/check_native_archive.py "dist\$pkg.zip"
           Get-ChildItem dist

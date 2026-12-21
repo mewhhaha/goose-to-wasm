@@ -4,7 +4,7 @@
     "repository": "https://github.com/aardappel/goose",
     "revision": "2e2bedef5b980bf013cac5aaa0095bfea64e5569",
     "license": "Apache-2.0",
-    "license_file": "../LICENSE"
+    "license_file": "../native/runtime/LICENSE"
   },
   "examples": [
     {

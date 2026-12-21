@@ -15,7 +15,7 @@ Ten programs exercise the supported Goose subset. Nine come from [Goose samples 
 | [VM](vm.goose) · [upstream](https://github.com/aardappel/goose/blob/2e2bedef5b980bf013cac5aaa0095bfea64e5569/samples/19_vm.goose) | Enums, match dispatch, stack machine | Local decimal formatting |
 | [Life](life.goose) · [upstream](https://github.com/aardappel/goose/blob/2e2bedef5b980bf013cac5aaa0095bfea64e5569/samples/20_life.goose) | Grid simulation and double buffering | Unchanged source and output |
 
-The [manifest](manifest.json) records exact adaptations, upstream paths and hashes. Expected output is in [expected/](expected/). The examples use the repository’s [Apache-2.0 license](../LICENSE).
+The [manifest](manifest.json) records exact adaptations, upstream paths and hashes. Expected output is in [expected/](expected/). The nine upstream examples retain their [Apache 2.0 license](../native/runtime/LICENSE). The local squares example uses the [MIT License](../LICENSE).
 
 After [setup](../docs/GUIDE.md#build-and-run), run these commands from the repository root:
 

@@ -164,4 +164,11 @@ Each Goose worker has its own Wasm instance and private linear memory. Workers c
 - [Command line and project files](docs/GUIDE.md) · [Language support](docs/FEATURES.md) · [Wasm target and host ABI](docs/TARGET.md)
 - [Web host](host/web/README.md) · [Browser standard library](stdlib-web/README.md) · [Wasmtime](host/rust/README.md) · [wtime-aot](host/wtime-aot/README.md) · [wtime interpreter](host/wtime/README.md)
 - [Compiler and bootstrap](selfhost/README.md) · [Testing](tests/README.md) · [Benchmark methods](bench/README.md)
-- [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [License](LICENSE)
+- [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md)
+
+## License
+
+Original Goose-to-Wasm code is available under the [MIT License](LICENSE).
+The [Goose runtime](native/runtime/NOTICE), code derived from it and
+[upstream examples](examples/README.md) retain their [Apache 2.0 license](native/runtime/LICENSE).
+Third-party benchmarks retain their own licenses.

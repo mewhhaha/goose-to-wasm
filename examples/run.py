@@ -57,7 +57,8 @@ def main():
     selected = [entry for entry in catalog if not args.names or entry["name"] in args.names]
     inputs = [manifest_path, Path(__file__).resolve(), ROOT / "scripts/goose_wasm.py",
               ROOT / "scripts/run_wasm.mjs", ROOT / "scripts/run_wasmtime.py",
-              ROOT / "toolchain.json", ROOT / "LICENSE", ROOT / "selfhost/bootstrap.py",
+              ROOT / "toolchain.json", ROOT / "LICENSE", HERE / manifest["upstream"]["license_file"],
+              ROOT / "selfhost/bootstrap.py",
               ROOT / "bootstrap/seed.json", ROOT / "bootstrap/seed.c.gz", ROOT / "bootstrap/sources.tar.gz"]
     inputs += sorted((ROOT / "selfhost").glob("*.goose"))
     for entry in selected:
