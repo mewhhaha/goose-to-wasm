@@ -207,7 +207,7 @@ reference type) is that field's static address in its global owner. Modules
 that stay on the heap backend, for example because a component's elements own
 storage, keep each component as its own heap image.
 
-Regions partition the memory budget remaining after final static allocation.
+With `--wasm-fixed-regions`, regions partition the memory budget remaining after final static allocation.
 For maximum bytes `M`, aligned static end `S` and region count `R > 0`, let
 `B = align_down((M-S)/(R+1), 8)`. Activation frames and scratch occupy
 `[S, M-R*B)`. The `R` stable regions divide the `R*B` bytes after it by weight.
@@ -378,8 +378,7 @@ that copy. No address from the parent is used to access the worker's memory.
 
 ## 64-bit memory
 
-`--wasm-memory64` builds the module for one 64-bit linear memory. The default
-is still wasm32, and the option's existence changes none of its bytes. With
+`--wasm-memory64` selects 64-bit addresses. The default is Wasm32. With
 the option:
 
 | | wasm32 | `--wasm-memory64` |
@@ -414,7 +413,7 @@ Engines: V8 needs `--experimental-wasm-memory64` before 13.3
 (`scripts/run_wasm.mjs` sets it) and refuses a declared maximum above 262,144
 pages, 16 GiB. Wasmtime has no such cap; `scripts/run_wasmtime.py` reserves
 1 TiB of address space for a program given arguments, so that growing never
-moves the memory. Data regions are shares of the declared maximum, which is
+moves the memory. With fixed regions, data regions are shares of the declared maximum, which is
 the reason to declare a large one where the engine allows it: only touched
 pages cost memory. Where it does not, a region profile sizes the shares.
 
@@ -498,17 +497,33 @@ baseline compiler (`Strategy::Winch`, automatically falling back to Cranelift
 ~4–5× faster cold compilation on large `-O0` modules. The Rust host and the Python
 runner each need a cache file of their own.
 
-The recorded 64-bit self-check under V8 fit in 16 GiB with equal regions. The
+The historical fixed-region 64-bit self-check under V8 fit in 16 GiB with equal regions. The
 32-bit module needed a region profile. [Measurements and profile](../bench/results/2026-11-17/lifetime-compact-reads/README.md)
 
-## Pooled multi-memory data stacks (experimental)
+## Pooled multi-memory data stacks
 
 `--wasm-multi-memory` replaces the fixed linear-memory region partition with a
 compiler-native pool of independent Wasm 3.0 memories (`memory 1..K`) backed by
-a runtime free-bank stack in `memory 0`. Default flag-off output is unchanged.
+a runtime free-bank stack in `memory 0`. This is the default for direct Wasm
+and Wasm32 AOT. `--portable` selects it explicitly, including on Wasm64 AOT
+where the default is sparse. Modules without dynamic regions need no banks.
+
+The compiler keeps the single-memory layout for foreign imports that
+can read raw byte buffers through references or edit owner payloads directly.
+The ordinary stack selection also uses fixed regions for region profiles,
+region statistics, worker arrays and budgets below four standard pages.
+Explicit sparse mode supports region statistics. Neither dynamic mode
+accepts fixed region profiles or worker arrays. Use `--wasm-fixed-regions`
+to request the previous layout directly.
+
+The pool needs multi-memory and tail calls. A stack can still run out of
+space before the overall budget runs out. In Wasm32 the bank number takes
+bits from the address, limiting each bank's size. When the overflow bank
+cannot fit one standard page per remaining slot, the compiler uses one
+shared bank to leave more bits for offsets. For large inputs use Wasm64.
 
 - **Options:**
-  - `--wasm-multi-memory`: enable pooled multi-memory data stacks for region-backed
+  - `--portable` (aliases `--wasm-portable`, `--wasm-multi-memory`): enable pooled multi-memory data stacks for region-backed
     growable arrays, records, and enums (works with both Wasm32 and `--wasm-memory64`).
   - `--wasm-multi-memory-count N`: cap the pool size to `K = min(R, N)` banks
     (default `96`, range `1..4096`). The default `96` stays within Wasmtime 50's

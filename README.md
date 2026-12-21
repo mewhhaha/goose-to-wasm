@@ -6,6 +6,8 @@
 
 **[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-15](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-15) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Install](#install) · [Benchmarks](#benchmarks)
 
+From source, direct Wasm now grows data stacks on demand without a memory profile. Use `--wasm-sparse-stacks` for native Wasm64 hosts with ample virtual address space. [Choosing Wasm data stacks](docs/GUIDE.md#choosing-wasm-data-stacks) · [Self-check results](bench/results/2026-12-21/stack-defaults/README.md)
+
 ## Benchmarks
 
 **Our benchmark is the compiler itself.** `goosew` is written in Goose and spans [82,100 lines across 27 files](bench/results/2026-12-21/v2026.6-12/README.md). We built the same source four ways at `-O2` on GitHub Actions Linux runners with four vCPUs each.

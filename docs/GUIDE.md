@@ -32,6 +32,29 @@ Use `--goose` and `--stdlib` to select a compiler and library, `--cc` to select 
 
 Every function in your own source files is checked, including functions the program never calls. Modules found through `--stdlib` are libraries: the compiler parses and checks a library function only when the program reaches it, so an error inside an unused library function is not reported.
 
+## Choosing Wasm data stacks
+
+Ordinary Wasm32 and Wasm64 builds use **portable stacks**. Each live data stack
+can grow on demand in a pool of Wasm memories. You can skip the region profiling
+step. The default total budget is still 16 MiB. Increase `--wasm-max-pages` for
+larger programs. The engine must support multi-memory and tail calls.
+
+| Build | Default | Override |
+| --- | --- | --- |
+| Direct Wasm, either pointer width | Portable | `--wasm-sparse-stacks` selects sparse Wasm64 |
+| AOT x64 or AArch64, Wasm32 | Portable | `--wasm-sparse-stacks` selects sparse Wasm64 |
+| AOT x64 or AArch64 with `--wasm-memory64` | Sparse | `--portable` keeps 64-bit pointers and uses the pool |
+
+Sparse stacks reserve space for each stack in one large address range.
+Use them on native hosts with room for that reservation. The default is
+64 MiB per stack. Adjust it with `--wasm-stack-reserve 128M`. Sparse mode
+can raise the declared memory maximum beyond the requested page budget or
+the engine limit. Keep the portable default for V8.
+
+Use `--wasm-fixed-regions` for older engines or existing memory layouts.
+Profiling, region statistics, worker arrays and very small page budgets
+can select this layout automatically. See [layout details and limits](TARGET.md#pooled-multi-memory-data-stacks).
+
 ## Fast iteration on large projects (`--jobs`, `--cache-dir`, `--wasm-memory64`)
 
 When invoking `goosew` directly on multi-file codebases:

@@ -175,7 +175,7 @@ fn main() {
 """
         for pages, folded in ((256, True), (65535, False)):
             with self.subTest(pages=pages):
-                module, _ = self.compile(2, text=source, flags=("--wasm-bundled-host", "--wasm-max-pages", str(pages)))
+                module, _ = self.compile(2, text=source, flags=("--wasm-fixed-regions", "--wasm-bundled-host", "--wasm-max-pages", str(pages)))
                 code = dict(goose_stats.sections(module.read_bytes()))[10]
                 count, offset = goose_stats.uleb(code, 0)
                 loads = []
@@ -186,6 +186,9 @@ fn main() {
                 self.assertEqual(65536 in loads, folded)
                 output = subprocess.check_output([goose_stats.NODE, goose_stats.ROOT / "scripts/run_wasm.mjs", module], timeout=30)
                 self.assertEqual(output, b"42\n")
+                # A banked address goes through the dispatch helper instead.
+                portable, _ = self.compile(2, text=source, flags=("--wasm-bundled-host", "--wasm-max-pages", str(pages)))
+                self.assertEqual(subprocess.check_output([goose_stats.NODE, goose_stats.ROOT / "scripts/run_wasm.mjs", portable], timeout=30), output)
 
     def test_field_load_displacement_memory64(self):
         source = """struct Large { pad 65536, field: i64 = 42 }
@@ -197,7 +200,7 @@ fn main() {
     if enabled[0] == 1 { print(read(record)); }
 }
 """
-        module, _ = self.compile(2, text=source, flags=("--wasm-memory64", "--wasm-max-pages", "4194304"))
+        module, _ = self.compile(2, text=source, flags=("--wasm-fixed-regions", "--wasm-memory64", "--wasm-max-pages", "4194304"))
         code = dict(goose_stats.sections(module.read_bytes()))[10]
         count, offset = goose_stats.uleb(code, 0)
         loads = []
@@ -208,6 +211,8 @@ fn main() {
         self.assertIn(65536, loads)
         output = subprocess.check_output([sys.executable, goose_stats.ROOT / "scripts/run_wasmtime.py", module], timeout=30)
         self.assertEqual(output, b"42\n")
+        portable, _ = self.compile(2, text=source, flags=("--wasm-memory64", "--wasm-max-pages", "4194304"))
+        self.assertEqual(subprocess.check_output([sys.executable, goose_stats.ROOT / "scripts/run_wasmtime.py", portable], timeout=30), output)
 
     def test_vector_copy_and_zero_fill(self):
         source = self.work / "images.goose"

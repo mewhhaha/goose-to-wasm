@@ -1585,11 +1585,14 @@ fn main() {
         for memory in ([], ["--wasm-memory64"]):
             with self.subTest(memory=memory):
                 small = ["--wasm-initial-pages", "1", "--wasm-max-pages", "96", *memory]
-                self.emit(source, self.work / "equal.wasm", *small)
+                self.emit(source, self.work / "portable.wasm", *small)
+                portable = self.run_module("v8", self.work / "portable.wasm")
+                self.assertEqual((portable.returncode, portable.stdout), (0, b"250028\n"), portable.stderr)
+                self.emit(source, self.work / "equal.wasm", *small, "--wasm-fixed-regions")
                 refused = self.run_module("v8", self.work / "equal.wasm")
                 self.assertEqual(refused.returncode, 1)
                 self.assertIn("data region exhausted", refused.stderr.decode())
-                self.emit(source, self.work / "outlined.wasm", *small, "--wasm-outline")
+                self.emit(source, self.work / "outlined.wasm", *small, "--wasm-outline", "--wasm-fixed-regions")
                 other = self.run_module("v8", self.work / "outlined.wasm")
                 self.assertEqual((other.returncode, other.stderr), (refused.returncode, refused.stderr))
                 self.emit(source, self.work / "roomy.wasm", "--wasm-max-pages", "1024", "--wasm-region-stats", *memory)
@@ -3009,7 +3012,7 @@ class AotAndRunnerCliTests(unittest.TestCase):
 
     def test_aot_x64_and_aarch64_targets(self):
         aot_bin = ROOT.parent / "wtime/tools/wtime-aot/target/release/wtime-aot"
-        if not aot_bin.is_file():
+        if not aot_bin.is_file() and not shutil.which("wtime-aot"):
             self.skipTest("wtime-aot binary not built")
         # Build + run x64 static ELF for both wasm32 and wasm64
         for mem64, name in ((False, "prog_x64_32"), (True, "prog_x64_64")):

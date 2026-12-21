@@ -1,7 +1,7 @@
 # Compiler-Native Wasm 3.0 Pooled Multi-Memory Data Stacks (`--wasm-multi-memory`)
 
-**Date:** 2026-12-21  
-**Branch:** `experiment/wasm-multi-memory-pool` (base `main` at `2dae2135dff11920b69ec86ad971967a9bc26a50`)  
+**Date:** 2026-12-21
+**Branch:** `experiment/wasm-multi-memory-pool` (base `main` at `2dae2135dff11920b69ec86ad971967a9bc26a50`)
 **Scope:** PR 3 of 4 experimental Goose data-stack architectures — compiler-native Wasm 3.0 multi-memory bank pool (`--wasm-multi-memory`, `--wasm-multi-memory-count N`) plus opt-in Wasm Phase 3 1-byte custom page sizes (`--wasm-custom-page-sizes`) directly inside `selfhost/` (no post-link rewriter), **Hardened (Round 2)** for tight-loop parity on Cranelift/V8 and pool-overflow resilience on 82k-LOC `goosew` self-hosting.
 
 ---

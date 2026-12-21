@@ -1,7 +1,7 @@
 # Sparse Wasm64 Data Stacks + Static Region Metadata + OS `madvise` (`--wasm-sparse-stacks`)
 
-Date: 2026-12-21 (Hardened Round 2)  
-Branch: `experiment/wasm-sparse-stacks` (base `main` `c3d993fd`; Round 1 `73f953e1`)  
+Date: 2026-12-21 (Hardened Round 2)
+Branch: `experiment/wasm-sparse-stacks` (base `main` `c3d993fd`; Round 1 `73f953e1`)
 Candidate flags: `--wasm-memory64 --wasm-sparse-stacks --wasm-stack-reserve 16M` (shared 16 MiB suite & V8 selfhost), `--wasm-stack-reserve 128M` (RSS trim reclamation), `--wasm-stack-reserve 256M` (Tier-2 82k-LOC `selfhost/main.goose` on `goose-wasmtime` and `goose-wtime-aot`, zero `--wasm-region-profile`)
 
 ## Architecture Summary (Hardened Round 2)

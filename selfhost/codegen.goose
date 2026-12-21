@@ -4199,13 +4199,16 @@ recursive fn cg_call(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
                 cg_get(f, cnt); wa_const(f.code, elem_sz); wa_op(f.code, 0x6c); let nbytes = cg_save(f, wa());
                 cg_get(f, orig_p); let pass_p = cg_save(f, wa());
                 cg_get(f, orig_p); wa_const(f.code, 0); wa_op(f.code, 0x48);
-                cg_get(f, nbytes); wa_const(f.code, 0); wa_op(f.code, 0x47); wb_byte(f.code, 0x71);
+                cg_begin(f, 0x04, 0x40);
+                // Even an empty slice needs a valid address in memory zero.
+                wa_const(f.code, 0); cg_set(f, pass_p);
+                cg_get(f, nbytes); wa_const(f.code, 0); wa_op(f.code, 0x47);
                 cg_begin(f, 0x04, 0x40);
                 let prev_sc = f.scratch; f.scratch = true;
                 cg_get(f, nbytes); cg_allocate(p, m, f, node); cg_set(f, pass_p);
                 f.scratch = prev_sc;
                 cg_get(f, pass_p); cg_get(f, orig_p); cg_get(f, nbytes); cg_mm_copy(f.code);
-                cg_end(f);
+                cg_end(f); cg_end(f);
                 if (p.types[id].flags & TF_CONST) == 0 && mm_wb_cnt < 8 {
                     mm_wb_orig[mm_wb_cnt] = orig_p; mm_wb_buf[mm_wb_cnt] = pass_p; mm_wb_len[mm_wb_cnt] = nbytes;
                     mm_wb_cnt += 1;
@@ -15191,21 +15194,15 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool, mm_known_bank
         m.packet_alloc = next_extra; next_extra++;
         m.worker_entry = next_extra; next_extra++;
     }
-    if p.wasm_multi_memory {
-        if m.regions_enabled {
-            m.mm_base = next_extra; next_extra += cg_mm_helper_count();
-            m.mm_grown_bytes_fn = m.mm_base + MM_GROWN_BYTES;
-            cg_mm_active = true; cg_mm_base = m.mm_base;
-            cg_mm_known_banks = mm_known_banks;
-            cg_mm_overflow = mm_known_overflow || m.global_region_count > p.wasm_multi_memory_count;
-            if mm_known_banks > 0 {
-                let sh, bb, om, _ = cg_mm_bit_layout(p, mm_known_banks);
-                cg_mm_shift = sh; cg_mm_bank_bits = bb; cg_mm_off_mask = om;
-            }
-        } else {
-            m.mm_grown_bytes_fn = next_extra; next_extra++;
-            cg_mm_active = false; cg_mm_base = -1;
-            cg_mm_known_banks = -1; cg_mm_overflow = false;
+    if p.wasm_multi_memory && m.regions_enabled && cg_bank_compatible(p, extern_fns) {
+        m.mm_base = next_extra; next_extra += cg_mm_helper_count();
+        m.mm_grown_bytes_fn = m.mm_base + MM_GROWN_BYTES;
+        cg_mm_active = true; cg_mm_base = m.mm_base;
+        cg_mm_known_banks = mm_known_banks;
+        cg_mm_overflow = mm_known_overflow || m.global_region_count > p.wasm_multi_memory_count;
+        if mm_known_banks > 0 {
+            let sh, bb, om, _ = cg_mm_bit_layout(p, mm_known_banks);
+            cg_mm_shift = sh; cg_mm_bank_bits = bb; cg_mm_off_mask = om;
         }
     } else {
         cg_mm_active = false; cg_mm_base = -1;
@@ -15318,7 +15315,15 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
         let slots = m.region_count;
         let overflow = slots > p.wasm_multi_memory_count;
         var banks = slots;
-        if overflow { banks = p.wasm_multi_memory_count; }
+        if overflow {
+            banks = p.wasm_multi_memory_count;
+            // Each bank tag costs offset bits in Wasm32. If the last bank
+            // cannot fit even one page per spill slot, share one wide bank.
+            if !cg_wide && !p.wasm_custom_page_sizes {
+                let _, _, _, pages = cg_mm_bit_layout(p, banks);
+                if slots - banks + 1 > pages { banks = 1; }
+            }
+        }
         m.mm_slots = slots;
         m.mm_banks = banks;
         m.mm_overflow = overflow;
@@ -15439,6 +15444,24 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
 // exported region words; docs/TARGET.md). It returns numbers and booleans.
 // An extern of a named dynamic library is an import like any other: the
 // host stands for the library.
+// A foreign host can use a byte reference as the start of an arbitrary
+// buffer or directly edit an owner's payload. Only the single-memory ABI
+// exposes those addresses. Bundled imports use the reserve protocol.
+fn cg_bank_compatible(p: Program&, functions: const i64[:]) -> bool {
+    for fn_id in functions {
+        if cg_intrinsic(p, fn_id) != 0 || cg_bundled_host_import(p, fn_id) { continue; }
+        var param = p.nodes[fn_id].first;
+        while param >= 0 {
+            let id = p.nodes[param].type_id;
+            if cg_type_kind(p, id) == TY_REF {
+                let target = p.types[id].element;
+                if target == TYPE_U8 || (cg_owner(p, target) && !library_node(p, fn_id)) { return false; }
+            }
+            param = p.nodes[param].next;
+        }
+    }
+    return true;
+}
 fn cg_importable(p: Program&, function: i64) -> bool {
     var param = p.nodes[function].first;
     while param >= 0 {
@@ -15822,7 +15845,8 @@ fn cg_watch_module_hash(p: Program&, m: const CgModule&) -> u64, u64 {
                      (if p.reachable_program { 4 } else { 0 }) | (if m.regions_enabled { 8 } else { 0 }) |
                      (if m.nonlocal_returns { 16 } else { 0 }) | (if m.ordinary_owners { 32 } else { 0 }) |
                      (if m.safe_refs { 64 } else { 0 }) | (if m.omit_publications { 128 } else { 0 }) |
-                     (if p.region_stats { 256 } else { 0 }) | (if p.wasm_sparse_stacks { 512 } else { 0 }));
+                     (if p.region_stats { 256 } else { 0 }) | (if p.wasm_sparse_stacks { 512 } else { 0 }) |
+                     (if p.wasm_multi_memory { 1024 } else { 0 }));
     if p.wasm_sparse_stacks {
         cache_sp_i64(sp, p.wasm_stack_reserve);
         cache_sp_i64(sp, m.region_meta_address);
@@ -15852,6 +15876,8 @@ fn cg_watch_module_hash(p: Program&, m: const CgModule&) -> u64, u64 {
         cache_sp_i64(sp, m.mm_base); cache_sp_i64(sp, m.mm_grown_bytes_fn);
         cache_sp_i64(sp, p.wasm_multi_memory_count);
         cache_sp_i64(sp, if p.wasm_custom_page_sizes { 1 } else { 0 });
+        cache_sp_i64(sp, cg_mm_known_banks);
+        cache_sp_i64(sp, if cg_mm_overflow { 1 } else { 0 });
     }
     cache_sp_i64(sp, m.raw_append); cache_sp_i64(sp, m.raw_append_type);
     cache_sp_i64(sp, m.imports.len);
@@ -16416,7 +16442,7 @@ fn gp_grow_cg_fixups(arr: CgFixup[>..]&, new_len: i64) {
 }
 fn cg_emit_parallel(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, ws_store: CgWsModuleStore&? = null) -> bool {
     var bodies: u8[>..] = []; var offsets: i64[>..] = [];
-    let watch_eligible = watch_active && !p.wasm_multi_memory && p.optimization == 0 && !p.saw_inline_checkfree && !p.has_checked_checkfree &&
+    let watch_eligible = watch_active && p.optimization == 0 && !p.saw_inline_checkfree && !p.has_checked_checkfree &&
         p.diagnostics.len == 0 && watch_chk_env_valid && m.functions.len > 0;
     var mod_h0: u64 = 0; var mod_h1: u64 = 0;
     var use_watch_cache = false;
@@ -16608,12 +16634,12 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
         defer { cg_types.clear(); cg_mm_active = false; cg_mm_base = -1; cg_mm_known_banks = -1; cg_mm_overflow = false; }
         cg_cur_allow_publications = allow_publications;
         cg_collect(p, m, allow_publications, mm_known_banks, mm_known_overflow); if p.diagnostics.len > 0 { opt_deferred_clear(); return; }
-        let use_parallel_emit = (p.jobs > 1 && m.functions.len >= 64) || (cg_ws_want_capture && !p.wasm_multi_memory && p.jobs >= 1 && m.functions.len >= 1);
+        let use_parallel_emit = (p.jobs > 1 && m.functions.len >= 64) || (cg_ws_want_capture && p.jobs >= 1 && m.functions.len >= 1);
         if use_parallel_emit { cg_compute_header_pure(p, m); }
         var body_count = m.functions.len + m.thunk_count + 1; if m.resolver >= 0 { body_count += 2; } if m.copy_both_helper >= 0 { body_count += 3; } if m.resolve_slice_helper >= 0 { body_count += 1; } if m.header_helper >= 0 { body_count++; } if m.prefix_helper >= 0 { body_count++; }
         if m.empty_region >= 0 { body_count++; } if m.append_bytes >= 0 { body_count++; } if m.extend_memory >= 0 { body_count++; } if m.frame_alloc >= 0 { body_count++; } if m.sparse_grow >= 0 { body_count++; }
         if m.raw_append >= 0 { body_count++; } if m.owner_view >= 0 { body_count++; } if m.update_length >= 0 { body_count++; } if m.spans_alloc >= 0 { body_count += 10; } if m.spc_place >= 0 { body_count += 11; } if m.host_reserve >= 0 { body_count++; } if m.has_threads { body_count += 2; }
-        if m.mm_base >= 0 { body_count += cg_mm_helper_count(); } else if m.mm_grown_bytes_fn >= 0 { body_count++; }
+        if m.mm_base >= 0 { body_count += cg_mm_helper_count(); }
         m.late_base = m.imports.len + body_count;
         if use_parallel_emit {
             if opt_deferred_active { opt_finish_deferred_bounds_serial(p); }
@@ -16635,6 +16661,7 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
             mm_known_overflow = m.mm_overflow;
             p.diagnostics.clear();
             out.clear();
+            cg_watch_wasm_clear();
             watch_reused_wasm_bodies = 0;
             continue;
         }
@@ -16715,9 +16742,6 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
             m.mm_reemit = true; return;
         }
         cg_emit_mm_helpers(p, m, bodies, body);
-    } else if m.mm_grown_bytes_fn >= 0 {
-        cg_emit_mm_grown_bytes_only(body);
-        wb_u(bodies, body.len); wb_raw(bodies, body);
     }
     var has_abort = false;
     for ah in m.late_helpers {
@@ -16768,7 +16792,6 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
     let worker_entry_signature = if m.has_threads { cg_sig_str(m, "iai>") } else { -1 };
     let resolve_slice_signature = if m.resolve_slice_helper >= 0 { cg_sig_str(m, "s>s") } else { -1 };
     var mm_sigs: i64[44] = [-1; 44];
-    var mm_gb_sig: i64 = -1;
     if m.mm_base >= 0 {
         let s_ai = cg_sig_str(m, "a>i"); let s_a6 = cg_sig_str(m, "a>6");
         let s_st32 = cg_sig_str(m, "ai>"); let s_st64 = cg_sig_str(m, "a6>");
@@ -16806,8 +16829,6 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
             mm_sigs[42] = cg_sig_str(m, "ia>s");
             mm_sigs[43] = cg_sig_str(m, "ias>");
         }
-    } else if m.mm_grown_bytes_fn >= 0 {
-        mm_gb_sig = cg_sig_str(m, ">6");
     }
     let abort_signature = if has_abort { cg_sig_str(m, "i>") } else { -1 };
     let out_mark = out.len;
@@ -16827,7 +16848,6 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
     if m.empty_region >= 0 { wb_u(section, region_signature); } if m.append_bytes >= 0 { wb_u(section, append_bytes_signature); } if m.extend_memory >= 0 { wb_u(section, region_signature); } if m.frame_alloc >= 0 { wb_u(section, frame_alloc_signature); } if m.sparse_grow >= 0 { wb_u(section, sparse_grow_signature); }
     if m.raw_append >= 0 { wb_u(section, append_signature); } if m.owner_view >= 0 { wb_u(section, view_signature); } if m.update_length >= 0 { wb_u(section, update_signature); } if m.spans_alloc >= 0 { wb_u(section, allocator_signature); wb_u(section, sp_new_sig); wb_u(section, sp_fix_sig); wb_u(section, sp_del_sig); wb_u(section, sp_fix_sig); wb_u(section, sp_near_sig); wb_u(section, sp_near_sig); wb_u(section, sp_alloc_sig); wb_u(section, sp_near_sig); wb_u(section, sp_regrow_sig); } if m.spc_place >= 0 { wb_u(section, spc_push_sig); wb_u(section, spc_new_sig); wb_u(section, spc_fix_sig); wb_u(section, spc_del_sig); wb_u(section, spc_ins_sig); wb_u(section, spc_near_sig); wb_u(section, spc_near_sig); wb_u(section, spc_place_sig); wb_u(section, spc_near_sig); wb_u(section, spc_regrow_sig); wb_u(section, spc_trim_sig); } for item in m.functions { if item.table_index >= 0 { wb_u(section, item.closure_signature); } } if m.host_reserve >= 0 { wb_u(section, reserve_signature); } if m.has_threads { wb_u(section, packet_alloc_signature); wb_u(section, worker_entry_signature); }
     if m.mm_base >= 0 { for mi in 0..cg_mm_helper_count() { wb_u(section, mm_sigs[mi]); } }
-    else if m.mm_grown_bytes_fn >= 0 { wb_u(section, mm_gb_sig); }
     for helper in m.late_helpers {
         let sig = if helper.kind == CG_REQ_ALLOCATOR { allocator_signature }
                   else if helper.kind == CG_REQ_FLOAT_WRAP { wrap_signature } else { abort_signature };
@@ -16961,6 +16981,7 @@ struct CgWsMeta {
     format_f32: i64 = -1, format_f64: i64 = -1,
     empty_region: i64 = -1, extend_memory: i64 = -1, append_bytes: i64 = -1, frame_alloc: i64 = -1,
     sparse_grow: i64 = -1,
+    mm_base: i64 = -1, mm_overflow: bool = false,
     raw_append: i64 = -1, raw_append_type: i64 = -1,
     cnt_pool: i64 = 0, cnt_slice_pool: i64 = 0, cnt_fmt1: i64 = 0, cnt_fmt2: i64 = 0,
     cnt_raw_append: i64 = 0, cnt_owner_idx: i64 = 0, cnt_owner_mut: i64 = 0,
@@ -16994,6 +17015,9 @@ var cg_ws_wide: bool = false;
 var cg_ws_region_stats: bool = false;
 var cg_ws_sparse_stacks: bool = false;
 var cg_ws_stack_reserve: i64 = 0;
+var cg_ws_multi_memory: bool = false;
+var cg_ws_multi_memory_count: i64 = 96;
+var cg_ws_custom_page_sizes: bool = false;
 var cg_ws_prescan_batch: bool = false;
 var cg_ws_region_ok_initial: bool = false;
 var cg_ws_disk_base_layout: bool = false;
@@ -17249,6 +17273,9 @@ fn cg_ws_finalize_capture(p: const Program&, m: const CgModule&, store: CgWsModu
     cg_ws_region_stats = cg_region_stats;
     cg_ws_sparse_stacks = cg_sparse_stacks;
     cg_ws_stack_reserve = p.wasm_stack_reserve;
+    cg_ws_multi_memory = p.wasm_multi_memory;
+    cg_ws_multi_memory_count = p.wasm_multi_memory_count;
+    cg_ws_custom_page_sizes = p.wasm_custom_page_sizes;
     cg_ws_meta.start_binding = m.start_binding; cg_ws_meta.start_binding_count = m.start_binding_count;
     cg_ws_meta.ref_cast_scan = m.ref_cast_scan;
     cg_ws_meta.next_data = m.next_data; cg_ws_meta.stack_limit = m.stack_limit;
@@ -17277,6 +17304,7 @@ fn cg_ws_finalize_capture(p: const Program&, m: const CgModule&, store: CgWsModu
     cg_ws_meta.format_f32 = m.format_f32; cg_ws_meta.format_f64 = m.format_f64;
     cg_ws_meta.extend_memory = m.extend_memory; cg_ws_meta.empty_region = m.empty_region; cg_ws_meta.append_bytes = m.append_bytes; cg_ws_meta.frame_alloc = m.frame_alloc;
     cg_ws_meta.sparse_grow = m.sparse_grow;
+    cg_ws_meta.mm_base = m.mm_base; cg_ws_meta.mm_overflow = cg_mm_overflow;
     cg_ws_meta.raw_append = m.raw_append; cg_ws_meta.raw_append_type = m.raw_append_type;
 
     cg_ws_has_captures = m.captures.len > 0;
@@ -17738,6 +17766,7 @@ fn cg_ws_splice_emit_bodies(p: Program&, store: const CgWsModuleStore&, edited_i
         extend_memory: cg_ws_meta.extend_memory, empty_region: cg_ws_meta.empty_region, append_bytes: cg_ws_meta.append_bytes, frame_alloc: cg_ws_meta.frame_alloc,
         sparse_grow: cg_ws_meta.sparse_grow,
         raw_append: cg_ws_meta.raw_append, raw_append_type: cg_ws_meta.raw_append_type,
+        mm_base: cg_ws_meta.mm_base,
     };
 
     // Prescan buffers (sized generously for edited bodies).
@@ -18051,7 +18080,9 @@ fn cg_ws_try_splice(p: Program&, store: CgWsModuleStore&, edited_fns: const i32[
                     out_path: const u8[:], is_aot: bool, out_buf: u8[>..]&) -> i64 {
     if !cg_ws_valid || p.diagnostics.len > 0 || p.optimization != 0 { return -1; }
     if (p.pointer_bytes == 8) != cg_ws_wide || p.region_stats != cg_ws_region_stats ||
-       p.wasm_sparse_stacks != cg_ws_sparse_stacks || p.wasm_stack_reserve != cg_ws_stack_reserve { return -1; }
+       p.wasm_sparse_stacks != cg_ws_sparse_stacks || p.wasm_stack_reserve != cg_ws_stack_reserve ||
+       p.wasm_multi_memory != cg_ws_multi_memory || p.wasm_multi_memory_count != cg_ws_multi_memory_count ||
+       p.wasm_custom_page_sizes != cg_ws_custom_page_sizes { return -1; }
     if any_line_shift {
         if cg_ws_ext_overflow || (sid >= 0 && sid < cg_ws_src_ext_ovf.len && cg_ws_src_ext_ovf[sid] != 0) { return -1; }
         for ext in cg_ws_ext_lines {
@@ -18065,6 +18096,11 @@ fn cg_ws_try_splice(p: Program&, store: CgWsModuleStore&, edited_fns: const i32[
     cg_region_stats = cg_ws_region_stats;
     cg_sparse_stacks = cg_ws_sparse_stacks;
     cg_sparse_trim = cg_ws_sparse_stacks && cg_ws_meta.regions_enabled;
+    cg_mm_active = cg_ws_meta.mm_base >= 0;
+    cg_mm_base = cg_ws_meta.mm_base;
+    cg_mm_known_banks = -1;
+    cg_mm_overflow = cg_ws_meta.mm_overflow;
+    defer { cg_mm_active = false; cg_mm_base = -1; cg_mm_known_banks = -1; cg_mm_overflow = false; }
     watch_reused_wasm_bodies = 0;
 
     // Guard 1: unsafe ref casts in new nodes.
@@ -21477,11 +21513,6 @@ fn cg_mm_emit_grown_bytes(out: u8[>..]&, p: const Program&, banks: i64) {
         if !p.wasm_custom_page_sizes { wb_i64(out, 16); wb_byte(out, 0x86); }
         wb_byte(out, 0x7c);
     }
-    wb_byte(out, 0x0b);
-}
-fn cg_emit_mm_grown_bytes_only(out: u8[>..]&) {
-    out.clear(); wb_u(out, 0);
-    wb_op(out, 0x3f, 0); wa_extend(out); wb_i64(out, 16); wb_byte(out, 0x86);
     wb_byte(out, 0x0b);
 }
 fn cg_emit_mm_helpers(p: const Program&, m: const CgModule&, bodies: u8[>..]&, body: u8[>..]&) {

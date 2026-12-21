@@ -2,7 +2,6 @@
 """Tests for --wasm-sparse-stacks and --wasm-stack-reserve (Sparse Wasm64 + OS madvise)."""
 from __future__ import annotations
 
-import hashlib
 import os
 from pathlib import Path
 import re
@@ -29,18 +28,9 @@ def find_compiler() -> Path:
     return ROOT / "build/bin/goosew"
 
 
-def find_baseline_compiler() -> Path | None:
-    env = os.environ.get("GOOSE_BASELINE_COMPILER")
-    if env and Path(env).is_file():
-        return Path(env)
-    cand = Path("/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew")
-    return cand if cand.is_file() else None
-
-
 def find_wasmtime_python() -> Path | None:
     for cand in (
         ROOT / ".venv/bin/python",
-        Path("/home/jacobt/src/goose-to-wasm/.venv/bin/python"),
         Path(sys.executable),
     ):
         if cand.is_file():
@@ -55,10 +45,6 @@ def find_wasmtime_python() -> Path | None:
 
 
 COMPILER = find_compiler()
-
-
-def sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def compile_wasm(
@@ -309,14 +295,14 @@ class WasmSparseStacksTests(unittest.TestCase):
         self.assertEqual(r_auto.returncode, 0, r_auto.stderr)
         r_exp = compile_wasm(COMPILER, src, out_explicit, ["--wasm-memory64", "--wasm-sparse-stacks"])
         self.assertEqual(r_exp.returncode, 0, r_exp.stderr)
-        self.assertEqual(sha256_file(out_auto), sha256_file(out_explicit))
+        self.assertEqual(out_auto.read_bytes(), out_explicit.read_bytes())
 
         r_native = subprocess.run(
             [str(COMPILER), str(src), "--stdlib", str(STDLIB), "--target", "native", "--wasm-sparse-stacks", "-o", str(self.work / "bad_native")],
             cwd=str(ROOT), capture_output=True, text=True, check=False,
         )
         self.assertNotEqual(r_native.returncode, 0)
-        self.assertIn("--wasm-sparse-stacks is only supported for Wasm targets", r_native.stderr)
+        self.assertIn("only supported for Wasm targets", r_native.stderr)
 
         r2 = compile_wasm(COMPILER, src, out, ["--wasm-memory64", "--wasm-stack-reserve", "16M"])
         self.assertNotEqual(r2.returncode, 0)
@@ -327,25 +313,6 @@ class WasmSparseStacksTests(unittest.TestCase):
         )
         self.assertNotEqual(r3.returncode, 0)
         self.assertIn("--wasm-stack-reserve", r3.stderr)
-
-    def test_default_flag_off_sha256_identity(self):
-        baseline = find_baseline_compiler()
-        if baseline is None:
-            self.skipTest("baseline compiler not available")
-        for example in (ROOT / "examples/sorting.goose", ROOT / "examples/sieve.goose"):
-            for opt in ("-O0", "-O2"):
-                for extra in ([], ["--wasm-memory64"]):
-                    b_out = self.work / f"{example.stem}.base.{opt}.{len(extra)}.wasm"
-                    c_out = self.work / f"{example.stem}.cand.{opt}.{len(extra)}.wasm"
-                    rb = compile_wasm(baseline, example, b_out, extra, opt=opt)
-                    rc = compile_wasm(COMPILER, example, c_out, extra, opt=opt)
-                    self.assertEqual(rb.returncode, 0, rb.stderr)
-                    self.assertEqual(rc.returncode, 0, rc.stderr)
-                    self.assertEqual(
-                        sha256_file(b_out),
-                        sha256_file(c_out),
-                        f"SHA-256 mismatch for {example.name} {opt} {extra}",
-                    )
 
     def test_workloads_across_all_three_engines(self):
         engines = ["v8"]
@@ -361,7 +328,7 @@ class WasmSparseStacksTests(unittest.TestCase):
             src.write_text(code)
             ref_wasm = self.work / f"{name}.ref.wasm"
             sparse_wasm = self.work / f"{name}.sparse.wasm"
-            r_ref = compile_wasm(COMPILER, src, ref_wasm, ["--wasm-memory64", "--wasm-max-pages", "4096"])
+            r_ref = compile_wasm(COMPILER, src, ref_wasm, ["--wasm-fixed-regions", "--wasm-memory64", "--wasm-max-pages", "4096"])
             self.assertEqual(r_ref.returncode, 0, r_ref.stderr)
             r_sp = compile_wasm(
                 COMPILER,
@@ -539,7 +506,7 @@ fn main() {
         src.write_text(probe_src)
         fix_wasm = self.work / "thp_skew.fixed.wasm"
         sp_wasm = self.work / "thp_skew.sparse.wasm"
-        r_fix = compile_wasm(COMPILER, src, fix_wasm, ["--wasm-memory64", "--wasm-max-pages", "4096"])
+        r_fix = compile_wasm(COMPILER, src, fix_wasm, ["--wasm-fixed-regions", "--wasm-memory64", "--wasm-max-pages", "4096"])
         self.assertEqual(r_fix.returncode, 0, r_fix.stderr)
         r_sp = compile_wasm(
             COMPILER,
@@ -687,8 +654,8 @@ fn main() {
         self.assertEqual(rs.returncode, 0, f"sparse selfhost run failed: {rs.stderr}")
         self.assertTrue(sparse_out.is_file())
         self.assertEqual(
-            sha256_file(native_out),
-            sha256_file(sparse_out),
+            native_out.read_bytes(),
+            sparse_out.read_bytes(),
             "sparse Wasm64 selfhost compiler output must be bit-identical to native goosew",
         )
 

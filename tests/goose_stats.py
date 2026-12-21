@@ -48,6 +48,13 @@ def function_body(path, stats, name="clear"):
     raise AssertionError(f"missing {name} function")
 
 
+def memory_offset(body, offset):
+    flags, offset = uleb(body, offset)
+    if flags & 0x40:
+        _, offset = uleb(body, offset)  # explicit memory index
+    return uleb(body, offset)
+
+
 def instruction_operands(body):
     """Decode instruction boundaries and selected operands, including memory offsets."""
     groups, offset = uleb(body, 0)
@@ -58,7 +65,7 @@ def instruction_operands(body):
         op = body[offset]
         offset += 1
         operand = None
-        if op in (0x02,0x03,0x04,0x0c,0x0d,0x10,0x20,0x21,0x22,0x23,0x24,0x3f,0x40,0x41,0x42):
+        if op in (0x02,0x03,0x04,0x0c,0x0d,0x10,0x12,0x20,0x21,0x22,0x23,0x24,0x3f,0x40,0x41,0x42):
             operand, offset = uleb(body, offset)  # Signed and unsigned LEB use the same byte boundary.
         elif op == 0x0e:
             count, offset = uleb(body, offset)
@@ -68,8 +75,7 @@ def instruction_operands(body):
             _, offset = uleb(body, offset)
             _, offset = uleb(body, offset)
         elif 0x28 <= op <= 0x3e:
-            _, offset = uleb(body, offset)  # alignment
-            operand, offset = uleb(body, offset)
+            operand, offset = memory_offset(body, offset)
         elif op == 0x43:
             offset += 4
         elif op == 0x44:
@@ -87,8 +93,7 @@ def instruction_operands(body):
         elif op == 0xfd:
             operand, offset = uleb(body, offset)
             if operand <= 0x0b or 0x54 <= operand <= 0x5d:
-                _, offset = uleb(body, offset)
-                _, offset = uleb(body, offset)
+                _, offset = memory_offset(body, offset)
             if operand in (0x0c, 0x0d):
                 offset += 16
             elif 0x15 <= operand <= 0x22 or 0x54 <= operand <= 0x5b:

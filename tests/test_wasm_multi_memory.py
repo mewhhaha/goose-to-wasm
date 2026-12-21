@@ -20,7 +20,7 @@ COMPILER = Path(
     )
 ).resolve()
 BASELINE_COMPILER = Path(
-    os.environ.get("GOOSE_BASELINE_COMPILER", "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew")
+    os.environ.get("GOOSE_BASELINE_COMPILER", "")
 )
 STDLIB = Path(os.environ.get("GOOSE_STDLIB", ROOT / "stdlib")).resolve()
 RUN_WASM_JS = ROOT / "scripts/run_wasm.mjs"
@@ -31,7 +31,6 @@ RUST_WASMTIME = ROOT / "host/rust/target/release/goose-wasmtime"
 def find_wasmtime_python() -> str | None:
     candidates = [
         ROOT / ".venv/bin/python",
-        Path("/home/jacobt/src/goose-to-wasm/.venv/bin/python"),
         Path(sys.executable),
     ]
     for cand in candidates:
@@ -240,21 +239,41 @@ class WasmMultiMemoryTests(unittest.TestCase):
             self.assertEqual(r_wt.returncode, 0, f"Wasmtime failed:\n{r_wt.stdout}\n{r_wt.stderr}")
             self.assertEqual(r_wt.stdout, expected, f"Wasmtime stdout mismatch for {wasm.name}")
 
+    def test_stack_selection(self):
+        src = ROOT / "examples/sieve.goose"
+        for flags in ([], ["--wasm-memory64"]):
+            default = self.compile(src, *flags).read_bytes()
+            self.assertIn(b"goose.grown_bytes", default)
+            for option in ("--portable", "--wasm-multi-memory"):
+                self.assertEqual(default, self.compile(src, option, *flags).read_bytes())
+            fixed = self.compile(src, "--wasm-fixed-regions", *flags).read_bytes()
+            self.assertNotIn(b"goose.grown_bytes", fixed)
+            self.assertEqual(fixed, self.compile(src, "--wasm-worker-arrays", *flags).read_bytes())
+
+    def test_conflicting_stack_modes(self):
+        for first, second in (("--portable", "--wasm-sparse-stacks"),
+                              ("--wasm-fixed-regions", "--portable"),
+                              ("--wasm-sparse-stacks", "--wasm-fixed-regions")):
+            result = subprocess.run([COMPILER, ROOT / "examples/sieve.goose", first, second,
+                                     "-o", self.work / "invalid.wasm"], capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("cannot be combined", result.stderr)
+
     @unittest.skipUnless(BASELINE_COMPILER.is_file(), "requires baseline goosew for SHA-256 comparison")
-    def test_default_flag_off_byte_identical_to_baseline(self):
+    def test_fixed_regions_byte_identical_to_baseline(self):
         for example in ("examples/sorting.goose", "examples/sieve.goose"):
             src = ROOT / example
             for opt in ("-O0", "-O2"):
                 for width_flags, tag in (([], "w32"), (["--wasm-memory64"], "w64")):
                     base = self.compile(src, opt, *width_flags, name=f"base_{src.stem}_{opt}_{tag}.wasm", compiler=BASELINE_COMPILER)
-                    cand = self.compile(src, opt, *width_flags, name=f"cand_{src.stem}_{opt}_{tag}.wasm", compiler=COMPILER)
+                    cand = self.compile(src, opt, "--wasm-fixed-regions", *width_flags, name=f"cand_{src.stem}_{opt}_{tag}.wasm", compiler=COMPILER)
                     self.assertEqual(
                         sha256_file(base), sha256_file(cand),
-                        f"flag-off output diverged for {example} {opt} {tag}",
+                        f"fixed-region output diverged for {example} {opt} {tag}",
                     )
 
     def test_live_aliases_wasm32_and_wasm64(self):
-        ref = self.compile(LIVE_ALIASES_SRC, "-O2", "--wasm-memory64", "--wasm-max-pages", "1024", name="aliases_ref.wasm")
+        ref = self.compile(LIVE_ALIASES_SRC, "-O2", "--wasm-fixed-regions", "--wasm-memory64", "--wasm-max-pages", "1024", name="aliases_ref.wasm")
         expected = run_v8(ref).stdout
         for width_flags, tag in (([], "w32"), (["--wasm-memory64"], "w64")):
             wasm = self.compile(
@@ -267,7 +286,7 @@ class WasmMultiMemoryTests(unittest.TestCase):
             self.assertLessEqual(grown, 16 * 1024 * 1024)
 
     def test_asymmetric_skew_budget_and_grown_bytes(self):
-        ref = self.compile(ASYMMETRIC_SKEW_SRC, "-O2", "--wasm-memory64", "--wasm-max-pages", "4096", name="skew_ref.wasm")
+        ref = self.compile(ASYMMETRIC_SKEW_SRC, "-O2", "--wasm-fixed-regions", "--wasm-memory64", "--wasm-max-pages", "4096", name="skew_ref.wasm")
         expected = run_v8(ref).stdout
         for width_flags, tag in (([], "w32"), (["--wasm-memory64"], "w64")):
             wasm = self.compile(
@@ -282,7 +301,7 @@ class WasmMultiMemoryTests(unittest.TestCase):
 
     def test_lockstep_growth_and_scope_churn(self):
         for label, src in (("lockstep", LOCKSTEP_GROWTH_SRC), ("churn", SCOPE_CHURN_SRC)):
-            ref = self.compile(src, "-O2", "--wasm-memory64", "--wasm-max-pages", "1024", name=f"{label}_ref.wasm")
+            ref = self.compile(src, "-O2", "--wasm-fixed-regions", "--wasm-memory64", "--wasm-max-pages", "1024", name=f"{label}_ref.wasm")
             expected = run_v8(ref).stdout
             for width_flags, tag in (([], "w32"), (["--wasm-memory64"], "w64")):
                 wasm = self.compile(
@@ -321,7 +340,7 @@ fn main() {
     print(check_small() + check_many_banks());
 }
 """
-        ref = self.compile(src, "-O2", "--wasm-memory64", "--wasm-max-pages", "512", name="xcopy_ref.wasm")
+        ref = self.compile(src, "-O2", "--wasm-fixed-regions", "--wasm-memory64", "--wasm-max-pages", "512", name="xcopy_ref.wasm")
         expected = run_v8(ref).stdout
         for width_flags, tag in (([], "w32"), (["--wasm-memory64"], "w64")):
             wasm = self.compile(src, "-O2", "--wasm-multi-memory", *width_flags, name=f"xcopy_{tag}.wasm")
@@ -344,7 +363,7 @@ fn main() {
     print(acc);
 }
 """
-        ref = self.compile(src, "-O2", name="reuse_ref.wasm")
+        ref = self.compile(src, "-O2", "--wasm-fixed-regions", name="reuse_ref.wasm")
         expected = run_v8(ref).stdout
         for width_flags, tag in (([], "w32"), (["--wasm-memory64"], "w64")):
             wasm = self.compile(
@@ -388,7 +407,7 @@ fn main() {
     print(total);
 }
 """
-        ref = self.compile(src, "-O2", "--wasm-memory64", "--wasm-max-pages", "512", name="overflow_ref.wasm")
+        ref = self.compile(src, "-O2", "--wasm-fixed-regions", "--wasm-memory64", "--wasm-max-pages", "512", name="overflow_ref.wasm")
         expected = run_v8(ref).stdout
         for cap in ("2", "4"):
             for width_flags, tag in (([], "w32"), (["--wasm-memory64"], "w64")):
@@ -447,7 +466,7 @@ fn main() {
     print(s0, " ", s1, " ", s2, " ", fixed[0], " ", g1[8], " ", g2[4]);
 }
 """
-        ref = self.compile(src, "-O2", name="spec_ref.wasm")
+        ref = self.compile(src, "-O2", "--wasm-fixed-regions", name="spec_ref.wasm")
         expected = run_v8(ref).stdout
         for opt in ("-O0", "-O2"):
             for width_flags, tag in (([], "w32"), (["--wasm-memory64"], "w64")):
@@ -518,7 +537,7 @@ fn main() {
         src = self.work / "empty.goose"
         src.write_text("fn main() { print(1); }\n")
         res = subprocess.run(
-            [str(COMPILER), str(src), "--stdlib", str(STDLIB), "--no-daemon", "--wasm-custom-page-sizes", "-o", str(self.work / "x.wasm")],
+            [str(COMPILER), str(src), "--stdlib", str(STDLIB), "--no-daemon", "--wasm-fixed-regions", "--wasm-custom-page-sizes", "-o", str(self.work / "x.wasm")],
             cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30,
         )
         self.assertNotEqual(res.returncode, 0)
