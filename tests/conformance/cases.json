@@ -7120,11 +7120,11 @@
       ],
       "stdin": "",
       "expect": {
-        "stdout": "68 51 1\n13124 1 85\n",
+        "stdout": "17 1 34\n13124 1 85\n",
         "exit": 0
       },
       "debug": false,
-      "provenance": "independently specified"
+      "provenance": "Goose v2026.6 \u00a77.3. Later results read the original local. See docs/RETURN_COPY.md for the conflicting upstream observations."
     },
     {
       "id": "corpus/enum-image/fixed_tuple",
@@ -7415,11 +7415,11 @@
       ],
       "stdin": "",
       "expect": {
-        "stdout": "68 51 1\n13124 1 85\n",
+        "stdout": "17 1 34\n13124 1 85\n",
         "exit": 0
       },
       "debug": true,
-      "provenance": "independently specified"
+      "provenance": "Goose v2026.6 \u00a77.3. Later results read the original local. See docs/RETURN_COPY.md for the conflicting upstream observations."
     },
     {
       "id": "corpus/enum-image/fixed_tuple-debug",
@@ -8739,11 +8739,11 @@
       ],
       "stdin": "0\n",
       "expect": {
-        "stdout": "2 7 8\n2 9\n256\n2 7 8 9\n2 2 7 7\n",
+        "stdout": "2 7 8\n2 9\n256\n2 7 8 9\n2 2 7 1\n",
         "exit": 0
       },
       "debug": false,
-      "provenance": "independently specified"
+      "provenance": "Goose v2026.6 \u00a77.3. Later results read the original local. See docs/RETURN_COPY.md for the conflicting upstream observations."
     },
     {
       "id": "corpus/array-image/construction/1",
@@ -8773,11 +8773,11 @@
       ],
       "stdin": "0\n",
       "expect": {
-        "stdout": "2 7 8\n2 9\n256\n2 7 8 9\n2 2 7 7\n",
+        "stdout": "2 7 8\n2 9\n256\n2 7 8 9\n2 2 7 1\n",
         "exit": 0
       },
       "debug": true,
-      "provenance": "independently specified"
+      "provenance": "Goose v2026.6 \u00a77.3. Later results read the original local. See docs/RETURN_COPY.md for the conflicting upstream observations."
     },
     {
       "id": "corpus/array-image/construction/1-debug",
@@ -10907,11 +10907,11 @@
       ],
       "stdin": "-1\n",
       "expect": {
-        "stdout": "4294967295 4294967295 65536\n",
+        "stdout": "0 0 0\n",
         "exit": 0
       },
       "debug": false,
-      "provenance": "independently specified"
+      "provenance": "Goose v2026.6 \u00a77.3. Later results read the original local. See docs/RETURN_COPY.md for the conflicting upstream observations."
     },
     {
       "id": "corpus/packed-record/overlap/0",
@@ -10924,11 +10924,11 @@
       ],
       "stdin": "0\n",
       "expect": {
-        "stdout": "33752069 33752069 65536\n",
+        "stdout": "0 0 0\n",
         "exit": 0
       },
       "debug": false,
-      "provenance": "independently specified"
+      "provenance": "Goose v2026.6 \u00a77.3. Later results read the original local. See docs/RETURN_COPY.md for the conflicting upstream observations."
     },
     {
       "id": "corpus/packed-record/overlap/1",
@@ -10958,11 +10958,11 @@
       ],
       "stdin": "0\n",
       "expect": {
-        "stdout": "515 1286 3138462378 13124\n",
+        "stdout": "0 0 0 0\n",
         "exit": 0
       },
       "debug": false,
-      "provenance": "independently specified"
+      "provenance": "Goose v2026.6 \u00a77.3. Later results read the original local. See docs/RETURN_COPY.md for the conflicting upstream observations."
     },
     {
       "id": "corpus/packed-record/arrays/1",
@@ -11026,11 +11026,11 @@
       ],
       "stdin": "-1\n",
       "expect": {
-        "stdout": "4294967295 4294967295 65536\n",
+        "stdout": "0 0 0\n",
         "exit": 0
       },
       "debug": true,
-      "provenance": "independently specified"
+      "provenance": "Goose v2026.6 \u00a77.3. Later results read the original local. See docs/RETURN_COPY.md for the conflicting upstream observations."
     },
     {
       "id": "corpus/packed-record/overlap/0-debug",
@@ -11043,11 +11043,11 @@
       ],
       "stdin": "0\n",
       "expect": {
-        "stdout": "33752069 33752069 65536\n",
+        "stdout": "0 0 0\n",
         "exit": 0
       },
       "debug": true,
-      "provenance": "independently specified"
+      "provenance": "Goose v2026.6 \u00a77.3. Later results read the original local. See docs/RETURN_COPY.md for the conflicting upstream observations."
     },
     {
       "id": "corpus/packed-record/overlap/1-debug",
@@ -11077,11 +11077,11 @@
       ],
       "stdin": "0\n",
       "expect": {
-        "stdout": "515 1286 3138462378 13124\n",
+        "stdout": "0 0 0 0\n",
         "exit": 0
       },
       "debug": true,
-      "provenance": "independently specified"
+      "provenance": "Goose v2026.6 \u00a77.3. Later results read the original local. See docs/RETURN_COPY.md for the conflicting upstream observations."
     },
     {
       "id": "corpus/packed-record/arrays/1-debug",
@@ -13910,11 +13910,11 @@
       ],
       "stdin": "-1\n",
       "expect": {
-        "stdout": "72057594037927935 1 72057594037927935\n255 65535 4294967295 255\n-1\n",
+        "stdout": "0 72623859790382856 0\n0 0 0 0\n0\n",
         "exit": 0
       },
       "debug": false,
-      "provenance": "independently specified"
+      "provenance": "Goose v2026.6 \u00a77.3. Later results read the original local. See docs/RETURN_COPY.md for the conflicting upstream observations."
     },
     {
       "id": "corpus/image/packed-variant/0",
@@ -13927,11 +13927,11 @@
       ],
       "stdin": "0\n",
       "expect": {
-        "stdout": "283686952306183 1 283686952306183\n8 1543 33752069 1\n50595078\n",
+        "stdout": "0 72623859790382856 0\n0 0 0 0\n0\n",
         "exit": 0
       },
       "debug": false,
-      "provenance": "independently specified"
+      "provenance": "Goose v2026.6 \u00a77.3. Later results read the original local. See docs/RETURN_COPY.md for the conflicting upstream observations."
     },
     {
       "id": "corpus/image/packed-variant/1",
@@ -98473,6 +98473,700 @@
         "stdout": "borrows 1 1 1 1 2 true\nwritten through 5\nmoves 3\nbranches 0 10 20 30\nloops 2 102 5\noptional 7\npick 1 2\ntwo 9 9\nclaims 4 blocks 6 guarded 3 -1\nnested 11\nwindow 3 1 w\nraw 42 41\nlive 0 windows 0\n",
         "exit": 0,
         "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "corpus/spec/values/native",
+      "source": "tests/fixtures/spec/values.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "expect": {
+        "stdout": "8 5 19 9\n2 8\n120 120 x true false\n[3][4, 5]6[7, 8]\n",
+        "exit": 0
+      },
+      "provenance": "Goose v2026.6 specification, independently specified"
+    },
+    {
+      "id": "corpus/spec/values/wasm-direct",
+      "source": "tests/fixtures/spec/values.goose",
+      "phase": "run",
+      "target": "wasm-direct",
+      "levels": [
+        0,
+        2
+      ],
+      "expect": {
+        "stdout": "8 5 19 9\n2 8\n120 120 x true false\n[3][4, 5]6[7, 8]\n",
+        "exit": 0
+      },
+      "provenance": "Goose v2026.6 specification, independently specified"
+    },
+    {
+      "id": "corpus/spec/operators/native",
+      "source": "tests/fixtures/spec/operators.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "expect": {
+        "stdout": "2 1.0 2.5\ntrue 14 5\ntrue 3\n",
+        "exit": 0
+      },
+      "provenance": "Goose v2026.6 specification, independently specified"
+    },
+    {
+      "id": "corpus/spec/operators/wasm-direct",
+      "source": "tests/fixtures/spec/operators.goose",
+      "phase": "run",
+      "target": "wasm-direct",
+      "levels": [
+        0,
+        2
+      ],
+      "expect": {
+        "stdout": "2 1.0 2.5\ntrue 14 5\ntrue 3\n",
+        "exit": 0
+      },
+      "provenance": "Goose v2026.6 specification, independently specified"
+    },
+    {
+      "id": "corpus/spec/return-copy/native",
+      "source": "tests/fixtures/spec/return-copy.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "expect": {
+        "stdout": "xy 97 ab 0\n",
+        "exit": 0
+      },
+      "provenance": "Goose v2026.6 \u00a77.3, independently specified. See docs/RETURN_COPY.md."
+    },
+    {
+      "id": "corpus/spec/return-copy/wasm-direct",
+      "source": "tests/fixtures/spec/return-copy.goose",
+      "phase": "run",
+      "target": "wasm-direct",
+      "levels": [
+        0,
+        2
+      ],
+      "expect": {
+        "stdout": "xy 97 ab 0\n",
+        "exit": 0
+      },
+      "provenance": "Goose v2026.6 \u00a77.3, independently specified. See docs/RETURN_COPY.md."
+    },
+    {
+      "id": "corpus/spec/named-zero/native",
+      "source": "tests/fixtures/spec/named-zero.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "expect": {
+        "stdout": "",
+        "exit": "nonzero",
+        "stderr_contains": [
+          "division by zero"
+        ]
+      },
+      "provenance": "Goose v2026.6 specification, independently specified"
+    },
+    {
+      "id": "corpus/spec/named-zero/wasm-direct",
+      "source": "tests/fixtures/spec/named-zero.goose",
+      "phase": "run",
+      "target": "wasm-direct",
+      "levels": [
+        0,
+        2
+      ],
+      "expect": {
+        "stdout": "",
+        "exit": "nonzero",
+        "stderr_contains": [
+          "division by zero"
+        ]
+      },
+      "provenance": "Goose v2026.6 specification, independently specified"
+    },
+    {
+      "id": "corpus/spec/defer-normal/native",
+      "source": "tests/fixtures/spec/defer-normal.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "expect": {
+        "stdout": "begin\ndeferred\n",
+        "exit": 0
+      },
+      "provenance": "Goose v2026.6 specification, independently specified"
+    },
+    {
+      "id": "corpus/spec/defer-normal/wasm-direct",
+      "source": "tests/fixtures/spec/defer-normal.goose",
+      "phase": "run",
+      "target": "wasm-direct",
+      "levels": [
+        0,
+        2
+      ],
+      "expect": {
+        "stdout": "begin\ndeferred\n",
+        "exit": 0
+      },
+      "provenance": "Goose v2026.6 specification, independently specified"
+    },
+    {
+      "id": "corpus/spec/defer-exit/native",
+      "source": "tests/fixtures/spec/defer-exit.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "expect": {
+        "stdout": "begin\n",
+        "exit": 7
+      },
+      "provenance": "Goose v2026.6 specification, independently specified"
+    },
+    {
+      "id": "corpus/spec/defer-exit/wasm-direct",
+      "source": "tests/fixtures/spec/defer-exit.goose",
+      "phase": "run",
+      "target": "wasm-direct",
+      "levels": [
+        0,
+        2
+      ],
+      "expect": {
+        "stdout": "begin\n",
+        "exit": 7
+      },
+      "provenance": "Goose v2026.6 specification, independently specified"
+    },
+    {
+      "id": "corpus/spec/defer-abort/native",
+      "source": "tests/fixtures/spec/defer-abort.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "expect": {
+        "stdout": "begin\n",
+        "exit": "nonzero",
+        "stderr_contains": [
+          "stopped"
+        ]
+      },
+      "provenance": "Goose v2026.6 specification, independently specified"
+    },
+    {
+      "id": "corpus/spec/defer-abort/wasm-direct",
+      "source": "tests/fixtures/spec/defer-abort.goose",
+      "phase": "run",
+      "target": "wasm-direct",
+      "levels": [
+        0,
+        2
+      ],
+      "expect": {
+        "stdout": "begin\n",
+        "exit": "nonzero",
+        "stderr_contains": [
+          "stopped"
+        ]
+      },
+      "provenance": "Goose v2026.6 specification, independently specified"
+    },
+    {
+      "id": "corpus/spec/defer-assert/native",
+      "source": "tests/fixtures/spec/defer-assert.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "expect": {
+        "stdout": "begin\n",
+        "exit": "nonzero",
+        "stderr_contains": [
+          "assert"
+        ]
+      },
+      "provenance": "Goose v2026.6 specification, independently specified"
+    },
+    {
+      "id": "corpus/spec/defer-assert/wasm-direct",
+      "source": "tests/fixtures/spec/defer-assert.goose",
+      "phase": "run",
+      "target": "wasm-direct",
+      "levels": [
+        0,
+        2
+      ],
+      "expect": {
+        "stdout": "begin\n",
+        "exit": "nonzero",
+        "stderr_contains": [
+          "assert"
+        ]
+      },
+      "provenance": "Goose v2026.6 specification, independently specified"
+    },
+    {
+      "id": "corpus/spec/defer-bounds/native",
+      "source": "tests/fixtures/spec/defer-bounds.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "expect": {
+        "stdout": "begin\n",
+        "exit": "nonzero",
+        "stderr_contains": [
+          "bounds"
+        ]
+      },
+      "provenance": "Goose v2026.6 specification, independently specified"
+    },
+    {
+      "id": "corpus/spec/defer-bounds/wasm-direct",
+      "source": "tests/fixtures/spec/defer-bounds.goose",
+      "phase": "run",
+      "target": "wasm-direct",
+      "levels": [
+        0,
+        2
+      ],
+      "expect": {
+        "stdout": "begin\n",
+        "exit": "nonzero",
+        "stderr_contains": [
+          "bounds"
+        ]
+      },
+      "provenance": "Goose v2026.6 specification, independently specified"
+    },
+    {
+      "id": "corpus/spec/assign-expression",
+      "source": "tests/fixtures/spec/assign-expression.goose",
+      "phase": "parse-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection"
+    },
+    {
+      "id": "corpus/spec/inc-expression",
+      "source": "tests/fixtures/spec/inc-expression.goose",
+      "phase": "parse-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection"
+    },
+    {
+      "id": "corpus/spec/dec-expression",
+      "source": "tests/fixtures/spec/dec-expression.goose",
+      "phase": "parse-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection"
+    },
+    {
+      "id": "corpus/spec/int-if",
+      "source": "tests/fixtures/spec/int-if.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "bool"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/int-while",
+      "source": "tests/fixtures/spec/int-while.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "bool"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/int-logical",
+      "source": "tests/fixtures/spec/int-logical.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "bool"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/int-not",
+      "source": "tests/fixtures/spec/int-not.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "bool"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/literal-zero",
+      "source": "tests/fixtures/spec/literal-zero.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "constant division by zero"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/nominal",
+      "source": "tests/fixtures/spec/nominal.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "expected `B`"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/limited-variable",
+      "source": "tests/fixtures/spec/limited-variable.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "fixed-size elements"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/limited-runtime-variable",
+      "source": "tests/fixtures/spec/limited-runtime-variable.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "fixed-size elements"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/shrink-variable",
+      "source": "tests/fixtures/spec/shrink-variable.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "fixed-size elements"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/u64-varint",
+      "source": "tests/fixtures/spec/u64-varint.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "varint"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/rvalue-address",
+      "source": "tests/fixtures/spec/rvalue-address.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "addressable"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/optional-field",
+      "source": "tests/fixtures/spec/optional-field.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "i64?"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/unused-empty",
+      "source": "tests/fixtures/spec/unused-empty.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "never determined"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/nonfixed-default",
+      "source": "tests/fixtures/spec/nonfixed-default.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "fixed-size"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/partial-array",
+      "source": "tests/fixtures/spec/partial-array.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "definitely assigned"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/order-record",
+      "source": "tests/fixtures/spec/order-record.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "numeric operands"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/order-array",
+      "source": "tests/fixtures/spec/order-array.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "numeric operands"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/param-rebind",
+      "source": "tests/fixtures/spec/param-rebind.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "let binding"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/arity",
+      "source": "tests/fixtures/spec/arity.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "same number of call results"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/used-generic",
+      "source": "tests/fixtures/spec/used-generic.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "member access"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/runtime-fn",
+      "source": "tests/fixtures/spec/runtime-fn.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "function name or block literal"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/dispatch",
+      "source": "tests/fixtures/spec/dispatch.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "no overload"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/const-parse",
+      "source": "tests/fixtures/spec/const-parse.goose",
+      "phase": "parse-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection"
+    },
+    {
+      "id": "corpus/spec/const-check",
+      "source": "tests/fixtures/spec/const-check.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "missing"
+        ]
+      }
+    },
+    {
+      "id": "corpus/spec/field-order",
+      "source": "tests/fixtures/spec/field-order.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "Goose v2026.6 specification and plain upstream rejection",
+      "expect": {
+        "stderr_contains": [
+          "first comes before second"
+        ]
       }
     }
   ],

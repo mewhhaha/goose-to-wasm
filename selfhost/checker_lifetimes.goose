@@ -14098,7 +14098,8 @@ inline fn life_named_result_push(p: const Program&, work: i64[>..]&, id: i64) {
 }
 fn life_named_results_into(p: const Program&, function_node: i64, inline_body: bool, symbols: i64[>..]&, ordinals: i64[>..]&,
                            locals: i64[>..]&, returns: i64[>..]&, work: i64[>..]&, others: i64[>..]&, bound: i64[>..]&, reach_work: i64[>..]&,
-                           ty_memo: u8[>..]&, needs_proof: bool&) {
+                           ty_memo: u8[>..]&, needs_proof: bool&, copied: i64&) {
+    copied = -1;
     let fn_node: const Node& = p.nodes[function_node];
     if fn_node.type_id < 0 { return; }
     var body_node: i64 = fn_node.right; var result_type = p.types[fn_node.type_id].element;
@@ -14158,20 +14159,25 @@ fn life_named_results_into(p: const Program&, function_node: i64, inline_body: b
             if count != results { blocked = true; continue; }
             var local = -1;
             if value >= 0 && p.nodes[value].kind == N_NAME { for symbol in locals { if symbol == p.nodes[value].symbol { local = symbol; } } }
-            if local < 0 { others.push(value); }
+            // An alternative result writes the destination before later tuple
+            // operands run. Keep the local separate if any can observe it (§7.3).
+            if local < 0 {
+                var operand = value;
+                while operand >= 0 { others.push(operand); operand = p.nodes[operand].next; }
+            }
             else if candidate < 0 { candidate = local; }
-            else if candidate != local { blocked = true; }
+            else if candidate != local { blocked = true; copied = local; }
         }
         if results == 1 && body_last >= 0 && (p.nodes[body_last].flags & F_TAIL) != 0 && p.nodes[body_last].type_id != TYPE_VOID {
             let tail: const Node& = p.nodes[body_last]; var local = -1;
             if tail.kind == N_NAME { for symbol in locals { if symbol == tail.symbol { local = symbol; } } }
             if local < 0 { others.push(body_last); }
             else if candidate < 0 { candidate = local; }
-            else if candidate != local { blocked = true; }
+            else if candidate != local { blocked = true; copied = local; }
         }
         if candidate < 0 || blocked { continue; }
         for symbol in bound { if symbol == candidate { blocked = true; } }
-        for value in others { if life_may_reach_local_with(p, value, candidate, reach_work, needs_proof) { blocked = true; } }
+        for value in others { if life_may_reach_local_with(p, value, candidate, reach_work, needs_proof) { blocked = true; copied = candidate; break; } }
         if blocked { continue; }
         symbols.push(candidate); ordinals.push(ordinal); bound.push(candidate);
     }
@@ -14182,7 +14188,7 @@ fn life_refresh_named_results_for(p: Program&, inlined_blocks: const i64[:]) {
     var work: i64[>..] = []; var others: i64[>..] = [];
     var bound: i64[>..] = []; var reach_work: i64[>..] = [];
     var ty_memo: u8[>..] = []; ty_memo.resize(p.types.len, 0);
-    var needs_proof = false;
+    var needs_proof = false; var copied = -1;
     let sym_count = p.symbols.len;
     for s_id in 0..sym_count {
         let sym: const Symbol& = p.symbols[s_id];
@@ -14192,7 +14198,10 @@ fn life_refresh_named_results_for(p: Program&, inlined_blocks: const i64[:]) {
         if fn_n.kind != N_FUNCTION || fn_n.symbol != s_id || fn_n.type_id < 0 || fn_n.right < 0 || (fn_n.flags & F_CHECKED) == 0 { continue; }
         set_node_named_results(p, function_node, -1);
         symbols.clear(); ordinals.clear();
-        life_named_results_into(p, function_node, false, symbols, ordinals, locals, returns, work, others, bound, reach_work, ty_memo, needs_proof);
+        life_named_results_into(p, function_node, false, symbols, ordinals, locals, returns, work, others, bound, reach_work, ty_memo, needs_proof, copied);
+        if copied >= 0 && !library_node(p, function_node) && life_size_class(p, p.symbols[copied].type_id) > 0 {
+            warn(p, p.nodes[p.symbols[copied].node].token, "returned local is copied because another return prevents construction at the destination");
+        }
         for candidate, index in symbols {
             let binding = p.nodes.len;
             p.nodes.push(Node { integer: ordinals[index], kind: N_BINDING as i32, next: node_named_results(p, function_node),
@@ -14209,7 +14218,7 @@ fn life_refresh_named_results_for(p: Program&, inlined_blocks: const i64[:]) {
         if origin < 0 || (p.nodes[origin].kind != N_FUNCTION && p.nodes[origin].kind != N_FUNCTION_VALUE) { continue; }
         set_node_named_results(p, function_node, -1);
         symbols.clear(); ordinals.clear();
-        life_named_results_into(p, function_node, true, symbols, ordinals, locals, returns, work, others, bound, reach_work, ty_memo, needs_proof);
+        life_named_results_into(p, function_node, true, symbols, ordinals, locals, returns, work, others, bound, reach_work, ty_memo, needs_proof, copied);
         for candidate, index in symbols {
             let binding = p.nodes.len;
             p.nodes.push(Node { integer: ordinals[index], kind: N_BINDING as i32, next: node_named_results(p, function_node),
@@ -14227,8 +14236,8 @@ fn life_named_results_of(p: const Program&, function_node: i64, inline_body: boo
     var work: i64[>..] = []; var others: i64[>..] = [];
     var bound: i64[>..] = []; var reach_work: i64[>..] = [];
     var ty_memo: u8[>..] = [];
-    var ignored = false;
-    life_named_results_into(p, function_node, inline_body, symbols, ordinals, locals, returns, work, others, bound, reach_work, ty_memo, ignored);
+    var ignored = false; var copied = -1;
+    life_named_results_into(p, function_node, inline_body, symbols, ordinals, locals, returns, work, others, bound, reach_work, ty_memo, ignored, copied);
 }
 
 struct LifeStandalone { function_node: i64, arguments: i64 }

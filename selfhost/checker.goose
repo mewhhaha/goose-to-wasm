@@ -4899,7 +4899,13 @@ fn check_record_inversions(p: Program&, c: Checker&, node: i64, first: i64, sour
                 if fields[ordinal].safety < 0 {
                     let init = check_init_binding(p, node, fields[low].node);
                     let token = if init >= 0 { p.nodes[init].token } else { n_tok };
-                    diagnose(p, token, "field initializers must follow declaration order: reordering may cross a side effect, runtime check, or nonlocal exit");
+                    var msg: u8[>..] = [];
+                    msg.append("field initializers must follow declaration order: ");
+                    msg.append(token_text(p, p.nodes[fields[low].node].token));
+                    msg.append(" comes before ");
+                    msg.append(token_text(p, p.nodes[fields[high].node].token));
+                    msg.append("; reordering may cross a side effect, runtime check, or nonlocal exit");
+                    diagnose(p, token, msg);
                     fields[low].reported = true;
                     break;
                 }
@@ -5615,6 +5621,10 @@ recursive fn check_builtin(p: Program&, c: Checker&, node: i64, builtin: i64) ->
     else if builtin == 6 { result = TYPE_I64; }
     else if builtin == 14 {
         if type_argument < 0 { diagnose(p, n.token, "default requires an explicit type argument"); return -1; }
+        // Optional relative references default to plain null at every width (§3.9).
+        if p.types[type_argument].kind != TY_REF && check_size_class(p, type_argument, 0) != 0 {
+            diagnose(p, n.token, "default<T>() needs a fixed-size type"); return -1;
+        }
         let replacement = check_default(p, c, type_argument, n.token, 0);
         if replacement >= 0 { let next = n.next; node_copy(p, node, replacement); p.nodes[node].next = next; }
         return type_argument;
@@ -9338,6 +9348,14 @@ recursive fn check_expr_binary(p: Program&, c: Checker&, node: i64, left: i64, r
                             else { check_nonnegative_rely(p, c, proof, tok); lt = TYPE_U64; rt = TYPE_U64; }
                         } else {
                             diag_two_types(p, tok, "numeric operands require compatible types: `", lt, "` and `", rt, "`\n  help: convert one operand explicitly with `as ...`");
+                        }
+                    }
+                    // A named zero still traps at runtime (§3.1). Only diagnose
+                    // a literal divisor in a constant integer expression.
+                    if (op == T_DIV || op == T_MOD) && check_integer(lt) && check_integer(rt) && check_literal_tree(p, right, 0) {
+                        let divisor = check_constant(p, c, right, 0);
+                        if divisor.valid && divisor.literal && divisor.value == 0 && check_integer_constants(p, c, left) {
+                            diagnose(p, tok, "constant division by zero");
                         }
                     }
                     if p.diagnostics.len == diag_before && (op == T_LT || op == T_LTEQ || op == T_GT || op == T_GTEQ) &&

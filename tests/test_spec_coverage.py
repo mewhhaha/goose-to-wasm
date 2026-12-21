@@ -78,6 +78,12 @@ class SpecCoverage(unittest.TestCase):
                     if ref == "—":
                         self.assertEqual(evidence, ref)
                         continue
+                    if ref.startswith("[") and ".c]" in ref:
+                        native = re.fullmatch(r"\[(\w+\.c)\]\(\.\./native/tests/\1\)", ref)
+                        self.assertIsNotNone(native, ref)
+                        source = TESTS.parent / "native/tests" / native[1]
+                        self.assertIn("int main(", source.read_text())
+                        continue
                     if ref.startswith("["):
                         unit = re.fullmatch(r"\[(test_\w+)\]\(\.\./tests/(test_\w+\.py)\)", ref)
                         self.assertIsNotNone(unit, ref)

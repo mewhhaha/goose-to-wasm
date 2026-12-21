@@ -3907,10 +3907,7 @@ recursive fn cg_array_literal(p: Program&, m: CgModule&, f: CgBody&, node: i64) 
     if cg_owner(p, id) {
         var capacity = count_local;
         if n.third >= 0 {
-            cg_to(p, m, f, n.third, TYPE_U64); let capacity64 = cg_save(f, 0x7e);
-            cg_get(f, capacity64); wb_i64(f.code, wn_limit()); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "array capacity out of range");
-            cg_get(f, capacity64); wa_wrap(f.code); capacity = cg_save(f, wa());
-            cg_get(f, count_local); cg_get(f, capacity); wa_op(f.code, 0x4b); cg_trap_if(p, m, f, node, "limited array capacity exceeded");
+            capacity = cg_literal_capacity(p, m, f, node, count_local);
         }
         base = cg_owner_image(p, m, f, id, destination, count_local, capacity, node);
     } else {
@@ -17894,9 +17891,7 @@ recursive fn cg_construct_array(p: Program&, m: CgModule&, f: CgBody&, node: i64
         cg_check_array_length(p, m, f, id, count_local, node);
         var capacity = count_local;
         if n.third >= 0 {
-            cg_to(p, m, f, n.third, TYPE_U64); let wide = cg_save(f, 0x7e); cg_get(f, wide); wb_i64(f.code, wn_limit()); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "array capacity out of range");
-            cg_get(f, wide); wa_wrap(f.code); capacity = cg_save(f, wa());
-            cg_get(f, count_local); cg_get(f, capacity); wa_op(f.code, 0x4b); cg_trap_if(p, m, f, node, "limited array capacity exceeded");
+            capacity = cg_literal_capacity(p, m, f, node, count_local);
         }
         let pointer = cg_region_array_prefix(p, m, f, id, header, count_local, capacity, node);
         if !cg_has_owner(p, element) && !cg_encoded_scalar(p, element) && cg_has_relative(p, element) {
@@ -18094,6 +18089,14 @@ fn cg_array_prefix_plan(p: Program&, f: CgBody&, id: i64, count: i64, node: i64)
     if mode == 6 { cg_get(f, count); wa_extend(f.code); let value = cg_save(f, 0x7e); prefix = cg_uleb_width(p, f, value); }
     else { wa_const(f.code, width); prefix = cg_save(f, wa()); }
     return mode, prefix;
+}
+// T[..] uses a u32 capacity (§3.3) even when addresses are 64 bits.
+fn cg_literal_capacity(p: Program&, m: CgModule&, f: CgBody&, node: i64, count: i64) -> i64 {
+    cg_to(p, m, f, p.nodes[node].third, TYPE_U64); let wide = cg_save(f, 0x7e);
+    cg_get(f, wide); wb_i64(f.code, 4294967295); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "array capacity out of range");
+    cg_get(f, wide); wa_wrap(f.code); let capacity = cg_save(f, wa());
+    cg_get(f, count); cg_get(f, capacity); wa_op(f.code, 0x4b); cg_trap_if(p, m, f, node, "limited array capacity exceeded");
+    return capacity;
 }
 fn cg_write_array_prefix(p: Program&, f: CgBody&, image: i64, mode: i64, count: i64, capacity: i64) {
     if mode == 6 { cg_get(f, count); wa_extend(f.code); let value = cg_save(f, 0x7e); cg_write_uleb(p, f, image, value); }

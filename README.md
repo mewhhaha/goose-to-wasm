@@ -157,7 +157,7 @@ Each Goose worker has its own Wasm instance and private linear memory. Workers c
 
 `goosew` tracks [upstream Goose v2026.6](docs/FEATURES.md), including coroutines, linear handles, trusted functions and compile-time assertions. The name lets you keep upstream `goose` installed alongside it. `goosew fmt` and `goosew lsp` call upstream `goose` on your path or the executable specified by `GOOSE_UPSTREAM`.
 
-[Release v2026.6-13](selfhost/results/2026-12-21/snapshot-102/README.md) passed all 3,961 upstream test rows and all 6,940 split-native rows. The wider suite has two known [Wasm32 failures](tests/conformance/known-gaps.json) and six [memory64 failures](tests/conformance/known-gaps-memory64.json) across three capacity tests.
+[Release v2026.6-13](selfhost/results/2026-12-21/snapshot-102/README.md) passed all 3,961 upstream test rows and all 6,940 split-native rows. The [specification map](docs/SPEC_COVERAGE.md) tracks the current suite. The two Wasm32 return-copy failures and six memory64 capacity failures from that release now pass.
 
 ## Documentation
 

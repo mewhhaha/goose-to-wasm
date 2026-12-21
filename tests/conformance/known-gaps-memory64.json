@@ -1,35 +1,6 @@
 {
  "schema": "goose-conformance-known-gaps-v1",
- "note": "Rows of the direct Wasm target that fail when built with --wasm-memory64 (tests/conformance.py --wasm-memory64 --targets wasm-direct): three contracts written for 32-bit counts.",
- "causes": {
-  "corpus/owned-struct/capacity-error/4294967296": "With 64-bit memory a capacity of 2^32 is a count the backend holds, so the program is not stopped with \"array capacity out of range\" as the 32-bit contract expects (stderr_contains \"capacity\"); it stops where the capacity is reserved, with \"data region exhausted\". Same exit status and standard output.",
-  "corpus/variable-enum-tail/capacity-error/4294967296": "With 64-bit memory a capacity of 2^32 is a count the backend holds, so the program is not stopped with \"array capacity out of range\" as the 32-bit contract expects (stderr_contains \"capacity\"); it stops where the capacity is reserved, with \"data region exhausted\". Same exit status and standard output.",
-  "corpus/runtime-limited/errors/1": "With 64-bit memory the runtime capacity read from input is a count the backend holds; the program stops where it is reserved, with \"data region exhausted\", not with a message that names the capacity. Same exit status and standard output."
- },
- "gaps": [
-  [
-   "corpus/owned-struct/capacity-error/4294967296",
-   0
-  ],
-  [
-   "corpus/owned-struct/capacity-error/4294967296",
-   2
-  ],
-  [
-   "corpus/variable-enum-tail/capacity-error/4294967296",
-   0
-  ],
-  [
-   "corpus/variable-enum-tail/capacity-error/4294967296",
-   2
-  ],
-  [
-   "corpus/runtime-limited/errors/1",
-   0
-  ],
-  [
-   "corpus/runtime-limited/errors/1",
-   2
-  ]
- ]
+ "note": "No recorded Wasm64 failures. Qualification requires the exact set of case and optimization-level pairs below.",
+ "causes": {},
+ "gaps": []
 }
