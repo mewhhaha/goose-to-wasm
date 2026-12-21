@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="690" viewBox="0 0 960 690" role="img" aria-labelledby="title">
+<title id="title">Pinned Region Reduction: Fixed Regions vs --wasm-lifetime-split</title>
+<rect x="1" y="1" width="958" height="688" rx="12" fill="white" stroke="#d9e2ec"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="28" y="38" font-size="23" font-weight="700" fill="#11273f">Pinned Region Reduction: Fixed Regions vs --wasm-lifetime-split</text>
+<text x="28" y="60" font-size="13.5" fill="#50647a">Whole-program borrow-across-growth classification eliminates fixed partitions for unborrowed owners (lower is better).</text>
+<rect x="28" y="74" width="18" height="13" rx="2" fill="#64748b"/>
+<text x="52" y="85" font-size="13.5" font-weight="700" fill="#11273f">Baseline fixed regions (main)</text>
+<rect x="290" y="74" width="18" height="13" rx="2" fill="#16c46b"/>
+<text x="314" y="85" font-size="13.5" font-weight="700" fill="#11273f">Lifetime-Split pinned regions (--wasm-lifetime-split)</text>
+<text x="28" y="116.0" font-size="14.5" font-weight="700" fill="#11273f">Benchmark Workloads (fixed regions required)</text>
+<path d="M185.0 130.0 L185.0 522.0" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="185.0" y="540.0" text-anchor="middle" font-size="12" fill="#50647a">0</text>
+<path d="M315.0 130.0 L315.0 522.0" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="315.0" y="540.0" text-anchor="middle" font-size="12" fill="#50647a">5</text>
+<path d="M445.0 130.0 L445.0 522.0" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="445.0" y="540.0" text-anchor="middle" font-size="12" fill="#50647a">10</text>
+<path d="M575.0 130.0 L575.0 522.0" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="575.0" y="540.0" text-anchor="middle" font-size="12" fill="#50647a">15</text>
+<path d="M705.0 130.0 L705.0 522.0" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="705.0" y="540.0" text-anchor="middle" font-size="12" fill="#50647a">20</text>
+<text x="173.0" y="160.0" text-anchor="end" font-size="13" font-weight="700" fill="#11273f">asymmetric_skew</text>
+<rect x="185.0" y="136.0" width="416.0" height="18.0" rx="2.5" fill="#64748b"/>
+<text x="608.0" y="149.5" font-size="12" font-weight="700" fill="#50647a">16 regions</text>
+<rect x="185.0" y="158.0" width="112" height="18.0" rx="3" fill="#dcfce7" stroke="#16c46b"/>
+<text x="241.0" y="171.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">0 pinned (-100%)</text>
+<text x="305.0" y="171.0" font-size="11.5" fill="#50647a">16/16 owners relocatable</text>
+<text x="173.0" y="216.0" text-anchor="end" font-size="13" font-weight="700" fill="#11273f">sorting</text>
+<rect x="185.0" y="192.0" width="234.0" height="18.0" rx="2.5" fill="#64748b"/>
+<text x="426.0" y="205.5" font-size="12" font-weight="700" fill="#50647a">9 regions</text>
+<rect x="185.0" y="214.0" width="26.0" height="18.0" rx="2.5" fill="#16c46b"/>
+<text x="218.0" y="227.5" font-size="12" font-weight="700" fill="#11273f">1 pinned (-88.9%) · 11/12 relocatable</text>
+<text x="173.0" y="272.0" text-anchor="end" font-size="13" font-weight="700" fill="#11273f">lockstep_growth</text>
+<rect x="185.0" y="248.0" width="104.0" height="18.0" rx="2.5" fill="#64748b"/>
+<text x="296.0" y="261.5" font-size="12" font-weight="700" fill="#50647a">4 regions</text>
+<rect x="185.0" y="270.0" width="112" height="18.0" rx="3" fill="#dcfce7" stroke="#16c46b"/>
+<text x="241.0" y="283.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">0 pinned (-100%)</text>
+<text x="305.0" y="283.0" font-size="11.5" fill="#50647a">4/4 owners relocatable</text>
+<text x="173.0" y="328.0" text-anchor="end" font-size="13" font-weight="700" fill="#11273f">live_aliases</text>
+<rect x="185.0" y="304.0" width="78.0" height="18.0" rx="2.5" fill="#64748b"/>
+<text x="270.0" y="317.5" font-size="12" font-weight="700" fill="#50647a">3 regions</text>
+<rect x="185.0" y="326.0" width="52.0" height="18.0" rx="2.5" fill="#16c46b"/>
+<text x="244.0" y="339.5" font-size="12" font-weight="700" fill="#11273f">2 pinned (-33.3%) · 1/3 relocatable</text>
+<text x="173.0" y="384.0" text-anchor="end" font-size="13" font-weight="700" fill="#11273f">scope_churn</text>
+<rect x="185.0" y="360.0" width="78.0" height="18.0" rx="2.5" fill="#64748b"/>
+<text x="270.0" y="373.5" font-size="12" font-weight="700" fill="#50647a">3 regions</text>
+<rect x="185.0" y="382.0" width="112" height="18.0" rx="3" fill="#dcfce7" stroke="#16c46b"/>
+<text x="241.0" y="395.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">0 pinned (-100%)</text>
+<text x="305.0" y="395.0" font-size="11.5" fill="#50647a">3/3 owners relocatable</text>
+<text x="173.0" y="440.0" text-anchor="end" font-size="13" font-weight="700" fill="#11273f">sieve</text>
+<rect x="185.0" y="416.0" width="78.0" height="18.0" rx="2.5" fill="#64748b"/>
+<text x="270.0" y="429.5" font-size="12" font-weight="700" fill="#50647a">3 regions</text>
+<rect x="185.0" y="438.0" width="112" height="18.0" rx="3" fill="#dcfce7" stroke="#16c46b"/>
+<text x="241.0" y="451.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">0 pinned (-100%)</text>
+<text x="305.0" y="451.0" font-size="11.5" fill="#50647a">4/4 owners relocatable</text>
+<text x="173.0" y="496.0" text-anchor="end" font-size="13" font-weight="700" fill="#11273f">sort_throughput</text>
+<rect x="185.0" y="472.0" width="52.0" height="18.0" rx="2.5" fill="#64748b"/>
+<text x="244.0" y="485.5" font-size="12" font-weight="700" fill="#50647a">2 regions</text>
+<rect x="185.0" y="494.0" width="112" height="18.0" rx="3" fill="#dcfce7" stroke="#16c46b"/>
+<text x="241.0" y="507.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">0 pinned (-100%)</text>
+<text x="305.0" y="507.0" font-size="11.5" fill="#50647a">2/2 owners relocatable</text>
+<line x1="28" y1="550.0" x2="932" y2="550.0" stroke="#d9e2ec" stroke-width="1"/>
+<text x="28" y="572.0" font-size="14.5" font-weight="700" fill="#11273f">Self-Hosted Compiler (goosew: selfhost/main.goose, Wasm64)</text>
+<path d="M185.0 586.0 L185.0 642.0" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="185.0" y="660.0" text-anchor="middle" font-size="12" fill="#50647a">0</text>
+<path d="M315.0 586.0 L315.0 642.0" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="315.0" y="660.0" text-anchor="middle" font-size="12" fill="#50647a">300</text>
+<path d="M445.0 586.0 L445.0 642.0" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="445.0" y="660.0" text-anchor="middle" font-size="12" fill="#50647a">600</text>
+<path d="M575.0 586.0 L575.0 642.0" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="575.0" y="660.0" text-anchor="middle" font-size="12" fill="#50647a">900</text>
+<path d="M705.0 586.0 L705.0 642.0" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="705.0" y="660.0" text-anchor="middle" font-size="12" fill="#50647a">1200</text>
+<text x="173.0" y="616.0" text-anchor="end" font-size="13" font-weight="700" fill="#11273f">goosew (selfhost)</text>
+<rect x="185.0" y="592.0" width="442.4" height="18.0" rx="2.5" fill="#64748b"/>
+<text x="634.4" y="605.5" font-size="12" font-weight="700" fill="#50647a">1021 regions</text>
+<rect x="185.0" y="614.0" width="151.2" height="18.0" rx="2.5" fill="#16c46b"/>
+<text x="343.2" y="627.5" font-size="12" font-weight="700" fill="#11273f">349 pinned (-65.8%) · 1608/3162 relocatable</text>
+</g>
+</svg>

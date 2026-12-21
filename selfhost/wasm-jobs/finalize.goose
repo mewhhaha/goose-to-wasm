@@ -142,7 +142,7 @@ struct CgCsModHdr {
     optimization: i64 = 0, pointer_bytes: i64 = 4, control_bytes: i64 = 24, control_align: i64 = 4,
     initial_pages: i64 = 1, maximum_pages: i64 = 1, expansion_limit: i64 = 0, stack_reserve: i64 = 0,
     wide: bool = false, debug: bool = false, library: bool = false, unwinding: bool = false,
-    wasm_outline: bool = false, worker_arrays: bool = false, region_stats: bool = false, bundled_host: bool = false,
+    wasm_outline: bool = false, worker_arrays: bool = false, lifetime_split: bool = false, region_stats: bool = false, bundled_host: bool = false,
     start_binding: i64 = -1, start_binding_count: i64 = 0, ref_cast_scan: i64 = 0,
     next_data: i64 = 1024, stack_limit: i64 = 0, thunk_count: i64 = 0, late_base: i64 = -1,
     region_count: i64 = 0, global_region_count: i64 = 0,
@@ -900,9 +900,9 @@ thread_fn cg_cs_worker(meta: u8[>..],
     p.initial_pages = h.initial_pages; p.maximum_pages = h.maximum_pages;
     p.expansion_limit = h.expansion_limit; p.stack_reserve = h.stack_reserve;
     p.wide = h.wide; p.debug = h.debug; p.library = h.library; p.unwinding = h.unwinding;
-    p.wasm_outline = h.wasm_outline; p.worker_arrays = h.worker_arrays;
+    p.wasm_outline = h.wasm_outline; p.worker_arrays = h.worker_arrays; p.lifetime_split = h.lifetime_split;
     p.region_stats = h.region_stats; p.bundled_host = h.bundled_host;
-    cg_wide = h.wide; cg_region_stats = h.region_stats;
+    cg_wide = h.wide; cg_region_stats = h.region_stats; cg_lifetime_split = false; cg_ls_unwind_fn = -1;
     if p.types.len > 0 { cg_cache_types(p); }
 
     var var_elems: bool[>..] = [];
@@ -941,6 +941,7 @@ thread_fn cg_cs_worker(meta: u8[>..],
     var segments: CgSegment[>..] = []; var segment_slots: i64[>..] = []; var data: u8[>..] = [];
     var global_symbols: i64[>..] = []; var region_functions: RegionFunction[>..] = [];
     var region_calls: RegionCall[>..] = []; var late_helpers: CgLateHelper[>..] = [];
+    var heap_symbols: u8[>..] = []; var heap_fields: u8[>..] = []; var fn_pin_ret: u8[>..] = []; var ls_all_own: i64[>..] = [];
     var parameter_uses: CgParameterUse[>..] = [];
     var reqs: CgDeferredReq[>..] = []; var payload: u8[>..] = [];
     var fixups: CgFixup[>..] = []; var calls: RegionCall[>..] = [];
@@ -954,7 +955,7 @@ thread_fn cg_cs_worker(meta: u8[>..],
         globals: globals, global_symbols: global_symbols, symbol_next: symbol_next,
         global_regions: global_regions, region_functions: region_functions,
         region_calls: region_calls, region_memo: region_memo, late_helpers: late_helpers,
-        thread_workers: thread_workers,
+        thread_workers: thread_workers, heap_symbols: heap_symbols, heap_fields: heap_fields, fn_pin_ret: fn_pin_ret, ls_all_own: ls_all_own,
         start_binding: h.start_binding, start_binding_count: h.start_binding_count, ref_cast_scan: h.ref_cast_scan,
         next_data: h.next_data, stack_limit: h.stack_limit, thunk_count: h.thunk_count, late_base: h.late_base,
         region_count: h.region_count, global_region_count: h.global_region_count,
@@ -1233,7 +1234,7 @@ fn cg_cs_build_and_spawn(p: Program&, m: const CgModule&, run_bounds: bool, n_wo
         optimization: p.optimization, pointer_bytes: p.pointer_bytes, control_bytes: p.control_bytes, control_align: p.control_align,
         initial_pages: p.initial_pages, maximum_pages: p.maximum_pages, expansion_limit: p.expansion_limit, stack_reserve: p.stack_reserve,
         wide: p.wide, debug: p.debug, library: p.library, unwinding: p.unwinding,
-        wasm_outline: p.wasm_outline, worker_arrays: p.worker_arrays, region_stats: p.region_stats, bundled_host: p.bundled_host,
+        wasm_outline: p.wasm_outline, worker_arrays: p.worker_arrays, lifetime_split: p.lifetime_split, region_stats: p.region_stats, bundled_host: p.bundled_host,
         start_binding: m.start_binding, start_binding_count: m.start_binding_count, ref_cast_scan: m.ref_cast_scan,
         next_data: m.next_data, stack_limit: m.stack_limit, thunk_count: m.thunk_count, late_base: m.late_base,
         region_count: m.region_count, global_region_count: m.global_region_count,

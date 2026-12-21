@@ -6,7 +6,7 @@ struct RegionFunction {
     node: i64 = -1, own: i64 = 0, need: i64 = 0, entry: bool = false,
     first_call: i64 = -1, index: i64 = -1, low: i64 = -1, component: i64 = -1,
 }
-struct RegionCall { caller: i64, callee: i64, live: i64, node: i64 = -1, next: i64 = -1 }
+struct RegionCall { caller: i64, callee: i64, live: i64, node: i64 = -1, next: i64 = -1, all_live: i64 = 0 }
 struct RegionGraph {
     functions: RegionFunction[>..]&, calls: RegionCall[>..]&, stack: i64[>..]&, members: i64[>..]&,
     serial: i64 = 0, components: i64 = 0,

@@ -171,6 +171,32 @@ simultaneously live transient owners. Scoped cleanup restores transient region
 watermarks on normal exit, return, break and continue. Borrowed calls grow the
 caller's region; growth does not relocate existing elements or slices.
 
+An experimental opt-in `--wasm-lifetime-split` mode adds a whole-program
+borrow-across-growth classifier over growable owners (`T[>..]`, `T[<>..]`,
+including locals, globals, and `root struct` components) inside the same single
+linear memory with zero read-barrier overhead:
+
+- **Relocatable owners** (no raw `T&`, `T[:]`, or self-relative link can remain
+  live across a growth site; pool-relative `T&<uN in pool>` links dynamically
+  reload `pool.base` and remain relocatable) share a coalescing dynamic slab
+  allocator (`$ls_alloc`, `$ls_free`, `$ls_grow`, `$ls_unwind`,
+  `$ls_reserve_poly`) with an address-ordered coalescing free list, a 2-word
+  pre-base block header (leaving freed payload bytes untouched so
+  `xs.push(xs[0])` and `xs.append(xs)` stay sound), zero-copy in-place frontier
+  extension/reclamation, intrusive LIFO scope-exit unwinding, and Wasm 3.0 tail
+  calls (`return_call`) on cold allocator/unwind paths.
+- **Pinned owners** (raw references/slices/self-relative links may outlive
+  growth) keep stable non-relocating data stacks. When `pinned_regions == 0`,
+  no fixed partitions are reserved and the entire dynamic budget is available
+  to the coalescing slab heap. When `pinned_regions > 0`, linear memory splits
+  proportionally between the coalescing heap and the remaining pinned regions.
+- Passing `--wasm-lifetime-split` with `--wasm-stats FILE` records
+  `total_owners`, `relocatable_owners`, `pinned_owners`, `baseline_regions`,
+  and `pinned_regions` in the JSON report; combining with `--wasm-region-stats`
+  prints the same summary to stderr. Leaving `--wasm-lifetime-split` off emits
+  bit-identical default Wasm32 and Wasm64 modules. See
+  [dated lifetime-split measurements](../bench/results/2026-12-21/wasm-lifetime-split/README.md).
+
 Supported standalone variable structs have fixed-layout prefix fields and one
 final fixed-element variable or runtime-capacity array. Their control layout
 retains aligned reference/control storage and an embedded 24-byte tail control.

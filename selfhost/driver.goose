@@ -24,7 +24,7 @@ struct DriverOptions {
     emit_runtime_arg: i64 = -1, header_arg: i64 = -1,
     c_split_dir_arg: i64 = -1, c_units: i64 = 0,
     cache_dir_arg: i64 = -1, cache_dir_eq: bool = false,
-    region_stats: bool = false, bundled_host: bool = false, wasm_outline: bool = false, worker_arrays: bool = false,
+    region_stats: bool = false, bundled_host: bool = false, wasm_outline: bool = false, worker_arrays: bool = false, lifetime_split: bool = false,
     target: i64 = 0, target_set: bool = false, runner: i64 = 0, optimization: i64 = 0, jobs: i64 = 0, initial_pages: i64 = 16, maximum_pages: i64 = 256, memory64: bool = false,
     check: bool = false, parse: bool = false, tokens: bool = false,
     dump: bool = false, dump_ir: bool = false, run: bool = false, debug: bool = false, library: bool = false, shared: bool = false, standalone: bool = false, reachable_program: bool = false, expansion_limit: i64 = 100000, stack_reserve: i64 = 0,
@@ -204,6 +204,7 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
         else if same_bytes(a, "--wasm-memory64") { o.memory64 = true; }
         else if same_bytes(a, "--wasm-bundled-host") { o.bundled_host = true; }
         else if same_bytes(a, "--wasm-worker-arrays") { o.worker_arrays = true; }
+        else if same_bytes(a, "--wasm-lifetime-split") { o.lifetime_split = true; }
         else if same_bytes(a, "--wasm-region-stats") { o.region_stats = true; }
         else if same_bytes(a, "--reachable-program") { o.reachable_program = true; }
         else if same_bytes(a, "--standalone") { o.standalone = true; }
@@ -706,6 +707,13 @@ fn driver_stats(p: Program&, path: const u8[:], bytes: i64, parsing: i64, checki
     }
     out.append(",\"life_isl_hits\":"); out.format(p.life_isl_hits);
     out.append(",\"life_isl_total\":"); out.format(p.life_isl_total);
+    if p.lifetime_split {
+        out.append(",\"lifetime_split\":true,\"total_owners\":"); out.format(p.ls_total_owners);
+        out.append(",\"relocatable_owners\":"); out.format(p.ls_relocatable_owners);
+        out.append(",\"pinned_owners\":"); out.format(p.ls_pinned_owners);
+        out.append(",\"baseline_regions\":"); out.format(p.ls_baseline_regions);
+        out.append(",\"pinned_regions\":"); out.format(p.ls_pinned_regions);
+    }
     out.append("}\n");
     return write_file(path, out);
 }
@@ -1262,7 +1270,7 @@ fn driver_run_aot(o: const DriverOptions&, output_path: const u8[:], win: bool) 
 }
 let GOOSE_TO_WASM_VERSION = "v2026.6-13";
 fn driver_help() {
-    write_stdout("goose-to-wasm "); write_stdout(GOOSE_TO_WASM_VERSION); write_stdout(" — fast Goose compiler (direct WebAssembly, wtime-aot & native C)\nUsage: goosew source.goose [--target wasm-direct|aot-x64|aot-aarch64|native|c] -o output [-O0|-O1|-O2]\n       goosew fmt|lsp [arguments...]  Use the upstream formatter or language server.\n       goosew guide [topic|--cheatsheet|--list]\n  --check --parse --tokens --dump --debug --stdlib DIR --wasm-stats FILE --wasm-deps FILE\n  --watch                   Rebuild after a source, import or embedded file changes.\n  --daemon, --no-daemon     Use/auto-start or bypass the local resident daemon (GOOSEW_DAEMON=1|0).\n  --daemon-status           Print status of the local resident daemon.\n  --daemon-stop             Stop the local resident daemon.\n  --cache-dir DIR           Content-addressed incremental build cache directory.\n  --jobs N|auto, -j N       Worker thread count for parallel compilation (default auto).\n  --error-format text|json  Diagnostic output format (default text).\n  --color auto|always|never Colorize text diagnostics (default auto; respects NO_COLOR).\n  --emit-runtime FILE  Write the standalone native C runtime unit and exit.\n  --c-split-dir DIR    Emit content-addressed split C units into DIR (with --c-units N).\n  --header FILE        Emit a C host header (goose_init, goose_exit, exports) and separate-runtime C.\n  --shared             Build or emit a C shared library with exported symbols.\n  --standalone         Embed the native C runtime even when emitting with --header.\n  --wasm-memory64      Target WebAssembly memory64.\n  --wasm-outline       Share Wasm helpers for region setup and memory growth.\n  --wasm-bundled-host  Target the bundled host implementations for recognized imports.\n  --reachable-program  Check only functions a root reaches, and the signatures of the rest.\n  --expansion-node-limit N  Total const for expansion size (default 100000).\n  --stack-reserve SIZE  Address space reserved per data stack in a native program, from 64K to 256T\n                        with a K, M, G or T suffix (default 2G).\n  --runner MODE        Wasm runner for --run: auto, wasmtime, winch, wtime-aot, wtime-aot-fast, wtime, node.\n  --run                Build & run native C, run wtime-aot executable, or execute Wasm with --runner.\n  guide [topic]        Print Goose language & goosew CLI cheatsheet (--cheatsheet, --list).\n  --version            Print compiler version.\n");
+    write_stdout("goose-to-wasm "); write_stdout(GOOSE_TO_WASM_VERSION); write_stdout(" — fast Goose compiler (direct WebAssembly, wtime-aot & native C)\nUsage: goosew source.goose [--target wasm-direct|aot-x64|aot-aarch64|native|c] -o output [-O0|-O1|-O2]\n       goosew fmt|lsp [arguments...]  Use the upstream formatter or language server.\n       goosew guide [topic|--cheatsheet|--list]\n  --check --parse --tokens --dump --debug --stdlib DIR --wasm-stats FILE --wasm-deps FILE\n  --watch                   Rebuild after a source, import or embedded file changes.\n  --daemon, --no-daemon     Use/auto-start or bypass the local resident daemon (GOOSEW_DAEMON=1|0).\n  --daemon-status           Print status of the local resident daemon.\n  --daemon-stop             Stop the local resident daemon.\n  --cache-dir DIR           Content-addressed incremental build cache directory.\n  --jobs N|auto, -j N       Worker thread count for parallel compilation (default auto).\n  --error-format text|json  Diagnostic output format (default text).\n  --color auto|always|never Colorize text diagnostics (default auto; respects NO_COLOR).\n  --emit-runtime FILE  Write the standalone native C runtime unit and exit.\n  --c-split-dir DIR    Emit content-addressed split C units into DIR (with --c-units N).\n  --header FILE        Emit a C host header (goose_init, goose_exit, exports) and separate-runtime C.\n  --shared             Build or emit a C shared library with exported symbols.\n  --standalone         Embed the native C runtime even when emitting with --header.\n  --wasm-memory64      Target WebAssembly memory64.\n  --wasm-outline       Share Wasm helpers for region setup and memory growth.\n  --wasm-bundled-host  Target the bundled host implementations for recognized imports.\n  --wasm-lifetime-split Experimental lifetime-split data stacks (coalescing slab heap + pinned regions).\n  --reachable-program  Check only functions a root reaches, and the signatures of the rest.\n  --expansion-node-limit N  Total const for expansion size (default 100000).\n  --stack-reserve SIZE  Address space reserved per data stack in a native program, from 64K to 256T\n                        with a K, M, G or T suffix (default 2G).\n  --runner MODE        Wasm runner for --run: auto, wasmtime, winch, wtime-aot, wtime-aot-fast, wtime, node.\n  --run                Build & run native C, run wtime-aot executable, or execute Wasm with --runner.\n  guide [topic]        Print Goose language & goosew CLI cheatsheet (--cheatsheet, --list).\n  --version            Print compiler version.\n");
 }
 fn gp_editor_tool() -> i64 { driver_error("editor tools require the native compiler"); return 2; }
 fn driver_daemon_sock(arguments: u8[:][:], o: const DriverOptions&) -> const u8[:] {
@@ -1304,6 +1312,7 @@ fn driver_build_session_sig(out: u8[>..]&, arguments: u8[:][:], o: const DriverO
     out.push(if o.region_stats { '1' } else { '0' });
     out.push(if o.bundled_host { '1' } else { '0' });
     out.push(if o.worker_arrays { '1' } else { '0' });
+    out.push(if o.lifetime_split { '1' } else { '0' });
     out.push(0);
     driver_sig_arg(out, arguments, o.source_arg);
     driver_sig_arg(out, arguments, o.output_arg);
@@ -1921,7 +1930,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                     if cache_compiler_identity(argv0, win, compiler_hex) {
                         let prof_slice: const u8[:] = if profile_hex.len > 0 { profile_hex } else { "NONE" };
                         cache_build_key(compiler_hex, cache_mode, cache_target, o.optimization, o.debug, o.library, o.memory64,
-                                        o.bundled_host, o.region_stats, o.wasm_outline, o.worker_arrays, o.reachable_program,
+                                        o.bundled_host, o.region_stats, o.wasm_outline, o.worker_arrays, o.lifetime_split, o.reachable_program,
                                         o.initial_pages, o.maximum_pages, o.expansion_limit, o.stack_reserve,
                                         paths[source_start..source_end], paths[stdlib_start..stdlib_end], prof_slice,
                                         o.error_format, driver_use_color(o), cache_key);
@@ -1963,7 +1972,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                 p.c_target = o.target == 1; p.c_host = o.header_arg >= 0 || o.shared; p.shared = o.shared;
                 p.separate_runtime = o.header_arg >= 0 && !o.standalone && !link_shared;
                 p.check_only = o.check || o.parse; p.reachable_program = o.reachable_program; p.expansion_limit = o.expansion_limit; p.stack_reserve = o.stack_reserve;
-                p.wasm_outline = o.wasm_outline; p.worker_arrays = o.worker_arrays;
+                p.wasm_outline = o.wasm_outline; p.worker_arrays = o.worker_arrays; p.lifetime_split = o.lifetime_split;
                 p.initial_pages = o.initial_pages; p.maximum_pages = o.maximum_pages; p.region_stats = o.region_stats; p.bundled_host = o.bundled_host;
                 if o.target == 1 { p.pointer_bytes = 8; }
                 else if o.memory64 { p.pointer_bytes = 8; p.wide = true; p.control_bytes = 48; p.control_align = 8; }
@@ -2259,6 +2268,16 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                 if stats_end > stats_start && !driver_stats(p, paths[stats_start..stats_end], final_bytes, parsed - started, checked - parsed, final_opt_ns, final_bck_ns, stored_artifact, false) {
                     driver_error("cannot write statistics"); code = 1; break;
                 }
+                if p.lifetime_split && p.region_stats && o.target != 1 {
+                    var ls_msg: u8[>..] = [];
+                    ls_msg.append("wasm-lifetime-split: total_owners="); ls_msg.format(p.ls_total_owners);
+                    ls_msg.append(" relocatable_owners="); ls_msg.format(p.ls_relocatable_owners);
+                    ls_msg.append(" pinned_owners="); ls_msg.format(p.ls_pinned_owners);
+                    ls_msg.append(" baseline_regions="); ls_msg.format(p.ls_baseline_regions);
+                    ls_msg.append(" pinned_regions="); ls_msg.format(p.ls_pinned_regions);
+                    ls_msg.push('\n');
+                    write_stderr(ls_msg);
+                }
                 if dependency_end > dependency_start && !driver_dependencies(p, paths[dependency_start..dependency_end]) { driver_error("cannot write dependency manifest"); code = 1; break; }
                 if p.warnings.len > 0 { driver_diagnostics(p, o); }
                 daemon_last_out_bytes = final_bytes;
@@ -2370,7 +2389,7 @@ struct NativeOverlapOut {
 fn native_overlap_allowed(p: const Program&, o: const DriverOptions&, daemon_serve: bool, session_mode: bool) -> bool {
     return gp_native_available() && p.jobs >= 2 && p.nodes.len >= 32768 &&
            !daemon_serve && !session_mode && !o.watch && !o.check && !o.dump_ir &&
-           !o.shared && !o.library && !o.debug && !o.region_stats &&
+           !o.shared && !o.library && !o.debug && !o.region_stats && !(o.lifetime_split && o.stats_arg >= 0) &&
            o.profile_arg < 0 && o.header_arg < 0 && o.emit_runtime_arg < 0 &&
            o.c_split_dir_arg < 0 && (o.target == 0 || (o.target == 1 && !o.run) || o.target == 2 || o.target == 3);
 }
@@ -2431,7 +2450,7 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
     wp.reachable_program = o.reachable_program; wp.expansion_limit = o.expansion_limit;
     if o.target == 1 { wp.pointer_bytes = 8; }
     else if o.memory64 { wp.pointer_bytes = 8; wp.wide = true; wp.control_bytes = 48; wp.control_align = 8; }
-    wp.wasm_outline = o.wasm_outline; wp.worker_arrays = o.worker_arrays;
+    wp.wasm_outline = o.wasm_outline; wp.worker_arrays = o.worker_arrays; wp.lifetime_split = o.lifetime_split;
     wp.initial_pages = o.initial_pages; wp.maximum_pages = o.maximum_pages;
     wp.region_stats = o.region_stats; wp.bundled_host = o.bundled_host;
     wp.emission_needs_proof = false;
@@ -2529,13 +2548,16 @@ fn driver_emit_cloned_opt(p: Program&, o: const DriverOptions&, output: u8[>..]&
     wp.control_bytes = p.control_bytes; wp.control_align = p.control_align;
     wp.initial_pages = p.initial_pages; wp.maximum_pages = p.maximum_pages;
     wp.region_stats = p.region_stats; wp.bundled_host = p.bundled_host;
-    wp.wasm_outline = p.wasm_outline; wp.worker_arrays = p.worker_arrays;
+    wp.wasm_outline = p.wasm_outline; wp.worker_arrays = p.worker_arrays; wp.lifetime_split = p.lifetime_split;
     let prev_watch = watch_active;
     watch_set_active(false);
     let t0 = clock_ns();
     optimize_program(wp);
     let t1 = clock_ns();
     if wp.diagnostics.len == 0 { generate_wasm(wp, output); }
+    p.ls_total_owners = wp.ls_total_owners; p.ls_relocatable_owners = wp.ls_relocatable_owners;
+    p.ls_pinned_owners = wp.ls_pinned_owners; p.ls_baseline_regions = wp.ls_baseline_regions;
+    p.ls_pinned_regions = wp.ls_pinned_regions;
     let t2 = clock_ns();
     watch_set_active(prev_watch);
     opt_ns = t1 - t0;

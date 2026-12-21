@@ -39,7 +39,7 @@ thread_fn emit_checked(o: DriverOptions, h: EmitHeader,
     p.optimization = o.optimization; p.debug = o.debug; p.library = o.library;
     p.reachable_program = o.reachable_program; p.expansion_limit = o.expansion_limit;
     if o.memory64 { p.pointer_bytes = 8; p.wide = true; p.control_bytes = 48; p.control_align = 8; }
-    p.wasm_outline = o.wasm_outline;
+    p.wasm_outline = o.wasm_outline; p.lifetime_split = o.lifetime_split;
     p.initial_pages = o.initial_pages; p.maximum_pages = o.maximum_pages;
     p.region_stats = o.region_stats; p.bundled_host = o.bundled_host;
 

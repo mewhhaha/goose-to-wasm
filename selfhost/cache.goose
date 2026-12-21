@@ -216,7 +216,7 @@ fn cache_append_int_field(out: u8[>..]&, tag: const u8[:], value: i64) {
 }
 
 fn cache_build_key(compiler_hex: const u8[:], mode: i64, target: i64, opt: i64, debug: bool, library: bool,
-                   memory64: bool, bundled_host: bool, region_stats: bool, wasm_outline: bool, worker_arrays: bool, reachable_program: bool,
+                   memory64: bool, bundled_host: bool, region_stats: bool, wasm_outline: bool, worker_arrays: bool, lifetime_split: bool, reachable_program: bool,
                    initial_pages: i64, maximum_pages: i64, expansion_limit: i64, stack_reserve: i64,
                    source_path: const u8[:], stdlib_path: const u8[:], profile_hex: const u8[:],
                    error_format: i64, color: bool, key_hex: u8[>..]&) {
@@ -232,6 +232,7 @@ fn cache_build_key(compiler_hex: const u8[:], mode: i64, target: i64, opt: i64, 
     cache_append_int_field(raw, "bundled_host", if bundled_host { 1 } else { 0 });
     if wasm_outline { cache_append_int_field(raw, "wasm_outline", 1); }
     if worker_arrays { cache_append_int_field(raw, "worker_arrays", 1); }
+    if lifetime_split { cache_append_int_field(raw, "lifetime_split", 1); }
     cache_append_int_field(raw, "region_stats", if region_stats { 1 } else { 0 });
     cache_append_int_field(raw, "reachable", if reachable_program { 1 } else { 0 });
     cache_append_int_field(raw, "init_pages", initial_pages);
