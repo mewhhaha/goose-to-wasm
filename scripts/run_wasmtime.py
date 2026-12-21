@@ -915,6 +915,31 @@ def run_module(data: bytes, stdin: bytes | str | None, *, timing: bool = True,
             defined.add(key)
         instance = linker.instantiate(store, module)
         exports = instance.exports(store)
+        if (
+            sys.platform.startswith("linux")
+            and "goose.region_meta" in exports
+            and isinstance(exports.get("memory"), wasmtime.Memory)
+        ):
+            try:
+                mem = exports["memory"]
+                mt = mem.type(store)
+                cur_bytes = mem.data_len(store)
+                max_pages = mt.limits.max
+                res_cap = (256 << 30) if sys.maxsize > (1 << 32) else cur_bytes
+                if max_pages is not None and mt.page_size > 0:
+                    span = max(cur_bytes, min(max_pages * mt.page_size, res_cap))
+                else:
+                    span = cur_bytes
+                host_base = ctypes.cast(mem.data_ptr(store), ctypes.c_void_p).value or 0
+                if host_base and span > 0:
+                    libc_handle = ctypes.CDLL(None)
+                    libc_madvise = libc_handle.madvise
+                    libc_madvise.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_int]
+                    libc_madvise.restype = ctypes.c_int
+                    # MADV_NOHUGEPAGE = 15 on Linux; prevents 2 MiB THP RSS amplification on sparse stacks.
+                    libc_madvise(ctypes.c_void_p(host_base), ctypes.c_size_t(span), ctypes.c_int(15))
+            except Exception:
+                pass
         if "__set_stack_limits" in exports:
             exports["emscripten_stack_init"](store)
             exports["__set_stack_limits"](

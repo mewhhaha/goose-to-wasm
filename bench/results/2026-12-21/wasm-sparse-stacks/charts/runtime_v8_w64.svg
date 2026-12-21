@@ -11,47 +11,47 @@
 <path d="M185.0 108.0 L185.0 549.0" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="185.0" y="569.0" text-anchor="middle" font-size="12.5" fill="#50647a">0 ms</text>
 <path d="M337.5 108.0 L337.5 549.0" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="337.5" y="569.0" text-anchor="middle" font-size="12.5" fill="#50647a">500 ms</text>
+<text x="337.5" y="569.0" text-anchor="middle" font-size="12.5" fill="#50647a">100 ms</text>
 <path d="M490.0 108.0 L490.0 549.0" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="490.0" y="569.0" text-anchor="middle" font-size="12.5" fill="#50647a">1000 ms</text>
+<text x="490.0" y="569.0" text-anchor="middle" font-size="12.5" fill="#50647a">200 ms</text>
 <path d="M642.5 108.0 L642.5 549.0" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="642.5" y="569.0" text-anchor="middle" font-size="12.5" fill="#50647a">1500 ms</text>
+<text x="642.5" y="569.0" text-anchor="middle" font-size="12.5" fill="#50647a">300 ms</text>
 <path d="M795.0 108.0 L795.0 549.0" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="795.0" y="569.0" text-anchor="middle" font-size="12.5" fill="#50647a">2000 ms</text>
+<text x="795.0" y="569.0" text-anchor="middle" font-size="12.5" fill="#50647a">400 ms</text>
 <text x="173.0" y="140.5" text-anchor="end" font-size="13.5" font-weight="700" fill="#11273f">live_aliases</text>
-<rect x="185.0" y="114.0" width="12.3" height="20.0" rx="2.5" fill="#64748b"/>
-<text x="204.3" y="128.5" font-size="12.5" font-weight="700" fill="#11273f">40.4 ms (256 MiB ref; 16 MiB TRAP)</text>
-<rect x="185.0" y="139.0" width="12.7" height="20.0" rx="2.5" fill="#ffae32"/>
-<text x="204.7" y="153.5" font-size="12.5" font-weight="700" fill="#11273f">41.7 ms (1.03x)</text>
+<rect x="185.0" y="114.0" width="20.5" height="20.0" rx="2.5" fill="#64748b"/>
+<text x="212.5" y="128.5" font-size="12.5" font-weight="700" fill="#11273f">13.5 ms (256 MiB ref; 16 MiB TRAP)</text>
+<rect x="185.0" y="139.0" width="19.9" height="20.0" rx="2.5" fill="#ffae32"/>
+<text x="211.9" y="153.5" font-size="12.5" font-weight="700" fill="#11273f">13.1 ms (0.97x)</text>
 <text x="173.0" y="203.5" text-anchor="end" font-size="13.5" font-weight="700" fill="#11273f">asymmetric_skew</text>
-<rect x="185.0" y="177.0" width="10.4" height="20.0" rx="2.5" fill="#64748b"/>
-<text x="202.4" y="191.5" font-size="12.5" font-weight="700" fill="#11273f">34.0 ms (256 MiB ref; 16 MiB TRAP)</text>
-<rect x="185.0" y="202.0" width="15.9" height="20.0" rx="2.5" fill="#ffae32"/>
-<text x="207.9" y="216.5" font-size="12.5" font-weight="700" fill="#11273f">52.0 ms (1.53x)</text>
+<rect x="185.0" y="177.0" width="14.5" height="20.0" rx="2.5" fill="#64748b"/>
+<text x="206.5" y="191.5" font-size="12.5" font-weight="700" fill="#11273f">9.5 ms (256 MiB ref; 16 MiB TRAP)</text>
+<rect x="185.0" y="202.0" width="16.7" height="20.0" rx="2.5" fill="#ffae32"/>
+<text x="208.7" y="216.5" font-size="12.5" font-weight="700" fill="#11273f">11.0 ms (1.16x)</text>
 <text x="173.0" y="266.5" text-anchor="end" font-size="13.5" font-weight="700" fill="#11273f">lockstep_growth</text>
-<rect x="185.0" y="240.0" width="12.5" height="20.0" rx="2.5" fill="#64748b"/>
-<text x="204.5" y="254.5" font-size="12.5" font-weight="700" fill="#11273f">40.8 ms</text>
-<rect x="185.0" y="265.0" width="17.7" height="20.0" rx="2.5" fill="#ffae32"/>
-<text x="209.7" y="279.5" font-size="12.5" font-weight="700" fill="#11273f">58.1 ms (1.42x)</text>
+<rect x="185.0" y="240.0" width="14.7" height="20.0" rx="2.5" fill="#64748b"/>
+<text x="206.7" y="254.5" font-size="12.5" font-weight="700" fill="#11273f">9.6 ms</text>
+<rect x="185.0" y="265.0" width="17.6" height="20.0" rx="2.5" fill="#ffae32"/>
+<text x="209.6" y="279.5" font-size="12.5" font-weight="700" fill="#11273f">11.5 ms (1.20x)</text>
 <text x="173.0" y="329.5" text-anchor="end" font-size="13.5" font-weight="700" fill="#11273f">sort_throughput</text>
-<rect x="185.0" y="303.0" width="24.6" height="20.0" rx="2.5" fill="#64748b"/>
-<text x="216.6" y="317.5" font-size="12.5" font-weight="700" fill="#11273f">80.8 ms</text>
-<rect x="185.0" y="328.0" width="29.2" height="20.0" rx="2.5" fill="#ffae32"/>
-<text x="221.2" y="342.5" font-size="12.5" font-weight="700" fill="#11273f">95.6 ms (1.18x)</text>
+<rect x="185.0" y="303.0" width="43.4" height="20.0" rx="2.5" fill="#64748b"/>
+<text x="235.4" y="317.5" font-size="12.5" font-weight="700" fill="#11273f">28.5 ms</text>
+<rect x="185.0" y="328.0" width="45.1" height="20.0" rx="2.5" fill="#ffae32"/>
+<text x="237.1" y="342.5" font-size="12.5" font-weight="700" fill="#11273f">29.6 ms (1.04x)</text>
 <text x="173.0" y="392.5" text-anchor="end" font-size="13.5" font-weight="700" fill="#11273f">scope_churn</text>
-<rect x="185.0" y="366.0" width="178.3" height="20.0" rx="2.5" fill="#64748b"/>
-<text x="370.3" y="380.5" font-size="12.5" font-weight="700" fill="#11273f">584.6 ms</text>
-<rect x="185.0" y="391.0" width="196.5" height="20.0" rx="2.5" fill="#ffae32"/>
-<text x="388.5" y="405.5" font-size="12.5" font-weight="700" fill="#11273f">644.2 ms (1.10x)</text>
+<rect x="185.0" y="366.0" width="260.3" height="20.0" rx="2.5" fill="#64748b"/>
+<text x="452.3" y="380.5" font-size="12.5" font-weight="700" fill="#11273f">170.7 ms</text>
+<rect x="185.0" y="391.0" width="257.9" height="20.0" rx="2.5" fill="#ffae32"/>
+<text x="449.9" y="405.5" font-size="12.5" font-weight="700" fill="#11273f">169.1 ms (0.99x)</text>
 <text x="173.0" y="455.5" text-anchor="end" font-size="13.5" font-weight="700" fill="#11273f">sorting</text>
-<rect x="185.0" y="429.0" width="370.0" height="20.0" rx="2.5" fill="#64748b"/>
-<text x="562.0" y="443.5" font-size="12.5" font-weight="700" fill="#11273f">1213.2 ms</text>
-<rect x="185.0" y="454.0" width="492.1" height="20.0" rx="2.5" fill="#ffae32"/>
-<text x="684.1" y="468.5" font-size="12.5" font-weight="700" fill="#11273f">1613.3 ms (1.33x)</text>
+<rect x="185.0" y="429.0" width="478.4" height="20.0" rx="2.5" fill="#64748b"/>
+<text x="670.4" y="443.5" font-size="12.5" font-weight="700" fill="#11273f">313.7 ms</text>
+<rect x="185.0" y="454.0" width="478.5" height="20.0" rx="2.5" fill="#ffae32"/>
+<text x="670.5" y="468.5" font-size="12.5" font-weight="700" fill="#11273f">313.8 ms (1.00x)</text>
 <text x="173.0" y="518.5" text-anchor="end" font-size="13.5" font-weight="700" fill="#11273f">sieve</text>
-<rect x="185.0" y="492.0" width="2.4" height="20.0" rx="2.5" fill="#64748b"/>
-<text x="194.4" y="506.5" font-size="12.5" font-weight="700" fill="#11273f">8.0 ms</text>
-<rect x="185.0" y="517.0" width="4.6" height="20.0" rx="2.5" fill="#ffae32"/>
-<text x="196.6" y="531.5" font-size="12.5" font-weight="700" fill="#11273f">15.1 ms (1.89x)</text>
+<rect x="185.0" y="492.0" width="3.0" height="20.0" rx="2.5" fill="#64748b"/>
+<text x="195.0" y="506.5" font-size="12.5" font-weight="700" fill="#11273f">2.0 ms</text>
+<rect x="185.0" y="517.0" width="2.7" height="20.0" rx="2.5" fill="#ffae32"/>
+<text x="194.7" y="531.5" font-size="12.5" font-weight="700" fill="#11273f">1.7 ms (0.87x)</text>
 </g>
 </svg>

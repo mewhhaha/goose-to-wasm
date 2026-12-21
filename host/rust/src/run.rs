@@ -164,7 +164,11 @@ pub fn run_module_entry_with_options(
     fast_jit: bool,
 ) -> std::result::Result<Outcome, String> {
     let winch_config = fast_jit.then(|| create_winch_config(false));
-    run_module_entry_inner(data, Some(stdin), arguments, config, winch_config.as_ref(), cache, entry, resource_dir, fast_jit)
+    #[cfg(target_pointer_width = "64")]
+    let reservation_cap = DEFAULT_SPARSE_RESERVATION_BYTES;
+    #[cfg(not(target_pointer_width = "64"))]
+    let reservation_cap = 0u64;
+    run_module_entry_inner(data, Some(stdin), arguments, config, winch_config.as_ref(), cache, entry, resource_dir, fast_jit, reservation_cap)
 }
 
 /// With no supplied input, read process stdin on the first guest request.
@@ -180,8 +184,41 @@ pub fn run_module_entry_with_hosted_options(
 ) -> std::result::Result<Outcome, String> {
     let config = create_config_with_options(hosted, fast_jit);
     let winch_config = fast_jit.then(|| create_winch_config(hosted));
-    run_module_entry_inner(data, stdin.into(), arguments, &config, winch_config.as_ref(), cache, entry, resource_dir, fast_jit)
+    #[cfg(target_pointer_width = "64")]
+    let reservation_cap = if hosted { HOSTED_RESERVATION_BYTES } else { DEFAULT_SPARSE_RESERVATION_BYTES };
+    #[cfg(not(target_pointer_width = "64"))]
+    let reservation_cap = if hosted { HOSTED_RESERVATION_BYTES } else { 0u64 };
+    run_module_entry_inner(data, stdin.into(), arguments, &config, winch_config.as_ref(), cache, entry, resource_dir, fast_jit, reservation_cap)
 }
+
+#[cfg(target_os = "linux")]
+fn advise_sparse_nohugepage(store: &mut Store<Host>, instance: Instance, reservation_cap: u64) {
+    if instance.get_export(&mut *store, "goose.region_meta").is_none() {
+        return;
+    }
+    let Some(mem) = instance.get_memory(&mut *store, "memory") else {
+        return;
+    };
+    let ty = mem.ty(&*store);
+    let page_bytes = ty.page_size();
+    let cur_bytes = mem.data_size(&*store);
+    let cap_bytes = if reservation_cap > 0 { reservation_cap } else { cur_bytes as u64 };
+    let max_bytes = ty
+        .maximum()
+        .and_then(|pages| pages.checked_mul(page_bytes))
+        .map(|bytes| usize::try_from(bytes.min(cap_bytes)).unwrap_or(cur_bytes))
+        .unwrap_or(cur_bytes);
+    let span = max_bytes.max(cur_bytes);
+    let base = mem.data_ptr(&*store);
+    if !base.is_null() && span > 0 {
+        unsafe {
+            let _ = libc::madvise(base.cast::<libc::c_void>(), span, libc::MADV_NOHUGEPAGE);
+        }
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+fn advise_sparse_nohugepage(_store: &mut Store<Host>, _instance: Instance, _reservation_cap: u64) {}
 
 fn run_module_entry_inner(
     data: &[u8],
@@ -193,6 +230,7 @@ fn run_module_entry_inner(
     entry: Option<&str>,
     resource_dir: Option<Vec<u8>>,
     fast_jit: bool,
+    reservation_cap: u64,
 ) -> std::result::Result<Outcome, String> {
     let mut initial = Host::with_input(stdin, arguments.clone());
     initial.resource_dir = resource_dir.clone();
@@ -238,6 +276,7 @@ fn run_module_entry_inner(
                     worker_id,
                     packet,
                     contained,
+                    reservation_cap,
                 )
             }));
             h.threads = Some(Arc::clone(&rt));
@@ -251,6 +290,7 @@ fn run_module_entry_inner(
         let mut linker = Linker::new(&engine);
         define_imports(&mut linker, &module)?;
         let instance = *instance.insert(linker.instantiate(&mut *store, &module)?);
+        advise_sparse_nohugepage(store, instance, reservation_cap);
         let export = |store: &mut Store<Host>, name: &str| match instance.get_export(&mut *store, name) {
             Some(Extern::Func(function)) => Ok(function),
             // What Python makes of calling another kind of export, and of a
@@ -377,6 +417,7 @@ fn run_worker_wasmtime(
     worker_id: i32,
     threads::WorkerPacket { bytes: packet, arrays }: threads::WorkerPacket,
     contained: bool,
+    reservation_cap: u64,
 ) -> threads::WorkerOutcome {
     let outcome = (|| -> Result<()> {
         let mut h = Host::new(Vec::new(), arguments);
@@ -391,6 +432,7 @@ fn run_worker_wasmtime(
         let mut linker = Linker::new(engine);
         define_imports(&mut linker, module)?;
         let instance = linker.instantiate(&mut store, module)?;
+        advise_sparse_nohugepage(&mut store, instance, reservation_cap);
         let Some(Extern::Memory(mem)) = instance.get_export(&mut store, "memory") else {
             return Err(failure("worker module missing memory export"));
         };

@@ -3,34 +3,34 @@
     "wasmtime": {
       "fixed": {
         "trim_active": true,
-        "base_mib": 17.7,
-        "peak1_mib": 84.49,
-        "after1_mib": 84.49,
+        "base_mib": 17.34,
+        "peak1_mib": 84.14,
+        "after1_mib": 84.14,
         "reclaimed1_mib": 0.0,
-        "peak2_mib": 84.49,
-        "after2_mib": 84.49,
+        "peak2_mib": 84.14,
+        "after2_mib": 84.14,
         "reclaimed2_mib": 0.0
       },
       "sparse": {
         "trim_active": true,
-        "base_mib": 17.55,
-        "peak1_mib": 81.6,
-        "after1_mib": 17.6,
+        "base_mib": 17.05,
+        "peak1_mib": 81.05,
+        "after1_mib": 17.05,
         "reclaimed1_mib": 64.0,
-        "peak2_mib": 81.6,
-        "after2_mib": 17.6,
+        "peak2_mib": 81.05,
+        "after2_mib": 17.05,
         "reclaimed2_mib": 64.0
       }
     },
     "wtime-aot": {
       "fixed": {
         "trim_active": true,
-        "base_mib": 11.11,
-        "peak1_mib": 77.9,
-        "after1_mib": 77.9,
+        "base_mib": 11.42,
+        "peak1_mib": 78.21,
+        "after1_mib": 78.21,
         "reclaimed1_mib": 0.0,
-        "peak2_mib": 77.9,
-        "after2_mib": 77.9,
+        "peak2_mib": 78.21,
+        "after2_mib": 78.21,
         "reclaimed2_mib": 0.0
       },
       "sparse": {
@@ -47,33 +47,73 @@
     "py-wasmtime": {
       "fixed": {
         "trim_active": true,
-        "base_mib": 46.05,
-        "peak1_mib": 112.86,
-        "after1_mib": 112.86,
+        "base_mib": 45.97,
+        "peak1_mib": 112.77,
+        "after1_mib": 112.77,
         "reclaimed1_mib": 0.0,
-        "peak2_mib": 112.86,
-        "after2_mib": 112.86,
-        "reclaimed2_mib": -0.0
+        "peak2_mib": 112.78,
+        "after2_mib": 112.78,
+        "reclaimed2_mib": 0.0
       },
       "sparse": {
         "trim_active": true,
-        "base_mib": 45.72,
-        "peak1_mib": 109.73,
-        "after1_mib": 45.74,
+        "base_mib": 46.22,
+        "peak1_mib": 110.23,
+        "after1_mib": 46.24,
         "reclaimed1_mib": 63.99,
-        "peak2_mib": 109.74,
-        "after2_mib": 45.75,
+        "peak2_mib": 110.24,
+        "after2_mib": 46.24,
         "reclaimed2_mib": 64.0
       }
     }
   },
-  "selfhost_smoke": {
-    "selfhost_wasm_bytes": 11035381,
-    "selfhost_compile_s": 0.557,
-    "squares_run_wall_s": 4.727,
-    "compile_instantiate_ms": 4619.3,
-    "start_function_ms": 25.5,
-    "squares_wasm_bytes": 712,
-    "squares_sha256": "efb33fde3b943dfe2e9c6be1d93ce1f95dfcbcb8273b724cdecfaa68cef097a8"
+  "thp_asymmetric_skew": {
+    "wasmtime": {
+      "fixed": {
+        "rss_mib": 30.36,
+        "anon_hugepages_mib": 12.0
+      },
+      "sparse_nohugepage": {
+        "rss_mib": 26.31,
+        "anon_hugepages_mib": 0.0
+      }
+    },
+    "wtime-aot": {
+      "fixed": {
+        "rss_mib": 23.18,
+        "anon_hugepages_mib": 12.0
+      },
+      "sparse_nohugepage": {
+        "rss_mib": 19.86,
+        "anon_hugepages_mib": 0.0
+      }
+    },
+    "py-wasmtime": {
+      "fixed": {
+        "rss_mib": 60.04,
+        "anon_hugepages_mib": 12.0
+      },
+      "sparse_nohugepage": {
+        "rss_mib": 55.89,
+        "anon_hugepages_mib": 0.0
+      }
+    }
+  },
+  "selfhost_summary": {
+    "selfhost_wasm_bytes_256M": 9982526,
+    "selfhost_wasm_bytes_16M": 9982525,
+    "selfhost_compile_ms_256M": 594.3,
+    "wasmtime_squares_start_ms": 2.45,
+    "wasmtime_check_start_ms": 2011.09,
+    "wasmtime_stage2_start_ms": 2722.08,
+    "wasmtime_stage2_rss_mib": 980.71,
+    "wtime_aot_squares_start_ms": 5.9,
+    "wtime_aot_check_start_ms": 770.72,
+    "wtime_aot_stage2_start_ms": 1447.34,
+    "wtime_aot_stage2_rss_mib": 886.66,
+    "v8_squares_start_ms": 183.27,
+    "squares_sha256": "efb33fde3b943dfe2e9c6be1d93ce1f95dfcbcb8273b724cdecfaa68cef097a8",
+    "stage2_sha256": "b8096797d6044cc216e5081331f6c7407587bb9bf36e126d84a770f0ab7216e7",
+    "stage2_bytes": 10388187
   }
 }
