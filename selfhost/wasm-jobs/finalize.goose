@@ -142,7 +142,7 @@ struct CgCsModHdr {
     optimization: i64 = 0, pointer_bytes: i64 = 4, control_bytes: i64 = 24, control_align: i64 = 4,
     initial_pages: i64 = 1, maximum_pages: i64 = 1, expansion_limit: i64 = 0, stack_reserve: i64 = 0,
     wide: bool = false, debug: bool = false, library: bool = false, unwinding: bool = false,
-    wasm_outline: bool = false, worker_arrays: bool = false, region_stats: bool = false, bundled_host: bool = false,
+    wasm_outline: bool = false, worker_arrays: bool = false, paged_stacks: bool = false, region_stats: bool = false, bundled_host: bool = false,
     start_binding: i64 = -1, start_binding_count: i64 = 0, ref_cast_scan: i64 = 0,
     next_data: i64 = 1024, stack_limit: i64 = 0, thunk_count: i64 = 0, late_base: i64 = -1,
     region_count: i64 = 0, global_region_count: i64 = 0,
@@ -165,7 +165,7 @@ struct CgCsModHdr {
     imp_thread_spawnv: i64 = -1, imp_thread_array: i64 = -1,
     imp_hw_threads: i64 = -1, imp_thread_spawn: i64 = -1, imp_thread_wait: i64 = -1,
     imp_qput: i64 = -1, imp_qget: i64 = -1, imp_qpoll: i64 = -1, imp_qlimit: i64 = -1,
-    packet_alloc: i64 = -1, worker_entry: i64 = -1, worker_region_fn: i64 = -1,
+    packet_alloc: i64 = -1, worker_entry: i64 = -1, worker_region_fn: i64 = -1, mmu_base: i64 = -1,
 }
 
 struct CgCsBatch {
@@ -900,9 +900,9 @@ thread_fn cg_cs_worker(meta: u8[>..],
     p.initial_pages = h.initial_pages; p.maximum_pages = h.maximum_pages;
     p.expansion_limit = h.expansion_limit; p.stack_reserve = h.stack_reserve;
     p.wide = h.wide; p.debug = h.debug; p.library = h.library; p.unwinding = h.unwinding;
-    p.wasm_outline = h.wasm_outline; p.worker_arrays = h.worker_arrays;
+    p.wasm_outline = h.wasm_outline; p.worker_arrays = h.worker_arrays; p.paged_stacks = h.paged_stacks;
     p.region_stats = h.region_stats; p.bundled_host = h.bundled_host;
-    cg_wide = h.wide; cg_region_stats = h.region_stats;
+    cg_wide = h.wide; cg_region_stats = h.region_stats; cg_paged = h.paged_stacks;
     if p.types.len > 0 { cg_cache_types(p); }
 
     var var_elems: bool[>..] = [];
@@ -977,7 +977,7 @@ thread_fn cg_cs_worker(meta: u8[>..],
         imp_thread_spawnv: h.imp_thread_spawnv, imp_thread_array: h.imp_thread_array,
         imp_hw_threads: h.imp_hw_threads, imp_thread_spawn: h.imp_thread_spawn, imp_thread_wait: h.imp_thread_wait,
         imp_qput: h.imp_qput, imp_qget: h.imp_qget, imp_qpoll: h.imp_qpoll, imp_qlimit: h.imp_qlimit,
-        packet_alloc: h.packet_alloc, worker_entry: h.worker_entry, worker_region_fn: h.worker_region_fn,
+        packet_alloc: h.packet_alloc, worker_entry: h.worker_entry, worker_region_fn: h.worker_region_fn, mmu_base: h.mmu_base,
     };
     cg_index_bindings(p, m);
     defer { cg_types.clear(); }
@@ -1233,7 +1233,7 @@ fn cg_cs_build_and_spawn(p: Program&, m: const CgModule&, run_bounds: bool, n_wo
         optimization: p.optimization, pointer_bytes: p.pointer_bytes, control_bytes: p.control_bytes, control_align: p.control_align,
         initial_pages: p.initial_pages, maximum_pages: p.maximum_pages, expansion_limit: p.expansion_limit, stack_reserve: p.stack_reserve,
         wide: p.wide, debug: p.debug, library: p.library, unwinding: p.unwinding,
-        wasm_outline: p.wasm_outline, worker_arrays: p.worker_arrays, region_stats: p.region_stats, bundled_host: p.bundled_host,
+        wasm_outline: p.wasm_outline, worker_arrays: p.worker_arrays, paged_stacks: p.paged_stacks, region_stats: p.region_stats, bundled_host: p.bundled_host,
         start_binding: m.start_binding, start_binding_count: m.start_binding_count, ref_cast_scan: m.ref_cast_scan,
         next_data: m.next_data, stack_limit: m.stack_limit, thunk_count: m.thunk_count, late_base: m.late_base,
         region_count: m.region_count, global_region_count: m.global_region_count,
@@ -1256,7 +1256,7 @@ fn cg_cs_build_and_spawn(p: Program&, m: const CgModule&, run_bounds: bool, n_wo
         imp_thread_spawnv: m.imp_thread_spawnv, imp_thread_array: m.imp_thread_array,
         imp_hw_threads: m.imp_hw_threads, imp_thread_spawn: m.imp_thread_spawn, imp_thread_wait: m.imp_thread_wait,
         imp_qput: m.imp_qput, imp_qget: m.imp_qget, imp_qpoll: m.imp_qpoll, imp_qlimit: m.imp_qlimit,
-        packet_alloc: m.packet_alloc, worker_entry: m.worker_entry, worker_region_fn: m.worker_region_fn,
+        packet_alloc: m.packet_alloc, worker_entry: m.worker_entry, worker_region_fn: m.worker_region_fn, mmu_base: m.mmu_base,
     };
 
     var meta: u8[>..] = [];

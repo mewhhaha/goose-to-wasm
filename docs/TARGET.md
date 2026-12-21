@@ -240,6 +240,43 @@ region grows memory to the region's end, where its three words are. The C++
 compiler published the partition in a `goose.regions` custom section; this
 compiler emits none.
 
+### Experimental paged virtual data stacks (`--wasm-paged-stacks`)
+
+Opt-in `--wasm-paged-stacks` replaces fixed physical region partitions with a
+module-internal software MMU backed by a single shared pool of 64 KiB physical
+pages in `memory 0` above the page-aligned activation stack limit. Default
+flag-off code generation is unaffected and byte-identical.
+
+- **Virtual address tagging:** Sign bit 0 (`va >= 0`) addresses identity-mapped
+  physical memory (static data, MMU descriptors, and activation frames) directly
+  with zero translation overhead. Sign bit 1 (`va < 0`) tags virtual data-stack
+  addresses:
+  - **Wasm64 (`--wasm-memory64`):** `va = (1 << 63) | (stack_id << 32) | offset`,
+    giving up to 1 GiB (16,384 × 64 KiB pages) per virtual stack through a single
+    lazily allocated 64 KiB page-table page.
+  - **Wasm32:** `shift` is chosen dynamically from `R` (`16..30`) so
+    `va = 0x80000000 | (stack_id << shift) | offset` fits in 32-bit `i32` with
+    physical memory capped at `--wasm-max-pages <= 32768` (2 GiB).
+- **Per-stack descriptors & O(1) page recycling:** Each stack keeps an 8-word
+  descriptor in static memory (`cursor_va`, `nonlocal_guard`, `base_va`,
+  `va_limit`, `committed_pages`, `first_page_num`, `pt_phys_addr`, `high_water`).
+  Opening a stack grows 0 physical pages; the first 64 KiB page stores its page
+  number inline in the descriptor (no page-table allocation, branchless lookup
+  via `pt_phys_addr = &desc.first_page_num`). Larger stacks lazily pop a 64 KiB
+  page-table page from the intrusive free-page stack (`global 5`). Scope exit
+  (`cg_restore_regions`) and `os::trim_memory()` push freed data and page-table
+  pages back onto `global 5` in O(1) per page without calling `memory.grow` until
+  the free list is empty, and `os::trim_memory()` returns `true`.
+- **Memory operations & host I/O:** Known-physical frame, control, and static
+  accesses remain direct `memory 0` instructions. General loads and stores check
+  `va >= 0` before translating via `pt[page_idx] << 16 | (va & 0xffff)` and
+  dispatching to cold byte-wise helpers when a multi-byte access straddles a
+  64 KiB page boundary. Bulk `copy`/`fill` chunk across contiguous page runs
+  using native `memory.copy`/`memory.fill`. Host I/O (`goose.write`,
+  `goose.abort`, `os::write_stdout`, `os::read_file`, etc.) is wrapped inside
+  the module (using Wasm 3.0 `return_call` on fast-path tail dispatches) with
+  zero host runner changes.
+
 The module defines fresh, zero-initialized memory. Static allocations retain
 their full logical size, but data segments contain only initialized nonzero
 spans, coalescing zero gaps of at most 16 bytes. At most 1,024 segments are

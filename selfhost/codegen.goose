@@ -114,6 +114,7 @@ struct CgModule {
     imp_hw_threads: i64 = -1, imp_thread_spawn: i64 = -1, imp_thread_wait: i64 = -1,
     imp_qput: i64 = -1, imp_qget: i64 = -1, imp_qpoll: i64 = -1, imp_qlimit: i64 = -1,
     packet_alloc: i64 = -1, worker_entry: i64 = -1, worker_region_fn: i64 = -1,
+    mmu_base: i64 = -1, mmu_shift: i64 = 0, mmu_max_pages: i64 = 0, mmu_err_region: i64 = 0, mmu_err_count: i64 = 0,
     last_abort_addr: i64 = -1, last_abort_len: i64 = -1, last_abort_id: i64 = -1,
 }
 // defers/abandons: stack heights the exit runs back down to (§§4.4, 6.6).
@@ -180,7 +181,7 @@ struct CgBody {
     abandons: CgAbandon[>..]&,
     // Where a call's effect check sends a nonlocal return in flight while
     // defer bodies or whole assignments are active (cg_block_into, cg_assign).
-    effect_landing: i64 = -1,
+    effect_landing: i64 = -1, mmu_base: i64 = -1,
     tu0: i32 = 0, tu1: i32 = 0, tu2: i32 = 0, tu3: i32 = 0, tu4: i32 = 0, sroa_used: i32 = 0,
     coro_spans: CgYieldSpan[>..] = [],
 }
@@ -443,6 +444,143 @@ inline fn cg_set(f: CgBody&, slot: i64) {
 var cg_wide: bool = false;
 // --wasm-region-stats: every region keeps its high-water mark.
 var cg_region_stats: bool = false;
+// --wasm-paged-stacks: 64 KiB software-MMU paged virtual data stacks.
+var cg_paged: bool = false;
+let MMU_LOAD8: i64 = 0;
+let MMU_LOAD16: i64 = 1;
+let MMU_LOAD32: i64 = 2;
+let MMU_LOAD64: i64 = 3;
+let MMU_STORE8: i64 = 4;
+let MMU_STORE16: i64 = 5;
+let MMU_STORE32: i64 = 6;
+let MMU_STORE64: i64 = 7;
+let MMU_LOAD16_SLOW: i64 = 8;
+let MMU_LOAD32_SLOW: i64 = 9;
+let MMU_LOAD64_SLOW: i64 = 10;
+let MMU_STORE16_SLOW: i64 = 11;
+let MMU_STORE32_SLOW: i64 = 12;
+let MMU_STORE64_SLOW: i64 = 13;
+let MMU_COPY: i64 = 14;
+let MMU_FILL: i64 = 15;
+let MMU_ALLOC_PAGE: i64 = 16;
+let MMU_SHRINK_DESC: i64 = 17;
+let MMU_OPEN: i64 = 18;
+let MMU_COMMIT: i64 = 19;
+let MMU_ENSURE_VA: i64 = 20;
+let MMU_RESTORE: i64 = 21;
+let MMU_TRIM: i64 = 22;
+let MMU_XLATE: i64 = 23;
+let MMU_WRITE: i64 = 24;
+let MMU_ABORT: i64 = 25;
+let MMU_LOAD128: i64 = 26;
+let MMU_STORE128: i64 = 27;
+let MMU_LOAD128_SLOW: i64 = 28;
+let MMU_STORE128_SLOW: i64 = 29;
+inline fn cg_mmu_helper_count() -> i64 { if cg_wide { return 30; } return 26; }
+fn cm_mem(f: CgBody&, opcode: i64, alignment: i64, offset: i64) {
+    if f.mmu_base < 0 { wb_mem(f.code, opcode, alignment, offset); return; }
+    if opcode >= 0x28 && opcode <= 0x35 {
+        wa_add(f.code, offset);
+        if opcode == 0x28 { wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD32); }
+        else if opcode == 0x29 { wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD64); }
+        else if opcode == 0x2a { wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD32); wb_byte(f.code, 0xbe); }
+        else if opcode == 0x2b { wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD64); wb_byte(f.code, 0xbf); }
+        else if opcode == 0x2c { wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD8); wb_byte(f.code, 0xc0); }
+        else if opcode == 0x2d { wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD8); }
+        else if opcode == 0x2e { wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD16); wb_byte(f.code, 0xc1); }
+        else if opcode == 0x2f { wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD16); }
+        else if opcode == 0x30 { wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD8); wb_byte(f.code, 0xc0); wb_byte(f.code, 0xac); }
+        else if opcode == 0x31 { wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD8); wb_byte(f.code, 0xad); }
+        else if opcode == 0x32 { wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD16); wb_byte(f.code, 0xc1); wb_byte(f.code, 0xac); }
+        else if opcode == 0x33 { wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD16); wb_byte(f.code, 0xad); }
+        else if opcode == 0x34 { wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD32); wb_byte(f.code, 0xac); }
+        else if opcode == 0x35 { wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD32); wb_byte(f.code, 0xad); }
+        return;
+    }
+    if offset != 0 {
+        var vt: i64 = 0x7f;
+        if opcode == 0x37 || opcode == 0x3c || opcode == 0x3d || opcode == 0x3e { vt = 0x7e; }
+        else if opcode == 0x38 { vt = 0x7d; }
+        else if opcode == 0x39 { vt = 0x7c; }
+        let tv = cg_save(f, vt); wa_add(f.code, offset); cg_get(f, tv);
+    }
+    if opcode == 0x36 { wb_op(f.code, 0x10, f.mmu_base + MMU_STORE32); }
+    else if opcode == 0x37 { wb_op(f.code, 0x10, f.mmu_base + MMU_STORE64); }
+    else if opcode == 0x38 { wb_byte(f.code, 0xbc); wb_op(f.code, 0x10, f.mmu_base + MMU_STORE32); }
+    else if opcode == 0x39 { wb_byte(f.code, 0xbd); wb_op(f.code, 0x10, f.mmu_base + MMU_STORE64); }
+    else if opcode == 0x3a { wb_op(f.code, 0x10, f.mmu_base + MMU_STORE8); }
+    else if opcode == 0x3b { wb_op(f.code, 0x10, f.mmu_base + MMU_STORE16); }
+    else if opcode == 0x3c { wb_byte(f.code, 0xa7); wb_op(f.code, 0x10, f.mmu_base + MMU_STORE8); }
+    else if opcode == 0x3d { wb_byte(f.code, 0xa7); wb_op(f.code, 0x10, f.mmu_base + MMU_STORE16); }
+    else if opcode == 0x3e { wb_byte(f.code, 0xa7); wb_op(f.code, 0x10, f.mmu_base + MMU_STORE32); }
+}
+fn cm_ws_load(f: CgBody&, offset: i64) {
+    if f.mmu_base < 0 { ws_load(f.code, offset); return; }
+    if cg_wide { wa_add(f.code, offset); wb_op(f.code, 0x10, f.mmu_base + MMU_LOAD128); return; }
+    cm_mem(f, 0x29, 3, offset);
+}
+fn cm_ws_store(f: CgBody&, offset: i64) {
+    if f.mmu_base < 0 { ws_store(f.code, offset); return; }
+    if cg_wide {
+        if offset != 0 { let tv = cg_save(f, 0x7b); wa_add(f.code, offset); cg_get(f, tv); }
+        wb_op(f.code, 0x10, f.mmu_base + MMU_STORE128); return;
+    }
+    cm_mem(f, 0x37, 3, offset);
+}
+fn cm_load_fixed(p: Program&, f: CgBody&, id: i64, offset: i64) -> bool {
+    if f.mmu_base < 0 { return cg_load_fixed(p, f.code, id, offset); }
+    if cg_aggregate(p, id) { wa_add(f.code, offset); return true; }
+    let kind = cg_type_kind(p, id);
+    if kind == TY_INT {
+        let bits = p.types[id].count;
+        if bits == 8 { var op = 0x2c; if cg_unsigned(p, id) { op = 0x2d; } cm_mem(f, op, 0, offset); return true; }
+        if bits == 16 { var op = 0x2e; if cg_unsigned(p, id) { op = 0x2f; } cm_mem(f, op, 1, offset); return true; }
+    }
+    let w = cg_wasm_type(p, id);
+    if kind == TY_BOOL { cm_mem(f, 0x2d, 0, offset); return true; }
+    if w == 0x7b { cm_ws_load(f, offset); return true; }
+    if w == 0x7f { cm_mem(f, 0x28, 2, offset); return true; }
+    if w == 0x7e { cm_mem(f, 0x29, 3, offset); return true; }
+    if w == 0x7d { cm_mem(f, 0x2a, 2, offset); return true; }
+    if w == 0x7c { cm_mem(f, 0x2b, 3, offset); return true; }
+    return false;
+}
+fn cm_store(p: Program&, f: CgBody&, id: i64, offset: i64) -> bool {
+    if f.mmu_base < 0 { return cg_store(p, f.code, id, offset); }
+    if cg_aggregate(p, id) || p.types[id].storage == 1 { return false; }
+    let kind = cg_type_kind(p, id);
+    if kind == TY_BOOL || kind == TY_INT && p.types[id].count == 8 { cm_mem(f, 0x3a, 0, offset); return true; }
+    if kind == TY_INT && p.types[id].count == 16 { cm_mem(f, 0x3b, 1, offset); return true; }
+    let w = cg_wasm_type(p, id);
+    if w == 0x7b { cm_ws_store(f, offset); return true; }
+    if w == 0x7f { cm_mem(f, 0x36, 2, offset); return true; }
+    if w == 0x7e { cm_mem(f, 0x37, 3, offset); return true; }
+    if w == 0x7d { cm_mem(f, 0x38, 2, offset); return true; }
+    if w == 0x7c { cm_mem(f, 0x39, 3, offset); return true; }
+    return false;
+}
+inline fn cm_copy(f: CgBody&) {
+    if f.mmu_base < 0 { wb_copy(f.code); return; }
+    wb_op(f.code, 0x10, f.mmu_base + MMU_COPY);
+}
+inline fn cm_fill(f: CgBody&) {
+    if f.mmu_base < 0 { wb_fill(f.code); return; }
+    wb_op(f.code, 0x10, f.mmu_base + MMU_FILL);
+}
+fn cm_store_count(f: CgBody&, bytes: i64, offset: i64) {
+    if f.mmu_base < 0 { wG_store_count(f.code, bytes, offset); return; }
+    if cg_wide {
+        if bytes == 1 { cm_mem(f, 0x3c, 0, offset); } else if bytes == 2 { cm_mem(f, 0x3d, 0, offset); }
+        else if bytes == 4 { cm_mem(f, 0x3e, 0, offset); } else { cm_mem(f, 0x37, 0, offset); }
+        return;
+    }
+    if bytes == 1 { cm_mem(f, 0x3a, 0, offset); } else if bytes == 2 { cm_mem(f, 0x3b, 0, offset); }
+    else if bytes == 4 { cm_mem(f, 0x36, 0, offset); } else { wb_byte(f.code, 0xad); cm_mem(f, 0x37, 0, offset); }
+}
+fn cg_region_va_limit(f: CgBody&, header: i64) {
+    cg_get(f, header); wc_load(f.code, 2);
+    if f.mmu_base >= 0 { wa_load(f.code, ww(3)); }
+}
 var cg_type_memos_frozen: bool = false;
 var cg_cur_allow_publications: bool = false;
 // The value type of an address, and of a slice.
@@ -1091,7 +1229,7 @@ recursive fn cg_convert_slow(p: Program&, m: CgModule&, f: CgBody&, from: i64, t
         let source = cg_save(f, wa()); let bytes = cg_enum_image_bytes(p, m, f, from, source, node);
         cg_get(f, bytes); wa_const(f.code, cg_size(p, to)); wa_op(f.code, 0x4b); cg_trap_if(p, m, f, node, "enum payload exceeds fixed envelope");
         let destination = cg_temporary(p, f, to); cg_get(f, destination); wb_i32(f.code, 0); wa_const(f.code, cg_size(p, to)); wb_fill(f.code);
-        cg_get(f, destination); cg_get(f, source); wc_load(f.code, 0); cg_get(f, bytes); wb_copy(f.code); cg_get(f, destination); return;
+        cg_get(f, destination); cg_get(f, source); wc_load(f.code, 0); cg_get(f, bytes); cm_copy(f); cg_get(f, destination); return;
     }
     if cg_type_kind(p, from) == TY_STRUCT && cg_type_kind(p, to) == TY_ENUM && p.types[from].pool >= 0 && p.types[p.types[from].pool].declaration == p.types[to].declaration {
         let source = cg_save(f, wa()); let destination = cg_temporary(p, f, to);
@@ -1176,27 +1314,27 @@ fn cg_length_load(p: Program&, f: CgBody&, id: i64) {
     // The count comes out address-sized.
     let bytes = cg_static_prefix(p, id);
     if cg_wide {
-        if bytes == 1 { wb_mem(f.code, 0x31, 0, 0); } else if bytes == 2 { wb_mem(f.code, 0x33, 0, 0); }
-        else if bytes == 4 { wb_mem(f.code, 0x35, 0, 0); } else { wb_mem(f.code, 0x29, 0, 0); }
+        if bytes == 1 { cm_mem(f, 0x31, 0, 0); } else if bytes == 2 { cm_mem(f, 0x33, 0, 0); }
+        else if bytes == 4 { cm_mem(f, 0x35, 0, 0); } else { cm_mem(f, 0x29, 0, 0); }
         return;
     }
-    if bytes == 1 { wb_mem(f.code, 0x2d, 0, 0); }
-    else if bytes == 2 { wb_mem(f.code, 0x2f, 0, 0); }
-    else if bytes == 4 { wb_mem(f.code, 0x28, 0, 0); }
-    else { wb_mem(f.code, 0x29, 0, 0); wb_byte(f.code, 0xa7); }
+    if bytes == 1 { cm_mem(f, 0x2d, 0, 0); }
+    else if bytes == 2 { cm_mem(f, 0x2f, 0, 0); }
+    else if bytes == 4 { cm_mem(f, 0x28, 0, 0); }
+    else { cm_mem(f, 0x29, 0, 0); wb_byte(f.code, 0xa7); }
 }
 fn cg_length_store(p: Program&, f: CgBody&, id: i64) {
     // Takes an address-sized count.
     let bytes = cg_static_prefix(p, id);
     if cg_wide {
-        if bytes == 1 { wb_mem(f.code, 0x3c, 0, 0); } else if bytes == 2 { wb_mem(f.code, 0x3d, 0, 0); }
-        else if bytes == 4 { wb_mem(f.code, 0x3e, 0, 0); } else { wb_mem(f.code, 0x37, 0, 0); }
+        if bytes == 1 { cm_mem(f, 0x3c, 0, 0); } else if bytes == 2 { cm_mem(f, 0x3d, 0, 0); }
+        else if bytes == 4 { cm_mem(f, 0x3e, 0, 0); } else { cm_mem(f, 0x37, 0, 0); }
         return;
     }
-    if bytes == 1 { wb_mem(f.code, 0x3a, 0, 0); }
-    else if bytes == 2 { wb_mem(f.code, 0x3b, 0, 0); }
-    else if bytes == 4 { wb_mem(f.code, 0x36, 0, 0); }
-    else { wb_byte(f.code, 0xad); wb_mem(f.code, 0x37, 0, 0); }
+    if bytes == 1 { cm_mem(f, 0x3a, 0, 0); }
+    else if bytes == 2 { cm_mem(f, 0x3b, 0, 0); }
+    else if bytes == 4 { cm_mem(f, 0x36, 0, 0); }
+    else { wb_byte(f.code, 0xad); cm_mem(f, 0x37, 0, 0); }
 }
 recursive fn cg_pack_view(p: Program&, m: CgModule&, f: CgBody&, id: i64, node: i64) {
     if cg_type_kind(p, id) == TY_SLICE {
@@ -1498,7 +1636,7 @@ recursive fn cg_address(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     cg_body_fail(p, f, node, "wasm: expression has no addressable storage");
 }
 fn cg_fixed_vectors(p: Program&, size: i64) -> bool {
-    return p.bundled_host && p.optimization >= 2 && !cg_wide && size >= 16 && size <= 256;
+    return p.bundled_host && p.optimization >= 2 && !cg_wide && !cg_paged && size >= 16 && size <= 256;
 }
 fn cg_vector_memory(f: CgBody&, opcode: i64, offset: i64) {
     wb_byte(f.code, 0xfd); wb_u(f.code, opcode);
@@ -1514,12 +1652,12 @@ fn cg_fixed_copy(p: Program&, m: CgModule&, f: CgBody&, into: i64, from: i64, si
     cg_get(f, into); cg_canonical_address(m, f, size);
     cg_get(f, from); cg_canonical_address(m, f, size);
     if p.optimization >= 2 {
-        if size == 1 { wb_mem(f.code, 0x2d, 0, 0); wb_mem(f.code, 0x3a, 0, 0); return; }
-        if size == 2 { wb_mem(f.code, 0x2f, 0, 0); wb_mem(f.code, 0x3b, 0, 0); return; }
-        if size == 4 { wb_mem(f.code, 0x28, 0, 0); wb_mem(f.code, 0x36, 0, 0); return; }
-        if size == 8 { wb_mem(f.code, 0x29, 0, 0); wb_mem(f.code, 0x37, 0, 0); return; }
+        if size == 1 { cm_mem(f, 0x2d, 0, 0); cm_mem(f, 0x3a, 0, 0); return; }
+        if size == 2 { cm_mem(f, 0x2f, 0, 0); cm_mem(f, 0x3b, 0, 0); return; }
+        if size == 4 { cm_mem(f, 0x28, 0, 0); cm_mem(f, 0x36, 0, 0); return; }
+        if size == 8 { cm_mem(f, 0x29, 0, 0); cm_mem(f, 0x37, 0, 0); return; }
     }
-    if !cg_fixed_vectors(p, size) { wa_const(f.code, size); wb_copy(f.code); return; }
+    if !cg_fixed_vectors(p, size) { wa_const(f.code, size); cm_copy(f); return; }
 
     let source = cg_save(f, wa()); let destination = cg_save(f, wa());
     let start = f.work.len; let chunks = (size + 15) / 16;
@@ -1540,19 +1678,19 @@ fn cg_fixed_copy(p: Program&, m: CgModule&, f: CgBody&, into: i64, from: i64, si
 // Takes the destination address from the stack.
 fn cg_clear_bytes(p: Program&, f: CgBody&, size: i64) {
     if p.optimization >= 2 {
-        if size == 1 { wb_i32(f.code, 0); wb_mem(f.code, 0x3a, 0, 0); return; }
-        if size == 2 { wb_i32(f.code, 0); wb_mem(f.code, 0x3b, 0, 0); return; }
-        if size == 4 { wb_i32(f.code, 0); wb_mem(f.code, 0x36, 0, 0); return; }
-        if size == 8 { wb_i64(f.code, 0); wb_mem(f.code, 0x37, 0, 0); return; }
+        if size == 1 { wb_i32(f.code, 0); cm_mem(f, 0x3a, 0, 0); return; }
+        if size == 2 { wb_i32(f.code, 0); cm_mem(f, 0x3b, 0, 0); return; }
+        if size == 4 { wb_i32(f.code, 0); cm_mem(f, 0x36, 0, 0); return; }
+        if size == 8 { wb_i64(f.code, 0); cm_mem(f, 0x37, 0, 0); return; }
         if size == 12 {
             let dst = cg_tee(f, wa());
-            wb_i64(f.code, 0); wb_mem(f.code, 0x37, 0, 4);
-            cg_get(f, dst); wb_i32(f.code, 0); wb_mem(f.code, 0x36, 0, 0);
+            wb_i64(f.code, 0); cm_mem(f, 0x37, 0, 4);
+            cg_get(f, dst); wb_i32(f.code, 0); cm_mem(f, 0x36, 0, 0);
             return;
         }
     }
     if !cg_fixed_vectors(p, size) {
-        wb_i32(f.code, 0); wa_const(f.code, size); wb_fill(f.code); return;
+        wb_i32(f.code, 0); wa_const(f.code, size); cm_fill(f); return;
     }
     let destination = cg_save(f, wa());
     var chunk = (size + 15) / 16;
@@ -1591,7 +1729,7 @@ recursive fn cg_copy_ex(p: Program&, m: CgModule&, f: CgBody&, id: i64, destinat
     if cg_owner(p, id) {
         if p.types[id].array_kind == A_LIMITED { cg_copy_runtime_limited(p, m, f, id, into, from, node); return; }
         cg_get(f, from); cg_pack_view(p, m, f, id, node); cg_array_from_view(p, m, f, id, node);
-        let snapshot = cg_save(f, wa()); cg_get(f, into); cg_get(f, snapshot); wa_const(f.code, wc_bytes()); wb_copy(f.code); return;
+        let snapshot = cg_save(f, wa()); cg_get(f, into); cg_get(f, snapshot); wa_const(f.code, wc_bytes()); cm_copy(f); return;
     }
 
     if cg_enum_image(p, id) { cg_enum_from_value(p, m, f, id, into, id, from, node); return; }
@@ -1599,7 +1737,7 @@ recursive fn cg_copy_ex(p: Program&, m: CgModule&, f: CgBody&, id: i64, destinat
     if cg_record_image(p, id) { cg_copy_record_image(p, m, f, id, into, from, node); return; }
     // Fixed records and arrays are packed. Their checked offsets include all
     // explicit padding. Copy the complete image before repairing owner fields.
-    cg_get(f, into); cg_get(f, from); wa_const(f.code, cg_size(p, id)); wb_copy(f.code);
+    cg_get(f, into); cg_get(f, from); wa_const(f.code, cg_size(p, id)); cm_copy(f);
     if cg_type_kind(p, id) == TY_STRUCT {
         let declaration = p.types[id].declaration;
         var field = p.nodes[declaration].first;
@@ -1628,7 +1766,7 @@ recursive fn cg_write_value_ex(p: Program&, m: CgModule&, f: CgBody&, id: i64, d
     if cg_relative_type(p, id) { cg_write_relative(p, m, f, id, destination, value, node); return; }
     cg_get(f, destination); if resolve_dest { cg_resolve_pointer(m, f); } cg_canonical_address(m, f, cg_size(p, id)); cg_get(f, value);
     var storage = id; if p.types[id].kind == TY_INT && p.types[id].storage == 1 { storage = TYPE_I64; }
-    if !cg_store(p, f.code, storage, 0) { cg_body_fail(p, f, node, "wasm: unsupported stored value type"); }
+    if !cm_store(p, f, storage, 0) { cg_body_fail(p, f, node, "wasm: unsupported stored value type"); }
 }
 recursive fn cg_write_value(p: Program&, m: CgModule&, f: CgBody&, id: i64, destination: i64, node: i64) {
     cg_write_value_ex(p, m, f, id, destination, node, true);
@@ -2576,7 +2714,7 @@ fn cg_try_wide_load(p: Program&, m: CgModule&, f: CgBody&, node: i64, id: i64) -
     if idx_loc >= 0 { cg_get(f, idx_loc); wa_wrap(f.code); wa_op(f.code, 0x6a); }
     else if min_off > 0 { wa_add(f.code, min_off); }
     if count == 2 {
-        wb_mem(f.code, 0x2f, 0, 0);
+        cm_mem(f, 0x2f, 0, 0);
         if is_be {
             let x = cg_save(f, 0x7f);
             cg_get(f, x); wb_i32(f.code, 255); wb_byte(f.code, 0x71); wb_i32(f.code, 8); wb_byte(f.code, 0x74);
@@ -2585,7 +2723,7 @@ fn cg_try_wide_load(p: Program&, m: CgModule&, f: CgBody&, node: i64, id: i64) -
         if max_bits == 64 { wb_byte(f.code, 0xad); }
         else if id == TYPE_I16 { cg_normalize(p, f.code, id); }
     } else if count == 4 {
-        wb_mem(f.code, 0x28, 0, 0);
+        cm_mem(f, 0x28, 0, 0);
         if is_be {
             let x = cg_save(f, 0x7f);
             cg_get(f, x); wb_i32(f.code, 16711935); wb_byte(f.code, 0x71); wb_i32(f.code, 24); wb_byte(f.code, 0x77);
@@ -2594,7 +2732,7 @@ fn cg_try_wide_load(p: Program&, m: CgModule&, f: CgBody&, node: i64, id: i64) -
         }
         if max_bits == 64 { wb_byte(f.code, 0xad); }
     } else {
-        wb_mem(f.code, 0x29, 0, 0);
+        cm_mem(f, 0x29, 0, 0);
         if is_be {
             let x0 = cg_save(f, 0x7e);
             cg_get(f, x0); wb_i64(f.code, 71777214294589695); wb_byte(f.code, 0x83); wb_i64(f.code, 8); wb_byte(f.code, 0x86);
@@ -3166,7 +3304,7 @@ fn cg_sroa_load_from_addr(p: Program&, f: CgBody&, id: i64, addr_local: i64, bas
         let fn_n: const Node& = p.nodes[field];
         if (fn_n.flags & F_PAD) == 0 {
             cg_get(f, addr_local);
-            cg_load_fixed(p, f.code, fn_n.type_id, fn_n.integer);
+            cm_load_fixed(p, f, fn_n.type_id, fn_n.integer);
             cg_set(f, base_local + fi);
             fi += 1;
         }
@@ -3179,7 +3317,7 @@ fn cg_sroa_store_to_addr(p: Program&, f: CgBody&, id: i64, base_local: i64, addr
     if last >= 0 {
         let n: const Node& = p.nodes[last];
         cg_get(f, addr_local); cg_get(f, base_local + index);
-        cg_store(p, f.code, n.type_id, n.integer);
+        cm_store(p, f, n.type_id, n.integer);
     }
     var fi: i64 = 0;
     var field = p.types[id].first;
@@ -3188,7 +3326,7 @@ fn cg_sroa_store_to_addr(p: Program&, f: CgBody&, id: i64, base_local: i64, addr
         if (fn_n.flags & F_PAD) == 0 {
             cg_get(f, addr_local);
             cg_get(f, base_local + fi);
-            cg_store(p, f.code, fn_n.type_id, fn_n.integer);
+            cm_store(p, f, fn_n.type_id, fn_n.integer);
             fi += 1;
         }
         field = fn_n.next;
@@ -3474,7 +3612,7 @@ fn cg_record_commit(p: Program&, f: CgBody&, node: i64, id: i64, mark: i64, dst:
         let ft = fn_n.type_id;
         if cg_local_slot_type(p, ft) {
             cg_get(f, dst); cg_get(f, loc);
-            cg_store(p, f.code, ft, fn_n.integer);
+            cm_store(p, f, ft, fn_n.integer);
         } else {
             var fdst = dst;
             if fn_n.integer > 0 { cg_get(f, dst); wa_add(f.code, fn_n.integer); fdst = cg_save(f, wa()); }
@@ -3539,6 +3677,186 @@ recursive fn cg_call_indirect_emit(p: Program&, m: CgModule&, f: CgBody&, node: 
     cg_get(f, closure); wb_byte(f.code, 0xa7);
     if cg_raw_value(f, node) { wa_from_i32(f.code); wa_const(f.code, 4); wa_op(f.code, 0x6c); cg_address_const(m, f, cg_elements_table(m)); wa_op(f.code, 0x6a); wb_mem(f.code, 0x28, 0, 0); }
     cg_indirect_call(m, f, args, returns, node);
+}
+fn cg_call_host_extern_paged(p: Program&, m: CgModule&, f: CgBody&, node: i64, function: i64, target: i64,
+                             split: bool, res0: i64, result_count: i64, type_id: i64, variant_plans: i64) -> bool {
+    let n: const Node& = p.nodes[node];
+    let ename = external_name(p, function);
+    // Fast streaming path for stdout/stderr: zero-copy 64 KiB page chunks!
+    if (same_bytes(ename, "gs_os_write_stdout") || same_bytes(ename, "gs_os_write_stderr")) &&
+       result_count == 0 && p.nodes[function].first >= 0 && p.nodes[p.nodes[function].first].next < 0 &&
+       n.first >= 0 && p.nodes[n.first].next < 0 {
+        let pid = p.nodes[p.nodes[function].first].type_id;
+        if cg_type_kind(p, pid) == TY_SLICE && p.types[pid].element == TYPE_U8 {
+            cg_to(p, m, f, n.first, pid);
+            if cg_diverges(p, n.first) { return true; }
+            let view = cg_save(f, ws());
+            cg_get(f, view); ws_ptr(f.code); let ptr = cg_save(f, wa());
+            cg_get(f, view); ws_len(f.code); let cnt = cg_save(f, wa());
+            cg_get(f, ptr); wa_const(f.code, 0); wa_op(f.code, 0x4e); cg_begin(f, 0x04, 0x40);
+            if split { cg_get(f, ptr); cg_get(f, cnt); wa_extend(f.code); } else { cg_get(f, view); }
+            wb_op(f.code, 0x10, target);
+            cg_control(f, 0x05);
+            cg_get(f, cnt); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
+            let again = cg_begin(f, 0x03, 0x40);
+            cg_get(f, ptr); wa_const(f.code, 65535); wa_op(f.code, 0x71); let off = cg_save(f, wa());
+            wa_const(f.code, 65536); cg_get(f, off); wa_op(f.code, 0x6b); let avail = cg_save(f, wa());
+            cg_get(f, cnt); cg_get(f, avail); cg_get(f, cnt); cg_get(f, avail); wa_op(f.code, 0x49); wb_byte(f.code, 0x1b); let chunk = cg_save(f, wa());
+            cg_get(f, ptr); wb_op(f.code, 0x10, f.mmu_base + MMU_XLATE);
+            if split { cg_get(f, chunk); wa_extend(f.code); }
+            else { wa_extend(f.code); cg_get(f, chunk); wa_extend(f.code); ws_pack(f); }
+            wb_op(f.code, 0x10, target);
+            cg_get(f, ptr); cg_get(f, chunk); wa_op(f.code, 0x6a); cg_set(f, ptr);
+            cg_get(f, cnt); cg_get(f, chunk); wa_op(f.code, 0x6b); cg_set(f, cnt);
+            cg_get(f, cnt); wa_truth(f.code); cg_branch(p, f, again, true);
+            cg_end(f); cg_end(f); cg_end(f);
+            return true;
+        }
+    }
+    var has_mem_param = false;
+    var param = p.nodes[function].first;
+    while param >= 0 {
+        let pk = cg_type_kind(p, p.nodes[param].type_id);
+        if pk == TY_SLICE || pk == TY_REF { has_mem_param = true; break; }
+        param = p.nodes[param].next;
+    }
+    if !has_mem_param { return false; }
+
+    cg_ensure_frame(f);
+    wb_op(f.code, 0x23, 0); let scratch_sp = cg_save(f, wa());
+    var arg_locals: i64[16] = [-1; 16];
+    var arg_count: i64 = 0;
+    var wb_orig: i64[8] = [-1; 8];
+    var wb_buf: i64[8] = [-1; 8];
+    var wb_len: i64[8] = [-1; 8];
+    var wb_cnt: i64 = 0;
+    var has_byte_builder = false;
+
+    param = p.nodes[function].first;
+    var arg = n.first;
+    while param >= 0 && arg >= 0 {
+        let id = p.nodes[param].type_id;
+        let pk = cg_type_kind(p, id);
+        if pk == TY_SLICE {
+            cg_to(p, m, f, arg, id);
+            if cg_diverges(p, arg) { return true; }
+            let view = cg_save(f, ws());
+            cg_get(f, view); ws_ptr(f.code); let ptr = cg_save(f, wa());
+            cg_get(f, view); ws_count(f.code); let cnt = cg_save(f, 0x7e);
+            let esz = cg_size(p, p.types[id].element);
+            let p_ptr = cg_temp_local(f, wa());
+            let mut_slice = (p.types[id].flags & TF_CONST) == 0;
+            var stage_buf = -1; var stage_bytes = -1;
+            if mut_slice {
+                wa_const(f.code, 0); stage_buf = cg_save(f, wa());
+                wa_const(f.code, 0); stage_bytes = cg_save(f, wa());
+            }
+            cg_get(f, ptr); wa_const(f.code, 0); wa_op(f.code, 0x4e); cg_begin(f, 0x04, 0x40);
+            cg_get(f, ptr); cg_set(f, p_ptr);
+            cg_control(f, 0x05);
+            cg_get(f, cnt); wb_byte(f.code, 0x50); cg_begin(f, 0x04, 0x40);
+            wa_const(f.code, 0); cg_set(f, p_ptr);
+            cg_control(f, 0x05);
+            cg_get(f, cnt); if esz != 1 { wb_i64(f.code, esz); wb_byte(f.code, 0x7e); } let b64 = cg_save(f, 0x7e);
+            cg_get(f, b64); wa_const(f.code, 65536); cg_get(f, ptr); wa_const(f.code, 65535); wa_op(f.code, 0x71); wa_op(f.code, 0x6b); wa_extend(f.code); wb_byte(f.code, 0x58);
+            cg_begin(f, 0x04, 0x40);
+            cg_get(f, ptr); wb_op(f.code, 0x10, f.mmu_base + MMU_XLATE); cg_set(f, p_ptr);
+            cg_control(f, 0x05);
+            cg_get(f, b64); wa_wrap(f.code); let bwa = cg_save(f, wa());
+            let saved_sc = f.scratch; f.scratch = true;
+            cg_get(f, bwa); cg_allocate(p, m, f, node); let buf = cg_save(f, wa());
+            f.scratch = saved_sc;
+            cg_get(f, buf); cg_get(f, ptr); cg_get(f, bwa); wb_op(f.code, 0x10, f.mmu_base + MMU_COPY);
+            cg_get(f, buf); cg_set(f, p_ptr);
+            if mut_slice {
+                cg_get(f, buf); cg_set(f, stage_buf);
+                cg_get(f, bwa); cg_set(f, stage_bytes);
+            }
+            cg_end(f); cg_end(f); cg_end(f);
+            if mut_slice && wb_cnt < 8 {
+                wb_orig[wb_cnt] = ptr; wb_buf[wb_cnt] = stage_buf; wb_len[wb_cnt] = stage_bytes; wb_cnt += 1;
+            }
+            if split {
+                if arg_count + 2 <= 16 { arg_locals[arg_count] = p_ptr; arg_locals[arg_count + 1] = cnt; arg_count += 2; }
+            } else {
+                cg_get(f, p_ptr); wa_extend(f.code); cg_get(f, cnt); ws_pack(f);
+                let packed = cg_save(f, ws());
+                if arg_count < 16 { arg_locals[arg_count] = packed; arg_count += 1; }
+            }
+        } else if pk == TY_REF {
+            cg_to(p, m, f, arg, id);
+            if cg_diverges(p, arg) { return true; }
+            let ptr = cg_save(f, wa());
+            let elem = p.types[id].element;
+            if cg_owner(p, elem) {
+                has_byte_builder = true;
+                if arg_count < 16 { arg_locals[arg_count] = ptr; arg_count += 1; }
+            } else {
+                let sz = cg_size(p, elem);
+                let p_ptr = cg_temp_local(f, wa());
+                let mut_ref = (p.types[id].flags & TF_CONST) == 0;
+                var stage_buf = -1; var stage_bytes = -1;
+                if mut_ref {
+                    wa_const(f.code, 0); stage_buf = cg_save(f, wa());
+                    wa_const(f.code, sz); stage_bytes = cg_save(f, wa());
+                }
+                cg_get(f, ptr); wa_const(f.code, 0); wa_op(f.code, 0x4e); cg_begin(f, 0x04, 0x40);
+                cg_get(f, ptr); cg_set(f, p_ptr);
+                cg_control(f, 0x05);
+                wa_const(f.code, sz); wa_const(f.code, 65536); cg_get(f, ptr); wa_const(f.code, 65535); wa_op(f.code, 0x71); wa_op(f.code, 0x6b); wa_op(f.code, 0x4d);
+                cg_begin(f, 0x04, 0x40);
+                cg_get(f, ptr); wb_op(f.code, 0x10, f.mmu_base + MMU_XLATE); cg_set(f, p_ptr);
+                cg_control(f, 0x05);
+                let saved_sc = f.scratch; f.scratch = true;
+                wa_const(f.code, sz); cg_allocate(p, m, f, node); let buf = cg_save(f, wa());
+                f.scratch = saved_sc;
+                cg_get(f, buf); cg_get(f, ptr); wa_const(f.code, sz); wb_op(f.code, 0x10, f.mmu_base + MMU_COPY);
+                cg_get(f, buf); cg_set(f, p_ptr);
+                if mut_ref { cg_get(f, buf); cg_set(f, stage_buf); }
+                cg_end(f); cg_end(f);
+                if mut_ref && wb_cnt < 8 {
+                    wb_orig[wb_cnt] = ptr; wb_buf[wb_cnt] = stage_buf; wb_len[wb_cnt] = stage_bytes; wb_cnt += 1;
+                }
+                if arg_count < 16 { arg_locals[arg_count] = p_ptr; arg_count += 1; }
+            }
+        } else {
+            cg_to(p, m, f, arg, id);
+            if cg_diverges(p, arg) { return true; }
+            let sv = cg_save(f, cg_wasm_type(p, id));
+            if arg_count < 16 { arg_locals[arg_count] = sv; arg_count += 1; }
+        }
+        param = p.nodes[param].next; arg = p.nodes[arg].next;
+    }
+    for ai in 0..arg_count { cg_get(f, arg_locals[ai]); }
+    wb_op(f.code, 0x10, target);
+    var res_loc = -1;
+    if result_count == 1 {
+        if cg_type_kind(p, res0) == TY_BOOL { wb_i32(f.code, 255); wb_byte(f.code, 0x71); }
+        else if cg_type_kind(p, res0) == TY_INT && p.types[res0].count < 32 { cg_normalize(p, f.code, res0); }
+        res_loc = cg_save(f, cg_wasm_type(p, res0));
+    }
+    if has_byte_builder {
+        wb_op(f.code, 0x23, 9); wa_const(f.code, ww(3)); wa_op(f.code, 0x6b); let io = cg_save(f, wa());
+        cg_get(f, io); wa_load(f.code, ww(2)); let iolen = cg_save(f, wa());
+        cg_get(f, iolen); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
+        cg_get(f, io); wa_load(f.code, 0); cg_get(f, io); wa_load(f.code, ww(1)); cg_get(f, iolen);
+        wb_op(f.code, 0x10, f.mmu_base + MMU_COPY);
+        cg_get(f, io); wa_const(f.code, 0); wa_store(f.code, ww(2));
+        cg_end(f);
+    }
+    for wi in 0..wb_cnt {
+        cg_get(f, wb_buf[wi]); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
+        cg_get(f, wb_orig[wi]); cg_get(f, wb_buf[wi]); cg_get(f, wb_len[wi]);
+        wb_op(f.code, 0x10, f.mmu_base + MMU_COPY);
+        cg_end(f);
+    }
+    cg_get(f, scratch_sp); wb_op(f.code, 0x24, 0);
+    if res_loc >= 0 {
+        cg_get(f, res_loc);
+        if type_id != res0 && !cg_diverges(p, node) { cg_convert(p, m, f, res0, type_id, node); }
+    }
+    if result_count > 1 { f.work.resize(variant_plans); }
+    return true;
 }
 recursive fn cg_call(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     let n: const Node& = p.nodes[node]; let type_id = cg_emit_type(p, node);
@@ -3606,6 +3924,13 @@ recursive fn cg_call(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     // (cg_make_signature): a v128 cannot cross to the host. Internal Wasm
     // slice-pool externs keep slices packed as ws().
     let split = cg_wide && function >= 0 && (p.nodes[function].flags & F_EXTERN) != 0 && !location_extern(p, function);
+    if f.mmu_base >= 0 && function >= 0 && (p.nodes[function].flags & F_EXTERN) != 0 && !location_extern(p, function) && cg_intrinsic(p, function) == 0 && cg_spc_target(p, m, function) < 0 {
+        var ext_target = -1;
+        for item, i in m.imports { if item.symbol == n.symbol { ext_target = i; } }
+        if ext_target >= 0 && cg_call_host_extern_paged(p, m, f, node, function, ext_target, split, res0, result_count, type_id, variant_plans) {
+            return;
+        }
+    }
     var wb_syms: i32[8] = [-1; 8];
     var wb_offs: i32[8] = [-1; 8];
     var wb_count: i64 = 0;
@@ -3708,7 +4033,10 @@ recursive fn cg_call(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     if function >= 0 {
         let opcode = cg_intrinsic(p, function);
         if opcode != 0 {
-            if opcode == CG_CONST_TRUE { wb_i32(f.code, 1); }
+            if opcode == CG_CONST_TRUE {
+                if f.mmu_base >= 0 { wb_op(f.code, 0x10, f.mmu_base + MMU_TRIM); }
+                else { wb_i32(f.code, 1); }
+            }
             else if opcode == CG_BSWAP16 {
                 let x = cg_save(f, 0x7f);
                 cg_get(f, x); wb_i32(f.code, 255); wb_byte(f.code, 0x71); wb_i32(f.code, 8); wb_byte(f.code, 0x74);
@@ -3734,7 +4062,7 @@ recursive fn cg_call(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
                 if lo_ptr >= 0 {
                     cg_get(f, lo_ptr); cg_resolve_pointer(m, f);
                     cg_get(f, a); cg_get(f, b); wb_byte(f.code, 0x7e);
-                    wb_mem(f.code, 0x37, 0, 0);
+                    cm_mem(f, 0x37, 0, 0);
                 }
                 cg_get(f, a); wb_i64(f.code, 4294967295); wb_byte(f.code, 0x83); let a0 = cg_save(f, 0x7e);
                 cg_get(f, a); wb_i64(f.code, 32); wb_byte(f.code, 0x88); let a1 = cg_save(f, 0x7e);
@@ -3760,7 +4088,7 @@ recursive fn cg_call(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
                 cg_get(f, s); cg_get(f, a); wb_byte(f.code, 0x54);
                 cg_get(f, t); cg_get(f, s); wb_byte(f.code, 0x54);
                 wb_byte(f.code, 0x72); wb_byte(f.code, 0xad);
-                wb_mem(f.code, 0x37, 0, 0);
+                cm_mem(f, 0x37, 0, 0);
                 cg_get(f, t);
             } else if opcode == CG_SUB_BORROW {
                 let k_ptr = cg_save(f, wa()); let c = cg_save(f, 0x7e); let b = cg_save(f, 0x7e); let a = cg_save(f, 0x7e);
@@ -3770,7 +4098,7 @@ recursive fn cg_call(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
                 cg_get(f, a); cg_get(f, b); wb_byte(f.code, 0x54);
                 cg_get(f, d); cg_get(f, c); wb_byte(f.code, 0x54);
                 wb_byte(f.code, 0x72); wb_byte(f.code, 0xad);
-                wb_mem(f.code, 0x37, 0, 0);
+                cm_mem(f, 0x37, 0, 0);
                 cg_get(f, d); cg_get(f, c); wb_byte(f.code, 0x7d);
             } else { if (opcode & CG_WRAP_COUNT) != 0 { wb_byte(f.code, 0xa7); } wb_byte(f.code, opcode & 255); }
         } else {
@@ -3973,7 +4301,7 @@ recursive fn cg_record_fields(p: Program&, m: CgModule&, f: CgBody&, id: i64, de
     var payload_offset = 0;
     if cg_type_kind(p, id) == TY_ENUM && n.symbol >= 0 {
         cg_get(f, destination); wb_i32(f.code, p.nodes[n.symbol].integer);
-        if p.types[id].length_storage == 2 { wb_mem(f.code, 0x3b, 0, 0); } else { wb_mem(f.code, 0x3a, 0, 0); }
+        if p.types[id].length_storage == 2 { cm_mem(f, 0x3b, 0, 0); } else { cm_mem(f, 0x3a, 0, 0); }
         payload_offset = p.types[id].length_storage;
     }
     let fold_base = (unforwarded || p.optimization >= 2 && m.safe_refs && m.resolver < 0) && m.prefix_helper < 0 && !cg_record_image(p, id);
@@ -3994,7 +4322,7 @@ recursive fn cg_record_fields(p: Program&, m: CgModule&, f: CgBody&, id: i64, de
             else if captured >= 0 { cg_get(f, cg_literal_saved(p, f, captured, initializer)); }
             else { cg_to(p, m, f, initializer, field_type); }
             if cg_diverges(p, initializer) { return; }
-            if !cg_store(p, f.code, field_type, offset) { cg_body_fail(p, f, binding, "wasm: unsupported stored value type"); }
+            if !cm_store(p, f, field_type, offset) { cg_body_fail(p, f, binding, "wasm: unsupported stored value type"); }
         } else {
             cg_get(f, destination); wa_add(f.code, offset); let address = cg_save(f, wa());
             if initializer >= 0 {
@@ -4319,7 +4647,7 @@ recursive fn cg_set_values(p: Program&, m: CgModule&, f: CgBody&, first: i64, ty
         if cg_aggregate(p, id) {
             let source = cg_save(f, wa()); let snapshot = cg_temporary(p, f, id);
             if cg_named_owner(p, f, item, id) {
-                cg_get(f, snapshot); cg_get(f, source); wa_const(f.code, cg_size(p, id)); wb_copy(f.code);
+                cg_get(f, snapshot); cg_get(f, source); wa_const(f.code, cg_size(p, id)); cm_copy(f);
             } else { cg_copy(p, m, f, id, snapshot, source, item); }
             cg_get(f, snapshot);
         }
@@ -4424,7 +4752,7 @@ recursive fn cg_emit_return(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
         let id = cg_result_at(p, target_type, ordinal); offset = cg_align(offset, 8);
         if cg_fixed_relative(p, id) { offset += cg_size(p, id); continue; }
         cg_get(f, frame); wa_const(f.code, offset); wa_op(f.code, 0x6a); let destination = cg_save(f, wa());
-        if f.work[attempt_mark + ordinal * 2] >= 0 { cg_get(f, destination); cg_get(f, f.work[attempt_mark + ordinal * 2]); wa_const(f.code, cg_size(p, id)); wb_copy(f.code); }
+        if f.work[attempt_mark + ordinal * 2] >= 0 { cg_get(f, destination); cg_get(f, f.work[attempt_mark + ordinal * 2]); wa_const(f.code, cg_size(p, id)); cm_copy(f); }
         else { cg_get(f, first_slot + ordinal); cg_write_value(p, m, f, id, destination, node); }
         offset += cg_size(p, id);
     }
@@ -4460,9 +4788,9 @@ recursive fn cg_region_limited_assignment(p: Program&, m: CgModule&, f: CgBody&,
         cg_get(f, end); cg_get(f, source_base); wa_op(f.code, 0x6b); bytes = cg_save(f, wa());
     } else { cg_get(f, count); wa_const(f.code, cg_size(p, element)); wa_op(f.code, 0x6c); bytes = cg_save(f, wa()); }
     cg_get(f, base); wa_extend(f.code); cg_get(f, bytes); wa_extend(f.code); wb_byte(f.code, 0x7c); let end = cg_save(f, 0x7e);
-    cg_get(f, end); cg_get(f, header); wc_load(f.code, 2); wa_extend(f.code); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "array image exceeds data region");
+    cg_get(f, end); cg_region_va_limit(f, header); wa_extend(f.code); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "array image exceeds data region");
     cg_get(f, end); wa_wrap(f.code); let copied_end = cg_save(f, wa()); cg_ensure_memory(p, m, f, copied_end, node);
-    cg_get(f, base); cg_get(f, source_base); cg_get(f, bytes); wb_copy(f.code); cg_owner_set_length(p, m, f, header, count, node);
+    cg_get(f, base); cg_get(f, source_base); cg_get(f, bytes); cm_copy(f); cg_owner_set_length(p, m, f, header, count, node);
     if cg_encoded_scalar(p, element) { cg_region_publish(f, header, copied_end); }
     else { cg_get(f, base); cg_get(f, capacity); wa_const(f.code, cg_size(p, element)); wa_op(f.code, 0x6c); wa_op(f.code, 0x6a); let top = cg_save(f, wa()); cg_region_publish(f, header, top); }
 }
@@ -4532,11 +4860,11 @@ recursive fn cg_assign(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
             cg_get(f, rhs_val); cg_pack_view(p, m, f, lhs_ty, node); let view = cg_save(f, ws());
             cg_get(f, view); ws_len(f.code); let count = cg_save(f, wa());
             cg_get(f, count); cg_owner_read_capacity(p, m, f, addr); wa_op(f.code, 0x4b); cg_trap_if(p, m, f, node, "limited array capacity exceeded");
-            cg_owner_read_base(p, m, f, addr, node); cg_get(f, view); ws_ptr(f.code); cg_get(f, count); wa_const(f.code, cg_size(p, p.types[lhs_ty].element)); wa_op(f.code, 0x6c); wb_copy(f.code);
+            cg_owner_read_base(p, m, f, addr, node); cg_get(f, view); ws_ptr(f.code); cg_get(f, count); wa_const(f.code, cg_size(p, p.types[lhs_ty].element)); wa_op(f.code, 0x6c); cm_copy(f);
             cg_owner_set_length(p, m, f, addr, count, node); return;
         }
         if n.integer != T_ASSIGN && n.integer != T_DOTASSIGN {
-            if moff > 0 { cg_get(f, addr); cg_load_fixed(p, f.code, lhs_ty, moff); }
+            if moff > 0 { cg_get(f, addr); cm_load_fixed(p, f, lhs_ty, moff); }
             else { cg_get(f, addr); cg_load_ex(p, m, f, lhs_ty, 0, !unforward); }
             cg_get(f, rhs_val);
             cg_numeric(p, m, f, cg_assignment_operator(n.integer), lhs_ty, node);
@@ -4546,17 +4874,16 @@ recursive fn cg_assign(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
         if moff > 0 {
             let sv = cg_save(f, cg_wasm_type(p, lhs_ty));
             cg_get(f, addr); cg_get(f, sv);
-            if !cg_store(p, f.code, lhs_ty, moff) { cg_body_fail(p, f, node, "wasm: unsupported stored value type"); }
+            if !cm_store(p, f, lhs_ty, moff) { cg_body_fail(p, f, node, "wasm: unsupported stored value type"); }
         } else {
             cg_write_value_ex(p, m, f, lhs_ty, addr, node, !unforward);
         }
         return;
     }
-    var address = -1; var member_offset = -1; var dest_unforwarded = false;
+    var address = -1; var member_offset = -1; var dest_unforwarded = false; var direct_frame = false;
     if !value {
         if cg_type_kind(p, id) == TY_REF && n.integer != T_DOTASSIGN { cg_expr(p, m, f, n.left); id = p.types[id].element; address = cg_save(f, wa()); }
         else {
-            var direct_frame = false;
             if m.resolver < 0 && m.prefix_helper < 0 && id >= 0 && !cg_aggregate(p, id) && !cg_relative_type(p, id) && p.types[id].storage == 0 {
                 if symbol >= 0 && (p.symbols[symbol].flags & S_GLOBAL) == 0 && f.slots[cg_slot_at(f, symbol)].frame_offset != -1 {
                     let off = cg_slot_frame_offset(p, f, symbol);
@@ -4621,7 +4948,7 @@ recursive fn cg_assign(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
         cg_expr(p, m, f, n.right); cg_pack_view(p, m, f, p.nodes[n.right].type_id, node); let view = cg_save(f, ws());
         cg_get(f, view); ws_len(f.code); let count = cg_save(f, wa());
         cg_get(f, count); cg_owner_read_capacity(p, m, f, address); wa_op(f.code, 0x4b); cg_trap_if(p, m, f, node, "limited array capacity exceeded");
-        cg_owner_read_base(p, m, f, address, node); cg_get(f, view); ws_ptr(f.code); cg_get(f, count); wa_const(f.code, cg_size(p, p.types[id].element)); wa_op(f.code, 0x6c); wb_copy(f.code);
+        cg_owner_read_base(p, m, f, address, node); cg_get(f, view); ws_ptr(f.code); cg_get(f, count); wa_const(f.code, cg_size(p, p.types[id].element)); wa_op(f.code, 0x6c); cm_copy(f);
         cg_owner_set_length(p, m, f, address, count, node); return;
     }
     if !value && n.integer == T_ASSIGN && m.resolver < 0 && m.prefix_helper < 0 && cg_plain_fixed_aggregate(p, id) &&
@@ -4654,7 +4981,7 @@ recursive fn cg_assign(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     }
     if n.integer != T_ASSIGN && n.integer != T_DOTASSIGN {
         if value { cg_get(f, value_local); }
-        else if member_offset > 0 { cg_get(f, address); cg_load_fixed(p, f.code, id, member_offset); }
+        else if member_offset > 0 { cg_get(f, address); if direct_frame { cg_load_fixed(p, f.code, id, member_offset); } else { cm_load_fixed(p, f, id, member_offset); } }
         else { cg_get(f, address); cg_load_ex(p, m, f, id, 0, !dest_unforwarded); }
         let assign_op = cg_assignment_operator(n.integer);
         var const_div: i64 = 0;
@@ -4691,7 +5018,8 @@ recursive fn cg_assign(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     else if member_offset > 0 {
         let stored_val = cg_save(f, cg_wasm_type(p, id));
         cg_get(f, address); cg_get(f, stored_val);
-        if !cg_store(p, f.code, id, member_offset) { cg_body_fail(p, f, node, "wasm: unsupported stored value type"); }
+        let ok = if direct_frame { cg_store(p, f.code, id, member_offset) } else { cm_store(p, f, id, member_offset) };
+        if !ok { cg_body_fail(p, f, node, "wasm: unsupported stored value type"); }
     } else { cg_write_value_ex(p, m, f, id, address, node, !dest_unforwarded); }
 }
 // The byte offset of a control word a caller names by its narrow offset (0 or
@@ -4779,7 +5107,8 @@ fn cg_restore_regions(f: CgBody&, mark: i64) {
         let start = wb_code_len(f.code);
         f.code.last_set_local = -1;
         cg_get(f, mark);
-        wb_op(f.code, 0x24, 3);
+        if f.mmu_base >= 0 { wb_op(f.code, 0x10, f.mmu_base + MMU_RESTORE); }
+        else { wb_op(f.code, 0x24, 3); }
         let end = wb_code_len(f.code);
         f.events.push(WbEvent { start: start as i32, operand: end as i32, opcode: 0x24 });
     }
@@ -5477,6 +5806,17 @@ fn cg_control_slots(p: Program&, f: CgBody&, id: i64, node: i64) -> i64 {
     }
     return first;
 }
+fn cg_ensure_control_regions(p: Program&, m: CgModule&, f: CgBody&, type_id: i64, node: i64, first_slot: i64) {
+    if !m.regions_enabled || m.mmu_base < 0 || first_slot < 0 { return; }
+    let count = cg_result_count(p, type_id);
+    for ordinal in 0..count {
+        let id = cg_result_at(p, type_id, ordinal);
+        if cg_region_value(p, id) && cg_receiving(f, first_slot, ordinal) < 0 {
+            let dest = cg_temporary_destination(p, m, f, id, node);
+            f.receiving.push(CgReceiving { slot: first_slot, ordinal: ordinal, destination: dest });
+        }
+    }
+}
 fn cg_control_get(p: Program&, f: CgBody&, id: i64, first: i64) {
     let kind = cg_type_kind(p, id);
     if kind == TY_VOID { return; }
@@ -6054,6 +6394,7 @@ recursive fn cg_node_clean_for_defer(p: Program&, m: CgModule&, f: CgBody&, node
 }
 recursive fn cg_loop(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     let n: const Node& = p.nodes[node]; let type_id = cg_emit_type(p, node); let result = cg_control_slots(p, f, type_id, node);
+    cg_ensure_control_regions(p, m, f, type_id, node, result);
     var scratch = -1;
     if !f.no_print && cg_may_print(p, m, node) { cg_ensure_frame(f); cg_record(f, 0x23, 0); wb_op(f.code, 0x23, 0); scratch = cg_save(f, wa()); }
     var regions = -1; var publication = -1;
@@ -6128,7 +6469,7 @@ recursive fn cg_emit_sequence(p: Program&, m: CgModule&, f: CgBody&, recipe: i64
         if item.address {
             if cg_type_kind(p, stored) == TY_REF && cg_type_kind(p, n.type_id) != TY_REF { cg_load(p, m, f, stored, 0); }
         } else if cg_type_kind(p, n.type_id) != TY_REF || cg_type_kind(p, stored) == TY_REF {
-            if p.types[stored].storage == 1 { cg_load_fixed(p, f.code, TYPE_I64, 0); }
+            if p.types[stored].storage == 1 { cm_load_fixed(p, f, TYPE_I64, 0); }
             else { cg_load_ex(p, m, f, stored, 0, false); }
             cg_convert(p, m, f, stored, n.type_id, item.node);
         }
@@ -6383,10 +6724,10 @@ recursive fn cg_match(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     if cg_type_kind(p, id) == TY_ENUM {
         base = cg_save(f, wa()); cg_get(f, base);
         if cg_enum_image(p, id) { wa_load(f.code, 0); }
-        if p.types[id].length_storage == 2 { wb_mem(f.code, 0x2f, 0, 0); } else { wb_mem(f.code, 0x2d, 0, 0); }
+        if p.types[id].length_storage == 2 { cm_mem(f, 0x2f, 0, 0); } else { cm_mem(f, 0x2d, 0, 0); }
         id = TYPE_U32;
     }
-    let value = cg_save(f, cg_wasm_type(p, id)); let result = cg_control_slots(p, f, type_id, node); let done = cg_begin(f, 0x02, 0x40);
+    let value = cg_save(f, cg_wasm_type(p, id)); let result = cg_control_slots(p, f, type_id, node); cg_ensure_control_regions(p, m, f, type_id, node, result); let done = cg_begin(f, 0x02, 0x40);
     let pre_fmay = f.frame_may_exist; let pre_rmay = f.region_may_exist;
     var out_fmay = pre_fmay; var out_rmay = pre_rmay;
     let can_prune_term = f.defer_prelude && f.loop_depth == 0 && f.exits.len == 0;
@@ -6626,7 +6967,9 @@ recursive fn cg_print(p: Program&, m: CgModule&, f: CgBody&, id: i64, value: i64
     if (kind == TY_ARRAY || kind == TY_SLICE) && p.types[id].element == TYPE_U8 {
         cg_get(f, value); cg_pack_view(p, m, f, id, node); let view = cg_save(f, ws());
         cg_get(f, view); ws_ptr(f.code); cg_get(f, view); ws_len(f.code); wa_to_i32(f.code);
-        wb_op(f.code, 0x10, CG_WRITE); return;
+        if f.mmu_base >= 0 { wb_op(f.code, 0x10, f.mmu_base + MMU_WRITE); }
+        else { wb_op(f.code, 0x10, CG_WRITE); }
+        return;
     }
     cg_body_fail(p, f, node, "wasm: this value cannot be rendered");
 }
@@ -6796,7 +7139,7 @@ recursive fn cg_slice_pool_builtin(p: Program&, m: CgModule&, f: CgBody&, node: 
         cg_array_pointer(p, m, f, id, header); let cur_p = cg_save(f, wa());
         cg_get(f, cur_p); cg_get(f, new_idx); wa_wrap(f.code); cg_scale_index(f, width); wa_op(f.code, 0x6a);
         cg_get(f, cur_p); cg_get(f, old_idx); wa_wrap(f.code); cg_scale_index(f, width); wa_op(f.code, 0x6a);
-        cg_get(f, old_len); wa_wrap(f.code); cg_scale_index(f, width); wb_copy(f.code);
+        cg_get(f, old_len); wa_wrap(f.code); cg_scale_index(f, width); cm_copy(f);
         cg_end(f);
     }
     cg_get(f, end64); cg_get(f, pool_len); wb_byte(f.code, 0x55); cg_begin(f, 0x04, 0x40);
@@ -6807,7 +7150,7 @@ recursive fn cg_slice_pool_builtin(p: Program&, m: CgModule&, f: CgBody&, node: 
         cg_get(f, init_ptr); cg_get(f, new_idx); cg_get(f, old_len); wb_byte(f.code, 0x7c); wa_wrap(f.code); cg_scale_index(f, width); wa_op(f.code, 0x6a);
         wb_i32(f.code, 0);
         cg_get(f, count64); cg_get(f, old_len); wb_byte(f.code, 0x7d); wa_wrap(f.code); cg_scale_index(f, width);
-        wb_fill(f.code);
+        cm_fill(f);
     } else {
         cg_get(f, old_len); let idx_i = cg_save(f, 0x7e);
         let done = cg_begin(f, 0x02, 0x40); let again = cg_begin(f, 0x03, 0x40);
@@ -6889,7 +7232,7 @@ fn cg_array_reserve(p: Program&, m: CgModule&, f: CgBody&, id: i64, base: i64, c
     cg_get(f, bytes64); wb_i64(f.code, wn_limit()); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "array byte size overflow");
     cg_get(f, bytes64); wa_wrap(f.code); cg_allocate(p, m, f, node); let pointer = cg_save(f, wa());
     cg_array_pointer(p, m, f, id, base); let original = cg_save(f, wa());
-    cg_get(f, pointer); cg_get(f, original); cg_array_length(p, m, f, id, base); wa_const(f.code, cg_size(p, p.types[id].element)); wa_op(f.code, 0x6c); wb_copy(f.code);
+    cg_get(f, pointer); cg_get(f, original); cg_array_length(p, m, f, id, base); wa_const(f.code, cg_size(p, p.types[id].element)); wa_op(f.code, 0x6c); cm_copy(f);
     cg_get(f, old_capacity); wa_const(f.code, cg_size(p, p.types[id].element)); wa_op(f.code, 0x6c); let old_bytes = cg_save(f, wa()); cg_forward_span(p, m, f, original, old_bytes, pointer);
     cg_get(f, base); cg_get(f, pointer); wc_store(f.code, 0);
     cg_get(f, base); cg_get(f, pointer); cg_get(f, bytes64); wa_wrap(f.code); wa_op(f.code, 0x6a); wc_store(f.code, 2);
@@ -6948,7 +7291,7 @@ recursive fn cg_range_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, 
         cg_trap_if(p, m, f, node, "move_from lengths differ");
         if width > 0 {
             cg_get(f, target); ws_ptr(f.code); cg_get(f, source); ws_ptr(f.code);
-            cg_get(f, count); wa_const(f.code, width); wa_op(f.code, 0x6c); wb_copy(f.code);
+            cg_get(f, count); wa_const(f.code, width); wa_op(f.code, 0x6c); cm_copy(f);
         }
         return;
     }
@@ -7013,7 +7356,7 @@ fn cg_repeat_image(p: Program&, m: CgModule&, f: CgBody&, destination: i64, top:
     cg_get(f, start); cg_get(f, remaining); cg_get(f, ready); cg_get(f, remaining); cg_get(f, ready);
     wa_op(f.code, 0x49); wb_byte(f.code, 0x1b);
     let bytes = cg_tee(f, wa()); wa_op(f.code, 0x6b); let next = cg_tee(f, wa());
-    cg_get(f, start); cg_get(f, bytes); wb_copy(f.code);
+    cg_get(f, start); cg_get(f, bytes); cm_copy(f);
     cg_get(f, next); cg_set(f, start);
     cg_branch(p, f, again, false); cg_end(f); cg_end(f);
 }
@@ -7155,7 +7498,7 @@ recursive fn cg_array_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, 
         } else {
             cg_array_reserve(p, m, f, id, base, count, node);
         }
-        let bulk = region_grow && p.wasm_outline && p.optimization >= 2 &&
+        let bulk = region_grow && (p.wasm_outline || f.mmu_base >= 0) && p.optimization >= 2 &&
                    m.safe_refs && m.resolver < 0 && m.prefix_helper < 0;
         // Avoid a second path in the generated code for fixed sizes
         // below one Wasm page. A dynamic size can grow past that point.
@@ -7176,7 +7519,7 @@ recursive fn cg_array_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, 
                 if scalar {
                     cg_get(f, destination); cg_get(f, fill_value);
                     if cg_wasm_type(p, element) == 0x7e { wb_byte(f.code, 0xa7); }
-                    cg_get(f, added); cg_scale_index(f, stride); wb_fill(f.code);
+                    cg_get(f, added); cg_scale_index(f, stride); cm_fill(f);
                 } else {
                     cg_repeat_image(p, m, f, destination, reserved.top, stride, element, fill_value, node);
                 }
@@ -7237,7 +7580,7 @@ fn cg_append_small(p: Program&, m: CgModule&, f: CgBody&, id: i64, base: i64, ar
     wb_i64(f.code, n); let bytes = cg_save(f, 0x7e);
     let reserved = cg_region_reserve_at(p, m, f, base, bytes, node);
     for i in 0..n {
-        cg_get(f, reserved.cursor); cg_get(f, slots[i]); wb_mem(f.code, 0x3a, 0, i);
+        cg_get(f, reserved.cursor); cg_get(f, slots[i]); cm_mem(f, 0x3a, 0, i);
     }
     cg_region_publish_at(f, reserved.limit, reserved.top);
     cg_array_set_length(p, m, f, id, base, count, node);
@@ -7277,7 +7620,7 @@ fn cg_append_view(p: Program&, m: CgModule&, f: CgBody&, id: i64, base: i64, vie
         else { cg_array_reserve(p, m, f, id, base, count, node); }
         cg_array_element(p, m, f, id, base, old);
     }
-    cg_get(f, view); ws_ptr(f.code); cg_get(f, added); cg_scale_index(f, stride); wb_copy(f.code);
+    cg_get(f, view); ws_ptr(f.code); cg_get(f, added); cg_scale_index(f, stride); cm_copy(f);
     if region_grow { cg_region_publish_at(f, reserved.limit, reserved.top); }
     cg_array_set_length(p, m, f, id, base, count, len_node);
 }
@@ -7308,7 +7651,7 @@ fn cg_format_bytes_inline(p: Program&, m: CgModule&, f: CgBody&, id: i64, output
         if !region { cg_array_reserve(p, m, f, id, output, count, node); }
         cg_array_element(p, m, f, id, output, old); destination = cg_save(f, wa());
     }
-    cg_get(f, destination); cg_get(f, data); cg_resolve_pointer(m, f); cg_get(f, length); wb_copy(f.code);
+    cg_get(f, destination); cg_get(f, data); cg_resolve_pointer(m, f); cg_get(f, length); cm_copy(f);
     if region && grow { cg_region_publish_at(f, reserved.limit, reserved.top); } cg_array_set_length(p, m, f, id, output, count);
 }
 fn cg_format_text(p: Program&, m: CgModule&, f: CgBody&, id: i64, output: i64, text: u8[:], node: i64) {
@@ -7400,7 +7743,7 @@ recursive fn cg_image_elements(p: Program&, m: CgModule&, f: CgBody&, element: i
     }
     if output >= 0 {
         cg_get(f, output); cg_get(f, total); wa_wrap(f.code); wa_op(f.code, 0x6a);
-        cg_get(f, base); cg_resolve_pointer(m, f); cg_get(f, bytes); wb_copy(f.code);
+        cg_get(f, base); cg_resolve_pointer(m, f); cg_get(f, bytes); cm_copy(f);
     }
     cg_get(f, total); cg_get(f, bytes); wa_extend(f.code); wb_byte(f.code, 0x7c); cg_set(f, total);
     cg_get(f, index); wb_i64(f.code, 1); wb_byte(f.code, 0x7c); cg_set(f, index);
@@ -7510,7 +7853,7 @@ recursive fn cg_from_bytes_check_val(p: Program&, f: CgBody&, id: i64, ptr: i64,
         if t.length_storage == 1 { load = 0x30; }
         else if t.length_storage == 2 { load = 0x32; }
         else if t.length_storage == 4 { load = 0x34; }
-        wb_mem(f.code, load, 0, 0); let delta = cg_save(f, 0x7e);
+        cm_mem(f, load, 0, 0); let delta = cg_save(f, 0x7e);
         let optional = (t.flags & TF_OPTIONAL) != 0;
         if optional { cg_get(f, delta); wb_byte(f.code, 0x50); wb_byte(f.code, 0x45); cg_begin(f, 0x04, 0x40); }
         cg_get(f, cell); cg_get(f, payload); wa_op(f.code, 0x6b); wa_extend(f.code);
@@ -7528,13 +7871,13 @@ recursive fn cg_from_bytes_check_val(p: Program&, f: CgBody&, id: i64, ptr: i64,
         cg_get(f, ptr); wa_add(f.code, offset);
         var load = 0x29;
         if t.count == 8 { load = 0x31; } else if t.count == 16 { load = 0x33; } else if t.count == 32 { load = 0x35; }
-        wb_mem(f.code, load, 0, 0); wb_i64(f.code, type_index_length(p, id));
+        cm_mem(f, load, 0, 0); wb_i64(f.code, type_index_length(p, id));
         wb_byte(f.code, if (t.flags & F_BOUND_TYPE) != 0 { 0x56 } else { 0x5a });
         cg_begin(f, 0x04, 0x40); wb_i32(f.code, 0); cg_set(f, ok); cg_branch(p, f, fail_label, false); cg_end(f);
         return;
     }
     if t.kind == TY_BOOL {
-        cg_get(f, ptr); wa_add(f.code, offset); wb_mem(f.code, 0x2d, 0, 0); wb_i32(f.code, 1); wb_byte(f.code, 0x4b);
+        cg_get(f, ptr); wa_add(f.code, offset); cm_mem(f, 0x2d, 0, 0); wb_i32(f.code, 1); wb_byte(f.code, 0x4b);
         cg_begin(f, 0x04, 0x40); wb_i32(f.code, 0); cg_set(f, ok); cg_branch(p, f, fail_label, false); cg_end(f);
         return;
     }
@@ -7569,9 +7912,9 @@ recursive fn cg_from_bytes_check_val(p: Program&, f: CgBody&, id: i64, ptr: i64,
     }
     if t.kind == TY_ENUM {
         cg_get(f, ptr); wa_add(f.code, offset);
-        if t.length_storage == 1 { wb_mem(f.code, 0x2d, 0, 0); }
-        else if t.length_storage == 2 { wb_mem(f.code, 0x2f, 0, 0); }
-        else { wb_mem(f.code, 0x28, 0, 0); }
+        if t.length_storage == 1 { cm_mem(f, 0x2d, 0, 0); }
+        else if t.length_storage == 2 { cm_mem(f, 0x2f, 0, 0); }
+        else { cm_mem(f, 0x28, 0, 0); }
         let tag = cg_save(f, 0x7f);
         var variant = t.first; if variant < 0 && t.declaration >= 0 { variant = p.nodes[t.declaration].first; }
         let min_tag = p.nodes[variant].integer; var expected = min_tag; var vcount = 0; var contig = true;
@@ -7609,7 +7952,7 @@ fn cg_checked_uleb(p: Program&, f: CgBody&, cursor: i64, in_end: i64, ok: i64, c
     let udone = cg_begin(f, 0x02, 0x40); let uagain = cg_begin(f, 0x03, 0x40);
     cg_get(f, cursor); cg_get(f, in_end); wa_op(f.code, 0x4f); cg_begin(f, 0x04, 0x40);
     wb_i32(f.code, 0); cg_set(f, ok); cg_branch(p, f, check_done, false); cg_end(f);
-    cg_get(f, cursor); wb_mem(f.code, 0x2d, 0, 0); let byte = cg_save(f, 0x7f);
+    cg_get(f, cursor); cm_mem(f, 0x2d, 0, 0); let byte = cg_save(f, 0x7f);
     cg_get(f, cursor); wa_const(f.code, 1); wa_op(f.code, 0x6a); cg_set(f, cursor);
     cg_get(f, shift); wb_i32(f.code, 63); wb_byte(f.code, 0x4a);
     cg_get(f, shift); wb_i32(f.code, 63); wb_byte(f.code, 0x46);
@@ -7661,7 +8004,7 @@ fn cg_check_record_run(p: Program&, f: CgBody&, element: i64, start: i64, end: i
 // They all point into one owned copy, never into the caller's input.
 fn cg_unpack_record_run(p: Program&, m: CgModule&, f: CgBody&, element: i64, dst: i64, cursor: i64, bytes: i64, node: i64) {
     cg_get(f, bytes); cg_allocate(p, m, f, node); let pos = cg_save(f, wa());
-    cg_get(f, pos); cg_get(f, cursor); cg_resolve_pointer(m, f); cg_get(f, bytes); wb_copy(f.code);
+    cg_get(f, pos); cg_get(f, cursor); cg_resolve_pointer(m, f); cg_get(f, bytes); cm_copy(f);
     cg_get(f, pos); cg_get(f, bytes); wa_op(f.code, 0x6a); let end = cg_save(f, wa());
     cg_get(f, dst); let slot = cg_save(f, wa());
     let done = cg_begin(f, 0x02, 0x40); let again = cg_begin(f, 0x03, 0x40);
@@ -7749,7 +8092,7 @@ recursive fn cg_from_bytes(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     }
     cg_get(f, copy_len); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
     if records { cg_unpack_record_run(p, m, f, element, dst, cursor, copy_len, node); }
-    else { cg_get(f, dst); cg_get(f, cursor); cg_resolve_pointer(m, f); cg_get(f, copy_len); wb_copy(f.code); }
+    else { cg_get(f, dst); cg_get(f, cursor); cg_resolve_pointer(m, f); cg_get(f, copy_len); cm_copy(f); }
     cg_end(f);
     if m.regions_enabled {
         cg_get(f, dst);
@@ -7936,10 +8279,10 @@ recursive fn cg_wire_write(p: Program&, m: CgModule&, f: CgBody&, id: i64, val: 
         let sz = cg_size(p, id);
         if sz > 0 {
             if val_is_addr || cg_aggregate(p, id) {
-                cg_get(f, cursor); cg_get(f, val); cg_resolve_pointer(m, f); wa_const(f.code, sz); wb_copy(f.code);
+                cg_get(f, cursor); cg_get(f, val); cg_resolve_pointer(m, f); wa_const(f.code, sz); cm_copy(f);
             } else {
                 cg_get(f, cursor); cg_get(f, val);
-                if !cg_store(p, f.code, id, 0) { cg_body_fail(p, f, node, "wasm: unsupported scalar in thread serialization"); return; }
+                if !cm_store(p, f, id, 0) { cg_body_fail(p, f, node, "wasm: unsupported scalar in thread serialization"); return; }
             }
             cg_wire_advance(f, cursor, sz);
         }
@@ -7956,7 +8299,7 @@ recursive fn cg_wire_write(p: Program&, m: CgModule&, f: CgBody&, id: i64, val: 
         if cg_wire_is_flat_fixed(p, elem) {
             cg_get(f, count); wb_i64(f.code, cg_size(p, elem)); wb_byte(f.code, 0x7e); wa_wrap(f.code); let nbytes = cg_save(f, wa());
             cg_get(f, nbytes); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
-            cg_get(f, cursor); cg_get(f, base); cg_resolve_pointer(m, f); cg_get(f, nbytes); wb_copy(f.code);
+            cg_get(f, cursor); cg_get(f, base); cg_resolve_pointer(m, f); cg_get(f, nbytes); cm_copy(f);
             cg_get(f, cursor); cg_get(f, nbytes); wa_op(f.code, 0x6a); cg_set(f, cursor);
             cg_end(f);
             return;
@@ -7991,7 +8334,7 @@ recursive fn cg_wire_write(p: Program&, m: CgModule&, f: CgBody&, id: i64, val: 
                 cg_control(f, 0x05);
             }
             cg_get(f, nbytes); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
-            cg_get(f, cursor); cg_get(f, base); cg_resolve_pointer(m, f); cg_get(f, nbytes); wb_copy(f.code);
+            cg_get(f, cursor); cg_get(f, base); cg_resolve_pointer(m, f); cg_get(f, nbytes); cm_copy(f);
             cg_get(f, cursor); cg_get(f, nbytes); wa_op(f.code, 0x6a); cg_set(f, cursor);
             cg_end(f);
             if descriptor >= 0 { cg_end(f); }
@@ -8015,7 +8358,7 @@ recursive fn cg_wire_write(p: Program&, m: CgModule&, f: CgBody&, id: i64, val: 
         else { bytes = cg_record_image_bytes(p, m, f, id, val, node); }
         cg_get(f, cursor); cg_get(f, bytes); wa_extend(f.code); wb_mem(f.code, 0x37, 0, 0); cg_wire_advance(f, cursor, 8);
         cg_get(f, bytes); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
-        cg_get(f, cursor); cg_get(f, base); cg_resolve_pointer(m, f); cg_get(f, bytes); wb_copy(f.code);
+        cg_get(f, cursor); cg_get(f, base); cg_resolve_pointer(m, f); cg_get(f, bytes); cm_copy(f);
         cg_get(f, cursor); cg_get(f, bytes); wa_op(f.code, 0x6a); cg_set(f, cursor);
         cg_end(f);
         return;
@@ -8025,7 +8368,7 @@ recursive fn cg_wire_write(p: Program&, m: CgModule&, f: CgBody&, id: i64, val: 
         cg_get(f, val); wc_load(f.code, 4); let base = cg_save(f, wa());
         cg_get(f, cursor); cg_get(f, bytes); wa_extend(f.code); wb_mem(f.code, 0x37, 0, 0); cg_wire_advance(f, cursor, 8);
         cg_get(f, bytes); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
-        cg_get(f, cursor); cg_get(f, base); cg_resolve_pointer(m, f); cg_get(f, bytes); wb_copy(f.code);
+        cg_get(f, cursor); cg_get(f, base); cg_resolve_pointer(m, f); cg_get(f, bytes); cm_copy(f);
         cg_get(f, cursor); cg_get(f, bytes); wa_op(f.code, 0x6a); cg_set(f, cursor);
         cg_end(f);
         return;
@@ -8046,7 +8389,7 @@ recursive fn cg_wire_write(p: Program&, m: CgModule&, f: CgBody&, id: i64, val: 
         let elem = p.types[id].element; let count = p.types[id].count;
         var base = val;
         if p.types[id].array_kind == A_LIMITED {
-            cg_get(f, cursor); cg_get(f, val); cg_resolve_pointer(m, f); wa_const(f.code, 4); wb_copy(f.code);
+            cg_get(f, cursor); cg_get(f, val); cg_resolve_pointer(m, f); wa_const(f.code, 4); cm_copy(f);
             cg_wire_advance(f, cursor, 4);
             cg_get(f, val); wa_const(f.code, 4); wa_op(f.code, 0x6a); base = cg_save(f, wa());
         }
@@ -8071,7 +8414,7 @@ recursive fn cg_wire_read(p: Program&, m: CgModule&, f: CgBody&, id: i64, dst: i
     if cg_wire_is_flat_fixed(p, id) {
         let sz = cg_size(p, id);
         if sz > 0 {
-            cg_get(f, dst); cg_get(f, cursor); wa_const(f.code, sz); wb_copy(f.code);
+            cg_get(f, dst); cg_get(f, cursor); wa_const(f.code, sz); cm_copy(f);
             cg_wire_advance(f, cursor, sz);
         }
         return;
@@ -8084,7 +8427,7 @@ recursive fn cg_wire_read(p: Program&, m: CgModule&, f: CgBody&, id: i64, dst: i
         cg_get(f, nbytes); let saved_sc = f.scratch; f.scratch = true; cg_allocate(p, m, f, node); f.scratch = saved_sc; let buf = cg_save(f, wa());
         if cg_wire_is_flat_fixed(p, elem) {
             cg_get(f, nbytes); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
-            cg_get(f, buf); cg_get(f, cursor); cg_get(f, nbytes); wb_copy(f.code);
+            cg_get(f, buf); cg_get(f, cursor); cg_get(f, nbytes); cm_copy(f);
             cg_get(f, cursor); cg_get(f, nbytes); wa_op(f.code, 0x6a); cg_set(f, cursor);
             cg_end(f);
         } else {
@@ -8098,7 +8441,7 @@ recursive fn cg_wire_read(p: Program&, m: CgModule&, f: CgBody&, id: i64, dst: i
             cg_branch(p, f, again, false); cg_end(f); cg_end(f);
         }
         cg_get(f, dst); cg_get(f, buf); wa_extend(f.code); cg_get(f, count64); ws_pack(f);
-        cg_store(p, f.code, id, 0);
+        cm_store(p, f, id, 0);
         return;
     }
     if cg_owner(p, id) {
@@ -8131,7 +8474,7 @@ recursive fn cg_wire_read(p: Program&, m: CgModule&, f: CgBody&, id: i64, dst: i
                 cg_control(f, 0x05);
             }
             cg_get(f, copy_bytes); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
-            cg_get(f, elem_ptr); cg_get(f, cursor); cg_get(f, copy_bytes); wb_copy(f.code);
+            cg_get(f, elem_ptr); cg_get(f, cursor); cg_get(f, copy_bytes); cm_copy(f);
             cg_get(f, cursor); cg_get(f, copy_bytes); wa_op(f.code, 0x6a); cg_set(f, cursor);
             cg_end(f);
             if separate { cg_end(f); }
@@ -8139,7 +8482,7 @@ recursive fn cg_wire_read(p: Program&, m: CgModule&, f: CgBody&, id: i64, dst: i
             if p.types[id].array_kind == A_LIMITED && p.types[id].count < 0 {
                 cg_get(f, cap_bytes); cg_get(f, copy_bytes); wa_op(f.code, 0x4b); cg_begin(f, 0x04, 0x40);
                 cg_get(f, elem_ptr); cg_get(f, copy_bytes); wa_op(f.code, 0x6a);
-                wb_i32(f.code, 0); cg_get(f, cap_bytes); cg_get(f, copy_bytes); wa_op(f.code, 0x6b); wb_fill(f.code);
+                wb_i32(f.code, 0); cg_get(f, cap_bytes); cg_get(f, copy_bytes); wa_op(f.code, 0x6b); cm_fill(f);
                 cg_end(f);
             }
             if m.regions_enabled {
@@ -8166,7 +8509,7 @@ recursive fn cg_wire_read(p: Program&, m: CgModule&, f: CgBody&, id: i64, dst: i
             let header = cg_region_header(p, f, id, dst);
             let reserved = cg_region_reserve_at(p, m, f, header, bytes64, node);
             cg_get(f, bytes); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
-            cg_get(f, reserved.cursor); cg_get(f, cursor); cg_get(f, bytes); wb_copy(f.code);
+            cg_get(f, reserved.cursor); cg_get(f, cursor); cg_get(f, bytes); cm_copy(f);
             cg_get(f, cursor); cg_get(f, bytes); wa_op(f.code, 0x6a); cg_set(f, cursor);
             cg_end(f);
             cg_region_publish_at(f, reserved.limit, reserved.top);
@@ -8176,7 +8519,7 @@ recursive fn cg_wire_read(p: Program&, m: CgModule&, f: CgBody&, id: i64, dst: i
             cg_get(f, dst); cg_clear_bytes(p, f, cg_size(p, id));
             cg_get(f, bytes); cg_allocate(p, m, f, node); let image = cg_save(f, wa());
             cg_get(f, bytes); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
-            cg_get(f, image); cg_get(f, cursor); cg_get(f, bytes); wb_copy(f.code);
+            cg_get(f, image); cg_get(f, cursor); cg_get(f, bytes); cm_copy(f);
             cg_get(f, cursor); cg_get(f, bytes); wa_op(f.code, 0x6a); cg_set(f, cursor);
             cg_end(f);
             cg_set_record_anchor(p, m, f, id, dst, image, node);
@@ -8193,7 +8536,7 @@ recursive fn cg_wire_read(p: Program&, m: CgModule&, f: CgBody&, id: i64, dst: i
             if !existing_region { cg_region_acquire(p, m, f, id, dst, -1, node); }
             let reserved = cg_region_reserve_at(p, m, f, dst, bytes64, node);
             cg_get(f, bytes); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
-            cg_get(f, reserved.cursor); cg_get(f, cursor); cg_get(f, bytes); wb_copy(f.code);
+            cg_get(f, reserved.cursor); cg_get(f, cursor); cg_get(f, bytes); cm_copy(f);
             cg_get(f, cursor); cg_get(f, bytes); wa_op(f.code, 0x6a); cg_set(f, cursor);
             cg_end(f);
             cg_region_publish_at(f, reserved.limit, reserved.top);
@@ -8203,7 +8546,7 @@ recursive fn cg_wire_read(p: Program&, m: CgModule&, f: CgBody&, id: i64, dst: i
             cg_get(f, dst); cg_clear_bytes(p, f, cg_size(p, id));
             cg_get(f, bytes); cg_allocate(p, m, f, node); let image = cg_save(f, wa());
             cg_get(f, bytes); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
-            cg_get(f, image); cg_get(f, cursor); cg_get(f, bytes); wb_copy(f.code);
+            cg_get(f, image); cg_get(f, cursor); cg_get(f, bytes); cm_copy(f);
             cg_get(f, cursor); cg_get(f, bytes); wa_op(f.code, 0x6a); cg_set(f, cursor);
             cg_end(f);
             cg_set_enum_anchor(f, dst, image);
@@ -8233,7 +8576,7 @@ recursive fn cg_wire_read(p: Program&, m: CgModule&, f: CgBody&, id: i64, dst: i
         let elem = p.types[id].element; let count = p.types[id].count;
         var base = dst;
         if p.types[id].array_kind == A_LIMITED {
-            cg_get(f, dst); cg_get(f, cursor); wa_const(f.code, 4); wb_copy(f.code);
+            cg_get(f, dst); cg_get(f, cursor); wa_const(f.code, 4); cm_copy(f);
             cg_wire_advance(f, cursor, 4);
             cg_get(f, dst); wa_const(f.code, 4); wa_op(f.code, 0x6a); base = cg_save(f, wa());
         }
@@ -8572,7 +8915,7 @@ fn cg_emit_packet_alloc(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..
     var defer_stack: u8[>..] = []; var lazy_frame_offs: i64[>..] = [];
     var tp0: i32[>..] = []; var tp1: i32[>..] = []; var tp2: i32[>..] = []; var tp3: i32[>..] = []; var tp4: i32[>..] = [];
     var sroa_types: i32[>..] = []; var sroa_bases: i32[>..] = []; var hoist_muts: i32[>..] = [];
-    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: events, code: WbCode { backing: code }, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, defer_stack: defer_stack, lazy_frame_offs: lazy_frame_offs, tp0: tp0, tp1: tp1, tp2: tp2, tp3: tp3, tp4: tp4, sroa_types: sroa_types, sroa_bases: sroa_bases, hoist_muts: hoist_muts, params: 1, defers: defers, abandons: abandons };
+    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: events, code: WbCode { backing: code }, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, defer_stack: defer_stack, lazy_frame_offs: lazy_frame_offs, tp0: tp0, tp1: tp1, tp2: tp2, tp3: tp3, tp4: tp4, sroa_types: sroa_types, sroa_bases: sroa_bases, hoist_muts: hoist_muts, params: 1, defers: defers, abandons: abandons, mmu_base: m.mmu_base };
     wa_const(f.code, 0); let res = cg_save(f, wa());
     cg_get(f, 0); cg_begin(f, 0x04, 0x40);
     cg_get(f, 0); wa_from_i32(f.code); f.scratch = true; cg_allocate(p, m, f, -1); f.scratch = false; cg_set(f, res);
@@ -8592,7 +8935,7 @@ fn cg_emit_worker_entry(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..
     var defer_stack: u8[>..] = []; var lazy_frame_offs: i64[>..] = [];
     var tp0: i32[>..] = []; var tp1: i32[>..] = []; var tp2: i32[>..] = []; var tp3: i32[>..] = []; var tp4: i32[>..] = [];
     var sroa_types: i32[>..] = []; var sroa_bases: i32[>..] = []; var hoist_muts: i32[>..] = [];
-    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: events, code: WbCode { backing: code }, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, defer_stack: defer_stack, lazy_frame_offs: lazy_frame_offs, tp0: tp0, tp1: tp1, tp2: tp2, tp3: tp3, tp4: tp4, sroa_types: sroa_types, sroa_bases: sroa_bases, hoist_muts: hoist_muts, params: 3, function_index: m.worker_region_fn, defers: defers, abandons: abandons };
+    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: events, code: WbCode { backing: code }, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, defer_stack: defer_stack, lazy_frame_offs: lazy_frame_offs, tp0: tp0, tp1: tp1, tp2: tp2, tp3: tp3, tp4: tp4, sroa_types: sroa_types, sroa_bases: sroa_bases, hoist_muts: hoist_muts, params: 3, function_index: m.worker_region_fn, defers: defers, abandons: abandons, mmu_base: m.mmu_base };
     f.frame = cg_local(f, wa());
     let done = cg_begin(f, 0x02, 0x40);
     var globals: bool[>..] = [];
@@ -8681,7 +9024,7 @@ fn cg_emit_worker_entry(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..
         var pre_dstack: u8[>..] = []; var pre_loffs: i64[>..] = [];
         var pre_tp0: i32[>..] = []; var pre_tp1: i32[>..] = []; var pre_tp2: i32[>..] = []; var pre_tp3: i32[>..] = []; var pre_tp4: i32[>..] = [];
         var pre_st: i32[>..] = []; var pre_sb: i32[>..] = []; var pre_hm: i32[>..] = [];
-        var pf = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: pre_events, code: WbCode { backing: pre_code }, locals: f.locals, slots: pre_slots, addresses: pre_addrs, labels: pre_labels, exits: pre_exits, results: pre_results, destinations: pre_dests, work: pre_work, raw_slots: pre_raw, sequences: pre_seqs, constructions: pre_cons, construction_destinations: pre_cdests, receiving: pre_recv, hoists: pre_hoists, defer_stack: pre_dstack, lazy_frame_offs: pre_loffs, tp0: pre_tp0, tp1: pre_tp1, tp2: pre_tp2, tp3: pre_tp3, tp4: pre_tp4, sroa_types: pre_st, sroa_bases: pre_sb, hoist_muts: pre_hm, params: 3, defers: pre_defs, abandons: pre_abands };
+        var pf = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: pre_events, code: WbCode { backing: pre_code }, locals: f.locals, slots: pre_slots, addresses: pre_addrs, labels: pre_labels, exits: pre_exits, results: pre_results, destinations: pre_dests, work: pre_work, raw_slots: pre_raw, sequences: pre_seqs, constructions: pre_cons, construction_destinations: pre_cdests, receiving: pre_recv, hoists: pre_hoists, defer_stack: pre_dstack, lazy_frame_offs: pre_loffs, tp0: pre_tp0, tp1: pre_tp1, tp2: pre_tp2, tp3: pre_tp3, tp4: pre_tp4, sroa_types: pre_st, sroa_bases: pre_sb, hoist_muts: pre_hm, params: 3, defers: pre_defs, abandons: pre_abands, mmu_base: m.mmu_base };
         wa_const(pf.code, cg_align(worker_frame_bytes, 8));
         pf.scratch = true; cg_allocate(p, m, pf, -1); pf.scratch = false;
         cg_set(pf, worker_frame);
@@ -8701,10 +9044,10 @@ recursive fn cg_emit_linear_empty(p: Program&, m: CgModule&, f: CgBody&, addr_lo
         if cg_relative_type(p, type_id) {
             let w = p.types[type_id].length_storage;
             cg_get(f, base); cg_canonical_address(m, f, w);
-            if w == 8 { wb_i64(f.code, 0); wb_mem(f.code, 0x37, 0, 0); }
-            else if w == 4 { wb_i32(f.code, 0); wb_mem(f.code, 0x36, 0, 0); }
-            else if w == 2 { wb_i32(f.code, 0); wb_mem(f.code, 0x3b, 0, 0); }
-            else { wb_i32(f.code, 0); wb_mem(f.code, 0x3a, 0, 0); }
+            if w == 8 { wb_i64(f.code, 0); cm_mem(f, 0x37, 0, 0); }
+            else if w == 4 { wb_i32(f.code, 0); cm_mem(f, 0x36, 0, 0); }
+            else if w == 2 { wb_i32(f.code, 0); cm_mem(f, 0x3b, 0, 0); }
+            else { wb_i32(f.code, 0); cm_mem(f, 0x3a, 0, 0); }
         } else {
             cg_get(f, base); cg_clear_bytes(p, f, cg_size(p, type_id));
         }
@@ -8742,7 +9085,7 @@ recursive fn cg_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, builti
                 cg_get(f, value); ws_len(f.code); let length = cg_save(f, wa());
                 cg_get(f, length); wa_const(f.code, cg_size(p, p.types[id].element)); wa_op(f.code, 0x6c); let bytes = cg_save(f, wa());
                 cg_get(f, bytes); f.scratch = true; cg_allocate(p, m, f, node); f.scratch = false; let copy = cg_save(f, wa());
-                cg_get(f, copy); cg_get(f, value); ws_ptr(f.code); cg_get(f, bytes); wb_copy(f.code);
+                cg_get(f, copy); cg_get(f, value); ws_ptr(f.code); cg_get(f, bytes); cm_copy(f);
                 cg_get(f, copy); wa_extend(f.code); cg_get(f, length); wa_extend(f.code); ws_pack(f); value = cg_save(f, ws());
             }
             f.work.push(id); f.work.push(value); child = p.nodes[child].next;
@@ -8756,7 +9099,10 @@ recursive fn cg_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, builti
     if builtin == 4 {
         cg_expr(p, m, f, arg); cg_pack_view(p, m, f, p.nodes[arg].type_id, node); let view = cg_save(f, ws());
         cg_get(f, view); ws_ptr(f.code); cg_get(f, view); ws_len(f.code); wa_to_i32(f.code);
-        cg_line(p, m, f, node); wb_op(f.code, 0x10, CG_ABORT); cg_control(f, 0x00); return;
+        cg_line(p, m, f, node);
+        if f.mmu_base >= 0 { wb_op(f.code, 0x10, f.mmu_base + MMU_ABORT); }
+        else { wb_op(f.code, 0x10, CG_ABORT); }
+        cg_control(f, 0x00); return;
     }
     if builtin == 5 { cg_to(p, m, f, arg, TYPE_I32); wb_op(f.code, 0x10, CG_EXIT); cg_control(f, 0x00); return; }
     // hardware_threads: calls the host when threads are active, else 1.
@@ -9201,7 +9547,7 @@ recursive fn cg_expr_body(p: Program&, m: CgModule&, f: CgBody&, node: i64, type
             let offset = cg_member_memory_offset(p, m, node, id);
             if offset > 0 {
                 cg_member_object(p, m, f, node);
-                cg_load_fixed(p, f.code, id, offset); cg_convert(p, m, f, id, type_id, node); return;
+                cm_load_fixed(p, f, id, offset); cg_convert(p, m, f, id, type_id, node); return;
             }
         }
         cg_address(p, m, f, node);
@@ -9286,7 +9632,7 @@ recursive fn cg_expr_body(p: Program&, m: CgModule&, f: CgBody&, node: i64, type
             if cg_owner(p, type_id) {
                 wa_const(f.code, length); let count = cg_save(f, wa());
                 let buffer = cg_owner_image(p, m, f, type_id, destination, count, count, node);
-                cg_get(f, buffer); cg_address_const(m, f, address); wa_const(f.code, length); wb_copy(f.code);
+                cg_get(f, buffer); cg_address_const(m, f, address); wa_const(f.code, length); cm_copy(f);
             } else {
                 cg_get(f, destination); cg_clear_bytes(p, f, cg_size(p, type_id));
                 if p.types[type_id].array_kind == A_LIMITED { cg_get(f, destination); wa_const(f.code, length); cg_length_store(p, f, type_id); }
@@ -9319,6 +9665,9 @@ recursive fn cg_expr_body(p: Program&, m: CgModule&, f: CgBody&, node: i64, type
                     producer = cg_temporary_destination(p, m, f, id, node); adaptation = 2;
                 }
                 if adaptation != 0 { adapting = true; f.receiving.push(CgReceiving { slot: -2 - node, ordinal: ordinal, destination: producer }); }
+            } else if m.regions_enabled && m.mmu_base >= 0 && requested < 0 && cg_region_value(p, id) {
+                producer = cg_temporary_destination(p, m, f, id, node);
+                f.receiving.push(CgReceiving { slot: -2 - node, ordinal: ordinal, destination: producer });
             }
             f.work.push(producer); f.work.push(requested); f.work.push(adaptation);
         }
@@ -9367,6 +9716,7 @@ recursive fn cg_expr_body(p: Program&, m: CgModule&, f: CgBody&, node: i64, type
         let i_tu0 = f.tu0; let i_tu1 = f.tu1; let i_tu2 = f.tu2; let i_tu3 = f.tu3; let i_tu4 = f.tu4; let i_su0 = f.sroa_used;
         let i_ab0 = f.abandons.len; let i_ex0 = f.exits.len; let i_sq0 = f.sequences.len; let i_ho0 = f.hoists.len; let i_rc0 = f.receiving.len;
         let result = cg_control_slots(p, f, type_id, node);
+        cg_ensure_control_regions(p, m, f, type_id, node, result);
         if cg_diverges(p, n.left) { cg_truth_scope(p, m, f, n.left); return; }
         if cg_has_yield(f, node) {
             if n.third < 0 {
@@ -9488,6 +9838,22 @@ recursive fn cg_expr_body(p: Program&, m: CgModule&, f: CgBody&, node: i64, type
     cg_body_fail(p, f, node, "wasm: checked AST node has no binary lowering");
 }
 fn cg_ensure_memory(p: Program&, m: CgModule&, f: CgBody&, top: i64, node: i64) {
+    if f.mmu_base >= 0 {
+        cg_get(f, top); wa_const(f.code, 0); wa_op(f.code, 0x48); cg_begin(f, 0x04, 0x40);
+        cg_get(f, top); cg_diagnostic_line(p, m, f, node); wb_op(f.code, 0x10, f.mmu_base + MMU_ENSURE_VA);
+        cg_control(f, 0x05);
+        if p.initial_pages == p.maximum_pages {
+            cg_get(f, top); wa_const(f.code, p.maximum_pages * 65536); wa_op(f.code, 0x4b);
+            cg_trap_if(p, m, f, node, "linear memory exhausted");
+        } else {
+            cg_get(f, top); wb_op(f.code, 0x3f, 0); wa_const(f.code, 16); wa_op(f.code, 0x74); wa_op(f.code, 0x4b); cg_begin(f, 0x04, 0x40);
+            if m.extend_memory >= 0 {
+                cg_get(f, top); cg_diagnostic_line(p, m, f, node); wb_op(f.code, 0x10, m.extend_memory);
+            } else { cg_extend_memory(p, m, f, top, node); }
+            cg_end(f);
+        }
+        cg_end(f); return;
+    }
     if p.initial_pages == p.maximum_pages {
         cg_get(f, top); wa_const(f.code, p.maximum_pages * 65536); wa_op(f.code, 0x4b);
         cg_trap_if(p, m, f, node, "linear memory exhausted"); return;
@@ -9710,16 +10076,16 @@ fn cg_emit_coro_tag_read(p: Program&, m: CgModule&, f: CgBody&, inst_id: i64, no
     let off, tag_bytes = cg_coro_tag_info(p, inst_id);
     cg_emit_coro_frame_ptr(p, m, f, node);
     wa_add(f.code, off);
-    if tag_bytes == 2 { wb_mem(f.code, 0x2f, 0, 0); }
-    else { wb_mem(f.code, 0x2d, 0, 0); }
+    if tag_bytes == 2 { cm_mem(f, 0x2f, 0, 0); }
+    else { cm_mem(f, 0x2d, 0, 0); }
 }
 fn cg_emit_coro_tag_write(p: Program&, m: CgModule&, f: CgBody&, inst_id: i64, val: i64, node: i64) {
     let off, tag_bytes = cg_coro_tag_info(p, inst_id);
     cg_emit_coro_frame_ptr(p, m, f, node);
     wa_add(f.code, off);
     wb_i32(f.code, val);
-    if tag_bytes == 2 { wb_mem(f.code, 0x3b, 0, 0); }
-    else { wb_mem(f.code, 0x3a, 0, 0); }
+    if tag_bytes == 2 { cm_mem(f, 0x3b, 0, 0); }
+    else { cm_mem(f, 0x3a, 0, 0); }
 }
 fn cg_coro_load_sym(p: Program&, m: CgModule&, f: CgBody&, sym: i64, node: i64) {
     let sl: const CgSlot& = f.slots[cg_slot_at(f, sym)];
@@ -9727,7 +10093,7 @@ fn cg_coro_load_sym(p: Program&, m: CgModule&, f: CgBody&, sym: i64, node: i64) 
     let sty = p.symbols[sym].type_id;
     cg_symbol_address(p, m, f, sym, node);
     if sty >= 0 && p.types[sty].kind == TY_INT && p.types[sty].storage == 1 {
-        cg_load_fixed(p, f.code, TYPE_I64, 0); return;
+        cm_load_fixed(p, f, TYPE_I64, 0); return;
     }
     if !cg_load_ex(p, m, f, sty, 0, false) { cg_body_fail(p, f, node, "wasm: coroutine symbol load failed"); }
 }
@@ -9787,8 +10153,8 @@ recursive fn cg_coro_yield(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
         let raddr = cg_save(f, wa());
         cg_get(f, raddr);
         if cg_enum_image(p, rt) { wa_load(f.code, 0); }
-        if p.types[rt].length_storage == 2 { wb_mem(f.code, 0x2f, 0, 0); }
-        else { wb_mem(f.code, 0x2d, 0, 0); }
+        if p.types[rt].length_storage == 2 { cm_mem(f, 0x2f, 0, 0); }
+        else { cm_mem(f, 0x2d, 0, 0); }
         let etag = cg_save(f, 0x7f);
         for ai in 0..(cy.accepts_len as i64) {
             cg_get(f, etag);
@@ -10027,7 +10393,7 @@ recursive fn cg_coro_match(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
         if cg_type_kind(p, id) == TY_ENUM {
             base = cg_save(f, wa()); cg_get(f, base);
             if cg_enum_image(p, id) { wa_load(f.code, 0); }
-            if p.types[id].length_storage == 2 { wb_mem(f.code, 0x2f, 0, 0); } else { wb_mem(f.code, 0x2d, 0, 0); }
+            if p.types[id].length_storage == 2 { cm_mem(f, 0x2f, 0, 0); } else { cm_mem(f, 0x2d, 0, 0); }
             id = TYPE_U32;
         }
         let value = cg_save(f, cg_wasm_type(p, id));
@@ -10464,7 +10830,8 @@ fn cg_emit_epilogue(p: Program&, m: CgModule&, f: CgBody&) {
         if f.region_lazy && f.region_mark >= 0 {
             cg_get(f, f.region_mark); cg_begin(f, 0x04, 0x40);
             cg_get(f, f.region_mark); wb_i32(f.code, 1); wb_byte(f.code, 0x6b);
-            cg_record(f, 0x24, 3); wb_op(f.code, 0x24, 3);
+            if f.mmu_base >= 0 { wb_op(f.code, 0x10, f.mmu_base + MMU_RESTORE); }
+            else { cg_record(f, 0x24, 3); wb_op(f.code, 0x24, 3); }
             cg_end(f);
         }
     } else {
@@ -10576,8 +10943,13 @@ fn cg_byte_equality(p: Program&, m: CgModule&, function: i64, body: u8[>..]&) ->
         if step == 1 { wa_op(body, 0x45); }
         else { wa_const(body, step); wa_op(body, 0x49); }
         wb_op(body, 0x0d, depth);
-        let load = if step == 8 { 0x29 } else if step == 4 { 0x28 } else if step == 2 { 0x2f } else { 0x2d };
-        for i in 2..4 { wb_op(body, 0x20, i); wb_mem(body, load, 0, 0); }
+        if m.mmu_base >= 0 {
+            let mmu_fn = if step == 8 { MMU_LOAD64 } else if step == 4 { MMU_LOAD32 } else if step == 2 { MMU_LOAD16 } else { MMU_LOAD8 };
+            for i in 2..4 { wb_op(body, 0x20, i); wb_op(body, 0x10, m.mmu_base + mmu_fn); }
+        } else {
+            let load = if step == 8 { 0x29 } else if step == 4 { 0x28 } else if step == 2 { 0x2f } else { 0x2d };
+            for i in 2..4 { wb_op(body, 0x20, i); wb_mem(body, load, 0, 0); }
+        }
         wb_byte(body, if step == 8 { 0x52 } else { 0x47 });
         wb_op(body, 0x0d, depth + 1);
         if step > 1 {
@@ -10626,7 +10998,7 @@ fn cg_emit_function(p: Program&, m: CgModule&, function: i64, function_index: i6
     if scratch.reuse.head.len > 0 { scratch.reuse.head.clear(); }
     if scratch.reuse.pairs.len > 0 { scratch.reuse.pairs.clear(); }
     if scratch.reuse.bmin.len > 0 { scratch.reuse.bmin.clear(); }
-    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: scratch.events, code: WbCode { backing: scratch.code }, locals: scratch.locals, slots: slots, addresses: scratch.addresses, labels: scratch.labels, exits: scratch.exits, results: scratch.results, destinations: scratch.destinations, work: scratch.work, raw_slots: scratch.raw_slots, sequences: scratch.sequences, constructions: scratch.constructions, construction_destinations: scratch.construction_destinations, receiving: scratch.receiving, hoists: scratch.hoists, defer_stack: scratch.defer_stack, lazy_frame_offs: scratch.lazy_frame_offs, tp0: scratch.reuse.ends, tp1: scratch.reuse.undo, tp2: scratch.reuse.covers, tp3: scratch.reuse.active_loops, tp4: scratch.reuse.head, sroa_types: scratch.reuse.pairs, sroa_bases: scratch.reuse.bmin, hoist_muts: scratch.reuse.loop_end, slot_base: slot_base, parallel: m.batch.active, function: function, function_index: function_index, elements: elements, defers: scratch.defers, abandons: scratch.abandons };
+    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: scratch.events, code: WbCode { backing: scratch.code }, locals: scratch.locals, slots: slots, addresses: scratch.addresses, labels: scratch.labels, exits: scratch.exits, results: scratch.results, destinations: scratch.destinations, work: scratch.work, raw_slots: scratch.raw_slots, sequences: scratch.sequences, constructions: scratch.constructions, construction_destinations: scratch.construction_destinations, receiving: scratch.receiving, hoists: scratch.hoists, defer_stack: scratch.defer_stack, lazy_frame_offs: scratch.lazy_frame_offs, tp0: scratch.reuse.ends, tp1: scratch.reuse.undo, tp2: scratch.reuse.covers, tp3: scratch.reuse.active_loops, tp4: scratch.reuse.head, sroa_types: scratch.reuse.pairs, sroa_bases: scratch.reuse.bmin, hoist_muts: scratch.reuse.loop_end, slot_base: slot_base, parallel: m.batch.active, function: function, function_index: function_index, elements: elements, defers: scratch.defers, abandons: scratch.abandons, mmu_base: m.mmu_base };
     if function >= 0 && function_index >= 0 && function_index < m.functions.len && m.functions[function_index].node == function {
         f.no_print = m.functions[function_index].no_print;
     }
@@ -10875,7 +11247,7 @@ fn cg_sp_slot_addr(f: CgBody&, addr: i64, idx: i64, off: i64) {
     cg_get(f, addr); cg_get(f, idx); wb_i64(f.code, 3); wb_byte(f.code, 0x86); wa_wrap(f.code); wa_op(f.code, 0x6a); wa_add(f.code, off);
 }
 fn cg_sp_load64(f: CgBody&, addr: i64, idx: i64, off: i64) {
-    cg_sp_slot_addr(f, addr, idx, off); wb_mem(f.code, 0x29, 3, 0);
+    cg_sp_slot_addr(f, addr, idx, off); cm_mem(f, 0x29, 3, 0);
 }
 fn cg_sp_load_base(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     if checked { cg_array_pointer(p, m, f, m.spc_nodes_type, 0); }
@@ -10904,7 +11276,7 @@ fn cg_sp_node(p: Program&, m: CgModule&, f: CgBody&, base: i64, nlen: i64, id: i
     if checked { cg_spc_check_num(p, m, f, nlen, id); }
     cg_sp_node_ptr(f, base, id); let nd = cg_save(f, wa());
     if checked {
-        cg_get(f, nd); wb_mem(f.code, 0x29, 3, 0);
+        cg_get(f, nd); cm_mem(f, 0x29, 3, 0);
         if inner { wb_i64(f.code, 1); wb_byte(f.code, 0x7d); wb_i64(f.code, 20); wb_byte(f.code, 0x5a); }
         else { wb_i64(f.code, 31); wb_byte(f.code, 0x56); }
         cg_trap_if(p, m, f, -1, "slice pool span tree is corrupt");
@@ -10919,10 +11291,10 @@ fn cg_sp_shift_arr(f: CgBody&, node_addr: i64, limit: i64, s_loc: i64, off: i64,
         wb_i64(f.code, 3); wb_byte(f.code, 0x86); wa_wrap(f.code); wa_op(f.code, 0x6a); wa_add(f.code, off);
     }
     cg_get(f, limit); cg_get(f, s_loc); wb_byte(f.code, 0x7d); wb_i64(f.code, 3); wb_byte(f.code, 0x86); wa_wrap(f.code);
-    wb_copy(f.code); cg_end(f);
+    cm_copy(f); cg_end(f);
 }
 fn cg_sp_open_node(p: Program&, m: CgModule&, f: CgBody&, nd: i64, s_loc: i64, inner: bool, checked: bool) {
-    cg_get(f, nd); wb_mem(f.code, 0x29, 3, 0); let on = cg_save(f, 0x7e);
+    cg_get(f, nd); cm_mem(f, 0x29, 3, 0); let on = cg_save(f, 0x7e);
     if checked {
         let cap = if inner { 20 } else { 31 };
         cg_get(f, on); wb_i64(f.code, cap); wb_byte(f.code, 0x5a);
@@ -10932,10 +11304,10 @@ fn cg_sp_open_node(p: Program&, m: CgModule&, f: CgBody&, nd: i64, s_loc: i64, i
     cg_sp_shift_arr(f, nd, on, s_loc, 16, true);
     if inner { cg_sp_shift_arr(f, nd, on, s_loc, 176, true); cg_sp_shift_arr(f, nd, on, s_loc, 336, true); }
     else { cg_sp_shift_arr(f, nd, on, s_loc, 264, true); }
-    cg_get(f, nd); cg_get(f, on); wb_i64(f.code, 1); wb_byte(f.code, 0x7c); wb_mem(f.code, 0x37, 3, 0);
+    cg_get(f, nd); cg_get(f, on); wb_i64(f.code, 1); wb_byte(f.code, 0x7c); cm_mem(f, 0x37, 3, 0);
 }
 fn cg_sp_close_node(p: Program&, m: CgModule&, f: CgBody&, nd: i64, k_loc: i64, inner: bool, checked: bool) {
-    cg_get(f, nd); wb_mem(f.code, 0x29, 3, 0); let on = cg_save(f, 0x7e);
+    cg_get(f, nd); cm_mem(f, 0x29, 3, 0); let on = cg_save(f, 0x7e);
     if checked {
         let cap = if inner { 20 } else { 31 };
         cg_get(f, on); wb_i64(f.code, cap); wb_byte(f.code, 0x56);
@@ -10943,25 +11315,25 @@ fn cg_sp_close_node(p: Program&, m: CgModule&, f: CgBody&, nd: i64, k_loc: i64, 
         cg_trap_if(p, m, f, -1, "slice pool span tree is corrupt");
     }
     cg_get(f, on); wb_i64(f.code, 1); wb_byte(f.code, 0x7d); let nn = cg_save(f, 0x7e);
-    cg_get(f, nd); cg_get(f, nn); wb_mem(f.code, 0x37, 3, 0);
+    cg_get(f, nd); cg_get(f, nn); cm_mem(f, 0x37, 3, 0);
     cg_sp_shift_arr(f, nd, nn, k_loc, 16, false);
     if inner { cg_sp_shift_arr(f, nd, nn, k_loc, 176, false); cg_sp_shift_arr(f, nd, nn, k_loc, 336, false); }
     else { cg_sp_shift_arr(f, nd, nn, k_loc, 264, false); }
 }
 fn cg_sp_dropnode(f: CgBody&, base: i64, tree: i64, node_id: i64) {
     cg_sp_node_ptr(f, base, node_id);
-    cg_get(f, tree); wb_mem(f.code, 0x29, 3, 16); wb_mem(f.code, 0x37, 3, 8);
-    cg_get(f, tree); cg_get(f, node_id); wb_mem(f.code, 0x37, 3, 16);
+    cg_get(f, tree); cm_mem(f, 0x29, 3, 16); cm_mem(f, 0x37, 3, 8);
+    cg_get(f, tree); cg_get(f, node_id); cm_mem(f, 0x37, 3, 16);
 }
 fn cg_sp_scan_max(p: Program&, m: CgModule&, f: CgBody&, node_addr: i64, leaf_i32: i64, stop_i64: i64, checked: bool) -> i64 {
     if checked {
-        cg_get(f, node_addr); wb_mem(f.code, 0x29, 3, 0);
+        cg_get(f, node_addr); cm_mem(f, 0x29, 3, 0);
         wb_i64(f.code, 31); wb_i64(f.code, 20); cg_get(f, leaf_i32); wb_byte(f.code, 0x1b);
         wb_byte(f.code, 0x56); cg_trap_if(p, m, f, -1, "slice pool span tree is corrupt");
     }
     cg_get(f, node_addr); wa_const(f.code, 264); wa_const(f.code, 176); cg_get(f, leaf_i32); wb_byte(f.code, 0x1b);
     wa_op(f.code, 0x6a); let arr = cg_save(f, wa());
-    cg_get(f, node_addr); wb_mem(f.code, 0x29, 3, 0); let w = cg_save(f, 0x7e);
+    cg_get(f, node_addr); cm_mem(f, 0x29, 3, 0); let w = cg_save(f, 0x7e);
     wb_i64(f.code, 0); let mx = cg_save(f, 0x7e);
     wb_i64(f.code, 0); let k = cg_save(f, 0x7e);
     let done = cg_begin(f, 0x02, 0x40); let again = cg_begin(f, 0x03, 0x40);
@@ -11006,15 +11378,15 @@ fn cg_sp_emit_newroot(p: Program&, m: CgModule&, f: CgBody&, a_loc: i64, b_loc: 
     wb_i64(f.code, 9223372036854775807); let big = cg_save(f, 0x7e);
     let ma = cg_sp_scan_max(p, m, f, an, leaf_i32, big, checked);
     let mb = cg_sp_scan_max(p, m, f, bn, leaf_i32, big, checked);
-    cg_get(f, rn); wb_i64(f.code, 2); wb_mem(f.code, 0x37, 3, 0);
-    cg_get(f, rn); cg_get(f, an); wb_mem(f.code, 0x29, 3, 16); wb_mem(f.code, 0x37, 3, 16);
-    cg_get(f, rn); cg_get(f, ma); wb_mem(f.code, 0x37, 3, 176);
-    cg_get(f, rn); cg_get(f, a_loc); wb_mem(f.code, 0x37, 3, 336);
-    cg_get(f, rn); cg_get(f, bn); wb_mem(f.code, 0x29, 3, 16); wb_mem(f.code, 0x37, 3, 24);
-    cg_get(f, rn); cg_get(f, mb); wb_mem(f.code, 0x37, 3, 184);
-    cg_get(f, rn); cg_get(f, b_loc); wb_mem(f.code, 0x37, 3, 344);
-    cg_get(f, tree); cg_get(f, r); wb_mem(f.code, 0x37, 3, 0);
-    cg_get(f, tree); cg_get(f, tree); wb_mem(f.code, 0x29, 3, 8); wb_i64(f.code, 1); wb_byte(f.code, 0x7c); wb_mem(f.code, 0x37, 3, 8);
+    cg_get(f, rn); wb_i64(f.code, 2); cm_mem(f, 0x37, 3, 0);
+    cg_get(f, rn); cg_get(f, an); cm_mem(f, 0x29, 3, 16); cm_mem(f, 0x37, 3, 16);
+    cg_get(f, rn); cg_get(f, ma); cm_mem(f, 0x37, 3, 176);
+    cg_get(f, rn); cg_get(f, a_loc); cm_mem(f, 0x37, 3, 336);
+    cg_get(f, rn); cg_get(f, bn); cm_mem(f, 0x29, 3, 16); cm_mem(f, 0x37, 3, 24);
+    cg_get(f, rn); cg_get(f, mb); cm_mem(f, 0x37, 3, 184);
+    cg_get(f, rn); cg_get(f, b_loc); cm_mem(f, 0x37, 3, 344);
+    cg_get(f, tree); cg_get(f, r); cm_mem(f, 0x37, 3, 0);
+    cg_get(f, tree); cg_get(f, tree); cm_mem(f, 0x29, 3, 8); wb_i64(f.code, 1); wb_byte(f.code, 0x7c); cm_mem(f, 0x37, 3, 8);
 }
 fn cg_emit_pool_state_body(p: Program&, m: CgModule&, f: CgBody&) {
     let code: WbCode& = f.code;
@@ -11080,12 +11452,12 @@ fn cg_sp_body_newnode(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     let code: WbCode& = f.code;
     if checked {
         let id = m.spc_nodes_type;
-        cg_get(f, 1); wb_mem(code, 0x29, 3, 16); let chain = cg_save(f, 0x7e);
+        cg_get(f, 1); cm_mem(f, 0x29, 3, 16); let chain = cg_save(f, 0x7e);
         cg_get(f, chain); wb_i64(code, 0); wb_byte(code, 0x52); cg_begin(f, 0x04, 0x40);
         cg_array_length(p, m, f, id, 0); wa_extend(code); let nlen = cg_save(f, 0x7e);
         cg_spc_check_num(p, m, f, nlen, chain);
         cg_array_pointer(p, m, f, id, 0); let base = cg_save(f, wa());
-        cg_get(f, 1); cg_sp_node_ptr(f, base, chain); wb_mem(code, 0x29, 3, 8); wb_mem(code, 0x37, 3, 16);
+        cg_get(f, 1); cg_sp_node_ptr(f, base, chain); cm_mem(f, 0x29, 3, 8); cm_mem(f, 0x37, 3, 16);
         cg_get(f, chain); wb_byte(code, 0x0f); cg_end(f);
         cg_get(f, 0); cg_get(f, 2); wb_op(code, 0x10, m.spc_push); return;
     }
@@ -11125,7 +11497,7 @@ fn cg_sp_body_fix(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_sp_node_ptr(f, base, cnode); let cn = cg_save(f, wa());
     cg_sp_load64(f, inn, k, 176); let old_m = cg_save(f, 0x7e);
     cg_get(f, 3); cg_get(f, 2); wb_byte(code, 0x51); let leaf = cg_save(f, 0x7f);
-    cg_get(f, cn); wb_mem(code, 0x29, 3, 16); let key = cg_save(f, 0x7e);
+    cg_get(f, cn); cm_mem(f, 0x29, 3, 16); let key = cg_save(f, 0x7e);
     wb_i64(code, 0); let nm = cg_save(f, 0x7e);
     cg_get(f, 5); cg_get(f, old_m); wb_byte(code, 0x59); cg_begin(f, 0x04, 0x40);
     cg_get(f, 5); cg_set(f, nm);
@@ -11138,8 +11510,8 @@ fn cg_sp_body_fix(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_sp_load64(f, inn, k, 16); cg_get(f, key); wb_byte(code, 0x51);
     cg_get(f, nm); cg_get(f, old_m); wb_byte(code, 0x51); wb_byte(code, 0x71);
     cg_branch(p, f, done, true);
-    cg_sp_slot_addr(f, inn, k, 16); cg_get(f, key); wb_mem(code, 0x37, 3, 0);
-    cg_sp_slot_addr(f, inn, k, 176); cg_get(f, nm); wb_mem(code, 0x37, 3, 0);
+    cg_sp_slot_addr(f, inn, k, 16); cg_get(f, key); cm_mem(f, 0x37, 3, 0);
+    cg_sp_slot_addr(f, inn, k, 176); cg_get(f, nm); cm_mem(f, 0x37, 3, 0);
     cg_get(f, old_m); cg_set(f, 4); cg_get(f, nm); cg_set(f, 5); cg_get(f, lm1); cg_set(f, 3);
     cg_branch(p, f, again, false); cg_end(f); cg_end(f);
 }
@@ -11151,14 +11523,14 @@ fn cg_sp_body_delete(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_sp_load64(f, path, h, 0); let lf_id = cg_save(f, 0x7e);
     cg_sp_node_ptr(f, base, lf_id); let lf = cg_save(f, wa());
     if checked {
-        cg_get(f, lf); wb_mem(code, 0x29, 3, 0); let lfn = cg_save(f, 0x7e);
+        cg_get(f, lf); cm_mem(f, 0x29, 3, 0); let lfn = cg_save(f, 0x7e);
         cg_get(f, lfn); wb_i64(code, 31); wb_byte(code, 0x56);
         cg_get(f, k); cg_get(f, lfn); wb_byte(code, 0x5a); wb_byte(code, 0x72);
         cg_trap_if(p, m, f, -1, "slice pool span tree is corrupt");
     }
     cg_sp_load64(f, lf, k, 264); let c = cg_save(f, 0x7e);
     cg_sp_close_node(p, m, f, lf, k, false, checked);
-    cg_get(f, lf); wb_mem(code, 0x29, 3, 0); wb_i64(code, 0); wb_byte(code, 0x55);
+    cg_get(f, lf); cm_mem(f, 0x29, 3, 0); wb_i64(code, 0); wb_byte(code, 0x55);
     cg_get(f, h); wb_byte(code, 0x50); wb_byte(code, 0x72); cg_begin(f, 0x04, 0x40);
     cg_sp_call_fix(m, f, path, h, h, c, -1, checked, at); wb_byte(code, 0x0f); cg_end(f);
     cg_sp_dropnode(f, base, tree, lf_id);
@@ -11168,14 +11540,14 @@ fn cg_sp_body_delete(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_sp_node_ptr(f, base, in_id); let inn = cg_save(f, wa());
     cg_sp_load64(f, path, l, 192); let e = cg_save(f, 0x7e);
     if checked {
-        cg_get(f, inn); wb_mem(code, 0x29, 3, 0); let in_n = cg_save(f, 0x7e);
+        cg_get(f, inn); cm_mem(f, 0x29, 3, 0); let in_n = cg_save(f, 0x7e);
         cg_get(f, in_n); wb_i64(code, 20); wb_byte(code, 0x56);
         cg_get(f, e); cg_get(f, in_n); wb_byte(code, 0x5a); wb_byte(code, 0x72);
         cg_trap_if(p, m, f, -1, "slice pool span tree is corrupt");
     }
     cg_sp_load64(f, inn, e, 176); let old_m = cg_save(f, 0x7e);
     cg_sp_close_node(p, m, f, inn, e, true, checked);
-    cg_get(f, inn); wb_mem(code, 0x29, 3, 0); wb_i64(code, 0); wb_byte(code, 0x55); cg_begin(f, 0x04, 0x40);
+    cg_get(f, inn); cm_mem(f, 0x29, 3, 0); wb_i64(code, 0); wb_byte(code, 0x55); cg_begin(f, 0x04, 0x40);
     cg_sp_call_fix(m, f, path, h, l, old_m, -1, checked, at); cg_branch(p, f, ldone, false); cg_end(f);
     if checked { cg_get(f, l); wb_byte(code, 0x50); cg_trap_if(p, m, f, -1, "slice pool span tree is corrupt"); }
     cg_sp_dropnode(f, base, tree, in_id);
@@ -11184,13 +11556,13 @@ fn cg_sp_body_delete(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     var nlen = -1;
     if checked { cg_array_length(p, m, f, m.spc_nodes_type, 0); wa_extend(code); nlen = cg_save(f, 0x7e); }
     let rdone = cg_begin(f, 0x02, 0x40); let ragain = cg_begin(f, 0x03, 0x40);
-    cg_get(f, tree); wb_mem(code, 0x29, 3, 8); wb_i64(code, 0); wb_byte(code, 0x57); cg_branch(p, f, rdone, true);
-    cg_get(f, tree); wb_mem(code, 0x29, 3, 0); let r = cg_save(f, 0x7e);
+    cg_get(f, tree); cm_mem(f, 0x29, 3, 8); wb_i64(code, 0); wb_byte(code, 0x57); cg_branch(p, f, rdone, true);
+    cg_get(f, tree); cm_mem(f, 0x29, 3, 0); let r = cg_save(f, 0x7e);
     if checked { cg_spc_check_num(p, m, f, nlen, r); }
     cg_sp_node_ptr(f, base, r); let rn = cg_save(f, wa());
-    cg_get(f, rn); wb_mem(code, 0x29, 3, 0); wb_i64(code, 1); wb_byte(code, 0x52); cg_branch(p, f, rdone, true);
-    cg_get(f, tree); cg_get(f, rn); wb_mem(code, 0x29, 3, 336); wb_mem(code, 0x37, 3, 0);
-    cg_get(f, tree); cg_get(f, tree); wb_mem(code, 0x29, 3, 8); wb_i64(code, 1); wb_byte(code, 0x7d); wb_mem(code, 0x37, 3, 8);
+    cg_get(f, rn); cm_mem(f, 0x29, 3, 0); wb_i64(code, 1); wb_byte(code, 0x52); cg_branch(p, f, rdone, true);
+    cg_get(f, tree); cg_get(f, rn); cm_mem(f, 0x29, 3, 336); cm_mem(f, 0x37, 3, 0);
+    cg_get(f, tree); cg_get(f, tree); cm_mem(f, 0x29, 3, 8); wb_i64(code, 1); wb_byte(code, 0x7d); cm_mem(f, 0x37, 3, 8);
     cg_sp_dropnode(f, base, tree, r);
     cg_branch(p, f, ragain, false); cg_end(f); cg_end(f);
 }
@@ -11203,21 +11575,21 @@ fn cg_sp_body_insert(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_get(f, lf); let o = cg_save(f, wa());
     cg_get(f, k); let s = cg_save(f, 0x7e);
     wb_i64(code, 0); let nn = cg_save(f, 0x7e);
-    cg_get(f, lf); wb_mem(code, 0x29, 3, 0); wb_i64(code, 31); wb_byte(code, 0x51); cg_begin(f, 0x04, 0x40);
+    cg_get(f, lf); cm_mem(f, 0x29, 3, 0); wb_i64(code, 31); wb_byte(code, 0x51); cg_begin(f, 0x04, 0x40);
     cg_sp_call_newnode(m, f, checked, at); cg_set(f, nn);
     if checked { cg_get(f, nn); cg_get(f, lf_id); wb_byte(code, 0x51); cg_trap_if(p, m, f, -1, "slice pool span tree is corrupt"); }
     cg_sp_load_base(p, m, f, checked); cg_set(f, base);
     cg_sp_node_ptr(f, base, lf_id); cg_set(f, lf); cg_get(f, lf); cg_set(f, o);
     cg_sp_node_ptr(f, base, nn); let rlf = cg_save(f, wa());
-    cg_get(f, rlf); wb_i64(code, 16); wb_mem(code, 0x37, 3, 0);
-    cg_get(f, rlf); wa_add(code, 16); cg_get(f, lf); wa_add(code, 16 + 15 * 8); wa_const(code, 16 * 8); wb_copy(code);
-    cg_get(f, rlf); wa_add(code, 264); cg_get(f, lf); wa_add(code, 264 + 15 * 8); wa_const(code, 16 * 8); wb_copy(code);
-    cg_get(f, lf); wb_i64(code, 15); wb_mem(code, 0x37, 3, 0);
+    cg_get(f, rlf); wb_i64(code, 16); cm_mem(f, 0x37, 3, 0);
+    cg_get(f, rlf); wa_add(code, 16); cg_get(f, lf); wa_add(code, 16 + 15 * 8); wa_const(code, 16 * 8); cm_copy(f);
+    cg_get(f, rlf); wa_add(code, 264); cg_get(f, lf); wa_add(code, 264 + 15 * 8); wa_const(code, 16 * 8); cm_copy(f);
+    cg_get(f, lf); wb_i64(code, 15); cm_mem(f, 0x37, 3, 0);
     cg_get(f, k); wb_i64(code, 15); wb_byte(code, 0x55); cg_begin(f, 0x04, 0x40);
     cg_get(f, rlf); cg_set(f, o); cg_get(f, k); wb_i64(code, 15); wb_byte(code, 0x7d); cg_set(f, s); cg_end(f); cg_end(f);
     cg_sp_open_node(p, m, f, o, s, false, checked);
-    cg_sp_slot_addr(f, o, s, 16); cg_get(f, idx); wb_mem(code, 0x37, 3, 0);
-    cg_sp_slot_addr(f, o, s, 264); cg_get(f, cnt); wb_mem(code, 0x37, 3, 0);
+    cg_sp_slot_addr(f, o, s, 16); cg_get(f, idx); cm_mem(f, 0x37, 3, 0);
+    cg_sp_slot_addr(f, o, s, 264); cg_get(f, cnt); cm_mem(f, 0x37, 3, 0);
     cg_get(f, nn); wb_byte(code, 0x50); cg_begin(f, 0x04, 0x40);
     cg_sp_call_fix(m, f, path, h, h, -1, cnt, checked, at); wb_byte(code, 0x0f); cg_end(f);
     cg_get(f, h); wb_byte(code, 0x50); cg_begin(f, 0x04, 0x40);
@@ -11235,28 +11607,28 @@ fn cg_sp_body_insert(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_sp_load64(f, path, l, 0); let in_id = cg_save(f, 0x7e);
     cg_sp_node_ptr(f, base, in_id); let inn = cg_save(f, wa());
     cg_sp_node_ptr(f, base, child); let chn = cg_save(f, wa());
-    cg_get(f, chn); wb_mem(code, 0x29, 3, 16); let ckey = cg_save(f, 0x7e);
+    cg_get(f, chn); cm_mem(f, 0x29, 3, 16); let ckey = cg_save(f, 0x7e);
     let cmax = cg_sp_scan_max(p, m, f, chn, leaf, big, checked);
     cg_get(f, inn); let oi = cg_save(f, wa());
     cg_get(f, kin); let si = cg_save(f, 0x7e);
     wb_i64(code, 0); let nni = cg_save(f, 0x7e);
-    cg_get(f, inn); wb_mem(code, 0x29, 3, 0); wb_i64(code, 20); wb_byte(code, 0x51); cg_begin(f, 0x04, 0x40);
+    cg_get(f, inn); cm_mem(f, 0x29, 3, 0); wb_i64(code, 20); wb_byte(code, 0x51); cg_begin(f, 0x04, 0x40);
     cg_sp_call_newnode(m, f, checked, at); cg_set(f, nni);
     if checked { cg_get(f, nni); cg_get(f, in_id); wb_byte(code, 0x51); cg_trap_if(p, m, f, -1, "slice pool span tree is corrupt"); }
     cg_sp_load_base(p, m, f, checked); cg_set(f, base);
     cg_sp_node_ptr(f, base, in_id); cg_set(f, inn); cg_get(f, inn); cg_set(f, oi);
     cg_sp_node_ptr(f, base, nni); let rin = cg_save(f, wa());
-    cg_get(f, rin); wb_i64(code, 10); wb_mem(code, 0x37, 3, 0);
+    cg_get(f, rin); wb_i64(code, 10); cm_mem(f, 0x37, 3, 0);
     for off_a in [16, 176, 336] {
-        cg_get(f, rin); wa_add(code, off_a); cg_get(f, inn); wa_add(code, off_a + 10 * 8); wa_const(code, 10 * 8); wb_copy(code);
+        cg_get(f, rin); wa_add(code, off_a); cg_get(f, inn); wa_add(code, off_a + 10 * 8); wa_const(code, 10 * 8); cm_copy(f);
     }
-    cg_get(f, inn); wb_i64(code, 10); wb_mem(code, 0x37, 3, 0);
+    cg_get(f, inn); wb_i64(code, 10); cm_mem(f, 0x37, 3, 0);
     cg_get(f, kin); wb_i64(code, 10); wb_byte(code, 0x55); cg_begin(f, 0x04, 0x40);
     cg_get(f, rin); cg_set(f, oi); cg_get(f, kin); wb_i64(code, 10); wb_byte(code, 0x7d); cg_set(f, si); cg_end(f); cg_end(f);
     cg_sp_open_node(p, m, f, oi, si, true, checked);
-    cg_sp_slot_addr(f, oi, si, 16); cg_get(f, ckey); wb_mem(code, 0x37, 3, 0);
-    cg_sp_slot_addr(f, oi, si, 176); cg_get(f, cmax); wb_mem(code, 0x37, 3, 0);
-    cg_sp_slot_addr(f, oi, si, 336); cg_get(f, child); wb_mem(code, 0x37, 3, 0);
+    cg_sp_slot_addr(f, oi, si, 16); cg_get(f, ckey); cm_mem(f, 0x37, 3, 0);
+    cg_sp_slot_addr(f, oi, si, 176); cg_get(f, cmax); cm_mem(f, 0x37, 3, 0);
+    cg_sp_slot_addr(f, oi, si, 336); cg_get(f, child); cm_mem(f, 0x37, 3, 0);
     cg_get(f, nni); wb_byte(code, 0x50); cg_begin(f, 0x04, 0x40);
     cg_sp_call_fix(m, f, path, h, l, -1, cmax, checked, at); cg_branch(p, f, adone, false); cg_end(f);
     cg_get(f, l); wb_byte(code, 0x50); cg_begin(f, 0x04, 0x40);
@@ -11278,14 +11650,14 @@ fn cg_sp_body_near(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     let tree = if checked { 1 } else { base };
     var nlen = -1;
     if checked { cg_array_length(p, m, f, m.spc_nodes_type, 0); wa_extend(code); nlen = cg_save(f, 0x7e); }
-    cg_get(f, tree); wb_mem(code, 0x29, 3, 8); let h = cg_save(f, 0x7e);
+    cg_get(f, tree); cm_mem(f, 0x29, 3, 8); let h = cg_save(f, 0x7e);
     if checked { cg_spc_check_h(p, m, f, h); }
-    cg_get(f, tree); wb_mem(code, 0x29, 3, 0); let i = cg_save(f, 0x7e);
+    cg_get(f, tree); cm_mem(f, 0x29, 3, 0); let i = cg_save(f, 0x7e);
     wb_i64(code, 0); let l = cg_save(f, 0x7e);
     let ddone = cg_begin(f, 0x02, 0x40); let dagain = cg_begin(f, 0x03, 0x40);
     cg_get(f, l); cg_get(f, h); wb_byte(code, 0x59); cg_branch(p, f, ddone, true);
     let inn = cg_sp_node(p, m, f, base, nlen, i, true, checked);
-    cg_get(f, inn); wb_mem(code, 0x29, 3, 0); let in_n = cg_save(f, 0x7e);
+    cg_get(f, inn); cm_mem(f, 0x29, 3, 0); let in_n = cg_save(f, 0x7e);
     wb_i64(code, 1); let k = cg_save(f, 0x7e);
     let kdone = cg_begin(f, 0x02, 0x40); let kagain = cg_begin(f, 0x03, 0x40);
     cg_get(f, k); cg_get(f, in_n); wb_byte(code, 0x59); cg_branch(p, f, kdone, true);
@@ -11300,7 +11672,7 @@ fn cg_sp_body_near(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_branch(p, f, dagain, false); cg_end(f); cg_end(f);
     cg_sp_slot_addr(f, pnode, h, 0); cg_get(f, i); wb_mem(code, 0x37, 3, 0);
     let lf = cg_sp_node(p, m, f, base, nlen, i, false, checked);
-    cg_get(f, lf); wb_mem(code, 0x29, 3, 0); let lf_n = cg_save(f, 0x7e);
+    cg_get(f, lf); cm_mem(f, 0x29, 3, 0); let lf_n = cg_save(f, 0x7e);
     wb_i64(code, 0); let lk = cg_save(f, 0x7e);
     let ldone = cg_begin(f, 0x02, 0x40); let lagain = cg_begin(f, 0x03, 0x40);
     cg_get(f, lk); cg_get(f, lf_n); wb_byte(code, 0x59); cg_branch(p, f, ldone, true);
@@ -11322,7 +11694,7 @@ fn cg_sp_body_near(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_sp_load64(f, pnode, l, 0); let up_id = cg_save(f, 0x7e);
     cg_sp_node_ptr(f, base, up_id); let up_in = cg_save(f, wa());
     cg_sp_load64(f, pnode, l, 192); wb_i64(code, 1); wb_byte(code, 0x7c);
-    cg_get(f, up_in); wb_mem(code, 0x29, 3, 0); wb_byte(code, 0x53); cg_branch(p, f, udone, true);
+    cg_get(f, up_in); cm_mem(f, 0x29, 3, 0); wb_byte(code, 0x53); cg_branch(p, f, udone, true);
     cg_get(f, l); wb_i64(code, 1); wb_byte(code, 0x7d); cg_set(f, l);
     cg_branch(p, f, uagain, false); cg_end(f); cg_end(f);
     cg_get(f, l); wb_i64(code, 0); wb_byte(code, 0x53); cg_begin(f, 0x04, 0x40); wb_byte(code, 0x0f); cg_end(f);
@@ -11378,7 +11750,7 @@ fn cg_sp_body_release(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_sp_load64(f, lf, k, 264); let c = cg_save(f, 0x7e);
     cg_get(f, c); cg_get(f, cnt); wb_byte(code, 0x7c); let merged = cg_save(f, 0x7e);
     cg_get(f, next); cg_begin(f, 0x04, 0x40); cg_get(f, merged); cg_sp_load64(f, nl, nk, 264); wb_byte(code, 0x7c); cg_set(f, merged); cg_end(f);
-    cg_sp_slot_addr(f, lf, k, 264); cg_get(f, merged); wb_mem(code, 0x37, 3, 0);
+    cg_sp_slot_addr(f, lf, k, 264); cg_get(f, merged); cm_mem(f, 0x37, 3, 0);
     cg_get(f, next); cg_get(f, kind); wb_i64(code, 1); wb_byte(code, 0x51); wb_byte(code, 0x71); cg_begin(f, 0x04, 0x40);
     cg_sp_close_node(p, m, f, lf, nk, false, checked); cg_end(f);
     cg_sp_call_fix(m, f, pnode, h, h, c, merged, checked, at);
@@ -11388,8 +11760,8 @@ fn cg_sp_body_release(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_get(f, next); cg_begin(f, 0x04, 0x40);
     cg_sp_load64(f, nl, nk, 264); let nc = cg_save(f, 0x7e);
     cg_get(f, nc); cg_get(f, cnt); wb_byte(code, 0x7c); let nsum = cg_save(f, 0x7e);
-    cg_sp_slot_addr(f, nl, nk, 16); cg_get(f, idx); wb_mem(code, 0x37, 3, 0);
-    cg_sp_slot_addr(f, nl, nk, 264); cg_get(f, nsum); wb_mem(code, 0x37, 3, 0);
+    cg_sp_slot_addr(f, nl, nk, 16); cg_get(f, idx); cm_mem(f, 0x37, 3, 0);
+    cg_sp_slot_addr(f, nl, nk, 264); cg_get(f, nsum); cm_mem(f, 0x37, 3, 0);
     cg_sp_call_fix(m, f, nl_path, h, h, nc, nsum, checked, at);
     cg_control(f, 0x05);
     cg_get(f, 0); if checked { cg_get(f, 1); }
@@ -11413,15 +11785,15 @@ fn cg_sp_body_alloc(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     wa_const(code, sc + 768); let before = cg_save(f, wa());
     cg_sp_load_base(p, m, f, checked); let base = cg_save(f, wa());
     let tree = if checked { 1 } else { base };
-    cg_get(f, tree); wb_mem(code, 0x29, 3, 8); let h = cg_save(f, 0x7e);
+    cg_get(f, tree); cm_mem(f, 0x29, 3, 8); let h = cg_save(f, 0x7e);
     if checked { cg_spc_check_h(p, m, f, h); }
-    cg_get(f, tree); wb_mem(code, 0x29, 3, 0); let i = cg_save(f, 0x7e);
+    cg_get(f, tree); cm_mem(f, 0x29, 3, 0); let i = cg_save(f, 0x7e);
     wb_i64(code, 0); let l = cg_save(f, 0x7e); wb_i64(code, 0); let k = cg_save(f, 0x7e);
     wa_const(code, 0); let lf = cg_save(f, wa()); wb_i32(code, 0); let found = cg_save(f, 0x7f);
     let ddone = cg_begin(f, 0x02, 0x40); let dagain = cg_begin(f, 0x03, 0x40);
     cg_get(f, l); cg_get(f, h); wb_byte(code, 0x59); cg_branch(p, f, ddone, true);
     let inn = cg_sp_node(p, m, f, base, nlen, i, true, checked);
-    cg_get(f, inn); wb_mem(code, 0x29, 3, 0); let in_n = cg_save(f, 0x7e);
+    cg_get(f, inn); cm_mem(f, 0x29, 3, 0); let in_n = cg_save(f, 0x7e);
     wb_i64(code, 0); cg_set(f, k); wb_i64(code, 0); let mx = cg_save(f, 0x7e);
     let kdone = cg_begin(f, 0x02, 0x40); let kagain = cg_begin(f, 0x03, 0x40);
     cg_get(f, k); cg_get(f, in_n); wb_byte(code, 0x59); cg_branch(p, f, kdone, true);
@@ -11439,7 +11811,7 @@ fn cg_sp_body_alloc(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_branch(p, f, dagain, false); cg_end(f); cg_end(f);
     cg_get(f, l); cg_get(f, h); wb_byte(code, 0x51); cg_begin(f, 0x04, 0x40);
     let clf = cg_sp_node(p, m, f, base, nlen, i, false, checked); cg_get(f, clf); cg_set(f, lf);
-    cg_get(f, lf); wb_mem(code, 0x29, 3, 0); let lf_n = cg_save(f, 0x7e);
+    cg_get(f, lf); cm_mem(f, 0x29, 3, 0); let lf_n = cg_save(f, 0x7e);
     wb_i64(code, 0); cg_set(f, k); wb_i64(code, 0); let lmx = cg_save(f, 0x7e);
     let ldone = cg_begin(f, 0x02, 0x40); let lagain = cg_begin(f, 0x03, 0x40);
     cg_get(f, k); cg_get(f, lf_n); wb_byte(code, 0x59); cg_branch(p, f, ldone, true);
@@ -11451,11 +11823,11 @@ fn cg_sp_body_alloc(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_sp_slot_addr(f, before, h, 0); cg_get(f, lmx); wb_mem(code, 0x37, 3, 0);
     cg_get(f, k); cg_get(f, lf_n); wb_byte(code, 0x53); cg_set(f, found); cg_end(f);
     cg_get(f, found); wb_byte(code, 0x45); cg_begin(f, 0x04, 0x40);
-    wb_i64(code, 0); cg_set(f, l); cg_get(f, tree); wb_mem(code, 0x29, 3, 0); cg_set(f, i);
+    wb_i64(code, 0); cg_set(f, l); cg_get(f, tree); cm_mem(f, 0x29, 3, 0); cg_set(f, i);
     let tdone = cg_begin(f, 0x02, 0x40); let tagain = cg_begin(f, 0x03, 0x40);
     cg_get(f, l); cg_get(f, h); wb_byte(code, 0x59); cg_branch(p, f, tdone, true);
     let tin = cg_sp_node(p, m, f, base, nlen, i, true, checked);
-    cg_get(f, tin); wb_mem(code, 0x29, 3, 0); wb_i64(code, 1); wb_byte(code, 0x7d); let last = cg_save(f, 0x7e);
+    cg_get(f, tin); cm_mem(f, 0x29, 3, 0); wb_i64(code, 1); wb_byte(code, 0x7d); let last = cg_save(f, 0x7e);
     cg_sp_slot_addr(f, pnode, l, 0); cg_get(f, i); wb_mem(code, 0x37, 3, 0);
     cg_sp_slot_addr(f, pnode, l, 192); cg_get(f, last); wb_mem(code, 0x37, 3, 0);
     cg_sp_load64(f, tin, last, 336); cg_set(f, i);
@@ -11463,7 +11835,7 @@ fn cg_sp_body_alloc(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_branch(p, f, tagain, false); cg_end(f); cg_end(f);
     cg_sp_slot_addr(f, pnode, h, 0); cg_get(f, i); wb_mem(code, 0x37, 3, 0);
     let tlf = cg_sp_node(p, m, f, base, nlen, i, false, checked); cg_get(f, tlf); cg_set(f, lf);
-    cg_get(f, lf); wb_mem(code, 0x29, 3, 0); wb_i64(code, 1); wb_byte(code, 0x7d); cg_set(f, k);
+    cg_get(f, lf); cm_mem(f, 0x29, 3, 0); wb_i64(code, 1); wb_byte(code, 0x7d); cg_set(f, k);
     cg_get(f, k); wb_i64(code, 0); wb_byte(code, 0x53); cg_begin(f, 0x04, 0x40); cg_get(f, len_p); wb_byte(code, 0x0f); cg_end(f);
     cg_sp_load64(f, lf, k, 16); let tidx = cg_save(f, 0x7e);
     cg_sp_load64(f, lf, k, 264); let tcnt = cg_save(f, 0x7e);
@@ -11472,9 +11844,9 @@ fn cg_sp_body_alloc(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_get(f, tcnt); cg_get(f, cnt); wb_byte(code, 0x57); cg_begin(f, 0x04, 0x40);
     cg_sp_call_delete(m, f, pnode, h, k, checked, at);
     cg_control(f, 0x05);
-    cg_sp_slot_addr(f, lf, k, 16); cg_get(f, tidx); cg_get(f, cnt); wb_byte(code, 0x7c); wb_mem(code, 0x37, 3, 0);
+    cg_sp_slot_addr(f, lf, k, 16); cg_get(f, tidx); cg_get(f, cnt); wb_byte(code, 0x7c); cm_mem(f, 0x37, 3, 0);
     cg_get(f, tcnt); cg_get(f, cnt); wb_byte(code, 0x7d); let trem = cg_save(f, 0x7e);
-    cg_sp_slot_addr(f, lf, k, 264); cg_get(f, trem); wb_mem(code, 0x37, 3, 0);
+    cg_sp_slot_addr(f, lf, k, 264); cg_get(f, trem); cm_mem(f, 0x37, 3, 0);
     cg_sp_call_fix(m, f, pnode, h, h, tcnt, trem, checked, at); cg_end(f);
     cg_get(f, tidx); wb_byte(code, 0x0f); cg_end(f);
     cg_sp_slot_addr(f, pnode, h, 0); cg_get(f, i); wb_mem(code, 0x37, 3, 0);
@@ -11483,12 +11855,12 @@ fn cg_sp_body_alloc(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_sp_load64(f, lf, k, 264); let c = cg_save(f, 0x7e);
     wb_i64(code, 0); let now = cg_save(f, 0x7e); wb_i64(code, 0); let j = cg_save(f, 0x7e);
     cg_get(f, c); cg_get(f, cnt); wb_byte(code, 0x55); cg_begin(f, 0x04, 0x40);
-    cg_sp_slot_addr(f, lf, k, 16); cg_get(f, idx); cg_get(f, cnt); wb_byte(code, 0x7c); wb_mem(code, 0x37, 3, 0);
+    cg_sp_slot_addr(f, lf, k, 16); cg_get(f, idx); cg_get(f, cnt); wb_byte(code, 0x7c); cm_mem(f, 0x37, 3, 0);
     cg_get(f, c); cg_get(f, cnt); wb_byte(code, 0x7d); cg_set(f, now);
-    cg_sp_slot_addr(f, lf, k, 264); cg_get(f, now); wb_mem(code, 0x37, 3, 0);
+    cg_sp_slot_addr(f, lf, k, 264); cg_get(f, now); cm_mem(f, 0x37, 3, 0);
     cg_get(f, k); wb_i64(code, 1); wb_byte(code, 0x7c); cg_set(f, j);
     cg_control(f, 0x05);
-    cg_get(f, lf); wb_mem(code, 0x29, 3, 0); wb_i64(code, 1); wb_byte(code, 0x55);
+    cg_get(f, lf); cm_mem(f, 0x29, 3, 0); wb_i64(code, 1); wb_byte(code, 0x55);
     cg_get(f, h); wb_byte(code, 0x50); wb_byte(code, 0x72); cg_begin(f, 0x04, 0x40);
     cg_sp_close_node(p, m, f, lf, k, false, checked); wb_i64(code, 0); cg_set(f, now); cg_get(f, k); cg_set(f, j);
     cg_control(f, 0x05);
@@ -11504,12 +11876,12 @@ fn cg_sp_body_alloc(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_get(f, mx2); let nm = cg_save(f, 0x7e);
     cg_sp_load64(f, pnode, l, 0); let ch_id = cg_save(f, 0x7e);
     cg_sp_node_ptr(f, base, ch_id); let chn = cg_save(f, wa());
-    cg_get(f, chn); wb_mem(code, 0x29, 3, 16); let key = cg_save(f, 0x7e);
+    cg_get(f, chn); cm_mem(f, 0x29, 3, 16); let key = cg_save(f, 0x7e);
     cg_get(f, c); cg_get(f, mx2); wb_byte(code, 0x51); cg_begin(f, 0x04, 0x40);
     cg_get(f, l); cg_get(f, h); wb_byte(code, 0x51); let is_lf = cg_save(f, 0x7f);
     cg_get(f, chn); wa_const(code, 264); wa_const(code, 176); cg_get(f, is_lf); wb_byte(code, 0x1b); wa_op(code, 0x6a);
     let varr = cg_save(f, wa());
-    cg_get(f, chn); wb_mem(code, 0x29, 3, 0); let w = cg_save(f, 0x7e);
+    cg_get(f, chn); cm_mem(f, 0x29, 3, 0); let w = cg_save(f, 0x7e);
     if checked {
         cg_get(f, w); wb_i64(code, 31); wb_i64(code, 20); cg_get(f, is_lf); wb_byte(code, 0x1b); wb_byte(code, 0x56);
         cg_trap_if(p, m, f, -1, "slice pool span tree is corrupt");
@@ -11527,8 +11899,8 @@ fn cg_sp_body_alloc(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_sp_load64(f, pin, e, 16); cg_get(f, key); wb_byte(code, 0x51);
     cg_get(f, nm); cg_get(f, mx2); wb_byte(code, 0x51); wb_byte(code, 0x71);
     cg_branch(p, f, fdone, true);
-    cg_sp_slot_addr(f, pin, e, 16); cg_get(f, key); wb_mem(code, 0x37, 3, 0);
-    cg_sp_slot_addr(f, pin, e, 176); cg_get(f, nm); wb_mem(code, 0x37, 3, 0);
+    cg_sp_slot_addr(f, pin, e, 16); cg_get(f, key); cm_mem(f, 0x37, 3, 0);
+    cg_sp_slot_addr(f, pin, e, 176); cg_get(f, nm); cm_mem(f, 0x37, 3, 0);
     cg_get(f, mx2); cg_set(f, c); cg_get(f, nm); cg_set(f, now);
     cg_get(f, e); wb_i64(code, 1); wb_byte(code, 0x7c); cg_set(f, j);
     cg_get(f, lm1); cg_set(f, l);
@@ -11543,12 +11915,12 @@ fn cg_sp_body_free(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_sp_empty_cond(p, m, f, checked); cg_begin(f, 0x04, 0x40);
     if checked {
         cg_get(f, 0); cg_get(f, at); wb_op(code, 0x10, m.spc_push); wb_byte(code, 0x1a);
-        cg_get(f, 1); wb_i64(code, 0); wb_mem(code, 0x37, 3, 16);
-        cg_get(f, 1); wb_i64(code, 0); wb_mem(code, 0x37, 3, 8);
+        cg_get(f, 1); wb_i64(code, 0); cm_mem(f, 0x37, 3, 16);
+        cg_get(f, 1); wb_i64(code, 0); cm_mem(f, 0x37, 3, 8);
     } else { cg_get(f, 0); wb_op(code, 0x10, m.spans_newnode); wb_byte(code, 0x1a); }
     cg_sp_call_newnode(m, f, checked, at); let r = cg_save(f, 0x7e);
     if checked { cg_get(f, 1); } else { cg_get(f, 0); wa_load(code, ww(2)); }
-    cg_get(f, r); wb_mem(code, 0x37, 3, 0); cg_end(f);
+    cg_get(f, r); cm_mem(f, 0x37, 3, 0); cg_end(f);
     cg_get(f, 0); if checked { cg_get(f, 1); }
     cg_get(f, idx); cg_get(f, idx); cg_get(f, cnt); wb_byte(code, 0x7c);
     if checked { cg_get(f, at); wb_op(code, 0x10, m.spc_near); } else { wb_op(code, 0x10, m.spans_near); }
@@ -11582,9 +11954,9 @@ fn cg_sp_body_regrow(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_get(f, ncnt); cg_get(f, need); wb_byte(code, 0x57); cg_begin(f, 0x04, 0x40);
     cg_sp_call_delete(m, f, nl_path, h, nk, checked, at);
     cg_control(f, 0x05);
-    cg_sp_slot_addr(f, nl, nk, 16); cg_get(f, nidx); cg_get(f, need); wb_byte(code, 0x7c); wb_mem(code, 0x37, 3, 0);
+    cg_sp_slot_addr(f, nl, nk, 16); cg_get(f, nidx); cg_get(f, need); wb_byte(code, 0x7c); cm_mem(f, 0x37, 3, 0);
     cg_get(f, ncnt); cg_get(f, need); wb_byte(code, 0x7d); let rem = cg_save(f, 0x7e);
-    cg_sp_slot_addr(f, nl, nk, 264); cg_get(f, rem); wb_mem(code, 0x37, 3, 0);
+    cg_sp_slot_addr(f, nl, nk, 264); cg_get(f, rem); cm_mem(f, 0x37, 3, 0);
     cg_sp_call_fix(m, f, nl_path, h, h, ncnt, rem, checked, at); cg_end(f);
     cg_get(f, idx); wb_byte(code, 0x0f); cg_end(f); cg_end(f);
     cg_sp_call_2(m, f, idx, ol, m.spans_release, m.spc_release, checked, at);
@@ -11600,12 +11972,12 @@ fn cg_emit_spc_push_body(p: Program&, m: CgModule&, f: CgBody&) {
     if m.regions_enabled && cg_region_value(p, id) {
         wb_i64(code, 512); let bytes = cg_save(f, 0x7e);
         let reserved = cg_region_reserve_at(p, m, f, 0, bytes, -1);
-        cg_get(f, reserved.cursor); wb_i32(code, 0); wa_const(code, 512); wb_fill(code);
+        cg_get(f, reserved.cursor); wb_i32(code, 0); wa_const(code, 512); cm_fill(f);
         cg_region_publish_at(f, reserved.limit, reserved.top);
     } else {
         cg_array_reserve(p, m, f, id, 0, new_len, -1);
         cg_array_pointer(p, m, f, id, 0); cg_get(f, old); wa_const(code, 9); wa_op(code, 0x74); wa_op(code, 0x6a);
-        wb_i32(code, 0); wa_const(code, 512); wb_fill(code);
+        wb_i32(code, 0); wa_const(code, 512); cm_fill(f);
     }
     cg_array_set_length(p, m, f, id, 0, new_len);
     cg_get(f, old); wa_extend(code);
@@ -11622,9 +11994,9 @@ fn cg_emit_spc_trim_body(p: Program&, m: CgModule&, f: CgBody&) {
     cg_get(f, 2); ws_ptr(code); cg_resolve_pointer(m, f); let items_ptr = cg_save(f, wa());
     cg_get(f, items_len); cg_get(f, 3); wb_byte(code, 0x7f); let count = cg_save(f, 0x7e);
     cg_array_pointer(p, m, f, id, 0); let base = cg_save(f, wa());
-    cg_get(f, 1); wb_mem(code, 0x29, 3, 8); let h = cg_save(f, 0x7e);
+    cg_get(f, 1); cm_mem(f, 0x29, 3, 8); let h = cg_save(f, 0x7e);
     cg_spc_check_h(p, m, f, h);
-    cg_get(f, 1); wb_mem(code, 0x29, 3, 0); let root = cg_save(f, 0x7e);
+    cg_get(f, 1); cm_mem(f, 0x29, 3, 0); let root = cg_save(f, 0x7e);
     cg_get(f, h); wb_i64(code, 0); wb_byte(code, 0x52); cg_begin(f, 0x04, 0x40);
     let _ = cg_sp_node(p, m, f, base, nlen, root, true, true);
     cg_control(f, 0x05);
@@ -11643,7 +12015,7 @@ fn cg_emit_spc_trim_body(p: Program&, m: CgModule&, f: CgBody&) {
     cg_get(f, visits); cg_get(f, nlen); wb_byte(code, 0x59);
     cg_trap_if(p, m, f, -1, "slice pool span tree is corrupt"); cg_end(f);
     cg_get(f, l); cg_get(f, h); wb_byte(code, 0x51); cg_begin(f, 0x04, 0x40);
-    cg_get(f, nd); wb_mem(code, 0x29, 3, 0); let lfn = cg_save(f, 0x7e);
+    cg_get(f, nd); cm_mem(f, 0x29, 3, 0); let lfn = cg_save(f, 0x7e);
     wb_i64(code, 0); let k = cg_save(f, 0x7e);
     let kdone = cg_begin(f, 0x02, 0x40); let kagain = cg_begin(f, 0x03, 0x40);
     cg_get(f, k); cg_get(f, lfn); wb_byte(code, 0x59); cg_branch(p, f, kdone, true);
@@ -11663,12 +12035,12 @@ fn cg_emit_spc_trim_body(p: Program&, m: CgModule&, f: CgBody&) {
     cg_get(f, sp); cg_get(f, ep); wb_byte(code, 0x53); cg_begin(f, 0x04, 0x40);
     cg_get(f, items_ptr); cg_get(f, sp); wb_i64(code, 12); wb_byte(code, 0x86); wa_wrap(code); wa_op(code, 0x6a);
     wb_i32(code, 0); cg_get(f, ep); cg_get(f, sp); wb_byte(code, 0x7d); wb_i64(code, 12); wb_byte(code, 0x86); wa_wrap(code);
-    wb_fill(code); cg_end(f);
+    cm_fill(f); cg_end(f);
     cg_get(f, k); wb_i64(code, 1); wb_byte(code, 0x7c); cg_set(f, k);
     cg_branch(p, f, kagain, false); cg_end(f); cg_end(f);
     cg_get(f, l); wb_i64(code, 1); wb_byte(code, 0x7d); cg_set(f, l);
     cg_control(f, 0x05);
-    cg_get(f, pos); cg_get(f, nd); wb_mem(code, 0x29, 3, 0); wb_byte(code, 0x59); cg_begin(f, 0x04, 0x40);
+    cg_get(f, pos); cg_get(f, nd); cm_mem(f, 0x29, 3, 0); wb_byte(code, 0x59); cg_begin(f, 0x04, 0x40);
     cg_get(f, l); wb_i64(code, 1); wb_byte(code, 0x7d); cg_set(f, l);
     cg_control(f, 0x05);
     cg_sp_load64(f, nd, pos, 336); let ch = cg_save(f, 0x7e);
@@ -11718,7 +12090,7 @@ fn cg_emit_helper(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..]&, ki
         else if arg == m.extend_memory || arg == m.empty_region || arg == m.owner_view || arg == m.frame_alloc { params = 2; diag = 1; }
         else { diag = 3; }
     }
-    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: events, code: WbCode { backing: code }, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, defer_stack: defer_stack, lazy_frame_offs: lazy_frame_offs, tp0: tp0, tp1: tp1, tp2: tp2, tp3: tp3, tp4: tp4, sroa_types: sroa_types, sroa_bases: sroa_bases, hoist_muts: hoist_muts, params: params, diagnostic_line: diag, defers: defers, abandons: abandons };
+    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: events, code: WbCode { backing: code }, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, defer_stack: defer_stack, lazy_frame_offs: lazy_frame_offs, tp0: tp0, tp1: tp1, tp2: tp2, tp3: tp3, tp4: tp4, sroa_types: sroa_types, sroa_bases: sroa_bases, hoist_muts: hoist_muts, params: params, diagnostic_line: diag, defers: defers, abandons: abandons, mmu_base: m.mmu_base };
     if kind == 0 { if checked { cg_emit_spc_push_body(p, m, f); } else { cg_emit_pool_state_body(p, m, f); } }
     else if kind == 1 { cg_sp_body_newnode(p, m, f, checked); }
     else if kind == 2 { cg_sp_body_fix(p, m, f, checked); }
@@ -11754,7 +12126,29 @@ fn cg_emit_helper(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..]&, ki
         cg_trap_if(p, m, f, -1, "array length overflow"); cg_get(f, wide); wa_wrap(f.code); let count = cg_save(f, wa());
         cg_get(f, 1); wa_extend(f.code); let bytes = cg_save(f, 0x7e); let reserved = cg_region_reserve_at(p, m, f, 0, bytes, -1);
         cg_region_publish_at(f, reserved.limit, reserved.top); cg_array_set_length(p, m, f, id, 0, count);
-        cg_get(f, reserved.cursor);
+        if f.mmu_base >= 0 {
+            cg_get(f, 1); wa_op(f.code, 0x45); cg_begin(f, 0x04, wa());
+            wa_const(f.code, 0);
+            cg_control(f, 0x05);
+            cg_get(f, reserved.cursor); wa_const(f.code, 0); wa_op(f.code, 0x4e); cg_begin(f, 0x04, wa());
+            cg_get(f, reserved.cursor);
+            cg_control(f, 0x05);
+            cg_get(f, 1); wa_const(f.code, 65536); cg_get(f, reserved.cursor); wa_const(f.code, 65535); wa_op(f.code, 0x71); wa_op(f.code, 0x6b); wa_op(f.code, 0x4d);
+            cg_begin(f, 0x04, wa());
+            cg_get(f, reserved.cursor); wb_op(f.code, 0x10, f.mmu_base + MMU_XLATE);
+            cg_control(f, 0x05);
+            let saved_sc = f.scratch; f.scratch = true;
+            cg_get(f, 1); cg_allocate(p, m, f, -1); let buf = cg_save(f, wa());
+            f.scratch = saved_sc;
+            wb_op(f.code, 0x23, 9); wa_const(f.code, ww(3)); wa_op(f.code, 0x6b); let io = cg_save(f, wa());
+            cg_get(f, io); cg_get(f, reserved.cursor); wa_store(f.code, 0);
+            cg_get(f, io); cg_get(f, buf); wa_store(f.code, ww(1));
+            cg_get(f, io); cg_get(f, 1); wa_store(f.code, ww(2));
+            cg_get(f, buf);
+            cg_end(f); cg_end(f); cg_end(f);
+        } else {
+            cg_get(f, reserved.cursor);
+        }
     }
     out.clear(); wb_byte(f.code, 0x0b); wb_code_flush(f.code); wb_body(out, locals, code);
     wb_u(bodies, out.len); wb_raw(bodies, out);
@@ -14072,7 +14466,7 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool) {
         m.imp_qget = m.imports.len; m.imports.push(CgImport { signature: cg_host_signature(m, CG_QGET), host: CG_QGET });
         m.imp_qpoll = m.imports.len; m.imports.push(CgImport { signature: cg_host_signature(m, CG_QPOLL), host: CG_QPOLL });
         m.imp_qlimit = m.imports.len; m.imports.push(CgImport { signature: cg_host_signature(m, CG_QLIMIT), host: CG_QLIMIT });
-        if p.worker_arrays && p.wide && m.pool_global < 0 && ps.region_ok && ps.region_owns && cg_needs_worker_arrays(p, m) {
+        if !p.paged_stacks && p.worker_arrays && p.wide && m.pool_global < 0 && ps.region_ok && ps.region_owns && cg_needs_worker_arrays(p, m) {
             m.imp_thread_spawnv = m.imports.len;
             m.imports.push(CgImport { signature: cg_host_signature(m, CG_THREAD_SPAWNV), host: CG_THREAD_SPAWNV });
             m.imp_thread_array = m.imports.len;
@@ -14242,6 +14636,10 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool) {
         m.packet_alloc = next_extra; next_extra++;
         m.worker_entry = next_extra; next_extra++;
     }
+    if p.paged_stacks && m.regions_enabled {
+        m.mmu_base = next_extra;
+        next_extra += cg_mmu_helper_count();
+    }
 }
 fn cg_module_globals(p: Program&, m: CgModule&, out: u8[>..]&) {
     var count = 5; if m.resolver >= 0 { count = 9; } if m.regions_enabled { count = 12; }
@@ -14271,6 +14669,54 @@ fn cg_module_globals(p: Program&, m: CgModule&, out: u8[>..]&) {
 // starts, and after the last where memory ends.
 fn cg_layout_regions(p: Program&, m: CgModule&) {
     if !m.regions_enabled { return; }
+    if m.mmu_base >= 0 {
+        if !cg_wide && p.maximum_pages > 32768 {
+            cg_fail(p, -1, "wasm: --wasm-paged-stacks in wasm32 requires --wasm-max-pages <= 32768"); return;
+        }
+        // Reserve 3-word host I/O staging record directly below the descriptor table (at g9 - ww(3)).
+        m.next_data = cg_align(m.next_data, wa_bytes());
+        m.next_data += ww(3);
+        let table = m.next_data;
+        let desc_bytes = ww(8);
+        let table_bytes = m.region_count * desc_bytes;
+        let stack_base = cg_align(table + table_bytes, 16);
+        let max_bytes = p.maximum_pages * 65536;
+        if stack_base >= max_bytes { cg_fail(p, -1, "static data exceeds linear memory limit"); return; }
+        let static_pages = (stack_base + 65535) / 65536;
+        var want_stack_pages: i64 = 8;
+        if p.maximum_pages > 512 {
+            want_stack_pages = 16;
+        } else if p.maximum_pages < 32 {
+            want_stack_pages = p.maximum_pages / 4;
+            if want_stack_pages < 1 { want_stack_pages = 1; }
+        }
+        var stack_pages = want_stack_pages;
+        if stack_pages < static_pages { stack_pages = static_pages; }
+        if stack_pages * 65536 - stack_base < 16384 && stack_pages + 1 <= p.maximum_pages { stack_pages += 1; }
+        if m.region_count > 0 && stack_pages >= p.maximum_pages && static_pages < p.maximum_pages {
+            stack_pages = p.maximum_pages - 1;
+            if stack_pages * 65536 <= stack_base { stack_pages = p.maximum_pages; }
+        }
+        m.stack_limit = stack_pages * 65536;
+        m.next_data = table + table_bytes;
+        m.region_table_address = table;
+        if cg_wide {
+            m.mmu_shift = 32;
+            m.mmu_max_pages = 16384;
+        } else {
+            var shift: i64 = 30;
+            while shift > 16 && m.region_count > (1 << (31 - shift)) { shift -= 1; }
+            if m.region_count > (1 << (31 - shift)) {
+                cg_fail(p, -1, "wasm: too many data regions for wasm32 paged stacks"); return;
+            }
+            m.mmu_shift = shift;
+            var max_p: i64 = 1 << (shift - 16);
+            if max_p > 16384 { max_p = 16384; }
+            if shift > 16 && max_p == (1 << (shift - 16)) { max_p -= 1; }
+            m.mmu_max_pages = max_p;
+        }
+        return;
+    }
     m.next_data = cg_align(m.next_data, wa_bytes()); let table = m.next_data;
     let stack_base = cg_align(table + ww(m.region_count + 1), 16); let bytes = p.maximum_pages * 65536;
     if stack_base >= bytes { cg_fail(p, -1, "static data exceeds linear memory limit"); return; }
@@ -14722,6 +15168,7 @@ fn cg_watch_module_hash(p: Program&, m: const CgModule&) -> u64, u64 {
     cache_sp_i64(sp, m.owner_view); cache_sp_i64(sp, m.update_length);
     cache_sp_i64(sp, m.format_f32); cache_sp_i64(sp, m.format_f64);
     if p.wasm_outline { cache_sp_i64(sp, m.extend_memory); cache_sp_i64(sp, m.empty_region); cache_sp_i64(sp, m.append_bytes); cache_sp_i64(sp, m.frame_alloc); }
+    if p.paged_stacks { cache_sp_i64(sp, m.mmu_base); }
     cache_sp_i64(sp, m.raw_append); cache_sp_i64(sp, m.raw_append_type);
     cache_sp_i64(sp, m.imports.len);
     for imp in m.imports {
@@ -15119,7 +15566,7 @@ fn cg_emit_batch_bodies(p: Program&, m: CgModule&, buckets: WasmBatchOut[:], beg
                     epoch: rw_epoch,
                 },
             };
-            var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: emit_scratch.events, code: WbCode { backing: sc_code }, locals: emit_scratch.locals, slots: slots, addresses: emit_scratch.addresses, labels: emit_scratch.labels, exits: emit_scratch.exits, results: emit_scratch.results, destinations: emit_scratch.destinations, work: emit_scratch.work, raw_slots: emit_scratch.raw_slots, sequences: emit_scratch.sequences, constructions: emit_scratch.constructions, construction_destinations: emit_scratch.construction_destinations, receiving: emit_scratch.receiving, hoists: emit_scratch.hoists, defer_stack: emit_scratch.defer_stack, lazy_frame_offs: emit_scratch.lazy_frame_offs, tp0: rw_ends, tp1: rw_undo, tp2: rw_covers, tp3: rw_active_loops, tp4: rw_head, sroa_types: rw_pairs, sroa_bases: rw_bmin, hoist_muts: rw_loop_end, slot_base: slot_base, parallel: true, function: item.node, function_index: index, elements: item.elements, defers: emit_scratch.defers, abandons: emit_scratch.abandons };
+            var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: emit_scratch.events, code: WbCode { backing: sc_code }, locals: emit_scratch.locals, slots: slots, addresses: emit_scratch.addresses, labels: emit_scratch.labels, exits: emit_scratch.exits, results: emit_scratch.results, destinations: emit_scratch.destinations, work: emit_scratch.work, raw_slots: emit_scratch.raw_slots, sequences: emit_scratch.sequences, constructions: emit_scratch.constructions, construction_destinations: emit_scratch.construction_destinations, receiving: emit_scratch.receiving, hoists: emit_scratch.hoists, defer_stack: emit_scratch.defer_stack, lazy_frame_offs: emit_scratch.lazy_frame_offs, tp0: rw_ends, tp1: rw_undo, tp2: rw_covers, tp3: rw_active_loops, tp4: rw_head, sroa_types: rw_pairs, sroa_bases: rw_bmin, hoist_muts: rw_loop_end, slot_base: slot_base, parallel: true, function: item.node, function_index: index, elements: item.elements, defers: emit_scratch.defers, abandons: emit_scratch.abandons, mmu_base: m.mmu_base };
             cg_prepare_function(p, m, f, item.node);
             f.done = cg_begin(f, 0x02, 0x40);
             if !f.failed { cg_parameter_copies(p, m, f); }
@@ -15438,7 +15885,7 @@ fn cg_emit_parallel(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, w
 fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null) {
     // The checked layout decides the memory: 8-byte pointers are 64-bit
     // memory. Set before anything is collected, laid out or emitted.
-    cg_wide = p.pointer_bytes == 8; cg_region_stats = p.region_stats;
+    cg_wide = p.pointer_bytes == 8; cg_region_stats = p.region_stats; cg_paged = p.paged_stacks;
     watch_reused_wasm_bodies = 0;
     if p.diagnostics.len > 0 { return; }
     if cg_wide {
@@ -15475,7 +15922,7 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
         if use_parallel_emit { cg_compute_header_pure(p, m); }
         var body_count = m.functions.len + m.thunk_count + 1; if m.resolver >= 0 { body_count += 2; } if m.copy_both_helper >= 0 { body_count += 3; } if m.resolve_slice_helper >= 0 { body_count += 1; } if m.header_helper >= 0 { body_count++; } if m.prefix_helper >= 0 { body_count++; }
         if m.empty_region >= 0 { body_count++; } if m.append_bytes >= 0 { body_count++; } if m.extend_memory >= 0 { body_count++; } if m.frame_alloc >= 0 { body_count++; }
-        if m.raw_append >= 0 { body_count++; } if m.owner_view >= 0 { body_count++; } if m.update_length >= 0 { body_count++; } if m.spans_alloc >= 0 { body_count += 10; } if m.spc_place >= 0 { body_count += 11; } if m.host_reserve >= 0 { body_count++; } if m.has_threads { body_count += 2; }
+        if m.raw_append >= 0 { body_count++; } if m.owner_view >= 0 { body_count++; } if m.update_length >= 0 { body_count++; } if m.spans_alloc >= 0 { body_count += 10; } if m.spc_place >= 0 { body_count += 11; } if m.host_reserve >= 0 { body_count++; } if m.has_threads { body_count += 2; } if m.mmu_base >= 0 { body_count += cg_mmu_helper_count(); }
         m.late_base = m.imports.len + body_count;
         if use_parallel_emit {
             if opt_deferred_active { opt_finish_deferred_bounds_serial(p); }
@@ -15497,6 +15944,403 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
         p.diagnostics.clear();
         out.clear();
         watch_reused_wasm_bodies = 0;
+    }
+}
+fn cg_mmu_emit_desc_off(out: u8[>..]&, m: CgModule&, va_local: i64) {
+    if cg_wide {
+        // stack_id = (va >>u 32) & 0x7fffffff; desc_off = stack_id << 6 = (va >>u 26) & 0x1fffffffc0
+        wb_op(out, 0x20, va_local);
+        wb_i64(out, 26); wb_byte(out, 0x88);
+        wb_i64(out, 137438953408); wb_byte(out, 0x83);
+    } else {
+        // stack_id = (va << 1) >>u (shift + 1); desc_off = stack_id << 5
+        wb_op(out, 0x20, va_local);
+        wb_i32(out, 1); wb_byte(out, 0x74);
+        wb_i32(out, m.mmu_shift + 1); wb_byte(out, 0x76);
+        wb_i32(out, 5); wb_byte(out, 0x74);
+    }
+}
+fn cg_mmu_emit_xlate_page(out: u8[>..]&, m: CgModule&, va_local: i64) {
+    // Leaves physical page base (page_num << 16, type wa()) on stack for virtual va_local (< 0).
+    cg_mmu_emit_desc_off(out, m, va_local);
+    wa_load(out, m.region_table_address + ww(6));
+    if cg_wide {
+        wb_op(out, 0x20, va_local);
+        wb_i64(out, 14); wb_byte(out, 0x88);
+        wb_i64(out, 65532); wb_byte(out, 0x83);
+        wb_byte(out, 0x7c);
+        wb_mem(out, 0x35, 2, 0);
+        wb_i64(out, 16); wb_byte(out, 0x86);
+    } else {
+        if m.mmu_shift > 16 {
+            let page_mask_bytes = ((1 << (m.mmu_shift - 16)) - 1) << 2;
+            wb_op(out, 0x20, va_local);
+            wb_i32(out, 14); wb_byte(out, 0x76);
+            wb_i32(out, page_mask_bytes); wb_byte(out, 0x71);
+            wb_byte(out, 0x6a);
+        }
+        wb_mem(out, 0x28, 2, 0);
+        wb_i32(out, 16); wb_byte(out, 0x74);
+    }
+}
+fn cg_mmu_emit_load_fast(out: u8[>..]&, m: CgModule&, load_op: i64, width: i64, slow_idx: i64) {
+    // (va: wa) -> i32|i64|v128
+    if width == 1 {
+        wb_u(out, 0);
+        wb_op(out, 0x20, 0); wa_const(out, 0); wa_op(out, 0x4e); wb_pair(out, 0x04, 0x40);
+        wb_op(out, 0x20, 0); wb_mem(out, load_op, 0, 0); wb_byte(out, 0x0f); wb_byte(out, 0x0b);
+        cg_mmu_emit_xlate_page(out, m, 0);
+        wb_op(out, 0x20, 0); wa_const(out, 65535); wa_op(out, 0x71); wa_op(out, 0x72);
+        wb_mem(out, load_op, 0, 0); wb_byte(out, 0x0b);
+        return;
+    }
+    // local 1: off (wa)
+    wb_u(out, 1); wb_u(out, 1); wb_byte(out, wa());
+    wb_op(out, 0x20, 0); wa_const(out, 0); wa_op(out, 0x4e); wb_pair(out, 0x04, 0x40);
+    wb_op(out, 0x20, 0);
+    if width == 16 { wb_byte(out, 0xfd); wb_u(out, 0); wb_u(out, 0); wb_u(out, 0); }
+    else { wb_mem(out, load_op, 0, 0); }
+    wb_byte(out, 0x0f); wb_byte(out, 0x0b);
+    wb_op(out, 0x20, 0); wa_const(out, 65535); wa_op(out, 0x71); wb_op(out, 0x22, 1);
+    wa_const(out, 65536 - width); wa_op(out, 0x4b); wb_pair(out, 0x04, 0x40);
+    wb_op(out, 0x20, 0); wb_op(out, 0x10, slow_idx); wb_byte(out, 0x0f); wb_byte(out, 0x0b);
+    cg_mmu_emit_xlate_page(out, m, 0);
+    wb_op(out, 0x20, 1); wa_op(out, 0x72);
+    if width == 16 { wb_byte(out, 0xfd); wb_u(out, 0); wb_u(out, 0); wb_u(out, 0); }
+    else { wb_mem(out, load_op, 0, 0); }
+    wb_byte(out, 0x0b);
+}
+fn cg_mmu_emit_store_fast(out: u8[>..]&, m: CgModule&, store_op: i64, width: i64, slow_idx: i64) {
+    // (va: wa, v: i32|i64|v128) -> ()
+    if width == 1 {
+        wb_u(out, 0);
+        wb_op(out, 0x20, 0); wa_const(out, 0); wa_op(out, 0x4e); wb_pair(out, 0x04, 0x40);
+        wb_op(out, 0x20, 0); wb_op(out, 0x20, 1); wb_mem(out, store_op, 0, 0); wb_byte(out, 0x0f); wb_byte(out, 0x0b);
+        cg_mmu_emit_xlate_page(out, m, 0);
+        wb_op(out, 0x20, 0); wa_const(out, 65535); wa_op(out, 0x71); wa_op(out, 0x72);
+        wb_op(out, 0x20, 1); wb_mem(out, store_op, 0, 0); wb_byte(out, 0x0b);
+        return;
+    }
+    // local 2: off (wa)
+    wb_u(out, 1); wb_u(out, 1); wb_byte(out, wa());
+    wb_op(out, 0x20, 0); wa_const(out, 0); wa_op(out, 0x4e); wb_pair(out, 0x04, 0x40);
+    wb_op(out, 0x20, 0); wb_op(out, 0x20, 1);
+    if width == 16 { wb_byte(out, 0xfd); wb_u(out, 0x0b); wb_u(out, 0); wb_u(out, 0); }
+    else { wb_mem(out, store_op, 0, 0); }
+    wb_byte(out, 0x0f); wb_byte(out, 0x0b);
+    wb_op(out, 0x20, 0); wa_const(out, 65535); wa_op(out, 0x71); wb_op(out, 0x22, 2);
+    wa_const(out, 65536 - width); wa_op(out, 0x4b); wb_pair(out, 0x04, 0x40);
+    wb_op(out, 0x20, 0); wb_op(out, 0x20, 1); wb_op(out, 0x10, slow_idx); wb_byte(out, 0x0f); wb_byte(out, 0x0b);
+    cg_mmu_emit_xlate_page(out, m, 0);
+    wb_op(out, 0x20, 2); wa_op(out, 0x72);
+    wb_op(out, 0x20, 1);
+    if width == 16 { wb_byte(out, 0xfd); wb_u(out, 0x0b); wb_u(out, 0); wb_u(out, 0); }
+    else { wb_mem(out, store_op, 0, 0); }
+    wb_byte(out, 0x0b);
+}
+fn cg_mmu_emit_helpers(m: CgModule&, bodies: u8[>..]&, body: u8[>..]&) {
+    let mb = m.mmu_base;
+    let desc_shift: i64 = if cg_wide { 6 } else { 5 };
+    // 0: MMU_LOAD8
+    body.clear(); cg_mmu_emit_load_fast(body, m, 0x2d, 1, -1); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 1: MMU_LOAD16
+    body.clear(); cg_mmu_emit_load_fast(body, m, 0x2f, 2, mb + MMU_LOAD16_SLOW); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 2: MMU_LOAD32
+    body.clear(); cg_mmu_emit_load_fast(body, m, 0x28, 4, mb + MMU_LOAD32_SLOW); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 3: MMU_LOAD64
+    body.clear(); cg_mmu_emit_load_fast(body, m, 0x29, 8, mb + MMU_LOAD64_SLOW); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 4: MMU_STORE8
+    body.clear(); cg_mmu_emit_store_fast(body, m, 0x3a, 1, -1); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 5: MMU_STORE16
+    body.clear(); cg_mmu_emit_store_fast(body, m, 0x3b, 2, mb + MMU_STORE16_SLOW); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 6: MMU_STORE32
+    body.clear(); cg_mmu_emit_store_fast(body, m, 0x36, 4, mb + MMU_STORE32_SLOW); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 7: MMU_STORE64
+    body.clear(); cg_mmu_emit_store_fast(body, m, 0x37, 8, mb + MMU_STORE64_SLOW); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 8: MMU_LOAD16_SLOW
+    body.clear(); wb_u(body, 0);
+    wb_op(body, 0x20, 0); wb_op(body, 0x10, mb + MMU_LOAD8);
+    wb_op(body, 0x20, 0); wa_add(body, 1); wb_op(body, 0x10, mb + MMU_LOAD8); wb_i32(body, 8); wb_byte(body, 0x74); wb_byte(body, 0x72);
+    wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 9: MMU_LOAD32_SLOW
+    body.clear(); wb_u(body, 0);
+    wb_op(body, 0x20, 0); wb_op(body, 0x10, mb + MMU_LOAD8);
+    for b in 1..4 {
+        wb_op(body, 0x20, 0); wa_add(body, b); wb_op(body, 0x10, mb + MMU_LOAD8); wb_i32(body, b * 8); wb_byte(body, 0x74); wb_byte(body, 0x72);
+    }
+    wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 10: MMU_LOAD64_SLOW
+    body.clear(); wb_u(body, 0);
+    wb_op(body, 0x20, 0); wb_op(body, 0x10, mb + MMU_LOAD32); wb_byte(body, 0xad);
+    wb_op(body, 0x20, 0); wa_add(body, 4); wb_op(body, 0x10, mb + MMU_LOAD32); wb_byte(body, 0xad); wb_i64(body, 32); wb_byte(body, 0x86); wb_byte(body, 0x84);
+    wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 11: MMU_STORE16_SLOW
+    body.clear(); wb_u(body, 0);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wb_op(body, 0x10, mb + MMU_STORE8);
+    wb_op(body, 0x20, 0); wa_add(body, 1); wb_op(body, 0x20, 1); wb_i32(body, 8); wb_byte(body, 0x76); wb_op(body, 0x12, mb + MMU_STORE8);
+    wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 12: MMU_STORE32_SLOW
+    body.clear(); wb_u(body, 0);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wb_op(body, 0x10, mb + MMU_STORE8);
+    for b in 1..3 {
+        wb_op(body, 0x20, 0); wa_add(body, b); wb_op(body, 0x20, 1); wb_i32(body, b * 8); wb_byte(body, 0x76); wb_op(body, 0x10, mb + MMU_STORE8);
+    }
+    wb_op(body, 0x20, 0); wa_add(body, 3); wb_op(body, 0x20, 1); wb_i32(body, 24); wb_byte(body, 0x76); wb_op(body, 0x12, mb + MMU_STORE8);
+    wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 13: MMU_STORE64_SLOW
+    body.clear(); wb_u(body, 0);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wb_byte(body, 0xa7); wb_op(body, 0x10, mb + MMU_STORE32);
+    wb_op(body, 0x20, 0); wa_add(body, 4); wb_op(body, 0x20, 1); wb_i64(body, 32); wb_byte(body, 0x88); wb_byte(body, 0xa7); wb_op(body, 0x12, mb + MMU_STORE32);
+    wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 14: MMU_COPY (dst:0, src:1, len:2) -> (); locals 3..9: p_dst, c_dst, p_src, c_src, chunk, d_end/tmp, s_end/tmp
+    body.clear(); wb_u(body, 1); wb_u(body, 7); wb_byte(body, wa());
+    wb_op(body, 0x20, 2); wa_op(body, 0x45); wb_pair(body, 0x04, 0x40); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wa_op(body, 0x72); wa_const(body, 0); wa_op(body, 0x4e); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wb_op(body, 0x20, 2); wb_copy(body); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
+    // Overlap check: dst >u src && (dst - src) <u len -> backward chunked copy
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wa_op(body, 0x4b);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wa_op(body, 0x6b); wb_op(body, 0x20, 2); wa_op(body, 0x49);
+    wb_byte(body, 0x71); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 2); wa_op(body, 0x6a); wb_op(body, 0x21, 8);
+    wb_op(body, 0x20, 1); wb_op(body, 0x20, 2); wa_op(body, 0x6a); wb_op(body, 0x21, 9);
+    wb_pair(body, 0x03, 0x40);
+    wb_op(body, 0x20, 8); wa_const(body, 1); wa_op(body, 0x6b); wb_op(body, 0x22, 3); wa_const(body, 0); wa_op(body, 0x4e); wb_pair(body, 0x04, wa() as u8);
+    wb_op(body, 0x20, 2); wb_byte(body, 0x05); wb_op(body, 0x20, 3); wa_const(body, 65535); wa_op(body, 0x71); wa_const(body, 1); wa_op(body, 0x6a); wb_byte(body, 0x0b); wb_op(body, 0x21, 4);
+    wb_op(body, 0x20, 9); wa_const(body, 1); wa_op(body, 0x6b); wb_op(body, 0x22, 5); wa_const(body, 0); wa_op(body, 0x4e); wb_pair(body, 0x04, wa() as u8);
+    wb_op(body, 0x20, 2); wb_byte(body, 0x05); wb_op(body, 0x20, 5); wa_const(body, 65535); wa_op(body, 0x71); wa_const(body, 1); wa_op(body, 0x6a); wb_byte(body, 0x0b); wb_op(body, 0x21, 6);
+    wb_op(body, 0x20, 4); wb_op(body, 0x20, 6); wb_op(body, 0x20, 4); wb_op(body, 0x20, 6); wa_op(body, 0x49); wb_byte(body, 0x1b); wb_op(body, 0x22, 7);
+    wb_op(body, 0x20, 2); wb_op(body, 0x20, 7); wb_op(body, 0x20, 2); wa_op(body, 0x49); wb_byte(body, 0x1b); wb_op(body, 0x21, 7);
+    wb_op(body, 0x20, 8); wb_op(body, 0x20, 7); wa_op(body, 0x6b); wb_op(body, 0x21, 8);
+    wb_op(body, 0x20, 9); wb_op(body, 0x20, 7); wa_op(body, 0x6b); wb_op(body, 0x21, 9);
+    wb_op(body, 0x20, 8); wa_const(body, 0); wa_op(body, 0x4e); wb_pair(body, 0x04, wa() as u8); wb_op(body, 0x20, 8); wb_byte(body, 0x05);
+    cg_mmu_emit_xlate_page(body, m, 8); wb_op(body, 0x20, 8); wa_const(body, 65535); wa_op(body, 0x71); wa_op(body, 0x72); wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 9); wa_const(body, 0); wa_op(body, 0x4e); wb_pair(body, 0x04, wa() as u8); wb_op(body, 0x20, 9); wb_byte(body, 0x05);
+    cg_mmu_emit_xlate_page(body, m, 9); wb_op(body, 0x20, 9); wa_const(body, 65535); wa_op(body, 0x71); wa_op(body, 0x72); wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 7); wb_copy(body);
+    wb_op(body, 0x20, 2); wb_op(body, 0x20, 7); wa_op(body, 0x6b); wb_op(body, 0x22, 2); wa_truth(body); wb_op(body, 0x0d, 0);
+    wb_byte(body, 0x0b); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
+    // Forward chunked copy
+    wb_pair(body, 0x03, 0x40);
+    wb_op(body, 0x20, 0); wa_const(body, 0); wa_op(body, 0x4e); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 0); wb_op(body, 0x21, 3); wb_op(body, 0x20, 2); wb_op(body, 0x21, 4);
+    wb_byte(body, 0x05);
+    wb_op(body, 0x20, 0); wa_const(body, 65535); wa_op(body, 0x71); wb_op(body, 0x21, 8);
+    cg_mmu_emit_xlate_page(body, m, 0); wb_op(body, 0x20, 8); wa_op(body, 0x72); wb_op(body, 0x21, 3);
+    wa_const(body, 65536); wb_op(body, 0x20, 8); wa_op(body, 0x6b); wb_op(body, 0x21, 4);
+    wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 1); wa_const(body, 0); wa_op(body, 0x4e); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 1); wb_op(body, 0x21, 5); wb_op(body, 0x20, 2); wb_op(body, 0x21, 6);
+    wb_byte(body, 0x05);
+    wb_op(body, 0x20, 1); wa_const(body, 65535); wa_op(body, 0x71); wb_op(body, 0x21, 9);
+    cg_mmu_emit_xlate_page(body, m, 1); wb_op(body, 0x20, 9); wa_op(body, 0x72); wb_op(body, 0x21, 5);
+    wa_const(body, 65536); wb_op(body, 0x20, 9); wa_op(body, 0x6b); wb_op(body, 0x21, 6);
+    wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 4); wb_op(body, 0x20, 6); wb_op(body, 0x20, 4); wb_op(body, 0x20, 6); wa_op(body, 0x49); wb_byte(body, 0x1b); wb_op(body, 0x22, 7);
+    wb_op(body, 0x20, 2); wb_op(body, 0x20, 7); wb_op(body, 0x20, 2); wa_op(body, 0x49); wb_byte(body, 0x1b); wb_op(body, 0x21, 7);
+    wb_op(body, 0x20, 3); wb_op(body, 0x20, 5); wb_op(body, 0x20, 7); wb_copy(body);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 7); wa_op(body, 0x6a); wb_op(body, 0x21, 0);
+    wb_op(body, 0x20, 1); wb_op(body, 0x20, 7); wa_op(body, 0x6a); wb_op(body, 0x21, 1);
+    wb_op(body, 0x20, 2); wb_op(body, 0x20, 7); wa_op(body, 0x6b); wb_op(body, 0x22, 2); wa_truth(body); wb_op(body, 0x0d, 0);
+    wb_byte(body, 0x0b); wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 15: MMU_FILL (dst:0, val:1(i32), len:2) -> (); locals 3: off(wa), 4: chunk(wa)
+    body.clear(); wb_u(body, 1); wb_u(body, 2); wb_byte(body, wa());
+    wb_op(body, 0x20, 2); wa_op(body, 0x45); wb_pair(body, 0x04, 0x40); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 0); wa_const(body, 0); wa_op(body, 0x4e); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wb_op(body, 0x20, 2); wb_fill(body); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
+    wb_pair(body, 0x03, 0x40);
+    wb_op(body, 0x20, 0); wa_const(body, 65535); wa_op(body, 0x71); wb_op(body, 0x21, 3);
+    wa_const(body, 65536); wb_op(body, 0x20, 3); wa_op(body, 0x6b); wb_op(body, 0x22, 4);
+    wb_op(body, 0x20, 2); wb_op(body, 0x20, 4); wb_op(body, 0x20, 2); wa_op(body, 0x49); wb_byte(body, 0x1b); wb_op(body, 0x21, 4);
+    cg_mmu_emit_xlate_page(body, m, 0); wb_op(body, 0x20, 3); wa_op(body, 0x72);
+    wb_op(body, 0x20, 1); wb_op(body, 0x20, 4); wb_fill(body);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 4); wa_op(body, 0x6a); wb_op(body, 0x21, 0);
+    wb_op(body, 0x20, 2); wb_op(body, 0x20, 4); wa_op(body, 0x6b); wb_op(body, 0x22, 2); wa_truth(body); wb_op(body, 0x0d, 0);
+    wb_byte(body, 0x0b); wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 16: MMU_ALLOC_PAGE (line:0(i32)) -> wa; locals 1: head, 2: next_phys, 3: next_page, 4: cur_pages
+    body.clear(); wb_u(body, 1); wb_u(body, 4); wb_byte(body, wa());
+    wb_op(body, 0x23, 5); wb_op(body, 0x22, 1); wa_truth(body); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 1); wa_load(body, 0); wb_op(body, 0x24, 5); wb_op(body, 0x20, 1); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
+    wb_op(body, 0x23, 6); wb_op(body, 0x22, 2); wa_const(body, 16); wa_op(body, 0x76); wb_op(body, 0x22, 3);
+    wb_op(body, 0x3f, 0); wb_op(body, 0x22, 4); wa_op(body, 0x4f); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 3); wa_const(body, 1); wa_op(body, 0x6a); wb_op(body, 0x20, 4); wa_op(body, 0x6b);
+    wb_op(body, 0x40, 0); wa_const(body, -1); wa_op(body, 0x46); wb_pair(body, 0x04, 0x40);
+    wa_const(body, m.mmu_err_region); wb_i32(body, 21); wb_op(body, 0x20, 0); wb_op(body, 0x10, CG_ABORT); wb_byte(body, 0x00);
+    wb_byte(body, 0x0b); wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 2); wa_const(body, 65536); wa_op(body, 0x6a); wb_op(body, 0x24, 6);
+    wb_op(body, 0x20, 2); wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 17: MMU_SHRINK_DESC (desc:0, keep:1) -> (); locals 2: committed, 3: pt, 4: pk
+    body.clear(); wb_u(body, 1); wb_u(body, 3); wb_byte(body, wa());
+    wb_op(body, 0x20, 0); wa_load(body, ww(4)); wb_op(body, 0x22, 2); wb_op(body, 0x20, 1); wa_op(body, 0x4d); wb_pair(body, 0x04, 0x40); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 2); wa_const(body, 1); wa_op(body, 0x46); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 0); if cg_wide { wb_mem(body, 0x35, 2, ww(5)); } else { wb_mem(body, 0x28, 2, ww(5)); }
+    wa_const(body, 16); wa_op(body, 0x74); wb_op(body, 0x22, 4); wb_op(body, 0x23, 5); wa_store(body, 0);
+    wb_op(body, 0x20, 4); wb_op(body, 0x24, 5);
+    wb_op(body, 0x20, 0); wa_const(body, 0); wa_store(body, ww(4));
+    wb_op(body, 0x20, 0); wa_const(body, 0); wa_store(body, ww(5));
+    wb_op(body, 0x20, 0); wa_const(body, 0); wa_store(body, ww(6));
+    wb_byte(body, 0x0f); wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 0); wa_load(body, ww(6)); wb_op(body, 0x21, 3);
+    wb_pair(body, 0x03, 0x40);
+    wb_op(body, 0x20, 2); wa_const(body, 1); wa_op(body, 0x6b); wb_op(body, 0x22, 2);
+    wa_const(body, 2); wa_op(body, 0x74); wb_op(body, 0x20, 3); wa_op(body, 0x6a);
+    if cg_wide { wb_mem(body, 0x35, 2, 0); } else { wb_mem(body, 0x28, 2, 0); }
+    wa_const(body, 16); wa_op(body, 0x74); wb_op(body, 0x22, 4); wb_op(body, 0x23, 5); wa_store(body, 0);
+    wb_op(body, 0x20, 4); wb_op(body, 0x24, 5);
+    wb_op(body, 0x20, 2); wb_op(body, 0x20, 1); wa_op(body, 0x4b); wb_op(body, 0x0d, 0);
+    wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 1); wa_op(body, 0x45); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 3); wb_op(body, 0x23, 5); wa_store(body, 0); wb_op(body, 0x20, 3); wb_op(body, 0x24, 5);
+    wb_op(body, 0x20, 0); wa_const(body, 0); wa_store(body, ww(4));
+    wb_op(body, 0x20, 0); wa_const(body, 0); wa_store(body, ww(5));
+    wb_op(body, 0x20, 0); wa_const(body, 0); wa_store(body, ww(6));
+    wb_byte(body, 0x05);
+    wb_op(body, 0x20, 1); wa_const(body, 1); wa_op(body, 0x46); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 3); if cg_wide { wb_mem(body, 0x35, 2, 0); } else { wb_mem(body, 0x28, 2, 0); } wa_store(body, ww(5));
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 0); wa_const(body, ww(5)); wa_op(body, 0x6a); wa_store(body, ww(6));
+    wb_op(body, 0x20, 0); wa_const(body, 1); wa_store(body, ww(4));
+    wb_op(body, 0x20, 3); wb_op(body, 0x23, 5); wa_store(body, 0); wb_op(body, 0x20, 3); wb_op(body, 0x24, 5);
+    wb_byte(body, 0x05);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wa_store(body, ww(4));
+    wb_byte(body, 0x0b); wb_byte(body, 0x0b); wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 18: MMU_OPEN (header:0(wa), stack_id:1(i32), line:2(i32)) -> wa; locals 3: desc, 4: base_va, 5: va_limit
+    body.clear(); wb_u(body, 1); wb_u(body, 3); wb_byte(body, wa());
+    wb_op(body, 0x20, 1); wb_op(body, 0x23, 8); wb_byte(body, 0x4f); wb_pair(body, 0x04, 0x40);
+    wa_const(body, m.mmu_err_count); wb_i32(body, 27); wb_op(body, 0x20, 2); wb_op(body, 0x10, CG_ABORT); wb_byte(body, 0x00); wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 1); wa_from_i32(body); wa_const(body, desc_shift); wa_op(body, 0x74); wa_const(body, m.region_table_address); wa_op(body, 0x6a); wb_op(body, 0x22, 3);
+    wa_load(body, ww(4)); wa_truth(body); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 3); wa_const(body, 0); wb_op(body, 0x10, mb + MMU_SHRINK_DESC); wb_byte(body, 0x0b);
+    let sign_bit: i64 = if cg_wide { (-9223372036854775807 - 1) } else { -2147483648 };
+    let max_va_bytes: i64 = if !cg_wide && m.mmu_shift == 16 { 65528 } else { m.mmu_max_pages * 65536 };
+    wb_op(body, 0x20, 1); wa_from_i32(body); wa_const(body, m.mmu_shift); wa_op(body, 0x74); wa_const(body, sign_bit); wa_op(body, 0x72); wb_op(body, 0x22, 4);
+    wa_const(body, max_va_bytes); wa_op(body, 0x6a); wb_op(body, 0x21, 5);
+    wb_op(body, 0x20, 3); wb_op(body, 0x20, 4); wa_store(body, 0);
+    wb_op(body, 0x20, 3); wa_const(body, 0); wa_store(body, ww(1));
+    wb_op(body, 0x20, 3); wb_op(body, 0x20, 4); wa_store(body, ww(2));
+    wb_op(body, 0x20, 3); wb_op(body, 0x20, 5); wa_store(body, ww(3));
+    wb_op(body, 0x20, 3); wa_const(body, 0); wa_store(body, ww(4));
+    wb_op(body, 0x20, 3); wa_const(body, 0); wa_store(body, ww(5));
+    wb_op(body, 0x20, 3); wa_const(body, 0); wa_store(body, ww(6));
+    wb_op(body, 0x20, 3); wb_op(body, 0x20, 4); wa_store(body, ww(7));
+    wb_op(body, 0x20, 0); wb_i32(body, 0); wa_const(body, wc_bytes()); wb_fill(body);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 4); wc_store(body, 0);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 3); wc_store(body, 2);
+    wb_op(body, 0x20, 4); wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 19: MMU_COMMIT (desc:0, top:1, line:2(i32)) -> (); locals 3: need, 4: committed, 5: pk, 6: pt
+    body.clear(); wb_u(body, 1); wb_u(body, 4); wb_byte(body, wa());
+    wb_op(body, 0x20, 1); wb_op(body, 0x20, 0); wa_load(body, ww(2)); wa_op(body, 0x6b);
+    wa_const(body, 65535); wa_op(body, 0x6a); wa_const(body, 16); wa_op(body, 0x76); wb_op(body, 0x22, 3);
+    wb_op(body, 0x20, 0); wa_load(body, ww(4)); wb_op(body, 0x22, 4); wa_op(body, 0x4d); wb_pair(body, 0x04, 0x40); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 3); wa_const(body, m.mmu_max_pages); wa_op(body, 0x4b); wb_pair(body, 0x04, 0x40);
+    wa_const(body, m.mmu_err_region); wb_i32(body, 21); wb_op(body, 0x20, 2); wb_op(body, 0x10, CG_ABORT); wb_byte(body, 0x00); wb_byte(body, 0x0b);
+    wb_pair(body, 0x03, 0x40);
+    wb_op(body, 0x20, 4); wa_op(body, 0x45); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 2); wb_op(body, 0x10, mb + MMU_ALLOC_PAGE); wb_op(body, 0x21, 5);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 5); wa_const(body, 16); wa_op(body, 0x76); wa_store(body, ww(5));
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 0); wa_const(body, ww(5)); wa_op(body, 0x6a); wa_store(body, ww(6));
+    wb_op(body, 0x20, 0); wa_const(body, 1); wb_op(body, 0x22, 4); wa_store(body, ww(4));
+    wb_byte(body, 0x05);
+    wb_op(body, 0x20, 4); wa_const(body, 1); wa_op(body, 0x46); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 2); wb_op(body, 0x10, mb + MMU_ALLOC_PAGE); wb_op(body, 0x22, 6);
+    wb_op(body, 0x20, 0); wb_mem(body, 0x28, 2, ww(5)); wb_mem(body, 0x36, 2, 0);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 6); wa_store(body, ww(6));
+    wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 2); wb_op(body, 0x10, mb + MMU_ALLOC_PAGE); wb_op(body, 0x21, 5);
+    wb_op(body, 0x20, 0); wa_load(body, ww(6)); wb_op(body, 0x20, 4); wa_const(body, 2); wa_op(body, 0x74); wa_op(body, 0x6a);
+    wb_op(body, 0x20, 5); wa_const(body, 16); wa_op(body, 0x76); wa_to_i32(body); wb_mem(body, 0x36, 2, 0);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 4); wa_const(body, 1); wa_op(body, 0x6a); wb_op(body, 0x22, 4); wa_store(body, ww(4));
+    wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 4); wb_op(body, 0x20, 3); wa_op(body, 0x49); wb_op(body, 0x0d, 0);
+    wb_byte(body, 0x0b); wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 20: MMU_ENSURE_VA (top:0, line:1(i32)) -> ()
+    body.clear(); wb_u(body, 0);
+    cg_mmu_emit_desc_off(body, m, 0); wa_const(body, m.region_table_address); wa_op(body, 0x6a);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wb_op(body, 0x12, mb + MMU_COMMIT);
+    wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 21: MMU_RESTORE (mark:0(i32)) -> (); locals 1: cur(i32), 2: desc(wa)
+    body.clear();
+    if cg_wide { wb_u(body, 2); wb_u(body, 1); wb_byte(body, 0x7f); wb_u(body, 1); wb_byte(body, 0x7e); }
+    else { wb_u(body, 1); wb_u(body, 2); wb_byte(body, 0x7f); }
+    wb_op(body, 0x23, 3); wb_op(body, 0x22, 1); wb_op(body, 0x20, 0); wb_byte(body, 0x4d); wb_pair(body, 0x04, 0x40); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
+    wb_pair(body, 0x03, 0x40);
+    wb_op(body, 0x20, 1); wb_i32(body, 1); wb_byte(body, 0x6b); wb_op(body, 0x22, 1);
+    wa_from_i32(body); wa_const(body, desc_shift); wa_op(body, 0x74); wa_const(body, m.region_table_address); wa_op(body, 0x6a); wb_op(body, 0x22, 2);
+    wa_load(body, ww(4)); wa_truth(body); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 2); wa_const(body, 0); wb_op(body, 0x10, mb + MMU_SHRINK_DESC); wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 1); wb_op(body, 0x20, 0); wb_byte(body, 0x4b); wb_op(body, 0x0d, 0);
+    wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 0); wb_op(body, 0x24, 3); wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 22: MMU_TRIM () -> i32; locals 0: i(i32), 1: desc(wa), 2: committed(wa), 3: keep(wa)
+    body.clear();
+    if m.region_count <= 0 {
+        wb_u(body, 0); wb_i32(body, 1); wb_byte(body, 0x0b);
+    } else {
+        if cg_wide { wb_u(body, 2); wb_u(body, 1); wb_byte(body, 0x7f); wb_u(body, 3); wb_byte(body, 0x7e); }
+        else { wb_u(body, 1); wb_u(body, 4); wb_byte(body, 0x7f); }
+        wb_pair(body, 0x03, 0x40);
+        wb_op(body, 0x20, 0); wa_from_i32(body); wa_const(body, desc_shift); wa_op(body, 0x74); wa_const(body, m.region_table_address); wa_op(body, 0x6a); wb_op(body, 0x22, 1);
+        wa_load(body, ww(4)); wb_op(body, 0x22, 2); wa_truth(body); wb_pair(body, 0x04, 0x40);
+        wb_op(body, 0x20, 0); wb_op(body, 0x23, 3); wb_byte(body, 0x4f); wb_pair(body, 0x04, wa() as u8);
+        wa_const(body, 0); wb_byte(body, 0x05);
+        wb_op(body, 0x20, 1); wa_load(body, 0); wb_op(body, 0x20, 1); wa_load(body, ww(2)); wa_op(body, 0x6b);
+        wa_const(body, 65535); wa_op(body, 0x6a); wa_const(body, 16); wa_op(body, 0x76); wb_byte(body, 0x0b);
+        wb_op(body, 0x22, 3); wb_op(body, 0x20, 2); wa_op(body, 0x49); wb_pair(body, 0x04, 0x40);
+        wb_op(body, 0x20, 1); wb_op(body, 0x20, 3); wb_op(body, 0x10, mb + MMU_SHRINK_DESC); wb_byte(body, 0x0b);
+        wb_byte(body, 0x0b);
+        wb_op(body, 0x20, 0); wb_i32(body, 1); wb_byte(body, 0x6a); wb_op(body, 0x22, 0); wb_i32(body, m.region_count); wb_byte(body, 0x49); wb_op(body, 0x0d, 0);
+        wb_byte(body, 0x0b); wb_i32(body, 1); wb_byte(body, 0x0b);
+    }
+    wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 23: MMU_XLATE (va:0) -> wa
+    body.clear(); wb_u(body, 0);
+    wb_op(body, 0x20, 0); wa_const(body, 0); wa_op(body, 0x4e); wb_pair(body, 0x04, 0x40); wb_op(body, 0x20, 0); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
+    cg_mmu_emit_xlate_page(body, m, 0); wb_op(body, 0x20, 0); wa_const(body, 65535); wa_op(body, 0x71); wa_op(body, 0x72);
+    wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 24: MMU_WRITE (ptr:0, len:1(i32)) -> (); locals 2: off(wa), 3: chunk(wa)
+    body.clear(); wb_u(body, 1); wb_u(body, 2); wb_byte(body, wa());
+    wb_op(body, 0x20, 0); wa_const(body, 0); wa_op(body, 0x4e); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wb_op(body, 0x12, CG_WRITE); wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 1); wb_byte(body, 0x45); wb_pair(body, 0x04, 0x40); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
+    wb_pair(body, 0x03, 0x40);
+    wb_op(body, 0x20, 0); wa_const(body, 65535); wa_op(body, 0x71); wb_op(body, 0x21, 2);
+    wb_op(body, 0x20, 1); wa_from_i32(body); wa_const(body, 65536); wb_op(body, 0x20, 2); wa_op(body, 0x6b); wb_op(body, 0x22, 3);
+    wb_op(body, 0x20, 1); wa_from_i32(body); wb_op(body, 0x20, 3); wa_op(body, 0x49); wb_byte(body, 0x1b); wb_op(body, 0x21, 3);
+    cg_mmu_emit_xlate_page(body, m, 0); wb_op(body, 0x20, 2); wa_op(body, 0x72); wb_op(body, 0x20, 3); wa_to_i32(body); wb_op(body, 0x10, CG_WRITE);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 3); wa_op(body, 0x6a); wb_op(body, 0x21, 0);
+    wb_op(body, 0x20, 1); wb_op(body, 0x20, 3); wa_to_i32(body); wb_byte(body, 0x6b); wb_op(body, 0x22, 1); wb_op(body, 0x0d, 0);
+    wb_byte(body, 0x0b); wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
+    // 25: MMU_ABORT (ptr:0, len:1(i32), line:2(i32)) -> (); locals 3: off(wa), 4: buf(wa), 5: n(i32)
+    body.clear();
+    if cg_wide { wb_u(body, 2); wb_u(body, 2); wb_byte(body, 0x7e); wb_u(body, 1); wb_byte(body, 0x7f); }
+    else { wb_u(body, 1); wb_u(body, 3); wb_byte(body, 0x7f); }
+    wb_op(body, 0x20, 0); wa_const(body, 0); wa_op(body, 0x4e); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wb_op(body, 0x20, 2); wb_op(body, 0x12, CG_ABORT); wb_byte(body, 0x0b);
+    wb_op(body, 0x20, 0); wa_const(body, 65535); wa_op(body, 0x71); wb_op(body, 0x21, 3);
+    wb_op(body, 0x20, 1); wa_from_i32(body); wa_const(body, 65536); wb_op(body, 0x20, 3); wa_op(body, 0x6b); wa_op(body, 0x4d); wb_pair(body, 0x04, 0x40);
+    cg_mmu_emit_xlate_page(body, m, 0); wb_op(body, 0x20, 3); wa_op(body, 0x72); wb_op(body, 0x20, 1); wb_op(body, 0x20, 2); wb_op(body, 0x12, CG_ABORT); wb_byte(body, 0x0b);
+    wb_i32(body, 1024); wb_op(body, 0x20, 1); wb_op(body, 0x20, 1); wb_i32(body, 1024); wb_byte(body, 0x4b); wb_byte(body, 0x1b); wb_op(body, 0x21, 5);
+    wb_op(body, 0x23, 0); wb_op(body, 0x22, 4); wb_op(body, 0x20, 5); wa_from_i32(body); wa_op(body, 0x6a); wa_const(body, m.stack_limit); wa_op(body, 0x4d);
+    wb_op(body, 0x20, 4); wb_op(body, 0x20, 5); wa_from_i32(body); wa_op(body, 0x6a); wb_op(body, 0x3f, 0); wa_const(body, 16); wa_op(body, 0x74); wa_op(body, 0x4d);
+    wb_byte(body, 0x71); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, 4); wb_op(body, 0x20, 0); wb_op(body, 0x20, 5); wa_from_i32(body); wb_op(body, 0x10, mb + MMU_COPY);
+    wb_op(body, 0x20, 4); wb_op(body, 0x20, 5); wb_op(body, 0x20, 2); wb_op(body, 0x12, CG_ABORT); wb_byte(body, 0x0b);
+    cg_mmu_emit_xlate_page(body, m, 0); wb_op(body, 0x20, 3); wa_op(body, 0x72);
+    wa_const(body, 65536); wb_op(body, 0x20, 3); wa_op(body, 0x6b); wa_to_i32(body); wb_op(body, 0x20, 2); wb_op(body, 0x12, CG_ABORT);
+    wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
+    if cg_wide {
+        // 26: MMU_LOAD128
+        body.clear(); cg_mmu_emit_load_fast(body, m, 0, 16, mb + MMU_LOAD128_SLOW); wb_u(bodies, body.len); wb_raw(bodies, body);
+        // 27: MMU_STORE128
+        body.clear(); cg_mmu_emit_store_fast(body, m, 0, 16, mb + MMU_STORE128_SLOW); wb_u(bodies, body.len); wb_raw(bodies, body);
+        // 28: MMU_LOAD128_SLOW
+        body.clear(); wb_u(body, 0);
+        wb_op(body, 0x20, 0); wb_op(body, 0x10, mb + MMU_LOAD64); wb_byte(body, 0xfd); wb_u(body, 0x12);
+        wb_op(body, 0x20, 0); wa_add(body, 8); wb_op(body, 0x10, mb + MMU_LOAD64); wb_byte(body, 0xfd); wb_u(body, 0x1e); wb_byte(body, 1);
+        wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
+        // 29: MMU_STORE128_SLOW
+        body.clear(); wb_u(body, 0);
+        wb_op(body, 0x20, 0); wb_op(body, 0x20, 1); wb_byte(body, 0xfd); wb_u(body, 0x1d); wb_byte(body, 0); wb_op(body, 0x10, mb + MMU_STORE64);
+        wb_op(body, 0x20, 0); wa_add(body, 8); wb_op(body, 0x20, 1); wb_byte(body, 0xfd); wb_u(body, 0x1d); wb_byte(body, 1); wb_op(body, 0x12, mb + MMU_STORE64);
+        wb_byte(body, 0x0b); wb_u(bodies, body.len); wb_raw(bodies, body);
     }
 }
 fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, bodies: u8[>..]&,
@@ -15556,6 +16400,13 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
             cg_emit_worker_entry(p, m, bodies, body);
         }
         m.inline_aborts = false;
+    if m.mmu_base >= 0 {
+        m.mmu_err_region = cg_data(m, "data region exhausted");
+        m.mmu_err_count = cg_data(m, "data-region count exhausted");
+        cg_bound_regions(p, m); cg_layout_regions(p, m);
+        if p.diagnostics.len > 0 { return; }
+        cg_mmu_emit_helpers(m, bodies, body);
+    }
     var has_abort = false;
     for ah in m.late_helpers {
         body.clear();
@@ -15569,7 +16420,7 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
         wb_u(bodies, body.len); wb_raw(bodies, body);
     }
     let total_bodies = body_count + m.late_helpers.len;
-    cg_bound_regions(p, m); cg_layout_regions(p, m);
+    if m.mmu_base < 0 { cg_bound_regions(p, m); cg_layout_regions(p, m); }
     if m.next_data >= m.stack_limit { cg_fail(p, -1, "wasm: static storage overlaps the activation arena"); }
     if p.diagnostics.len > 0 { return; }
     let start_signature = cg_sig_str(m, ">");
@@ -15604,6 +16455,19 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
     let worker_entry_signature = if m.has_threads { cg_sig_str(m, "iai>") } else { -1 };
     let resolve_slice_signature = if m.resolve_slice_helper >= 0 { cg_sig_str(m, "s>s") } else { -1 };
     let abort_signature = if has_abort { cg_sig_str(m, "i>") } else { -1 };
+    var ms_ai = -1; var ms_a6 = -1; var ms_aiv = -1; var ms_a6v = -1; var ms_aaav = -1; var ms_aiav = -1;
+    var ms_ia = -1; var ms_aav = -1; var ms_aiia = -1; var ms_aaiv = -1; var ms_iv = -1; var ms_vi = -1;
+    var ms_aa = -1; var ms_aiiv = -1; var ms_as = -1; var ms_asv = -1;
+    if m.mmu_base >= 0 {
+        ms_ai = cg_sig_str(m, "a>i"); ms_a6 = cg_sig_str(m, "a>6");
+        ms_aiv = cg_sig_str(m, "ai>"); ms_a6v = cg_sig_str(m, "a6>");
+        ms_aaav = cg_sig_str(m, "aaa>"); ms_aiav = cg_sig_str(m, "aia>");
+        ms_ia = cg_sig_str(m, "i>a"); ms_aav = cg_sig_str(m, "aa>");
+        ms_aiia = cg_sig_str(m, "aii>a"); ms_aaiv = cg_sig_str(m, "aai>");
+        ms_iv = cg_sig_str(m, "i>"); ms_vi = cg_sig_str(m, ">i");
+        ms_aa = cg_sig_str(m, "a>a"); ms_aiiv = cg_sig_str(m, "aii>");
+        if cg_wide { ms_as = cg_sig_str(m, "a>s"); ms_asv = cg_sig_str(m, "as>"); }
+    }
     let out_mark = out.len;
     for b in [0, 97, 115, 109, 1, 0, 0, 0] { out.push(b as u8); }
     var section: u8[>..] = [];
@@ -15620,6 +16484,14 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
     if m.resolver >= 0 { wb_u(section, allocator_signature); wb_u(section, forward_signature); } if m.copy_both_helper >= 0 { wb_u(section, forward_signature); wb_u(section, forward_signature); wb_u(section, forward_signature); } if m.resolve_slice_helper >= 0 { wb_u(section, resolve_slice_signature); } if m.header_helper >= 0 { wb_u(section, header_signature); } if m.prefix_helper >= 0 { wb_u(section, prefix_signature); }
     if m.empty_region >= 0 { wb_u(section, region_signature); } if m.append_bytes >= 0 { wb_u(section, append_bytes_signature); } if m.extend_memory >= 0 { wb_u(section, region_signature); } if m.frame_alloc >= 0 { wb_u(section, frame_alloc_signature); }
     if m.raw_append >= 0 { wb_u(section, append_signature); } if m.owner_view >= 0 { wb_u(section, view_signature); } if m.update_length >= 0 { wb_u(section, update_signature); } if m.spans_alloc >= 0 { wb_u(section, allocator_signature); wb_u(section, sp_new_sig); wb_u(section, sp_fix_sig); wb_u(section, sp_del_sig); wb_u(section, sp_fix_sig); wb_u(section, sp_near_sig); wb_u(section, sp_near_sig); wb_u(section, sp_alloc_sig); wb_u(section, sp_near_sig); wb_u(section, sp_regrow_sig); } if m.spc_place >= 0 { wb_u(section, spc_push_sig); wb_u(section, spc_new_sig); wb_u(section, spc_fix_sig); wb_u(section, spc_del_sig); wb_u(section, spc_ins_sig); wb_u(section, spc_near_sig); wb_u(section, spc_near_sig); wb_u(section, spc_place_sig); wb_u(section, spc_near_sig); wb_u(section, spc_regrow_sig); wb_u(section, spc_trim_sig); } for item in m.functions { if item.table_index >= 0 { wb_u(section, item.closure_signature); } } if m.host_reserve >= 0 { wb_u(section, reserve_signature); } if m.has_threads { wb_u(section, packet_alloc_signature); wb_u(section, worker_entry_signature); }
+    if m.mmu_base >= 0 {
+        for s in [ms_ai, ms_ai, ms_ai, ms_a6, ms_aiv, ms_aiv, ms_aiv, ms_a6v,
+                  ms_ai, ms_ai, ms_a6, ms_aiv, ms_aiv, ms_a6v,
+                  ms_aaav, ms_aiav, ms_ia, ms_aav, ms_aiia, ms_aaiv, ms_aiv, ms_iv, ms_vi, ms_aa, ms_aiv, ms_aiiv] {
+            wb_u(section, s);
+        }
+        if cg_wide { for s in [ms_as, ms_asv, ms_as, ms_asv] { wb_u(section, s); } }
+    }
     for helper in m.late_helpers {
         let sig = if helper.kind == CG_REQ_ALLOCATOR { allocator_signature }
                   else if helper.kind == CG_REQ_FLOAT_WRAP { wrap_signature } else { abort_signature };
@@ -15716,7 +16588,7 @@ struct CgWsMeta {
     owner_view: i64 = -1, update_length: i64 = -1,
     format_f32: i64 = -1, format_f64: i64 = -1,
     empty_region: i64 = -1, extend_memory: i64 = -1, append_bytes: i64 = -1, frame_alloc: i64 = -1,
-    raw_append: i64 = -1, raw_append_type: i64 = -1,
+    raw_append: i64 = -1, raw_append_type: i64 = -1, mmu_base: i64 = -1,
     cnt_pool: i64 = 0, cnt_slice_pool: i64 = 0, cnt_fmt1: i64 = 0, cnt_fmt2: i64 = 0,
     cnt_raw_append: i64 = 0, cnt_owner_idx: i64 = 0, cnt_owner_mut: i64 = 0,
     cnt_maps_headers: i64 = 0, cnt_region_owns: i64 = 0,
@@ -15747,6 +16619,7 @@ var cg_ws_want_capture: bool = false;
 var cg_ws_valid: bool = false;
 var cg_ws_wide: bool = false;
 var cg_ws_region_stats: bool = false;
+var cg_ws_paged: bool = false;
 var cg_ws_prescan_batch: bool = false;
 var cg_ws_region_ok_initial: bool = false;
 var cg_ws_disk_base_layout: bool = false;
@@ -16000,6 +16873,7 @@ fn cg_ws_finalize_capture(p: const Program&, m: const CgModule&, store: CgWsModu
     cg_ws_clear_pending();
     cg_ws_wide = cg_wide;
     cg_ws_region_stats = cg_region_stats;
+    cg_ws_paged = cg_paged;
     cg_ws_meta.start_binding = m.start_binding; cg_ws_meta.start_binding_count = m.start_binding_count;
     cg_ws_meta.ref_cast_scan = m.ref_cast_scan;
     cg_ws_meta.next_data = m.next_data; cg_ws_meta.stack_limit = m.stack_limit;
@@ -16026,7 +16900,7 @@ fn cg_ws_finalize_capture(p: const Program&, m: const CgModule&, store: CgWsModu
     cg_ws_meta.owner_view = m.owner_view; cg_ws_meta.update_length = m.update_length;
     cg_ws_meta.format_f32 = m.format_f32; cg_ws_meta.format_f64 = m.format_f64;
     cg_ws_meta.extend_memory = m.extend_memory; cg_ws_meta.empty_region = m.empty_region; cg_ws_meta.append_bytes = m.append_bytes; cg_ws_meta.frame_alloc = m.frame_alloc;
-    cg_ws_meta.raw_append = m.raw_append; cg_ws_meta.raw_append_type = m.raw_append_type;
+    cg_ws_meta.raw_append = m.raw_append; cg_ws_meta.raw_append_type = m.raw_append_type; cg_ws_meta.mmu_base = m.mmu_base;
 
     cg_ws_has_captures = m.captures.len > 0;
     store.functions.clear(); store.functions.append(m.functions);
@@ -16485,7 +17359,7 @@ fn cg_ws_splice_emit_bodies(p: Program&, store: const CgWsModuleStore&, edited_i
         owner_view: cg_ws_meta.owner_view, update_length: cg_ws_meta.update_length,
         format_f32: cg_ws_meta.format_f32, format_f64: cg_ws_meta.format_f64,
         extend_memory: cg_ws_meta.extend_memory, empty_region: cg_ws_meta.empty_region, append_bytes: cg_ws_meta.append_bytes, frame_alloc: cg_ws_meta.frame_alloc,
-        raw_append: cg_ws_meta.raw_append, raw_append_type: cg_ws_meta.raw_append_type,
+        raw_append: cg_ws_meta.raw_append, raw_append_type: cg_ws_meta.raw_append_type, mmu_base: cg_ws_meta.mmu_base,
     };
 
     // Prescan buffers (sized generously for edited bodies).
@@ -16798,7 +17672,7 @@ fn cg_ws_try_splice(p: Program&, store: CgWsModuleStore&, edited_fns: const i32[
                     w0_types: i64, w0_nodes: i64, w0_syms: i64,
                     out_path: const u8[:], is_aot: bool, out_buf: u8[>..]&) -> i64 {
     if !cg_ws_valid || p.diagnostics.len > 0 || p.optimization != 0 { return -1; }
-    if (p.pointer_bytes == 8) != cg_ws_wide || p.region_stats != cg_ws_region_stats { return -1; }
+    if (p.pointer_bytes == 8) != cg_ws_wide || p.region_stats != cg_ws_region_stats || p.paged_stacks != cg_ws_paged { return -1; }
     if any_line_shift {
         if cg_ws_ext_overflow || (sid >= 0 && sid < cg_ws_src_ext_ovf.len && cg_ws_src_ext_ovf[sid] != 0) { return -1; }
         for ext in cg_ws_ext_lines {
@@ -16808,7 +17682,7 @@ fn cg_ws_try_splice(p: Program&, store: CgWsModuleStore&, edited_fns: const i32[
         }
     }
 
-    cg_wide = cg_ws_wide;
+    cg_wide = cg_ws_wide; cg_paged = cg_ws_paged;
     cg_region_stats = cg_ws_region_stats;
     watch_reused_wasm_bodies = 0;
 
@@ -17143,9 +18017,18 @@ fn cg_read_uleb(p: Program&, m: CgModule&, f: CgBody&, address: i64, node: i64) 
     // address and the cursor are addresses; the value is an i64, the shift and the byte i32.
     cg_get(f, address); let cursor = cg_save(f, wa()); wb_i64(f.code, 0); let value = cg_save(f, 0x7e); wb_i32(f.code, 0); let shift = cg_save(f, 0x7f);
     let done = cg_begin(f, 0x02, 0x40); let again = cg_begin(f, 0x03, 0x40);
-    cg_get(f, cursor); wa_extend(f.code); wb_op(f.code, 0x3f, 0); wa_extend(f.code); wb_i64(f.code, 65536); wb_byte(f.code, 0x7e); wb_byte(f.code, 0x5a);
-    cg_trap_if(p, m, f, node, "truncated varint image");
-    cg_get(f, cursor); wb_mem(f.code, 0x2d, 0, 0); let byte = cg_save(f, 0x7f);
+    if f.mmu_base >= 0 {
+        cg_get(f, cursor); wa_const(f.code, 0); wa_op(f.code, 0x4e); cg_begin(f, 0x04, 0x40);
+        cg_get(f, cursor); wa_extend(f.code); wb_op(f.code, 0x3f, 0); wa_extend(f.code); wb_i64(f.code, 65536); wb_byte(f.code, 0x7e); wb_byte(f.code, 0x5a);
+        cg_trap_if(p, m, f, node, "truncated varint image");
+        cg_end(f);
+        cg_get(f, cursor); cm_mem(f, 0x2d, 0, 0);
+    } else {
+        cg_get(f, cursor); wa_extend(f.code); wb_op(f.code, 0x3f, 0); wa_extend(f.code); wb_i64(f.code, 65536); wb_byte(f.code, 0x7e); wb_byte(f.code, 0x5a);
+        cg_trap_if(p, m, f, node, "truncated varint image");
+        cg_get(f, cursor); wb_mem(f.code, 0x2d, 0, 0);
+    }
+    let byte = cg_save(f, 0x7f);
     cg_get(f, shift); wb_i32(f.code, 63); wb_byte(f.code, 0x4b);
     cg_get(f, shift); wb_i32(f.code, 63); wb_byte(f.code, 0x46); cg_get(f, byte); wb_i32(f.code, 254); wb_byte(f.code, 0x71); wb_byte(f.code, 0x45); wb_byte(f.code, 0x45); wb_byte(f.code, 0x71); wb_byte(f.code, 0x72);
     cg_trap_if(p, m, f, node, "varint image exceeds 64 bits");
@@ -17166,7 +18049,7 @@ fn cg_load_ex(p: Program&, m: CgModule&, f: CgBody&, id: i64, offset: i64, resol
         cg_get(f, decoded.value); wb_i64(f.code, 1); wb_byte(f.code, 0x88);
         wb_i64(f.code, 0); cg_get(f, decoded.value); wb_i64(f.code, 1); wb_byte(f.code, 0x83); wb_byte(f.code, 0x7d); wb_byte(f.code, 0x85); return true;
     }
-    return cg_load_fixed(p, f.code, id, 0);
+    return cm_load_fixed(p, f, id, 0);
 }
 fn cg_load(p: Program&, m: CgModule&, f: CgBody&, id: i64, offset: i64) -> bool {
     return cg_load_ex(p, m, f, id, offset, true);
@@ -17202,7 +18085,7 @@ fn cg_read_relative(p: Program&, m: CgModule&, f: CgBody&, id: i64, node: i64) {
         if t.length_storage == 1 { opcode = 0x30; if t.pool >= 0 { opcode = 0x31; } }
         else if t.length_storage == 2 { opcode = 0x32; if t.pool >= 0 { opcode = 0x33; } }
         else if t.length_storage == 4 { opcode = 0x34; if t.pool >= 0 { opcode = 0x35; } }
-        wb_mem(f.code, opcode, 0, 0);
+        cm_mem(f, opcode, 0, 0);
     }
     let offset = cg_save(f, 0x7e);
     let optional = (t.flags & TF_OPTIONAL) != 0;
@@ -17255,11 +18138,11 @@ fn cg_write_relative(p: Program&, m: CgModule&, f: CgBody&, id: i64, destination
     let encoded = cg_relative_encoding(p, m, f, id, slot, value, node);
     if t.length_storage == 0 { return cg_write_uleb(p, f, slot, encoded); }
     cg_get(f, slot); cg_canonical_address(m, f, t.length_storage); cg_get(f, encoded);
-    if t.length_storage == 8 { wb_mem(f.code, 0x37, 0, 0); }
+    if t.length_storage == 8 { cm_mem(f, 0x37, 0, 0); }
     else {
         wb_byte(f.code, 0xa7); var opcode = 0x36;
         if t.length_storage == 1 { opcode = 0x3a; } else if t.length_storage == 2 { opcode = 0x3b; }
-        wb_mem(f.code, opcode, 0, 0);
+        cm_mem(f, opcode, 0, 0);
     }
     return -1;
 }
@@ -17269,7 +18152,7 @@ fn cg_write_uleb(p: Program&, f: CgBody&, address: i64, value: i64) -> i64 {
     cg_get(f, remaining); wb_byte(f.code, 0xa7); wb_i32(f.code, 127); wb_byte(f.code, 0x71); let byte = cg_save(f, 0x7f);
     cg_get(f, remaining); wb_i64(f.code, 7); wb_byte(f.code, 0x88); cg_set(f, remaining);
     cg_get(f, remaining); wb_i64(f.code, 0); wb_byte(f.code, 0x52); cg_begin(f, 0x04, 0x40); cg_get(f, byte); wb_i32(f.code, 128); wb_byte(f.code, 0x72); cg_set(f, byte); cg_end(f);
-    cg_get(f, cursor); cg_get(f, byte); wb_mem(f.code, 0x3a, 0, 0); cg_get(f, cursor); wa_const(f.code, 1); wa_op(f.code, 0x6a); cg_set(f, cursor);
+    cg_get(f, cursor); cg_get(f, byte); cm_mem(f, 0x3a, 0, 0); cg_get(f, cursor); wa_const(f.code, 1); wa_op(f.code, 0x6a); cg_set(f, cursor);
     cg_get(f, remaining); wb_byte(f.code, 0x50); cg_branch(p, f, done, true); cg_branch(p, f, again, false); cg_end(f); cg_end(f); return cursor;
 }
 fn cg_write_varint(p: Program&, f: CgBody&, address: i64, value: i64) -> i64 {
@@ -17302,7 +18185,7 @@ recursive fn cg_array_from_view(p: Program&, m: CgModule&, f: CgBody&, to: i64, 
         cg_get(f, count); wa_extend(f.code); let count64 = cg_save(f, 0x7e); let end = cg_walk_elements(p, m, f, source, count64, node);
         cg_get(f, end); cg_get(f, source); wa_op(f.code, 0x6b); bytes = cg_save(f, wa());
     } else { cg_get(f, count); wa_const(f.code, cg_size(p, element)); wa_op(f.code, 0x6c); bytes = cg_save(f, wa()); }
-    cg_get(f, pointer); cg_get(f, source); cg_get(f, bytes); wb_copy(f.code);
+    cg_get(f, pointer); cg_get(f, source); cg_get(f, bytes); cm_copy(f);
     if cg_owner(p, to) {
         if m.regions_enabled && !f.scratch { cg_get(f, pointer); cg_get(f, bytes); wa_op(f.code, 0x6a); let top = cg_save(f, wa()); cg_region_publish(f, destination, top); }
         else if p.types[to].array_kind != A_VAR && p.types[to].array_kind != A_LIMITED { cg_get(f, destination); cg_get(f, pointer); cg_get(f, bytes); wa_op(f.code, 0x6a); wc_store(f.code, 4); }
@@ -17347,15 +18230,15 @@ fn cg_owner_read_length(p: Program&, m: CgModule&, f: CgBody&, header: i64, node
             }
         } else if cg_wide {
             cg_get(f, image);
-            if selected == 1 { wb_mem(f.code, 0x31, 0, 0); } else if selected == 2 { wb_mem(f.code, 0x33, 0, 0); }
-            else if selected == 3 { wb_mem(f.code, 0x35, 0, 0); } else if selected == 5 { wb_mem(f.code, 0x29, 0, ww(1)); }
-            else { wb_mem(f.code, 0x29, 0, 0); }
+            if selected == 1 { cm_mem(f, 0x31, 0, 0); } else if selected == 2 { cm_mem(f, 0x33, 0, 0); }
+            else if selected == 3 { cm_mem(f, 0x35, 0, 0); } else if selected == 5 { cm_mem(f, 0x29, 0, ww(1)); }
+            else { cm_mem(f, 0x29, 0, 0); }
         } else {
             cg_get(f, image);
-            if selected == 1 { wb_mem(f.code, 0x2d, 0, 0); } else if selected == 2 { wb_mem(f.code, 0x2f, 0, 0); }
-            else if selected == 3 { wb_mem(f.code, 0x28, 0, 0); } else if selected == 5 { wb_mem(f.code, 0x28, 0, 4); }
+            if selected == 1 { cm_mem(f, 0x2d, 0, 0); } else if selected == 2 { cm_mem(f, 0x2f, 0, 0); }
+            else if selected == 3 { cm_mem(f, 0x28, 0, 0); } else if selected == 5 { cm_mem(f, 0x28, 0, 4); }
             else {
-                wb_mem(f.code, 0x29, 0, 0); let value = cg_save(f, 0x7e); cg_get(f, value); wb_i64(f.code, 4294967295); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "array image length exceeds wasm32 range"); cg_get(f, value); wb_byte(f.code, 0xa7);
+                cm_mem(f, 0x29, 0, 0); let value = cg_save(f, 0x7e); cg_get(f, value); wb_i64(f.code, 4294967295); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "array image length exceeds wasm32 range"); cg_get(f, value); wb_byte(f.code, 0xa7);
             }
         }
         cg_set(f, result); cg_branch(p, f, done, false); cg_end(f);
@@ -17388,7 +18271,7 @@ fn cg_owner_read_capacity(p: Program&, m: CgModule&, f: CgBody&, header: i64) {
     if m.ordinary_owners { cg_get(f, header); wc_load(f.code, 3); return; }
     // Address-sized: a runtime-limited image's first word, or the control's capacity word.
     cg_get(f, header); wc_load(f.code, 5); wa_const(f.code, 5); wa_op(f.code, 0x46); cg_begin(f, 0x04, wa());
-    cg_get(f, header); wc_load(f.code, 4); if cg_wide { wb_mem(f.code, 0x29, 0, 0); } else { wb_mem(f.code, 0x28, 0, 0); }
+    cg_get(f, header); wc_load(f.code, 4); if cg_wide { cm_mem(f, 0x29, 0, 0); } else { cm_mem(f, 0x28, 0, 0); }
     cg_control(f, 0x05); cg_get(f, header); wc_load(f.code, 3); cg_end(f);
 }
 fn cg_destination(f: CgBody&, type_id: i64, header: i64, lifetime: i64, elements: bool, normal: bool, escape: bool, entry: i64, construction: i64) -> i64 {
@@ -17428,7 +18311,7 @@ fn cg_region_relative(p: Program&, m: CgModule&, f: CgBody&, id: i64, header: i6
     let top = cg_write_uleb(p, f, start, encoded); cg_region_publish(f, header, top); return start;
 }
 fn cg_validate_region_array(p: Program&, m: CgModule&, f: CgBody&, id: i64, header: i64, node: i64) {
-    cg_owner_read_base(p, m, f, header, node); let base = cg_save(f, wa()); cg_get(f, header); wc_load(f.code, 2); let limit = cg_save(f, wa());
+    cg_owner_read_base(p, m, f, header, node); let base = cg_save(f, wa()); cg_region_va_limit(f, header); let limit = cg_save(f, wa());
     cg_get(f, base); cg_get(f, limit); wa_op(f.code, 0x4b); cg_trap_if(p, m, f, node, "array image exceeds data region");
     cg_owner_read_length(p, m, f, header, node); let count = cg_save(f, wa()); var extent = count;
     if p.types[id].array_kind == A_LIMITED {
@@ -17473,10 +18356,10 @@ fn cg_finish_value_array(p: Program&, m: CgModule&, f: CgBody&, source: i64, des
     if image && p.types[id].length_storage == 0 { cg_get(f, count); wa_extend(f.code); let wide = cg_save(f, 0x7e); prefix = cg_uleb_width(p, f, wide); }
     else { if image { width = p.types[id].length_storage; } wa_const(f.code, width); prefix = cg_save(f, wa()); }
     cg_get(f, anchor); wa_extend(f.code); cg_get(f, prefix); wa_extend(f.code); wb_byte(f.code, 0x7c); cg_get(f, bytes); wa_extend(f.code); wb_byte(f.code, 0x7c); let end64 = cg_save(f, 0x7e);
-    cg_get(f, end64); cg_get(f, header); wc_load(f.code, 2); wa_extend(f.code); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "data region exhausted");
+    cg_get(f, end64); cg_region_va_limit(f, header); wa_extend(f.code); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "data region exhausted");
     cg_get(f, end64); wa_wrap(f.code); let top = cg_save(f, wa()); cg_ensure_memory(p, m, f, top, node);
     cg_get(f, anchor); cg_get(f, prefix); wa_op(f.code, 0x6a); let pointer = cg_save(f, wa());
-    cg_get(f, pointer); cg_get(f, elements); cg_get(f, bytes); wb_copy(f.code);
+    cg_get(f, pointer); cg_get(f, elements); cg_get(f, bytes); cm_copy(f);
     if image {
         if p.types[id].length_storage == 0 {
             cg_get(f, header); cg_get(f, anchor); wc_store(f.code, 4); cg_get(f, header); cg_get(f, pointer); wc_store(f.code, 0);
@@ -17497,7 +18380,7 @@ fn cg_finish_region_array(p: Program&, m: CgModule&, f: CgBody&, original: i64, 
             cg_get(f, original); wc_load(f.code, 4); cg_set(f, anchor); cg_end(f);
         }
         cg_get(f, start); cg_get(f, anchor); wa_op(f.code, 0x49); cg_get(f, start); cg_get(f, finish); wa_op(f.code, 0x4b); wb_byte(f.code, 0x72);
-        cg_get(f, finish); cg_get(f, original); wc_load(f.code, 2); wa_op(f.code, 0x4b); wb_byte(f.code, 0x72); cg_trap_if(p, m, f, node, "invalid array image landing span");
+        cg_get(f, finish); cg_region_va_limit(f, original); wa_op(f.code, 0x4b); wb_byte(f.code, 0x72); cg_trap_if(p, m, f, node, "invalid array image landing span");
         cg_get(f, finish); cg_get(f, start); wa_op(f.code, 0x6b); let bytes = cg_save(f, wa());
         if !image {
             let element = p.types[id].element;
@@ -17509,7 +18392,7 @@ fn cg_finish_region_array(p: Program&, m: CgModule&, f: CgBody&, original: i64, 
             }
             cg_trap_if(p, m, f, node, "invalid nonlocal landing length");
         }
-        cg_get(f, anchor); cg_get(f, start); cg_get(f, bytes); wb_copy(f.code);
+        cg_get(f, anchor); cg_get(f, start); cg_get(f, bytes); cm_copy(f);
         if image {
             if p.types[id].length_storage == 0 {
                 cg_get(f, original); wc_load(f.code, 5); wa_op(f.code, 0x45); cg_begin(f, 0x04, 0x40);
@@ -17548,9 +18431,9 @@ fn cg_finish_enum(p: Program&, m: CgModule&, f: CgBody&, id: i64, owner: i64, st
         cg_get(f, owner); wc_load(f.code, 0); let base = cg_save(f, wa()); let finish = cg_region_cursor(f, owner);
         cg_get(f, finish); cg_get(f, start); wa_op(f.code, 0x6b); let bytes = cg_save(f, wa());
         cg_get(f, base); wa_extend(f.code); cg_get(f, bytes); wa_extend(f.code); wb_byte(f.code, 0x7c); let top64 = cg_save(f, 0x7e);
-        cg_get(f, start); cg_get(f, finish); wa_op(f.code, 0x4b); cg_get(f, top64); cg_get(f, owner); wc_load(f.code, 2); wa_extend(f.code); wb_byte(f.code, 0x56); wb_byte(f.code, 0x72); cg_trap_if(p, m, f, node, "invalid enum image landing span");
+        cg_get(f, start); cg_get(f, finish); wa_op(f.code, 0x4b); cg_get(f, top64); cg_region_va_limit(f, owner); wa_extend(f.code); wb_byte(f.code, 0x56); wb_byte(f.code, 0x72); cg_trap_if(p, m, f, node, "invalid enum image landing span");
         cg_get(f, top64); wa_wrap(f.code); let top = cg_save(f, wa()); cg_ensure_memory(p, m, f, top, node);
-        cg_get(f, base); cg_get(f, start); cg_get(f, bytes); wb_copy(f.code); cg_region_publish(f, owner, top);
+        cg_get(f, base); cg_get(f, start); cg_get(f, bytes); cm_copy(f); cg_region_publish(f, owner, top);
     }
     cg_decode_enum(p, m, f, id, owner, node);
 }
@@ -17575,7 +18458,7 @@ fn cg_prepare_enum_payload(p: Program&, m: CgModule&, f: CgBody&, destination: i
     var top = cg_region_cursor(f, owner);
     if tag {
         wb_i64(f.code, width); let bytes = cg_save(f, 0x7e); top = cg_region_reserve(p, m, f, owner, bytes, node); let cursor = cg_region_cursor(f, owner);
-        cg_get(f, cursor); wb_i32(f.code, p.nodes[variant].integer); if width == 2 { wb_mem(f.code, 0x3b, 0, 0); } else { wb_mem(f.code, 0x3a, 0, 0); } cg_region_publish(f, owner, top);
+        cg_get(f, cursor); wb_i32(f.code, p.nodes[variant].integer); if width == 2 { cm_mem(f, 0x3b, 0, 0); } else { cm_mem(f, 0x3a, 0, 0); } cg_region_publish(f, owner, top);
     }
     let payload = p.nodes[variant].type_id;
     if !cg_region_value(p, payload) { return -1; }
@@ -17606,14 +18489,14 @@ fn cg_publish_variant_result(p: Program&, m: CgModule&, f: CgBody&, natural: i64
 fn cg_append_fixed_variant(p: Program&, m: CgModule&, f: CgBody&, owner: i64, payload: i64, source: i64, node: i64) {
     var count = cg_size(p, payload); if p.types[payload].first < 0 { count = 0; }
     wb_i64(f.code, count); let bytes = cg_save(f, 0x7e); let top = cg_region_reserve(p, m, f, owner, bytes, node); let cursor = cg_region_cursor(f, owner);
-    if count > 0 { cg_get(f, cursor); cg_get(f, source); wa_const(f.code, count); wb_copy(f.code); } cg_region_publish(f, owner, top);
+    if count > 0 { cg_get(f, cursor); cg_get(f, source); wa_const(f.code, count); cm_copy(f); } cg_region_publish(f, owner, top);
 }
 recursive fn cg_construct_enum_captured(p: Program&, m: CgModule&, f: CgBody&, natural: i64, source: i64, destination: i64, node: i64) {
     let target = f.construction_destinations[destination]; let id = target.type_id; let owner = target.header; var from = natural;
     while cg_type_kind(p, from) == TY_REF { from = p.types[from].element; }
     if cg_enum_image(p, from) {
         let count = cg_enum_image_bytes(p, m, f, from, source, node); cg_get(f, count); wa_extend(f.code); let bytes = cg_save(f, 0x7e); let top = cg_region_reserve(p, m, f, owner, bytes, node); let cursor = cg_region_cursor(f, owner);
-        cg_get(f, cursor); cg_get(f, source); wc_load(f.code, 0); cg_get(f, count); wb_copy(f.code); cg_region_publish(f, owner, top); cg_decode_enum(p, m, f, id, owner, node); return;
+        cg_get(f, cursor); cg_get(f, source); wc_load(f.code, 0); cg_get(f, count); cm_copy(f); cg_region_publish(f, owner, top); cg_decode_enum(p, m, f, id, owner, node); return;
     }
     if cg_type_kind(p, from) == TY_STRUCT {
         let variant = p.types[from].declaration; let receiving = cg_prepare_enum_payload(p, m, f, destination, variant, node, true);
@@ -17621,7 +18504,7 @@ recursive fn cg_construct_enum_captured(p: Program&, m: CgModule&, f: CgBody&, n
         else { cg_append_fixed_variant(p, m, f, owner, from, source, node); }
         cg_decode_enum(p, m, f, id, owner, node); return;
     }
-    cg_get(f, source); var load = 0x2d; if p.types[from].length_storage == 2 { load = 0x2f; } wb_mem(f.code, load, 0, 0); let tag = cg_save(f, 0x7f); let done = cg_begin(f, 0x02, 0x40); var variant = p.types[id].first;
+    cg_get(f, source); var load = 0x2d; if p.types[from].length_storage == 2 { load = 0x2f; } cm_mem(f, load, 0, 0); let tag = cg_save(f, 0x7f); let done = cg_begin(f, 0x02, 0x40); var variant = p.types[id].first;
     while variant >= 0 {
         cg_get(f, tag); wb_i32(f.code, p.nodes[variant].integer); wb_byte(f.code, 0x46); cg_begin(f, 0x04, 0x40);
         let receiving = cg_prepare_enum_payload(p, m, f, destination, variant, node, true); cg_get(f, source); wa_const(f.code, p.types[from].length_storage); wa_op(f.code, 0x6a); let payload = cg_save(f, wa());
@@ -17701,7 +18584,7 @@ recursive fn cg_construct_captured(p: Program&, m: CgModule&, f: CgBody&, natura
         cg_get(f, extent); wa_const(f.code, cg_size(p, p.types[id].element)); wa_op(f.code, 0x6c); bytes = cg_save(f, wa());
     }
     cg_get(f, bytes); wa_extend(f.code); let wide = cg_save(f, 0x7e); let top = cg_region_reserve(p, m, f, target.header, wide, node);
-    cg_get(f, pointer); cg_get(f, base); cg_get(f, bytes); wb_copy(f.code); cg_region_publish(f, target.header, top);
+    cg_get(f, pointer); cg_get(f, base); cg_get(f, bytes); cm_copy(f); cg_region_publish(f, target.header, top);
     f.active_node = previous_node; f.active_destination = previous_destination;
 }
 fn cg_set_record_anchor(p: Program&, m: CgModule&, f: CgBody&, id: i64, owner: i64, base: i64, node: i64) {
@@ -17749,9 +18632,9 @@ fn cg_finish_record_image(p: Program&, m: CgModule&, f: CgBody&, id: i64, owner:
         let base = cg_record_physical_base(p, m, f, id, owner, node); let finish = cg_region_cursor(f, header);
         cg_get(f, finish); cg_get(f, start); wa_op(f.code, 0x6b); let bytes = cg_save(f, wa());
         cg_get(f, base); wa_extend(f.code); cg_get(f, bytes); wa_extend(f.code); wb_byte(f.code, 0x7c); let top64 = cg_save(f, 0x7e);
-        cg_get(f, start); cg_get(f, finish); wa_op(f.code, 0x4b); cg_get(f, top64); cg_get(f, header); wc_load(f.code, 2); wa_extend(f.code); wb_byte(f.code, 0x56); wb_byte(f.code, 0x72); cg_trap_if(p, m, f, node, "invalid record image landing span");
+        cg_get(f, start); cg_get(f, finish); wa_op(f.code, 0x4b); cg_get(f, top64); cg_region_va_limit(f, header); wa_extend(f.code); wb_byte(f.code, 0x56); wb_byte(f.code, 0x72); cg_trap_if(p, m, f, node, "invalid record image landing span");
         cg_get(f, top64); wa_wrap(f.code); let top = cg_save(f, wa()); cg_ensure_memory(p, m, f, top, node);
-        cg_get(f, base); cg_get(f, start); cg_get(f, bytes); wb_copy(f.code); cg_region_publish(f, header, top);
+        cg_get(f, base); cg_get(f, start); cg_get(f, bytes); cm_copy(f); cg_region_publish(f, header, top);
     }
     cg_decode_record(p, m, f, id, owner, node);
 }
@@ -17761,7 +18644,7 @@ fn cg_construct_image_captured(p: Program&, m: CgModule&, f: CgBody&, id: i64, s
     if cg_byte_record(p, id) { cg_get(f, source); wc_load(f.code, 1); bytes = cg_save(f, wa()); }
     else { bytes = cg_record_image_bytes(p, m, f, id, source, node); }
     cg_get(f, bytes); wa_extend(f.code); let wide = cg_save(f, 0x7e); let top = cg_region_reserve(p, m, f, header, wide, node); let cursor = cg_region_cursor(f, header);
-    cg_get(f, cursor); cg_get(f, base); cg_get(f, bytes); wb_copy(f.code); cg_region_publish(f, header, top); cg_decode_record(p, m, f, id, target.header, node);
+    cg_get(f, cursor); cg_get(f, base); cg_get(f, bytes); cm_copy(f); cg_region_publish(f, header, top); cg_decode_record(p, m, f, id, target.header, node);
 }
 recursive fn cg_construct_record_image(p: Program&, m: CgModule&, f: CgBody&, node: i64, destination: i64) {
     let target = f.construction_destinations[destination]; let id = target.type_id; let owner = target.header; let header = cg_region_header(p, f, id, owner);
@@ -17849,7 +18732,7 @@ fn cg_frame_tail_destination(p: Program&, f: CgBody&, destination: i64, field: i
 }
 fn cg_copy_frame_prefix(p: Program&, m: CgModule&, f: CgBody&, id: i64, destination: i64, source: i64) {
     let bytes = cg_frame_prefix(p, id); if bytes == 0 { return; }
-    cg_get(f, destination); cg_canonical_address(m, f, bytes); cg_get(f, source); cg_canonical_address(m, f, bytes); wa_const(f.code, bytes); wb_copy(f.code);
+    cg_get(f, destination); cg_canonical_address(m, f, bytes); cg_get(f, source); cg_canonical_address(m, f, bytes); wa_const(f.code, bytes); cm_copy(f);
 }
 fn cg_finish_frame_record(p: Program&, m: CgModule&, f: CgBody&, id: i64, original: i64, stage: i64, start: i64, base: i64, land: bool, node: i64) {
     cg_copy_frame_prefix(p, m, f, id, original, stage);
@@ -17871,7 +18754,7 @@ recursive fn cg_construct_frame_captured(p: Program&, m: CgModule&, f: CgBody&, 
     let tail_destination = cg_destination(f, tail_id, tail, target.lifetime, false, false, false, target.entry, target.construction); f.active_node = node; f.active_destination = tail_destination;
     let pointer = cg_region_array_prefix(p, m, f, tail_id, tail, count, count, node);
     cg_get(f, count); wa_extend(f.code); wb_i64(f.code, cg_size(p, p.types[tail_id].element)); wb_byte(f.code, 0x7e); let bytes = cg_save(f, 0x7e); let top = cg_region_reserve(p, m, f, tail, bytes, node);
-    cg_get(f, pointer); cg_get(f, view); ws_ptr(f.code); cg_get(f, bytes); wa_wrap(f.code); wb_copy(f.code); cg_region_publish(f, tail, top);
+    cg_get(f, pointer); cg_get(f, view); ws_ptr(f.code); cg_get(f, bytes); wa_wrap(f.code); cm_copy(f); cg_region_publish(f, tail, top);
     f.active_node = saved_node; f.active_destination = saved_destination;
 }
 recursive fn cg_construct_frame_record(p: Program&, m: CgModule&, f: CgBody&, node: i64, destination: i64) {
@@ -18078,7 +18961,7 @@ recursive fn cg_construct_array(p: Program&, m: CgModule&, f: CgBody&, node: i64
         if existing_limited {
             cg_get(f, pointer); cg_get(f, capacity); wa_const(f.code, cg_size(p, element)); wa_op(f.code, 0x6c); wa_op(f.code, 0x6a); top = cg_save(f, wa()); cg_ensure_memory(p, m, f, top, node);
         } else { cg_get(f, bytes); wa_extend(f.code); let wide = cg_save(f, 0x7e); top = cg_region_reserve(p, m, f, header, wide, node); }
-        cg_get(f, pointer); cg_get(f, source); cg_get(f, bytes); wb_copy(f.code); cg_owner_set_length(p, m, f, header, count, node); cg_region_publish(f, header, top);
+        cg_get(f, pointer); cg_get(f, source); cg_get(f, bytes); cm_copy(f); cg_owner_set_length(p, m, f, header, count, node); cg_region_publish(f, header, top);
     }
     cg_close_constructor(f, target.construction, !control, saved_node, saved_destination, saved_raw);
 }
@@ -18122,8 +19005,9 @@ fn cg_region_cursor(f: CgBody&, header: i64) -> i64 {
 fn cg_region_publish_at(f: CgBody&, slot: i64, top: i64) {
     cg_get(f, slot); cg_get(f, top); wa_store(f.code, 0);
     if cg_region_stats {
-        cg_get(f, top); cg_get(f, slot); wa_load(f.code, ww(3)); wa_op(f.code, 0x4b); cg_begin(f, 0x04, 0x40);
-        cg_get(f, slot); cg_get(f, top); wa_store(f.code, ww(3)); cg_end(f);
+        let hw_off = if f.mmu_base >= 0 { ww(7) } else { ww(3) };
+        cg_get(f, top); cg_get(f, slot); wa_load(f.code, hw_off); wa_op(f.code, 0x4b); cg_begin(f, 0x04, 0x40);
+        cg_get(f, slot); cg_get(f, top); wa_store(f.code, hw_off); cg_end(f);
     }
 }
 fn cg_region_publish(f: CgBody&, header: i64, top: i64) {
@@ -18133,6 +19017,23 @@ fn cg_region_publish(f: CgBody&, header: i64, top: i64) {
 fn cg_region_reserve_at(p: Program&, m: CgModule&, f: CgBody&, header: i64, bytes: i64, node: i64) -> CgReserved {
     let limit = cg_region_cursor_slot(f, header);
     cg_get(f, limit); wa_load(f.code, 0); let cursor = cg_save(f, wa());
+    if f.mmu_base >= 0 {
+        cg_get(f, limit); wa_load(f.code, ww(2)); let base = cg_save(f, wa());
+        cg_get(f, limit); wa_load(f.code, ww(3)); let va_lim = cg_save(f, wa());
+        cg_get(f, cursor); cg_get(f, base); wa_op(f.code, 0x49);
+        cg_get(f, cursor); cg_get(f, va_lim); wa_op(f.code, 0x4b); wb_byte(f.code, 0x72);
+        cg_get(f, bytes); cg_get(f, va_lim); cg_get(f, cursor); wa_op(f.code, 0x6b); wa_extend(f.code); wb_byte(f.code, 0x56); wb_byte(f.code, 0x72);
+        cg_trap_if(p, m, f, node, "data region exhausted");
+        cg_get(f, cursor); cg_get(f, bytes); wa_wrap(f.code); wa_op(f.code, 0x6a); let top = cg_save(f, wa());
+        // Fast inline check: only call $mmu_commit when (top - base) > (committed_pages << 16).
+        cg_get(f, top); cg_get(f, base); wa_op(f.code, 0x6b);
+        cg_get(f, limit); wa_load(f.code, ww(4)); wa_const(f.code, 16); wa_op(f.code, 0x74);
+        wa_op(f.code, 0x4b); cg_begin(f, 0x04, 0x40);
+        cg_get(f, limit); cg_get(f, top); cg_diagnostic_line(p, m, f, node);
+        wb_op(f.code, 0x10, f.mmu_base + MMU_COMMIT);
+        cg_end(f);
+        return CgReserved { cursor: cursor, limit: limit, top: top };
+    }
     // One combined bounds check: cursor < base || cursor > limit || bytes > (limit - cursor).
     // When this does not trap, base <= cursor <= limit and cursor + bytes <= limit without wrapping.
     cg_get(f, cursor); cg_get(f, limit); wa_load(f.code, ww(2)); wa_op(f.code, 0x49);
@@ -18162,6 +19063,11 @@ fn cg_region_open(p: Program&, m: CgModule&, f: CgBody&, header: i64, global_reg
         cg_ensure_region_mark(f);
         cg_get(f, region); wb_i32(f.code, 1); wb_byte(f.code, 0x6a); wb_op(f.code, 0x24, 3);
         f.acquisitions++; f.region_live += 1; if f.region_live > f.region_peak { f.region_peak = f.region_live; }
+    }
+    if f.mmu_base >= 0 {
+        cg_get(f, header); cg_get(f, region); cg_diagnostic_line(p, m, f, node);
+        wb_op(f.code, 0x10, f.mmu_base + MMU_OPEN);
+        return cg_save(f, wa());
     }
     // The region table (global 9) holds where each region starts, and after
     // the last where memory ends. The region's own four words end it.
@@ -18202,8 +19108,8 @@ fn cg_write_array_prefix(p: Program&, f: CgBody&, image: i64, mode: i64, count: 
     if mode == 6 { cg_get(f, count); wa_extend(f.code); let value = cg_save(f, 0x7e); cg_write_uleb(p, f, image, value); }
     else if mode != 0 {
         cg_get(f, image);
-        if mode == 5 { cg_get(f, capacity); wG_store_count(f.code, wa_bytes(), 0); cg_get(f, image); cg_get(f, count); wG_store_count(f.code, wa_bytes(), ww(1)); }
-        else { cg_get(f, count); wG_store_count(f.code, if mode == 1 { 1 } else if mode == 2 { 2 } else if mode == 3 { 4 } else { 8 }, 0); }
+        if mode == 5 { cg_get(f, capacity); cm_store_count(f, wa_bytes(), 0); cg_get(f, image); cg_get(f, count); cm_store_count(f, wa_bytes(), ww(1)); }
+        else { cg_get(f, count); cm_store_count(f, if mode == 1 { 1 } else if mode == 2 { 2 } else if mode == 3 { 4 } else { 8 }, 0); }
     }
 }
 fn cg_region_array_prefix(p: Program&, m: CgModule&, f: CgBody&, id: i64, header: i64, count: i64, capacity: i64, node: i64) -> i64 {
@@ -18262,10 +19168,10 @@ fn cg_patch_uleb_length(p: Program&, m: CgModule&, f: CgBody&, header: i64, coun
     cg_get(f, image); cg_get(f, previous); wa_op(f.code, 0x6a); let source = cg_save(f, wa()); let finish = cg_region_cursor(f, header);
     cg_get(f, finish); cg_get(f, source); wa_op(f.code, 0x49); cg_trap_if(p, m, f, node, "invalid ULEB construction suffix");
     cg_get(f, finish); wa_extend(f.code); cg_get(f, width); wa_extend(f.code); wb_byte(f.code, 0x7c); cg_get(f, previous); wa_extend(f.code); wb_byte(f.code, 0x7d); let end = cg_save(f, 0x7e);
-    cg_get(f, end); cg_get(f, header); wc_load(f.code, 2); wa_extend(f.code); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "data region exhausted");
+    cg_get(f, end); cg_region_va_limit(f, header); wa_extend(f.code); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "data region exhausted");
     cg_get(f, end); wa_wrap(f.code); let top = cg_save(f, wa()); cg_ensure_memory(p, m, f, top, node);
     cg_get(f, image); cg_get(f, width); wa_op(f.code, 0x6a); let destination = cg_save(f, wa());
-    cg_get(f, destination); cg_get(f, source); cg_get(f, finish); cg_get(f, source); wa_op(f.code, 0x6b); wb_copy(f.code); cg_write_uleb(p, f, image, value);
+    cg_get(f, destination); cg_get(f, source); cg_get(f, finish); cg_get(f, source); wa_op(f.code, 0x6b); cm_copy(f); cg_write_uleb(p, f, image, value);
     cg_get(f, header); cg_get(f, destination); wc_store(f.code, 0); cg_region_publish(f, header, top);
 }
 fn cg_owner_set_length(p: Program&, m: CgModule&, f: CgBody&, header: i64, count: i64, node: i64) {
@@ -18292,8 +19198,8 @@ fn cg_update_image_length(p: Program&, m: CgModule&, f: CgBody&, header: i64, co
             }
         } else {
             cg_get(f, image); cg_get(f, count);
-            if selected == 1 { wG_store_count(f.code, 1, 0); } else if selected == 2 { wG_store_count(f.code, 2, 0); } else if selected == 3 { wG_store_count(f.code, 4, 0); }
-            else if selected == 5 { wG_store_count(f.code, wa_bytes(), ww(1)); } else { wG_store_count(f.code, 8, 0); }
+            if selected == 1 { cm_store_count(f, 1, 0); } else if selected == 2 { cm_store_count(f, 2, 0); } else if selected == 3 { cm_store_count(f, 4, 0); }
+            else if selected == 5 { cm_store_count(f, wa_bytes(), ww(1)); } else { cm_store_count(f, 8, 0); }
         }
         cg_branch(p, f, done, false); cg_end(f);
     }
@@ -18364,7 +19270,7 @@ recursive fn cg_region_varint_builtin(p: Program&, m: CgModule&, f: CgBody&, nod
             cg_get(f, index); cg_get(f, added); wb_byte(f.code, 0x5a); cg_branch(p, f, done, true);
             let decoded = cg_read_uleb(p, m, f, cursor, node); cg_get(f, decoded.cursor); cg_get(f, cursor); wa_op(f.code, 0x6b); wa_extend(f.code); let bytes = cg_save(f, 0x7e);
             let top = cg_region_reserve(p, m, f, header, bytes, node); let destination = cg_region_cursor(f, header);
-            cg_get(f, destination); cg_get(f, cursor); cg_get(f, bytes); wa_wrap(f.code); wb_copy(f.code); cg_region_publish(f, header, top); cg_get(f, decoded.cursor); cg_set(f, cursor);
+            cg_get(f, destination); cg_get(f, cursor); cg_get(f, bytes); wa_wrap(f.code); cm_copy(f); cg_region_publish(f, header, top); cg_get(f, decoded.cursor); cg_set(f, cursor);
             cg_get(f, index); wb_i64(f.code, 1); wb_byte(f.code, 0x7c); cg_set(f, index); cg_branch(p, f, again, false); cg_end(f); cg_end(f);
         } else {
             let entry = cg_region_cursor(f, header); let owner = cg_destination(f, id, header, CG_EXISTING, false, false, false, entry, -1);
@@ -18421,7 +19327,7 @@ recursive fn cg_varint_array_builtin(p: Program&, m: CgModule&, f: CgBody&, node
     cg_get(f, capacity64); wb_i64(f.code, wG_limit()); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "array byte capacity overflow");
     cg_get(f, capacity64); wa_wrap(f.code); cg_set(f, capacity);
     cg_get(f, capacity); cg_allocate(p, m, f, node); cg_set(f, copy);
-    cg_get(f, copy); cg_get(f, base); cg_get(f, old_bytes); wb_copy(f.code);
+    cg_get(f, copy); cg_get(f, base); cg_get(f, old_bytes); cm_copy(f);
     cg_forward_span(p, m, f, base, old_capacity, copy);
     cg_get(f, header); cg_get(f, copy); wc_store(f.code, 0);
     cg_get(f, header); cg_get(f, copy); cg_get(f, capacity); wa_op(f.code, 0x6a); wc_store(f.code, 2); cg_end(f);
@@ -18432,7 +19338,7 @@ recursive fn cg_varint_array_builtin(p: Program&, m: CgModule&, f: CgBody&, node
     }
     else {
         cg_get(f, source); cg_resolve_pointer(m, f); source = cg_save(f, wa());
-        cg_get(f, destination); cg_get(f, source); cg_get(f, source_bytes); wb_copy(f.code); cg_get(f, destination); cg_get(f, source_bytes); wa_op(f.code, 0x6a); finish = cg_save(f, wa());
+        cg_get(f, destination); cg_get(f, source); cg_get(f, source_bytes); cm_copy(f); cg_get(f, destination); cg_get(f, source_bytes); wa_op(f.code, 0x6a); finish = cg_save(f, wa());
     }
     cg_get(f, header); cg_get(f, count); wc_store(f.code, 1); cg_get(f, header); cg_get(f, finish); wc_store(f.code, 4);
     if builtin == 24 && p.nodes[node].type_id != TYPE_VOID { cg_get(f, destination); if is_rel { cg_load(p, m, f, element, 0); } }
@@ -18513,7 +19419,7 @@ fn cg_try_global_byte_fill(p: Program&, f: CgBody&, node: i64, id: i64, dest: i6
     let value = p.nodes[n.first]; let count = p.nodes[n.right];
     if value.kind != N_INTEGER || value.next >= 0 || value.integer < 0 || value.integer > 255 ||
        count.kind != N_INTEGER || count.integer != t.count { return false; }
-    cg_get(f, dest); wb_i32(f.code, value.integer); wa_const(f.code, t.count); wb_fill(f.code);
+    cg_get(f, dest); wb_i32(f.code, value.integer); wa_const(f.code, t.count); cm_fill(f);
     return true;
 }
 fn cg_try_const_array_copy(p: Program&, m: CgModule&, f: CgBody&, node: i64, id: i64, dest: i64) -> bool {
@@ -18571,7 +19477,7 @@ fn cg_try_const_array_copy(p: Program&, m: CgModule&, f: CgBody&, node: i64, id:
     cg_get(f, dest);
     cg_address_const(m, f, addr);
     wa_const(f.code, raw.len);
-    wb_copy(f.code);
+    cm_copy(f);
     return true;
 }
 recursive fn cg_numeric(p: Program&, m: CgModule&, f: CgBody&, op: i64, id: i64, node: i64) {
@@ -18733,7 +19639,16 @@ fn cg_byte_field(p: Program&, m: CgModule&, f: CgBody&, id: i64, header: i64, wa
             let bytes = if (n.flags & F_PAD) != 0 { node_layout_aux(p, field, n.aux) } else { cg_size(p, n.type_id) };
             cg_get(f, cursor); wa_const(f.code, bytes); wa_op(f.code, 0x6a); cg_set(f, cursor);
         }
-        cg_get(f, cursor); cg_get(f, header); wc_load(f.code, 2); wa_op(f.code, 0x4b);
+        if f.mmu_base >= 0 {
+            cg_get(f, header); wc_load(f.code, 2); let w2 = cg_save(f, wa());
+            cg_get(f, header); wc_load(f.code, 4); wa_const(f.code, 0); wa_op(f.code, 0x48);
+            cg_get(f, w2); wa_const(f.code, 0); wa_op(f.code, 0x4e); wb_byte(f.code, 0x71);
+            cg_begin(f, 0x04, wa()); cg_get(f, w2); wa_load(f.code, ww(3)); cg_control(f, 0x05); cg_get(f, w2); cg_end(f);
+            let blim = cg_save(f, wa());
+            cg_get(f, cursor); cg_get(f, blim); wa_op(f.code, 0x4b);
+        } else {
+            cg_get(f, cursor); cg_get(f, header); wc_load(f.code, 2); wa_op(f.code, 0x4b);
+        }
         cg_trap_if(p, m, f, node, "byte-record field exceeds data region");
         field = n.next;
     }
@@ -18786,7 +19701,7 @@ fn cg_copy_byte_record(p: Program&, m: CgModule&, f: CgBody&, id: i64, destinati
     let end = cg_byte_field(p, m, f, id, source, -1, node);
     cg_get(f, end); cg_get(f, original); wa_op(f.code, 0x6b); let bytes = cg_save(f, wa());
     cg_get(f, bytes); cg_allocate(p, m, f, node); let image = cg_save(f, wa());
-    cg_get(f, image); cg_get(f, original); cg_get(f, bytes); wb_copy(f.code); cg_byte_header(f, destination, image, bytes);
+    cg_get(f, image); cg_get(f, original); cg_get(f, bytes); cm_copy(f); cg_byte_header(f, destination, image, bytes);
 }
 fn cg_enum_image(p: Program&, id: i64) -> bool {
     return cg_type_kind(p, id) == TY_ENUM && (p.types[id].flags & F_VARIABLE_MODE) != 0;
@@ -18811,7 +19726,7 @@ fn cg_frame_array_bytes(p: Program&, m: CgModule&, f: CgBody&, id: i64, owner: i
 }
 recursive fn cg_rebase_enum_frame(p: Program&, f: CgBody&, id: i64, owner: i64, image: i64, bytes: i64) {
     cg_get(f, image); var load = 0x2d; if p.types[id].length_storage == 2 { load = 0x2f; }
-    wb_mem(f.code, load, 0, 0); let tag = cg_save(f, 0x7f); var variant = p.types[id].first;
+    cm_mem(f, load, 0, 0); let tag = cg_save(f, 0x7f); var variant = p.types[id].first;
     while variant >= 0 {
         let payload = p.nodes[variant].type_id;
         if cg_frame_metadata(p, payload) {
@@ -18871,7 +19786,7 @@ fn cg_enum_payload(p: Program&, m: CgModule&, f: CgBody&, enum_id: i64, owner: i
 }
 recursive fn cg_enum_image_bytes(p: Program&, m: CgModule&, f: CgBody&, id: i64, owner: i64, node: i64) -> i64 {
     cg_get(f, owner); wc_load(f.code, 0); var load = 0x2d; if p.types[id].length_storage == 2 { load = 0x2f; }
-    wb_mem(f.code, load, 0, 0); let tag = cg_save(f, 0x7f); let result = cg_temp_local(f, wa()); let done = cg_begin(f, 0x02, 0x40);
+    cm_mem(f, load, 0, 0); let tag = cg_save(f, 0x7f); let result = cg_temp_local(f, wa()); let done = cg_begin(f, 0x02, 0x40);
     var variant = p.types[id].first;
     while variant >= 0 {
         cg_get(f, tag); wb_i32(f.code, p.nodes[variant].integer); wb_byte(f.code, 0x46); cg_begin(f, 0x04, 0x40);
@@ -18891,7 +19806,7 @@ recursive fn cg_enum_image_bytes(p: Program&, m: CgModule&, f: CgBody&, id: i64,
     cg_abort(p, m, f, node, "invalid enum tag"); cg_end(f);
     if m.regions_enabled {
         cg_get(f, owner); wc_load(f.code, 0); wa_extend(f.code); cg_get(f, result); wa_extend(f.code); wb_byte(f.code, 0x7c); let end = cg_save(f, 0x7e);
-        cg_get(f, end); cg_get(f, owner); wc_load(f.code, 2); wa_extend(f.code); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "enum image exceeds data region");
+        cg_get(f, end); cg_region_va_limit(f, owner); wa_extend(f.code); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "enum image exceeds data region");
         cg_get(f, end); wa_wrap(f.code); let top = cg_save(f, wa()); cg_ensure_memory(p, m, f, top, node);
     }
     return result;
@@ -18902,7 +19817,7 @@ recursive fn cg_enum_variant_image(p: Program&, m: CgModule&, f: CgBody&, id: i6
         let tail = cg_region_header(p, f, payload, source); cg_owner_read_base(p, m, f, tail, node); original = cg_save(f, wa());
         payload_bytes = cg_frame_array_bytes(p, m, f, payload, source, node);
         cg_get(f, destination); wa_const(f.code, node_layout_aux(p, variant, p.nodes[variant].aux)); wa_op(f.code, 0x6a); let place = cg_save(f, wa());
-        cg_get(f, place); cg_get(f, source); wa_const(f.code, cg_size(p, payload)); wb_copy(f.code);
+        cg_get(f, place); cg_get(f, source); wa_const(f.code, cg_size(p, payload)); cm_copy(f);
     } else if cg_byte_record(p, payload) {
         cg_get(f, source); wc_load(f.code, 4); original = cg_save(f, wa()); let end = cg_byte_field(p, m, f, payload, source, -1, node);
         cg_get(f, end); cg_get(f, original); wa_op(f.code, 0x6b); payload_bytes = cg_save(f, wa());
@@ -18910,14 +19825,14 @@ recursive fn cg_enum_variant_image(p: Program&, m: CgModule&, f: CgBody&, id: i6
         original = cg_record_image_base(p, m, f, payload, source, node); payload_bytes = cg_record_image_bytes(p, m, f, payload, source, node);
         if cg_frame_metadata(p, payload) {
             cg_get(f, destination); wa_const(f.code, node_layout_aux(p, variant, p.nodes[variant].aux)); wa_op(f.code, 0x6a); let place = cg_save(f, wa());
-            cg_get(f, place); cg_get(f, source); wa_const(f.code, cg_size(p, payload)); wb_copy(f.code);
+            cg_get(f, place); cg_get(f, source); wa_const(f.code, cg_size(p, payload)); cm_copy(f);
         }
     }
     else { var bytes = 0; if p.nodes[variant].first >= 0 { bytes = cg_size(p, payload); } wa_const(f.code, bytes); payload_bytes = cg_save(f, wa()); }
     cg_get(f, payload_bytes); wa_const(f.code, p.types[id].length_storage); wa_op(f.code, 0x6a); let bytes = cg_save(f, wa());
     cg_get(f, bytes); cg_allocate(p, m, f, node); let image = cg_save(f, wa());
-    cg_get(f, image); wb_i32(f.code, p.nodes[variant].integer); var store = 0x3a; if p.types[id].length_storage == 2 { store = 0x3b; } wb_mem(f.code, store, 0, 0);
-    cg_get(f, image); wa_const(f.code, p.types[id].length_storage); wa_op(f.code, 0x6a); cg_get(f, original); cg_get(f, payload_bytes); wb_copy(f.code);
+    cg_get(f, image); wb_i32(f.code, p.nodes[variant].integer); var store = 0x3a; if p.types[id].length_storage == 2 { store = 0x3b; } cm_mem(f, store, 0, 0);
+    cg_get(f, image); wa_const(f.code, p.types[id].length_storage); wa_op(f.code, 0x6a); cg_get(f, original); cg_get(f, payload_bytes); cm_copy(f);
     cg_byte_header(f, destination, image, bytes);
     if cg_frame_metadata(p, payload) { cg_rebase_enum_frame(p, f, id, destination, image, bytes); }
 }
@@ -18927,10 +19842,10 @@ recursive fn cg_enum_from_value(p: Program&, m: CgModule&, f: CgBody&, id: i64, 
         let bytes = cg_enum_image_bytes(p, m, f, from, source, node);
         cg_get(f, source); wc_load(f.code, 0); let original = cg_save(f, wa());
         cg_get(f, bytes); cg_allocate(p, m, f, node); let image = cg_save(f, wa());
-        cg_get(f, image); cg_get(f, original); cg_get(f, bytes); wb_copy(f.code); cg_byte_header(f, destination, image, bytes); return;
+        cg_get(f, image); cg_get(f, original); cg_get(f, bytes); cm_copy(f); cg_byte_header(f, destination, image, bytes); return;
     }
     cg_get(f, source); if cg_enum_image(p, from) { wc_load(f.code, 0); }
-    var load = 0x2d; if p.types[from].length_storage == 2 { load = 0x2f; } wb_mem(f.code, load, 0, 0); let tag = cg_save(f, 0x7f);
+    var load = 0x2d; if p.types[from].length_storage == 2 { load = 0x2f; } cm_mem(f, load, 0, 0); let tag = cg_save(f, 0x7f);
     let done = cg_begin(f, 0x02, 0x40); var variant = p.types[id].first;
     while variant >= 0 {
         cg_get(f, tag); wb_i32(f.code, p.nodes[variant].integer); wb_byte(f.code, 0x46); cg_begin(f, 0x04, 0x40);
@@ -19006,7 +19921,7 @@ recursive fn cg_dispatch(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     }
     cg_get(f, enum_value); if (p.types[enum_id].flags & F_VARIABLE_MODE) != 0 { wc_load(f.code, 0); }
     var load = 0x2d; if p.types[enum_id].length_storage == 2 { load = 0x2f; }
-    wb_mem(f.code, load, 0, 0); let tag = cg_save(f, 0x7f);
+    cm_mem(f, load, 0, 0); let tag = cg_save(f, 0x7f);
     let result = cg_control_slots(p, f, type_id, node); let count = cg_result_count(p, type_id); let done = cg_begin(f, 0x02, 0x40); arm = n.third;
     while arm >= 0 {
         let a: const Node& = p.nodes[arm]; cg_get(f, tag); wb_i32(f.code, a.integer); wb_byte(f.code, 0x46); cg_begin(f, 0x04, 0x40);
@@ -19109,18 +20024,18 @@ recursive fn cg_pack_record_image(p: Program&, m: CgModule&, f: CgBody&, id: i64
         cg_get(f, image); wa_const(f.code, offset); wa_op(f.code, 0x6a);
         if (n.flags & F_PAD) != 0 { let padding = node_layout_aux(p, field, n.aux); cg_clear_bytes(p, f, padding); offset += padding; }
         else {
-            cg_get(f, owner); wa_const(f.code, n.integer); wa_op(f.code, 0x6a); wa_const(f.code, cg_size(p, n.type_id)); wb_copy(f.code); offset += cg_size(p, n.type_id);
+            cg_get(f, owner); wa_const(f.code, n.integer); wa_op(f.code, 0x6a); wa_const(f.code, cg_size(p, n.type_id)); cm_copy(f); offset += cg_size(p, n.type_id);
         }
         field = n.next;
     }
-    cg_get(f, image); wa_const(f.code, prefix); wa_op(f.code, 0x6a); cg_get(f, tail_image); cg_get(f, tail_bytes); wb_copy(f.code);
+    cg_get(f, image); wa_const(f.code, prefix); wa_op(f.code, 0x6a); cg_get(f, tail_image); cg_get(f, tail_bytes); cm_copy(f);
     cg_rebase_record_image(p, f, id, owner, image, bytes);
 }
 fn cg_copy_record_image(p: Program&, m: CgModule&, f: CgBody&, id: i64, destination: i64, source: i64, node: i64) {
     let original = cg_record_image_base(p, m, f, id, source, node); let bytes = cg_record_image_bytes(p, m, f, id, source, node);
     cg_get(f, bytes); cg_allocate(p, m, f, node); let image = cg_save(f, wa());
-    cg_get(f, image); cg_get(f, original); cg_get(f, bytes); wb_copy(f.code);
-    cg_get(f, destination); cg_get(f, source); wa_const(f.code, cg_size(p, id)); wb_copy(f.code);
+    cg_get(f, image); cg_get(f, original); cg_get(f, bytes); cm_copy(f);
+    cg_get(f, destination); cg_get(f, source); wa_const(f.code, cg_size(p, id)); cm_copy(f);
     cg_rebase_record_image(p, f, id, destination, image, bytes);
 }
 recursive fn cg_default_storage(p: Program&, m: CgModule&, f: CgBody&, id: i64, destination: i64, node: i64) {
@@ -19152,7 +20067,7 @@ fn cg_copy_runtime_limited(p: Program&, m: CgModule&, f: CgBody&, id: i64, desti
     cg_get(f, count); cg_get(f, capacity); wa_op(f.code, 0x4b); cg_trap_if(p, m, f, node, "array image length exceeds capacity");
     let target = cg_owner_image(p, m, f, id, destination, count, capacity, node);
     cg_get(f, target); cg_owner_read_base(p, m, f, source, node);
-    cg_get(f, capacity); wa_const(f.code, cg_size(p, p.types[id].element)); wa_op(f.code, 0x6c); wb_copy(f.code);
+    cg_get(f, capacity); wa_const(f.code, cg_size(p, p.types[id].element)); wa_op(f.code, 0x6c); cm_copy(f);
     if m.regions_enabled && !f.scratch { cg_get(f, target); cg_get(f, capacity); wa_const(f.code, cg_size(p, p.types[id].element)); wa_op(f.code, 0x6c); wa_op(f.code, 0x6a); let top = cg_save(f, wa()); cg_region_publish(f, destination, top); }
 }
 
