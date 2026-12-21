@@ -28,6 +28,8 @@ tar -xOzf tests/conformance/upstream.tar.gz test/codegen/evaluation_order.goose
 
 Edit the Markdown table directly when adding evidence. Run `python3 tests/test_spec_coverage.py` to check the ranges, case IDs, test methods, target and rejection labels, known failures and chapter totals offline. When updating the upstream pin, review changed wording and update the normative ranges in the test. The reviewed `docs/goose_spec.md` at `052dc6ff` has SHA-256 `81e52c462b13b679a3405af126b3b7207442f1b3f0c081d824fda1b2728e6e5c`.
 
+The [differential testing checklist](../docs/DIFFERENTIAL_TESTING.md) tracks live comparisons with upstream Goose, generated programs and promotion of minimized failures into frozen contracts.
+
 ## Smaller checkouts
 
 Qualification skips historical result payloads. To use the same source tree locally, start a fresh checkout with a blob filter so Git can skip downloading the excluded files.
