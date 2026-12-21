@@ -24,7 +24,7 @@ struct DriverOptions {
     emit_runtime_arg: i64 = -1, header_arg: i64 = -1,
     c_split_dir_arg: i64 = -1, c_units: i64 = 0,
     cache_dir_arg: i64 = -1, cache_dir_eq: bool = false,
-    region_stats: bool = false, bundled_host: bool = false, wasm_outline: bool = false, worker_arrays: bool = false, lifetime_split: bool = false,
+    region_stats: bool = false, bundled_host: bool = false, wasm_outline: bool = false, worker_arrays: bool = false, lifetime_split: bool = false, lifetime_split_banks: i64 = 96,
     target: i64 = 0, target_set: bool = false, runner: i64 = 0, optimization: i64 = 0, jobs: i64 = 0, initial_pages: i64 = 16, maximum_pages: i64 = 256, memory64: bool = false,
     check: bool = false, parse: bool = false, tokens: bool = false,
     dump: bool = false, dump_ir: bool = false, run: bool = false, debug: bool = false, library: bool = false, shared: bool = false, standalone: bool = false, reachable_program: bool = false, expansion_limit: i64 = 100000, stack_reserve: i64 = 0,
@@ -230,15 +230,21 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
                     if eq + 1 >= a.len { driver_error("missing option value"); o.bad = true; break; }
                     o.daemon_sock_arg = at - 1; o.daemon_sock_eq = true; continue;
                 }
+                else if same_bytes(opt, "--wasm-lifetime-split-banks") {
+                    let number, ok = driver_number(a[eq + 1..]);
+                    if !ok || number < 1 || number > 512 { driver_error("--wasm-lifetime-split-banks must be between 1 and 512"); o.bad = true; }
+                    else { o.lifetime_split_banks = number; }
+                    continue;
+                }
             } else {
-                let val_opts: const u8[:][23] = [
+                let val_opts: const u8[:][24] = [
                     "-o", "--stdlib", "--wasm-stats", "--wasm-region-profile", "--wasm-deps", "--cc",
                     "--emit-runtime", "--header", "--cache-dir", "--error-format", "--color", "--jobs",
                     "-j", "--target", "--runner", "--stack-reserve", "--expansion-node-limit",
                     "--wasm-initial-pages", "--wasm-max-pages", "--c-split-dir", "--c-units",
-                    "--daemon-serve", "--daemon-sock",
+                    "--daemon-serve", "--daemon-sock", "--wasm-lifetime-split-banks",
                 ];
-                for vi in 0..23 { if same_bytes(a, val_opts[vi]) { kind = vi; break; } }
+                for vi in 0..24 { if same_bytes(a, val_opts[vi]) { kind = vi; break; } }
             }
             if kind < 0 { driver_error("unknown compiler option"); write_stderr(a); write_stderr("\n"); o.bad = true; continue; }
             if at >= arguments.len { driver_error("missing option value"); o.bad = true; break; }
@@ -260,6 +266,11 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
             else if kind == 19 { o.c_split_dir_arg = at - 1; }
             else if kind == 21 { o.daemon_serve_arg = at - 1; }
             else if kind == 22 { o.daemon_sock_arg = at - 1; o.daemon_sock_eq = false; }
+            else if kind == 23 {
+                let number, ok = driver_number(v);
+                if !ok || number < 1 || number > 512 { driver_error("--wasm-lifetime-split-banks must be between 1 and 512"); o.bad = true; }
+                else { o.lifetime_split_banks = number; }
+            }
             else if kind == 20 {
                 let number, ok = driver_number(v);
                 if !ok || number < 1 || number > 64 { driver_error("--c-units must be between 1 and 64"); o.bad = true; }
@@ -1313,6 +1324,7 @@ fn driver_build_session_sig(out: u8[>..]&, arguments: u8[:][:], o: const DriverO
     out.push(if o.bundled_host { '1' } else { '0' });
     out.push(if o.worker_arrays { '1' } else { '0' });
     out.push(if o.lifetime_split { '1' } else { '0' });
+    if o.lifetime_split && o.lifetime_split_banks != 96 { out.push(':'); out.format(o.lifetime_split_banks); }
     out.push(0);
     driver_sig_arg(out, arguments, o.source_arg);
     driver_sig_arg(out, arguments, o.output_arg);
@@ -1933,7 +1945,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                                         o.bundled_host, o.region_stats, o.wasm_outline, o.worker_arrays, o.lifetime_split, o.reachable_program,
                                         o.initial_pages, o.maximum_pages, o.expansion_limit, o.stack_reserve,
                                         paths[source_start..source_end], paths[stdlib_start..stdlib_end], prof_slice,
-                                        o.error_format, driver_use_color(o), cache_key);
+                                        o.error_format, driver_use_color(o), cache_key, o.lifetime_split_banks);
                         cache_active = true;
                         let hit_out: const u8[:] = if cache_mode == 2 { "" } else if is_aot { aot_wasm_path[..] } else { paths[output_start..output_end] };
                         var hit: i64 = 0;
@@ -1972,7 +1984,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                 p.c_target = o.target == 1; p.c_host = o.header_arg >= 0 || o.shared; p.shared = o.shared;
                 p.separate_runtime = o.header_arg >= 0 && !o.standalone && !link_shared;
                 p.check_only = o.check || o.parse; p.reachable_program = o.reachable_program; p.expansion_limit = o.expansion_limit; p.stack_reserve = o.stack_reserve;
-                p.wasm_outline = o.wasm_outline; p.worker_arrays = o.worker_arrays; p.lifetime_split = o.lifetime_split;
+                p.wasm_outline = o.wasm_outline; p.worker_arrays = o.worker_arrays; p.lifetime_split = o.lifetime_split; p.lifetime_split_banks = o.lifetime_split_banks;
                 p.initial_pages = o.initial_pages; p.maximum_pages = o.maximum_pages; p.region_stats = o.region_stats; p.bundled_host = o.bundled_host;
                 if o.target == 1 { p.pointer_bytes = 8; }
                 else if o.memory64 { p.pointer_bytes = 8; p.wide = true; p.control_bytes = 48; p.control_align = 8; }
@@ -2450,7 +2462,7 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
     wp.reachable_program = o.reachable_program; wp.expansion_limit = o.expansion_limit;
     if o.target == 1 { wp.pointer_bytes = 8; }
     else if o.memory64 { wp.pointer_bytes = 8; wp.wide = true; wp.control_bytes = 48; wp.control_align = 8; }
-    wp.wasm_outline = o.wasm_outline; wp.worker_arrays = o.worker_arrays; wp.lifetime_split = o.lifetime_split;
+    wp.wasm_outline = o.wasm_outline; wp.worker_arrays = o.worker_arrays; wp.lifetime_split = o.lifetime_split; wp.lifetime_split_banks = o.lifetime_split_banks;
     wp.initial_pages = o.initial_pages; wp.maximum_pages = o.maximum_pages;
     wp.region_stats = o.region_stats; wp.bundled_host = o.bundled_host;
     wp.emission_needs_proof = false;
@@ -2548,7 +2560,7 @@ fn driver_emit_cloned_opt(p: Program&, o: const DriverOptions&, output: u8[>..]&
     wp.control_bytes = p.control_bytes; wp.control_align = p.control_align;
     wp.initial_pages = p.initial_pages; wp.maximum_pages = p.maximum_pages;
     wp.region_stats = p.region_stats; wp.bundled_host = p.bundled_host;
-    wp.wasm_outline = p.wasm_outline; wp.worker_arrays = p.worker_arrays; wp.lifetime_split = p.lifetime_split;
+    wp.wasm_outline = p.wasm_outline; wp.worker_arrays = p.worker_arrays; wp.lifetime_split = p.lifetime_split; wp.lifetime_split_banks = p.lifetime_split_banks;
     let prev_watch = watch_active;
     watch_set_active(false);
     let t0 = clock_ns();

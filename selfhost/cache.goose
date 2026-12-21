@@ -219,7 +219,7 @@ fn cache_build_key(compiler_hex: const u8[:], mode: i64, target: i64, opt: i64, 
                    memory64: bool, bundled_host: bool, region_stats: bool, wasm_outline: bool, worker_arrays: bool, lifetime_split: bool, reachable_program: bool,
                    initial_pages: i64, maximum_pages: i64, expansion_limit: i64, stack_reserve: i64,
                    source_path: const u8[:], stdlib_path: const u8[:], profile_hex: const u8[:],
-                   error_format: i64, color: bool, key_hex: u8[>..]&) {
+                   error_format: i64, color: bool, key_hex: u8[>..]&, lifetime_split_banks: i64 = 96) {
     var raw: u8[>..] = [];
     raw.append("GOOSEW_CACHE_KEY_V3\n");
     cache_append_field(raw, "compiler", compiler_hex);
@@ -232,7 +232,10 @@ fn cache_build_key(compiler_hex: const u8[:], mode: i64, target: i64, opt: i64, 
     cache_append_int_field(raw, "bundled_host", if bundled_host { 1 } else { 0 });
     if wasm_outline { cache_append_int_field(raw, "wasm_outline", 1); }
     if worker_arrays { cache_append_int_field(raw, "worker_arrays", 1); }
-    if lifetime_split { cache_append_int_field(raw, "lifetime_split", 1); }
+    if lifetime_split {
+        cache_append_int_field(raw, "lifetime_split", 1);
+        if lifetime_split_banks != 96 { cache_append_int_field(raw, "lifetime_split_banks", lifetime_split_banks); }
+    }
     cache_append_int_field(raw, "region_stats", if region_stats { 1 } else { 0 });
     cache_append_int_field(raw, "reachable", if reachable_program { 1 } else { 0 });
     cache_append_int_field(raw, "init_pages", initial_pages);

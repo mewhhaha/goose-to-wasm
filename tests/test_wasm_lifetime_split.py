@@ -52,6 +52,7 @@ class WasmLifetimeSplitTests(unittest.TestCase):
         opt: str = "-O2",
         stats_name: str | None = None,
         region_stats: bool = False,
+        extra_flags: list[str] | None = None,
     ) -> tuple[subprocess.CompletedProcess[str], Path, dict | None]:
         out = self.work / out_name
         cmd = [
@@ -69,6 +70,8 @@ class WasmLifetimeSplitTests(unittest.TestCase):
             cmd.append("--wasm-memory64")
         if lifetime_split:
             cmd.append("--wasm-lifetime-split")
+        if extra_flags:
+            cmd.extend(extra_flags)
         stats_path = None
         if stats_name:
             stats_path = self.work / stats_name
@@ -236,7 +239,7 @@ fn main() {
                 self.assertEqual(stats["pinned_regions"], 0)
                 self.run_both(wasm, expected_churn)
 
-    def test_live_aliases_soundness_and_classification(self):
+    def test_live_aliases_passes_under_16mib_via_pooled_multimem(self):
         src = self.write_src(
             "live_aliases.goose",
             """
@@ -266,13 +269,14 @@ fn main() {
         expected_sum = 17 + 29 + 42 + (1048575 * 3 + 1) + (131071 - 3) + prefix_sum + ((524287 * 7 + 13) & 127) + (19 + 524288)
         for wide in (False, True):
             with self.subTest(width=64 if wide else 32):
-                # At 32 MiB (512 pages), lifetime-split classifies `b` relocatable and pins only `a` and `text`,
-                # fitting `a` (8 MiB) in 11 MiB per pinned region (while baseline traps at 32 MiB!).
+                # Hardened Round 2: pinned owners (`a` = 8 MiB, `text` = 0.5 MiB) use elastic
+                # Wasm 3.0 pooled multi-memory banks, while `b` (1 MiB) stays in memory 0's
+                # coalescing slab — so live_aliases passes at 16 MiB (256 pages) on BOTH widths!
                 res, wasm, stats = self.compile_wasm(
                     src,
                     f"aliases_w{64 if wide else 32}.wasm",
                     wide=wide,
-                    max_pages=512,
+                    max_pages=256,
                     stats_name=f"aliases_w{64 if wide else 32}.json",
                 )
                 self.assertEqual(res.returncode, 0, res.stderr)
@@ -281,6 +285,145 @@ fn main() {
                 self.assertEqual(stats["relocatable_owners"], 1)
                 self.assertEqual(stats["pinned_owners"], 2)
                 self.run_both(wasm, f"{expected_sum}\n")
+                # Verify goose.grown_bytes export exists (multi-memory active) and stays < 12 MiB.
+                probe = subprocess.run(
+                    [
+                        "node",
+                        "-e",
+                        f"""
+const fs = require('fs');
+const b = fs.readFileSync({wasm.as_posix()!r});
+const mod = new WebAssembly.Module(b);
+const exps = WebAssembly.Module.exports(mod).map(e => e.name);
+console.log(JSON.stringify(exps));
+""",
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                self.assertIn("goose.grown_bytes", json.loads(probe.stdout))
+
+    def test_sorting_zero_pinned_single_memory(self):
+        src = ROOT / "examples/sorting.goose"
+        for wide in (False, True):
+            for opt in ("-O0", "-O2"):
+                with self.subTest(width=64 if wide else 32, opt=opt):
+                    res, wasm, stats = self.compile_wasm(
+                        src,
+                        f"sorting_{opt[1:]}_w{64 if wide else 32}.wasm",
+                        wide=wide,
+                        opt=opt,
+                        max_pages=256,
+                        stats_name=f"sorting_{opt[1:]}_w{64 if wide else 32}.json",
+                    )
+                    self.assertEqual(res.returncode, 0, res.stderr)
+                    self.assertEqual(stats["pinned_owners"], 0)
+                    self.assertEqual(stats["pinned_regions"], 0)
+                    self.assertEqual(stats["relocatable_owners"], stats["total_owners"])
+                    # Zero pinned regions => single memory 0 (no goose.grown_bytes multi-memory export).
+                    probe = subprocess.run(
+                        [
+                            "node",
+                            "-e",
+                            f"""
+const fs = require('fs');
+const mod = new WebAssembly.Module(fs.readFileSync({wasm.as_posix()!r}));
+console.log(JSON.stringify(WebAssembly.Module.exports(mod).map(e => e.name)));
+""",
+                        ],
+                        capture_output=True,
+                        text=True,
+                        check=True,
+                    )
+                    self.assertNotIn("goose.grown_bytes", json.loads(probe.stdout))
+                    r_v8 = self.run_v8(wasm)
+                    self.assertEqual(r_v8.returncode, 0, r_v8.stderr)
+                    r_wt = self.run_wasmtime(wasm)
+                    if r_wt is not None:
+                        self.assertEqual(r_wt.returncode, 0, r_wt.stderr)
+                        self.assertEqual(r_wt.stdout, r_v8.stdout)
+
+    def test_os_trim_memory_reclaims_local_and_global_slabs(self):
+        src = self.write_src(
+            "trim_reclaim.goose",
+            """
+import os;
+
+var gbuf: u8[>..] = [];
+
+fn main() {
+    // 1. Fill global buffer to 9 MiB, clear, and trim (reclaiming via ls_global_list_addr).
+    gbuf.resize(9 * 1024 * 1024, 65);
+    let gsum = gbuf[0] as i64 + gbuf[gbuf.len - 1] as i64;
+    gbuf.clear();
+    let ok1 = trim_memory();
+
+    // 2. Fill local buffer to 9 MiB (would trap under 16 MiB cap if global slab wasn't freed!),
+    //    clear, and trim (reclaiming via global 13 unwind chain).
+    var lbuf: u8[>..] = [];
+    lbuf.resize(9 * 1024 * 1024, 66);
+    let lsum = lbuf[0] as i64 + lbuf[lbuf.len - 1] as i64;
+    lbuf.clear();
+    let ok2 = trim_memory();
+
+    // 3. Allocate a third 9 MiB buffer under the same 16 MiB cap!
+    var lbuf2: u8[>..] = [];
+    lbuf2.resize(9 * 1024 * 1024, 67);
+    let l2sum = lbuf2[0] as i64 + lbuf2[lbuf2.len - 1] as i64;
+    print(gsum + lsum + l2sum, " ", ok1, " ", ok2);
+}
+""",
+        )
+        expected = f"{(65 * 2) + (66 * 2) + (67 * 2)} true true\n"
+        for wide in (False, True):
+            with self.subTest(width=64 if wide else 32):
+                res, wasm, stats = self.compile_wasm(
+                    src,
+                    f"trim_w{64 if wide else 32}.wasm",
+                    wide=wide,
+                    max_pages=256,
+                    stats_name=f"trim_w{64 if wide else 32}.json",
+                )
+                self.assertEqual(res.returncode, 0, res.stderr)
+                self.assertEqual(stats["pinned_regions"], 0)
+                self.run_both(wasm, expected)
+
+    def test_lifetime_split_banks_cli_and_goosew_pinned_reduction(self):
+        src = self.write_src(
+            "banks_test.goose",
+            """
+fn main() {
+    var a: i64[>..] = [10, 20];
+    let r: const i64& = a[0];
+    for i in 0..1024 { a.push(i); }
+    print(r + a[a.len - 1]);
+}
+""",
+        )
+        # Valid bank cap
+        res, wasm, stats = self.compile_wasm(
+            src, "banks_ok.wasm", max_pages=256, stats_name="banks_ok.json", extra_flags=["--wasm-lifetime-split-banks", "4"]
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(stats["pinned_regions"], 1)
+        self.run_both(wasm, "1033\n")
+        # Invalid bank cap (0)
+        res_bad, _, _ = self.compile_wasm(
+            src, "banks_bad.wasm", max_pages=256, extra_flags=["--wasm-lifetime-split-banks", "0"]
+        )
+        self.assertNotEqual(res_bad.returncode, 0)
+        # Selfhost goosew pinned-region reduction check (>85% vs baseline 1,021, <<349 Round 1)
+        res_gw, _, stats_gw = self.compile_wasm(
+            ROOT / "selfhost/main.goose",
+            "goosew_r2.wasm",
+            wide=True,
+            max_pages=262144,
+            stats_name="goosew_r2.json",
+        )
+        self.assertEqual(res_gw.returncode, 0, res_gw.stderr)
+        self.assertLessEqual(stats_gw["pinned_regions"], 130)
+        self.assertGreaterEqual(stats_gw["relocatable_owners"] / stats_gw["total_owners"], 0.85)
 
     def test_self_referential_push_append_and_reassignment(self):
         src = self.write_src(

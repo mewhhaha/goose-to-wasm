@@ -1,0 +1,56 @@
+{
+  "label": "wasm-lifetime-split-r2",
+  "flags": [
+    "--wasm-lifetime-split"
+  ],
+  "max_pages": 262144,
+  "native_squares_sha256": "efb33fde3b943dfe2e9c6be1d93ce1f95dfcbcb8273b724cdecfaa68cef097a8",
+  "build": {
+    "ok": true,
+    "wall_ms": 678.47,
+    "wasm_bytes": 11671795,
+    "stderr": ""
+  },
+  "engines": {
+    "v8": {
+      "compile_squares": {
+        "ok": true,
+        "sha_match": true,
+        "start_ms": 695.91,
+        "compile_instantiate_ms": 26.43,
+        "wall_ms": 910.75,
+        "max_rss_mib": 794.73,
+        "error": null
+      },
+      "check_selfhost": {
+        "ok": true,
+        "sha_match": null,
+        "start_ms": 3765.75,
+        "compile_instantiate_ms": 26.95,
+        "wall_ms": 3997.86,
+        "max_rss_mib": 1139.13,
+        "error": null
+      }
+    },
+    "wasmtime": {
+      "compile_squares": {
+        "ok": true,
+        "sha_match": true,
+        "start_ms": 1.31,
+        "compile_instantiate_ms": 3741.53,
+        "wall_ms": 3821.89,
+        "max_rss_mib": 898.43,
+        "error": null
+      },
+      "check_selfhost": {
+        "ok": true,
+        "sha_match": null,
+        "start_ms": 3420.05,
+        "compile_instantiate_ms": 3685.69,
+        "wall_ms": 7202.41,
+        "max_rss_mib": 1029.23,
+        "error": null
+      }
+    }
+  }
+}

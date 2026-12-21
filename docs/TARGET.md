@@ -171,25 +171,40 @@ simultaneously live transient owners. Scoped cleanup restores transient region
 watermarks on normal exit, return, break and continue. Borrowed calls grow the
 caller's region; growth does not relocate existing elements or slices.
 
-An experimental opt-in `--wasm-lifetime-split` mode adds a whole-program
-borrow-across-growth classifier over growable owners (`T[>..]`, `T[<>..]`,
-including locals, globals, and `root struct` components) inside the same single
-linear memory with zero read-barrier overhead:
+An experimental opt-in `--wasm-lifetime-split` mode runs an interprocedural
+borrow-across-growth classifier over growable owners (`T[>..]`, `T[>..<]`,
+including locals, globals, and `root struct` components) with Union-Find
+container alias groups, context-sensitive growth/return-borrow summaries, and
+flow-sensitive local borrow-alias tracking:
 
 - **Relocatable owners** (no raw `T&`, `T[:]`, or self-relative link can remain
   live across a growth site; pool-relative `T&<uN in pool>` links dynamically
-  reload `pool.base` and remain relocatable) share a coalescing dynamic slab
-  allocator (`$ls_alloc`, `$ls_free`, `$ls_grow`, `$ls_unwind`,
-  `$ls_reserve_poly`) with an address-ordered coalescing free list, a 2-word
-  pre-base block header (leaving freed payload bytes untouched so
-  `xs.push(xs[0])` and `xs.append(xs)` stay sound), zero-copy in-place frontier
-  extension/reclamation, intrusive LIFO scope-exit unwinding, and Wasm 3.0 tail
-  calls (`return_call`) on cold allocator/unwind paths.
-- **Pinned owners** (raw references/slices/self-relative links may outlive
-  growth) keep stable non-relocating data stacks. When `pinned_regions == 0`,
-  no fixed partitions are reserved and the entire dynamic budget is available
-  to the coalescing slab heap. When `pinned_regions > 0`, linear memory splits
-  proportionally between the coalescing heap and the remaining pinned regions.
+  reload `pool.base` and remain relocatable) share an **O(1) 64-bin segregated
+  fast-bin coalescing slab allocator** (`$ls_alloc`, `$ls_free`, `$ls_grow`,
+  `$ls_unwind`, `$ls_reserve_poly`, `$ls_trim`) in `memory 0`. Each slab has a
+  16-byte-aligned 4-word pre-base header `[cap|flags, prev_free, next_free,
+  prev_cap]` with O(1) left+right boundary-tag coalescing and `i64.clz`/`i64.ctz`
+  bitmask bin lookup (`global 15`), leaving freed payload bytes untouched so
+  `xs.push(xs[0])` and `xs.append(xs)` stay sound, zero-copy in-place frontier
+  extension/reclamation, intrusive LIFO scope-exit unwinding (`global 13`) using
+  Wasm 3.0 `return_call`, and `os::trim_memory()` reclamation of cleared local
+  and global slabs.
+- **Zero-overhead single memory when `pinned_regions == 0`:** When every
+  growable owner classifies as relocatable, the backend emits a single linear
+  memory (`memory 0`) with zero dispatch or translation code and dedicates the
+  entire dynamic budget to the coalescing slab heap.
+- **Elastic Wasm 3.0 pooled multi-memory when `pinned_regions > 0`:** Non-threaded
+  modules with `maximum_pages >= 4` and at least one pinned region back pinned
+  owners with a pooled bank of Wasm 3.0 memories (`memory 1..K`, where
+  `K = min(pinned_regions, --wasm-lifetime-split-banks)`, default `96`, range
+  `1..512`). Sign-bit virtual addresses route `va >= 0` directly to `memory 0`
+  (all stack frames and relocatable slabs) and `va < 0` to bank `1..K` (inline
+  `if/else` for `K <= 4`, `br_table` for `K > 4`), enforcing one unified
+  `maximum_pages` byte budget (`global 16`), exporting `goose.grown_bytes()`,
+  and staging host I/O transparently. Threaded or tiny-budget modules fall back
+  to single-memory pinned stacks whose 4-word metadata `[cursor, guard, base,
+  end]` lives in low static memory right after the region table so opening a
+  small pinned region never forces `memory.grow` to `maximum_pages`.
 - Passing `--wasm-lifetime-split` with `--wasm-stats FILE` records
   `total_owners`, `relocatable_owners`, `pinned_owners`, `baseline_regions`,
   and `pinned_regions` in the JSON report; combining with `--wasm-region-stats`
