@@ -353,27 +353,109 @@ fn main() {
             )
             self.assert_runs_on_both(wasm, expected)
 
-    def test_bank_pool_exhaustion_traps_cleanly(self):
+    def test_pool_overflow_spillover_resilience(self):
+        # 10 simultaneously live growing arrays + pinned references & slices
+        # under tiny bank caps (K=2 and K=4) spill seamlessly into bank K
+        # instead of trapping on pool exhaustion.
         src = """
 fn main() {
-    var a: i64[>..] = []; a.push(1);
-    var b: i64[>..] = []; b.push(2);
-    var c: i64[>..] = []; c.push(3);
-    print(a[0] + b[0] + c[0]);
+    var a0: i64[>..] = []; var a1: i64[>..] = []; var a2: i64[>..] = [];
+    var a3: i64[>..] = []; var a4: i64[>..] = []; var a5: i64[>..] = [];
+    var a6: i64[>..] = []; var a7: i64[>..] = []; var a8: i64[>..] = [];
+    var a9: i64[>..] = [];
+    var empty0: i64[>..] = []; var empty1: i64[>..] = [];
+    for i in 0..32 {
+        a0.push(i + 10); a1.push(i + 20); a2.push(i + 30); a3.push(i + 40);
+        a4.push(i + 50); a5.push(i + 60); a6.push(i + 70); a7.push(i + 80);
+        a8.push(i + 90); a9.push(i + 100);
+    }
+    let r0: i64& = a0[0];
+    let r5: i64& = a5[15];
+    let r9: i64& = a9[31];
+    let s8: const i64[:] = a8[4..12];
+    for i in 32..600 {
+        a0.push(i * 3); a1.push(i * 5); a5.push(i * 7); a9.push(i * 11);
+    }
+    r0 = 1111;
+    r5 = 5555;
+    r9 = 9999;
+    // Also exercise whole-array assignment onto previously lazy-empty owners
+    empty0 = a2[0..16];
+    empty1.append(a7[..]);
+    var total: i64 = a0[0] + a0[599] + a1[599] + a2[10] + a3[10] + a4[10]
+                   + a5[15] + a5[599] + a6[10] + a7[10] + s8[0] + s8[7]
+                   + a9[31] + a9[599] + empty0[0] + empty0[15] + empty1[31];
+    print(total);
 }
 """
-        for width_flags, tag in (([], "w32"), (["--wasm-memory64"], "w64")):
-            wasm = self.compile(
-                src, "-O2", "--wasm-multi-memory", "--wasm-multi-memory-count", "2", *width_flags,
-                name=f"exhaust_{tag}.wasm",
-            )
-            r_v8 = run_v8(wasm)
-            self.assertNotEqual(r_v8.returncode, 0)
-            self.assertIn("multi-memory bank pool exhausted", r_v8.stderr + r_v8.stdout)
-            if RUST_WASMTIME.is_file() or WASMTIME_PY:
-                r_wt = run_wasmtime(wasm)
-                self.assertNotEqual(r_wt.returncode, 0)
-                self.assertIn("multi-memory bank pool exhausted", r_wt.stderr + r_wt.stdout)
+        ref = self.compile(src, "-O2", "--wasm-memory64", "--wasm-max-pages", "512", name="overflow_ref.wasm")
+        expected = run_v8(ref).stdout
+        for cap in ("2", "4"):
+            for width_flags, tag in (([], "w32"), (["--wasm-memory64"], "w64")):
+                wasm = self.compile(
+                    src, "-O2", "--wasm-multi-memory", "--wasm-multi-memory-count", cap,
+                    "--wasm-max-pages", "256", *width_flags,
+                    name=f"overflow_k{cap}_{tag}.wasm",
+                )
+                self.assert_runs_on_both(wasm, expected)
+                if WASMTIME_PY is not None:
+                    wasm_cps = self.compile(
+                        src, "-O2", "--wasm-multi-memory", "--wasm-multi-memory-count", cap,
+                        "--wasm-custom-page-sizes", "--wasm-max-pages", "256", *width_flags,
+                        name=f"overflow_k{cap}_{tag}_cps.wasm",
+                    )
+                    out_cps, _ = query_grown_bytes_wasmtime(wasm_cps)
+                    self.assertEqual(out_cps, expected)
+
+    def test_small_k_inline_and_loop_specialization(self):
+        # Exercises K=1..4 inline fast-path dispatch and loop bank specialization
+        # across both memory-0 fixed arrays and virtual-bank slices, with inner
+        # scalar locals, compound assignments, while loops, and for-in iteration.
+        src = """
+fn insertion_sort(xs: i32[:]) {
+    for i in 1..xs.len {
+        let v = xs[i];
+        var j = i;
+        while j > 0 && xs[j - 1] > v {
+            xs[j] = xs[j - 1];
+            j--;
+        }
+        xs[j] = v;
+    }
+}
+fn bump_and_sum(xs: i32[:], delta: i32) -> i64 {
+    for i in 0..xs.len {
+        xs[i] += delta;
+    }
+    var acc: i64 = 0;
+    for x in xs {
+        acc += x as i64;
+    }
+    return acc;
+}
+fn main() {
+    var fixed: i32[8] = [8, 3, 7, 1, 5, 2, 6, 4];
+    insertion_sort(fixed[..]);
+    let s0 = bump_and_sum(fixed[..], 2);
+
+    var g1: i32[>..] = [9, 4, 1, 7, 3, 8, 2, 6, 5];
+    var g2: i32[>..] = [20, 10, 30, 5, 15];
+    insertion_sort(g1[..]);
+    insertion_sort(g2[1..5]);
+    let s1 = bump_and_sum(g1[..], 3);
+    let s2 = bump_and_sum(g2[..], 1);
+    print(s0, " ", s1, " ", s2, " ", fixed[0], " ", g1[8], " ", g2[4]);
+}
+"""
+        ref = self.compile(src, "-O2", name="spec_ref.wasm")
+        expected = run_v8(ref).stdout
+        for opt in ("-O0", "-O2"):
+            for width_flags, tag in (([], "w32"), (["--wasm-memory64"], "w64")):
+                wasm = self.compile(
+                    src, opt, "--wasm-multi-memory", *width_flags,
+                    name=f"spec_{opt}_{tag}.wasm",
+                )
+                self.assert_runs_on_both(wasm, expected)
 
     def test_total_budget_enforced_across_banks(self):
         src = """

@@ -474,24 +474,38 @@ a runtime free-bank stack in `memory 0`. Default flag-off output is unchanged.
     `--wasm-max-pages * 65536` byte budget across `memory 0..K`.
   - Modules export `goose.grown_bytes() -> i64`, returning the exact sum of
     grown linear-memory bytes across all `0..K` memories.
-- **Tagged virtual addresses and fast `memory 0` bypass:**
+- **Tagged virtual addresses, fast-path dispatch, and pool-overflow resilience:**
   - `va >= 0` (sign bit 0): direct `memory 0` access. Activation frames,
-    control headers (`wc_load`/`wc_store`), compiler metadata, and SROA frame
-    spills access `memory 0` directly with zero dispatch overhead.
+    known-frame locals (`f.frame + off`), control headers (`wc_load`/`wc_store`),
+    compiler metadata, and SROA frame spills access `memory 0` directly with
+    zero dispatch overhead; fixed-size SIMD 128-bit copy/clear runs inline when
+    `(dst | src) >= 0`.
   - `va < 0` (sign bit 1): virtual bank address `(1 << SIGN_BIT) | (bank << SHIFT) | off`.
     On Wasm64 `SHIFT = 32` (up to 4 GiB per bank, or `SHIFT = 48` when
     `--wasm-max-pages > 65535`); on Wasm32 `SHIFT = 31 - ceil(log2(K + 1))`
     (e.g. 64 MiB/bank for `K = 16`, 16 MiB/bank for `K = 96`).
-  - Region open pops a free bank from `memory 0` (zero `memory.grow` on open;
-    traps `"multi-memory bank pool exhausted"` if the pool is empty). Scope
-    exit resets the cursor and pushes the bank back for immediate reuse.
-  - Data loads/stores, bulk fills, and bulk copies dispatch over `1..K` via
-    compact `br_table` helpers (using direct `memory.copy $d $s` for same-bank
-    and small `K <= 4` pools, and O(K) chunked staging through `memory 0` for
-    larger cross-bank copies). Host I/O (`goose.write`, `goose.abort`,
-    `goose.reserve`, and `env` externs taking slices/refs) stages virtual
-    slices transparently inside the module so existing hosts need no protocol
-    changes.
+  - **Small-`K` inline & loop bank specialization (`-O2`, `K <= 16`):** Modules
+    with `K <= 16` (`<= 512` functions) re-emit with exact bank count `K`. Loops
+    emit inline balanced `if/else` dispatch for `K <= 4` (and inline `memory 0`
+    + `bank 1` fast paths for `5 <= K <= 16`) so Cranelift (`Inlining::No`) pays
+    zero helper-call overhead, while compact scalar-indexing loops decode the
+    hottest hoisted slice's bank once before the loop and dispatch over `0..K`
+    to direct `*.load mem=b` / `*.store mem=b` instructions. Out-of-line helpers
+    check `memory 0` + banks `1..4` inline before tail-calling (`return_call`)
+    cold `br_table` helpers for banks `5..K`.
+  - **Lazy open & overflow spillover bank `K` (`R > K`):** When static regions
+    `R` exceed `--wasm-multi-memory-count`, banks `1..K-1` serve as dedicated
+    zero-copy banks and bank `K` serves as a shared spillover arena with reusable
+    stride-aligned slots; empty growable owners open lazily without consuming a
+    bank until their first non-zero reserve or assignment. This allows 82k-LOC
+    `selfhost/main.goose` (`R = 1,021`) to run under default `K = 96` on both V8
+    and Wasmtime 50 (64 KiB and `(pagesize 1)`) with zero `--wasm-region-profile`.
+  - Bulk operations use direct `memory.fill $b` (including growable `resize`)
+    and `memory.copy $d $s` (for same-bank and `K <= 4` pools, falling back to
+    O(K) chunked staging through `memory 0` for larger cross-bank copies). Host
+    I/O (`goose.write`, `goose.abort`, `goose.reserve`, and `env` externs taking
+    slices/refs) stages virtual slices transparently inside the module so
+    existing hosts need no protocol changes.
 
 ```sh
 build/bin/goosew selfhost/main.goose --stdlib stdlib --target wasm-direct -O2 \

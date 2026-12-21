@@ -1,0 +1,159 @@
+{
+  "label": "Wasm 3.0 Multi-Memory Pool (Hardened, K=96)",
+  "flags": [
+    "--wasm-multi-memory"
+  ],
+  "max_pages": 262144,
+  "native_squares_sha256": "efb33fde3b943dfe2e9c6be1d93ce1f95dfcbcb8273b724cdecfaa68cef097a8",
+  "build": {
+    "ok": true,
+    "wall_ms": 387.92,
+    "wasm_bytes": 9740457,
+    "stderr": ""
+  },
+  "engines": {
+    "v8": {
+      "compile_squares": {
+        "ok": true,
+        "sha_match": true,
+        "start_ms": 95.71,
+        "compile_instantiate_ms": 20.13,
+        "wall_ms": 196.41,
+        "max_rss_mib": 140.25,
+        "error": null
+      },
+      "check_selfhost": {
+        "ok": true,
+        "sha_match": null,
+        "start_ms": 2743.36,
+        "compile_instantiate_ms": 18.71,
+        "wall_ms": 2868.33,
+        "max_rss_mib": 430.48,
+        "error": null
+      }
+    },
+    "wasmtime": {
+      "compile_squares": {
+        "ok": true,
+        "sha_match": true,
+        "start_ms": 1.38,
+        "compile_instantiate_ms": 1235.03,
+        "wall_ms": 1274.45,
+        "max_rss_mib": 619.5,
+        "error": null
+      },
+      "check_selfhost": {
+        "ok": true,
+        "sha_match": null,
+        "start_ms": 2342.0,
+        "compile_instantiate_ms": 1344.11,
+        "wall_ms": 3753.63,
+        "max_rss_mib": 829.43,
+        "error": null
+      }
+    }
+  },
+  "variants": {
+    "wasmtime_k96_cps": {
+      "label": "Wasm 3.0 Multi-Memory Pool + Phase 3 (pagesize 1, K=96)",
+      "flags": [
+        "--wasm-multi-memory",
+        "--wasm-custom-page-sizes"
+      ],
+      "max_pages": 262144,
+      "build": {
+        "ok": true,
+        "wall_ms": 351.78,
+        "wasm_bytes": 9740597,
+        "stderr": ""
+      },
+      "engines": {
+        "wasmtime": {
+          "compile_squares": {
+            "ok": true,
+            "sha_match": true,
+            "start_ms": 1.45,
+            "compile_instantiate_ms": 1285.15,
+            "wall_ms": 1327.94,
+            "max_rss_mib": 655.57,
+            "error": null
+          },
+          "check_selfhost": {
+            "ok": true,
+            "sha_match": null,
+            "start_ms": 2385.15,
+            "compile_instantiate_ms": 1202.23,
+            "wall_ms": 3645.38,
+            "max_rss_mib": 833.91,
+            "error": null
+          }
+        }
+      }
+    },
+    "v8_k256_64k": {
+      "label": "Wasm 3.0 Multi-Memory Pool (V8 K=256, 64 KiB pages)",
+      "flags": [
+        "--wasm-multi-memory",
+        "--wasm-multi-memory-count",
+        "256"
+      ],
+      "max_pages": 262144,
+      "build": {
+        "ok": true,
+        "wall_ms": 394.38,
+        "wasm_bytes": 9777361,
+        "stderr": ""
+      },
+      "engines": {
+        "v8": {
+          "compile_squares": {
+            "ok": true,
+            "sha_match": true,
+            "start_ms": 95.71,
+            "compile_instantiate_ms": 19.22,
+            "wall_ms": 214.01,
+            "max_rss_mib": 146.55,
+            "error": null
+          },
+          "check_selfhost": {
+            "ok": true,
+            "sha_match": null,
+            "start_ms": 2784.57,
+            "compile_instantiate_ms": 24.6,
+            "wall_ms": 2938.03,
+            "max_rss_mib": 392.27,
+            "error": null
+          }
+        }
+      }
+    }
+  },
+  "runtime_region_profile": {
+    "static_total_regions": 1021,
+    "static_global_regions": 266,
+    "static_transient_regions": 755,
+    "compile_squares": {
+      "max_open_region_idx": 759,
+      "nonzero_regions": 126,
+      "total_live_mib": 0.27,
+      "max_region_kib": 32.0
+    },
+    "check_selfhost": {
+      "max_open_region_idx": 795,
+      "nonzero_regions": 291,
+      "nonzero_global_regions": 1,
+      "nonzero_transient_regions": 290,
+      "dedicated_banks_k96": 95,
+      "overflow_spilled_regions_k96": 196,
+      "dedicated_banks_k256": 255,
+      "overflow_spilled_regions_k256": 36,
+      "total_live_mib": 211.91,
+      "top_regions_mib": {
+        "#274": 61.08,
+        "#273": 39.38,
+        "#484": 9.3,
+        "#514": 7.26
+      }
+    }
+  }
+}

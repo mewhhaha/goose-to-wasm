@@ -14,26 +14,26 @@
           "pages64k": {
             "compile": {
               "ok": true,
-              "compile_ms": 6.18,
-              "wasm_bytes": 17650,
+              "compile_ms": 8.93,
+              "wasm_bytes": 19346,
               "stderr": ""
             },
             "grown_bytes": 11206656,
             "grown_mib": 10.6875,
             "banks_only_bytes": 10158080,
-            "start_ms_median": 13.774
+            "start_ms_median": 8.411
           },
           "pages1b": {
             "compile": {
               "ok": true,
-              "compile_ms": 5.59,
-              "wasm_bytes": 17718,
+              "compile_ms": 9.64,
+              "wasm_bytes": 19414,
               "stderr": ""
             },
             "grown_bytes": 11206656,
             "grown_mib": 10.6875,
             "banks_only_bytes": 10158080,
-            "start_ms_median": 18.128
+            "start_ms_median": 9.523
           },
           "saved_bytes": 0,
           "saved_kib": 0.0
@@ -42,26 +42,26 @@
           "pages64k": {
             "compile": {
               "ok": true,
-              "compile_ms": 8.56,
-              "wasm_bytes": 17911,
+              "compile_ms": 9.03,
+              "wasm_bytes": 19732,
               "stderr": ""
             },
             "grown_bytes": 11206656,
             "grown_mib": 10.6875,
             "banks_only_bytes": 10158080,
-            "start_ms_median": 11.53
+            "start_ms_median": 16.85
           },
           "pages1b": {
             "compile": {
               "ok": true,
-              "compile_ms": 5.33,
-              "wasm_bytes": 17979,
+              "compile_ms": 7.5,
+              "wasm_bytes": 19800,
               "stderr": ""
             },
             "grown_bytes": 11206656,
             "grown_mib": 10.6875,
             "banks_only_bytes": 10158080,
-            "start_ms_median": 11.045
+            "start_ms_median": 18.889
           },
           "saved_bytes": 0,
           "saved_kib": 0.0
@@ -74,26 +74,26 @@
           "pages64k": {
             "compile": {
               "ok": true,
-              "compile_ms": 3.79,
-              "wasm_bytes": 10550,
+              "compile_ms": 6.1,
+              "wasm_bytes": 11805,
               "stderr": ""
             },
             "grown_bytes": 12517376,
             "grown_mib": 11.9375,
             "banks_only_bytes": 11468800,
-            "start_ms_median": 9.189
+            "start_ms_median": 6.876
           },
           "pages1b": {
             "compile": {
               "ok": true,
-              "compile_ms": 3.62,
-              "wasm_bytes": 10619,
+              "compile_ms": 6.17,
+              "wasm_bytes": 11874,
               "stderr": ""
             },
             "grown_bytes": 11536256,
             "grown_mib": 11.0018,
             "banks_only_bytes": 10487680,
-            "start_ms_median": 10.851
+            "start_ms_median": 8.416
           },
           "saved_bytes": 981120,
           "saved_kib": 958.12
@@ -102,26 +102,26 @@
           "pages64k": {
             "compile": {
               "ok": true,
-              "compile_ms": 5.09,
-              "wasm_bytes": 11044,
+              "compile_ms": 3.49,
+              "wasm_bytes": 12408,
               "stderr": ""
             },
             "grown_bytes": 12517376,
             "grown_mib": 11.9375,
             "banks_only_bytes": 11468800,
-            "start_ms_median": 16.594
+            "start_ms_median": 8.612
           },
           "pages1b": {
             "compile": {
               "ok": true,
-              "compile_ms": 4.69,
-              "wasm_bytes": 11113,
+              "compile_ms": 3.93,
+              "wasm_bytes": 12477,
               "stderr": ""
             },
             "grown_bytes": 11536256,
             "grown_mib": 11.0018,
             "banks_only_bytes": 10487680,
-            "start_ms_median": 14.692
+            "start_ms_median": 14.223
           },
           "saved_bytes": 981120,
           "saved_kib": 958.12
@@ -134,26 +134,26 @@
           "pages64k": {
             "compile": {
               "ok": true,
-              "compile_ms": 5.96,
-              "wasm_bytes": 5068,
+              "compile_ms": 6.02,
+              "wasm_bytes": 6091,
               "stderr": ""
             },
             "grown_bytes": 9437184,
             "grown_mib": 9.0,
             "banks_only_bytes": 8388608,
-            "start_ms_median": 9.853
+            "start_ms_median": 5.805
           },
           "pages1b": {
             "compile": {
               "ok": true,
-              "compile_ms": 5.51,
-              "wasm_bytes": 5137,
+              "compile_ms": 4.11,
+              "wasm_bytes": 6160,
               "stderr": ""
             },
             "grown_bytes": 9437184,
             "grown_mib": 9.0,
             "banks_only_bytes": 8388608,
-            "start_ms_median": 10.007
+            "start_ms_median": 6.81
           },
           "saved_bytes": 0,
           "saved_kib": 0.0
@@ -162,26 +162,26 @@
           "pages64k": {
             "compile": {
               "ok": true,
-              "compile_ms": 3.68,
-              "wasm_bytes": 5309,
+              "compile_ms": 3.46,
+              "wasm_bytes": 6573,
               "stderr": ""
             },
             "grown_bytes": 9437184,
             "grown_mib": 9.0,
             "banks_only_bytes": 8388608,
-            "start_ms_median": 11.541
+            "start_ms_median": 13.463
           },
           "pages1b": {
             "compile": {
               "ok": true,
-              "compile_ms": 3.27,
-              "wasm_bytes": 5378,
+              "compile_ms": 6.25,
+              "wasm_bytes": 6642,
               "stderr": ""
             },
             "grown_bytes": 9437184,
             "grown_mib": 9.0,
             "banks_only_bytes": 8388608,
-            "start_ms_median": 14.843
+            "start_ms_median": 12.267
           },
           "saved_bytes": 0,
           "saved_kib": 0.0
@@ -194,26 +194,26 @@
           "pages64k": {
             "compile": {
               "ok": true,
-              "compile_ms": 8.77,
-              "wasm_bytes": 17334,
+              "compile_ms": 10.12,
+              "wasm_bytes": 19911,
               "stderr": ""
             },
             "grown_bytes": 5111808,
             "grown_mib": 4.875,
             "banks_only_bytes": 4063232,
-            "start_ms_median": 114.211
+            "start_ms_median": 27.69
           },
           "pages1b": {
             "compile": {
               "ok": true,
-              "compile_ms": 8.19,
-              "wasm_bytes": 17402,
+              "compile_ms": 5.83,
+              "wasm_bytes": 19979,
               "stderr": ""
             },
             "grown_bytes": 5111808,
             "grown_mib": 4.875,
             "banks_only_bytes": 4063232,
-            "start_ms_median": 95.575
+            "start_ms_median": 41.093
           },
           "saved_bytes": 0,
           "saved_kib": 0.0
@@ -222,26 +222,26 @@
           "pages64k": {
             "compile": {
               "ok": true,
-              "compile_ms": 9.46,
-              "wasm_bytes": 17592,
+              "compile_ms": 9.63,
+              "wasm_bytes": 20189,
               "stderr": ""
             },
             "grown_bytes": 5111808,
             "grown_mib": 4.875,
             "banks_only_bytes": 4063232,
-            "start_ms_median": 112.48
+            "start_ms_median": 39.051
           },
           "pages1b": {
             "compile": {
               "ok": true,
-              "compile_ms": 8.9,
-              "wasm_bytes": 17660,
+              "compile_ms": 9.44,
+              "wasm_bytes": 20257,
               "stderr": ""
             },
             "grown_bytes": 5111808,
             "grown_mib": 4.875,
             "banks_only_bytes": 4063232,
-            "start_ms_median": 118.684
+            "start_ms_median": 46.595
           },
           "saved_bytes": 0,
           "saved_kib": 0.0
@@ -254,26 +254,26 @@
           "pages64k": {
             "compile": {
               "ok": true,
-              "compile_ms": 7.5,
-              "wasm_bytes": 16493,
+              "compile_ms": 8.51,
+              "wasm_bytes": 17138,
               "stderr": ""
             },
             "grown_bytes": 2359296,
             "grown_mib": 2.25,
             "banks_only_bytes": 1310720,
-            "start_ms_median": 127.932
+            "start_ms_median": 0.938
           },
           "pages1b": {
             "compile": {
               "ok": true,
-              "compile_ms": 7.68,
-              "wasm_bytes": 16561,
+              "compile_ms": 8.78,
+              "wasm_bytes": 17206,
               "stderr": ""
             },
             "grown_bytes": 2359296,
             "grown_mib": 2.25,
             "banks_only_bytes": 1310720,
-            "start_ms_median": 153.022
+            "start_ms_median": 0.913
           },
           "saved_bytes": 0,
           "saved_kib": 0.0
@@ -282,26 +282,26 @@
           "pages64k": {
             "compile": {
               "ok": true,
-              "compile_ms": 8.07,
-              "wasm_bytes": 16808,
+              "compile_ms": 9.02,
+              "wasm_bytes": 17569,
               "stderr": ""
             },
             "grown_bytes": 2359296,
             "grown_mib": 2.25,
             "banks_only_bytes": 1310720,
-            "start_ms_median": 153.755
+            "start_ms_median": 1.123
           },
           "pages1b": {
             "compile": {
               "ok": true,
-              "compile_ms": 7.81,
-              "wasm_bytes": 16876,
+              "compile_ms": 8.74,
+              "wasm_bytes": 17637,
               "stderr": ""
             },
             "grown_bytes": 2359296,
             "grown_mib": 2.25,
             "banks_only_bytes": 1310720,
-            "start_ms_median": 176.222
+            "start_ms_median": 0.956
           },
           "saved_bytes": 0,
           "saved_kib": 0.0
@@ -314,26 +314,26 @@
           "pages64k": {
             "compile": {
               "ok": true,
-              "compile_ms": 20.86,
-              "wasm_bytes": 72855,
-              "stderr": "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/examples/sorting.goose:47:5: warning: copy_into is deprecated: use copy_from\n  47 |     copy_into(xs, tmp[..xs.len]);\n     |     ^~~~~~~~~"
+              "compile_ms": 12.7,
+              "wasm_bytes": 100470,
+              "stderr": "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR52-Hardening-Engineer-self-092602c2/examples/sorting.goose:47:5: warning: copy_into is deprecated: use copy_from\n  47 |     copy_into(xs, tmp[..xs.len]);\n     |     ^~~~~~~~~"
             },
             "grown_bytes": 1572864,
             "grown_mib": 1.5,
             "banks_only_bytes": 524288,
-            "start_ms_median": 747.396
+            "start_ms_median": 81.193
           },
           "pages1b": {
             "compile": {
               "ok": true,
-              "compile_ms": 20.76,
-              "wasm_bytes": 72923,
-              "stderr": "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/examples/sorting.goose:47:5: warning: copy_into is deprecated: use copy_from\n  47 |     copy_into(xs, tmp[..xs.len]);\n     |     ^~~~~~~~~"
+              "compile_ms": 18.99,
+              "wasm_bytes": 100538,
+              "stderr": "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR52-Hardening-Engineer-self-092602c2/examples/sorting.goose:47:5: warning: copy_into is deprecated: use copy_from\n  47 |     copy_into(xs, tmp[..xs.len]);\n     |     ^~~~~~~~~"
             },
             "grown_bytes": 1350976,
             "grown_mib": 1.2884,
             "banks_only_bytes": 302400,
-            "start_ms_median": 826.465
+            "start_ms_median": 163.591
           },
           "saved_bytes": 221888,
           "saved_kib": 216.69
@@ -342,26 +342,26 @@
           "pages64k": {
             "compile": {
               "ok": true,
-              "compile_ms": 21.42,
-              "wasm_bytes": 75203,
-              "stderr": "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/examples/sorting.goose:47:5: warning: copy_into is deprecated: use copy_from\n  47 |     copy_into(xs, tmp[..xs.len]);\n     |     ^~~~~~~~~"
+              "compile_ms": 14.63,
+              "wasm_bytes": 102941,
+              "stderr": "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR52-Hardening-Engineer-self-092602c2/examples/sorting.goose:47:5: warning: copy_into is deprecated: use copy_from\n  47 |     copy_into(xs, tmp[..xs.len]);\n     |     ^~~~~~~~~"
             },
             "grown_bytes": 1572864,
             "grown_mib": 1.5,
             "banks_only_bytes": 524288,
-            "start_ms_median": 714.755
+            "start_ms_median": 132.975
           },
           "pages1b": {
             "compile": {
               "ok": true,
-              "compile_ms": 13.32,
-              "wasm_bytes": 75271,
-              "stderr": "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/examples/sorting.goose:47:5: warning: copy_into is deprecated: use copy_from\n  47 |     copy_into(xs, tmp[..xs.len]);\n     |     ^~~~~~~~~"
+              "compile_ms": 12.77,
+              "wasm_bytes": 103009,
+              "stderr": "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR52-Hardening-Engineer-self-092602c2/examples/sorting.goose:47:5: warning: copy_into is deprecated: use copy_from\n  47 |     copy_into(xs, tmp[..xs.len]);\n     |     ^~~~~~~~~"
             },
             "grown_bytes": 1350976,
             "grown_mib": 1.2884,
             "banks_only_bytes": 302400,
-            "start_ms_median": 677.463
+            "start_ms_median": 165.57
           },
           "saved_bytes": 221888,
           "saved_kib": 216.69
@@ -374,26 +374,26 @@
           "pages64k": {
             "compile": {
               "ok": true,
-              "compile_ms": 9.72,
-              "wasm_bytes": 19392,
+              "compile_ms": 6.53,
+              "wasm_bytes": 20555,
               "stderr": ""
             },
             "grown_bytes": 1310720,
             "grown_mib": 1.25,
             "banks_only_bytes": 262144,
-            "start_ms_median": 1.92
+            "start_ms_median": 0.59
           },
           "pages1b": {
             "compile": {
               "ok": true,
-              "compile_ms": 9.63,
-              "wasm_bytes": 19460,
+              "compile_ms": 6.15,
+              "wasm_bytes": 20623,
               "stderr": ""
             },
             "grown_bytes": 1245312,
             "grown_mib": 1.1876,
             "banks_only_bytes": 196736,
-            "start_ms_median": 1.438
+            "start_ms_median": 0.733
           },
           "saved_bytes": 65408,
           "saved_kib": 63.88
@@ -402,26 +402,26 @@
           "pages64k": {
             "compile": {
               "ok": true,
-              "compile_ms": 10.69,
-              "wasm_bytes": 19918,
+              "compile_ms": 6.15,
+              "wasm_bytes": 21209,
               "stderr": ""
             },
             "grown_bytes": 1310720,
             "grown_mib": 1.25,
             "banks_only_bytes": 262144,
-            "start_ms_median": 1.881
+            "start_ms_median": 0.746
           },
           "pages1b": {
             "compile": {
               "ok": true,
-              "compile_ms": 6.68,
-              "wasm_bytes": 19986,
+              "compile_ms": 5.89,
+              "wasm_bytes": 21277,
               "stderr": ""
             },
             "grown_bytes": 1245312,
             "grown_mib": 1.1876,
             "banks_only_bytes": 196736,
-            "start_ms_median": 2.099
+            "start_ms_median": 1.416
           },
           "saved_bytes": 65408,
           "saved_kib": 63.88
