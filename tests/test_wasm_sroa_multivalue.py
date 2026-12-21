@@ -66,6 +66,27 @@ class WasmSroaAndMultiValue(unittest.TestCase):
             self.assertEqual(res.returncode, 0, f"{name}: {res.stderr.decode(errors='replace')}")
             self.assertEqual(res.stdout.decode(), expected, name)
 
+    def test_indexed_snapshot(self):
+        source = """struct Str {
+    start: i64, len: i64, hash: u32 = 0, atom: i32 = -1,
+    chain: i32 = -1, hashed: bool = false, managed: bool = false,
+}
+struct Pool { xs: Str[>..] = [] }
+fn main() {
+    var pool = Pool {};
+    pool.xs.push(Str { start: 17, len: 4, managed: true });
+    let saved = pool.xs[0];
+    pool.xs[0].len = 9;
+    pool.xs[0].managed = false;
+    print(saved.start, " ", saved.len, " ", saved.managed, " ", pool.xs[0].len);
+}
+"""
+        self.check_matches_native(source, "17 4 true 9\n")
+        # In memory64, push can copy the packed record once. The indexed
+        # read must not emit a second i64.const 30 followed by memory.copy.
+        code = (self.work / "prog64.wasm").read_bytes()
+        self.assertLessEqual(code.count(b"\x42\x1e\xfc\x0a\x00\x00"), 1)
+
     def test_multivalue_and_frame_free_codegen(self):
         source = """struct Vec3 { x: f64, y: f64, z: f64 }
 struct Pair { a: i64, b: i64 }

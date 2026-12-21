@@ -3055,7 +3055,7 @@ fn cg_fresh_aggregate_expr(p: Program&, node: i64, id: i64) -> bool {
     }
     return false;
 }
-fn cg_sroa_struct(p: Program&, id: i64) -> i64 {
+fn cg_sroa_struct(p: Program&, id: i64, snapshot: bool = false) -> i64 {
     if id < 13 || id >= p.types.len { return 0; }
     let t: const Type& = p.types[id];
     if t.kind != TY_STRUCT || t.size <= 0 || t.tail >= 0 || root_struct_type(p, id) || type_holds_linear(p, id) || t.has_frame || t.is_coro_state { return 0; }
@@ -3067,7 +3067,7 @@ fn cg_sroa_struct(p: Program&, id: i64) -> i64 {
         if (fn_n.flags & F_PAD) == 0 {
             if fn_n.integer < 0 || !cg_local_slot_type(p, fn_n.type_id) { return 0; }
             count += 1;
-            if count > 16 || count > 4 && !p.wasm_outline { return 0; }
+            if count > 16 || count > 4 && !p.wasm_outline && !snapshot { return 0; }
         }
         field = fn_n.next;
     }
@@ -10192,12 +10192,19 @@ fn cg_prepare_function(p: Program&, m: CgModule&, f: CgBody&, function: i64) {
             let bkind = p.nodes[symbol.node].kind;
             value = bkind == N_PARAM || bkind == N_BINDING || bkind == N_VARIABLE;
         }
-        if !value && f.coro_inst < 0 && !m.nonlocal_returns && p.optimization >= 2 && m.resolver < 0 && m.prefix_helper < 0 &&
+        if !value && f.coro_inst < 0 && !m.nonlocal_returns && p.optimization >= 2 && m.resolver < 0 && (m.prefix_helper < 0 || m.omit_publications) &&
            function >= 0 && symbol.node >= 0 && (symbol.flags & (CG_ADDRESS_TAKEN | CG_NO_SROA)) == 0 {
             let bkind = p.nodes[symbol.node].kind;
             if bkind == N_VARIABLE || bkind == N_BINDING {
-                let sc = cg_sroa_struct(p, symbol.type_id);
-                if sc > 0 {
+                // Keep compact array snapshots in locals. Loading the fields at
+                // the declaration preserves the value across writes to the array.
+                let rhs = p.nodes[symbol.node].right;
+                let snapshot = bkind == N_VARIABLE && (symbol.flags & S_MUTABLE) == 0 &&
+                    size <= 32 && rhs >= 0 && p.nodes[rhs].kind == N_INDEX;
+                // When frame mappings are omitted, a reserved prefix helper
+                // is unused. Emission retries with mappings if one is needed.
+                let sc = cg_sroa_struct(p, symbol.type_id, snapshot);
+                if sc > 0 && (m.prefix_helper < 0 || snapshot) {
                     let sloc = if bkind == N_VARIABLE && p.nodes[symbol.node].first < 0 { -2 } else { cg_sroa_alloc_locals(p, f, symbol.type_id) };
                     f.slots[slot] = CgSlot { local: sloc, symbol: index, sroa_count: sc as i32 };
                     f.has_sroa = true;
