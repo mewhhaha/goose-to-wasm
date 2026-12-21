@@ -1,0 +1,1734 @@
+{
+  "schema": "goose-datastack-experiment-v1",
+  "candidate_label": "Wasm 3.0 Multi-Memory Pool",
+  "candidate_flags": [
+    "--wasm-multi-memory"
+  ],
+  "budget_pages": 256,
+  "budget_mib": 16.0,
+  "roomy_pages": 4096,
+  "samples": 5,
+  "widths": [
+    32,
+    64
+  ],
+  "engines": [
+    "v8",
+    "wasmtime"
+  ],
+  "host": {
+    "platform": "Linux-7.3.9-1-cachyos-x86_64-with-glibc2.44",
+    "machine": "x86_64",
+    "cpu_count": 16
+  },
+  "workloads": {
+    "live_aliases": {
+      "source": "live_aliases.goose",
+      "expected_sha256": "88bbc9b4fbfb55c99cde812e28e986ca02da609b8ba189e79e5ad023bbe259cb",
+      "widths": {
+        "32": {
+          "baseline_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 13.72,
+            "wasm_bytes": 15912,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/live_aliases.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/live_aliases.base.w32.wasm"
+            ]
+          },
+          "candidate_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 10.37,
+            "wasm_bytes": 17650,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/live_aliases.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/live_aliases.cand.w32.wasm",
+              "--wasm-multi-memory"
+            ]
+          },
+          "grown_mib": {
+            "baseline_budget": null,
+            "baseline_roomy": 256.0,
+            "candidate_budget": 10.69
+          },
+          "engines": {
+            "v8": {
+              "baseline_budget": {
+                "ok": false,
+                "count": 1,
+                "error": "goose runtime error: data region exhausted (line 15)"
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 17.715,
+                "start_ms_min": 11.411,
+                "start_ms_max": 22.964,
+                "start_ms_mad": 3.647,
+                "engine_total_ms_median": 18.144,
+                "wall_ms_median": 80.626,
+                "max_rss_mib_median": 75.82
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 26.525,
+                "start_ms_min": 18.668,
+                "start_ms_max": 29.958,
+                "start_ms_mad": 3.433,
+                "engine_total_ms_median": 26.959,
+                "wall_ms_median": 83.339,
+                "max_rss_mib_median": 72.05
+              }
+            },
+            "wasmtime": {
+              "baseline_budget": {
+                "ok": false,
+                "count": 1,
+                "error": "goose runtime error: data region exhausted (line 15)"
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 5.941,
+                "start_ms_min": 5.637,
+                "start_ms_max": 7.756,
+                "start_ms_mad": 0.304,
+                "engine_total_ms_median": 11.602,
+                "wall_ms_median": 13.102,
+                "max_rss_mib_median": 27.12
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 9.615,
+                "start_ms_min": 9.145,
+                "start_ms_max": 12.018,
+                "start_ms_mad": 0.279,
+                "engine_total_ms_median": 14.267,
+                "wall_ms_median": 16.211,
+                "max_rss_mib_median": 23.99
+              }
+            }
+          }
+        },
+        "64": {
+          "baseline_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 5.76,
+            "wasm_bytes": 15981,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/live_aliases.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/live_aliases.base.w64.wasm",
+              "--wasm-memory64"
+            ]
+          },
+          "candidate_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 5.18,
+            "wasm_bytes": 17911,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/live_aliases.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/live_aliases.cand.w64.wasm",
+              "--wasm-memory64",
+              "--wasm-multi-memory"
+            ]
+          },
+          "grown_mib": {
+            "baseline_budget": null,
+            "baseline_roomy": 256.0,
+            "candidate_budget": 10.69
+          },
+          "engines": {
+            "v8": {
+              "baseline_budget": {
+                "ok": false,
+                "count": 1,
+                "error": "goose runtime error: data region exhausted (line 15)"
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 21.135,
+                "start_ms_min": 13.984,
+                "start_ms_max": 22.209,
+                "start_ms_mad": 0.322,
+                "engine_total_ms_median": 21.477,
+                "wall_ms_median": 73.878,
+                "max_rss_mib_median": 76.16
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 19.035,
+                "start_ms_min": 18.051,
+                "start_ms_max": 27.472,
+                "start_ms_mad": 0.984,
+                "engine_total_ms_median": 19.309,
+                "wall_ms_median": 62.731,
+                "max_rss_mib_median": 72.27
+              }
+            },
+            "wasmtime": {
+              "baseline_budget": {
+                "ok": false,
+                "count": 1,
+                "error": "goose runtime error: data region exhausted (line 15)"
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 10.854,
+                "start_ms_min": 9.241,
+                "start_ms_max": 14.887,
+                "start_ms_mad": 1.435,
+                "engine_total_ms_median": 17.537,
+                "wall_ms_median": 19.639,
+                "max_rss_mib_median": 27.41
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 15.468,
+                "start_ms_min": 11.315,
+                "start_ms_max": 21.013,
+                "start_ms_mad": 3.721,
+                "engine_total_ms_median": 21.64,
+                "wall_ms_median": 25.078,
+                "max_rss_mib_median": 24.15
+              }
+            }
+          }
+        }
+      }
+    },
+    "asymmetric_skew": {
+      "source": "asymmetric_skew.goose",
+      "expected_sha256": "239484ae87b9c7451474c9094e41a77bacc29cc2be9695c4643096f57365b858",
+      "widths": {
+        "32": {
+          "baseline_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 4.27,
+            "wasm_bytes": 9293,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/asymmetric_skew.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/asymmetric_skew.base.w32.wasm"
+            ]
+          },
+          "candidate_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 3.39,
+            "wasm_bytes": 10550,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/asymmetric_skew.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/asymmetric_skew.cand.w32.wasm",
+              "--wasm-multi-memory"
+            ]
+          },
+          "grown_mib": {
+            "baseline_budget": null,
+            "baseline_roomy": 256.0,
+            "candidate_budget": 11.94
+          },
+          "engines": {
+            "v8": {
+              "baseline_budget": {
+                "ok": false,
+                "count": 1,
+                "error": "goose runtime error: data region exhausted (line 17)"
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 12.631,
+                "start_ms_min": 8.774,
+                "start_ms_max": 19.077,
+                "start_ms_mad": 0.563,
+                "engine_total_ms_median": 12.981,
+                "wall_ms_median": 55.755,
+                "max_rss_mib_median": 76.48
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 20.341,
+                "start_ms_min": 15.328,
+                "start_ms_max": 22.321,
+                "start_ms_mad": 1.98,
+                "engine_total_ms_median": 20.793,
+                "wall_ms_median": 65.467,
+                "max_rss_mib_median": 72.63
+              }
+            },
+            "wasmtime": {
+              "baseline_budget": {
+                "ok": false,
+                "count": 1,
+                "error": "goose runtime error: data region exhausted (line 17)"
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 4.869,
+                "start_ms_min": 4.776,
+                "start_ms_max": 6.74,
+                "start_ms_mad": 0.093,
+                "engine_total_ms_median": 19.958,
+                "wall_ms_median": 21.881,
+                "max_rss_mib_median": 28.73
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 11.597,
+                "start_ms_min": 9.474,
+                "start_ms_max": 16.049,
+                "start_ms_mad": 1.369,
+                "engine_total_ms_median": 19.075,
+                "wall_ms_median": 22.099,
+                "max_rss_mib_median": 25.77
+              }
+            }
+          }
+        },
+        "64": {
+          "baseline_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 5.97,
+            "wasm_bytes": 9354,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/asymmetric_skew.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/asymmetric_skew.base.w64.wasm",
+              "--wasm-memory64"
+            ]
+          },
+          "candidate_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 3.27,
+            "wasm_bytes": 11044,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/asymmetric_skew.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/asymmetric_skew.cand.w64.wasm",
+              "--wasm-memory64",
+              "--wasm-multi-memory"
+            ]
+          },
+          "grown_mib": {
+            "baseline_budget": null,
+            "baseline_roomy": 256.0,
+            "candidate_budget": 11.94
+          },
+          "engines": {
+            "v8": {
+              "baseline_budget": {
+                "ok": false,
+                "count": 1,
+                "error": "goose runtime error: data region exhausted (line 17)"
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 16.718,
+                "start_ms_min": 10.387,
+                "start_ms_max": 18.423,
+                "start_ms_mad": 1.705,
+                "engine_total_ms_median": 17.073,
+                "wall_ms_median": 54.992,
+                "max_rss_mib_median": 77.94
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 16.473,
+                "start_ms_min": 15.675,
+                "start_ms_max": 36.916,
+                "start_ms_mad": 0.797,
+                "engine_total_ms_median": 16.873,
+                "wall_ms_median": 57.671,
+                "max_rss_mib_median": 72.54
+              }
+            },
+            "wasmtime": {
+              "baseline_budget": {
+                "ok": false,
+                "count": 1,
+                "error": "goose runtime error: data region exhausted (line 17)"
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 8.697,
+                "start_ms_min": 8.107,
+                "start_ms_max": 9.42,
+                "start_ms_mad": 0.59,
+                "engine_total_ms_median": 31.485,
+                "wall_ms_median": 34.525,
+                "max_rss_mib_median": 29.18
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 16.703,
+                "start_ms_min": 9.923,
+                "start_ms_max": 17.254,
+                "start_ms_mad": 0.551,
+                "engine_total_ms_median": 27.593,
+                "wall_ms_median": 31.981,
+                "max_rss_mib_median": 26.6
+              }
+            }
+          }
+        }
+      }
+    },
+    "lockstep_growth": {
+      "source": "lockstep_growth.goose",
+      "expected_sha256": "5d1d4233006f214c25406e3704ae6d96ebd1f83835c6ddf9c771e745ca86695e",
+      "widths": {
+        "32": {
+          "baseline_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 5.11,
+            "wasm_bytes": 2986,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/lockstep_growth.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/lockstep_growth.base.w32.wasm"
+            ]
+          },
+          "candidate_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 5.15,
+            "wasm_bytes": 5068,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/lockstep_growth.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/lockstep_growth.cand.w32.wasm",
+              "--wasm-multi-memory"
+            ]
+          },
+          "grown_mib": {
+            "baseline_budget": 16.0,
+            "baseline_roomy": 256.0,
+            "candidate_budget": 9.0
+          },
+          "engines": {
+            "v8": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 13.959,
+                "start_ms_min": 11.959,
+                "start_ms_max": 16.772,
+                "start_ms_mad": 0.738,
+                "engine_total_ms_median": 14.31,
+                "wall_ms_median": 76.256,
+                "max_rss_mib_median": 73.95
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 15.487,
+                "start_ms_min": 15.07,
+                "start_ms_max": 16.981,
+                "start_ms_mad": 0.417,
+                "engine_total_ms_median": 16.797,
+                "wall_ms_median": 82.07,
+                "max_rss_mib_median": 77.29
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 25.025,
+                "start_ms_min": 20.664,
+                "start_ms_max": 29.068,
+                "start_ms_mad": 2.201,
+                "engine_total_ms_median": 25.5,
+                "wall_ms_median": 81.148,
+                "max_rss_mib_median": 70.29
+              }
+            },
+            "wasmtime": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 8.588,
+                "start_ms_min": 7.81,
+                "start_ms_max": 8.991,
+                "start_ms_mad": 0.107,
+                "engine_total_ms_median": 16.526,
+                "wall_ms_median": 19.393,
+                "max_rss_mib_median": 24.61
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 7.691,
+                "start_ms_min": 6.038,
+                "start_ms_max": 8.23,
+                "start_ms_mad": 0.539,
+                "engine_total_ms_median": 15.327,
+                "wall_ms_median": 17.822,
+                "max_rss_mib_median": 28.57
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 13.509,
+                "start_ms_min": 12.226,
+                "start_ms_max": 13.878,
+                "start_ms_mad": 0.369,
+                "engine_total_ms_median": 21.482,
+                "wall_ms_median": 24.681,
+                "max_rss_mib_median": 22.28
+              }
+            }
+          }
+        },
+        "64": {
+          "baseline_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 5.11,
+            "wasm_bytes": 3012,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/lockstep_growth.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/lockstep_growth.base.w64.wasm",
+              "--wasm-memory64"
+            ]
+          },
+          "candidate_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 4.59,
+            "wasm_bytes": 5309,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/lockstep_growth.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/lockstep_growth.cand.w64.wasm",
+              "--wasm-memory64",
+              "--wasm-multi-memory"
+            ]
+          },
+          "grown_mib": {
+            "baseline_budget": 16.0,
+            "baseline_roomy": 256.0,
+            "candidate_budget": 9.0
+          },
+          "engines": {
+            "v8": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 16.322,
+                "start_ms_min": 13.86,
+                "start_ms_max": 20.498,
+                "start_ms_mad": 1.431,
+                "engine_total_ms_median": 16.684,
+                "wall_ms_median": 76.579,
+                "max_rss_mib_median": 73.99
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 16.866,
+                "start_ms_min": 15.615,
+                "start_ms_max": 19.012,
+                "start_ms_mad": 1.251,
+                "engine_total_ms_median": 17.202,
+                "wall_ms_median": 78.398,
+                "max_rss_mib_median": 77.53
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 29.033,
+                "start_ms_min": 26.02,
+                "start_ms_max": 38.934,
+                "start_ms_mad": 2.572,
+                "engine_total_ms_median": 29.398,
+                "wall_ms_median": 86.319,
+                "max_rss_mib_median": 70.48
+              }
+            },
+            "wasmtime": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 9.108,
+                "start_ms_min": 8.646,
+                "start_ms_max": 13.387,
+                "start_ms_mad": 0.461,
+                "engine_total_ms_median": 18.313,
+                "wall_ms_median": 20.788,
+                "max_rss_mib_median": 24.92
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 9.599,
+                "start_ms_min": 9.161,
+                "start_ms_max": 11.824,
+                "start_ms_mad": 0.438,
+                "engine_total_ms_median": 18.521,
+                "wall_ms_median": 21.697,
+                "max_rss_mib_median": 28.52
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 15.402,
+                "start_ms_min": 14.331,
+                "start_ms_max": 15.565,
+                "start_ms_mad": 0.164,
+                "engine_total_ms_median": 24.24,
+                "wall_ms_median": 28.442,
+                "max_rss_mib_median": 22.38
+              }
+            }
+          }
+        }
+      }
+    },
+    "sort_throughput": {
+      "source": "sort_throughput.goose",
+      "expected_sha256": "7834dcc57e3db397c1883b4d4c93d286acbc6922cdcbf6c8841f8d30c5cc4e34",
+      "widths": {
+        "32": {
+          "baseline_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 8.34,
+            "wasm_bytes": 15435,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/sort_throughput.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/sort_throughput.base.w32.wasm"
+            ]
+          },
+          "candidate_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 53.25,
+            "wasm_bytes": 17334,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/sort_throughput.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/sort_throughput.cand.w32.wasm",
+              "--wasm-multi-memory"
+            ]
+          },
+          "grown_mib": {
+            "baseline_budget": 16.0,
+            "baseline_roomy": 256.0,
+            "candidate_budget": 4.88
+          },
+          "engines": {
+            "v8": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 47.414,
+                "start_ms_min": 45.203,
+                "start_ms_max": 51.403,
+                "start_ms_mad": 1.6,
+                "engine_total_ms_median": 47.811,
+                "wall_ms_median": 118.533,
+                "max_rss_mib_median": 72.02
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 52.332,
+                "start_ms_min": 39.551,
+                "start_ms_max": 95.714,
+                "start_ms_mad": 5.353,
+                "engine_total_ms_median": 54.297,
+                "wall_ms_median": 136.987,
+                "max_rss_mib_median": 71.93
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 90.9,
+                "start_ms_min": 80.531,
+                "start_ms_max": 105.667,
+                "start_ms_mad": 1.561,
+                "engine_total_ms_median": 92.886,
+                "wall_ms_median": 153.974,
+                "max_rss_mib_median": 66.34
+              }
+            },
+            "wasmtime": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 37.383,
+                "start_ms_min": 36.592,
+                "start_ms_max": 39.96,
+                "start_ms_mad": 0.791,
+                "engine_total_ms_median": 44.676,
+                "wall_ms_median": 47.503,
+                "max_rss_mib_median": 22.79
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 33.194,
+                "start_ms_min": 33.068,
+                "start_ms_max": 34.829,
+                "start_ms_mad": 0.127,
+                "engine_total_ms_median": 40.337,
+                "wall_ms_median": 43.625,
+                "max_rss_mib_median": 22.81
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 115.224,
+                "start_ms_min": 107.577,
+                "start_ms_max": 129.023,
+                "start_ms_mad": 7.647,
+                "engine_total_ms_median": 126.357,
+                "wall_ms_median": 131.881,
+                "max_rss_mib_median": 22.28
+              }
+            }
+          }
+        },
+        "64": {
+          "baseline_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 8.34,
+            "wasm_bytes": 15514,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/sort_throughput.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/sort_throughput.base.w64.wasm",
+              "--wasm-memory64"
+            ]
+          },
+          "candidate_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 14.95,
+            "wasm_bytes": 17592,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/sort_throughput.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/sort_throughput.cand.w64.wasm",
+              "--wasm-memory64",
+              "--wasm-multi-memory"
+            ]
+          },
+          "grown_mib": {
+            "baseline_budget": 16.0,
+            "baseline_roomy": 256.0,
+            "candidate_budget": 4.88
+          },
+          "engines": {
+            "v8": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 46.687,
+                "start_ms_min": 41.348,
+                "start_ms_max": 51.309,
+                "start_ms_mad": 4.622,
+                "engine_total_ms_median": 47.925,
+                "wall_ms_median": 101.445,
+                "max_rss_mib_median": 72.47
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 44.006,
+                "start_ms_min": 39.914,
+                "start_ms_max": 50.888,
+                "start_ms_mad": 4.092,
+                "engine_total_ms_median": 44.453,
+                "wall_ms_median": 104.256,
+                "max_rss_mib_median": 72.43
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 87.041,
+                "start_ms_min": 82.701,
+                "start_ms_max": 92.866,
+                "start_ms_mad": 1.48,
+                "engine_total_ms_median": 88.025,
+                "wall_ms_median": 147.383,
+                "max_rss_mib_median": 66.5
+              }
+            },
+            "wasmtime": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 44.738,
+                "start_ms_min": 36.469,
+                "start_ms_max": 52.205,
+                "start_ms_mad": 4.03,
+                "engine_total_ms_median": 52.931,
+                "wall_ms_median": 55.784,
+                "max_rss_mib_median": 22.97
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 45.283,
+                "start_ms_min": 33.612,
+                "start_ms_max": 46.907,
+                "start_ms_mad": 1.453,
+                "engine_total_ms_median": 53.456,
+                "wall_ms_median": 56.173,
+                "max_rss_mib_median": 23.36
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 110.241,
+                "start_ms_min": 87.495,
+                "start_ms_max": 118.249,
+                "start_ms_mad": 8.008,
+                "engine_total_ms_median": 120.946,
+                "wall_ms_median": 126.217,
+                "max_rss_mib_median": 22.28
+              }
+            }
+          }
+        }
+      }
+    },
+    "scope_churn": {
+      "source": "scope_churn.goose",
+      "expected_sha256": "ebe48f42e248d62118a029e5f65926df0881162e3d015902695ce9b9e4bfe19e",
+      "widths": {
+        "32": {
+          "baseline_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 5.16,
+            "wasm_bytes": 14368,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/scope_churn.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/scope_churn.base.w32.wasm"
+            ]
+          },
+          "candidate_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 7.85,
+            "wasm_bytes": 16493,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/scope_churn.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/scope_churn.cand.w32.wasm",
+              "--wasm-multi-memory"
+            ]
+          },
+          "grown_mib": {
+            "baseline_budget": 16.0,
+            "baseline_roomy": 256.0,
+            "candidate_budget": 2.25
+          },
+          "engines": {
+            "v8": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 191.279,
+                "start_ms_min": 165.027,
+                "start_ms_max": 239.466,
+                "start_ms_mad": 26.252,
+                "engine_total_ms_median": 191.605,
+                "wall_ms_median": 246.074,
+                "max_rss_mib_median": 65.76
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 157.604,
+                "start_ms_min": 136.219,
+                "start_ms_max": 168.103,
+                "start_ms_mad": 2.526,
+                "engine_total_ms_median": 157.844,
+                "wall_ms_median": 198.459,
+                "max_rss_mib_median": 65.89
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 269.872,
+                "start_ms_min": 199.701,
+                "start_ms_max": 291.586,
+                "start_ms_mad": 8.431,
+                "engine_total_ms_median": 270.145,
+                "wall_ms_median": 307.994,
+                "max_rss_mib_median": 63.84
+              }
+            },
+            "wasmtime": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 39.533,
+                "start_ms_min": 23.03,
+                "start_ms_max": 40.408,
+                "start_ms_mad": 0.875,
+                "engine_total_ms_median": 43.876,
+                "wall_ms_median": 46.32,
+                "max_rss_mib_median": 22.28
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 24.828,
+                "start_ms_min": 23.581,
+                "start_ms_max": 40.12,
+                "start_ms_mad": 1.248,
+                "engine_total_ms_median": 29.514,
+                "wall_ms_median": 31.415,
+                "max_rss_mib_median": 22.28
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 147.117,
+                "start_ms_min": 110.79,
+                "start_ms_max": 154.494,
+                "start_ms_mad": 7.377,
+                "engine_total_ms_median": 150.948,
+                "wall_ms_median": 153.277,
+                "max_rss_mib_median": 22.28
+              }
+            }
+          }
+        },
+        "64": {
+          "baseline_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 5.35,
+            "wasm_bytes": 14480,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/scope_churn.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/scope_churn.base.w64.wasm",
+              "--wasm-memory64"
+            ]
+          },
+          "candidate_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 8.1,
+            "wasm_bytes": 16808,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/brain/0e7a3b3c-a577-4dab-a34f-8949d5f29621/scratch/bench_kit/workloads/scope_churn.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/scope_churn.cand.w64.wasm",
+              "--wasm-memory64",
+              "--wasm-multi-memory"
+            ]
+          },
+          "grown_mib": {
+            "baseline_budget": 16.0,
+            "baseline_roomy": 256.0,
+            "candidate_budget": 2.25
+          },
+          "engines": {
+            "v8": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 191.61,
+                "start_ms_min": 129.675,
+                "start_ms_max": 207.774,
+                "start_ms_mad": 16.164,
+                "engine_total_ms_median": 191.884,
+                "wall_ms_median": 231.264,
+                "max_rss_mib_median": 66.09
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 236.05,
+                "start_ms_min": 202.896,
+                "start_ms_max": 239.245,
+                "start_ms_mad": 3.194,
+                "engine_total_ms_median": 236.372,
+                "wall_ms_median": 275.841,
+                "max_rss_mib_median": 65.79
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 286.633,
+                "start_ms_min": 273.685,
+                "start_ms_max": 301.343,
+                "start_ms_mad": 7.612,
+                "engine_total_ms_median": 286.971,
+                "wall_ms_median": 332.343,
+                "max_rss_mib_median": 63.95
+              }
+            },
+            "wasmtime": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 111.36,
+                "start_ms_min": 99.959,
+                "start_ms_max": 117.61,
+                "start_ms_mad": 2.144,
+                "engine_total_ms_median": 118.207,
+                "wall_ms_median": 121.059,
+                "max_rss_mib_median": 22.28
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 114.852,
+                "start_ms_min": 46.092,
+                "start_ms_max": 119.349,
+                "start_ms_mad": 4.497,
+                "engine_total_ms_median": 120.86,
+                "wall_ms_median": 123.306,
+                "max_rss_mib_median": 22.28
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 155.983,
+                "start_ms_min": 154.795,
+                "start_ms_max": 175.734,
+                "start_ms_mad": 1.188,
+                "engine_total_ms_median": 162.592,
+                "wall_ms_median": 165.996,
+                "max_rss_mib_median": 22.28
+              }
+            }
+          }
+        }
+      }
+    },
+    "sorting": {
+      "source": "sorting.goose",
+      "expected_sha256": "cfed1a4061c2db639e7fad2c677cf6444b96d4a42740426746e34d1bd1be9341",
+      "widths": {
+        "32": {
+          "baseline_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 24.52,
+            "wasm_bytes": 74570,
+            "stderr": "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/examples/sorting.goose:47:5: warning: copy_into is deprecated: use copy_from\n  47 |     copy_into(xs, tmp[..xs.len]);\n     |     ^~~~~~~~~",
+            "cmd": [
+              "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/examples/sorting.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/sorting.base.w32.wasm"
+            ]
+          },
+          "candidate_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 16.3,
+            "wasm_bytes": 72855,
+            "stderr": "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/examples/sorting.goose:47:5: warning: copy_into is deprecated: use copy_from\n  47 |     copy_into(xs, tmp[..xs.len]);\n     |     ^~~~~~~~~",
+            "cmd": [
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/examples/sorting.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/sorting.cand.w32.wasm",
+              "--wasm-multi-memory"
+            ]
+          },
+          "grown_mib": {
+            "baseline_budget": 12.81,
+            "baseline_roomy": 204.81,
+            "candidate_budget": 1.5
+          },
+          "engines": {
+            "v8": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 388.739,
+                "start_ms_min": 349.059,
+                "start_ms_max": 451.025,
+                "start_ms_mad": 39.435,
+                "engine_total_ms_median": 389.332,
+                "wall_ms_median": 442.753,
+                "max_rss_mib_median": 63.73
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 354.863,
+                "start_ms_min": 341.62,
+                "start_ms_max": 431.642,
+                "start_ms_mad": 13.243,
+                "engine_total_ms_median": 355.373,
+                "wall_ms_median": 413.664,
+                "max_rss_mib_median": 65.66
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 951.45,
+                "start_ms_min": 937.639,
+                "start_ms_max": 1455.716,
+                "start_ms_mad": 13.811,
+                "engine_total_ms_median": 952.014,
+                "wall_ms_median": 1001.853,
+                "max_rss_mib_median": 64.62
+              }
+            },
+            "wasmtime": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 95.958,
+                "start_ms_min": 88.825,
+                "start_ms_max": 106.582,
+                "start_ms_mad": 7.133,
+                "engine_total_ms_median": 114.644,
+                "wall_ms_median": 118.767,
+                "max_rss_mib_median": 26.68
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 95.851,
+                "start_ms_min": 85.407,
+                "start_ms_max": 107.122,
+                "start_ms_mad": 7.08,
+                "engine_total_ms_median": 121.375,
+                "wall_ms_median": 125.53,
+                "max_rss_mib_median": 28.66
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 627.048,
+                "start_ms_min": 603.816,
+                "start_ms_max": 645.869,
+                "start_ms_mad": 16.085,
+                "engine_total_ms_median": 643.617,
+                "wall_ms_median": 647.705,
+                "max_rss_mib_median": 24.4
+              }
+            }
+          }
+        },
+        "64": {
+          "baseline_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 17.03,
+            "wasm_bytes": 76871,
+            "stderr": "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/examples/sorting.goose:47:5: warning: copy_into is deprecated: use copy_from\n  47 |     copy_into(xs, tmp[..xs.len]);\n     |     ^~~~~~~~~",
+            "cmd": [
+              "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/examples/sorting.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/sorting.base.w64.wasm",
+              "--wasm-memory64"
+            ]
+          },
+          "candidate_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 12.41,
+            "wasm_bytes": 75203,
+            "stderr": "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/examples/sorting.goose:47:5: warning: copy_into is deprecated: use copy_from\n  47 |     copy_into(xs, tmp[..xs.len]);\n     |     ^~~~~~~~~",
+            "cmd": [
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/examples/sorting.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/sorting.cand.w64.wasm",
+              "--wasm-memory64",
+              "--wasm-multi-memory"
+            ]
+          },
+          "grown_mib": {
+            "baseline_budget": 12.81,
+            "baseline_roomy": 204.81,
+            "candidate_budget": 1.5
+          },
+          "engines": {
+            "v8": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 358.673,
+                "start_ms_min": 345.905,
+                "start_ms_max": 416.986,
+                "start_ms_mad": 12.769,
+                "engine_total_ms_median": 359.084,
+                "wall_ms_median": 399.986,
+                "max_rss_mib_median": 64.35
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 356.647,
+                "start_ms_min": 344.95,
+                "start_ms_max": 603.396,
+                "start_ms_mad": 11.697,
+                "engine_total_ms_median": 359.52,
+                "wall_ms_median": 400.485,
+                "max_rss_mib_median": 66.34
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 1031.054,
+                "start_ms_min": 966.262,
+                "start_ms_max": 1488.663,
+                "start_ms_mad": 64.792,
+                "engine_total_ms_median": 1032.107,
+                "wall_ms_median": 1104.526,
+                "max_rss_mib_median": 64.5
+              }
+            },
+            "wasmtime": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 124.117,
+                "start_ms_min": 122.856,
+                "start_ms_max": 130.122,
+                "start_ms_mad": 1.261,
+                "engine_total_ms_median": 144.629,
+                "wall_ms_median": 147.561,
+                "max_rss_mib_median": 26.71
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 123.786,
+                "start_ms_min": 121.486,
+                "start_ms_max": 160.684,
+                "start_ms_mad": 2.3,
+                "engine_total_ms_median": 146.449,
+                "wall_ms_median": 150.046,
+                "max_rss_mib_median": 28.63
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 715.582,
+                "start_ms_min": 700.766,
+                "start_ms_max": 783.354,
+                "start_ms_mad": 14.816,
+                "engine_total_ms_median": 739.405,
+                "wall_ms_median": 743.161,
+                "max_rss_mib_median": 24.95
+              }
+            }
+          }
+        }
+      }
+    },
+    "sieve": {
+      "source": "sieve.goose",
+      "expected_sha256": "08895a562abaddd9d176a6466d508dfc034521cf8c32815a1d6b85cc0851c446",
+      "widths": {
+        "32": {
+          "baseline_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 9.9,
+            "wasm_bytes": 17758,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/examples/sieve.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/sieve.base.w32.wasm"
+            ]
+          },
+          "candidate_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 7.36,
+            "wasm_bytes": 19392,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/examples/sieve.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/sieve.cand.w32.wasm",
+              "--wasm-multi-memory"
+            ]
+          },
+          "grown_mib": {
+            "baseline_budget": 16.0,
+            "baseline_roomy": 256.0,
+            "candidate_budget": 1.25
+          },
+          "engines": {
+            "v8": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 3.009,
+                "start_ms_min": 2.042,
+                "start_ms_max": 4.013,
+                "start_ms_mad": 0.967,
+                "engine_total_ms_median": 3.381,
+                "wall_ms_median": 54.246,
+                "max_rss_mib_median": 66.91
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 2.236,
+                "start_ms_min": 2.062,
+                "start_ms_max": 4.085,
+                "start_ms_mad": 0.172,
+                "engine_total_ms_median": 2.568,
+                "wall_ms_median": 52.117,
+                "max_rss_mib_median": 66.16
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 4.962,
+                "start_ms_min": 3.039,
+                "start_ms_max": 5.128,
+                "start_ms_mad": 0.167,
+                "engine_total_ms_median": 5.377,
+                "wall_ms_median": 46.075,
+                "max_rss_mib_median": 63.2
+              }
+            },
+            "wasmtime": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 0.695,
+                "start_ms_min": 0.673,
+                "start_ms_max": 1.126,
+                "start_ms_mad": 0.016,
+                "engine_total_ms_median": 7.728,
+                "wall_ms_median": 9.766,
+                "max_rss_mib_median": 22.4
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 0.715,
+                "start_ms_min": 0.678,
+                "start_ms_max": 0.943,
+                "start_ms_mad": 0.037,
+                "engine_total_ms_median": 6.86,
+                "wall_ms_median": 8.177,
+                "max_rss_mib_median": 22.4
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 1.949,
+                "start_ms_min": 1.203,
+                "start_ms_max": 2.629,
+                "start_ms_mad": 0.602,
+                "engine_total_ms_median": 7.266,
+                "wall_ms_median": 8.599,
+                "max_rss_mib_median": 22.4
+              }
+            }
+          }
+        },
+        "64": {
+          "baseline_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 5.95,
+            "wasm_bytes": 18090,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/examples/sieve.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/sieve.base.w64.wasm",
+              "--wasm-memory64"
+            ]
+          },
+          "candidate_compile": {
+            "ok": true,
+            "rc": 0,
+            "compile_ms": 6.33,
+            "wasm_bytes": 19918,
+            "stderr": "",
+            "cmd": [
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/build/dev/bin/goosew",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/examples/sieve.goose",
+              "--stdlib",
+              "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/stdlib",
+              "-O2",
+              "--wasm-max-pages",
+              "256",
+              "-o",
+              "bench/results/2026-12-21/wasm-multi-memory-pool/wasm/sieve.cand.w64.wasm",
+              "--wasm-memory64",
+              "--wasm-multi-memory"
+            ]
+          },
+          "grown_mib": {
+            "baseline_budget": 16.0,
+            "baseline_roomy": 256.0,
+            "candidate_budget": 1.25
+          },
+          "engines": {
+            "v8": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 2.716,
+                "start_ms_min": 2.097,
+                "start_ms_max": 3.877,
+                "start_ms_mad": 0.619,
+                "engine_total_ms_median": 3.004,
+                "wall_ms_median": 44.669,
+                "max_rss_mib_median": 67.29
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 3.076,
+                "start_ms_min": 2.261,
+                "start_ms_max": 4.551,
+                "start_ms_mad": 0.792,
+                "engine_total_ms_median": 3.436,
+                "wall_ms_median": 68.856,
+                "max_rss_mib_median": 67.16
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 5.24,
+                "start_ms_min": 4.357,
+                "start_ms_max": 7.048,
+                "start_ms_mad": 0.328,
+                "engine_total_ms_median": 5.763,
+                "wall_ms_median": 62.532,
+                "max_rss_mib_median": 63.53
+              }
+            },
+            "wasmtime": {
+              "baseline_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 1.1,
+                "start_ms_min": 0.89,
+                "start_ms_max": 1.351,
+                "start_ms_mad": 0.106,
+                "engine_total_ms_median": 8.878,
+                "wall_ms_median": 10.643,
+                "max_rss_mib_median": 22.4
+              },
+              "baseline_roomy": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 1.332,
+                "start_ms_min": 1.079,
+                "start_ms_max": 1.392,
+                "start_ms_mad": 0.06,
+                "engine_total_ms_median": 8.25,
+                "wall_ms_median": 10.164,
+                "max_rss_mib_median": 22.4
+              },
+              "candidate_budget": {
+                "ok": true,
+                "count": 5,
+                "error": null,
+                "start_ms_median": 1.685,
+                "start_ms_min": 1.1,
+                "start_ms_max": 1.771,
+                "start_ms_mad": 0.086,
+                "engine_total_ms_median": 6.995,
+                "wall_ms_median": 8.559,
+                "max_rss_mib_median": 22.4
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

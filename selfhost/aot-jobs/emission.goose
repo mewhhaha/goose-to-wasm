@@ -41,6 +41,7 @@ thread_fn emit_checked(o: DriverOptions, h: EmitHeader,
     if o.memory64 { p.pointer_bytes = 8; p.wide = true; p.control_bytes = 48; p.control_align = 8; }
     p.wasm_outline = o.wasm_outline;
     p.wasm_sparse_stacks = o.wasm_sparse_stacks; p.wasm_stack_reserve = o.wasm_stack_reserve;
+    p.wasm_multi_memory = o.wasm_multi_memory; p.wasm_multi_memory_count = o.wasm_multi_memory_count; p.wasm_custom_page_sizes = o.wasm_custom_page_sizes;
     p.initial_pages = o.initial_pages; p.maximum_pages = o.maximum_pages;
     p.region_stats = o.region_stats; p.bundled_host = o.bundled_host;
 

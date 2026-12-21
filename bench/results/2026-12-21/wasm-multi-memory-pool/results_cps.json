@@ -1,0 +1,432 @@
+{
+  "schema": "goose-datastack-cps-v1",
+  "engine": "wasmtime-50.0.1",
+  "budget_pages": 256,
+  "samples": 5,
+  "widths": [
+    32,
+    64
+  ],
+  "workloads": {
+    "live_aliases": {
+      "widths": {
+        "32": {
+          "pages64k": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 6.18,
+              "wasm_bytes": 17650,
+              "stderr": ""
+            },
+            "grown_bytes": 11206656,
+            "grown_mib": 10.6875,
+            "banks_only_bytes": 10158080,
+            "start_ms_median": 13.774
+          },
+          "pages1b": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 5.59,
+              "wasm_bytes": 17718,
+              "stderr": ""
+            },
+            "grown_bytes": 11206656,
+            "grown_mib": 10.6875,
+            "banks_only_bytes": 10158080,
+            "start_ms_median": 18.128
+          },
+          "saved_bytes": 0,
+          "saved_kib": 0.0
+        },
+        "64": {
+          "pages64k": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 8.56,
+              "wasm_bytes": 17911,
+              "stderr": ""
+            },
+            "grown_bytes": 11206656,
+            "grown_mib": 10.6875,
+            "banks_only_bytes": 10158080,
+            "start_ms_median": 11.53
+          },
+          "pages1b": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 5.33,
+              "wasm_bytes": 17979,
+              "stderr": ""
+            },
+            "grown_bytes": 11206656,
+            "grown_mib": 10.6875,
+            "banks_only_bytes": 10158080,
+            "start_ms_median": 11.045
+          },
+          "saved_bytes": 0,
+          "saved_kib": 0.0
+        }
+      }
+    },
+    "asymmetric_skew": {
+      "widths": {
+        "32": {
+          "pages64k": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 3.79,
+              "wasm_bytes": 10550,
+              "stderr": ""
+            },
+            "grown_bytes": 12517376,
+            "grown_mib": 11.9375,
+            "banks_only_bytes": 11468800,
+            "start_ms_median": 9.189
+          },
+          "pages1b": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 3.62,
+              "wasm_bytes": 10619,
+              "stderr": ""
+            },
+            "grown_bytes": 11536256,
+            "grown_mib": 11.0018,
+            "banks_only_bytes": 10487680,
+            "start_ms_median": 10.851
+          },
+          "saved_bytes": 981120,
+          "saved_kib": 958.12
+        },
+        "64": {
+          "pages64k": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 5.09,
+              "wasm_bytes": 11044,
+              "stderr": ""
+            },
+            "grown_bytes": 12517376,
+            "grown_mib": 11.9375,
+            "banks_only_bytes": 11468800,
+            "start_ms_median": 16.594
+          },
+          "pages1b": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 4.69,
+              "wasm_bytes": 11113,
+              "stderr": ""
+            },
+            "grown_bytes": 11536256,
+            "grown_mib": 11.0018,
+            "banks_only_bytes": 10487680,
+            "start_ms_median": 14.692
+          },
+          "saved_bytes": 981120,
+          "saved_kib": 958.12
+        }
+      }
+    },
+    "lockstep_growth": {
+      "widths": {
+        "32": {
+          "pages64k": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 5.96,
+              "wasm_bytes": 5068,
+              "stderr": ""
+            },
+            "grown_bytes": 9437184,
+            "grown_mib": 9.0,
+            "banks_only_bytes": 8388608,
+            "start_ms_median": 9.853
+          },
+          "pages1b": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 5.51,
+              "wasm_bytes": 5137,
+              "stderr": ""
+            },
+            "grown_bytes": 9437184,
+            "grown_mib": 9.0,
+            "banks_only_bytes": 8388608,
+            "start_ms_median": 10.007
+          },
+          "saved_bytes": 0,
+          "saved_kib": 0.0
+        },
+        "64": {
+          "pages64k": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 3.68,
+              "wasm_bytes": 5309,
+              "stderr": ""
+            },
+            "grown_bytes": 9437184,
+            "grown_mib": 9.0,
+            "banks_only_bytes": 8388608,
+            "start_ms_median": 11.541
+          },
+          "pages1b": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 3.27,
+              "wasm_bytes": 5378,
+              "stderr": ""
+            },
+            "grown_bytes": 9437184,
+            "grown_mib": 9.0,
+            "banks_only_bytes": 8388608,
+            "start_ms_median": 14.843
+          },
+          "saved_bytes": 0,
+          "saved_kib": 0.0
+        }
+      }
+    },
+    "sort_throughput": {
+      "widths": {
+        "32": {
+          "pages64k": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 8.77,
+              "wasm_bytes": 17334,
+              "stderr": ""
+            },
+            "grown_bytes": 5111808,
+            "grown_mib": 4.875,
+            "banks_only_bytes": 4063232,
+            "start_ms_median": 114.211
+          },
+          "pages1b": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 8.19,
+              "wasm_bytes": 17402,
+              "stderr": ""
+            },
+            "grown_bytes": 5111808,
+            "grown_mib": 4.875,
+            "banks_only_bytes": 4063232,
+            "start_ms_median": 95.575
+          },
+          "saved_bytes": 0,
+          "saved_kib": 0.0
+        },
+        "64": {
+          "pages64k": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 9.46,
+              "wasm_bytes": 17592,
+              "stderr": ""
+            },
+            "grown_bytes": 5111808,
+            "grown_mib": 4.875,
+            "banks_only_bytes": 4063232,
+            "start_ms_median": 112.48
+          },
+          "pages1b": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 8.9,
+              "wasm_bytes": 17660,
+              "stderr": ""
+            },
+            "grown_bytes": 5111808,
+            "grown_mib": 4.875,
+            "banks_only_bytes": 4063232,
+            "start_ms_median": 118.684
+          },
+          "saved_bytes": 0,
+          "saved_kib": 0.0
+        }
+      }
+    },
+    "scope_churn": {
+      "widths": {
+        "32": {
+          "pages64k": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 7.5,
+              "wasm_bytes": 16493,
+              "stderr": ""
+            },
+            "grown_bytes": 2359296,
+            "grown_mib": 2.25,
+            "banks_only_bytes": 1310720,
+            "start_ms_median": 127.932
+          },
+          "pages1b": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 7.68,
+              "wasm_bytes": 16561,
+              "stderr": ""
+            },
+            "grown_bytes": 2359296,
+            "grown_mib": 2.25,
+            "banks_only_bytes": 1310720,
+            "start_ms_median": 153.022
+          },
+          "saved_bytes": 0,
+          "saved_kib": 0.0
+        },
+        "64": {
+          "pages64k": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 8.07,
+              "wasm_bytes": 16808,
+              "stderr": ""
+            },
+            "grown_bytes": 2359296,
+            "grown_mib": 2.25,
+            "banks_only_bytes": 1310720,
+            "start_ms_median": 153.755
+          },
+          "pages1b": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 7.81,
+              "wasm_bytes": 16876,
+              "stderr": ""
+            },
+            "grown_bytes": 2359296,
+            "grown_mib": 2.25,
+            "banks_only_bytes": 1310720,
+            "start_ms_median": 176.222
+          },
+          "saved_bytes": 0,
+          "saved_kib": 0.0
+        }
+      }
+    },
+    "sorting": {
+      "widths": {
+        "32": {
+          "pages64k": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 20.86,
+              "wasm_bytes": 72855,
+              "stderr": "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/examples/sorting.goose:47:5: warning: copy_into is deprecated: use copy_from\n  47 |     copy_into(xs, tmp[..xs.len]);\n     |     ^~~~~~~~~"
+            },
+            "grown_bytes": 1572864,
+            "grown_mib": 1.5,
+            "banks_only_bytes": 524288,
+            "start_ms_median": 747.396
+          },
+          "pages1b": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 20.76,
+              "wasm_bytes": 72923,
+              "stderr": "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/examples/sorting.goose:47:5: warning: copy_into is deprecated: use copy_from\n  47 |     copy_into(xs, tmp[..xs.len]);\n     |     ^~~~~~~~~"
+            },
+            "grown_bytes": 1350976,
+            "grown_mib": 1.2884,
+            "banks_only_bytes": 302400,
+            "start_ms_median": 826.465
+          },
+          "saved_bytes": 221888,
+          "saved_kib": 216.69
+        },
+        "64": {
+          "pages64k": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 21.42,
+              "wasm_bytes": 75203,
+              "stderr": "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/examples/sorting.goose:47:5: warning: copy_into is deprecated: use copy_from\n  47 |     copy_into(xs, tmp[..xs.len]);\n     |     ^~~~~~~~~"
+            },
+            "grown_bytes": 1572864,
+            "grown_mib": 1.5,
+            "banks_only_bytes": 524288,
+            "start_ms_median": 714.755
+          },
+          "pages1b": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 13.32,
+              "wasm_bytes": 75271,
+              "stderr": "/home/jacobt/.gemini/antigravity-cli/worktrees/0e7a3b3c-a577-4dab-a34f-8949d5f29621/subagent-PR3-Multi-Memory-Engineer-self-6d84bd2f/examples/sorting.goose:47:5: warning: copy_into is deprecated: use copy_from\n  47 |     copy_into(xs, tmp[..xs.len]);\n     |     ^~~~~~~~~"
+            },
+            "grown_bytes": 1350976,
+            "grown_mib": 1.2884,
+            "banks_only_bytes": 302400,
+            "start_ms_median": 677.463
+          },
+          "saved_bytes": 221888,
+          "saved_kib": 216.69
+        }
+      }
+    },
+    "sieve": {
+      "widths": {
+        "32": {
+          "pages64k": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 9.72,
+              "wasm_bytes": 19392,
+              "stderr": ""
+            },
+            "grown_bytes": 1310720,
+            "grown_mib": 1.25,
+            "banks_only_bytes": 262144,
+            "start_ms_median": 1.92
+          },
+          "pages1b": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 9.63,
+              "wasm_bytes": 19460,
+              "stderr": ""
+            },
+            "grown_bytes": 1245312,
+            "grown_mib": 1.1876,
+            "banks_only_bytes": 196736,
+            "start_ms_median": 1.438
+          },
+          "saved_bytes": 65408,
+          "saved_kib": 63.88
+        },
+        "64": {
+          "pages64k": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 10.69,
+              "wasm_bytes": 19918,
+              "stderr": ""
+            },
+            "grown_bytes": 1310720,
+            "grown_mib": 1.25,
+            "banks_only_bytes": 262144,
+            "start_ms_median": 1.881
+          },
+          "pages1b": {
+            "compile": {
+              "ok": true,
+              "compile_ms": 6.68,
+              "wasm_bytes": 19986,
+              "stderr": ""
+            },
+            "grown_bytes": 1245312,
+            "grown_mib": 1.1876,
+            "banks_only_bytes": 196736,
+            "start_ms_median": 2.099
+          },
+          "saved_bytes": 65408,
+          "saved_kib": 63.88
+        }
+      }
+    }
+  }
+}

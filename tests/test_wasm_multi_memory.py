@@ -1,0 +1,478 @@
+#!/usr/bin/env python3
+"""Tests for compiler-native Wasm 3.0 pooled multi-memory data stacks (--wasm-multi-memory)."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+COMPILER = Path(
+    os.environ.get(
+        "GOOSE_COMPILER",
+        ROOT / "build/dev/bin/goosew" if (ROOT / "build/dev/bin/goosew").is_file() else ROOT / "build/bin/goosew",
+    )
+).resolve()
+BASELINE_COMPILER = Path(
+    os.environ.get("GOOSE_BASELINE_COMPILER", "/home/jacobt/src/goose-to-wasm/build/dev/bin/goosew")
+)
+STDLIB = Path(os.environ.get("GOOSE_STDLIB", ROOT / "stdlib")).resolve()
+RUN_WASM_JS = ROOT / "scripts/run_wasm.mjs"
+RUN_WASMTIME_PY = ROOT / "scripts/run_wasmtime.py"
+RUST_WASMTIME = ROOT / "host/rust/target/release/goose-wasmtime"
+
+
+def find_wasmtime_python() -> str | None:
+    candidates = [
+        ROOT / ".venv/bin/python",
+        Path("/home/jacobt/src/goose-to-wasm/.venv/bin/python"),
+        Path(sys.executable),
+    ]
+    for cand in candidates:
+        if not cand.is_file():
+            continue
+        probe = subprocess.run(
+            [str(cand), "-c", "import wasmtime; c = wasmtime.Config(); c.wasm_custom_page_sizes = True"],
+            capture_output=True, text=True, check=False,
+        )
+        if probe.returncode == 0:
+            return str(cand)
+    return None
+
+
+WASMTIME_PY = find_wasmtime_python()
+
+
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def run_v8(wasm: Path, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["node", str(RUN_WASM_JS), str(wasm)],
+        cwd=cwd or ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60,
+    )
+
+
+def run_wasmtime(wasm: Path, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
+    if RUST_WASMTIME.is_file():
+        cmd = [str(RUST_WASMTIME), str(wasm), "--no-cache"]
+    elif WASMTIME_PY:
+        cmd = [WASMTIME_PY, str(RUN_WASMTIME_PY), str(wasm)]
+    else:
+        raise RuntimeError("No Wasmtime 50 runner available")
+    return subprocess.run(
+        cmd, cwd=cwd or ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60,
+    )
+
+
+def query_grown_bytes_v8(wasm: Path) -> int:
+    js = r"""
+import fs from 'node:fs';
+const mod = new WebAssembly.Module(fs.readFileSync(process.argv[1]));
+const imports = {
+  goose: {
+    write() {}, print_i64() {}, print_u64() {}, print_f64() {}, print_f32() {},
+    format_f64() { return 0; }, format_f32() { return 0; },
+    print_bool() {}, newline() {},
+    abort(_p, _n, line) { throw new Error('abort ' + line); },
+    exit(c) { if (c !== 0) throw new Error('exit ' + c); },
+  },
+  env: { gs_trim_memory() { return 0; } },
+};
+for (const imp of WebAssembly.Module.imports(mod)) {
+  imports[imp.module] ||= {};
+  if (!(imp.name in imports[imp.module])) imports[imp.module][imp.name] = () => 0;
+}
+const inst = new WebAssembly.Instance(mod, imports);
+inst.exports._start();
+console.log(String(inst.exports['goose.grown_bytes']()));
+"""
+    res = subprocess.run(
+        ["node", "--input-type=module", "-e", js, str(wasm)],
+        cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60,
+    )
+    if res.returncode != 0:
+        raise AssertionError(f"v8 grown_bytes probe failed: {res.stderr}")
+    return int(res.stdout.strip().splitlines()[-1])
+
+
+def query_grown_bytes_wasmtime(wasm: Path) -> tuple[str, int]:
+    assert WASMTIME_PY is not None
+    code = r"""
+import importlib.util, json, sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("rw", sys.argv[1])
+rw = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(rw)
+grown = []
+def hook(store, exports):
+    exports["_start"](store)
+    grown.append(int(exports["goose.grown_bytes"](store)))
+res = rw.run_module(Path(sys.argv[2]).read_bytes(), "", invoke_start=hook, timing=False)
+print(json.dumps({
+    "exit_code": res["exit_code"],
+    "stdout": res["stdout"].decode("utf-8", errors="replace") if isinstance(res["stdout"], bytes) else res["stdout"],
+    "stderr": res["stderr"].decode("utf-8", errors="replace") if isinstance(res["stderr"], bytes) else res["stderr"],
+    "grown_bytes": grown[0] if grown else -1,
+}))
+"""
+    res = subprocess.run(
+        [WASMTIME_PY, "-c", code, str(RUN_WASMTIME_PY), str(wasm)],
+        cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60,
+    )
+    if res.returncode != 0:
+        raise AssertionError(f"wasmtime grown_bytes probe failed: {res.stderr}")
+    data = json.loads(res.stdout.strip().splitlines()[-1])
+    if data["exit_code"] != 0:
+        raise AssertionError(f"wasmtime module failed: {data['stderr']}")
+    return data["stdout"], int(data["grown_bytes"])
+
+
+LIVE_ALIASES_SRC = """
+fn main() {
+    var data: i64[>..] = [];
+    for i in 0..64 { data.push(i * 17 + 3); }
+    let first_ref: i64& = data[0];
+    let mid_ref: i64& = data[31];
+    let head: const i64[:] = data[0..64];
+    var total: i64 = 0;
+    for i in 64..1180000 {
+        data.push((i * 13 + 7) & 1023);
+        if (i & 65535) == 0 {
+            total += first_ref + mid_ref + head[63];
+        }
+    }
+    first_ref = 999;
+    mid_ref = 777;
+    var check: i64 = data[0] + data[31] + head[0] + head[31] + data[1179999] + total;
+    print(check);
+}
+"""
+
+ASYMMETRIC_SKEW_SRC = """
+fn main() {
+    var b0: u8[>..] = []; var b1: u8[>..] = []; var b2: u8[>..] = []; var b3: u8[>..] = [];
+    var b4: u8[>..] = []; var b5: u8[>..] = []; var b6: u8[>..] = []; var b7: u8[>..] = [];
+    var b8: u8[>..] = []; var b9: u8[>..] = []; var b10: u8[>..] = []; var b11: u8[>..] = [];
+    var b12: u8[>..] = []; var b13: u8[>..] = []; var b14: u8[>..] = [];
+    var big: u8[>..] = [];
+    for i in 0..128 {
+        let v: u8 = (i & 255) as u8;
+        b0.push(v); b1.push(v); b2.push(v); b3.push(v);
+        b4.push(v); b5.push(v); b6.push(v); b7.push(v);
+        b8.push(v); b9.push(v); b10.push(v); b11.push(v);
+        b12.push(v); b13.push(v); b14.push(v);
+    }
+    for i in 0..10485760 {
+        big.push(((i * 31 + 17) & 255) as u8);
+    }
+    var sum: i64 = (b0[127] as i64) + (b7[64] as i64) + (b14[1] as i64) + (big[0] as i64) + (big[10485759] as i64);
+    print(sum);
+    print(big.len);
+}
+"""
+
+LOCKSTEP_GROWTH_SRC = """
+fn main() {
+    var a: i64[>..] = []; var b: i64[>..] = []; var c: i64[>..] = []; var d: i64[>..] = [];
+    for i in 0..262144 {
+        a.push(i);
+        b.push(i * 2 + 1);
+        c.push(i * 3 + 2);
+        d.push(i * 5 + 3);
+    }
+    var acc: i64 = 0;
+    for i in 0..262144 {
+        acc += (a[i] ^ b[i]) + (c[i] ^ d[i]);
+    }
+    print(acc);
+}
+"""
+
+SCOPE_CHURN_SRC = """
+fn churn_once(seed: i64) -> i64 {
+    var tmp: i64[>..] = [];
+    for i in 0..131072 { tmp.push((i + seed) & 4095); }
+    return tmp[0] + tmp[65536] + tmp[131071];
+}
+fn main() {
+    var total: i64 = 0;
+    for round in 0..40 { total += churn_once(round * 7); }
+    print(total);
+}
+"""
+
+
+@unittest.skipUnless(COMPILER.is_file() and shutil.which("node"), "requires bootstrapped goosew and node")
+class WasmMultiMemoryTests(unittest.TestCase):
+    def setUp(self):
+        td = tempfile.TemporaryDirectory()
+        self.addCleanup(td.cleanup)
+        self.work = Path(td.name)
+
+    def compile(self, source: str | Path, *extra: str, name: str = "prog.wasm", compiler: Path | None = None) -> Path:
+        if isinstance(source, Path):
+            src = source
+        else:
+            src = self.work / f"{Path(name).stem}.goose"
+            src.write_text(source)
+        out = self.work / name
+        res = subprocess.run(
+            [str(compiler or COMPILER), str(src), "--stdlib", str(STDLIB), "--target", "wasm-direct", "--no-daemon", *extra, "-o", str(out)],
+            cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120,
+        )
+        self.assertEqual(res.returncode, 0, f"compile failed ({extra}):\n{res.stdout}\n{res.stderr}")
+        return out
+
+    def assert_runs_on_both(self, wasm: Path, expected: str, cwd: Path | None = None):
+        r_v8 = run_v8(wasm, cwd=cwd)
+        self.assertEqual(r_v8.returncode, 0, f"V8 failed:\n{r_v8.stdout}\n{r_v8.stderr}")
+        self.assertEqual(r_v8.stdout, expected, f"V8 stdout mismatch for {wasm.name}")
+        if RUST_WASMTIME.is_file() or WASMTIME_PY:
+            r_wt = run_wasmtime(wasm, cwd=cwd)
+            self.assertEqual(r_wt.returncode, 0, f"Wasmtime failed:\n{r_wt.stdout}\n{r_wt.stderr}")
+            self.assertEqual(r_wt.stdout, expected, f"Wasmtime stdout mismatch for {wasm.name}")
+
+    @unittest.skipUnless(BASELINE_COMPILER.is_file(), "requires baseline goosew for SHA-256 comparison")
+    def test_default_flag_off_byte_identical_to_baseline(self):
+        for example in ("examples/sorting.goose", "examples/sieve.goose"):
+            src = ROOT / example
+            for opt in ("-O0", "-O2"):
+                for width_flags, tag in (([], "w32"), (["--wasm-memory64"], "w64")):
+                    base = self.compile(src, opt, *width_flags, name=f"base_{src.stem}_{opt}_{tag}.wasm", compiler=BASELINE_COMPILER)
+                    cand = self.compile(src, opt, *width_flags, name=f"cand_{src.stem}_{opt}_{tag}.wasm", compiler=COMPILER)
+                    self.assertEqual(
+                        sha256_file(base), sha256_file(cand),
+                        f"flag-off output diverged for {example} {opt} {tag}",
+                    )
+
+    def test_live_aliases_wasm32_and_wasm64(self):
+        ref = self.compile(LIVE_ALIASES_SRC, "-O2", "--wasm-memory64", "--wasm-max-pages", "1024", name="aliases_ref.wasm")
+        expected = run_v8(ref).stdout
+        for width_flags, tag in (([], "w32"), (["--wasm-memory64"], "w64")):
+            wasm = self.compile(
+                LIVE_ALIASES_SRC, "-O2", "--wasm-multi-memory", "--wasm-max-pages", "256", *width_flags,
+                name=f"aliases_{tag}.wasm",
+            )
+            self.assert_runs_on_both(wasm, expected)
+            grown = query_grown_bytes_v8(wasm)
+            self.assertGreater(grown, 9 * 1024 * 1024)
+            self.assertLessEqual(grown, 16 * 1024 * 1024)
+
+    def test_asymmetric_skew_budget_and_grown_bytes(self):
+        ref = self.compile(ASYMMETRIC_SKEW_SRC, "-O2", "--wasm-memory64", "--wasm-max-pages", "4096", name="skew_ref.wasm")
+        expected = run_v8(ref).stdout
+        for width_flags, tag in (([], "w32"), (["--wasm-memory64"], "w64")):
+            wasm = self.compile(
+                ASYMMETRIC_SKEW_SRC, "-O2", "--wasm-multi-memory", "--wasm-max-pages", "256", *width_flags,
+                name=f"skew_{tag}.wasm",
+            )
+            self.assert_runs_on_both(wasm, expected)
+            grown = query_grown_bytes_v8(wasm)
+            # 10 MiB big bank + 15 * 64 KiB small banks + 64 KiB mem0 ~= 11.0 MiB (< 16 MiB)
+            self.assertGreater(grown, 10 * 1024 * 1024)
+            self.assertLessEqual(grown, 12 * 1024 * 1024)
+
+    def test_lockstep_growth_and_scope_churn(self):
+        for label, src in (("lockstep", LOCKSTEP_GROWTH_SRC), ("churn", SCOPE_CHURN_SRC)):
+            ref = self.compile(src, "-O2", "--wasm-memory64", "--wasm-max-pages", "1024", name=f"{label}_ref.wasm")
+            expected = run_v8(ref).stdout
+            for width_flags, tag in (([], "w32"), (["--wasm-memory64"], "w64")):
+                wasm = self.compile(
+                    src, "-O2", "--wasm-multi-memory", "--wasm-max-pages", "256", *width_flags,
+                    name=f"{label}_{tag}.wasm",
+                )
+                self.assert_runs_on_both(wasm, expected)
+
+    def test_cross_bank_copy_and_slice_views(self):
+        # 6 live banks (>4) exercises the O(K) chunked staging cross-bank copy path,
+        # plus small <=4 banks exercises direct memory.copy $d $s.
+        src = """
+fn check_small() -> i64 {
+    var a: u8[>..] = [];
+    var b: u8[>..] = [];
+    for i in 0..4096 { a.push(((i * 7 + 3) & 255) as u8); }
+    b.append(a[..]);
+    assert(a[..] == b[..]);
+    return (b[0] as i64) + (b[4095] as i64);
+}
+fn check_many_banks() -> i64 {
+    var v0: u8[>..] = []; var v1: u8[>..] = []; var v2: u8[>..] = [];
+    var v3: u8[>..] = []; var v4: u8[>..] = []; var v5: u8[>..] = [];
+    for i in 0..40000 { v0.push(((i * 11 + 5) & 255) as u8); }
+    v1.append(v0[..]);
+    v2.append(v1[1000..39000]);
+    v3.append(v2[..]);
+    v4.append(v3[0..20000]);
+    v5.append(v4[..]);
+    assert(v0[..] == v1[..]);
+    assert(v2[..] == v3[..]);
+    assert(v4[..] == v5[..]);
+    return v5.len + (v5[0] as i64) + (v5[19999] as i64);
+}
+fn main() {
+    print(check_small() + check_many_banks());
+}
+"""
+        ref = self.compile(src, "-O2", "--wasm-memory64", "--wasm-max-pages", "512", name="xcopy_ref.wasm")
+        expected = run_v8(ref).stdout
+        for width_flags, tag in (([], "w32"), (["--wasm-memory64"], "w64")):
+            wasm = self.compile(src, "-O2", "--wasm-multi-memory", *width_flags, name=f"xcopy_{tag}.wasm")
+            self.assert_runs_on_both(wasm, expected)
+
+    def test_bank_pool_reuse_across_many_scopes(self):
+        src = """
+fn make_and_sum(k: i64) -> i64 {
+    var a: i64[>..] = [];
+    var b: i64[>..] = [];
+    for i in 0..2000 {
+        a.push(i + k);
+        b.push(i * 2 + k);
+    }
+    return a[1999] + b[1999];
+}
+fn main() {
+    var acc: i64 = 0;
+    for r in 0..30 { acc += make_and_sum(r); }
+    print(acc);
+}
+"""
+        ref = self.compile(src, "-O2", name="reuse_ref.wasm")
+        expected = run_v8(ref).stdout
+        for width_flags, tag in (([], "w32"), (["--wasm-memory64"], "w64")):
+            wasm = self.compile(
+                src, "-O2", "--wasm-multi-memory", "--wasm-multi-memory-count", "4", *width_flags,
+                name=f"reuse_{tag}.wasm",
+            )
+            self.assert_runs_on_both(wasm, expected)
+
+    def test_bank_pool_exhaustion_traps_cleanly(self):
+        src = """
+fn main() {
+    var a: i64[>..] = []; a.push(1);
+    var b: i64[>..] = []; b.push(2);
+    var c: i64[>..] = []; c.push(3);
+    print(a[0] + b[0] + c[0]);
+}
+"""
+        for width_flags, tag in (([], "w32"), (["--wasm-memory64"], "w64")):
+            wasm = self.compile(
+                src, "-O2", "--wasm-multi-memory", "--wasm-multi-memory-count", "2", *width_flags,
+                name=f"exhaust_{tag}.wasm",
+            )
+            r_v8 = run_v8(wasm)
+            self.assertNotEqual(r_v8.returncode, 0)
+            self.assertIn("multi-memory bank pool exhausted", r_v8.stderr + r_v8.stdout)
+            if RUST_WASMTIME.is_file() or WASMTIME_PY:
+                r_wt = run_wasmtime(wasm)
+                self.assertNotEqual(r_wt.returncode, 0)
+                self.assertIn("multi-memory bank pool exhausted", r_wt.stderr + r_wt.stdout)
+
+    def test_total_budget_enforced_across_banks(self):
+        src = """
+fn main() {
+    var a: u8[>..] = []; var b: u8[>..] = []; var c: u8[>..] = [];
+    for i in 0..262144 { a.push(1); b.push(2); c.push(3); }
+    print(a.len + b.len + c.len);
+}
+"""
+        for width_flags, tag in (([], "w32"), (["--wasm-memory64"], "w64")):
+            wasm = self.compile(
+                src, "-O2", "--wasm-multi-memory", "--wasm-initial-pages", "1", "--wasm-max-pages", "8", *width_flags,
+                name=f"budget_{tag}.wasm",
+            )
+            r_v8 = run_v8(wasm)
+            self.assertNotEqual(r_v8.returncode, 0)
+            self.assertIn("exhausted", (r_v8.stderr + r_v8.stdout).lower())
+
+    def test_host_io_virtual_slices_and_abort(self):
+        src_io = """
+import os;
+fn main() {
+    var msg: u8[>..] = [];
+    msg.append("hello virtual multi-memory world!");
+    assert(write_file("mm_io_test.txt", msg[..]));
+    var back: u8[>..] = [];
+    assert(read_file("mm_io_test.txt", back));
+    assert(back[..] == msg[..]);
+    // Also exercise >16 KiB staging path through memory 0 scratch
+    var big: u8[>..] = [];
+    for i in 0..24000 { big.push(((i * 13 + 7) & 255) as u8); }
+    assert(write_file("mm_io_big.txt", big[..]));
+    var big_back: u8[>..] = [];
+    assert(read_file("mm_io_big.txt", big_back));
+    assert(big_back[..] == big[..]);
+    print(back[..]);
+}
+"""
+        src_abort = """
+fn main() {
+    var msg: u8[>..] = [];
+    msg.append("boom from virtual bank");
+    abort(msg[..]);
+}
+"""
+        for width_flags, tag in (([], "w32"), (["--wasm-memory64"], "w64")):
+            wasm_io = self.compile(src_io, "-O2", "--wasm-multi-memory", *width_flags, name=f"io_{tag}.wasm")
+            self.assert_runs_on_both(wasm_io, "hello virtual multi-memory world!\n", cwd=self.work)
+
+            wasm_ab = self.compile(src_abort, "-O2", "--wasm-multi-memory", *width_flags, name=f"abort_{tag}.wasm")
+            r_v8 = run_v8(wasm_ab)
+            self.assertNotEqual(r_v8.returncode, 0)
+            self.assertIn("boom from virtual bank", r_v8.stderr + r_v8.stdout)
+            if RUST_WASMTIME.is_file() or WASMTIME_PY:
+                r_wt = run_wasmtime(wasm_ab)
+                self.assertNotEqual(r_wt.returncode, 0)
+                self.assertIn("boom from virtual bank", r_wt.stderr + r_wt.stdout)
+
+    def test_cli_validation(self):
+        src = self.work / "empty.goose"
+        src.write_text("fn main() { print(1); }\n")
+        res = subprocess.run(
+            [str(COMPILER), str(src), "--stdlib", str(STDLIB), "--no-daemon", "--wasm-custom-page-sizes", "-o", str(self.work / "x.wasm")],
+            cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30,
+        )
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("--wasm-multi-memory", res.stderr + res.stdout)
+
+        res2 = subprocess.run(
+            [str(COMPILER), str(src), "--stdlib", str(STDLIB), "--no-daemon", "--wasm-multi-memory", "--wasm-multi-memory-count", "0", "-o", str(self.work / "y.wasm")],
+            cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30,
+        )
+        self.assertNotEqual(res2.returncode, 0)
+
+    @unittest.skipUnless(WASMTIME_PY is not None, "requires Wasmtime 50 Python package with custom page sizes")
+    def test_phase3_custom_page_sizes_wasmtime50(self):
+        for width_flags, tag in (([], "w32"), (["--wasm-memory64"], "w64")):
+            w64k = self.compile(
+                ASYMMETRIC_SKEW_SRC, "-O2", "--wasm-multi-memory", "--wasm-max-pages", "256", *width_flags,
+                name=f"skew_64k_{tag}.wasm",
+            )
+            w1b = self.compile(
+                ASYMMETRIC_SKEW_SRC, "-O2", "--wasm-multi-memory", "--wasm-custom-page-sizes", "--wasm-max-pages", "256", *width_flags,
+                name=f"skew_1b_{tag}.wasm",
+            )
+            out_64k, bytes_64k = query_grown_bytes_wasmtime(w64k)
+            out_1b, bytes_1b = query_grown_bytes_wasmtime(w1b)
+            self.assertEqual(out_64k, out_1b)
+            # 15 tiny 128-byte arrays shrink from 15 * 64 KiB = 960 KiB down to 15 * 128 B = 1.875 KiB!
+            saved = bytes_64k - bytes_1b
+            self.assertGreater(
+                saved, 900_000,
+                f"expected >900 KiB reduction with (pagesize 1) on {tag}: 64k={bytes_64k}, 1b={bytes_1b}",
+            )
+            if RUST_WASMTIME.is_file():
+                r_rust = run_wasmtime(w1b)
+                self.assertEqual(r_rust.returncode, 0, r_rust.stderr)
+                self.assertEqual(r_rust.stdout, out_64k)
+
+
+if __name__ == "__main__":
+    unittest.main()

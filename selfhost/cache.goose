@@ -220,7 +220,8 @@ fn cache_build_key(compiler_hex: const u8[:], mode: i64, target: i64, opt: i64, 
                    initial_pages: i64, maximum_pages: i64, expansion_limit: i64, stack_reserve: i64,
                    source_path: const u8[:], stdlib_path: const u8[:], profile_hex: const u8[:],
                    error_format: i64, color: bool, key_hex: u8[>..]&,
-                   wasm_sparse_stacks: bool = false, wasm_stack_reserve: i64 = 0) {
+                   wasm_sparse_stacks: bool = false, wasm_stack_reserve: i64 = 0,
+                   wasm_multi_memory: bool = false, wasm_multi_memory_count: i64 = 96, wasm_custom_page_sizes: bool = false) {
     var raw: u8[>..] = [];
     raw.append("GOOSEW_CACHE_KEY_V3\n");
     cache_append_field(raw, "compiler", compiler_hex);
@@ -236,6 +237,11 @@ fn cache_build_key(compiler_hex: const u8[:], mode: i64, target: i64, opt: i64, 
     if wasm_sparse_stacks {
         cache_append_int_field(raw, "wasm_sparse_stacks", 1);
         cache_append_int_field(raw, "wasm_stack_reserve", wasm_stack_reserve);
+    }
+    if wasm_multi_memory {
+        cache_append_int_field(raw, "wasm_multi_memory", 1);
+        cache_append_int_field(raw, "wasm_multi_memory_count", wasm_multi_memory_count);
+        if wasm_custom_page_sizes { cache_append_int_field(raw, "wasm_custom_page_sizes", 1); }
     }
     cache_append_int_field(raw, "region_stats", if region_stats { 1 } else { 0 });
     cache_append_int_field(raw, "reachable", if reachable_program { 1 } else { 0 });

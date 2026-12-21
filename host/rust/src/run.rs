@@ -42,6 +42,8 @@ pub fn create_config_with_options(hosted: bool, fast_jit: bool) -> Config {
         config.cranelift_opt_level(OptLevel::Speed);
     }
     config.wasm_memory64(true);
+    config.wasm_multi_memory(true);
+    config.wasm_custom_page_sizes(true);
     config.wasm_tail_call(true);
     config.wasm_exceptions(true);
     config.wasm_simd(true);
@@ -73,6 +75,7 @@ pub fn create_winch_config(hosted: bool) -> Config {
     // Modules that use them fail fast during validation and fall back to
     // Cranelift OptLevel::None + SinglePass.
     config.wasm_tail_call(false);
+    config.wasm_custom_page_sizes(false);
     config.wasm_exceptions(false);
     config.wasm_function_references(false);
     config.wasm_gc(false);

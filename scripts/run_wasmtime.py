@@ -195,6 +195,8 @@ def create_config():
     config = wasmtime.Config()
     config.cranelift_opt_level = "speed"
     config.wasm_memory64 = True
+    config.wasm_multi_memory = True
+    config.wasm_custom_page_sizes = True
     config.wasm_tail_call = True
     config.wasm_exceptions = True
     config.wasm_simd = True

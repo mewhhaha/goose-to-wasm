@@ -501,6 +501,52 @@ runner each need a cache file of their own.
 The recorded 64-bit self-check under V8 fit in 16 GiB with equal regions. The
 32-bit module needed a region profile. [Measurements and profile](../bench/results/2026-11-17/lifetime-compact-reads/README.md)
 
+## Pooled multi-memory data stacks (experimental)
+
+`--wasm-multi-memory` replaces the fixed linear-memory region partition with a
+compiler-native pool of independent Wasm 3.0 memories (`memory 1..K`) backed by
+a runtime free-bank stack in `memory 0`. Default flag-off output is unchanged.
+
+- **Options:**
+  - `--wasm-multi-memory`: enable pooled multi-memory data stacks for region-backed
+    growable arrays, records, and enums (works with both Wasm32 and `--wasm-memory64`).
+  - `--wasm-multi-memory-count N`: cap the pool size to `K = min(R, N)` banks
+    (default `96`, range `1..4096`). The default `96` stays within Wasmtime 50's
+    100-memory module limit; V8 users can raise `N` higher when needed.
+  - `--wasm-custom-page-sizes`: opt-in Wasm Phase 3 `(pagesize 1)` encoding
+    (`limits` flags `0x09` for Wasm32 and `0x0d` for Wasm64, `log2 = 0`) for
+    data-stack banks `1..K` (requires `--wasm-multi-memory`; supported by
+    Wasmtime 50 via `config.wasm_custom_page_sizes = true`). Small banks grow
+    in 64-byte geometric doubling steps up to 64 KiB before switching to 64 KiB
+    increments, eliminating 64 KiB page-rounding waste on tiny arrays.
+- **Memory layout and budget:**
+  - `memory 0` keeps static data, activation frames, array control headers,
+    metadata, the free-bank stack, and a static host I/O staging buffer using
+    standard 64 KiB pages.
+  - `memory 1..K` each start at **0 initial pages** (0 bytes) and grow on demand
+    independently. Global 12 (`$mm_grown_bytes`) enforces the combined
+    `--wasm-max-pages * 65536` byte budget across `memory 0..K`.
+  - Modules export `goose.grown_bytes() -> i64`, returning the exact sum of
+    grown linear-memory bytes across all `0..K` memories.
+- **Tagged virtual addresses and fast `memory 0` bypass:**
+  - `va >= 0` (sign bit 0): direct `memory 0` access. Activation frames,
+    control headers (`wc_load`/`wc_store`), compiler metadata, and SROA frame
+    spills access `memory 0` directly with zero dispatch overhead.
+  - `va < 0` (sign bit 1): virtual bank address `(1 << SIGN_BIT) | (bank << SHIFT) | off`.
+    On Wasm64 `SHIFT = 32` (up to 4 GiB per bank, or `SHIFT = 48` when
+    `--wasm-max-pages > 65535`); on Wasm32 `SHIFT = 31 - ceil(log2(K + 1))`
+    (e.g. 64 MiB/bank for `K = 16`, 16 MiB/bank for `K = 96`).
+  - Region open pops a free bank from `memory 0` (zero `memory.grow` on open;
+    traps `"multi-memory bank pool exhausted"` if the pool is empty). Scope
+    exit resets the cursor and pushes the bank back for immediate reuse.
+  - Data loads/stores, bulk fills, and bulk copies dispatch over `1..K` via
+    compact `br_table` helpers (using direct `memory.copy $d $s` for same-bank
+    and small `K <= 4` pools, and O(K) chunked staging through `memory 0` for
+    larger cross-bank copies). Host I/O (`goose.write`, `goose.abort`,
+    `goose.reserve`, and `env` externs taking slices/refs) stages virtual
+    slices transparently inside the module so existing hosts need no protocol
+    changes.
+
 ```sh
 build/bin/goosew selfhost/main.goose --stdlib stdlib --target wasm-direct -O2 \
   --wasm-memory64 --wasm-max-pages 262144 -o build/goose-v8.wasm
