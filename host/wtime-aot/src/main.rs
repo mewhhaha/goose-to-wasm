@@ -1622,6 +1622,28 @@ fn make_engine(opts: &Options) -> Result<Engine, String> {
     Engine::new(&cfg).map_err(|e| format!("wtime-aot-host engine error: {e}"))
 }
 
+#[cfg(target_os = "linux")]
+fn advise_sparse_nohugepage(store: &mut Store<HostState>, mem: Memory, memory_limit: usize) {
+    let ty = mem.ty(&*store);
+    let page_bytes = ty.page_size();
+    let cur_bytes = mem.data(&*store).len();
+    let max_bytes = ty
+        .maximum()
+        .and_then(|pages| pages.checked_mul(page_bytes))
+        .map(|bytes| usize::try_from(bytes).unwrap_or(memory_limit).min(memory_limit))
+        .unwrap_or(memory_limit);
+    let span = max_bytes.max(cur_bytes);
+    let base = mem.data_mut(&mut *store).as_mut_ptr();
+    if !base.is_null() && span > 0 {
+        unsafe {
+            let _ = libc::madvise(base.cast::<libc::c_void>(), span, libc::MADV_NOHUGEPAGE);
+        }
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+fn advise_sparse_nohugepage(_store: &mut Store<HostState>, _mem: Memory, _memory_limit: usize) {}
+
 fn run_module(opts: &Options, engine: &Engine, path: &Path, timing: Option<&mut File>) -> Result<i32, String> {
     let bytes = fs::read(path).map_err(|e| format!("failed to read {}: {e}", path.display()))?;
 
@@ -1713,6 +1735,9 @@ fn run_module(opts: &Options, engine: &Engine, path: &Path, timing: Option<&mut 
     let instantiate_ns = t1.elapsed().as_nanos() as u64;
 
     if let Some(mem) = instance.get_memory(&mut store, "memory") {
+        if has_sparse {
+            advise_sparse_nohugepage(&mut store, mem, memory_limit);
+        }
         store.data_mut().memory = Some(mem);
     }
     if let Some(res_fn) = instance.get_func(&mut store, "goose.reserve") {
@@ -1889,6 +1914,9 @@ fn run_worker_wtime_aot(
     let Some(mem) = instance.get_memory(&mut store, "memory") else {
         return threads::WorkerOutcome::Abort("worker module missing memory export (line 0)".into());
     };
+    if instance.get_global(&mut store, "goose.region_meta").is_some() {
+        advise_sparse_nohugepage(&mut store, mem, memory_limit);
+    }
     store.data_mut().memory = Some(mem);
     if let Some(res_fn) = instance.get_func(&mut store, "goose.reserve") {
         store.data_mut().reserve_fn = Some(res_fn);

@@ -420,7 +420,7 @@ pages cost memory. Where it does not, a region profile sizes the shares.
 
 ### Sparse Wasm64 data stacks (`--wasm-sparse-stacks`)
 
-`--wasm-sparse-stacks` (requires `--wasm-memory64`) gives each of the module's
+`--wasm-sparse-stacks` (implies `--wasm-memory64`) gives each of the module's
 `R` data regions a dedicated virtual stride of `--wasm-stack-reserve SIZE`
 (parsing `K`/`M`/`G`/`T` suffixes; default `64M`, with a 64 KiB unusable guard
 gap at the top of each stride when `SIZE >= 128K`, mirroring native
@@ -436,23 +436,41 @@ in low linear memory (`R * 4` `u64` words: `cursor`, `limit`, `base`,
 words) for nonlocal-return unwinding:
 
 - Opening a region writes only `cursor = base` in low static memory with **zero
-  `memory.grow`** and preserves `high_water` across scope reuse.
-- Reserving space checks `cursor + bytes <= limit` (trapping `"data stack
-  overflow"` on overflow), updates `high_water = max(high_water, top)`, and
-  calls `memory.grow` only up to `top` (never `end`).
+  `memory.grow`** and preserves `high_water` across scope reuse. Each slot
+  initializes `high_water = 0` so even a zero-byte reservation on an untouched
+  high-address region enters the growth helper before any `memory.copy`.
+- Reserving space uses a **chunked `high_water` fast path**: `high_water`
+  stores the region's committed/ensured ceiling (`<= limit` and
+  `<= memory.size << 16`). As long as `top = cursor + bytes <= high_water`
+  without unsigned wrap (99.997% of `push()` calls), the reservation finishes
+  inline with **zero `memory.size`, zero `memory.grow`, and zero `high_water`
+  stores**. Only when crossing `high_water` does execution call a shared cold
+  helper (`sparse_grow`), which performs the full bounds check (trapping
+  `"data stack overflow"` on overflow), rounds the ceiling up to a 64 KiB first
+  chunk and 256 KiB chunks thereafter (clamped to `limit`), grows linear memory
+  up to `chunk_end` (never `end`), and updates `high_water` (keeping byte-exact
+  watermarks when `--wasm-region-stats` is also enabled).
 - Modules export `goose.region_meta` (global 12), `goose.region_count`
   (global 8), and `goose.region_active` (global 3), and route `os::trim_memory`
   to the host import `env.gs_trim_memory`.
-- Native Wasm64 hosts (`goose-wasmtime`, `scripts/run_wasmtime.py`, and
-  `goose-wtime-aot`) implement `env.gs_trim_memory` by walking `region_meta`,
+- On Linux, native Wasm64 hosts (`goose-wasmtime`, `scripts/run_wasmtime.py`,
+  and `goose-wtime-aot`) detect `goose.region_meta` at instantiation time and
+  apply `madvise(MADV_NOHUGEPAGE)` to the module's reserved linear-memory VMA
+  so `transparent_hugepage=always` kernels keep sparse stacks on 4 KiB base
+  pages instead of faulting 2 MiB transparent huge pages per tiny array.
+- Native Wasm64 hosts implement `env.gs_trim_memory` by walking `region_meta`,
   computing the page-aligned unused tail `[align_up(live_top), align_up(high_water))`
   (using `base` as `live_top` for inactive regions `i >= region_active`),
   issuing OS `madvise(MADV_DONTNEED)` on Unix/Linux to return physical pages to
-  the kernel immediately, updating `high_water`, and returning `true` (`1`).
+  the kernel immediately, lowering `high_water` to `align_up(live_top)` so
+  subsequent regrowth re-tracks touched pages accurately, and returning `true`
+  (`1`).
 - On V8 (`scripts/run_wasm.mjs`), sparse Wasm64 modules execute cleanly within
-  V8's 16 GiB linear-memory ceiling (e.g., `--wasm-stack-reserve 16M`), while
-  `env.gs_trim_memory` returns `false` (`0`) because Node/V8 does not expose a
-  JS page-discard API (even under `--experimental-wasm-memory-control`).
+  V8's 16 GiB linear-memory ceiling (e.g., `--wasm-stack-reserve 16M`, which
+  fits the full 82k-LOC `selfhost/main.goose` compiler at 15.96 GiB for small
+  inputs), while `env.gs_trim_memory` returns `false` (`0`) because Node/V8
+  does not expose a JS page-discard API (even under
+  `--experimental-wasm-memory-control`).
 
 An array's element count is 64 bits too: `push`, `append`, `resize` and
 literals with a repetition count check it against 2^62 - 1 instead of

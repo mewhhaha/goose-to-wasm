@@ -303,9 +303,20 @@ class WasmSparseStacksTests(unittest.TestCase):
     def test_cli_validation(self):
         src = ROOT / "examples/sieve.goose"
         out = self.work / "bad.wasm"
-        r1 = compile_wasm(COMPILER, src, out, ["--wasm-sparse-stacks"])
-        self.assertNotEqual(r1.returncode, 0)
-        self.assertIn("--wasm-sparse-stacks requires --wasm-memory64", r1.stderr)
+        out_auto = self.work / "auto64.wasm"
+        out_explicit = self.work / "explicit64.wasm"
+        r_auto = compile_wasm(COMPILER, src, out_auto, ["--wasm-sparse-stacks"])
+        self.assertEqual(r_auto.returncode, 0, r_auto.stderr)
+        r_exp = compile_wasm(COMPILER, src, out_explicit, ["--wasm-memory64", "--wasm-sparse-stacks"])
+        self.assertEqual(r_exp.returncode, 0, r_exp.stderr)
+        self.assertEqual(sha256_file(out_auto), sha256_file(out_explicit))
+
+        r_native = subprocess.run(
+            [str(COMPILER), str(src), "--stdlib", str(STDLIB), "--target", "native", "--wasm-sparse-stacks", "-o", str(self.work / "bad_native")],
+            cwd=str(ROOT), capture_output=True, text=True, check=False,
+        )
+        self.assertNotEqual(r_native.returncode, 0)
+        self.assertIn("--wasm-sparse-stacks is only supported for Wasm targets", r_native.stderr)
 
         r2 = compile_wasm(COMPILER, src, out, ["--wasm-memory64", "--wasm-stack-reserve", "16M"])
         self.assertNotEqual(r2.returncode, 0)
@@ -477,6 +488,177 @@ class WasmSparseStacksTests(unittest.TestCase):
                     50.0,
                     f"{eng}: clear trim dropped only {drop2_mib:.1f} MiB (peak2={peak2} after2={after2})",
                 )
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux /proc/self/smaps_rollup THP verification")
+    def test_nohugepage_eliminates_thp_rss_amplification(self):
+        probe_src = """import os;
+fn parse_kib(buf: const u8[:], prefix: const u8[:]) -> i64 {
+    var i: i64 = 0;
+    while i + prefix.len < buf.len {
+        if i == 0 || buf[i - 1] == 10 {
+            var ok = true;
+            for k in 0..prefix.len {
+                if buf[i + k] != prefix[k] { ok = false; break; }
+            }
+            if ok {
+                var p = i + prefix.len;
+                while p < buf.len && (buf[p] == ' ' || buf[p] == 9) { p++; }
+                var val: i64 = 0;
+                while p < buf.len && buf[p] >= '0' && buf[p] <= '9' {
+                    val = val * 10 + (buf[p] - '0') as i64;
+                    p++;
+                }
+                return val;
+            }
+        }
+        i++;
+    }
+    return -1;
+}
+fn main() {
+    var big: i64[>..] = [];
+    var s0: i64[>..] = []; var s1: i64[>..] = []; var s2: i64[>..] = []; var s3: i64[>..] = [];
+    var s4: i64[>..] = []; var s5: i64[>..] = []; var s6: i64[>..] = []; var s7: i64[>..] = [];
+    var s8: i64[>..] = []; var s9: i64[>..] = []; var s10: i64[>..] = []; var s11: i64[>..] = [];
+    var s12: i64[>..] = []; var s13: i64[>..] = []; var s14: i64[>..] = [];
+    for k in 0..16 {
+        s0.push(k + 1); s1.push(k + 2); s2.push(k + 3); s3.push(k + 4);
+        s4.push(k + 5); s5.push(k + 6); s6.push(k + 7); s7.push(k + 8);
+        s8.push(k + 9); s9.push(k + 10); s10.push(k + 11); s11.push(k + 12);
+        s12.push(k + 13); s13.push(k + 14); s14.push(k + 15);
+    }
+    for i in 0..1310720 { big.push((i * 17) ^ (i >> 3)); }
+    var smaps: u8[>..] = [];
+    let ok = read_file("/proc/self/smaps_rollup", smaps);
+    let rss = parse_kib(smaps[..], "Rss:");
+    let anon_hp = parse_kib(smaps[..], "AnonHugePages:");
+    print("OK=", ok, " RSS=", rss, " ANON_HP=", anon_hp, " SUM=", big[0] + s14[15], "\\n");
+}
+"""
+        src = self.work / "thp_skew.goose"
+        src.write_text(probe_src)
+        fix_wasm = self.work / "thp_skew.fixed.wasm"
+        sp_wasm = self.work / "thp_skew.sparse.wasm"
+        r_fix = compile_wasm(COMPILER, src, fix_wasm, ["--wasm-memory64", "--wasm-max-pages", "4096"])
+        self.assertEqual(r_fix.returncode, 0, r_fix.stderr)
+        r_sp = compile_wasm(
+            COMPILER,
+            src,
+            sp_wasm,
+            ["--wasm-memory64", "--wasm-sparse-stacks", "--wasm-stack-reserve", "16M"],
+        )
+        self.assertEqual(r_sp.returncode, 0, r_sp.stderr)
+
+        hosts = []
+        if RUST_HOST.is_file():
+            hosts.append("wasmtime")
+        if WTIME_AOT_HOST.is_file():
+            hosts.append("wtime-aot")
+        if find_wasmtime_python() is not None:
+            hosts.append("py-wasmtime")
+        self.assertTrue(hosts)
+
+        pat = re.compile(r"OK=true RSS=(\d+) ANON_HP=(\d+) SUM=30")
+        for eng in hosts:
+            with self.subTest(engine=eng):
+                res_fix = run_on_engine(eng, fix_wasm)
+                res_sp = run_on_engine(eng, sp_wasm)
+                self.assertEqual(res_fix.returncode, 0, res_fix.stderr)
+                self.assertEqual(res_sp.returncode, 0, res_sp.stderr)
+                mf = pat.search(res_fix.stdout)
+                ms = pat.search(res_sp.stdout)
+                self.assertIsNotNone(mf, res_fix.stdout)
+                self.assertIsNotNone(ms, res_sp.stdout)
+                assert mf is not None and ms is not None
+                fix_rss, sp_rss, sp_hp = int(mf.group(1)), int(ms.group(1)), int(ms.group(2))
+                self.assertEqual(
+                    sp_hp,
+                    0,
+                    f"{eng}: MADV_NOHUGEPAGE should keep AnonHugePages=0, got {sp_hp} KiB",
+                )
+                self.assertLessEqual(
+                    sp_rss,
+                    fix_rss + 2048,
+                    f"{eng}: sparse RSS ({sp_rss} KiB) must not exceed fixed RSS ({fix_rss} KiB) + 2 MiB",
+                )
+
+    def test_chunked_high_water_regrowth_and_region_stats(self):
+        src = self.work / "chunked_regrow.goose"
+        src.write_text(
+            "import os;\n"
+            "fn main() {\n"
+            "    var a: i64[>..] = [];\n"
+            "    var b: u8[>..] = [];\n"
+            "    // Zero-byte append on an untouched high-VA region must still grow memory safely.\n"
+            "    b.append(\"\");\n"
+            "    b.append(\"ok\");\n"
+            "    // Cross 64 KiB first chunk and multiple 256 KiB chunks via push().\n"
+            "    for i in 0..40000 { a.push(i * 3 + 7); }\n"
+            "    let sum1 = a[0] + a[8192] + a[32768] + a[39999];\n"
+            "    a.clear();\n"
+            "    let t1 = trim_memory();\n"
+            "    // Regrow across 64 KiB and 256 KiB boundaries after trim_memory() lowered high_water.\n"
+            "    for i in 0..45000 { a.push(i * 5 + 1); }\n"
+            "    let sum2 = a[0] + a[8192] + a[32768] + a[44999];\n"
+            "    a.clear();\n"
+            "    let t2 = trim_memory();\n"
+            "    // Small regrowth after second trim verifies high_water tracks touched tail accurately.\n"
+            "    for i in 0..100 { a.push(i + 10); }\n"
+            "    print(b, \" \", sum1, \" \", sum2, \" \", a[99], \" \", t1, \" \", t2, \"\\n\");\n"
+            "}\n"
+        )
+        wasm = self.work / "chunked_regrow.wasm"
+        r = compile_wasm(
+            COMPILER,
+            src,
+            wasm,
+            ["--wasm-memory64", "--wasm-sparse-stacks", "--wasm-stack-reserve", "16M"],
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+        expected_sum1 = 7 + (8192 * 3 + 7) + (32768 * 3 + 7) + (39999 * 3 + 7)
+        expected_sum2 = 1 + (8192 * 5 + 1) + (32768 * 5 + 1) + (44999 * 5 + 1)
+        engines = ["v8"]
+        if RUST_HOST.is_file():
+            engines.append("wasmtime")
+        if WTIME_AOT_HOST.is_file():
+            engines.append("wtime-aot")
+        if find_wasmtime_python() is not None:
+            engines.append("py-wasmtime")
+
+        for eng in engines:
+            with self.subTest(engine=eng):
+                res = run_on_engine(eng, wasm)
+                self.assertEqual(res.returncode, 0, f"{eng}: {res.stderr}")
+                trim_str = "false" if eng == "v8" else "true"
+                self.assertEqual(
+                    res.stdout.strip(),
+                    f"ok {expected_sum1} {expected_sum2} 109 {trim_str} {trim_str}",
+                )
+
+        # Also check exact high-water reporting with --wasm-region-stats + GOOSE_REGION_STATS=1
+        stats_wasm = self.work / "chunked_stats.wasm"
+        rs = compile_wasm(
+            COMPILER,
+            src,
+            stats_wasm,
+            ["--wasm-memory64", "--wasm-sparse-stacks", "--wasm-stack-reserve", "16M", "--wasm-region-stats"],
+        )
+        self.assertEqual(rs.returncode, 0, rs.stderr)
+        env = dict(os.environ, GOOSE_REGION_STATS="1")
+        stats_lines = []
+        for cmd in [
+            ["node", str(NODE_RUNNER), str(stats_wasm)],
+            *([[str(RUST_HOST), str(stats_wasm), "--no-cache"]] if RUST_HOST.is_file() else []),
+            *([[str(find_wasmtime_python()), str(PY_WASMTIME), str(stats_wasm)]] if find_wasmtime_python() else []),
+        ]:
+            proc = subprocess.run(cmd, cwd=str(ROOT), env=env, capture_output=True, text=True, check=False)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn("regions:", proc.stderr)
+            stats_lines.append(proc.stderr.strip())
+        # Native hosts (where trim_memory runs) should agree identically with each other on stats.
+        if len(stats_lines) >= 3:
+            self.assertEqual(stats_lines[1], stats_lines[2])
 
     @unittest.skipUnless(RUST_HOST.is_file(), "requires built goose-wasmtime host")
     def test_selfhost_compiler_sparse_smoke(self):

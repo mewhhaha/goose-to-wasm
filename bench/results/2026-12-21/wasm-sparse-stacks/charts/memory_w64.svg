@@ -21,8 +21,8 @@
 <text x="173.0" y="140.5" text-anchor="end" font-size="13.5" font-weight="700" fill="#11273f">live_aliases</text>
 <rect x="185.0" y="114.0" width="72" height="20.0" rx="3" fill="#ffe4e6" stroke="#ff758d"/>
 <text x="221.0" y="128.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#be123c">TRAP (&gt;16M)</text>
-<rect x="185.0" y="139.0" width="74.5" height="20.0" rx="2.5" fill="#ffae32"/>
-<text x="266.5" y="153.5" font-size="12.5" font-weight="700" fill="#11273f">36.62 MiB</text>
+<rect x="185.0" y="139.0" width="74.8" height="20.0" rx="2.5" fill="#ffae32"/>
+<text x="266.8" y="153.5" font-size="12.5" font-weight="700" fill="#11273f">36.81 MiB</text>
 <text x="173.0" y="203.5" text-anchor="end" font-size="13.5" font-weight="700" fill="#11273f">asymmetric_skew</text>
 <rect x="185.0" y="177.0" width="72" height="20.0" rx="3" fill="#ffe4e6" stroke="#ff758d"/>
 <text x="221.0" y="191.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#be123c">TRAP (&gt;16M)</text>
@@ -36,8 +36,8 @@
 <text x="173.0" y="329.5" text-anchor="end" font-size="13.5" font-weight="700" fill="#11273f">sort_throughput</text>
 <rect x="185.0" y="303.0" width="32.5" height="20.0" rx="2.5" fill="#64748b"/>
 <text x="224.5" y="317.5" font-size="12.5" font-weight="700" fill="#11273f">16.00 MiB</text>
-<rect x="185.0" y="328.0" width="44.7" height="20.0" rx="2.5" fill="#ffae32"/>
-<text x="236.7" y="342.5" font-size="12.5" font-weight="700" fill="#11273f">22.00 MiB</text>
+<rect x="185.0" y="328.0" width="44.9" height="20.0" rx="2.5" fill="#ffae32"/>
+<text x="236.9" y="342.5" font-size="12.5" font-weight="700" fill="#11273f">22.06 MiB</text>
 <text x="173.0" y="392.5" text-anchor="end" font-size="13.5" font-weight="700" fill="#11273f">scope_churn</text>
 <rect x="185.0" y="366.0" width="32.5" height="20.0" rx="2.5" fill="#64748b"/>
 <text x="224.5" y="380.5" font-size="12.5" font-weight="700" fill="#11273f">16.00 MiB</text>
