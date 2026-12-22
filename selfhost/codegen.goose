@@ -8067,7 +8067,7 @@ recursive fn cg_array_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, 
         cg_convert(p, m, f, element, n.type_id, node); return;
     }
     if builtin == 25 {
-        if m.append_bytes >= 0 && p.optimization >= 2 && region_grow && cg_raw_append_type(p, id) && arg >= 0 &&
+        if p.optimization >= 2 && region_grow && cg_raw_append_type(p, id) && arg >= 0 &&
            p.nodes[arg].kind == N_ARRAY && cg_append_small(p, m, f, id, base, arg, node) { return; }
         let saved_raw = f.raw_node; if !region || grow { f.raw_node = arg; } cg_expr(p, m, f, arg); f.raw_node = saved_raw;
         cg_pack_view(p, m, f, p.nodes[arg].type_id, node); let view = cg_save(f, ws());
@@ -8165,14 +8165,14 @@ fn cg_append_small(p: Program&, m: CgModule&, f: CgBody&, id: i64, base: i64, ar
     let a: const Node& = p.nodes[arg];
     if a.type_id < 0 || a.right >= 0 || a.third >= 0 { return false; }
     let t: const Type& = p.types[a.type_id];
-    if t.kind != TY_ARRAY || t.array_kind != A_FIXED || t.element != TYPE_U8 || t.count < 2 || t.count > 4 { return false; }
+    if t.kind != TY_ARRAY || t.array_kind != A_FIXED || t.element != TYPE_U8 || t.count < 2 || t.count > 8 { return false; }
     var n = 0; var child = a.first;
     while child >= 0 {
         if p.nodes[child].type_id != TYPE_U8 || cg_diverges(p, child) { return false; }
         n++; child = p.nodes[child].next;
     }
     if n != t.count { return false; }
-    var slots: i64[4] = [0; 4]; child = a.first;
+    var slots: i64[8] = [0; 8]; child = a.first;
     for i in 0..n {
         cg_to(p, m, f, child, TYPE_U8); slots[i] = cg_save(f, 0x7f);
         child = p.nodes[child].next;

@@ -710,6 +710,16 @@ fn main() {
     assert(!allowed && neg == 0);
     let huge, fits = binary::read_u64be(x, 0x7fffffffffffffff);
     assert(!fits && huge == 0);
+    var buf: u8[>..] = [];
+    binary::write_u16le(buf, 0x2380);
+    binary::write_u32le(buf, 0x67452380);
+    binary::write_u64le(buf, 0xefcdab8967452380);
+    binary::write_u16be(buf, 0x8023);
+    binary::write_u32be(buf, 0x80234567);
+    binary::write_u64be(buf, 0x8023456789abcdef);
+    assert(buf.len == 28);
+    assert(binary::u16le(buf, 0) == 0x2380 && binary::u32le(buf, 2) == 0x67452380 && binary::u64le(buf, 6) == 0xefcdab8967452380);
+    assert(binary::u16be(buf, 14) == 0x8023 && binary::u32be(buf, 16) == 0x80234567 && binary::u64be(buf, 20) == 0x8023456789abcdef);
 }
 """})
         self.check_output("unaligned_words", src, "")
