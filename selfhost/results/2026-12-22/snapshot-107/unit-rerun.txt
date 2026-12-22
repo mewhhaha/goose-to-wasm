@@ -1,0 +1,23 @@
+...............................................ss........................................................................................................................................s.....................................s...........................................................................................................s.....................................................
+Slowest test durations
+----------------------------------------------------------------------
+12.893s    test_units_match_one_translation_unit (tests.test_native_units.NativeUnits.test_units_match_one_translation_unit)
+9.553s     test_compiler_compiles_itself (tests.test_cli_outputs.WasmMemory64.test_compiler_compiles_itself)
+4.726s     test_runtime_unit_is_cached (tests.test_native_units.NativeUnits.test_runtime_unit_is_cached)
+4.145s     test_direct_wasm_v2026_5_features (tests.test_v2026_5.GooseV2026_5Parity.test_direct_wasm_v2026_5_features)
+3.493s     test_c_split_dir_determinism_and_object_cache (tests.test_incremental_cache.IncrementalCache.test_c_split_dir_determinism_and_object_cache)
+3.223s     test_zero_fills_reused_frames_and_scalar_widths (tests.test_zero_stores.ZeroStores.test_zero_fills_reused_frames_and_scalar_widths)
+3.208s     test_runtime_divisors_and_exact_operand_order (tests.test_dynamic_remainder.DynamicRemainder.test_runtime_divisors_and_exact_operand_order)
+3.199s     test_const_scalar_arrays_and_chunked_init (tests.test_native_units.NativeUnits.test_const_scalar_arrays_and_chunked_init)
+3.192s     test_varint_growth_and_rebinding_survive_continue (tests.test_loop_ordinals.LoopOrdinals.test_varint_growth_and_rebinding_survive_continue)
+3.184s     test_library_binding (tests.test_spec_rules.SpecRules.test_library_binding)
+
+----------------------------------------------------------------------
+Ran 385 tests in 208.697s
+
+OK (skipped=5)
+{"programs": 1, "families": {"arrays": 1}, "expected": 8, "status": "pass", "features": {"append": 1, "conditional": 1, "slice": 1, ">..<": 1}, "reviewed": 0, "signatures": 0, "outcomes": {"run": 8}, "phases": {"run": 8}, "seconds": 0.0, "programs_per_second": 1310.788, "results": 8, "disagreements": 0}
+{"programs": 1, "families": {"arrays": 1}, "expected": 8, "status": "disagreement", "features": {"append": 1, "conditional": 1, "slice": 1, ">..<": 1}, "reviewed": 0, "signatures": 1, "outcomes": {"run": 8}, "phases": {"run": 8}, "seconds": 0.0, "programs_per_second": 1709.484, "results": 8, "disagreements": 1}
+{"programs": 1, "families": {"arrays": 1}, "expected": 8, "status": "disagreement", "features": {"append": 1, "conditional": 1, "slice": 1, ">..<": 1}, "reviewed": 0, "signatures": 1, "outcomes": {"run": 8}, "phases": {"run": 8}, "seconds": 0.0, "programs_per_second": 1982.872, "results": 8, "disagreements": 1}
+{"programs": 1, "families": {"arrays": 1}, "expected": 8, "status": "incomplete", "features": {"append": 1, "conditional": 1, "slice": 1, ">..<": 1}, "reviewed": 0, "signatures": 1, "outcomes": {"run": 7, "timeout": 1}, "phases": {"run": 7, "timeout": 1}, "seconds": 0.0, "programs_per_second": 1891.525, "results": 8, "disagreements": 1}
+{"programs": 2, "families": {"rename": 2}, "expected": 16, "status": "disagreement", "features": {"rename": 2, "equivalence": 2}, "reviewed": 0, "signatures": 1, "outcomes": {"run": 16}, "phases": {"run": 16}, "seconds": 0.0, "programs_per_second": 2587.593, "results": 16, "disagreements": 1}
