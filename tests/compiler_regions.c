@@ -35,7 +35,7 @@ int __real_madvise(void *p, size_t n, int hint) {
     return madvise(p, n, hint);
 }
 
-static void exercise(size_t usable, int aligned) {
+static void exercise(size_t usable, int aligned, int check_unmapped) {
     gs_region r = {.usable = usable, .size = usable + GS_STACK_GAP};
     r.base = gs_os_reserve(usable, r.size);
     assert(r.base);
@@ -51,23 +51,27 @@ static void exercise(size_t usable, int aligned) {
     close(fds[0]);
     close(fds[1]);
     gs_release_region(&r);
-    unsigned char vec;
-    assert(mincore(r.base, 4096, &vec) < 0 && errno == ENOMEM);
-    assert(mincore(r.base + r.size - 4096, 4096, &vec) < 0 && errno == ENOMEM);
+    if (check_unmapped) {
+        unsigned char vec;
+        assert(mincore(r.base, 4096, &vec) < 0 && errno == ENOMEM);
+        assert(mincore(r.base + r.size - 4096, 4096, &vec) < 0 && errno == ENOMEM);
+    }
 }
 
 static void *worker_exercise(void *arg) {
     (void)arg;
-    exercise(GS_STACK_RESERVE, 1);
+    /* Concurrent threads may immediately reuse an unmapped VA range, so omit
+       post-munmap mincore while still verifying alignment, guard, and THP. */
+    exercise(GS_STACK_RESERVE, 1, 0);
     return NULL;
 }
 
 int main(void) {
     assert(!setenv("GOOSEW_HUGE_PAGES", "0", 1));
-    exercise(GS_STACK_RESERVE, 0);
+    exercise(GS_STACK_RESERVE, 0, 1);
     assert(ordinary == 1 && suppressed == 1 && !extended && !promoted);
     enabled = 1;
-    exercise(GS_STACK_RESERVE, 1);
+    exercise(GS_STACK_RESERVE, 1, 1);
     assert(extended == 1 && promoted == 1 && suppressed == 1);
     /* Worker threads must also receive 512 KiB alignment and MADV_HUGEPAGE. */
     pthread_t threads[4];
@@ -75,11 +79,11 @@ int main(void) {
     for (int i = 0; i < 4; ++i) assert(pthread_join(threads[i], NULL) == 0);
     assert(extended == 5 && promoted == 5 && suppressed == 1);
     reject_advice = 1;
-    exercise(GS_STACK_RESERVE, 1);
+    exercise(GS_STACK_RESERVE, 1, 1);
     assert(promoted == 6 && suppressed == 2);
     reject_extra = 1;
-    exercise(GS_STACK_RESERVE, 0);
+    exercise(GS_STACK_RESERVE, 0, 1);
     assert(extended == 7 && ordinary == 2 && suppressed == 3);
-    exercise(GS_STACK_RESERVE / 2, 0);
+    exercise(GS_STACK_RESERVE / 2, 0, 1);
     assert(extended == 7 && ordinary == 3 && suppressed == 4);
 }
