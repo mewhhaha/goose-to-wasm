@@ -10,15 +10,15 @@ Direct Wasm now grows data stacks on demand without a memory profile. Use `--was
 
 ## Benchmarks
 
-**Our benchmark is the compiler itself.** `goosew` is written in Goose and spans [82,100 lines across 27 files](bench/results/2026-12-22/v2026.6-16/README.md). We built the same source four ways at `-O2` on GitHub Actions Linux runners with four vCPUs each.
+**Our benchmark is the compiler itself.** `goosew` is written in Goose and spans [82,100 lines across 27 files](bench/results/2026-12-22/v2026.6-17/README.md). We built the same source four ways at `-O2` on GitHub Actions Linux runners with four vCPUs each.
 
-![Time to compile goosew on Xeon 8573C and EPYC 9V45. Direct Wasm took 287.5 and 247.6 ms, wtime-aot took 1.54 and 1.19 s, goosew with Clang took 35.65 and 27.99 s, and upstream Goose took 376.54 and 290.38 s.](bench/charts/self_build_release.svg)
+![Time to compile goosew on Xeon 8573C and EPYC 7763. Direct Wasm took 319.1 and 305.5 ms, wtime-aot took 1.41 and 1.54 s, goosew with Clang took 40.87 and 51.88 s, and upstream Goose took 433.08 and 503.15 s.](bench/charts/self_build_release.svg)
 
-With the published PGO Linux release of [`v2026.6-16`](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-16), Direct Wasm built a portable Wasm64 module (`8.60 MB`) **1,310× faster on Xeon 8573C** (`287.5 ms`; `351.1–377.1 ms` / **1,201–1,220×** across three other Xeon 8573C guests), **1,173× faster on EPYC 9V45** (`247.6 ms`), and **1,613× faster on EPYC 7763** (`313.1 ms`) than upstream Goose built a native executable — while single-core `--jobs 1` Direct Wasm took `383.6–614.2 ms` (**737–1,024×**). For native Linux x64 output, `goosew` with wtime-aot was **245× and 243× faster** on Xeon 8573C (`1.54 s`) and EPYC 9V45 (`1.19 s`; **242–290×** across all six runners), and `goosew` with Clang was **9.7–10.6× faster** (`27.99–52.06 s`).
+With the published PGO Linux release of [`v2026.6-17`](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-17), Direct Wasm built a portable Wasm64 module (`8.60 MB`) **1,357× faster on Xeon 8573C** (`319.1 ms`; **1,332×** / `332.3 ms` on Xeon 8370C) and **1,647× faster on EPYC 7763** (`305.5 ms`; `307.5–327.8 ms` / **1,561–1,641×** across three other EPYC 7763 guests) than upstream Goose built a native executable — while single-core `--jobs 1` Direct Wasm took `472.8–518.2 ms` (**874–1,058×**). For native Linux x64 output, `goosew` with standalone [`wtime-aot v0.18.34`](https://github.com/mewhhaha/wtime/releases/tag/v0.18.34) (`14.07 MB`) was **306× and 326× faster** on Xeon 8573C (`1.41 s`) and EPYC 7763 (`1.54 s`; **296–327×** across all six runners), and `goosew` with Clang was **9.6–10.6× faster** (`40.87–53.18 s`).
 
 We timed 12 builds each for Direct Wasm (`--jobs auto` and `--jobs 1`) and wtime-aot and three for `goosew` with Clang. Each median is compared with one upstream Goose build on the same runner. The resulting compilers all reproduced the same reference Wasm module.
 
-[Measurements and reproduction steps](bench/results/2026-12-22/v2026.6-16/README.md) · [Pre-release `0acda956` EPYC run](bench/results/2026-12-22/self-build-0acda956/README.md) · [All performance charts](bench/RESULTS.md) · [Program runtime](bench/RESULTS.md#program-runtime)
+[Measurements and reproduction steps](bench/results/2026-12-22/v2026.6-17/README.md) · [Previous `v2026.6-16` run](bench/results/2026-12-22/v2026.6-16/README.md) · [All performance charts](bench/RESULTS.md) · [Program runtime](bench/RESULTS.md#program-runtime)
 
 <details>
 <summary><strong>More benchmarks</strong> · earlier releases, large inputs, portable builds and examples</summary>

@@ -4,6 +4,8 @@
 
 ## December 22, 2026
 
+- [`v2026.6-17` published PGO Linux release + official `wtime-aot v0.18.34` self-build across six GitHub Actions runners (Xeon 8573C, Xeon 8370C, four EPYC 7763) with Direct Wasm (`--jobs auto` `305.5–332.3 ms` / `1,332–1,647×` and `--jobs 1` `472.8–518.2 ms` / `874–1,058×`), `wtime-aot v0.18.34` (`1.41–1.57 s` / `296–327×`, `14.07 MB`), Clang (`40.87–53.18 s` / `9.6–10.6×`), and upstream Goose](results/2026-12-22/v2026.6-17/README.md)
+- [Snapshot 106 (`v2026.6-17`) release qualification](../selfhost/results/2026-12-22/snapshot-106/README.md)
 - [`v2026.6-16` published PGO Linux release self-build across six GitHub Actions runners (four Xeon 8573C, EPYC 9V45, EPYC 7763) with Direct Wasm (`--jobs auto` `247.6–377.1 ms` / `1,173–1,613×` and `--jobs 1` `383.6–614.2 ms` / `737–1,024×`), wtime-aot (`1.19–1.87 s` / `242–290×`), Clang (`27.99–52.06 s` / `9.7–10.6×`), and upstream Goose](results/2026-12-22/v2026.6-16/README.md)
 - [Snapshot 105 (`v2026.6-16`) release qualification](../selfhost/results/2026-12-22/snapshot-105/README.md)
 - [`main 0acda956` PGO self-build across six GitHub Actions runners (two EPYC 9V45, EPYC 9V74, three EPYC 7763) with Direct Wasm (`--jobs auto` `219.4–322.3 ms` / `1,146–1,645×` and `--jobs 1` `326.1–496.3 ms` / `738–1,048×`), wtime-aot (`1.07–1.77 s` / `239–293×`), Clang (`24.27–52.80 s` / `9.7–10.7×`), upstream Goose, and the rejected `4710c372` worker-THP-off Xeon/EPYC comparison](results/2026-12-22/self-build-0acda956/README.md)

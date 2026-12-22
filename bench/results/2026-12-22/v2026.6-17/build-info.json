@@ -1,0 +1,7 @@
+{
+  "cc_version": "Ubuntu clang version 23.1.8 (++20261215074230+8bd1f7f0e771-1~exp1~20261215074251.108)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/lib/llvm-23/bin\n",
+  "executable_sha256": "5741dc4c2ed1b3a9a9e39c50dc70d9411ca291ecdc689aafe5a1d51ca7884b3e",
+  "fixed_point": true,
+  "profile_used": true,
+  "seed_c_sha256": "262bbd6cdb157362b23a80ec5eec54424731f957aac270107fee0697507b4a67"
+}

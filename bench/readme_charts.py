@@ -224,15 +224,15 @@ def direct_baseline():
 
 def self_build_release():
     """Compare four build paths on each guest using its own upstream reference."""
-    root = BENCH / "results/2026-12-22/v2026.6-16"
+    root = BENCH / "results/2026-12-22/v2026.6-17"
     hosts = []
     runners = [
-        (4, "INTEL(R) XEON(R) PLATINUM 8573C", "Xeon 8573C"),
-        (3, "AMD EPYC 9V45 96-Core Processor", "EPYC 9V45"),
-        (1, "INTEL(R) XEON(R) PLATINUM 8573C", "Xeon 8573C (runner 1)"),
-        (2, "INTEL(R) XEON(R) PLATINUM 8573C", "Xeon 8573C (runner 2)"),
-        (5, "AMD EPYC 7763 64-Core Processor", "EPYC 7763"),
-        (6, "INTEL(R) XEON(R) PLATINUM 8573C", "Xeon 8573C (runner 6)"),
+        (6, "INTEL(R) XEON(R) PLATINUM 8573C", "Xeon 8573C"),
+        (1, "AMD EPYC 7763 64-Core Processor", "EPYC 7763"),
+        (3, "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz", "Xeon 8370C"),
+        (4, "AMD EPYC 7763 64-Core Processor", "EPYC 7763 (runner 4)"),
+        (2, "AMD EPYC 7763 64-Core Processor", "EPYC 7763 (runner 2)"),
+        (5, "AMD EPYC 7763 64-Core Processor", "EPYC 7763 (runner 5)"),
     ]
     for idx, (i, cpu, label) in enumerate(runners):
         data = read(root / f"goosew-{i}.json")

@@ -1,0 +1,128 @@
+name: Time four compiler paths on the same frozen Goose project (v2026.6-17)
+on:
+  push:
+    branches: [bench/self-build-v2026-6-17]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify published v2026.6-17 Linux x64 release and wtime-aot v0.18.34
+        run: |
+          mkdir -p "$RUNNER_TEMP/release" "$RUNNER_TEMP/wtime" out/bin
+          curl -fLsS --retry 3 https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-17/goose-to-wasm-v2026.6-17-linux-x64.tar.gz -o "$RUNNER_TEMP/release/goosew.tar.gz"
+          echo "5ff59885b4a51bc4c030bde315c09fdbf9fb6916187d17fc3ad48712ba6bc833  $RUNNER_TEMP/release/goosew.tar.gz" | sha256sum -c
+          tar -xzf "$RUNNER_TEMP/release/goosew.tar.gz" -C "$RUNNER_TEMP/release"
+          PKG="$RUNNER_TEMP/release/goose-to-wasm-v2026.6-17-linux-x64"
+          cp "$PKG/bin/goosew" out/bin/goosew
+          cp -r "$PKG/bin/stdlib" out/bin/stdlib
+          cp "$PKG/build-info.json" out/build-info.json
+
+          curl -fLsS --retry 3 https://github.com/mewhhaha/wtime/releases/download/v0.18.34/wtime-aot-v0.18.34-x86_64-unknown-linux-gnu.tar.gz -o "$RUNNER_TEMP/wtime/wtime-aot.tar.gz"
+          echo "c1f11a4aa1ed3efba007439fbffdb5099d98836cacf81f07bea843c729b09bd2  $RUNNER_TEMP/wtime/wtime-aot.tar.gz" | sha256sum -c
+          tar -xzf "$RUNNER_TEMP/wtime/wtime-aot.tar.gz" -C "$RUNNER_TEMP/wtime"
+          cp "$RUNNER_TEMP/wtime/wtime-aot" out/bin/wtime-aot
+          chmod +x out/bin/goosew out/bin/wtime-aot
+
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          info = json.loads(Path('out/build-info.json').read_bytes())
+          assert info['profile_used'] and info['fixed_point'], info
+          with open('out/bin/goosew', 'rb') as f:
+              got = hashlib.file_digest(f, 'sha256').hexdigest()
+          assert got == info['executable_sha256'] == '5741dc4c2ed1b3a9a9e39c50dc70d9411ca291ecdc689aafe5a1d51ca7884b3e', (got, info)
+          with open('out/bin/wtime-aot', 'rb') as f:
+              aot_got = hashlib.file_digest(f, 'sha256').hexdigest()
+          assert aot_got == '3926b79f7d7cc98f082c8684b628b18b8c5a39f12f720b1b0d75bdc2d083098e', aot_got
+          print('Verified published v2026.6-17 goosew sha256:', got)
+          print('Verified published v0.18.34 wtime-aot sha256:', aot_got)
+          PY
+          out/bin/goosew --version
+          sha256sum out/bin/goosew out/bin/wtime-aot
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench-toolchain
+          path: out/
+
+  compare:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        replicate: [1, 2, 3, 4, 5, 6]
+    env:
+      D: bench/results/2026-12-22/v2026.6-17
+      CC: clang-23
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            bench/results/2026-12-14/v2026.6-4
+            bench/results/2026-12-16/native-c
+            bench/results/2026-12-16/throughput
+            bench/results/2026-12-17
+            bench/results/2026-12-22/v2026.6-17
+      - uses: actions/download-artifact@v4
+        with:
+          name: bench-toolchain
+          path: toolchain
+      - name: Verify toolchain and fetch frozen inputs
+        run: |
+          lscpu
+          mkdir -p samples
+          chmod +x toolchain/bin/goosew toolchain/bin/wtime-aot
+          toolchain/bin/goosew --version
+          cp toolchain/build-info.json samples/build-info.json
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          info = json.loads(Path('toolchain/build-info.json').read_bytes())
+          with open('toolchain/bin/goosew', 'rb') as f:
+              got = hashlib.file_digest(f, 'sha256').hexdigest()
+          assert got == info['executable_sha256'] == '5741dc4c2ed1b3a9a9e39c50dc70d9411ca291ecdc689aafe5a1d51ca7884b3e', (got, info)
+          with open('toolchain/bin/wtime-aot', 'rb') as f:
+              aot_got = hashlib.file_digest(f, 'sha256').hexdigest()
+          assert aot_got == '3926b79f7d7cc98f082c8684b628b18b8c5a39f12f720b1b0d75bdc2d083098e', aot_got
+          PY
+          python3 -m venv "$RUNNER_TEMP/env"
+          "$RUNNER_TEMP/env/bin/python" -m pip install wasmtime==50.0.1
+          git fetch --no-tags --depth=1 --filter=blob:none origin aeb051c4d6aace8fea3663910425b069433c6cba
+          git archive aeb051c4d6aace8fea3663910425b069433c6cba 'selfhost/*.goose' stdlib native >/dev/null
+      - name: Measure upstream Goose and Clang 23 on this guest
+        id: upstream
+        continue-on-error: true
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fLsS --retry 3 https://github.com/aardappel/goose/releases/download/v2026.6/goose-v2026.6-linux-x64.tar.gz -o goose.tar.gz
+          echo "76a4b32b72f8af6e2dbe117a7bcb39318a95781c1f0292e27bc946a83702640b  goose.tar.gz" | sha256sum -c
+          tar xzf goose.tar.gz
+          if ! command -v clang-23 >/dev/null || ! command -v ld.lld-23 >/dev/null; then
+            curl -fsSLo llvm.asc https://apt.llvm.org/llvm-snapshot.gpg.key
+            test "$(gpg --batch --show-keys --with-colons llvm.asc | awk -F: '$1 == "fpr" {print $10; exit}')" = 6084F3CF814B57C1CF12EFD515CF4D18AF4F7421
+            sudo install -m 0644 llvm.asc /usr/share/keyrings/goose-llvm.asc
+            echo "deb [signed-by=/usr/share/keyrings/goose-llvm.asc] https://apt.llvm.org/noble/ llvm-toolchain-noble-23 main" | sudo tee /etc/apt/sources.list.d/goose-llvm.list
+            sudo apt-get -o Acquire::Retries=3 update
+            sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends clang-23 lld-23
+          fi
+          cd "$GITHUB_WORKSPACE"
+          export PATH="/usr/lib/llvm-23/bin:$PATH"
+          python3 bench/results/2026-12-17/compiler-pages/reference.py "$RUNNER_TEMP/goose-v2026.6-linux-x64/goose" samples/upstream.json
+      - name: Measure all goosew paths
+        run: |
+          export PATH="/usr/lib/llvm-23/bin:$PATH"
+          "$RUNNER_TEMP/env/bin/python" "$D/measure.py" toolchain/bin/goosew toolchain/bin/wtime-aot samples/goosew.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compiler-${{ matrix.replicate }}
+          path: samples/
+          if-no-files-found: warn
+      - name: Require a verified upstream reference
+        run: test "${{ steps.upstream.outcome }}" = success
