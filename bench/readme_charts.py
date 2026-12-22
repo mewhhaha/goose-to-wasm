@@ -224,15 +224,15 @@ def direct_baseline():
 
 def self_build_release():
     """Compare four build paths on each guest using its own upstream reference."""
-    root = BENCH / "results/2026-12-22/v2026.6-17"
+    root = BENCH / "results/2026-12-22/v2026.6-17-wtime-0.18.35"
     hosts = []
     runners = [
-        (6, "INTEL(R) XEON(R) PLATINUM 8573C", "Xeon 8573C"),
-        (1, "AMD EPYC 7763 64-Core Processor", "EPYC 7763"),
-        (3, "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz", "Xeon 8370C"),
+        (1, "Intel(R) Xeon(R) 6973P-C", "Xeon 6973P-C"),
+        (3, "AMD EPYC 9V45 96-Core Processor", "EPYC 9V45"),
+        (2, "AMD EPYC 9V74 80-Core Processor", "EPYC 9V74"),
+        (5, "INTEL(R) XEON(R) PLATINUM 8573C", "Xeon 8573C"),
+        (6, "AMD EPYC 7763 64-Core Processor", "EPYC 7763"),
         (4, "AMD EPYC 7763 64-Core Processor", "EPYC 7763 (runner 4)"),
-        (2, "AMD EPYC 7763 64-Core Processor", "EPYC 7763 (runner 2)"),
-        (5, "AMD EPYC 7763 64-Core Processor", "EPYC 7763 (runner 5)"),
     ]
     for idx, (i, cpu, label) in enumerate(runners):
         data = read(root / f"goosew-{i}.json")
@@ -273,7 +273,7 @@ def self_build_release():
     for j, (host, times) in enumerate(hosts):
         column = 674 + 174 * j
         style = (JADE, j == 1)
-        key = column - 72 + 5 * j
+        key = column - 82 + 15 * j
         body.extend([bar(key, 78, 22, 17, style), text(key + 30, 93, host, 17, INK, True)])
         for i, seconds in enumerate(times):
             if not 0.1 <= seconds <= 1000:
