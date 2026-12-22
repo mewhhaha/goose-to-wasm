@@ -574,6 +574,54 @@ fn main() {
                 self.assertEqual(r_rust.returncode, 0, r_rust.stderr)
                 self.assertEqual(r_rust.stdout, out_64k)
 
+    def test_wasm64_large_frame_offset_above_2gib(self):
+        # Frame offsets above 2 GiB must stay i64 in CgSlot instead of truncating to i32.
+        src = """
+fn example(n: i64) {
+    if n > 0 {
+        var a: u8[1100000000];
+        var b: u8[1100000000];
+        a[0] = 1; b[0] = 2;
+        print(a[0], b[0]);
+    }
+    var c: u8[32];
+    c[0] = 3;
+    print(c[0]);
+}
+fn main() { example(0); }
+"""
+        for opt in ("-O0", "-O2"):
+            for jobs in ("1", "4"):
+                wasm = self.compile(
+                    src, opt, "--wasm-memory64", "--wasm-max-pages", "131072",
+                    "--jobs", jobs, name=f"large_frame_{opt[1:]}_j{jobs}.wasm",
+                )
+                self.assert_runs_on_both(wasm, "3\n")
+
+    @unittest.skipUnless(sys.platform.startswith("linux") and shutil.which("prlimit"), "Linux prlimit check")
+    def test_pooled_wasm64_runs_within_2tib_address_space(self):
+        # Matches the differential harness 2 TiB RLIMIT_AS cap against an 8+-memory pooled Wasm64 module.
+        wasm = self.compile(
+            ASYMMETRIC_SKEW_SRC, "-O2", "--wasm-memory64", "--wasm-max-pages", "256",
+            name="bounded_as_w64.wasm",
+        )
+        expected = run_v8(wasm).stdout
+        as_limit = "2199023255552"
+        if RUST_WASMTIME.is_file():
+            r_rust = subprocess.run(
+                ["prlimit", f"--as={as_limit}", "--", str(RUST_WASMTIME), str(wasm)],
+                cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60,
+            )
+            self.assertEqual(r_rust.returncode, 0, r_rust.stderr)
+            self.assertEqual(r_rust.stdout, expected)
+        if WASMTIME_PY is not None:
+            r_py = subprocess.run(
+                ["prlimit", f"--as={as_limit}", "--", WASMTIME_PY, str(ROOT / "scripts/run_wasmtime.py"), str(wasm)],
+                cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60,
+            )
+            self.assertEqual(r_py.returncode, 0, r_py.stderr)
+            self.assertEqual(r_py.stdout, expected)
+
 
 if __name__ == "__main__":
     unittest.main()

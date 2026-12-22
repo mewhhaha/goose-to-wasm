@@ -30,7 +30,7 @@
                  var native_ov_used = false;
                  var native_ov_aot = false;
                  var native_ov_out = NativeOverlapOut {};
-@@ -1914,6 +1923,30 @@
+@@ -1914,6 +1923,31 @@
                              }
                          }
                      }
@@ -46,7 +46,8 @@
 +                            tid = thread_spawn_contained(emit_checked, o, EmitHeader {
 +                                entry: p.entry, first_source: p.first_decl_source, node_extra_neg: p.node_extra_neg,
 +                                node_extra_direct_len: node_extra_direct.len, type_scan_stamp: p.type_scan_stamp,
-+                                any_linear_type: p.any_linear_type
++                                any_linear_type: p.any_linear_type, has_optional_operand: p.has_optional_operand,
++                                has_unsafe_ref_cast: p.has_unsafe_ref_cast
 +                            }, text, sources, tokens, nodes, types, symbols, type_properties,
 +                            builtin_symbols, type_holds, enum_fixed_cache, node_extras, inline_sites);
 +                            emission.send = clock_ns() - sent;

@@ -1761,7 +1761,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                         var output: u8[>..] = [];
                         var out_bytes: i64 = 0;
                         if o.optimization > 0 {
-                            driver_emit_cloned_opt(p, o, output, opt_ns, gen_ns);
+                            driver_emit_cloned_opt(p, o, output, opt_ns, gen_ns, true);
                             if p.diagnostics.len > 0 {
                                 driver_diagnostics(p, o);
                                 ws_rollback(p, ws_chk, ws, cg_store, daemon_serve);
@@ -2565,7 +2565,7 @@ fn gp_overlap_start(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) -> boo
 
 // Run -O1/-O2 optimize_program + generate_wasm on a cloned Program snapshot so the
 // resident watch/daemon session keeps p in clean pre-optimization state across edits.
-fn driver_emit_cloned_opt(p: Program&, o: const DriverOptions&, output: u8[>..]&, opt_ns: i64&, gen_ns: i64&) {
+fn driver_emit_cloned_opt(p: Program&, o: const DriverOptions&, output: u8[>..]&, opt_ns: i64&, gen_ns: i64&, patched: bool = false) {
     var text: u8[>..] = []; text.append(p.text);
     var messages: u8[>..] = []; messages.append(p.messages);
     var sources: Source[>..] = []; sources.append(p.sources);
@@ -2608,6 +2608,9 @@ fn driver_emit_cloned_opt(p: Program&, o: const DriverOptions&, output: u8[>..]&
     wp.type_scan_stamp = p.type_scan_stamp; wp.any_linear_type = p.any_linear_type;
     wp.saw_inline_checkfree = p.saw_inline_checkfree; wp.has_checked_checkfree = p.has_checked_checkfree;
     wp.unwinding = p.unwinding; wp.leaving_marked = p.leaving_marked;
+    wp.has_optional_operand = p.has_optional_operand;
+    wp.has_unsafe_ref_cast = p.has_unsafe_ref_cast;
+    wp.unsafe_ref_cast_exact = !patched;
     wp.optimization = p.optimization; wp.jobs = p.jobs; wp.debug = p.debug; wp.library = p.library;
     wp.c_target = p.c_target; wp.c_host = p.c_host; wp.shared = p.shared; wp.separate_runtime = p.separate_runtime;
     wp.check_only = p.check_only; wp.reachable_program = p.reachable_program;

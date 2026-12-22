@@ -148,7 +148,7 @@ struct CgResultPlan { producer: i64 = -1, receiving: i64 = -1, adaptation: i64 =
 struct CgSequence {
     kind: i64, node: i64, parent: i64 = -1, saved: i64 = -1, index: i64 = -1, pointer: i64 = -1, address: bool = false,
 }
-struct CgSlot { local: i32 = -1, incoming: i32 = -1, symbol: i32 = -1, frame_offset: i32 = -1, spill_offset: i32 = -1, sroa_count: i32 = 0, sroa_alias: i32 = -1, value: bool = false, address_used: bool = false }
+struct CgSlot { frame_offset: i64 = -1, spill_offset: i64 = -1, local: i32 = -1, incoming: i32 = -1, symbol: i32 = -1, sroa_count: i32 = 0, sroa_alias: i32 = -1, value: bool = false, address_used: bool = false }
 struct CgFrameAddress { local: i64, offset: i64 }
 struct CgHoist {
     sym: i32 = -1, field: i32 = -1, ptr_local: i32 = -1, len_local: i32 = -1,
@@ -1708,7 +1708,7 @@ fn cg_slot_frame_offset(p: Program&, f: CgBody&, symbol: i64) -> i64 {
     if slot.frame_offset == -2 {
         let sym_tid = p.symbols[symbol].type_id;
         let sz = cg_slot_size(p, sym_tid);
-        slot.frame_offset = cg_frame(f, sz, p.types[sym_tid].align) as i32;
+        slot.frame_offset = cg_frame(f, sz, p.types[sym_tid].align);
     }
     return slot.frame_offset;
 }
@@ -3815,7 +3815,7 @@ fn cg_sroa_spill_offset(p: Program&, f: CgBody&, symbol: i64) -> i64 {
     let slot: CgSlot& = f.slots[cg_slot_at(f, symbol)];
     if slot.spill_offset < 0 {
         let sym_tid = p.symbols[symbol].type_id;
-        slot.spill_offset = cg_frame(f, cg_slot_size(p, sym_tid), p.types[sym_tid].align) as i32;
+        slot.spill_offset = cg_frame(f, cg_slot_size(p, sym_tid), p.types[sym_tid].align);
     }
     return slot.spill_offset;
 }
@@ -11159,7 +11159,7 @@ fn cg_prepare_function(p: Program&, m: CgModule&, f: CgBody&, function: i64) {
                 p.types[sid].array_kind == A_VAR || p.types[sid].array_kind == A_LIMITED ||
                 cg_image_owner(p, sid) || cg_enum_image(p, sid));
             if !nrvo_local {
-                f.slots[slot] = CgSlot { local: -1, symbol: index as i32, frame_offset: -2 };
+                f.slots[slot] = CgSlot { frame_offset: -2, local: -1, symbol: index as i32 };
                 continue;
             }
         }
@@ -11193,7 +11193,7 @@ fn cg_prepare_function(p: Program&, m: CgModule&, f: CgBody&, function: i64) {
                     f.slots[src_idx].local = cg_sroa_alloc_locals(p, f, p.symbols[root].type_id) as i32;
                 }
                 let src_sl: const CgSlot& = f.slots[src_idx];
-                f.slots[aslot] = CgSlot { local: src_sl.local, symbol: asym as i32, frame_offset: -1, sroa_count: src_sl.sroa_count, sroa_alias: root, value: false };
+                f.slots[aslot] = CgSlot { frame_offset: -1, local: src_sl.local, symbol: asym as i32, sroa_count: src_sl.sroa_count, sroa_alias: root, value: false };
                 linked = true;
             }
             if !linked { break; }
@@ -15719,10 +15719,48 @@ fn cg_unsafe_ref_casts(p: Program&, first: i64, end: i64) -> bool {
     }
     return false;
 }
+recursive fn cg_unsafe_ref_casts_tree(p: Program&, node: i64) -> bool {
+    var cur = node;
+    while cur >= 0 {
+        let n: const Node& = p.nodes[cur];
+        if n.kind == N_CAST && (n.flags & F_UNSIGNED) != 0 && (cg_type_kind(p, n.type_id) == TY_REF ||
+            n.right >= 0 && cg_type_kind(p, p.nodes[n.right].type_id) == TY_REF ||
+            n.left >= 0 && cg_type_kind(p, p.nodes[n.left].type_id) == TY_REF) { return true; }
+        if n.left >= 0 && cg_unsafe_ref_casts_tree(p, n.left) { return true; }
+        if n.right >= 0 && cg_unsafe_ref_casts_tree(p, n.right) { return true; }
+        if n.third >= 0 && cg_unsafe_ref_casts_tree(p, n.third) { return true; }
+        if n.first >= 0 && cg_unsafe_ref_casts_tree(p, n.first) { return true; }
+        cur = n.next;
+    }
+    return false;
+}
+fn cg_unsafe_ref_casts_live(p: Program&, m: const CgModule&) -> bool {
+    for item in m.functions {
+        if item.node >= 0 && p.nodes[item.node].right >= 0 && cg_unsafe_ref_casts_tree(p, p.nodes[item.node].right) { return true; }
+    }
+    for s in p.sources {
+        if s.root < 0 { continue; }
+        var d = p.nodes[s.root].first;
+        while d >= 0 {
+            let dn: const Node& = p.nodes[d];
+            if dn.kind == N_VARIABLE && dn.right >= 0 && cg_unsafe_ref_casts_tree(p, dn.right) { return true; }
+            d = dn.next;
+        }
+    }
+    return false;
+}
 fn cg_no_unsafe_ref_casts(p: Program&, m: CgModule&) -> bool {
     if m.ref_cast_scan != 0 { return m.ref_cast_scan == 1; }
     if !watch_chk_was_replaying && !cg_ws_want_capture {
-        m.ref_cast_scan = if p.has_unsafe_ref_cast { 2 } else { 1 };
+        if p.unsafe_ref_cast_exact {
+            m.ref_cast_scan = if p.has_unsafe_ref_cast { 2 } else { 1 };
+            return m.ref_cast_scan == 1;
+        }
+        if !p.has_unsafe_ref_cast {
+            m.ref_cast_scan = 1;
+            return true;
+        }
+        m.ref_cast_scan = if cg_unsafe_ref_casts_live(p, m) { 2 } else { 1 };
         return m.ref_cast_scan == 1;
     }
     m.ref_cast_scan = 1;

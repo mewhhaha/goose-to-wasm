@@ -1,0 +1,725 @@
+{
+  "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+  "flags": [
+    "selfhost/main.goose",
+    "--stdlib",
+    "stdlib",
+    "-O2",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "4194304",
+    "--target",
+    "wasm-direct",
+    "--jobs",
+    "auto"
+  ],
+  "aot_extra_flags": [
+    "--wasm-stack-reserve",
+    "256M"
+  ],
+  "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+  "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "affinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "other_cpus_limit": 0.5,
+  "compiler": "8da78b0cf9b1aecb11befea01f6d5f961783f4eee4ca9cbdc0dc5ee18dd0ad56",
+  "library": "f2c13f0a439c3a3f22d5e0bff49f8e245763b5185567dcdeae1117aaf33b5ec1",
+  "clang": "54e51b11126d501989ae7af676af5100795161aba2d75d8c7517efe8158ba81b",
+  "lld": "843959e62ef5a572422e6bcaa078f8647146c5b877a5d683cfa3b8c4a92a4dcd",
+  "trials": [
+    {
+      "accepted": true,
+      "builds": [
+        {
+          "target": "wasm-direct",
+          "wall": 0.3595990180000399,
+          "other_cpus": -0.01234986687302634,
+          "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+          "size": 8600833
+        },
+        {
+          "target": "aot-x64",
+          "wall": 1.8017175620000216,
+          "other_cpus": 0.00589604065813169,
+          "sha256": "83b131a02095e80a64d6aa3a37a8be86ac7144df8ad2f63b39881413a71c8597",
+          "size": 16262984
+        }
+      ]
+    },
+    {
+      "accepted": true,
+      "builds": [
+        {
+          "target": "aot-x64",
+          "wall": 1.80511125299995,
+          "other_cpus": 0.0011539454959046283,
+          "sha256": "83b131a02095e80a64d6aa3a37a8be86ac7144df8ad2f63b39881413a71c8597",
+          "size": 16262984
+        },
+        {
+          "target": "wasm-direct",
+          "wall": 0.3826266419999911,
+          "other_cpus": -0.014831690679842642,
+          "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+          "size": 8600833
+        }
+      ]
+    },
+    {
+      "accepted": true,
+      "builds": [
+        {
+          "target": "wasm-direct",
+          "wall": 0.37101642199991147,
+          "other_cpus": 0.026858649399630858,
+          "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+          "size": 8600833
+        },
+        {
+          "target": "aot-x64",
+          "wall": 1.8144955699999628,
+          "other_cpus": -0.0029545401425339034,
+          "sha256": "83b131a02095e80a64d6aa3a37a8be86ac7144df8ad2f63b39881413a71c8597",
+          "size": 16262984
+        }
+      ]
+    },
+    {
+      "accepted": true,
+      "builds": [
+        {
+          "target": "aot-x64",
+          "wall": 1.789984397000012,
+          "other_cpus": 0.005535243780138032,
+          "sha256": "83b131a02095e80a64d6aa3a37a8be86ac7144df8ad2f63b39881413a71c8597",
+          "size": 16262984
+        },
+        {
+          "target": "wasm-direct",
+          "wall": 0.3723456850000275,
+          "other_cpus": -0.03744101398674032,
+          "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+          "size": 8600833
+        }
+      ]
+    },
+    {
+      "accepted": true,
+      "builds": [
+        {
+          "target": "wasm-direct",
+          "wall": 0.3715422219999027,
+          "other_cpus": 0.0062550091548121845,
+          "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+          "size": 8600833
+        },
+        {
+          "target": "aot-x64",
+          "wall": 1.805487122000045,
+          "other_cpus": 0.004590450908801497,
+          "sha256": "83b131a02095e80a64d6aa3a37a8be86ac7144df8ad2f63b39881413a71c8597",
+          "size": 16262984
+        }
+      ]
+    },
+    {
+      "accepted": true,
+      "builds": [
+        {
+          "target": "aot-x64",
+          "wall": 1.8145170070000631,
+          "other_cpus": 0.010652421512400935,
+          "sha256": "83b131a02095e80a64d6aa3a37a8be86ac7144df8ad2f63b39881413a71c8597",
+          "size": 16262984
+        },
+        {
+          "target": "wasm-direct",
+          "wall": 0.37556559500001185,
+          "other_cpus": -0.017978217626685562,
+          "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+          "size": 8600833
+        }
+      ]
+    },
+    {
+      "accepted": true,
+      "builds": [
+        {
+          "target": "wasm-direct",
+          "wall": 0.3707657149999477,
+          "other_cpus": 0.13186224621653211,
+          "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+          "size": 8600833
+        },
+        {
+          "target": "aot-x64",
+          "wall": 1.8247805049999215,
+          "other_cpus": 0.005653830678090942,
+          "sha256": "83b131a02095e80a64d6aa3a37a8be86ac7144df8ad2f63b39881413a71c8597",
+          "size": 16262984
+        }
+      ]
+    },
+    {
+      "accepted": true,
+      "builds": [
+        {
+          "target": "aot-x64",
+          "wall": 1.8225644359999933,
+          "other_cpus": 0.02145109343061053,
+          "sha256": "83b131a02095e80a64d6aa3a37a8be86ac7144df8ad2f63b39881413a71c8597",
+          "size": 16262984
+        },
+        {
+          "target": "wasm-direct",
+          "wall": 0.37579054900004394,
+          "other_cpus": 0.010601650335796712,
+          "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+          "size": 8600833
+        }
+      ]
+    },
+    {
+      "accepted": true,
+      "builds": [
+        {
+          "target": "wasm-direct",
+          "wall": 0.38045493100003114,
+          "other_cpus": 0.03503437309893485,
+          "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+          "size": 8600833
+        },
+        {
+          "target": "aot-x64",
+          "wall": 1.831046997000044,
+          "other_cpus": 0.0026946331842714047,
+          "sha256": "83b131a02095e80a64d6aa3a37a8be86ac7144df8ad2f63b39881413a71c8597",
+          "size": 16262984
+        }
+      ]
+    },
+    {
+      "accepted": true,
+      "builds": [
+        {
+          "target": "aot-x64",
+          "wall": 1.8036463939999976,
+          "other_cpus": 0.0024827482897516297,
+          "sha256": "83b131a02095e80a64d6aa3a37a8be86ac7144df8ad2f63b39881413a71c8597",
+          "size": 16262984
+        },
+        {
+          "target": "wasm-direct",
+          "wall": 0.3671320170000172,
+          "other_cpus": -0.024402666030556356,
+          "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+          "size": 8600833
+        }
+      ]
+    },
+    {
+      "accepted": true,
+      "builds": [
+        {
+          "target": "wasm-direct",
+          "wall": 0.3807677929999045,
+          "other_cpus": 0.006455377910575267,
+          "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+          "size": 8600833
+        },
+        {
+          "target": "aot-x64",
+          "wall": 1.8230448559999104,
+          "other_cpus": 0.001095420111799262,
+          "sha256": "83b131a02095e80a64d6aa3a37a8be86ac7144df8ad2f63b39881413a71c8597",
+          "size": 16262984
+        }
+      ]
+    },
+    {
+      "accepted": true,
+      "builds": [
+        {
+          "target": "aot-x64",
+          "wall": 1.854546431000017,
+          "other_cpus": 0.021296851531941434,
+          "sha256": "83b131a02095e80a64d6aa3a37a8be86ac7144df8ad2f63b39881413a71c8597",
+          "size": 16262984
+        },
+        {
+          "target": "wasm-direct",
+          "wall": 0.3747812880000083,
+          "other_cpus": 0.03811022710395166,
+          "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+          "size": 8600833
+        }
+      ]
+    }
+  ],
+  "single_core_trials": [
+    {
+      "accepted": true,
+      "build": {
+        "target": "wasm-direct",
+        "wall": 0.5230840350000108,
+        "other_cpus": -0.0054331614231263505,
+        "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+        "size": 8600833
+      }
+    },
+    {
+      "accepted": true,
+      "build": {
+        "target": "wasm-direct",
+        "wall": 0.5153938390000121,
+        "other_cpus": -0.010108774311559736,
+        "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+        "size": 8600833
+      }
+    },
+    {
+      "accepted": true,
+      "build": {
+        "target": "wasm-direct",
+        "wall": 0.5147600290000582,
+        "other_cpus": 0.01061076946981384,
+        "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+        "size": 8600833
+      }
+    },
+    {
+      "accepted": true,
+      "build": {
+        "target": "wasm-direct",
+        "wall": 0.6859559990000434,
+        "other_cpus": 0.020763722484677328,
+        "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+        "size": 8600833
+      }
+    },
+    {
+      "accepted": true,
+      "build": {
+        "target": "wasm-direct",
+        "wall": 0.5157763089999889,
+        "other_cpus": 0.008891451429748924,
+        "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+        "size": 8600833
+      }
+    },
+    {
+      "accepted": true,
+      "build": {
+        "target": "wasm-direct",
+        "wall": 0.5167072830000734,
+        "other_cpus": 0.00688397496416123,
+        "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+        "size": 8600833
+      }
+    },
+    {
+      "accepted": true,
+      "build": {
+        "target": "wasm-direct",
+        "wall": 0.5185656129999643,
+        "other_cpus": 0.022558379704946112,
+        "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+        "size": 8600833
+      }
+    },
+    {
+      "accepted": true,
+      "build": {
+        "target": "wasm-direct",
+        "wall": 0.5182315779999271,
+        "other_cpus": 0.023124796922543725,
+        "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+        "size": 8600833
+      }
+    },
+    {
+      "accepted": true,
+      "build": {
+        "target": "wasm-direct",
+        "wall": 0.5162005019999469,
+        "other_cpus": 0.027369210113550594,
+        "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+        "size": 8600833
+      }
+    },
+    {
+      "accepted": true,
+      "build": {
+        "target": "wasm-direct",
+        "wall": 0.5199304330000132,
+        "other_cpus": 0.020069992709913935,
+        "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+        "size": 8600833
+      }
+    },
+    {
+      "accepted": true,
+      "build": {
+        "target": "wasm-direct",
+        "wall": 0.5181451079999988,
+        "other_cpus": 0.003985370059669759,
+        "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+        "size": 8600833
+      }
+    },
+    {
+      "accepted": true,
+      "build": {
+        "target": "wasm-direct",
+        "wall": 0.5131120180000153,
+        "other_cpus": 0.033877592787312207,
+        "sha256": "249b20871c706b1f5c3d29c5b8403f4e8c899e79fa0bfe7d6810a671a57652dd",
+        "size": 8600833
+      }
+    }
+  ],
+  "clang_builds": [
+    {
+      "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+      "optimization": "-O2",
+      "tools": {
+        "clang": "54e51b11126d501989ae7af676af5100795161aba2d75d8c7517efe8158ba81b",
+        "ld.lld": "843959e62ef5a572422e6bcaa078f8647146c5b877a5d683cfa3b8c4a92a4dcd",
+        "after": "8da78b0cf9b1aecb11befea01f6d5f961783f4eee4ca9cbdc0dc5ee18dd0ad56"
+      },
+      "cpus": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "trials": [
+        {
+          "mode": "runtime",
+          "wall": 46.054055,
+          "cpu": 164.45170799999997,
+          "other_cpus": 0.01516244335053687,
+          "load_start": [
+            2.02490234375,
+            1.29833984375,
+            0.658203125
+          ],
+          "bytes": 7178528,
+          "sha256": "fe2eacaac0bab0e308b220be91ce44c97b88e2f657a28482556d1af3c71dedac",
+          "wasm": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+        },
+        {
+          "mode": "repeat",
+          "wall": 0.779706,
+          "cpu": 1.1476999999999862,
+          "other_cpus": -0.009875517182117129,
+          "load_start": [
+            3.37939453125,
+            1.81591796875,
+            0.87158203125
+          ],
+          "bytes": 7178528,
+          "sha256": "fe2eacaac0bab0e308b220be91ce44c97b88e2f657a28482556d1af3c71dedac",
+          "wasm": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+        }
+      ],
+      "units": [
+        "runtime.c",
+        "unit-00.c",
+        "unit-01.c",
+        "unit-02.c",
+        "unit-03.c",
+        "unit-04.c",
+        "unit-05.c",
+        "unit-06.c",
+        "unit-07.c",
+        "unit-08.c",
+        "unit-09.c",
+        "unit-10.c",
+        "unit-11.c",
+        "unit-12.c",
+        "unit-13.c",
+        "unit-14.c",
+        "unit-15.c",
+        "unit-16.c",
+        "unit-17.c",
+        "unit-18.c",
+        "unit-19.c",
+        "unit-20.c",
+        "unit-21.c",
+        "unit-22.c",
+        "unit-23.c",
+        "unit-24.c",
+        "unit-25.c",
+        "unit-26.c",
+        "unit-27.c",
+        "unit-28.c",
+        "unit-29.c",
+        "unit-30.c",
+        "unit-31.c",
+        "unit-32.c",
+        "unit-33.c",
+        "unit-34.c",
+        "unit-35.c",
+        "unit-36.c",
+        "unit-37.c",
+        "unit-38.c",
+        "unit-39.c",
+        "unit-40.c",
+        "unit-41.c",
+        "unit-42.c",
+        "unit-43.c",
+        "unit-44.c",
+        "unit-45.c",
+        "unit-46.c",
+        "unit-47.c",
+        "unit-48.c",
+        "unit-49.c",
+        "unit-50.c",
+        "unit-51.c",
+        "unit-52.c",
+        "unit-53.c",
+        "unit-54.c",
+        "unit-55.c",
+        "unit-56.c",
+        "unit-57.c",
+        "unit-58.c",
+        "unit-59.c",
+        "unit-60.c",
+        "unit-63.c",
+        "unit-entry.c"
+      ],
+      "accepted": true
+    },
+    {
+      "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+      "optimization": "-O2",
+      "tools": {
+        "clang": "54e51b11126d501989ae7af676af5100795161aba2d75d8c7517efe8158ba81b",
+        "ld.lld": "843959e62ef5a572422e6bcaa078f8647146c5b877a5d683cfa3b8c4a92a4dcd",
+        "after": "8da78b0cf9b1aecb11befea01f6d5f961783f4eee4ca9cbdc0dc5ee18dd0ad56"
+      },
+      "cpus": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "trials": [
+        {
+          "mode": "runtime",
+          "wall": 45.641544,
+          "cpu": 163.78694199999995,
+          "other_cpus": 0.012117425300072331,
+          "load_start": [
+            3.1884765625,
+            1.80224609375,
+            0.87255859375
+          ],
+          "bytes": 7178528,
+          "sha256": "fe2eacaac0bab0e308b220be91ce44c97b88e2f657a28482556d1af3c71dedac",
+          "wasm": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+        },
+        {
+          "mode": "repeat",
+          "wall": 0.776733,
+          "cpu": 1.1466020000000299,
+          "other_cpus": 0.01724917056446936,
+          "load_start": [
+            3.90673828125,
+            2.21435546875,
+            1.05859375
+          ],
+          "bytes": 7178528,
+          "sha256": "fe2eacaac0bab0e308b220be91ce44c97b88e2f657a28482556d1af3c71dedac",
+          "wasm": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+        }
+      ],
+      "units": [
+        "runtime.c",
+        "unit-00.c",
+        "unit-01.c",
+        "unit-02.c",
+        "unit-03.c",
+        "unit-04.c",
+        "unit-05.c",
+        "unit-06.c",
+        "unit-07.c",
+        "unit-08.c",
+        "unit-09.c",
+        "unit-10.c",
+        "unit-11.c",
+        "unit-12.c",
+        "unit-13.c",
+        "unit-14.c",
+        "unit-15.c",
+        "unit-16.c",
+        "unit-17.c",
+        "unit-18.c",
+        "unit-19.c",
+        "unit-20.c",
+        "unit-21.c",
+        "unit-22.c",
+        "unit-23.c",
+        "unit-24.c",
+        "unit-25.c",
+        "unit-26.c",
+        "unit-27.c",
+        "unit-28.c",
+        "unit-29.c",
+        "unit-30.c",
+        "unit-31.c",
+        "unit-32.c",
+        "unit-33.c",
+        "unit-34.c",
+        "unit-35.c",
+        "unit-36.c",
+        "unit-37.c",
+        "unit-38.c",
+        "unit-39.c",
+        "unit-40.c",
+        "unit-41.c",
+        "unit-42.c",
+        "unit-43.c",
+        "unit-44.c",
+        "unit-45.c",
+        "unit-46.c",
+        "unit-47.c",
+        "unit-48.c",
+        "unit-49.c",
+        "unit-50.c",
+        "unit-51.c",
+        "unit-52.c",
+        "unit-53.c",
+        "unit-54.c",
+        "unit-55.c",
+        "unit-56.c",
+        "unit-57.c",
+        "unit-58.c",
+        "unit-59.c",
+        "unit-60.c",
+        "unit-63.c",
+        "unit-entry.c"
+      ],
+      "accepted": true
+    },
+    {
+      "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+      "optimization": "-O2",
+      "tools": {
+        "clang": "54e51b11126d501989ae7af676af5100795161aba2d75d8c7517efe8158ba81b",
+        "ld.lld": "843959e62ef5a572422e6bcaa078f8647146c5b877a5d683cfa3b8c4a92a4dcd",
+        "after": "8da78b0cf9b1aecb11befea01f6d5f961783f4eee4ca9cbdc0dc5ee18dd0ad56"
+      },
+      "cpus": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "trials": [
+        {
+          "mode": "runtime",
+          "wall": 46.755634,
+          "cpu": 166.1751480000001,
+          "other_cpus": 0.01379196355245568,
+          "load_start": [
+            3.673828125,
+            2.19384765625,
+            1.05810546875
+          ],
+          "bytes": 7178528,
+          "sha256": "fe2eacaac0bab0e308b220be91ce44c97b88e2f657a28482556d1af3c71dedac",
+          "wasm": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+        },
+        {
+          "mode": "repeat",
+          "wall": 0.791661,
+          "cpu": 1.1727519999999458,
+          "other_cpus": -0.003476235408682603,
+          "load_start": [
+            3.654296875,
+            2.4375,
+            1.203125
+          ],
+          "bytes": 7178528,
+          "sha256": "fe2eacaac0bab0e308b220be91ce44c97b88e2f657a28482556d1af3c71dedac",
+          "wasm": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+        }
+      ],
+      "units": [
+        "runtime.c",
+        "unit-00.c",
+        "unit-01.c",
+        "unit-02.c",
+        "unit-03.c",
+        "unit-04.c",
+        "unit-05.c",
+        "unit-06.c",
+        "unit-07.c",
+        "unit-08.c",
+        "unit-09.c",
+        "unit-10.c",
+        "unit-11.c",
+        "unit-12.c",
+        "unit-13.c",
+        "unit-14.c",
+        "unit-15.c",
+        "unit-16.c",
+        "unit-17.c",
+        "unit-18.c",
+        "unit-19.c",
+        "unit-20.c",
+        "unit-21.c",
+        "unit-22.c",
+        "unit-23.c",
+        "unit-24.c",
+        "unit-25.c",
+        "unit-26.c",
+        "unit-27.c",
+        "unit-28.c",
+        "unit-29.c",
+        "unit-30.c",
+        "unit-31.c",
+        "unit-32.c",
+        "unit-33.c",
+        "unit-34.c",
+        "unit-35.c",
+        "unit-36.c",
+        "unit-37.c",
+        "unit-38.c",
+        "unit-39.c",
+        "unit-40.c",
+        "unit-41.c",
+        "unit-42.c",
+        "unit-43.c",
+        "unit-44.c",
+        "unit-45.c",
+        "unit-46.c",
+        "unit-47.c",
+        "unit-48.c",
+        "unit-49.c",
+        "unit-50.c",
+        "unit-51.c",
+        "unit-52.c",
+        "unit-53.c",
+        "unit-54.c",
+        "unit-55.c",
+        "unit-56.c",
+        "unit-57.c",
+        "unit-58.c",
+        "unit-59.c",
+        "unit-60.c",
+        "unit-63.c",
+        "unit-entry.c"
+      ],
+      "accepted": true
+    }
+  ],
+  "direct_rebuilt": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c",
+  "aot_rebuilt": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+}

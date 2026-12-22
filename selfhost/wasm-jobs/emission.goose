@@ -15,7 +15,8 @@ fn emission_allowed(p: const Program&, o: const DriverOptions&) -> bool {
 
 struct EmitHeader {
     entry: i64, first_source: i64, node_extra_neg: i64,
-    node_extra_direct_len: i64, type_scan_stamp: i64, any_linear_type: bool
+    node_extra_direct_len: i64, type_scan_stamp: i64, any_linear_type: bool,
+    has_optional_operand: bool, has_unsafe_ref_cast: bool
 }
 struct EmitResult { valid: bool, optimize: i64, backend: i64 }
 
@@ -51,6 +52,7 @@ thread_fn emit_checked(o: DriverOptions, h: EmitHeader,
     p.entry = h.entry; p.first_decl_source = h.first_source;
     p.node_extra_neg = h.node_extra_neg; p.type_indexed = 0;
     p.type_scan_stamp = h.type_scan_stamp; p.any_linear_type = h.any_linear_type;
+    p.has_optional_operand = h.has_optional_operand; p.has_unsafe_ref_cast = h.has_unsafe_ref_cast;
     // Rebuild node_extra_direct/slots from the compact node_extras list.
     if p.node_extras.len > 0 {
         var max_nid = p.nodes.len;

@@ -105,7 +105,8 @@
 -                                entry: p.entry, first_source: p.first_decl_source, node_extra_neg: p.node_extra_neg,
 +                                early: early, entry: p.entry, first_source: p.first_decl_source, node_extra_neg: p.node_extra_neg,
                                  node_extra_direct_len: node_extra_direct.len, type_scan_stamp: p.type_scan_stamp,
-                                 any_linear_type: p.any_linear_type
+                                 any_linear_type: p.any_linear_type, has_optional_operand: p.has_optional_operand,
+                                 has_unsafe_ref_cast: p.has_unsafe_ref_cast
                              }, text, sources, tokens, nodes, types, symbols, type_properties,
 @@ -1941,10 +1943,21 @@
                              emission.send = clock_ns() - sent;
@@ -150,7 +151,8 @@
  struct EmitHeader {
 +    early: bool,
      entry: i64, first_source: i64, node_extra_neg: i64,
-     node_extra_direct_len: i64, type_scan_stamp: i64, any_linear_type: bool
+     node_extra_direct_len: i64, type_scan_stamp: i64, any_linear_type: bool,
+     has_optional_operand: bool, has_unsafe_ref_cast: bool
  }
 -struct EmitResult { valid: bool, optimize: i64, backend: i64 }
 +struct EmitResult { valid: bool, finalized: i64, optimize: i64, backend: i64 }

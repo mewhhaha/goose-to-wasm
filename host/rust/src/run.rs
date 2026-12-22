@@ -25,6 +25,129 @@ pub const HOSTED_STACK_BYTES: usize = 512 << 20;
 pub const HOSTED_RESERVATION_BYTES: u64 = 1 << 40;
 #[cfg(target_pointer_width = "64")]
 pub const DEFAULT_SPARSE_RESERVATION_BYTES: u64 = 256 << 30;
+#[cfg(target_pointer_width = "64")]
+pub const POOLED_MAX_PER_MEMORY_RESERVATION_BYTES: u64 = 4 << 30;
+#[cfg(target_pointer_width = "64")]
+pub const POOLED_TOTAL_RESERVATION_BUDGET_BYTES: u64 = 64 << 30;
+#[cfg(target_pointer_width = "64")]
+pub const HOSTED_POOLED_TOTAL_RESERVATION_BUDGET_BYTES: u64 = 256 << 30;
+
+fn read_uleb(bytes: &[u8], pos: &mut usize) -> Option<u64> {
+    let mut result: u64 = 0;
+    let mut shift: u32 = 0;
+    while *pos < bytes.len() {
+        let byte = bytes[*pos];
+        *pos += 1;
+        if shift >= 64 || (shift == 63 && (byte & 0x7e) != 0) {
+            return None;
+        }
+        result |= u64::from(byte & 0x7f) << shift;
+        if (byte & 0x80) == 0 {
+            return Some(result);
+        }
+        shift += 7;
+    }
+    None
+}
+
+fn skip_limits(bytes: &[u8], pos: &mut usize) -> Option<()> {
+    let flags = *bytes.get(*pos)?;
+    *pos += 1;
+    let _min = read_uleb(bytes, pos)?;
+    if (flags & 0x01) != 0 {
+        let _max = read_uleb(bytes, pos)?;
+    }
+    if (flags & 0x08) != 0 {
+        let _page_size_log2 = read_uleb(bytes, pos)?;
+    }
+    Some(())
+}
+
+/// Counts imported and defined memories in a Wasm binary so multi-memory
+/// modules do not multiply a 256 GiB / 1 TiB single-memory sparse reservation
+/// across every pooled bank.
+pub fn wasm_memory_count(data: &[u8]) -> usize {
+    if data.len() < 8 || &data[..8] != b"\0asm\x01\0\0\0" {
+        return 1;
+    }
+    let mut pos = 8;
+    let mut count = 0usize;
+    while pos < data.len() {
+        let id = data[pos];
+        pos += 1;
+        let Some(size) = read_uleb(data, &mut pos).and_then(|v| usize::try_from(v).ok()) else {
+            break;
+        };
+        let Some(end) = pos.checked_add(size) else {
+            break;
+        };
+        if end > data.len() {
+            break;
+        }
+        let section = &data[pos..end];
+        pos = end;
+        if id == 2 {
+            let mut sp = 0;
+            if let Some(n) = read_uleb(section, &mut sp) {
+                for _ in 0..n {
+                    let Some(mlen) = read_uleb(section, &mut sp).and_then(|v| usize::try_from(v).ok()) else { break; };
+                    sp = sp.saturating_add(mlen);
+                    let Some(nlen) = read_uleb(section, &mut sp).and_then(|v| usize::try_from(v).ok()) else { break; };
+                    sp = sp.saturating_add(nlen);
+                    let Some(&kind) = section.get(sp) else { break; };
+                    sp += 1;
+                    match kind {
+                        0x00 => { if read_uleb(section, &mut sp).is_none() { break; } }
+                        0x01 => {
+                            sp = sp.saturating_add(1);
+                            if skip_limits(section, &mut sp).is_none() { break; }
+                        }
+                        0x02 => {
+                            count = count.saturating_add(1);
+                            if skip_limits(section, &mut sp).is_none() { break; }
+                        }
+                        0x03 => { sp = sp.saturating_add(2); }
+                        0x04 => {
+                            sp = sp.saturating_add(1);
+                            if read_uleb(section, &mut sp).is_none() { break; }
+                        }
+                        _ => break,
+                    }
+                }
+            }
+        } else if id == 5 {
+            let mut sp = 0;
+            if let Some(n) = read_uleb(section, &mut sp).and_then(|v| usize::try_from(v).ok()) {
+                count = count.saturating_add(n);
+            }
+            break;
+        } else if id > 5 {
+            break;
+        }
+    }
+    count.max(1)
+}
+
+pub fn module_reservation_bytes(data: &[u8], hosted: bool) -> u64 {
+    #[cfg(target_pointer_width = "64")]
+    {
+        let memories = wasm_memory_count(data);
+        if memories > 1 {
+            let budget = if hosted {
+                HOSTED_POOLED_TOTAL_RESERVATION_BUDGET_BYTES
+            } else {
+                POOLED_TOTAL_RESERVATION_BUDGET_BYTES
+            };
+            let per_memory = (budget / (memories as u64)).min(POOLED_MAX_PER_MEMORY_RESERVATION_BYTES);
+            return per_memory & !0xffff;
+        }
+        if hosted { HOSTED_RESERVATION_BYTES } else { DEFAULT_SPARSE_RESERVATION_BYTES }
+    }
+    #[cfg(not(target_pointer_width = "64"))]
+    {
+        if hosted { HOSTED_RESERVATION_BYTES } else { 0 }
+    }
+}
 
 /// The Wasmtime this host is built with, read from Cargo.lock by build.rs.
 pub const WASMTIME_VERSION: &str = env!("GOOSE_WASMTIME_VERSION");
@@ -34,6 +157,14 @@ pub fn create_config(hosted: bool) -> Config {
 }
 
 pub fn create_config_with_options(hosted: bool, fast_jit: bool) -> Config {
+    #[cfg(target_pointer_width = "64")]
+    let reservation = if hosted { HOSTED_RESERVATION_BYTES } else { DEFAULT_SPARSE_RESERVATION_BYTES };
+    #[cfg(not(target_pointer_width = "64"))]
+    let reservation = if hosted { HOSTED_RESERVATION_BYTES } else { 0 };
+    create_config_with_reservation(hosted, fast_jit, reservation)
+}
+
+pub fn create_config_with_reservation(hosted: bool, fast_jit: bool, reservation: u64) -> Config {
     let mut config = Config::new();
     if fast_jit {
         config.cranelift_opt_level(OptLevel::None);
@@ -56,15 +187,22 @@ pub fn create_config_with_options(hosted: bool, fast_jit: bool) -> Config {
         // Wasmtime refuses a Wasm stack larger than its fiber stack size.
         config.async_stack_size(HOSTED_STACK_BYTES + (1 << 20));
         config.max_wasm_stack(HOSTED_STACK_BYTES);
-        config.memory_reservation(HOSTED_RESERVATION_BYTES);
-    } else {
-        #[cfg(target_pointer_width = "64")]
-        config.memory_reservation(DEFAULT_SPARSE_RESERVATION_BYTES);
+    }
+    if reservation > 0 {
+        config.memory_reservation(reservation);
     }
     config
 }
 
 pub fn create_winch_config(hosted: bool) -> Config {
+    #[cfg(target_pointer_width = "64")]
+    let reservation = if hosted { HOSTED_RESERVATION_BYTES } else { DEFAULT_SPARSE_RESERVATION_BYTES };
+    #[cfg(not(target_pointer_width = "64"))]
+    let reservation = if hosted { HOSTED_RESERVATION_BYTES } else { 0 };
+    create_winch_config_with_reservation(hosted, reservation)
+}
+
+pub fn create_winch_config_with_reservation(hosted: bool, reservation: u64) -> Config {
     let mut config = Config::new();
     config.strategy(Strategy::Winch);
     config.wasm_memory64(true);
@@ -83,10 +221,9 @@ pub fn create_winch_config(hosted: bool) -> Config {
     if hosted {
         config.async_stack_size(HOSTED_STACK_BYTES + (1 << 20));
         config.max_wasm_stack(HOSTED_STACK_BYTES);
-        config.memory_reservation(HOSTED_RESERVATION_BYTES);
-    } else {
-        #[cfg(target_pointer_width = "64")]
-        config.memory_reservation(DEFAULT_SPARSE_RESERVATION_BYTES);
+    }
+    if reservation > 0 {
+        config.memory_reservation(reservation);
     }
     config
 }
@@ -185,12 +322,9 @@ pub fn run_module_entry_with_hosted_options(
     resource_dir: Option<Vec<u8>>,
     fast_jit: bool,
 ) -> std::result::Result<Outcome, String> {
-    let config = create_config_with_options(hosted, fast_jit);
-    let winch_config = fast_jit.then(|| create_winch_config(hosted));
-    #[cfg(target_pointer_width = "64")]
-    let reservation_cap = if hosted { HOSTED_RESERVATION_BYTES } else { DEFAULT_SPARSE_RESERVATION_BYTES };
-    #[cfg(not(target_pointer_width = "64"))]
-    let reservation_cap = if hosted { HOSTED_RESERVATION_BYTES } else { 0u64 };
+    let reservation_cap = module_reservation_bytes(data, hosted);
+    let config = create_config_with_reservation(hosted, fast_jit, reservation_cap);
+    let winch_config = fast_jit.then(|| create_winch_config_with_reservation(hosted, reservation_cap));
     run_module_entry_inner(data, stdin.into(), arguments, &config, winch_config.as_ref(), cache, entry, resource_dir, fast_jit, reservation_cap)
 }
 
@@ -880,5 +1014,46 @@ mod tests {
         assert!(warm.timing.json().contains("\"cranelift fast-jit\""));
 
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn pooled_multi_memory_bounds_per_memory_reservation() {
+        // 8 Wasm64 memories (matching pooled portable modules such as differential controls/1):
+        // Section 5: count=8, each memory flags=0x05 (memory64 + max), min=1, max=256 (0x80 0x02).
+        let mut wasm: Vec<u8> = vec![0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00];
+        wasm.extend_from_slice(&[0x01, 0x04, 0x01, 0x60, 0x00, 0x00]); // type () -> ()
+        wasm.extend_from_slice(&[0x03, 0x02, 0x01, 0x00]); // func 0
+        let mut mem_sec = vec![8u8];
+        for _ in 0..8 {
+            mem_sec.extend_from_slice(&[0x05, 0x01, 0x80, 0x02]);
+        }
+        wasm.push(0x05);
+        wasm.push(mem_sec.len() as u8);
+        wasm.extend_from_slice(&mem_sec);
+        wasm.extend_from_slice(&[0x07, 0x0a, 0x01, 0x06, b'_', b's', b't', b'a', b'r', b't', 0x00, 0x00]);
+        wasm.extend_from_slice(&[0x0a, 0x04, 0x01, 0x02, 0x00, 0x0b]);
+
+        assert_eq!(wasm_memory_count(&wasm), 8);
+        #[cfg(target_pointer_width = "64")]
+        {
+            let non_hosted = module_reservation_bytes(&wasm, false);
+            assert!(non_hosted <= POOLED_MAX_PER_MEMORY_RESERVATION_BYTES);
+            assert!(non_hosted * 8 <= POOLED_TOTAL_RESERVATION_BUDGET_BYTES);
+            let hosted = module_reservation_bytes(&wasm, true);
+            assert!(hosted <= POOLED_MAX_PER_MEMORY_RESERVATION_BYTES);
+            assert!(hosted * 8 <= HOSTED_POOLED_TOTAL_RESERVATION_BUDGET_BYTES);
+        }
+        let outcome = run_module_entry_with_hosted_options(
+            &wasm,
+            Vec::new(),
+            vec![b"program".to_vec()],
+            false,
+            None,
+            None,
+            None,
+            false,
+        )
+        .expect("8-memory Wasm64 module runs cleanly");
+        assert_eq!(outcome.exit_code, 0);
     }
 }

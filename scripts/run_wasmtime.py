@@ -25,6 +25,115 @@ import time
 # that growing the memory never moves it.
 HOSTED_STACK_BYTES = 512 << 20
 HOSTED_RESERVATION_BYTES = 1 << 40
+DEFAULT_SPARSE_RESERVATION_BYTES = 256 << 30
+POOLED_MAX_PER_MEMORY_RESERVATION_BYTES = 4 << 30
+POOLED_TOTAL_RESERVATION_BUDGET_BYTES = 64 << 30
+HOSTED_POOLED_TOTAL_RESERVATION_BUDGET_BYTES = 256 << 30
+
+
+def _read_uleb(data: bytes, pos: int) -> tuple[int | None, int]:
+    result = 0
+    shift = 0
+    while pos < len(data):
+        byte = data[pos]
+        pos += 1
+        if shift >= 64 or (shift == 63 and (byte & 0x7E) != 0):
+            return None, pos
+        result |= (byte & 0x7F) << shift
+        if (byte & 0x80) == 0:
+            return result, pos
+        shift += 7
+    return None, pos
+
+
+def _skip_limits(data: bytes, pos: int) -> int | None:
+    if pos >= len(data):
+        return None
+    flags = data[pos]
+    pos += 1
+    val, pos = _read_uleb(data, pos)
+    if val is None:
+        return None
+    if flags & 0x01:
+        val, pos = _read_uleb(data, pos)
+        if val is None:
+            return None
+    if flags & 0x08:
+        val, pos = _read_uleb(data, pos)
+        if val is None:
+            return None
+    return pos
+
+
+def wasm_memory_count(data: bytes) -> int:
+    if len(data) < 8 or data[:8] != b"\x00asm\x01\x00\x00\x00":
+        return 1
+    pos = 8
+    count = 0
+    while pos < len(data):
+        sec_id = data[pos]
+        pos += 1
+        size, pos = _read_uleb(data, pos)
+        if size is None or pos + size > len(data):
+            break
+        section = data[pos:pos + size]
+        pos += size
+        if sec_id == 2:
+            sp = 0
+            n, sp = _read_uleb(section, sp)
+            if n is not None:
+                for _ in range(n):
+                    mlen, sp = _read_uleb(section, sp)
+                    if mlen is None:
+                        break
+                    sp += mlen
+                    nlen, sp = _read_uleb(section, sp)
+                    if nlen is None or sp + nlen >= len(section):
+                        break
+                    sp += nlen
+                    kind = section[sp]
+                    sp += 1
+                    if kind == 0x00:
+                        v, sp = _read_uleb(section, sp)
+                        if v is None:
+                            break
+                    elif kind == 0x01:
+                        nxt = _skip_limits(section, sp + 1)
+                        if nxt is None:
+                            break
+                        sp = nxt
+                    elif kind == 0x02:
+                        count += 1
+                        nxt = _skip_limits(section, sp)
+                        if nxt is None:
+                            break
+                        sp = nxt
+                    elif kind == 0x03:
+                        sp += 2
+                    elif kind == 0x04:
+                        v, sp = _read_uleb(section, sp + 1)
+                        if v is None:
+                            break
+                    else:
+                        break
+        elif sec_id == 5:
+            n, _ = _read_uleb(section, 0)
+            if n is not None:
+                count += n
+            break
+        elif sec_id > 5:
+            break
+    return max(1, count)
+
+
+def module_reservation_bytes(data: bytes, *, hosted: bool) -> int | None:
+    if sys.maxsize <= (1 << 32):
+        return HOSTED_RESERVATION_BYTES if hosted else None
+    memories = wasm_memory_count(data)
+    if memories > 1:
+        budget = HOSTED_POOLED_TOTAL_RESERVATION_BUDGET_BYTES if hosted else POOLED_TOTAL_RESERVATION_BUDGET_BYTES
+        return min(budget // memories, POOLED_MAX_PER_MEMORY_RESERVATION_BYTES) & ~0xFFFF
+    return HOSTED_RESERVATION_BYTES if hosted else DEFAULT_SPARSE_RESERVATION_BYTES
 
 
 def f32(value: float) -> float:
@@ -189,7 +298,7 @@ class ProgramExit(Exception):
         self.code = code
 
 
-def create_config():
+def create_config(reservation_bytes: int | None = None):
     import wasmtime
 
     config = wasmtime.Config()
@@ -204,20 +313,21 @@ def create_config():
     config.wasm_multi_value = True
     config.wasm_threads = False
     config.wasm_relaxed_simd = False
-    if sys.maxsize > (1 << 32):
-        config.memory_reservation = 256 << 30
+    if reservation_bytes is not None:
+        config.memory_reservation = reservation_bytes
+    elif sys.maxsize > (1 << 32):
+        config.memory_reservation = DEFAULT_SPARSE_RESERVATION_BYTES
     return config
 
 
-def create_hosted_config():
+def create_hosted_config(reservation_bytes: int | None = None):
     from wasmtime import _ffi
 
-    config = create_config()
+    config = create_config(HOSTED_RESERVATION_BYTES if reservation_bytes is None else reservation_bytes)
     # Wasmtime refuses a Wasm stack larger than its fiber stack size, which
     # the Python binding has no property for: set through the C interface.
     _ffi.wasmtime_config_async_stack_size_set(config.ptr(), HOSTED_STACK_BYTES + (1 << 20))
     config.max_wasm_stack = HOSTED_STACK_BYTES
-    config.memory_reservation = HOSTED_RESERVATION_BYTES
     return config
 
 
@@ -882,7 +992,7 @@ def run_module(data: bytes, stdin: bytes | str | None, *, timing: bool = True,
         ("wasi_snapshot_preview1", "fd_seek"): (lambda fd, _offset, _whence, _out: 70 if fd in (0, 1, 2) else 8, False),
     }
     if prepared is None and config is None:
-        config = create_config()
+        config = create_config(module_reservation_bytes(data, hosted=False))
     started = time.perf_counter_ns()
     instantiated = started
     exit_code = 0
@@ -1042,9 +1152,11 @@ def main() -> int:
 
             def hosted():
                 try:
+                    data = args.module.read_bytes()
                     outcome["result"] = run_module(
-                        args.module.read_bytes(), None, timing=args.timing_json is not None,
-                        arguments=[str(args.module)] + program_arguments, config=create_hosted_config(),
+                        data, None, timing=args.timing_json is not None,
+                        arguments=[str(args.module)] + program_arguments,
+                        config=create_hosted_config(module_reservation_bytes(data, hosted=True)),
                         cache=args.cache, resource_dir=mod_dir)
                 except BaseException as failure:
                     outcome["failure"] = failure

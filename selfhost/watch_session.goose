@@ -31,6 +31,7 @@ fn ws_program_clear(p: Program&) {
     p.cache_probes.clear(); p.cache_probe_text.clear();
     p.entry = -1; p.first_decl_source = -1;
     p.saw_inline_checkfree = false; p.has_checked_checkfree = false; p.any_linear_type = false; p.has_expansion_bindings = false;
+    p.has_optional_operand = false; p.has_unsafe_ref_cast = false; p.unsafe_ref_cast_exact = true;
     p.lifetime_ns = 0; p.unwinding = false; p.leaving_marked = false;
     p.record_cache_deps = false;
     p.cache_dir_start = 0; p.cache_dir_len = 0;
@@ -74,6 +75,8 @@ root struct WatchSession {
     prog_first_decl_source: i64 = -1,
     prog_unwinding: bool = false,
     prog_leaving_marked: bool = false,
+    prog_has_optional_operand: bool = false,
+    prog_has_unsafe_ref_cast: bool = false,
     prog_ident_count: i64 = 0,
     prog_type_indexed: i64 = 0,
     prog_type_scan_stamp: i64 = 0,
@@ -232,6 +235,8 @@ fn ws_save_prog_scalars(p: const Program&, ws: WatchSession&) {
     ws.prog_first_decl_source = p.first_decl_source;
     ws.prog_unwinding = p.unwinding;
     ws.prog_leaving_marked = p.leaving_marked;
+    ws.prog_has_optional_operand = p.has_optional_operand;
+    ws.prog_has_unsafe_ref_cast = p.has_unsafe_ref_cast;
     ws.prog_ident_count = p.ident_count;
     ws.prog_type_indexed = p.type_indexed;
     ws.prog_type_scan_stamp = p.type_scan_stamp;
@@ -248,6 +253,9 @@ fn ws_restore_prog_scalars(p: Program&, ws: const WatchSession&) {
     p.first_decl_source = ws.prog_first_decl_source;
     p.unwinding = ws.prog_unwinding;
     p.leaving_marked = ws.prog_leaving_marked;
+    p.has_optional_operand = ws.prog_has_optional_operand;
+    p.has_unsafe_ref_cast = ws.prog_has_unsafe_ref_cast;
+    p.unsafe_ref_cast_exact = true;
     p.ident_count = ws.prog_ident_count;
     p.type_scan_stamp = ws.prog_type_scan_stamp;
     p.node_extra_neg = ws.prog_node_extra_neg;

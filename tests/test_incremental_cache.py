@@ -102,6 +102,59 @@ class IncrementalCache(unittest.TestCase):
                 reader.join(timeout=5)
                 watcher.stderr.close()
 
+    def test_watch_o2_unsafe_ref_cast_matches_clean_across_edits(self):
+        entry = self.work / "main.goose"
+        base_src = (
+            "struct Wide { prefix: i64, tail: i64 }\n"
+            "fn eq(a: const u8[:], b: const u8[:]) -> bool { a == b }\n"
+            "fn main() {\n"
+            "    var small: u8[>..] = [1, 2];\n"
+            "    let cast: const Wide& = (&small) as! const Wide&;\n"
+            '    print(eq("hello", "world"));\n'
+            "}\n"
+        )
+        edited_str = base_src.replace('"world"', '"hello"')
+        removed_cast = (
+            "struct Wide { prefix: i64, tail: i64 }\n"
+            "fn eq(a: const u8[:], b: const u8[:]) -> bool { a == b }\n"
+            "fn main() {\n"
+            "    var small: u8[>..] = [1, 2];\n"
+            '    print(eq("hello", "world"), small.len);\n'
+            "}\n"
+        )
+        entry.write_text(base_src)
+        output = self.work / "watch.wasm"
+        command = [COMPILER, entry, "--stdlib", STDLIB, "--no-daemon", "--jobs", "1", "-O2", "--portable"]
+        with subprocess.Popen([*command, "--watch", "-o", output],
+                              cwd=self.work, stdin=subprocess.DEVNULL, stderr=subprocess.PIPE) as watcher:
+            messages = queue.Queue()
+
+            def read_stderr():
+                for line in watcher.stderr:
+                    messages.put(line)
+                messages.put(None)
+
+            reader = threading.Thread(target=read_stderr, daemon=True)
+            reader.start()
+            try:
+                for step, src in (("initial", None), ("edit_str", edited_str), ("remove_cast", removed_cast), ("revert", base_src)):
+                    if src is not None:
+                        entry.write_text(src)
+                    while True:
+                        line = messages.get(timeout=30)
+                        self.assertIsNotNone(line, f"watcher exited on {step}")
+                        if line == b"goosew: watching for changes\n":
+                            break
+                    plain = self.work / f"plain_{step}.wasm"
+                    one = subprocess.run([*command, "-o", plain], cwd=self.work, stdin=subprocess.DEVNULL, capture_output=True)
+                    self.assertEqual(one.returncode, 0, one.stderr.decode())
+                    self.assertEqual(output.read_bytes(), plain.read_bytes(), f"watch/clean mismatch at step {step}")
+            finally:
+                watcher.terminate()
+                watcher.wait(timeout=10)
+                reader.join(timeout=5)
+                watcher.stderr.close()
+
     @unittest.skipUnless(sys.platform.startswith("linux"), "Linux filesystem notifications")
     def test_native_watch_subscribes_to_import(self):
         # An optimized compiler once inlined the portable polling fallback.

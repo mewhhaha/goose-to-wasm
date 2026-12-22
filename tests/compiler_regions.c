@@ -10,9 +10,10 @@
 #undef mmap
 #include <assert.h>
 #include <errno.h>
+#include <pthread.h>
 
 static int reject_extra, reject_advice;
-static int extended, ordinary, promoted, suppressed;
+static _Atomic int extended, ordinary, promoted, suppressed;
 
 void *__real_mmap(void *p, size_t n, int prot, int flags, int fd, off_t off) {
     if (n > REGION + GUARD) {
@@ -55,6 +56,12 @@ static void exercise(size_t usable, int aligned) {
     assert(mincore(r.base + r.size - 4096, 4096, &vec) < 0 && errno == ENOMEM);
 }
 
+static void *worker_exercise(void *arg) {
+    (void)arg;
+    exercise(GS_STACK_RESERVE, 1);
+    return NULL;
+}
+
 int main(void) {
     assert(!setenv("GOOSEW_HUGE_PAGES", "0", 1));
     exercise(GS_STACK_RESERVE, 0);
@@ -62,12 +69,17 @@ int main(void) {
     enabled = 1;
     exercise(GS_STACK_RESERVE, 1);
     assert(extended == 1 && promoted == 1 && suppressed == 1);
+    /* Worker threads must also receive 512 KiB alignment and MADV_HUGEPAGE. */
+    pthread_t threads[4];
+    for (int i = 0; i < 4; ++i) assert(pthread_create(&threads[i], NULL, worker_exercise, NULL) == 0);
+    for (int i = 0; i < 4; ++i) assert(pthread_join(threads[i], NULL) == 0);
+    assert(extended == 5 && promoted == 5 && suppressed == 1);
     reject_advice = 1;
     exercise(GS_STACK_RESERVE, 1);
-    assert(promoted == 2 && suppressed == 2);
+    assert(promoted == 6 && suppressed == 2);
     reject_extra = 1;
     exercise(GS_STACK_RESERVE, 0);
-    assert(extended == 3 && ordinary == 2 && suppressed == 3);
+    assert(extended == 7 && ordinary == 2 && suppressed == 3);
     exercise(GS_STACK_RESERVE / 2, 0);
-    assert(extended == 3 && ordinary == 3 && suppressed == 4);
+    assert(extended == 7 && ordinary == 3 && suppressed == 4);
 }

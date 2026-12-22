@@ -2,6 +2,7 @@
    runtime has no region allocator hook. Match the two calls in its
    gs_os_reserve, leaving smaller retries, trims and other mappings alone. */
 #define _GNU_SOURCE
+#include <errno.h>
 #include <limits.h>
 #include <pthread.h>
 #include <stdint.h>
@@ -48,10 +49,19 @@ static int tight_limit(void) {
             return 1;
         FILE *f = fopen(path, "r");
         if (f) {
-            unsigned long bytes;
-            int limited = fscanf(f, "%lu", &bytes) == 1 && bytes < (1UL << 30);
+            char val[64];
+            int ok = fgets(val, sizeof val, f) != NULL;
             fclose(f);
-            if (limited) return 1;
+            if (!ok) return 1;
+            if (strncmp(val, "max", 3) != 0 || (val[3] != '\n' && val[3] != '\0')) {
+                char *end = NULL;
+                errno = 0;
+                unsigned long bytes = strtoul(val, &end, 10);
+                if (errno || end == val || (*end != '\n' && *end != '\0') || bytes < (1UL << 30))
+                    return 1;
+            }
+        } else if (errno != ENOENT && errno != ENOTDIR) {
+            return 1;
         }
         char *slash = strrchr(group, '/');
         if (!slash) return 0;

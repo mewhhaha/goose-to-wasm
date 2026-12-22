@@ -667,7 +667,7 @@ struct Program {
     check_only: bool = false, reachable_program: bool = false,
     dump_ir: bool = false,
     saw_inline_checkfree: bool = false, has_checked_checkfree: bool = false, any_linear_type: bool = false, has_expansion_bindings: bool = false,
-    has_optional_operand: bool = false, has_unsafe_ref_cast: bool = false,
+    has_optional_operand: bool = false, has_unsafe_ref_cast: bool = false, unsafe_ref_cast_exact: bool = true,
     // Set during speculative emission if named-result analysis reads symbol.provenance.
     emission_needs_proof: bool = false,
     // Time the lifetime pass took, reported apart from type checking.

@@ -133,6 +133,7 @@ def build(native, output, v8, source=ROOT, pipeline=False, outline=False, bundle
         guest = root / "compiler.wasm"
         subprocess.run([native.resolve(strict=True), "selfhost/main.goose", "--stdlib", "stdlib",
                         "--wasm-memory64", "--wasm-max-pages", "262144" if v8 else "4194304",
+                        *(["--wasm-fixed-regions"] if v8 else []),
                         "-O2", *(["--wasm-outline"] if outline else []),
                         *(["--wasm-bundled-host"] if bundled_host else []),
                         *(["--wasm-worker-arrays"] if worker_arrays else []), "-o", guest],

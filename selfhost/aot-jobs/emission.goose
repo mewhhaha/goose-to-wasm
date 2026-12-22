@@ -1,7 +1,8 @@
 struct EmitHeader {
     jobs: i64,
     entry: i64, first_source: i64, node_extra_neg: i64,
-    type_indexed: i64, type_scan_stamp: i64
+    type_indexed: i64, type_scan_stamp: i64,
+    has_optional_operand: bool, has_unsafe_ref_cast: bool
 }
 struct EmitResult { valid: bool, optimize: i64, backend: i64, native_ns: i64 }
 
@@ -35,6 +36,7 @@ thread_fn emit_checked(o: DriverOptions, h: EmitHeader,
     p.entry = h.entry; p.first_decl_source = h.first_source;
     p.node_extra_neg = h.node_extra_neg; p.type_indexed = h.type_indexed;
     p.type_scan_stamp = h.type_scan_stamp;
+    p.has_optional_operand = h.has_optional_operand; p.has_unsafe_ref_cast = h.has_unsafe_ref_cast;
     p.jobs = h.jobs; p.stack_reserve = o.stack_reserve;
     p.optimization = o.optimization; p.debug = o.debug; p.library = o.library;
     p.reachable_program = o.reachable_program; p.expansion_limit = o.expansion_limit;

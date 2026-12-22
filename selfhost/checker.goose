@@ -9892,6 +9892,7 @@ recursive fn check_expr_cast(p: Program&, c: Checker&, node: i64, left: i64, rig
             source = check_expression(p, c, left, -1);
         } else { source = check_value(p, c, left, -1); }
         coro_path_pop(c, cp_cast);
+        if (flags & F_UNSIGNED) != 0 && source >= 0 && p.types[source].kind == TY_REF { p.has_unsafe_ref_cast = true; }
         if source >= 0 && destination >= 0 {
             // If two nested conversions can both disappear, report only
             // the outer one. A widening integer step can be bypassed.
