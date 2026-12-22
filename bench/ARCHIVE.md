@@ -2,6 +2,10 @@
 
 [Current charts](RESULTS.md) · [Benchmark methods](README.md) · [All benchmark files](results/) · [All release files](../selfhost/results/)
 
+## December 22, 2026
+
+- [`main 0acda956` PGO self-build across six GitHub Actions runners (two EPYC 9V45, EPYC 9V74, three EPYC 7763) with Direct Wasm (`--jobs auto` `219.4–322.3 ms` / `1,146–1,645×` and `--jobs 1` `326.1–496.3 ms` / `738–1,048×`), wtime-aot (`1.07–1.77 s` / `239–293×`), Clang (`24.27–52.80 s` / `9.7–10.7×`), upstream Goose, and the rejected `4710c372` worker-THP-off Xeon/EPYC comparison](results/2026-12-22/self-build-0acda956/README.md)
+
 ## December 21, 2026
 
 - [Snapshot 104 (`v2026.6-15`) release qualification](../selfhost/results/2026-12-21/snapshot-104/README.md)
