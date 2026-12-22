@@ -10,7 +10,6 @@
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/prctl.h>
-#include <sys/syscall.h>
 #include <unistd.h>
 
 #define REGION (2UL << 30)
@@ -24,12 +23,6 @@ extern int __real_madvise(void *, size_t, int);
 static pthread_once_t once = PTHREAD_ONCE_INIT;
 static int enabled;
 static _Thread_local void *pending;
-static _Thread_local int thread_thp = -1;
-
-static int allow_thread_thp(void) {
-    if (thread_thp < 0) thread_thp = (syscall(SYS_gettid) == getpid()) ? 1 : 0;
-    return thread_thp;
-}
 
 /* A self-build can commit another 100-150 MiB. Check the visible cgroup
    v2 limits, including parents (a container may expose only the root). */
@@ -83,7 +76,7 @@ void *__wrap_mmap(void *addr, size_t len, int prot, int flags, int fd, off_t off
     if (!addr && len == REGION + GUARD && prot == (PROT_READ | PROT_WRITE) &&
         flags == (MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE) && fd == -1 && !off) {
         pthread_once(&once, init_pages);
-        if (enabled && allow_thread_thp()) {
+        if (enabled) {
             /* The first full huge page starts after the ordinary prefix.
                Return exactly len bytes. The runtime protects the guard
                and records and releases the mapping as usual. */
