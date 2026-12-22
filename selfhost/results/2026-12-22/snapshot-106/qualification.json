@@ -1,0 +1,241 @@
+{
+ "schema": "goose-qualification-v1",
+ "started": "2026-12-22T17:04:23+0100",
+ "head": "5b613d420fb9b176df93686e443b6a116d47588f",
+ "dirty": true,
+ "since": "v2026.6-16",
+ "units_pass": true,
+ "stages": [
+  {
+   "stage": "bootstrap",
+   "command": [
+    "<repo>/.venv/bin/python",
+    "scripts/bootstrap.py",
+    "--verify",
+    "--build-dir",
+    "<scratch>/release106/qualify/bootstrap",
+    "--cache-dir",
+    "<scratch>/qualify-cache/bootstrap"
+   ],
+   "exit": 0,
+   "seconds": 121.0,
+   "log": "<scratch>/release106/qualify/bootstrap.log"
+  },
+  {
+   "stage": "conformance",
+   "command": [
+    "<repo>/.venv/bin/python",
+    "tests/conformance.py",
+    "--compiler",
+    "<scratch>/release106/qualify/bootstrap/bin/goosew",
+    "--levels",
+    "0",
+    "2",
+    "--cc",
+    "clang-23",
+    "--known-gaps",
+    "tests/conformance/known-gaps.json",
+    "--native-cache",
+    "<scratch>/qualify-cache/native",
+    "--output-dir",
+    "<scratch>/release106/qualify/conformance",
+    "--jobs",
+    "6"
+   ],
+   "exit": 0,
+   "seconds": 99.9,
+   "log": "<scratch>/release106/qualify/conformance.log",
+   "summary": "{'selected': 11783, 'passed': 11783, 'failed': 0}",
+   "gaps": "{'open_gaps': 0, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+   "native_cache": "{'native_builds': 3840, 'cache_hits': 3776}"
+  },
+  {
+   "stage": "native-checks",
+   "command": [
+    "<repo>/.venv/bin/python",
+    "native/tests/check.py",
+    "--output",
+    "<scratch>/release106/qualify/native"
+   ],
+   "exit": 0,
+   "seconds": 38.6,
+   "log": "<scratch>/release106/qualify/native-checks.log",
+   "summary": "58 steps ok"
+  },
+  {
+   "stage": "conformance-native-units-3",
+   "command": [
+    "<repo>/.venv/bin/python",
+    "tests/conformance.py",
+    "--compiler",
+    "<scratch>/release106/qualify/bootstrap/bin/goosew",
+    "--levels",
+    "0",
+    "2",
+    "--cc",
+    "clang-23",
+    "--known-gaps",
+    "tests/conformance/known-gaps.json",
+    "--native-cache",
+    "<scratch>/qualify-cache/native",
+    "--output-dir",
+    "<scratch>/release106/qualify/conformance-units",
+    "--jobs",
+    "3",
+    "--native-units",
+    "3",
+    "--targets",
+    "native"
+   ],
+   "exit": 0,
+   "seconds": 92.7,
+   "log": "<scratch>/release106/qualify/conformance-native-units-3.log",
+   "summary": "{'selected': 6986, 'passed': 6986, 'failed': 0}",
+   "gaps": "{'open_gaps': 0, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+   "native_cache": "{'native_builds': 3878, 'cache_hits': 3814}"
+  },
+  {
+   "stage": "conformance-memory64",
+   "command": [
+    "<repo>/.venv/bin/python",
+    "tests/conformance.py",
+    "--compiler",
+    "<scratch>/release106/qualify/bootstrap/bin/goosew",
+    "--levels",
+    "0",
+    "2",
+    "--cc",
+    "clang-23",
+    "--known-gaps",
+    "tests/conformance/known-gaps-memory64.json",
+    "--native-cache",
+    "<scratch>/qualify-cache/native",
+    "--output-dir",
+    "<scratch>/release106/qualify/conformance-memory64",
+    "--jobs",
+    "3",
+    "--targets",
+    "wasm-direct",
+    "--wasm-memory64"
+   ],
+   "exit": 0,
+   "seconds": 101.3,
+   "log": "<scratch>/release106/qualify/conformance-memory64.log",
+   "summary": "{'selected': 4797, 'passed': 4797, 'failed': 0}",
+   "gaps": "{'open_gaps': 0, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+   "native_cache": "{'native_builds': 0, 'cache_hits': 0}"
+  },
+  {
+   "stage": "unit-tests",
+   "command": [
+    "<repo>/.venv/bin/python",
+    "-m",
+    "unittest",
+    "--durations",
+    "10",
+    "tests.test_frontend_scaling",
+    "tests.test_conformance_runner",
+    "tests.test_bootstrap_optimization",
+    "tests.test_native_units",
+    "tests.test_driver_outputs",
+    "tests.test_cli_outputs",
+    "tests.test_root_struct_backends",
+    "tests.test_slice_pool_backends",
+    "tests.test_loop_ordinals",
+    "tests.test_dynamic_remainder",
+    "tests.test_descending_while",
+    "tests.test_zero_stores",
+    "tests.test_owner_view_host",
+    "tests.test_ordinary_owner_modes",
+    "tests.test_aggregate_print",
+    "tests.test_while_unroll",
+    "tests.test_fixed_memory_frames",
+    "tests.test_holder_walks",
+    "tests.test_data_segments",
+    "tests.test_fixed_memory_ops",
+    "tests.test_diagnostics",
+    "tests.test_wasm_multi_memory",
+    "tests.test_wasm_sparse_stacks",
+    "tests.test_wtime_host",
+    "tests.test_web_stdlib",
+    "tests.test_wasm_threads",
+    "tests.test_incremental_cache",
+    "tests.test_v2026_5",
+    "tests.test_v2026_6",
+    "tests.test_upstream_fixes",
+    "tests.test_spec_coverage",
+    "tests.test_spec_rules",
+    "tests.test_differential"
+   ],
+   "exit": 1,
+   "seconds": 296.0,
+   "log": "<scratch>/release106/qualify/unit-tests.log"
+  },
+  {
+   "stage": "equivalence",
+   "baseline": "v2026.6-16 (published Linux x64 aaf1af32a9f65e3cb189d1ce075982ca3854b4e41909d165781b9345c1b81a6b)",
+   "compared": null,
+   "differing": [
+    {
+     "source": "selfhost/main.goose",
+     "mode": "native0",
+     "same": false,
+     "baseline": {
+      "exit": 0,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_head": "",
+      "output": "8288207bee5ffbdb9030f888334618ebdf2d347dd04afe83f27bc00e959d0c4c",
+      "seconds": 0.659
+     },
+     "candidate": {
+      "exit": 0,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_head": "",
+      "output": "5db5ad7087e8b586a0c555c6ab4e9bcea2478a17961043fc174fe9f408248eff",
+      "seconds": 0.515
+     }
+    },
+    {
+     "source": "selfhost/main.goose",
+     "mode": "native2",
+     "same": false,
+     "baseline": {
+      "exit": 0,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_head": "",
+      "output": "94ab45cea1ce46cbae0f2c0d4ef78b2febe24097d15dc82ba7ad9adbddf1bab4",
+      "seconds": 0.705
+     },
+     "candidate": {
+      "exit": 0,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_head": "",
+      "output": "94d6031a64b98f9a8f1ca267ee9b04988a47dd9cd3a88dc40a43d8cd1e1c641d",
+      "seconds": 0.547
+     }
+    }
+   ],
+   "seconds": null
+  }
+ ],
+ "bootstrap": {
+  "fixed_point": true,
+  "generated_c_sha256": "262bbd6cdb157362b23a80ec5eec54424731f957aac270107fee0697507b4a67",
+  "next_generation_c_sha256": "262bbd6cdb157362b23a80ec5eec54424731f957aac270107fee0697507b4a67",
+  "third_generation_c_sha256": null,
+  "executable_sha256": "d5e224031f061de815327411135908d18f5fc0856ad701226c708d2928e2d545",
+  "profile_used": true,
+  "cached": {
+   "build-seed": false
+  }
+ },
+ "seconds": 417.0,
+ "status": "failed",
+ "failed": [
+  "unit-tests"
+ ]
+}

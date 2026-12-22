@@ -14,7 +14,7 @@ Bootstrap builds the checked-in C seed, uses it to compile the Goose compiler to
 
 An optional Clang IR profile is used only when its C hash, target triple, Clang major version, C basename and base flags match, and its data checksum is valid. If the profile is missing, mismatched or fails to compile, bootstrap builds without it and records the reason. The supplied profile targets Clang 23 and `x86_64-pc-linux-gnu`; it was trained on non-timed compiler workloads and contract fixtures, excluding the timed benchmark programs.
 
-[Snapshot 105](results/2026-12-22/snapshot-105/README.md) supplies the seed and Clang 23 profile for `v2026.6-16`. Linux packaging trains a fresh profile with atomic counters. Single-unit builds for GNU/Linux x86-64 link the [compiler region policy](compiler_regions.c). It asks Linux for transparent huge pages after a 512 KiB prefix in default-sized regions. Set `GOOSEW_HUGE_PAGES=0` to opt out when memory is tight. See the [paired measurements](../bench/results/2026-12-17/compiler-pages/README.md).
+[Snapshot 106](results/2026-12-22/snapshot-106/README.md) supplies the seed and Clang 23 profile for `v2026.6-17`. Linux packaging trains a fresh profile with atomic counters. Single-unit builds for GNU/Linux x86-64 link the [compiler region policy](compiler_regions.c). It asks Linux for transparent huge pages after a 512 KiB prefix in default-sized regions. Set `GOOSEW_HUGE_PAGES=0` to opt out when memory is tight. See the [paired measurements](../bench/results/2026-12-17/compiler-pages/README.md).
 
 ## Profile-guided Wasm64 data regions
 
@@ -31,7 +31,7 @@ The layout is specific to the self-build. Programs with different allocation pat
 
 ## Development
 
-The [experimental native compiler](aot-jobs/README.md) overlaps lifetime checking and Linux x64 code generation through wtime-aot in a single process.
+`goosew --target aot-x64` overlaps lifetime checking with standalone `wtime-aot` compilation (`wtime` Goose Edition) automatically.
 
 The [optional Wasm compiler](wasm-jobs/README.md) supports up to six concurrent jobs (`Emit-0` plus up to four work-stealing streaming workers) and `--slim` Wasm-only images through ordinary Goose threads on wtime-aot and V8. The guide covers building the compiler, selecting jobs and verifying output against native `goosew`.
 
@@ -40,7 +40,7 @@ python3 scripts/bootstrap.py --build-dir build/dev --jobs 8 \
   --cache-dir build/qualify-cache/bootstrap
 ```
 
-The development build compiles eight program units beside one runtime unit without the profile. The one unit default is the release build. The cache reuses seed C when the seed, options and staged input bytes match. With `--verify`, the resulting compiler generates fresh C for the fixed-point check on every run. Use `--source-dir` to build a separate copy of the compiler sources. Use the [Snapshot 105 procedure](results/2026-12-22/snapshot-105/README.md#bootstrap) to freeze a seed and profile.
+The development build compiles eight program units beside one runtime unit without the profile. The one unit default is the release build. The cache reuses seed C when the seed, options and staged input bytes match. With `--verify`, the resulting compiler generates fresh C for the fixed-point check on every run. Use `--source-dir` to build a separate copy of the compiler sources. Use the [Snapshot 106 procedure](results/2026-12-22/snapshot-106/README.md#bootstrap) to freeze a seed and profile.
 
 For local edits, `python3 scripts/bootstrap.py --reuse-toolchain build/toolchain.json` starts with the previously verified local compiler. It checks that executable against its receipt and verifies the new C fixed point before installation. [Measurements](../bench/results/2026-11-17/local-bootstrap/README.md)
 
