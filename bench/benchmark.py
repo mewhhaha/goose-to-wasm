@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import run_wtime_aot as wtime_aot_runner
 
 ENGINES = ("v8", "wasmtime", "wtime-aot", "wtime-aot-x64")
-WTIME_AOT_BACKENDS = {"wtime-aot": "rust", "wtime-aot-x64": "x64"}
+WTIME_AOT_BACKENDS = {"wtime-aot": "x64", "wtime-aot-x64": "x64"}
 WORKLOADS = {
     "integer_mod": {"input": 10000000, "smoke_input": 1000, "description": "dependent i64 recurrence and Euclidean remainder"},
     "recursive_fibonacci": {"input": 35, "smoke_input": 12, "description": "runtime-input recursive Fibonacci"},
@@ -133,7 +133,6 @@ def metadata(args):
             getattr(args, "wtime_aot", None),
             backend=WTIME_AOT_BACKENDS[next(e for e in selected_engines if e in WTIME_AOT_BACKENDS)],
             target_cpu=getattr(args, "wtime_aot_target_cpu", "native"),
-            toolchain=getattr(args, "wtime_aot_toolchain", None),
         )
     return {"platform": platform.platform(), "machine": platform.machine(), "cpu": cpu,
             "supplied_machine_label": args.machine_label,
@@ -226,7 +225,6 @@ def main():
     parser.add_argument("--wtime-aot", type=Path, default=None, help="optional path to wtime-aot binary")
     parser.add_argument("--wtime-aot-cache", type=Path, default=None, help="cache directory for wtime-aot builds")
     parser.add_argument("--wtime-aot-target-cpu", default="native")
-    parser.add_argument("--wtime-aot-toolchain", default=None)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "build" / "benchmark")
     args = parser.parse_args()
     if min(args.samples, args.compile_samples) < 1 or min(args.warmups, args.kernel_warmups) < 0:
@@ -301,7 +299,6 @@ def main():
                 cache_dir=aot_cache,
                 wtime_aot=args.wtime_aot,
                 target_cpu=args.wtime_aot_target_cpu,
-                toolchain=args.wtime_aot_toolchain,
             )
             aot_binaries[(name, backend, engine)] = aot_bin
             report["aot_prepare"].append({

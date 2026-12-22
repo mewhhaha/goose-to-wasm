@@ -452,9 +452,9 @@ words) for nonlocal-return unwinding:
 - Modules export `goose.region_meta` (global 12), `goose.region_count`
   (global 8), and `goose.region_active` (global 3), and route `os::trim_memory`
   to the host import `env.gs_trim_memory`.
-- On Linux, native Wasm64 hosts (`goose-wasmtime`, `scripts/run_wasmtime.py`,
-  and `goose-wtime-aot`) detect `goose.region_meta` at instantiation time and
-  apply `madvise(MADV_NOHUGEPAGE)` to the module's reserved linear-memory VMA
+- On Linux, native Wasm64 hosts (`goose-wasmtime` and `scripts/run_wasmtime.py`)
+  detect `goose.region_meta` at instantiation time and apply
+  `madvise(MADV_NOHUGEPAGE)` to the module's reserved linear-memory VMA
   so `transparent_hugepage=always` kernels keep sparse stacks on 4 KiB base
   pages instead of faulting 2 MiB transparent huge pages per tiny array.
 - Native Wasm64 hosts implement `env.gs_trim_memory` by walking `region_meta`,
@@ -650,7 +650,7 @@ edits to one program, `--watch` can also reuse compiler state.
   `qput`, `qget`, `qpoll`, `qlimit`, `hardware_threads`). By default threaded modules emit
   7 `"goose"` imports and 2 exports (`goose.packet_alloc`, `goose.worker`) with
   0-byte overhead on single-threaded modules; workers run in isolated private
-  linear memories across `host/rust`, `host/wtime-aot`, `host/wtime`, Node, and
+  linear memories across `host/rust` (`goose-wasmtime`), Node, and
   browser Web Workers (`host/web/threads.js`, with automatic `SharedArrayBuffer`
   queue transport when available and bidirectional zero-copy `ArrayBuffer`
   transferable RPC fallback otherwise).

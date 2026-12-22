@@ -16,11 +16,11 @@ The threshold is a heuristic. Use one job for small inputs or tight memory limit
 
 Start at the repository root with a [bootstrapped compiler](../README.md#bootstrap), Python 3 and GNU patch. The builder applies [the driver changes](driver.patch) to a temporary source copy, adds [the worker](emission.goose) and compiles that copy. The native compiler and the default portable bundle keep their existing behavior.
 
-For [wtime-aot](../../host/wtime-aot/README.md#build), use the sparse memory64 configuration. The 256 GiB limit applies to each instance's virtual address space.
+For a native Wasm64 host such as [`goose-wasmtime`](../../host/rust/README.md) or a custom `--runner`, use the sparse memory64 configuration.
 
 ```sh
 python3 selfhost/wasm-jobs/build.py -o build/jobs.wasm
-host/wtime-aot/target/release/goose-wtime-aot --threads 8 --memory-limit-mib 262144 \
+host/rust/target/release/goose-wasmtime --threads 8 \
   build/jobs.wasm -- selfhost/main.goose --stdlib stdlib --jobs auto \
   --wasm-memory64 --wasm-max-pages 4194304 -O2 --wasm-stats build/aot.json -o build/aot-out.wasm
 ```
@@ -49,7 +49,7 @@ python3 selfhost/wasm-jobs/check.py --pipeline --outline --bundled-host --no-cac
   build/bin/goosew build/compact.wasm build/vcompact.wasm build/compact-checks.json
 ```
 
-Use `--runner PATH` on the last command to check a different wtime-aot host. The check compares diagnostics, program output files and the compiler's own bytes across native, wtime-aot and V8.
+Use `--runner PATH` on the last command to check a different native Wasm64 host. The check compares diagnostics, program output files and the compiler's own bytes across native, the Wasm64 host and V8.
 
 ## Transferring compiler tables
 
@@ -79,7 +79,7 @@ Build with `--pipeline`, then use `--jobs auto` (scales Wasmtime AOT builds to `
 
 ```sh
 python3 selfhost/wasm-jobs/build.py --pipeline --outline --bundled-host --worker-arrays --slim -o build/pipeline.wasm
-host/wtime-aot/target/release/goose-wtime-aot --threads 16 --memory-limit-mib 262144 \
+host/rust/target/release/goose-wasmtime --threads 16 \
   build/pipeline.wasm -- selfhost/main.goose --stdlib stdlib --jobs auto \
   --wasm-memory64 --wasm-max-pages 4194304 -O2 --wasm-stats build/pipeline.json -o build/pipeline-out.wasm
 cmp build/aot-out.wasm build/pipeline-out.wasm

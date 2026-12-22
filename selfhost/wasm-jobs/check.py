@@ -77,10 +77,9 @@ def check(native, aot_guest, v8_guest, tmp, pipeline=False, outline=False,
           runner=None, cache=True, bundled_host=False, worker_arrays=False):
     stage_sources(tmp, pipeline=pipeline)
     (tmp / "message.txt").write_text("worker input\n")
-    aot = [runner or ROOT / "host/wtime-aot/target/release/goose-wtime-aot",
-           "--memory-limit-mib", "262144"]
+    aot = [runner or ROOT / "host/rust/target/release/goose-wasmtime"]
     if cache:
-        aot.extend(["--cache", tmp / "test.cache"])
+        aot.extend(["--cache", tmp / "test.cwasm"])
     hosts = {"aot": (aot, aot_guest),
              "v8": (["node", ROOT / "scripts/run_wasm.mjs"], v8_guest)}
     report = {}
@@ -175,7 +174,7 @@ if __name__ == "__main__":
     cli.add_argument("--bundled-host", action="store_true", help="use the bundled host contract for the compiler")
     cli.add_argument("--worker-arrays", action="store_true", help="check guests built with --worker-arrays")
     cli.add_argument("--outline", action="store_true", help="check guests built with --outline")
-    cli.add_argument("--runner", type=Path, help="path to a different goose-wtime-aot executable")
+    cli.add_argument("--runner", type=Path, help="path to a native Wasm64 runner executable")
     cli.add_argument("--no-cache", action="store_true", help="translate the compiler on every invocation")
     cli.add_argument("paths", type=Path, nargs=4, metavar="PATH")
     args = cli.parse_args()

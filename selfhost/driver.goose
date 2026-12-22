@@ -1149,31 +1149,33 @@ fn driver_quote_exec(command: u8[>..]&, binary: const u8[:], win: bool) {
         driver_quote(command, binary);
     }
 }
-fn driver_append_wtime_aot_inc_cache(command: u8[>..]&, cache_dir: const u8[:], win: bool) {
-    if cache_dir.len == 0 { return; }
-    var inc_dir: u8[>..] = [];
-    inc_dir.append(cache_dir);
-    if cache_dir[cache_dir.len - 1] != '/' && (!win || cache_dir[cache_dir.len - 1] != '\\') {
-        inc_dir.push('/');
-    }
-    inc_dir.append("wtime-aot-inc");
-    command.append(" --inc-cache ");
-    driver_quote(command, inc_dir, win);
+fn driver_find_wtime_aot(out: u8[>..]&, win: bool) -> bool {
+    let name: const u8[:] = if win { "wtime-aot.exe" } else { "wtime-aot" };
+    let rel: const u8[:] = if win { "../wtime/build/wtime-aot.exe" } else { "../wtime/build/wtime-aot" };
+    return driver_find_tool(out, "WTIME_AOT_BIN", name, rel, win);
 }
-fn driver_try_runner(command: u8[>..]&, kind: i64, wasm_out: const u8[:], cache_dir: const u8[:], win: bool) -> bool {
+fn driver_find_wtime_goose(out: u8[>..]&, win: bool) -> bool {
+    let name: const u8[:] = if win { "wtime-goose.exe" } else { "wtime-goose" };
+    let rel: const u8[:] = if win { "../wtime/build/wtime-goose.exe" } else { "../wtime/build/wtime-goose.host.elf" };
+    if driver_find_tool(out, "WTIME_GOOSE_BIN", name, rel, win) { return true; }
+    if !win && driver_find_tool(out, "", "wtime-goose.elf", "../wtime/build/wtime-goose.elf", false) { return true; }
+    return false;
+}
+fn driver_aot_append_flags(command: u8[>..]&, target: i64, optimization: i64, jobs: i64) {
+    if target == 3 { command.append(" --backend aarch64 "); } else { command.append(" --backend x64 "); }
+    if optimization == 0 && target == 2 { command.append("--baseline "); }
+    else if optimization == 1 { command.append("--opt-size "); }
+    if jobs > 0 { command.append("--jobs "); command.format(jobs); command.push(' '); }
+}
+fn driver_try_runner(command: u8[>..]&, kind: i64, wasm_out: const u8[:], win: bool) -> bool {
     var tool: u8[>..] = [];
     if kind == 1 || kind == 2 {
         if !driver_find_tool(tool, "", "goose-wasmtime", "host/rust/target/release/goose-wasmtime", win) { return false; }
         driver_quote(command, tool, win);
         if kind == 2 { command.append(" --fast-jit"); }
-    } else if kind == 3 || kind == 4 {
-        if !driver_find_tool(tool, "", "goose-wtime-aot", "host/wtime-aot/target/release/goose-wtime-aot", win) { return false; }
-        driver_quote(command, tool, win);
-        if kind == 4 { command.append(" --fast"); }
-        else { driver_append_wtime_aot_inc_cache(command, cache_dir, win); }
     } else if kind == 5 {
-        if !driver_find_tool(tool, "", "goose-wtime", "host/wtime/target/release/goose-wtime", win) { return false; }
-        driver_quote(command, tool, win); command.append(" --execution register");
+        if !driver_find_wtime_goose(tool, win) { return false; }
+        driver_quote(command, tool, win);
     } else {
         if !driver_find_tool(tool, "", "run_wasm.mjs", "scripts/run_wasm.mjs", win) { return false; }
         driver_quote(command, "node", win); command.push(' '); driver_quote(command, tool, win);
@@ -1181,13 +1183,69 @@ fn driver_try_runner(command: u8[>..]&, kind: i64, wasm_out: const u8[:], cache_
     command.push(' '); driver_quote(command, wasm_out, win);
     return true;
 }
+fn driver_run_wasm_aot(o: const DriverOptions&, wasm_out: const u8[:], cache_dir: const u8[:], fast: bool, win: bool) -> i64 {
+    var aot_bin: u8[>..] = [];
+    if !driver_find_wtime_aot(aot_bin, win) { return -1; }
+    var tmp_elf: u8[>..] = [];
+    tmp_elf.append(wasm_out);
+    tmp_elf.append(if win { ".aot.exe" } else { ".aot.bin" });
+    var aot_cache_dir: u8[>..] = [];
+    var cached_elf: u8[>..] = [];
+    var can_cache = false;
+    if cache_dir.len > 0 {
+        var wasm_bytes: u8[>..] = [];
+        var bin_bytes: u8[>..] = [];
+        if read_file(wasm_out, wasm_bytes) && wasm_bytes.len > 0 {
+            var bin_ok = read_file(aot_bin, bin_bytes) && bin_bytes.len > 0;
+            if !bin_ok {
+                var resolved_bin: u8[>..] = [];
+                if driver_find_in_path(resolved_bin, aot_bin, win) {
+                    bin_bytes.clear();
+                    bin_ok = read_file(resolved_bin, bin_bytes) && bin_bytes.len > 0;
+                }
+            }
+            if bin_ok {
+                var bin_hex: u8[>..] = []; cache_sponge_hex(bin_bytes, bin_hex);
+                let opt_tag: i64 = if fast { 0 } else { 2 };
+                driver_aot_cache_path(cache_dir, bin_hex, opt_tag, 20, wasm_bytes, win, aot_cache_dir, cached_elf);
+                can_cache = true;
+                if driver_has_file(cached_elf) && driver_aot_cache_copy(cached_elf, tmp_elf, true, win) {
+                    let rc = driver_run_aot(o, tmp_elf, win);
+                    delete_file(tmp_elf);
+                    return rc;
+                }
+            }
+        }
+    }
+    var cmd: u8[>..] = [];
+    driver_quote(cmd, aot_bin, win);
+    if fast { cmd.append(" --baseline "); } else { cmd.push(' '); }
+    if o.jobs > 0 { cmd.append("--jobs "); cmd.format(o.jobs); cmd.push(' '); }
+    driver_quote(cmd, wasm_out, win);
+    cmd.append(" -o ");
+    driver_quote(cmd, tmp_elf, win);
+    let bcode = driver_exec(cmd, win);
+    if bcode != 0 { delete_file(tmp_elf); return bcode; }
+    if can_cache {
+        make_dir(cache_dir);
+        if make_dir(aot_cache_dir) { driver_aot_cache_copy(tmp_elf, cached_elf, false, win); }
+    }
+    let rcode = driver_run_aot(o, tmp_elf, win);
+    delete_file(tmp_elf);
+    return rcode;
+}
 fn driver_run_wasm(o: const DriverOptions&, wasm_out: const u8[:], cache_dir: const u8[:], win: bool) -> i64 {
     var command: u8[>..] = [];
+    if o.runner == 3 || o.runner == 4 {
+        let rc = driver_run_wasm_aot(o, wasm_out, cache_dir, o.runner == 4, win);
+        if rc >= 0 { return rc; }
+        driver_error("wtime-aot not found for --runner wtime-aot|wtime-aot-fast; install wtime-aot, set WTIME_AOT_BIN, or place it on PATH");
+        return 1;
+    }
     if o.runner > 0 {
-        if !driver_try_runner(command, o.runner, wasm_out, cache_dir, win) {
+        if !driver_try_runner(command, o.runner, wasm_out, win) {
             if o.runner <= 2 { driver_error("goose-wasmtime not found for --runner wasmtime|winch; build host/rust or place goose-wasmtime on PATH"); }
-            else if o.runner <= 4 { driver_error("goose-wtime-aot not found for --runner wtime-aot|wtime-aot-fast; build host/wtime-aot or place goose-wtime-aot on PATH"); }
-            else if o.runner == 5 { driver_error("goose-wtime not found for --runner wtime; build host/wtime or place goose-wtime on PATH"); }
+            else if o.runner == 5 { driver_error("wtime-goose not found for --runner wtime; install wtime-goose, set WTIME_GOOSE_BIN, or place it on PATH"); }
             else { driver_error("scripts/run_wasm.mjs not found for --runner node"); }
             return 1;
         }
@@ -1198,7 +1256,12 @@ fn driver_run_wasm(o: const DriverOptions&, wasm_out: const u8[:], cache_dir: co
         } else {
             var found = false;
             for kind in [1, 3, 5, 6] {
-                if driver_try_runner(command, kind, wasm_out, cache_dir, win) { found = true; break; }
+                if kind == 3 {
+                    let rc = driver_run_wasm_aot(o, wasm_out, cache_dir, false, win);
+                    if rc >= 0 { return rc; }
+                    continue;
+                }
+                if driver_try_runner(command, kind, wasm_out, win) { found = true; break; }
             }
             if !found {
                 driver_error("no Wasm runner found for --run; set GOOSE_WASM_HOST, pass --runner, or pass --target c --run");
@@ -1208,7 +1271,6 @@ fn driver_run_wasm(o: const DriverOptions&, wasm_out: const u8[:], cache_dir: co
     }
     return driver_exec(command, win);
 }
-fn gp_wtime_aot_emit(arch: i64, opt_level: i64, jobs: i64, cache_dir: const u8[:], wasm: const u8[:], out_path: const u8[:]) -> i64 { return -1; }
 fn driver_aot_cache_copy(src: const u8[:], dst: const u8[:], make_exec: bool, win: bool) -> bool {
     if win {
         var bytes: u8[>..] = [];
@@ -1247,33 +1309,8 @@ fn driver_aot_build(o: const DriverOptions&, wasm_bytes_in: const u8[:], aot_was
         read_file(aot_wasm_path, loaded_wasm);
     }
     let wasm_bytes: const u8[:] = if wasm_bytes_in.len > 0 { wasm_bytes_in } else { loaded_wasm[..] };
-    // 1. Try in-process libgoose_wtime_aot (WtimeAotSession) unless WTIME_AOT_BIN is explicitly set.
-    var env_aot_bin: u8[>..] = [];
-    let has_env_bin = env("WTIME_AOT_BIN", env_aot_bin) && env_aot_bin.len > 0;
-    if !has_env_bin && wasm_bytes.len > 0 {
-        var ffi_dir: u8[>..] = []; var ffi_cached: u8[>..] = [];
-        let can_cache_ffi = cache_dir.len > 0 && !o.watch;
-        if can_cache_ffi {
-            driver_aot_cache_path(cache_dir, "ffi-v1:d318013e", o.optimization, o.target, wasm_bytes, win, ffi_dir, ffi_cached);
-            if driver_has_file(ffi_cached) && driver_aot_cache_copy(ffi_cached, output_path, true, win) {
-                if wasm_bytes_in.len == 0 && aot_wasm_path.len > 0 { delete_file(aot_wasm_path); }
-                return 0;
-            }
-        }
-        let arch: i64 = if o.target == 3 { 1 } else { 0 };
-        let ffi_rc = gp_wtime_aot_emit(arch, o.optimization, o.jobs, cache_dir, wasm_bytes, output_path);
-        if ffi_rc >= 0 {
-            if wasm_bytes_in.len == 0 && aot_wasm_path.len > 0 { delete_file(aot_wasm_path); }
-            if ffi_rc == 0 && can_cache_ffi {
-                make_dir(cache_dir);
-                if make_dir(ffi_dir) { driver_aot_cache_copy(output_path, ffi_cached, false, win); }
-            }
-            return ffi_rc;
-        }
-    }
-    // 2. Fallback to wtime-aot CLI subprocess (with content-addressed aot-elf cache).
     var aot_bin: u8[>..] = [];
-    if !driver_find_tool(aot_bin, "WTIME_AOT_BIN", "wtime-aot", "../wtime/tools/wtime-aot/target/release/wtime-aot", win) {
+    if !driver_find_wtime_aot(aot_bin, win) {
         if wasm_bytes_in.len == 0 && aot_wasm_path.len > 0 { delete_file(aot_wasm_path); }
         driver_error("wtime-aot not found; install wtime-aot, set WTIME_AOT_BIN, or place it beside goosew");
         return 1;
@@ -1307,8 +1344,7 @@ fn driver_aot_build(o: const DriverOptions&, wasm_bytes_in: const u8[:], aot_was
     }
     var aot_cmd: u8[>..] = [];
     driver_quote(aot_cmd, aot_bin, win);
-    if o.target == 3 { aot_cmd.append(" --backend aarch64 "); } else { aot_cmd.append(" --backend x64 "); }
-    if o.jobs > 0 { aot_cmd.append("--jobs "); aot_cmd.format(o.jobs); aot_cmd.push(' '); }
+    driver_aot_append_flags(aot_cmd, o.target, o.optimization, o.jobs);
     driver_quote(aot_cmd, aot_wasm_path, win);
     aot_cmd.append(" -o ");
     driver_quote(aot_cmd, output_path, win);
@@ -2061,6 +2097,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                 var native_ov_used = false;
                 var native_ov_aot = false;
                 var native_ov_out = NativeOverlapOut {};
+                var aot_ov_out: u8[>..] = [];
                 if seed_ws {
                     if check_program_types_into(p, ws_chk, false, ws_scope_parents, ws_scope_depths, ws_scope_functions, ws_pool_references) {
                         let lifetimes_started = clock_ns();
@@ -2087,8 +2124,13 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                         let orig_jobs = p.jobs;
                         var front_jobs = orig_jobs;
                         if !pure && p.coro.decls.len == 0 && !p.saw_inline_checkfree {
-                            let aot_probe = if is_aot && !cache_active { gp_wtime_aot_emit(-1, 0, 0, "", "", "") } else { 0 };
-                            let can_aot_prepare = (o.target == 2 && aot_probe >= 1) || (o.target == 3 && aot_probe >= 2);
+                            var aot_ov_bin: u8[>..] = [];
+                            var aot_ov_wasm: u8[>..] = [];
+                            let can_aot_prepare = is_aot && !cache_active && !win && driver_find_wtime_aot(aot_ov_bin, win);
+                            if can_aot_prepare {
+                                aot_ov_wasm.append(paths[output_start..output_end]); aot_ov_wasm.append(".goose.ov.wasm");
+                                aot_ov_out.append(paths[output_start..output_end]); aot_ov_out.append(".goose.ov.tmp");
+                            }
                             var back_jobs: i64 = 1;
                             if is_aot {
                                 back_jobs = if orig_jobs <= 2 { 1 } else { orig_jobs - 1 };
@@ -2101,7 +2143,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                             {
                                 let ov_ctx = NativeOverlapCtx {
                                     o: o, jobs: back_jobs, aot_jobs: aot_jobs, do_aot: can_aot_prepare,
-                                    cache_dir: paths[cache_start..cache_end],
+                                    aot_bin: aot_ov_bin[..], aot_wasm_path: aot_ov_wasm[..], aot_tmp_out: aot_ov_out[..],
                                     entry: p.entry, first_source: p.first_decl_source, node_extra_neg: p.node_extra_neg,
                                     any_linear_type: p.any_linear_type,
                                     has_optional_operand: p.has_optional_operand,
@@ -2130,7 +2172,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                             if ov_started {
                                 let ov_ok = gp_overlap_wait();
                                 if !ov_ok || !native_ov_out.validated {
-                                    if ov_ok && native_ov_out.aot_prepared { gp_wtime_aot_emit(-3, 0, 0, "", "", ""); }
+                                    if ov_ok && native_ov_out.aot_prepared { delete_file(aot_ov_out); }
                                     else { gp_overlap_drop_stashed(); }
                                     // Preserve exact serial diagnostic order: validate before reporting lifetime errors.
                                     p.diagnostics.clear(); p.messages.resize(msg0);
@@ -2147,7 +2189,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                                     native_ov_used = native_ov_out.valid && p.diagnostics.len == 0 && static_ok;
                                     native_ov_aot = native_ov_used && native_ov_out.aot_prepared;
                                     if !native_ov_used {
-                                        if native_ov_out.aot_prepared { gp_wtime_aot_emit(-3, 0, 0, "", "", ""); }
+                                        if native_ov_out.aot_prepared { delete_file(aot_ov_out); }
                                         else { gp_overlap_drop_stashed(); }
                                     }
                                 }
@@ -2252,14 +2294,14 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                 }
                 let generated = clock_ns();
                 if p.diagnostics.len > 0 {
-                    if native_ov_aot { gp_wtime_aot_emit(-3, 0, 0, "", "", ""); }
+                    if native_ov_aot { delete_file(aot_ov_out); }
                     else if native_ov_used { gp_overlap_drop_stashed(); }
                     driver_diagnostics(p, o); code = 1; break;
                 }
                 var c_path: u8[>..] = [];
                 if link_shared { c_path.append(paths[output_start..output_end]); c_path.append(".goose.c"); }
                 if !driver_outputs_distinct(p, paths[output_start..output_end], paths[stats_start..stats_end], paths[dependency_start..dependency_end], paths[header_start..header_end], paths[runtime_start..runtime_end], c_path, run_binary, aot_wasm_path) {
-                    if native_ov_aot { gp_wtime_aot_emit(-3, 0, 0, "", "", ""); }
+                    if native_ov_aot { delete_file(aot_ov_out); }
                     else if native_ov_used { gp_overlap_drop_stashed(); }
                     code = 1; break;
                 }
@@ -2303,8 +2345,10 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                     if scode != 0 { code = scode; break; }
                 } else if is_aot {
                     if native_ov_aot {
-                        let acode = gp_wtime_aot_emit(-3, 0, 0, "", "", paths[output_start..output_end]);
-                        if acode != 0 { code = acode; break; }
+                        if !rename_file(aot_ov_out, paths[output_start..output_end]) {
+                            delete_file(aot_ov_out);
+                            driver_error("cannot write output"); code = 1; break;
+                        }
                     } else {
                         let acode = driver_aot_build(o, output, aot_wasm_path, paths[output_start..output_end], paths[cache_start..cache_end], win);
                         if acode != 0 { code = acode; break; }
@@ -2426,7 +2470,9 @@ struct NativeOverlapCtx {
     jobs: i64,
     aot_jobs: i64,
     do_aot: bool,
-    cache_dir: const u8[:],
+    aot_bin: const u8[:],
+    aot_wasm_path: const u8[:],
+    aot_tmp_out: const u8[:],
     entry: i64, first_source: i64, node_extra_neg: i64,
     any_linear_type: bool,
     has_optional_operand: bool,
@@ -2475,7 +2521,9 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
     let h_any_linear_type = ctx.any_linear_type;
     let h_has_optional_operand = ctx.has_optional_operand;
     let h_has_unsafe_ref_cast = ctx.has_unsafe_ref_cast;
-    var cache_dir: u8[>..] = []; cache_dir.append(ctx.cache_dir);
+    var aot_bin: u8[>..] = []; aot_bin.append(ctx.aot_bin);
+    var aot_wasm_path: u8[>..] = []; aot_wasm_path.append(ctx.aot_wasm_path);
+    var aot_tmp_out: u8[>..] = []; aot_tmp_out.append(ctx.aot_tmp_out);
     var nodes: Node[>..] = []; nodes.append(ctx.nodes);
     var types: Type[>..] = []; types.append(ctx.types);
     var symbols: Symbol[>..] = []; symbols.append(ctx.symbols);
@@ -2547,11 +2595,26 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
     out.backend_ns = t2 - t1;
     out.wasm_len = bytes.len;
     if ok && do_aot {
-        let aot_mode: i64 = if o.target == 3 { -4 } else { -2 };
-        let prepared = gp_wtime_aot_emit(aot_mode, o.optimization, aot_jobs, cache_dir[..], bytes, "") == 0;
+        var prepared = false;
+        if write_file(aot_wasm_path, bytes) {
+            var aot_cmd: u8[>..] = [];
+            driver_quote(aot_cmd, aot_bin);
+            driver_aot_append_flags(aot_cmd, o.target, o.optimization, aot_jobs);
+            driver_quote(aot_cmd, aot_wasm_path);
+            aot_cmd.append(" -o ");
+            driver_quote(aot_cmd, aot_tmp_out);
+            aot_cmd.append(" >/dev/null 2>&1");
+            let rc = driver_exec(aot_cmd, false);
+            delete_file(aot_wasm_path);
+            if rc == 0 {
+                prepared = true;
+            } else {
+                delete_file(aot_tmp_out);
+            }
+        }
         out.aot_ns = clock_ns() - t2;
         out.aot_prepared = prepared;
-        out.valid = prepared;
+        out.valid = if prepared { true } else { gp_overlap_stash_bytes(bytes[..]) };
     } else if ok {
         out.aot_prepared = false;
         out.valid = gp_overlap_stash_bytes(bytes[..]);

@@ -21,7 +21,7 @@ import run_wtime_aot as wtime_aot_runner
 CATALOG = ROOT / "examples/manifest.json"
 BACKENDS = ("direct", "native")
 ENGINES = ("v8", "wasmtime", "wtime-aot", "wtime-aot-x64")
-WTIME_AOT_BACKENDS = {"wtime-aot": "rust", "wtime-aot-x64": "x64"}
+WTIME_AOT_BACKENDS = {"wtime-aot": "x64", "wtime-aot-x64": "x64"}
 ENGINE_LABELS = {
     "v8": "Direct / V8",
     "wasmtime": "Direct / Wasmtime",
@@ -185,7 +185,6 @@ def main():
     parser.add_argument("--wtime-aot", type=Path, default=None, help="optional path to wtime-aot binary")
     parser.add_argument("--wtime-aot-cache", type=Path, default=None, help="cache directory for wtime-aot builds")
     parser.add_argument("--wtime-aot-target-cpu", default="native")
-    parser.add_argument("--wtime-aot-toolchain", default=None)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "build/example-benchmarks")
     args = parser.parse_args()
     names = {e["name"] for e in manifest["examples"]}
@@ -263,7 +262,6 @@ def main():
                     cache_dir=aot_cache,
                     wtime_aot=args.wtime_aot,
                     target_cpu=args.wtime_aot_target_cpu,
-                    toolchain=args.wtime_aot_toolchain,
                 )
                 aot_binaries[key] = aot_bin
                 report["aot_builds"].append({

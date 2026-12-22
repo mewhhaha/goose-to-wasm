@@ -2525,6 +2525,8 @@ class IncrementalCache(unittest.TestCase):
             'while [ $# -gt 0 ]; do\n'
             '  case "$1" in\n'
             '    --backend) backend="$2"; shift 2 ;;\n'
+            '    --jobs) shift 2 ;;\n'
+            '    --baseline|--opt-size) shift 1 ;;\n'
             '    -o) out_file="$2"; shift 2 ;;\n'
             '    *) in_file="$1"; shift 1 ;;\n'
             '  esac\n'
@@ -2594,19 +2596,23 @@ class IncrementalCache(unittest.TestCase):
         self.assertEqual(r5.returncode, 0, r5.stderr)
         self.assertEqual(len(log_file.read_text().strip().splitlines()), 3)
 
-    def test_in_process_wtime_aot_ffi_elf_and_cache(self):
-        """In-process libgoose_wtime_aot.so emits executable x64 (-O0/-O2) and AArch64 ELFs with x64-inc caching."""
-        lib = ROOT / "host/wtime-aot-ffi/target/release/libgoose_wtime_aot.so"
-        if not lib.is_file():
-            self.skipTest("host/wtime-aot-ffi/target/release/libgoose_wtime_aot.so not built")
-        src = self.work / "ffi_aot.goose"
+    def test_wtime_aot_elf_opt_levels_and_cache(self):
+        """wtime-aot emits executable x64 (-O0/--baseline, -O1/--opt-size, -O2) and AArch64 ELFs with aot-elf caching."""
+        aot_bin = (
+            Path(os.environ["WTIME_AOT_BIN"]) if os.environ.get("WTIME_AOT_BIN")
+            else (Path(shutil.which("wtime-aot")) if shutil.which("wtime-aot")
+                  else ROOT.parent / "wtime/build/wtime-aot")
+        )
+        if not aot_bin.is_file():
+            self.skipTest("wtime-aot binary not installed")
+        src = self.work / "aot_opt.goose"
         src.write_text("fn helper(x: i64) -> i64 { return x * 2; }\nfn main() { print(helper(21)); }\n")
-        cdir = self.work / "ffi_cache"
-        env = {k: v for k, v in os.environ.items() if k != "WTIME_AOT_BIN"}
-        env["GOOSEW_WTIME_AOT_LIB"] = str(lib)
+        cdir = self.work / "aot_cache"
+        env = dict(os.environ)
+        env["WTIME_AOT_BIN"] = str(aot_bin)
 
-        for opt in ("-O0", "-O2"):
-            out = self.work / f"ffi_x64_{opt[1:]}"
+        for opt in ("-O0", "-O1", "-O2"):
+            out = self.work / f"aot_x64_{opt[1:]}"
             r = subprocess.run(
                 [COMPILER, str(src), "--stdlib", STDLIB, "--target", "aot-x64", opt,
                  "--cache-dir", str(cdir), "-o", str(out)],
@@ -2617,9 +2623,9 @@ class IncrementalCache(unittest.TestCase):
             run_out = subprocess.check_output([str(out)], stdin=subprocess.DEVNULL, text=True)
             self.assertEqual(run_out.strip(), "42")
 
-        # Edit 1 function and rebuild with warm x64-inc cache.
+        # Edit 1 function and rebuild with warm cache directory.
         src.write_text("fn helper(x: i64) -> i64 { return x * 3; }\nfn main() { print(helper(21)); }\n")
-        out_ed = self.work / "ffi_x64_ed"
+        out_ed = self.work / "aot_x64_ed"
         r_ed = subprocess.run(
             [COMPILER, str(src), "--stdlib", STDLIB, "--target", "aot-x64", "-O2",
              "--cache-dir", str(cdir), "-o", str(out_ed)],
@@ -2627,10 +2633,10 @@ class IncrementalCache(unittest.TestCase):
         )
         self.assertEqual(r_ed.returncode, 0, r_ed.stderr)
         self.assertEqual(subprocess.check_output([str(out_ed)], stdin=subprocess.DEVNULL, text=True).strip(), "63")
-        self.assertTrue((cdir / "wtime-aot" / "x64-inc").is_dir())
+        self.assertTrue((cdir / "aot-elf").is_dir())
 
         # Cross-compile AArch64 ELF64 header check.
-        arm_out = self.work / "ffi_a64"
+        arm_out = self.work / "aot_a64"
         r_arm = subprocess.run(
             [COMPILER, str(src), "--stdlib", STDLIB, "--target", "aot-aarch64", "-O0", "-o", str(arm_out)],
             capture_output=True, text=True, env=env, stdin=subprocess.DEVNULL,

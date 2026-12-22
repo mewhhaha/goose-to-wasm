@@ -164,7 +164,7 @@ Each Goose worker has its own Wasm instance and private linear memory. Workers c
 ## Documentation
 
 - [Command line and project files](docs/GUIDE.md) · [Language support](docs/FEATURES.md) · [Wasm target and host ABI](docs/TARGET.md)
-- [Web host](host/web/README.md) · [Browser standard library](stdlib-web/README.md) · [Wasmtime](host/rust/README.md) · [wtime-aot](host/wtime-aot/README.md) · [wtime interpreter](host/wtime/README.md)
+- [Web host](host/web/README.md) · [Browser standard library](stdlib-web/README.md) · [Wasmtime](host/rust/README.md) · [wtime (Goose Edition)](https://github.com/mewhhaha/wtime)
 - [Compiler and bootstrap](selfhost/README.md) · [Testing](tests/README.md) · [Benchmark methods](bench/README.md)
 - [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md)
 

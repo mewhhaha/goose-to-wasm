@@ -40,7 +40,7 @@ node scripts/run_wasm.mjs --threads 1 jobs.wasm
 node scripts/run_wasm.mjs --threads 4 jobs.wasm
 ```
 
-Both print `sum=338350`. The host sets the value returned by `hardware_threads()`. The [wtime-aot](../host/wtime-aot/README.md), [wtime](../host/wtime/README.md) and [Wasmtime](../host/rust/README.md) hosts accept the same `--threads 4 jobs.wasm` arguments.
+Both print `sum=338350`. The host sets the value returned by `hardware_threads()`. The [Wasmtime](../host/rust/README.md) host accepts the same `--threads 4 jobs.wasm` arguments.
 
 In a browser, serve the module and `host/web/` from the same HTTP origin and run this as a JavaScript module.
 

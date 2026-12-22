@@ -14,8 +14,6 @@ ROOT = Path(__file__).resolve().parents[1]
 COMPILER = Path(os.environ.get("GOOSE_COMPILER", ROOT / "build/bin/goosew"))
 STDLIB = ROOT / "stdlib"
 WASMTIME = ROOT / "host/rust/target/release/goose-wasmtime"
-WTIME_AOT = ROOT / "host/wtime-aot/target/release/goose-wtime-aot"
-WTIME = ROOT / "host/wtime/target/release/goose-wtime"
 RUN_WASM_JS = ROOT / "scripts/run_wasm.mjs"
 
 
@@ -55,10 +53,6 @@ def available_hosts() -> list[tuple[str, list[str]]]:
     hosts: list[tuple[str, list[str]]] = []
     if WASMTIME.is_file():
         hosts.append(("wasmtime", [str(WASMTIME)]))
-    if WTIME_AOT.is_file():
-        hosts.append(("wtime-aot", [str(WTIME_AOT)]))
-    if WTIME.is_file():
-        hosts.append(("wtime", [str(WTIME)]))
     if shutil.which("node"):
         hosts.append(("node", ["node", str(RUN_WASM_JS)]))
     return hosts

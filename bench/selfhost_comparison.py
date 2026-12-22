@@ -238,18 +238,16 @@ def measure(args):
         import run_wtime_aot as wtime_aot_runner
         aot_bin, aot_build_ns = wtime_aot_runner.prepare_binary(
             wasm,
-            backend="rust",
+            backend="x64",
             cache_dir=stage / "wtime-aot-cache",
             wtime_aot=getattr(args, "wtime_aot", None),
             target_cpu=getattr(args, "wtime_aot_target_cpu", "native"),
-            toolchain=getattr(args, "wtime_aot_toolchain", None),
         )
         aot_report = {
             **wtime_aot_runner.wtime_aot_identity(
                 getattr(args, "wtime_aot", None),
-                backend="rust",
+                backend="x64",
                 target_cpu=getattr(args, "wtime_aot_target_cpu", "native"),
-                toolchain=getattr(args, "wtime_aot_toolchain", None),
             ),
             "compiled_binary": identity(aot_bin),
             "compile_ns": aot_build_ns,
@@ -365,7 +363,6 @@ def main():
     command.add_argument("--engines", nargs="+", choices=ALL_ENGINES, default=list(ENGINES))
     command.add_argument("--wtime-aot", type=Path, default=None, help="optional path to wtime-aot binary")
     command.add_argument("--wtime-aot-target-cpu", default="native")
-    command.add_argument("--wtime-aot-toolchain", default=None)
     preparation_options(command)
     command.set_defaults(action=measure)
     args = parser.parse_args()

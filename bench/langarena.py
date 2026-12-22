@@ -325,15 +325,13 @@ def engine_command(args, artifact, engine, timing_path=None):
     if engine == "v8":
         command = [args.node, ROOT / "scripts" / "run_wasm.mjs", artifact]
     elif engine in ("wtime-aot", "wtime-aot-x64"):
-        aot_backend = "x64" if engine == "wtime-aot-x64" else "rust"
+        aot_backend = "x64"
         cache_dir = getattr(args, "wtime_aot_cache", None) or (args.output_dir / "wtime-aot-cache")
         command = [sys.executable, ROOT / "scripts" / "run_wtime_aot.py", artifact,
                    "--backend", aot_backend, "--cache", cache_dir,
                    "--target-cpu", getattr(args, "wtime_aot_target_cpu", "native")]
         if getattr(args, "wtime_aot", None):
             command += ["--wtime-aot", args.wtime_aot]
-        if getattr(args, "wtime_aot_toolchain", None):
-            command += ["--toolchain", args.wtime_aot_toolchain]
     else:
         command = [sys.executable, ROOT / "scripts" / "run_wasmtime.py", artifact]
     if timing_path is not None:
@@ -684,7 +682,6 @@ def main():
     parser.add_argument("--wtime-aot", type=Path, default=None, help="optional path to wtime-aot binary")
     parser.add_argument("--wtime-aot-cache", type=Path, default=None, help="cache directory for wtime-aot builds")
     parser.add_argument("--wtime-aot-target-cpu", default="native")
-    parser.add_argument("--wtime-aot-toolchain", default=None)
     parser.add_argument("--profiles", nargs="+", choices=("test", "run"))
     parser.add_argument("--compile-samples", type=int)
     parser.add_argument("--runtime-samples", type=int)

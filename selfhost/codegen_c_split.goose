@@ -45,7 +45,6 @@ root struct CcSplitUnitState {
     has_sha: bool = false,
     has_watch: bool = false,
     has_daemon: bool = false,
-    has_wtime_aot: bool = false,
     has_gloc: bool = false,
 }
 
@@ -412,7 +411,7 @@ fn cc_split_unit_reset(st: CcSplitUnitState&) {
     st.has_relative = false; st.has_pools = false;
     st.has_slice_pool = false; st.has_images = false; st.has_runs = false;
     st.has_cpool = false; st.has_editor = false; st.has_sha = false;
-    st.has_watch = false; st.has_daemon = false; st.has_wtime_aot = false; st.has_gloc = false;
+    st.has_watch = false; st.has_daemon = false; st.has_gloc = false;
 }
 
 inline fn cc_split_reset_locals(st: CcSplitUnitState&) {
@@ -693,7 +692,7 @@ fn cc_split_rewrite(p: Program&, tbl: const CcSplitTable&, st: CcSplitUnitState&
             }
         }
 
-        // 7. g_cpool_thunk_<nid>, g_cpool_*, g_editor_tool, g_export*, g_ext_*, g_sha256_blocks, g_slice_pool_*, g_watch_events, g_wtime_aot_emit
+        // 7. g_cpool_thunk_<nid>, g_cpool_*, g_editor_tool, g_export*, g_ext_*, g_sha256_blocks, g_slice_pool_*, g_watch_events
         if c2 == 'c' {
             if cc_split_match(buf, p2, to, "cpool_thunk_") {
                 var end_d: i64 = 0;
@@ -764,7 +763,6 @@ fn cc_split_rewrite(p: Program&, tbl: const CcSplitTable&, st: CcSplitUnitState&
             if cc_split_match(buf, p2, to, "slice_pool_") { st.has_slice_pool = true; st.has_gloc = true; i++; continue; }
         } else if c2 == 'w' {
             if cc_split_match(buf, p2, to, "watch_events(") || cc_split_match(buf, p2, to, "watch_write_spliced(") || cc_split_match(buf, p2, to, "watch_daemon_check(") || cc_split_match(buf, p2, to, "watch_output_matches(") { st.has_watch = true; i++; continue; }
-            if cc_split_match(buf, p2, to, "wtime_aot_emit(") { st.has_wtime_aot = true; i++; continue; }
         }
 
         // 8. All 15 demanded type helpers: <prefix><tid>

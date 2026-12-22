@@ -76,7 +76,7 @@ Each process compiled the same frozen `aeb051c` source tree to Wasm64 at `-O2` (
 
 ![Full compiler rebuilds in fresh processes, with and without cached engine code](charts/self_compile.svg)
 
-Bars show medians of eight runs. The black line spans the fastest and slowest runs. Only the cached run reuses engine machine code. [`v2026.6-4` reference runs](results/2026-12-14/v2026.6-4/README.md#reference-runs-80-fresh-builds-8-rounds--10-modes) · [Earlier `v2026.6-3` runs](results/2026-12-13/frame-dispatch/README.md#reference-runs) · [Memory limits](../host/wtime-aot/README.md#rebuild-the-compiler-inside-wtime-aot)
+Bars show medians of eight runs. The black line spans the fastest and slowest runs. Only the cached run reuses engine machine code. [`v2026.6-4` reference runs](results/2026-12-14/v2026.6-4/README.md#reference-runs-80-fresh-builds-8-rounds--10-modes) · [Earlier `v2026.6-3` runs](results/2026-12-13/frame-dispatch/README.md#reference-runs)
 
 ### Cold startup on wtime-aot
 

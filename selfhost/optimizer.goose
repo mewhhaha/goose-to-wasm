@@ -1441,7 +1441,6 @@ fn opt_is_parallel_hook(p: Program&, symbol: i64) -> bool {
            same_bytes(name, "gp_watch_daemon_check") || same_bytes(name, "gp_watch_output_matches") ||
            same_bytes(name, "gp_daemon_client") || same_bytes(name, "gp_daemon_serve_next") || same_bytes(name, "gp_daemon_serve_finish") ||
            same_bytes(name, "gp_publish_island_cache") ||
-           same_bytes(name, "gp_wtime_aot_emit") ||
            same_bytes(name, "gp_parse_dispatch") || same_bytes(name, "gp_parse_spmd_dispatch") ||
            same_bytes(name, "gp_wasm_dispatch") || same_bytes(name, "gp_cgen_dispatch") ||
            same_bytes(name, "gp_opt_collect_dispatch") || same_bytes(name, "gp_opt_body_dispatch") ||

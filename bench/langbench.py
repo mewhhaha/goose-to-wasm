@@ -301,7 +301,7 @@ def trial(args) -> int:
         import run_wtime_aot as wtime_aot_runner
         for cell in selected_cells:
             if cell in OPTIONAL_WTIME_AOT_CELLS and cell in artifacts:
-                aot_backend = "x64" if cell.endswith("-x64") else "rust"
+                aot_backend = "x64"
                 aot_bin, _ = wtime_aot_runner.prepare_binary(
                     artifacts[cell],
                     backend=aot_backend,
@@ -388,7 +388,7 @@ def main() -> int:
     parser.add_argument("--stdlib", type=Path, default=ROOT / "build/bin/stdlib")
     parser.add_argument("--upstream-goose", type=Path, required=True)
     parser.add_argument("--upstream-stdlib", type=Path, required=True)
-    parser.add_argument("--with-wtime-aot", action="store_true", help="include goose-wasm-wtime-aot (--backend rust) cell")
+    parser.add_argument("--with-wtime-aot", action="store_true", help="include goose-wasm-wtime-aot (--backend x64) cell")
     parser.add_argument("--with-wtime-aot-x64", action="store_true", help="include goose-wasm-wtime-aot-x64 (--backend x64) cell")
     parser.add_argument("--wtime-aot", type=Path, default=None, help="optional path to wtime-aot binary")
     args = parser.parse_args()

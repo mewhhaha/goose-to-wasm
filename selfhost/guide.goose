@@ -169,7 +169,7 @@ fn guide_section_cli() {
     write_stdout("goosew src/lib.goose --header app.h -O2 -o app.c\n");
     write_stdout("goosew src/lib.goose --shared -O2 -o libapp.so\n");
     write_stdout("```\n\n");
-    write_stdout("- **Fast Wasm execution (`--runner`):** `goosew app.goose --run --runner winch|wtime-aot|wtime-aot-fast|wtime|wasmtime|node`, or run directly with `goose-wasmtime --fast-jit`, `goose-wtime-aot [--fast] [--cache PATH]`, `goose-wtime`, or `node scripts/run_wasm.mjs`.\n");
+    write_stdout("- **Fast Wasm execution (`--runner`):** `goosew app.goose --run --runner winch|wtime-aot|wtime-aot-fast|wtime|wasmtime|node`, or run directly with `goose-wasmtime --fast-jit`, `wtime-aot [--baseline]`, `wtime-goose`, or `node scripts/run_wasm.mjs`.\n");
     write_stdout("- **Useful flags:** `--stdlib DIR`, `--library`, `--reachable-program`, `--debug` (line-numbered range/overflow/tag checks), `--wasm-stats FILE`, `--color auto|always|never`, `--version`, `goosew guide <topic>`.\n");
 }
 

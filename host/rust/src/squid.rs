@@ -1,6 +1,6 @@
 //! `squid-lang` (`env.squid_*`) and math (`env.gs_*` / libm) host imports for
-//! `goose-wasmtime`, mirroring `host/wtime` for fast Cranelift/Winch JIT
-//! execution and `.cwasm` caching of `squid-lang` compiled directly to Wasm64.
+//! `goose-wasmtime`, enabling fast Cranelift/Winch JIT execution and `.cwasm`
+//! caching of `squid-lang` compiled directly to Wasm64.
 
 use std::collections::HashMap;
 use std::ffi::OsStr;

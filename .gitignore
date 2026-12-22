@@ -8,8 +8,5 @@ __pycache__/
 *.cwasm
 .DS_Store
 /host/rust/target/
-/host/wtime/target/
-/host/wtime-aot/target/
-/host/wtime-aot-ffi/target/
 /.claude/worktrees/
 .goosew-cache/

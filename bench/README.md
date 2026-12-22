@@ -83,8 +83,8 @@ python3 bench/benchmark.py --workloads integer_mod \
   --engines v8 wasmtime wtime-aot \
   --goose build/bin/goosew --cc gcc --node node
 
-# Run a single Wasm module directly through wtime-aot (`--backend rust` or `--backend x64`).
-python3 scripts/run_wtime_aot.py path/to/program.wasm --backend rust --timing-json timing.json
+# Run a single Wasm module directly through wtime-aot (`--backend x64`, `--backend aarch64`, or `--backend c`).
+python3 scripts/run_wtime_aot.py path/to/program.wasm --backend x64 --timing-json timing.json
 ```
 
 `--kernel-warmups` controls the untimed executions inside each process;

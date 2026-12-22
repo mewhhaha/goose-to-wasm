@@ -13,7 +13,6 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 STDLIB = ROOT / "stdlib"
 RUST_HOST = ROOT / "host/rust/target/release/goose-wasmtime"
-WTIME_AOT_HOST = ROOT / "host/wtime-aot/target/release/goose-wtime-aot"
 NODE_RUNNER = ROOT / "scripts/run_wasm.mjs"
 PY_WASMTIME = ROOT / "scripts/run_wasmtime.py"
 
@@ -73,8 +72,6 @@ def run_on_engine(engine: str, wasm_path: Path, extra_args: list[str] | None = N
     tail = ["--", *extra_args] if extra_args else []
     if engine == "wasmtime":
         cmd = [str(RUST_HOST), str(wasm_path), "--no-cache", *tail]
-    elif engine == "wtime-aot":
-        cmd = [str(WTIME_AOT_HOST), str(wasm_path), *tail]
     elif engine == "v8":
         cmd = ["node", str(NODE_RUNNER), str(wasm_path), *tail]
     elif engine == "py-wasmtime":
@@ -318,8 +315,6 @@ class WasmSparseStacksTests(unittest.TestCase):
         engines = ["v8"]
         if RUST_HOST.is_file():
             engines.append("wasmtime")
-        if WTIME_AOT_HOST.is_file():
-            engines.append("wtime-aot")
         if find_wasmtime_python() is not None:
             engines.append("py-wasmtime")
 
@@ -365,7 +360,7 @@ class WasmSparseStacksTests(unittest.TestCase):
             ["--wasm-memory64", "--wasm-sparse-stacks", "--wasm-stack-reserve", "256K"],
         )
         self.assertEqual(r.returncode, 0, r.stderr)
-        for eng in [e for e, ok in [("v8", True), ("wasmtime", RUST_HOST.is_file()), ("wtime-aot", WTIME_AOT_HOST.is_file())] if ok]:
+        for eng in [e for e, ok in [("v8", True), ("wasmtime", RUST_HOST.is_file())] if ok]:
             run = run_on_engine(eng, wasm)
             self.assertNotEqual(run.returncode, 0, f"expected overflow trap on {eng}")
             self.assertIn("data stack overflow", run.stderr)
@@ -397,7 +392,7 @@ class WasmSparseStacksTests(unittest.TestCase):
             COMPILER, src, wasm, ["--wasm-memory64", "--wasm-sparse-stacks", "--wasm-stack-reserve", "16M"]
         )
         self.assertEqual(r.returncode, 0, r.stderr)
-        for eng in [e for e, ok in [("v8", True), ("wasmtime", RUST_HOST.is_file()), ("wtime-aot", WTIME_AOT_HOST.is_file())] if ok]:
+        for eng in [e for e, ok in [("v8", True), ("wasmtime", RUST_HOST.is_file())] if ok]:
             run = run_on_engine(eng, wasm)
             self.assertEqual(run.returncode, 0, f"{eng}: {run.stderr}")
             self.assertEqual(run.stdout.strip(), "6 45")
@@ -418,8 +413,6 @@ class WasmSparseStacksTests(unittest.TestCase):
         hosts = []
         if RUST_HOST.is_file():
             hosts.append("wasmtime")
-        if WTIME_AOT_HOST.is_file():
-            hosts.append("wtime-aot")
         if find_wasmtime_python() is not None:
             hosts.append("py-wasmtime")
         self.assertTrue(hosts, "need at least one native Wasm64 host")
@@ -519,8 +512,6 @@ fn main() {
         hosts = []
         if RUST_HOST.is_file():
             hosts.append("wasmtime")
-        if WTIME_AOT_HOST.is_file():
-            hosts.append("wtime-aot")
         if find_wasmtime_python() is not None:
             hosts.append("py-wasmtime")
         self.assertTrue(hosts)
@@ -588,8 +579,6 @@ fn main() {
         engines = ["v8"]
         if RUST_HOST.is_file():
             engines.append("wasmtime")
-        if WTIME_AOT_HOST.is_file():
-            engines.append("wtime-aot")
         if find_wasmtime_python() is not None:
             engines.append("py-wasmtime")
 

@@ -1,5 +1,5 @@
-//! Runtime-agnostic multi-instance thread & message-queue coordinator shared by
-//! `goose-wasmtime`, `goose-wtime-aot`, and safe-Rust `goose-wtime`.
+//! Runtime-agnostic multi-instance thread & message-queue coordinator used by
+//! `goose-wasmtime`.
 //!
 //! Each spawned Goose worker runs in its own OS thread with its own Wasm `Store`
 //! and private linear memory, sharing only typed byte queues and thread handles

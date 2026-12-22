@@ -2,6 +2,7 @@
 """The compiler refuses outputs that would replace a source or another output, reads its size options, and runs as a Wasm module."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -2970,12 +2971,22 @@ class AotAndRunnerCliTests(unittest.TestCase):
         self.assertIn("wtime-aot", bad_r.stderr)
 
     def test_runner_modes_with_wasm_direct(self):
+        wtime_aot = (
+            Path(os.environ["WTIME_AOT_BIN"]) if os.environ.get("WTIME_AOT_BIN")
+            else (Path(shutil.which("wtime-aot")) if shutil.which("wtime-aot")
+                  else ROOT.parent / "wtime/build/wtime-aot")
+        )
+        wtime_goose = (
+            Path(os.environ["WTIME_GOOSE_BIN"]) if os.environ.get("WTIME_GOOSE_BIN")
+            else (Path(shutil.which("wtime-goose")) if shutil.which("wtime-goose")
+                  else ROOT.parent / "wtime/build/wtime-goose.host.elf")
+        )
         available = [
             ("winch", ROOT / "host/rust/target/release/goose-wasmtime"),
             ("wasmtime", ROOT / "host/rust/target/release/goose-wasmtime"),
-            ("wtime-aot", ROOT / "host/wtime-aot/target/release/goose-wtime-aot"),
-            ("wtime-aot-fast", ROOT / "host/wtime-aot/target/release/goose-wtime-aot"),
-            ("wtime", ROOT / "host/wtime/target/release/goose-wtime"),
+            ("wtime-aot", wtime_aot),
+            ("wtime-aot-fast", wtime_aot),
+            ("wtime", wtime_goose),
         ]
         for mode, binary in available:
             if not binary.is_file():
@@ -3011,15 +3022,24 @@ class AotAndRunnerCliTests(unittest.TestCase):
         self.assertEqual((res_node.returncode, res_node.stdout.strip()), (0, "385"), res_node.stderr)
 
     def test_aot_x64_and_aarch64_targets(self):
-        aot_bin = ROOT.parent / "wtime/tools/wtime-aot/target/release/wtime-aot"
-        if not aot_bin.is_file() and not shutil.which("wtime-aot"):
-            self.skipTest("wtime-aot binary not built")
-        # Build + run x64 static ELF for both wasm32 and wasm64
-        for mem64, name in ((False, "prog_x64_32"), (True, "prog_x64_64")):
+        aot_bin = (
+            Path(os.environ["WTIME_AOT_BIN"]) if os.environ.get("WTIME_AOT_BIN")
+            else (Path(shutil.which("wtime-aot")) if shutil.which("wtime-aot")
+                  else ROOT.parent / "wtime/build/wtime-aot")
+        )
+        if not aot_bin.is_file():
+            self.skipTest("wtime-aot binary not installed")
+        # Build + run x64 static ELF for both wasm32 and wasm64 across -O0/--baseline, -O1/--opt-size, and -O2
+        for mem64, opt, name in (
+            (False, "-O0", "prog_x64_32_o0"),
+            (False, "-O1", "prog_x64_32_o1"),
+            (False, "-O2", "prog_x64_32_o2"),
+            (True, "-O2", "prog_x64_64_o2"),
+        ):
             out = self.work / name
             cmd = [
                 str(COMPILER), str(self.src), "--stdlib", str(SOURCE_STDLIB),
-                "--target", "aot-x64", "-O2", "-o", str(out), "--run",
+                "--target", "aot-x64", opt, "-o", str(out), "--run",
             ]
             if mem64:
                 cmd.append("--wasm-memory64")

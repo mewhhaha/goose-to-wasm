@@ -3,9 +3,8 @@
 
 Matches the CLI and `--timing-json` contract of `scripts/run_wasmtime.py` and
 `scripts/run_wasm.mjs` so benchmarks and scripts can select `wtime-aot`
-(`--backend rust`, full Goose/WASI host + LLVM -O3) or `wtime-aot-x64`
-(`--backend x64`, pure-Rust static Linux x86-64 ELF, zero LLVM) alongside V8
-and Wasmtime.
+(`--backend x64`, `--backend aarch64`, or `--backend c`) alongside V8 and
+Wasmtime.
 """
 
 from __future__ import annotations
@@ -22,7 +21,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CACHE = ROOT / "build" / "wtime-aot-cache"
-BACKENDS = ("rust", "x64", "aarch64")
+BACKENDS = ("x64", "aarch64", "c")
 
 
 def find_wtime_aot(explicit: Path | str | None = None) -> Path:
@@ -38,32 +37,17 @@ def find_wtime_aot(explicit: Path | str | None = None) -> Path:
         candidates.append(Path(on_path))
     home = Path.home()
     candidates.extend([
+        ROOT / "build" / "bin" / "wtime-aot",
         home / ".local" / "bin" / "wtime-aot",
-        home / ".local" / "lib" / "pen-runtime" / "wtime-aot",
-        ROOT.parent / "wtime" / "tools" / "wtime-aot" / "target" / "release" / "wtime-aot",
+        ROOT.parent / "wtime" / "build" / "wtime-aot",
     ])
     for candidate in candidates:
         if candidate.is_file() and os.access(candidate, os.X_OK):
             return candidate.resolve()
     raise FileNotFoundError(
-        "wtime-aot executable not found; install wtime v0.1.1+, add it to PATH, "
+        "wtime-aot executable not found; install wtime-aot, add it to PATH, "
         "set WTIME_AOT_BIN, or pass --wtime-aot"
     )
-
-
-def find_wtime_aot_rt(explicit: Path | str | None = None) -> Path | None:
-    """Resolve optional `wtime-aot-rt` crate path for `--backend rust`."""
-    candidates: list[Path] = []
-    if explicit:
-        candidates.append(Path(explicit))
-    env_rt = os.environ.get("WTIME_AOT_RT")
-    if env_rt:
-        candidates.append(Path(env_rt))
-    candidates.append(ROOT.parent / "wtime" / "tools" / "wtime-aot" / "rt")
-    for candidate in candidates:
-        if (candidate / "Cargo.toml").is_file():
-            return candidate.resolve()
-    return None
 
 
 def ensure_cache_dir(cache_dir: Path) -> Path:
@@ -87,10 +71,9 @@ def sha256(path: Path) -> str:
 def wtime_aot_identity(
     explicit_bin: Path | str | None = None,
     *,
-    backend: str = "rust",
+    backend: str = "x64",
     target_cpu: str = "native",
-    toolchain: str | None = None,
-    rt: Path | str | None = None,
+    baseline: bool = False,
 ) -> dict:
     """Return auditable provenance metadata for the resolved `wtime-aot` binary."""
     binary = find_wtime_aot(explicit_bin)
@@ -100,24 +83,20 @@ def wtime_aot_identity(
         "backend": backend,
         "target_cpu": target_cpu,
     }
-    if toolchain:
-        info["toolchain"] = toolchain
-    rt_path = find_wtime_aot_rt(rt) if backend == "rust" else None
-    if rt_path is not None:
-        info["rt"] = str(rt_path)
+    if baseline:
+        info["baseline"] = True
     return info
 
 
 def prepare_binary(
     module: Path,
     *,
-    backend: str = "rust",
+    backend: str = "x64",
     cache_dir: Path | None = None,
     wtime_aot: Path | str | None = None,
-    rt: Path | str | None = None,
-    toolchain: str | None = None,
     target_cpu: str = "native",
     jobs: int | None = None,
+    baseline: bool = False,
     timeout: int = 600,
 ) -> tuple[Path, int]:
     """Compile (or hit cache for) `module.wasm` via `wtime-aot build`, returning `(bin, ns)`."""
@@ -137,12 +116,8 @@ def prepare_binary(
         "--backend", backend,
         "--target-cpu", target_cpu,
     ]
-    if backend == "rust":
-        rt_path = find_wtime_aot_rt(rt)
-        if rt_path is not None:
-            command += ["--rt", str(rt_path)]
-        if toolchain:
-            command += ["--toolchain", toolchain]
+    if baseline:
+        command.append("--baseline")
     if jobs is not None:
         command += ["--jobs", str(jobs)]
 
@@ -192,14 +167,13 @@ def binary_command(
 def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__,
-        usage="%(prog)s module.wasm [--backend rust|x64|aarch64] [--cache DIR] [--timing-json PATH] [-- program arguments]",
+        usage="%(prog)s module.wasm [--backend x64|aarch64|c] [--baseline] [--cache DIR] [--timing-json PATH] [-- program arguments]",
     )
     parser.add_argument("module", type=Path)
-    parser.add_argument("--backend", choices=BACKENDS, default="rust")
+    parser.add_argument("--backend", choices=BACKENDS, default="x64")
+    parser.add_argument("--baseline", action="store_true", help="use single-pass virtual-stack baseline x64 codegen")
     parser.add_argument("--wtime-aot", type=Path, default=None, help="explicit path to wtime-aot binary")
-    parser.add_argument("--rt", type=Path, default=None, help="explicit path to wtime-aot/rt crate (--backend rust)")
     parser.add_argument("--cache", type=Path, default=None, help="wtime-aot build cache directory")
-    parser.add_argument("--toolchain", default=None, help="Rust toolchain for --backend rust (default: wtime-aot default)")
     parser.add_argument("--target-cpu", default="native")
     parser.add_argument("--jobs", type=int, default=None)
     parser.add_argument("--timing-json", type=Path, default=None)
@@ -225,10 +199,9 @@ def main() -> int:
             backend=args.backend,
             cache_dir=args.cache,
             wtime_aot=args.wtime_aot,
-            rt=args.rt,
-            toolchain=args.toolchain,
             target_cpu=args.target_cpu,
             jobs=args.jobs,
+            baseline=args.baseline,
         )
         if args.prepare_only:
             print(artifact)

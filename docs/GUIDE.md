@@ -96,28 +96,27 @@ host/rust/target/release/goose-wasmtime --fast-jit build/app.wasm \
 - **`--cache PATH`** persists the compiled `.cwasm` beside a mode-specific `.sha256` stamp (`winch-fast-jit:`, `cranelift-fast-jit:`, or bare digest for `OptLevel::Speed`).
 - **`--entry NAME`** invokes an exported function after `_start` (for `--library` modules such as `squid-lang`'s `squid_goose_main`).
 
-### Zero-Clang native compilation & `wtime-aot` host (`--target aot-x64|aot-aarch64`, `--runner`)
+### Zero-Clang native compilation & `wtime` (`--target aot-x64|aot-aarch64`, `--runner`)
 
-Goose's direct Wasm pipeline pairs directly with `wtime-aot` to produce static zero-`libc`, zero-Clang Linux executables (including Wasm64 programs and the self-hosted `goosew` compiler itself) or to run arbitrary multi-import Wasm64 modules (such as `squid-lang`) via [`host/wtime-aot`](../host/wtime-aot/README.md):
+Goose's direct Wasm pipeline pairs directly with [`wtime`](https://github.com/mewhhaha/wtime) (Goose Edition) to produce static zero-`libc`, zero-Clang Linux executables (including Wasm64 programs and the self-hosted `goosew` compiler itself) via `wtime-aot`, or to run Wasm modules via `wtime-goose`:
 
 ```sh
 # Emit a standalone Linux x86-64 or AArch64 static ELF directly from Goose (zero Clang/LLVM)
 goosew examples/life.goose --target aot-x64 -O2 -o build/life --run
+goosew examples/life.goose --target aot-x64 -O0 -o build/life-fast --run  # uses wtime-aot --baseline
 goosew examples/life.goose --target aot-aarch64 -O2 -o build/life-arm64
 
 # Choose a specific Wasm runner with --run
 goosew examples/life.goose -O2 --run --runner winch
+goosew examples/life.goose -O2 --run --runner wtime-aot
 goosew examples/life.goose -O2 --run --runner wtime-aot-fast
 goosew examples/life.goose -O2 --run --runner wtime
-
-# Build and run the wtime-aot-host runner (supports multi-import squid-lang & Wasm64)
-cargo build --release --manifest-path host/wtime-aot/Cargo.toml
-host/wtime-aot/target/release/goose-wtime-aot --fast --cache build/app.wtaot build/app.wasm -- arg1 arg2
 ```
 
-### Safe-Rust `wtime` host & legacy C++ Wasmtime host
+Set `WTIME_AOT_BIN` or place `wtime-aot` on `PATH` (or beside `goosew`) to select the `wtime-aot` executable, and `WTIME_GOOSE_BIN` or `wtime-goose` on `PATH` for `--runner wtime`.
 
-- For a zero-`unsafe` (`#![forbid(unsafe_code)]`) interpreter/register runner for Wasm32 and Wasm64 modules, see [`host/wtime/README.md`](../host/wtime/README.md).
+### Legacy C++ Wasmtime host
+
 - To build the legacy C++ Wasmtime host instead:
 
 ```sh
@@ -134,10 +133,8 @@ Programs using upstream Goose concurrency (`thread_fn`, `thread_spawn`, `thread_
 ```sh
 goosew jobs.goose -O2 -o build/jobs.wasm
 
-# Rust hosts (all support --threads N or GOOSE_THREADS=N)
+# Native Rust Wasmtime host (supports --threads N or GOOSE_THREADS=N)
 host/rust/target/release/goose-wasmtime --threads 4 build/jobs.wasm
-host/wtime-aot/target/release/goose-wtime-aot --threads 4 build/jobs.wasm
-host/wtime/target/release/goose-wtime --threads 4 build/jobs.wasm
 
 # Node worker_threads host (uses SharedArrayBuffer queue transport automatically)
 node scripts/run_wasm.mjs --threads 4 build/jobs.wasm
