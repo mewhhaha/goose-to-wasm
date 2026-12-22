@@ -720,15 +720,18 @@ fn check_validate_prepare_types(p: Program&, elem_bad: bool[>..]&, has_optional:
     check_validate_prepare_types_range(p, 0, elem_bad, has_optional, has_index_owners);
 }
 
-fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const bool[:], has_optional: bool, stop_on_diag: bool, has_export: bool&) -> bool {
+fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const bool[:], has_optional_in: bool, stop_on_diag: bool, has_export: bool&) -> bool {
     // Keep a small incremental check independent of the total type count.
     var size_cache: u8[>..] = [];
     var opt_type_vec: u8[>..] = [];
+    var elem_var_vec: u8[>..] = [];
     let large = end - first > 4096;
+    let has_optional = has_optional_in && (!large || p.has_optional_operand || p.diagnostics.len > 0);
     var has_fn_type = !large;
     var has_varint = !large;
     var has_class1 = !large;
     var has_nonfixed = !large;
+    var has_var_elem_arr = !large;
     var has_thread_fn = !large;
     var val_bsym_mask: u64 = 0;
     var val_bsym_max: i64 = -1;
@@ -736,6 +739,7 @@ fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const
     if large {
         let types_ro: const Type[:] = p.types;
         size_cache.resize(types_ro.len, 0);
+        elem_var_vec.resize(types_ro.len, 0);
         if has_optional { opt_type_vec.resize(types_ro.len, 0); }
         for tid in 0..types_ro.len {
             let t: const Type& = types_ro[tid];
@@ -747,10 +751,16 @@ fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const
                 if t.length_storage == 0 { has_class1 = true; has_nonfixed = true; }
                 if has_optional && (t.flags & TF_OPTIONAL) != 0 { opt_type_vec[tid] = 1; }
             }
-            else if k == TY_ARRAY {
-                let ak = t.array_kind;
-                if ak == A_GROW || ak == A_GROWSHRINK { has_nonfixed = true; }
-                else if ak == A_VAR || (ak == A_LIMITED && t.count < 0) { has_class1 = true; has_nonfixed = true; }
+            else if k == TY_ARRAY || k == TY_SLICE {
+                if k == TY_ARRAY {
+                    let ak = t.array_kind;
+                    if ak == A_GROW || ak == A_GROWSHRINK { has_nonfixed = true; }
+                    else if ak == A_VAR || (ak == A_LIMITED && t.count < 0) { has_class1 = true; has_nonfixed = true; }
+                }
+                if t.element > TYPE_STRING && validation_size_class(p, t.element) > 0 {
+                    has_var_elem_arr = true;
+                    elem_var_vec[t.element] = 1;
+                }
             }
         }
         let bsyms: const i64[:] = p.builtin_symbols;
@@ -775,7 +785,9 @@ fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const
         }
     }
     let opt_type: const u8[:] = opt_type_vec[..];
+    let elem_var: const u8[:] = elem_var_vec[..];
     let use_opt_tab = opt_type.len > 0;
+    let use_elem_var = elem_var.len > 0;
     var any_elem_bad = false; for b in elem_bad { if b { any_elem_bad = true; break; } }
     var active_mask: u64 = ((1 as u64) << (N_FUNCTION as! u64)) | ((1 as u64) << (N_FUNCTION_VALUE as! u64)) | ((1 as u64) << (N_TYPE_FN as! u64)) |
         ((1 as u64) << (N_CALL as! u64)) | ((1 as u64) << (N_ASSIGN as! u64)) | ((1 as u64) << (N_ARRAY as! u64)) | ((1 as u64) << (N_FILL as! u64));
@@ -787,7 +799,7 @@ fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const
     if has_fn_type || has_nonfixed {
         active_mask |= ((1 as u64) << (N_BLOCK as! u64)) | ((1 as u64) << (N_MATCH as! u64)) | ((1 as u64) << (N_BREAK as! u64));
     }
-    if has_optional || has_nonfixed { active_mask |= (1 as u64) << (N_INDEX as! u64); }
+    if has_optional || has_var_elem_arr { active_mask |= (1 as u64) << (N_INDEX as! u64); }
     if any_elem_bad { active_mask |= (1 as u64) << (N_TYPE_ARRAY as! u64); }
     if has_optional { active_mask |= ((1 as u64) << (N_BINARY as! u64)) | ((1 as u64) << (N_UNARY as! u64)) | ((1 as u64) << (N_MEMBER as! u64)) | ((1 as u64) << (N_SLICE as! u64)); }
     let nodes: const Node[:] = p.nodes;
@@ -799,8 +811,9 @@ fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const
         if stop_on_diag && p.diagnostics.len != 0 { return false; }
         let n: const Node& = nodes[node];
         let kind = n.kind; let flags = n.flags; let tid = n.type_id;
-        if (kind as! u64) < 64 && ((active_mask >> (kind as! u64)) & 1) == 0 && (flags & F_ARRAY_JOIN) == 0 && !any_elem_bad { continue; }
-        if (flags & F_CHECKED) != 0 && tid >= 0 && (flags & F_ARRAY_JOIN) == 0 && !any_elem_bad {
+        let bad_el = any_elem_bad && tid > TYPE_STRING && tid < elem_bad.len && elem_bad[tid];
+        if (kind as! u64) < 64 && ((active_mask >> (kind as! u64)) & 1) == 0 && (flags & F_ARRAY_JOIN) == 0 && !bad_el { continue; }
+        if (flags & F_CHECKED) != 0 && tid >= 0 && (flags & F_ARRAY_JOIN) == 0 && !bad_el {
             if kind == N_MEMBER || kind == N_SLICE {
                 if has_optional {
                     let l = n.left;
@@ -846,7 +859,7 @@ fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const
                 continue;
             }
             if kind == N_INDEX {
-                if has_nonfixed && tid > TYPE_STRING && (flags & F_SYNTHETIC) == 0 {
+                if has_var_elem_arr && tid > TYPE_STRING && (flags & F_SYNTHETIC) == 0 && (!use_elem_var || (tid < elem_var.len && elem_var[tid] != 0)) {
                     validation_array_operation(p, node, size_cache[..]);
                 }
                 if has_optional {

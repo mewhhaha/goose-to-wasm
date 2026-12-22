@@ -260,6 +260,8 @@ let F_RETURN_MOVE: i64 = 1099511627776;
 let F_RESULT_TEMP: i64 = 2199023255552;
 // A library function body block whose tokens are parsed when the checker first reaches it.
 let F_DEFERRED: i64 = 4398046511104;
+// An inlined formal parameter N_VARIABLE created by optimizer (shares bit 42 with F_DEFERRED, which is N_BLOCK-only).
+let F_INLINED_PARAM: i64 = 4398046511104;
 // A `root struct` declaration: independently stored fields under one owner.
 let F_ROOT: i64 = 8796093022208;
 // An array-only branch join still awaiting a slice destination.
@@ -665,6 +667,7 @@ struct Program {
     check_only: bool = false, reachable_program: bool = false,
     dump_ir: bool = false,
     saw_inline_checkfree: bool = false, has_checked_checkfree: bool = false, any_linear_type: bool = false, has_expansion_bindings: bool = false,
+    has_optional_operand: bool = false, has_unsafe_ref_cast: bool = false,
     // Set during speculative emission if named-result analysis reads symbol.provenance.
     emission_needs_proof: bool = false,
     // Time the lifetime pass took, reported apart from type checking.

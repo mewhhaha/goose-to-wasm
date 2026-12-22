@@ -283,8 +283,8 @@ fn ws_record_watermark(p: const Program&, c: const Checker&, ws: WatchSession&,
     ws.w0_effects = c.effects.len;
     ws.w0_fn_lists = if c.fn_lists.len < p.symbols.len { c.fn_lists.len } else { p.symbols.len };
     ws.w0_return_roots = c.return_roots.len;
-    ws.w0_backedges = if c.backedges.len < p.nodes.len { c.backedges.len } else { p.nodes.len };
-    ws.w0_node_nonneg = if c.node_nonnegative.len < p.nodes.len { c.node_nonnegative.len } else { p.nodes.len };
+    ws.w0_backedges = c.backedge_fns.len;
+    ws.w0_node_nonneg = p.nodes.len;
     ws.w0_ctx_floats = c.contextual_floats.len;
     ws.w0_ctx_lookup = if c.contextual_lookup.len < p.nodes.len { c.contextual_lookup.len } else { p.nodes.len };
     ws.w0_logical_kills = c.logical_kills.len;
@@ -423,7 +423,7 @@ fn ws_rollback(p: Program&, c: Checker&, ws: WatchSession&, cg_store: CgWsModule
                 check_effect_insert(p, c, check_effect_key(fn_node, ef.root, ef.kind));
             }
         }
-        if fn_node < c.backedges.len { c.backedges[fn_node] = ws.undo_backedges[i]; }
+        if ws.undo_backedges[i] { check_mark_backedge(c, fn_node); } else { check_unmark_backedge(c, fn_node); }
         if fn_node < watch_chk_sum_memo.len { watch_chk_sum_memo[fn_node].valid = false; }
     }
     ws.undo_eff_fns.clear(); ws.undo_fn_lists.clear(); ws.undo_backedges.clear();
@@ -465,8 +465,9 @@ fn ws_rollback(p: Program&, c: Checker&, ws: WatchSession&, cg_store: CgWsModule
     ws.undo_vars.clear();
 
     for u in ws.undo_reparses {
-        if u.fn_node < c.reparse_body_tok.len { c.reparse_body_tok[u.fn_node] = u.tok; }
-        if u.fn_node < c.reparse_body_node.len { c.reparse_body_node[u.fn_node] = u.node; }
+        let usym = p.nodes[u.fn_node].symbol as i64;
+        if usym >= 0 && usym < c.reparse_body_tok.len { c.reparse_body_tok[usym] = u.tok; }
+        if usym >= 0 && usym < c.reparse_body_node.len { c.reparse_body_node[usym] = u.node; }
     }
     ws.undo_reparses.clear();
 
@@ -529,14 +530,14 @@ fn ws_rollback(p: Program&, c: Checker&, ws: WatchSession&, cg_store: CgWsModule
     while c.effects.len > ws.w0_effects { c.effects.pop(); }
     while c.fn_lists.len > ws.w0_fn_lists { c.fn_lists.pop(); }
     while c.return_roots.len > ws.w0_return_roots { c.return_roots.pop(); }
-    if c.backedges.len > ws.w0_backedges { c.backedges.resize(ws.w0_backedges, false); }
-    if c.node_nonnegative.len > ws.w0_node_nonneg { c.node_nonnegative.resize(ws.w0_node_nonneg, -2); }
+    if c.backedge_fns.len > ws.w0_backedges { c.backedge_fns.resize(ws.w0_backedges, -1); }
+    check_nonnegative_prune(c, ws.w0_nodes);
     while c.contextual_floats.len > ws.w0_ctx_floats { c.contextual_floats.pop(); }
     if c.contextual_lookup.len > ws.w0_ctx_lookup { c.contextual_lookup.resize(ws.w0_ctx_lookup, -1); }
     while c.logical_kills.len > ws.w0_logical_kills { c.logical_kills.pop(); }
     while c.parameter_default_contexts.len > ws.w0_pdc { c.parameter_default_contexts.pop(); }
-    if c.reparse_body_tok.len > ws.w0_nodes { c.reparse_body_tok.resize(ws.w0_nodes, -1); }
-    if c.reparse_body_node.len > ws.w0_nodes { c.reparse_body_node.resize(ws.w0_nodes, -1); }
+    if c.reparse_body_tok.len > ws.w0_symbols { c.reparse_body_tok.resize(ws.w0_symbols, -1); }
+    if c.reparse_body_node.len > ws.w0_symbols { c.reparse_body_node.resize(ws.w0_symbols, -1); }
     if c.syntax_lookup.len > ws.w0_nodes { c.syntax_lookup.resize(ws.w0_nodes, -1); }
     if c.link_scopes.len > ws.w0_symbols { c.link_scopes.resize(ws.w0_symbols, -1); }
     if c.name_hashes.len > ws.w0_symbols { c.name_hashes.resize(ws.w0_symbols, 0); }
@@ -558,6 +559,8 @@ fn ws_rollback(p: Program&, c: Checker&, ws: WatchSession&, cg_store: CgWsModule
     c.watch_inplace_target = -1;
     c.watch_inplace_tainted = false;
     c.in_unreached = false;
+    c.in_generic_fn = -2;
+    c.in_generic = false;
     c.unreached_marked.clear();
     ws.pending_fn_indices.clear(); ws.pending_fn_nodes.clear();
     ws.pending_old_bodies.clear(); ws.pending_new_bodies.clear();
@@ -1174,7 +1177,7 @@ fn ws_try_apply_edit(p: Program&, c: Checker&, ws: WatchSession&, cg_store: CgWs
         // Save & clear effects, return_roots, backedges, reparse caches, scope decl_count.
         let fsym = check_fn_list_idx(p, fn_node);
         let old_fl = if fsym >= 0 && fsym < c.fn_lists.len { c.fn_lists[fsym] } else { CheckFnLists {} };
-        let old_be = if fn_node < c.backedges.len { c.backedges[fn_node] } else { false };
+        let old_be = check_has_backedge(c, fn_node);
         ws.undo_eff_fns.push(fn_node);
         ws.undo_fn_lists.push(old_fl);
         ws.undo_backedges.push(old_be);
@@ -1190,7 +1193,7 @@ fn ws_try_apply_edit(p: Program&, c: Checker&, ws: WatchSession&, cg_store: CgWs
             c.fn_lists[fsym].ret_first = -1;
             c.fn_lists[fsym].ret_last = -1;
         }
-        if fn_node < c.backedges.len { c.backedges[fn_node] = false; }
+        check_unmark_backedge(c, fn_node);
         if fn_node < watch_chk_sum_memo.len { watch_chk_sum_memo[fn_node].valid = false; }
         if fn_node < watch_fn_replay_key.len {
             ws.undo_rk_fns.push(fn_node);
@@ -1199,11 +1202,12 @@ fn ws_try_apply_edit(p: Program&, c: Checker&, ws: WatchSession&, cg_store: CgWs
             ws.edit_rk_seq -= 1;
         }
 
-        let old_rtok = if fn_node < c.reparse_body_tok.len { c.reparse_body_tok[fn_node] } else { -1 };
-        let old_rnode = if fn_node < c.reparse_body_node.len { c.reparse_body_node[fn_node] } else { -1 };
+        let rsym = p.nodes[fn_node].symbol as i64;
+        let old_rtok = if rsym >= 0 && rsym < c.reparse_body_tok.len { c.reparse_body_tok[rsym] } else { -1 };
+        let old_rnode = if rsym >= 0 && rsym < c.reparse_body_node.len { c.reparse_body_node[rsym] } else { -1 };
         ws.undo_reparses.push(WsReparseUndo { fn_node: fn_node, tok: old_rtok, node: old_rnode });
-        if fn_node < c.reparse_body_tok.len { c.reparse_body_tok[fn_node] = -1; }
-        if fn_node < c.reparse_body_node.len { c.reparse_body_node[fn_node] = -1; }
+        if rsym >= 0 && rsym < c.reparse_body_tok.len { c.reparse_body_tok[rsym] = -1; }
+        if rsym >= 0 && rsym < c.reparse_body_node.len { c.reparse_body_node[rsym] = -1; }
 
         let fn_scope = p.nodes[fn_node].scope;
         let old_sdecl = c.scopes[fn_scope].decl_count;

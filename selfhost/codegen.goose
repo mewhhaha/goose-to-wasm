@@ -5955,7 +5955,9 @@ recursive fn cg_break(p: Program&, m: CgModule&, f: CgBody&, node: i64, continui
 }
 fn cg_inline_argument(p: Program&, node: i64) -> bool {
     if node < 0 { return false; } let n: const Node& = p.nodes[node];
-    return n.kind == N_VARIABLE && node_origin(p, node) >= 0 && p.nodes[node_origin(p, node)].kind == N_PARAM;
+    if n.kind != N_VARIABLE { return false; }
+    if (n.flags & F_INLINED_PARAM) != 0 { return true; }
+    return node_origin(p, node) >= 0 && p.nodes[node_origin(p, node)].kind == N_PARAM;
 }
 recursive fn cg_block_into(p: Program&, m: CgModule&, f: CgBody&, node: i64, id: i64, result: i64) {
     if node < 0 { return; }

@@ -14108,7 +14108,7 @@ fn life_named_results_into(p: const Program&, function_node: i64, inline_body: b
     while statement >= 0 {
         let n: const Node& = p.nodes[statement];
         let origin = node_origin(p, statement);
-        if n.kind == N_VARIABLE && !(origin >= 0 && p.nodes[origin].kind == N_PARAM) {
+        if n.kind == N_VARIABLE && (n.flags & F_INLINED_PARAM) == 0 && !(origin >= 0 && p.nodes[origin].kind == N_PARAM) {
             if n.first < 0 && n.symbol >= 0 { locals.push(n.symbol); }
             else if n.first >= 0 && p.nodes[n.first].next < 0 && p.nodes[n.first].symbol >= 0 { locals.push(p.nodes[n.first].symbol); }
         }

@@ -650,7 +650,9 @@ fn driver_ir(p: Program&) {
             integer = 0;
             if n.aux >= 0 { integer = lex_float_integer(token_text(p, n.aux)); }
         }
-        driver_ir_field(out, "integer", integer); driver_ir_field(out, "flags", n.flags & ~F_HAS_EXTRA);
+        var dflags = n.flags & ~F_HAS_EXTRA;
+        if n.kind == N_VARIABLE { dflags &= ~F_INLINED_PARAM; }
+        driver_ir_field(out, "integer", integer); driver_ir_field(out, "flags", dflags);
         driver_ir_field(out, "origin", node_origin(p, i)); driver_ir_field(out, "scope", n.scope);
         driver_ir_field(out, "captures", node_captures(p, i)); out.push('}');
     }
@@ -2102,6 +2104,8 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                                     cache_dir: paths[cache_start..cache_end],
                                     entry: p.entry, first_source: p.first_decl_source, node_extra_neg: p.node_extra_neg,
                                     any_linear_type: p.any_linear_type,
+                                    has_optional_operand: p.has_optional_operand,
+                                    has_unsafe_ref_cast: p.has_unsafe_ref_cast,
                                     text: text, sources: sources, tokens: tokens,
                                     nodes: nodes[..], types: types[..], symbols: symbols[..],
                                     type_properties: type_properties[..], builtin_symbols: builtin_symbols[..],
@@ -2425,6 +2429,8 @@ struct NativeOverlapCtx {
     cache_dir: const u8[:],
     entry: i64, first_source: i64, node_extra_neg: i64,
     any_linear_type: bool,
+    has_optional_operand: bool,
+    has_unsafe_ref_cast: bool,
     // Read-only after typechecking: borrowed directly by gp_overlap_worker until gp_overlap_wait().
     text: u8[>..]&, sources: Source[>..]&, tokens: Token[>..]&,
     nodes: const Node[:], types: const Type[:], symbols: const Symbol[:],
@@ -2467,6 +2473,8 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
     let h_first_source = ctx.first_source;
     let h_node_extra_neg = ctx.node_extra_neg;
     let h_any_linear_type = ctx.any_linear_type;
+    let h_has_optional_operand = ctx.has_optional_operand;
+    let h_has_unsafe_ref_cast = ctx.has_unsafe_ref_cast;
     var cache_dir: u8[>..] = []; cache_dir.append(ctx.cache_dir);
     var nodes: Node[>..] = []; nodes.append(ctx.nodes);
     var types: Type[>..] = []; types.append(ctx.types);
@@ -2502,6 +2510,7 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
     wp.entry = h_entry; wp.first_decl_source = h_first_source;
     wp.node_extra_neg = h_node_extra_neg; wp.type_indexed = 0;
     wp.type_scan_stamp = 0; wp.any_linear_type = h_any_linear_type;
+    wp.has_optional_operand = h_has_optional_operand; wp.has_unsafe_ref_cast = h_has_unsafe_ref_cast;
     wp.jobs = jobs; wp.stack_reserve = o.stack_reserve;
     wp.optimization = o.optimization; wp.debug = o.debug; wp.library = o.library;
     wp.reachable_program = o.reachable_program; wp.expansion_limit = o.expansion_limit;

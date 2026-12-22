@@ -406,7 +406,7 @@ fn cc_bind_named_results(p: Program&, f: CcBody&, node: i64, type_id: i64, targe
         }
         if b.symbol >= 0 && result_type == p.symbols[b.symbol].type_id && (cc_region_width(p, result_type) > 0 || cc_result_location(p, result_type)) {
             let original = p.symbols[b.symbol].node;
-            if original >= 0 && node_origin(p, original) >= 0 && p.nodes[node_origin(p, original)].kind == N_PARAM { binding = b.next; continue; }
+            if original >= 0 && ((p.nodes[original].flags & F_INLINED_PARAM) != 0 || node_origin(p, original) >= 0 && p.nodes[node_origin(p, original)].kind == N_PARAM) { binding = b.next; continue; }
             var header = target;
             if field >= 0 {
                 header = cc_channel_target(p, f, target, type_id, b.integer);
@@ -2647,10 +2647,15 @@ recursive fn cc_binary(p: Program&, f: CcBody&, node: i64) -> i64 {
 fn cc_inline_argument(p: Program&, node: i64) -> bool {
     let n: const Node& = p.nodes[node]; if n.kind != N_VARIABLE { return false; }
     var binding = n.first;
-    if binding < 0 { let origin = node_origin(p, node); return origin >= 0 && p.nodes[origin].kind == N_PARAM; }
+    if binding < 0 {
+        if (n.flags & F_INLINED_PARAM) != 0 { return true; }
+        let origin = node_origin(p, node); return origin >= 0 && p.nodes[origin].kind == N_PARAM;
+    }
     while binding >= 0 {
-        let origin = node_origin(p, binding);
-        if origin < 0 || p.nodes[origin].kind != N_PARAM { return false; }
+        if (p.nodes[binding].flags & F_INLINED_PARAM) == 0 {
+            let origin = node_origin(p, binding);
+            if origin < 0 || p.nodes[origin].kind != N_PARAM { return false; }
+        }
         binding = p.nodes[binding].next;
     }
     return true;
