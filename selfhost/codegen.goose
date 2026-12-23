@@ -35,7 +35,7 @@ struct CgFunction {
     node: i64, symbol: i64, signature: i64 = -1, index: i64 = -1,
     closure_signature: i64 = -1, thunk: i64 = -1, table_index: i64 = -1,
     capture_count: i64 = 0, arena_local: bool = false, heap_flags: u8 = 0, elements: bool = false,
-    header_pure: bool = false, header_pure_state: u8 = 0, no_print: bool = false, sroa_return: i32 = 0, emit_nodes: i64 = 0, first_binding: i64 = -1, last_binding: i64 = -1, binding_count: i64 = 0,
+    header_pure: bool = false, header_pure_state: u8 = 0, no_print: bool = false, sroa_return: i32 = 0, sroa_params: bool = false, emit_nodes: i64 = 0, first_binding: i64 = -1, last_binding: i64 = -1, binding_count: i64 = 0,
 }
 // Positions in functions, before adding the import count.
 struct CgFunctionIndex { first: i32 = -1, elements: i32 = -1 }
@@ -183,7 +183,7 @@ struct CgBody {
     region_live: i64 = 0, region_peak: i64 = 0, acquisitions: i64 = 0, publishes: bool = false, region_mark: i64 = -1, publication_mark: i64 = -1,
     frame: i64 = -1, frame_bytes: i64 = 0, frame_used: bool = false, effect: i64 = 0, effect_metadata: i64 = -1, done: i64 = -1, frame_free: bool = false,
     direct_return: bool = false, direct_node: i64 = -1, direct_dest: i64 = -1,
-    sroa_return: i64 = 0, sroa_call_node: i64 = -1, sroa_call_base: i64 = -1, has_sroa: bool = false,
+    sroa_return: i64 = 0, sroa_call_node: i64 = -1, sroa_call_base: i64 = -1, sroa_control_node: i64 = -1, sroa_control_base: i64 = -1, sroa_controls: i64[16] = [-1; 16], sroa_control_count: i64 = 0, has_sroa: bool = false,
     // diagnostic_line: a helper's line parameter. at: a located function's
     // caller's line (mark_located_functions), the host's abort taking a line.
     diagnostic_line: i64 = -1, at: i64 = -1, heap_mark: i64 = -1, forward_mark: i64 = -1, scratch: bool = false, elements: bool = false, raw_node: i64 = -1, active_node: i64 = -1, active_destination: i64 = -1,
@@ -1511,7 +1511,7 @@ fn cg_checked_results(p: Program&, function: i64, out: i64[>..]&) -> bool {
     return true;
 }
 struct CgSignatureScratch { args: u8[>..]&, results: u8[>..]&, types: i64[>..]&, bytes: u8[>..]& }
-fn cg_make_signature(p: Program&, m: CgModule&, function: i64, closure: bool, scratch: CgSignatureScratch&, sroa_ret: i64 = 0) -> i64 {
+fn cg_make_signature(p: Program&, m: CgModule&, function: i64, closure: bool, scratch: CgSignatureScratch&, sroa_ret: i64 = 0, sroa_params: bool = false) -> i64 {
     let args: u8[>..]& = scratch.args; args.clear();
     let results: u8[>..]& = scratch.results; results.clear();
     let types: i64[>..]& = scratch.types; types.clear();
@@ -1522,6 +1522,13 @@ fn cg_make_signature(p: Program&, m: CgModule&, function: i64, closure: bool, sc
     var param = p.nodes[function].first;
     while param >= 0 {
         if split && cg_type_kind(p, p.nodes[param].type_id) == TY_SLICE { args.push(0x7e); args.push(0x7e); }
+        else if !closure && sroa_params && cg_sroa_struct(p, p.nodes[param].type_id) > 0 {
+            var field = p.types[p.nodes[param].type_id].first;
+            while field >= 0 {
+                if (p.nodes[field].flags & F_PAD) == 0 { args.push(cg_wasm_type(p, p.nodes[field].type_id) as u8); }
+                field = p.nodes[field].next;
+            }
+        }
         else { args.push(cg_wasm_type(p, p.nodes[param].type_id) as u8); }
         param = p.nodes[param].next;
     }
@@ -1830,6 +1837,29 @@ fn cg_add_proven_index(p: Program&, m: CgModule&, f: CgBody&, index_node: i64, s
     wa_op(f.code, 0x6a);
 }
 
+// With --wasm-sparse-stacks and a reserve of at least 256 MiB, region k starts
+// at (k + sparse_start) * stride. sparse_start is 1 unless the static data and
+// the activation stack need more, which starts emission again. A global
+// growable array keeps its region for the whole run, so its base is this constant.
+let CG_FIXED_STRIDE: i64 = 268435456;
+fn cg_sparse_stride(p: Program&) -> i64 {
+    let stride = if p.wasm_stack_reserve > 0 { p.wasm_stack_reserve } else { 67108864 };
+    return (stride + 65535) & -65536;
+}
+// Such a module also starts with its whole activation stack in memory, so a
+// frame needs only the limit check.
+fn cg_stack_committed(p: Program&, m: CgModule&) -> bool {
+    return cg_sparse_stacks && cg_wide && m.regions_enabled && !m.has_threads && cg_sparse_stride(p) >= CG_FIXED_STRIDE;
+}
+fn cg_fixed_base(p: Program&, m: CgModule&, node: i64) -> i64 {
+    if !cg_sparse_stacks || !cg_wide || !m.regions_enabled || !m.ordinary_owners || m.has_threads || cg_region_stats ||
+       p.optimization < 2 || cg_sparse_stride(p) < CG_FIXED_STRIDE { return -1; }
+    let n: const Node& = p.nodes[node];
+    if n.kind != N_NAME || n.symbol < 0 || n.symbol >= m.global_regions.len || (p.symbols[n.symbol].flags & S_GLOBAL) == 0 { return -1; }
+    let id = p.symbols[n.symbol].type_id;
+    if id != n.type_id || cg_type_kind(p, id) != TY_ARRAY || p.types[id].array_kind != A_GROW || m.global_regions[n.symbol] < 0 { return -1; }
+    return (m.global_regions[n.symbol] + p.sparse_start) * cg_sparse_stride(p);
+}
 fn cg_index_simple_local(p: Program&, f: CgBody&, expr: i64) -> i64 {
     let r: const Node& = p.nodes[expr];
     if r.kind == N_NAME && r.symbol >= 0 && f.slots[cg_slot_at(f, r.symbol)].value &&
@@ -1888,6 +1918,10 @@ recursive fn cg_address(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
                     cg_get(f, h.ptr_local); cg_index_add_scaled(f, index, elem_size); return;
                 }
             }
+        }
+        let fixed = if encoded || is_ref || m.resolver >= 0 { -1 } else { cg_fixed_base(p, m, n.left) };
+        if proven && fixed >= 0 {
+            wa_const(f.code, fixed); cg_add_proven_index(p, m, f, n.right, elem_size); return;
         }
         if proven && m.resolver < 0 && !encoded &&
            (owner && m.ordinary_owners || kind == TY_SLICE || kind == TY_ARRAY && !owner) {
@@ -3978,11 +4012,31 @@ recursive fn cg_emit_into_sroa(p: Program&, m: CgModule&, f: CgBody&, node: i64,
         f.sroa_call_node = saved_cn; f.sroa_call_base = saved_cb;
         return;
     }
+    if cg_sparse_stacks && p.optimization >= 2 && n.type_id == id && f.coro_inst < 0 && (n.kind == N_BLOCK || n.kind == N_IF && n.third >= 0) &&
+       !cg_diverges(p, node) && cg_emit_type(p, node) == id && !cg_raw_value(f, node) && f.active_node != node && cg_receiving(f, -2 - node, 0) < 0 && f.sroa_control_count < 16 {
+        // Each arm writes the fields themselves. Deferred code can still read a
+        // variable that is being assigned, so that gets its fields at the end.
+        let base = if fresh { base_local } else { cg_sroa_temp_locals(p, f, id) };
+        let saved_node = f.sroa_control_node; let saved_base = f.sroa_control_base;
+        f.sroa_control_node = node; f.sroa_control_base = base;
+        f.sroa_controls[f.sroa_control_count] = base; f.sroa_control_count += 1;
+        cg_expr_body(p, m, f, node, id);
+        f.sroa_control_count -= 1;
+        if f.sroa_control_node == node { let addr = cg_save(f, wa()); cg_sroa_load_from_addr(p, f, id, addr, base); }
+        f.sroa_control_node = saved_node; f.sroa_control_base = saved_base;
+        if base != base_local { for fi in 0..sc { cg_get(f, base + fi); cg_set(f, base_local + fi); } }
+        return;
+    }
     cg_to(p, m, f, node, id);
     if !cg_diverges(p, node) {
         let addr = cg_save(f, wa());
         cg_sroa_load_from_addr(p, f, id, addr, base_local);
     }
+}
+fn cg_sroa_control(f: CgBody&, slot: i64) -> bool {
+    if slot < 0 { return false; }
+    for k in 0..f.sroa_control_count { if f.sroa_controls[k] == slot { return true; } }
+    return false;
 }
 fn cg_record_staged_ok(p: Program&, node: i64, id: i64) -> bool {
     if node < 0 || p.nodes[node].kind != N_RECORD || p.nodes[node].type_id != id { return false; }
@@ -4186,6 +4240,7 @@ recursive fn cg_call(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     // (cg_make_signature): a v128 cannot cross to the host. Internal Wasm
     // slice-pool externs keep slices packed as ws().
     let split = cg_wide && function >= 0 && (p.nodes[function].flags & F_EXTERN) != 0 && !location_extern(p, function);
+    let sroa_params = function >= 0 && index >= 0 && m.functions[index].sroa_params;
     let mm_host_extern = cg_mm_tagged && function >= 0 && index < 0 && (p.nodes[function].flags & F_EXTERN) != 0 &&
         !location_extern(p, function) && cg_intrinsic(p, function) == 0 && cg_spc_target(p, m, function) < 0;
     var mm_sp_mark: i64 = -1;
@@ -4219,6 +4274,23 @@ recursive fn cg_call(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     var arg = n.first;
     while param >= 0 && arg >= 0 {
         let id = p.nodes[param].type_id;
+        let split_fields = if sroa_params && id >= 13 { cg_sroa_struct(p, id) } else { 0 };
+        if split_fields > 0 {
+            let src = cg_sroa_unwrap_deref(p, arg);
+            var base: i64 = -1;
+            if src >= 0 && p.nodes[src].kind == N_NAME && p.nodes[src].symbol >= 0 {
+                let src_slot: const CgSlot& = f.slots[cg_slot_at(f, p.nodes[src].symbol)];
+                if src_slot.sroa_count > 0 && src_slot.local >= 0 && cg_same_sroa_struct(p, cg_sroa_sym_type(p, p.nodes[src].symbol), id) { base = src_slot.local; }
+            }
+            if base < 0 {
+                base = cg_sroa_temp_locals(p, f, id);
+                cg_emit_into_sroa(p, m, f, arg, id, base, split_fields, true);
+                if cg_diverges(p, arg) { if result_count > 1 { f.work.resize(variant_plans); } return; }
+            }
+            for fi in 0..split_fields { cg_get(f, base + fi); }
+            param = p.nodes[param].next; arg = p.nodes[arg].next;
+            continue;
+        }
         var spilled = false;
         if f.has_sroa && cg_type_kind(p, id) == TY_REF && (p.types[id].flags & TF_OPTIONAL) == 0 && p.types[id].length_storage < 0 {
             let arg_name = cg_sroa_alias_rhs_node(p, arg);
@@ -4964,6 +5036,10 @@ recursive fn cg_set_values(p: Program&, m: CgModule&, f: CgBody&, first: i64, ty
             cg_emit_into_sroa(p, m, f, item, id, f.results[0], f.sroa_return, true);
             if cg_diverges(p, item) { return; }
             item = p.nodes[item].next; ordinal += 1; continue;
+        }
+        if count == 1 && p.nodes[item].next < 0 && cg_sroa_control(f, first_slot) {
+            cg_emit_into_sroa(p, m, f, item, id, first_slot, cg_sroa_struct(p, id), true);
+            return;
         }
         if f.direct_return && count == 1 && f.results.len > 0 && first_slot == f.results[0] && p.nodes[item].next < 0 {
             cg_emit_into_dest(p, m, f, item, id, f.destinations[0]);
@@ -6171,6 +6247,7 @@ fn cg_control_slots(p: Program&, f: CgBody&, id: i64, node: i64) -> i64 {
     let kind = cg_type_kind(p, id);
     if kind == TY_VOID { return -1; }
     if kind == TY_TUPLE { return cg_control_slots_tuple(p, f, id, node); }
+    if f.sroa_control_node == node { f.sroa_control_node = -1; return f.sroa_control_base; }
     let is_raw = cg_raw_value(f, node);
     var storage = id;
     let rec0 = cg_receiving(f, -2 - node, 0);
@@ -6199,7 +6276,7 @@ fn cg_control_slots(p: Program&, f: CgBody&, id: i64, node: i64) -> i64 {
 }
 fn cg_control_get(p: Program&, f: CgBody&, id: i64, first: i64) {
     let kind = cg_type_kind(p, id);
-    if kind == TY_VOID { return; }
+    if kind == TY_VOID || cg_sroa_control(f, first) { return; }
     if kind != TY_TUPLE { cg_get(f, first); return; }
     var part = p.types[id].first; var i = 0;
     while part >= 0 { cg_get(f, first + i); i++; part = p.nodes[part].next; }
@@ -11210,12 +11287,19 @@ fn cg_coro_body(p: Program&, m: CgModule&, f: CgBody&, body_node: i64, inst_id: 
     if p.debug { cg_emit_coro_tag_write(p, m, f, inst_id, CORO_TAG_RUNNING, f.function); }
     cg_coro_stmt_list(p, m, f, child, n.right, TYPE_VOID, -1);
 }
+// The number of Wasm parameters that carry one source parameter.
+fn cg_param_width(p: Program&, param: i64, sroa_params: bool) -> i64 {
+    if !sroa_params || p.nodes[param].type_id < 13 { return 1; }
+    let fields = cg_sroa_struct(p, p.nodes[param].type_id);
+    return if fields > 0 { fields } else { 1 };
+}
 fn cg_prepare_function(p: Program&, m: CgModule&, f: CgBody&, function: i64) {
     if function >= 0 && (p.nodes[function].flags & F_CORO_RESUME_FN) != 0 {
         f.coro_inst = coro_fn_inst_get(p, function);
     }
     var param = -1; if function >= 0 { param = p.nodes[function].first; }
-    while param >= 0 { f.params++; param = p.nodes[param].next; }
+    let sroa_params = function >= 0 && f.function_index >= 0 && f.function_index < m.functions.len && m.functions[f.function_index].sroa_params;
+    while param >= 0 { f.params += cg_param_width(p, param, sroa_params); param = p.nodes[param].next; }
     f.params += cg_capture_count(m, function);
     let rw0 = f.work.len;
     if function >= 0 { cg_body_function_results(p, f, function, f.work); }
@@ -11241,7 +11325,16 @@ fn cg_prepare_function(p: Program&, m: CgModule&, f: CgBody&, function: i64) {
     while param >= 0 {
         let id = p.nodes[param].type_id;
         let sym = p.nodes[param].symbol;
-        if (p.nodes[function].flags & (F_EXPORT | CG_DISPATCH_ENTRY)) == 0 {
+        let split_fields = if sroa_params { cg_sroa_struct(p, id) } else { 0 };
+        if split_fields > 0 {
+            // The fields arrive in consecutive parameters. A record whose
+            // address is needed gets a frame copy in cg_parameter_copies.
+            if sym >= 0 && (p.symbols[sym].flags & (CG_ADDRESS_TAKEN | CG_NO_SROA)) == 0 {
+                f.slots[cg_slot_at(f, sym)] = CgSlot { local: parameter_count as i32, symbol: sym, sroa_count: split_fields as i32 };
+                f.has_sroa = true;
+            }
+            parameter_count += split_fields - 1;
+        } else if (p.nodes[function].flags & (F_EXPORT | CG_DISPATCH_ENTRY)) == 0 {
             if cg_type_kind(p, id) == TY_STRUCT && cg_snapshot_field(p, id) {
                 f.slots[cg_slot_at(f, sym)] = CgSlot { local: parameter_count as i32, symbol: sym };
             } else if sym >= 0 && (p.symbols[sym].flags & CG_ADDRESS_TAKEN) == 0 && cg_local_slot_type(p, id) {
@@ -11452,7 +11545,7 @@ fn cg_emit_prelude(p: Program&, m: CgModule&, f: CgBody&) {
             let top = if f.defer_prelude && f.frame_spliced { let t = cg_local(f, wa()); cg_set(f, t); t } else { cg_save(f, wa()) };
             // With fixed memory, every valid frame is already committed. A frame
             // that fits the remaining address bits also cannot wrap the addition.
-            let fixed = !cg_sparse_stacks && p.initial_pages == p.maximum_pages;
+            let fixed = if cg_sparse_stacks { cg_stack_committed(p, m) } else { p.initial_pages == p.maximum_pages };
             let check_wrap = !fixed || bytes < 0 || !cg_wide && bytes > 4294967295 - p.maximum_pages * 65536;
             if check_wrap { cg_get(f, top); cg_get(f, f.frame); wa_op(f.code, 0x49); }
             cg_get(f, top);
@@ -11497,11 +11590,17 @@ fn cg_emit_prelude(p: Program&, m: CgModule&, f: CgBody&) {
 }
 fn cg_parameter_copies(p: Program&, m: CgModule&, f: CgBody&) {
     if f.function < 0 { return; } var param = p.nodes[f.function].first; var index = 0;
+    let sroa_params = f.function_index >= 0 && f.function_index < m.functions.len && m.functions[f.function_index].sroa_params;
     while param >= 0 {
         let symbol = p.nodes[param].symbol;
         if symbol < 0 { cg_body_fail(p, f, param, "wasm: parameter has no storage symbol"); return; }
         let id = p.nodes[param].type_id;
-        if f.slots[cg_slot_at(f, symbol)].local == index { param = p.nodes[param].next; index++; continue; }
+        let width = cg_param_width(p, param, sroa_params);
+        if f.slots[cg_slot_at(f, symbol)].local == index { param = p.nodes[param].next; index += width; continue; }
+        if sroa_params && cg_sroa_struct(p, id) > 0 {
+            cg_sroa_store_to_addr(p, f, id, index, f.slots[cg_slot_at(f, symbol)].local);
+            param = p.nodes[param].next; index += width; continue;
+        }
         let start = wb_code_len(f.code);
         if f.slots[cg_slot_at(f, symbol)].value { cg_get(f, index); cg_scalar_slot_store(p, f, symbol, true); }
         else if m.regions_enabled && cg_region_value(p, id) { cg_get(f, f.slots[cg_slot_at(f, symbol)].local); cg_get(f, index); wa_const(f.code, cg_size(p, id)); wb_copy(f.code); }
@@ -15452,7 +15551,7 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool, mm_known_bank
     // loads can fold their offsets. cg_map_frame abandons that attempt on
     // the first actual mapping, before any body is committed.
     m.omit_publications = m.regions_enabled && !allow_publications;
-    if m.regions_enabled && !(p.wasm_outline && m.omit_publications) {
+    if m.regions_enabled && !((p.wasm_outline || cg_sparse_stacks) && m.omit_publications) {
         m.header_helper = thunk_base; thunk_base += 1;
         var frames = false; for type_id in 0..p.types.len { if cg_frame_owner(p, type_id) { frames = true; } }
         if frames { m.prefix_helper = thunk_base; thunk_base += 1; }
@@ -15473,7 +15572,11 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool, mm_known_bank
             if cg_type_kind(p, ret_ty) == TY_STRUCT { sroa_ret = cg_sroa_struct(p, ret_ty); }
         }
         m.functions[i].sroa_return = sroa_ret as i32;
-        let sig = cg_make_signature(p, m, fnode, false, sig_scratch, sroa_ret);
+        // Pass small records field by field where every call site is known. The
+        // fixed layouts keep their established pointer convention.
+        m.functions[i].sroa_params = cg_sparse_stacks && allow_sroa_ret && !m.functions[i].elements && fnode != p.entry &&
+            (p.nodes[fnode].flags & (F_EXPORT | F_EXTERN | F_THREAD | F_VALUE_USED | F_CORO_RESUME_FN | CG_DISPATCH_ENTRY)) == 0;
+        let sig = cg_make_signature(p, m, fnode, false, sig_scratch, sroa_ret, m.functions[i].sroa_params);
         m.functions[i].signature = sig;
         if (p.nodes[fnode].flags & F_VALUE_USED) != 0 {
             let csig = cg_make_signature(p, m, fnode, true, sig_scratch);
@@ -15602,8 +15705,7 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
         // 32-byte-aligned static array `region_meta` in low linear memory,
         // followed by a zero-initialized `region_guard` array (R u64 words)
         // for nonlocal-return unwinding.
-        var stride = if p.wasm_stack_reserve > 0 { p.wasm_stack_reserve } else { 67108864 };
-        stride = (stride + 65535) & -65536;
+        let stride = cg_sparse_stride(p);
         let gap: i64 = if stride >= 131072 { 65536 } else { 0 };
         var table: i64 = 0;
         if cg_region_stats {
@@ -15622,11 +15724,20 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
         if stack_bytes > 67108864 { stack_bytes = 67108864; }
         if m.has_threads && stack_bytes < 4194304 { stack_bytes = 4194304; }
         m.stack_limit = cg_align(stack_base + stack_bytes, 65536);
+        var first = m.stack_limit;
+        if stride >= CG_FIXED_STRIDE {
+            // cg_fixed_base relies on this start.
+            if first > p.sparse_start * stride {
+                p.sparse_start = (first + stride - 1) / stride;
+                m.mm_reemit = true; return;
+            }
+            first = p.sparse_start * stride;
+        }
         let max_mem_bytes: i64 = 4294967296 * 65536;
-        if m.stack_limit >= max_mem_bytes || (m.region_count > 0 && stride > (max_mem_bytes - m.stack_limit) / m.region_count) {
+        if first >= max_mem_bytes || (m.region_count > 0 && stride > (max_mem_bytes - first) / m.region_count) {
             cg_fail(p, -1, "sparse data stacks exceed 2^48-byte memory64 limit"); return;
         }
-        let needed_bytes = m.stack_limit + m.region_count * stride;
+        let needed_bytes = first + m.region_count * stride;
         let needed_pages = (needed_bytes + 65535) / 65536;
         if needed_pages > 4294967296 {
             cg_fail(p, -1, "sparse data stacks exceed 2^48-byte memory64 limit"); return;
@@ -15634,7 +15745,7 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
         if needed_pages > p.maximum_pages { p.maximum_pages = needed_pages; }
         if cg_region_stats {
             var tab_enc: u8[>..] = [];
-            var base = m.stack_limit;
+            var base = first;
             for index in 0..m.region_count {
                 for part in 0..8 { wb_byte(tab_enc, base >> (part * 8)); }
                 base += stride;
@@ -15646,7 +15757,7 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
         }
         var meta_enc: u8[>..] = [];
         for index in 0..m.region_count {
-            let base = m.stack_limit + index * stride;
+            let base = first + index * stride;
             let limit = base + stride - gap;
             for part in 0..8 { wb_byte(meta_enc, base >> (part * 8)); }
             for part in 0..8 { wb_byte(meta_enc, limit >> (part * 8)); }
@@ -15918,10 +16029,14 @@ fn cg_bundled_host_import(p: Program&, function: i64) -> bool {
     let name = external_name(p, function);
     var params: const u8[:] = ""; var result = TYPE_VOID;
     if same_bytes(name, "system") { params = "p"; result = TYPE_I32; }
+    else if same_bytes(name, "wt_fork_receive") { params = "ioi"; result = TYPE_I32; }
     else if !library_node(p, function) { return false; }
     else if same_bytes(name, "gs_find_pair") { params = "sbib"; result = TYPE_I64; }
     else if same_bytes(name, "gs_os_read_file_range") { params = "siio"; result = TYPE_I64; }
-    else if same_bytes(name, "gs_os_read_file") || same_bytes(name, "gs_os_getenv") { params = "so"; result = TYPE_BOOL; }
+    else if same_bytes(name, "gs_os_read_file") || same_bytes(name, "gs_os_getenv") || same_bytes(name, "gs_os_list_dir") { params = "so"; result = TYPE_BOOL; }
+    else if same_bytes(name, "gs_os_read_line") { params = "o"; result = TYPE_BOOL; }
+    else if same_bytes(name, "gs_os_read_stdin") { params = "o"; }
+    else if same_bytes(name, "gs_os_read_stdin_max") { params = "oi"; result = TYPE_BOOL; }
     else if same_bytes(name, "gs_os_write_file") || same_bytes(name, "gs_os_write_file_atomic") { params = "ss"; result = TYPE_BOOL; }
     else if same_bytes(name, "gs_os_remove_file") || same_bytes(name, "gs_os_make_dir") { params = "s"; result = TYPE_BOOL; }
     else if same_bytes(name, "gs_os_file_exists") || same_bytes(name, "gs_os_is_dir") { params = "s"; result = TYPE_BOOL; }
@@ -16038,7 +16153,9 @@ fn cg_scalar_only_import(p: Program&, function: i64) -> bool {
         let tid = p.nodes[param].type_id;
         let k = cg_type_kind(p, tid);
         if k != TY_INT && k != TY_FLOAT && k != TY_BOOL {
-            if k == TY_REF && p.types[tid].length_storage < 0 {
+            // A slice of scalars, like a reference to one, reaches elements only
+            // and never the control words of the array they live in.
+            if k == TY_SLICE || k == TY_REF && p.types[tid].length_storage < 0 {
                 let tk = cg_type_kind(p, p.types[tid].element);
                 if tk != TY_INT && tk != TY_FLOAT && tk != TY_BOOL { return false; }
             } else { return false; }
@@ -16049,7 +16166,12 @@ fn cg_scalar_only_import(p: Program&, function: i64) -> bool {
 }
 fn cg_ordinary_owner_module(p: Program&, m: CgModule&) -> bool {
     if p.library { return false; }
-    for item in m.functions { if (p.nodes[item.node].flags & F_EXPORT) != 0 { return false; } }
+    for item in m.functions {
+        if (p.nodes[item.node].flags & F_EXPORT) == 0 { continue; }
+        // The host can only hand an export plain numbers here, never an owner in another mode.
+        let result = cg_type_kind(p, cg_result_type(p, item.node));
+        if p.nodes[item.node].first >= 0 || result != TY_VOID && result != TY_INT && result != TY_FLOAT && result != TY_BOOL { return false; }
+    }
     for imp in m.imports {
         if imp.symbol >= 0 && (!p.bundled_host || !cg_bundled_host_import(p, p.symbols[imp.symbol].node) && !cg_scalar_only_import(p, p.symbols[imp.symbol].node)) { return false; }
     }
@@ -16247,9 +16369,10 @@ fn cg_watch_module_hash(p: Program&, m: const CgModule&) -> u64, u64 {
                      (if m.nonlocal_returns { 16 } else { 0 }) | (if m.ordinary_owners { 32 } else { 0 }) |
                      (if m.safe_refs { 64 } else { 0 }) | (if m.omit_publications { 128 } else { 0 }) |
                      (if p.region_stats { 256 } else { 0 }) | (if p.wasm_sparse_stacks { 512 } else { 0 }) |
-                     (if p.wasm_multi_memory { 1024 } else { 0 }));
+                     (if p.wasm_multi_memory { 1024 } else { 0 }) | (if p.unchecked_indices { 2048 } else { 0 }));
     if p.wasm_sparse_stacks {
         cache_sp_i64(sp, p.wasm_stack_reserve);
+        cache_sp_i64(sp, p.sparse_start);
         cache_sp_i64(sp, m.region_meta_address);
         cache_sp_i64(sp, m.sparse_grow);
     }
@@ -17012,11 +17135,19 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
         cg_fail(p, -1, "wasm: linear memory requires 1 <= initial_pages <= maximum_pages <= 65535"); return;
     }
     if p.pointer_bytes != 4 && p.pointer_bytes != 8 { cg_fail(p, -1, "wasm: checked layout must use memory32 or memory64 pointers"); return; }
+    // --unsafe-no-index-checks: the caller vouches for every index.
+    if p.unchecked_indices {
+        for node in 0..p.nodes.len {
+            let kind = p.nodes[node].kind;
+            if kind == N_INDEX || kind == N_SLICE { p.nodes[node].flags |= F_BOUNDS_PROVEN; }
+        }
+    }
     var allow_publications = false;
     var retried_cache = false;
     var mm_known_banks: i64 = -1;
     var mm_known_overflow: bool = false;
     cg_mm_try_flat = p.wasm_flat_pool;
+    p.sparse_start = 1;
     cg_find_live(p);
     loop {
         var functions: CgFunction[>..] = []; var functions_by_symbol: CgFunctionIndex[>..] = []; var captures: CgCapture[>..] = []; var imports: CgImport[>..] = [];
@@ -17166,7 +17297,7 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
         wb_u(bodies, body.len); wb_raw(bodies, body);
     }
     let total_bodies = body_count + m.late_helpers.len;
-    if m.mm_base < 0 { cg_bound_regions(p, m); cg_layout_regions(p, m); }
+    if m.mm_base < 0 { cg_bound_regions(p, m); cg_layout_regions(p, m); if m.mm_reemit { return; } }
     if m.next_data >= m.stack_limit { cg_fail(p, -1, "wasm: static storage overlaps the activation arena"); }
     if p.diagnostics.len > 0 { return; }
     let start_signature = cg_sig_str(m, ">");
@@ -17267,6 +17398,7 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
     wb_u(section, 1); wb_byte(section, 0x70); wb_byte(section, 0); wb_u(section, m.thunk_count); wb_section(out, 4, section); section.clear();
     var initial_pages = p.initial_pages; let static_pages = (m.next_data + 65535) / 65536;
     if initial_pages < static_pages { initial_pages = static_pages; }
+    if cg_stack_committed(p, m) && initial_pages < m.stack_limit / 65536 { initial_pages = m.stack_limit / 65536; }
     // Limits with a maximum (0x01), of an i64-indexed memory (0x04) when wide.
     var memory_limits = 1; if cg_wide { memory_limits = 5; }
     if m.mm_base >= 0 {
@@ -17350,7 +17482,7 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
         wb_u(section, 0); wa_const(section, segment.address); wb_byte(section, 0x0b); wb_u(section, segment.count); wb_raw(section, m.data[segment.start..segment.start + segment.count]);
     }
     wb_section(out, 11, section); section.clear();
-    if p.debug {
+    if p.debug || p.wasm_names {
         var name_count = m.imports.len + m.functions.len + 1;
         if m.allocator >= 0 { name_count++; }
         if m.float_wrap >= 0 { name_count++; }

@@ -449,6 +449,15 @@ words) for nonlocal-return unwinding:
   chunk and 256 KiB chunks thereafter (clamped to `limit`), grows linear memory
   up to `chunk_end` (never `end`), and updates `high_water` (keeping byte-exact
   watermarks when `--wasm-region-stats` is also enabled).
+- With `--wasm-stack-reserve` of at least `256M`, `-O2`, no threads and no
+  way for the host to edit array headers (`--wasm-bundled-host` or a closed
+  program), region `k` starts at the constant address `(k + 1) * stride`, or that many
+  strides later when static data and the activation stack need more than one. A
+  growable array that owns a known region is then indexed from a constant
+  instead of a pointer loaded from its header. At this reserve the module also
+  starts with its whole activation stack in memory, so entering a frame needs
+  only the limit check. The host must reserve the module's address space
+  sparsely. `wtime-aot` does so, V8 does not.
 - Modules export `goose.region_meta` (global 12), `goose.region_count`
   (global 8), and `goose.region_active` (global 3), and route `os::trim_memory`
   to the host import `env.gs_trim_memory`.
