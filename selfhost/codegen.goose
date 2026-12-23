@@ -12936,20 +12936,19 @@ fn cg_allocator_body(out: u8[>..]&) {
     wb_op(out, 0x20, 2); wb_op(out, 0x24, 1); wb_op(out, 0x20, 1); wb_byte(out, 0x0b);
 }
 fn cg_float_wrap_body(out: u8[>..]&) {
-    // Goose casts keep the value modulo 2^64 and turn nonfinite ones into zero.
-    wb_u(out, 2); wb_u(out, 2); wb_byte(out, 0x7e); wb_u(out, 1); wb_byte(out, 0x7f);
-    // Below 2^63 one instruction truncates. A NaN fails the comparison.
-    wb_op(out, 0x20, 0); wb_byte(out, 0x99); wb_f64(out, 9223372036854775808.0); wb_byte(out, 0x63);
-    wb_byte(out, 0x04); wb_byte(out, 0x7e); wb_op(out, 0x20, 0); wb_byte(out, 0xb0); wb_byte(out, 0x05);
-    // Above it the value is the 53-bit mantissa shifted left by the exponent.
+    // Exact IEEE-754 exponent/mantissa decomposition implements Goose casts,
+    // including modulo 2^64 for huge finite values and zero for nonfinite ones.
+    wb_u(out, 2); wb_u(out, 3); wb_byte(out, 0x7e); wb_u(out, 1); wb_byte(out, 0x7f);
     wb_op(out, 0x20, 0); wb_byte(out, 0xbd); wb_op(out, 0x21, 1);
-    wb_op(out, 0x20, 1); wb_i64(out, 52); wb_byte(out, 0x88); wb_i64(out, 2047); wb_byte(out, 0x83); wb_byte(out, 0xa7); wb_i32(out, 1075); wb_byte(out, 0x6b); wb_op(out, 0x22, 3);
-    wb_i32(out, 64); wb_byte(out, 0x4e);
+    wb_op(out, 0x20, 1); wb_i64(out, 52); wb_byte(out, 0x88); wb_i64(out, 2047); wb_byte(out, 0x83); wb_byte(out, 0xa7); wb_i32(out, 1023); wb_byte(out, 0x6b); wb_op(out, 0x21, 4);
+    wb_op(out, 0x20, 4); wb_i32(out, 0); wb_byte(out, 0x48); wb_op(out, 0x20, 4); wb_i32(out, 116); wb_byte(out, 0x4e); wb_byte(out, 0x72);
     wb_byte(out, 0x04); wb_byte(out, 0x7e); wb_i64(out, 0); wb_byte(out, 0x05);
-    wb_op(out, 0x20, 1); wb_i64(out, 4503599627370495); wb_byte(out, 0x83); wb_i64(out, 4503599627370496); wb_byte(out, 0x84);
-    wb_op(out, 0x20, 3); wb_byte(out, 0xad); wb_byte(out, 0x86); wb_op(out, 0x21, 2);
-    wb_i64(out, 0); wb_op(out, 0x20, 2); wb_byte(out, 0x7d); wb_op(out, 0x20, 2);
-    wb_op(out, 0x20, 1); wb_i64(out, 0); wb_byte(out, 0x53); wb_byte(out, 0x1b); wb_byte(out, 0x0b); wb_byte(out, 0x0b); wb_byte(out, 0x0b);
+    wb_op(out, 0x20, 1); wb_i64(out, 4503599627370495); wb_byte(out, 0x83); wb_i64(out, 4503599627370496); wb_byte(out, 0x84); wb_op(out, 0x21, 2);
+    wb_op(out, 0x20, 4); wb_i32(out, 52); wb_byte(out, 0x48); wb_byte(out, 0x04); wb_byte(out, 0x7e);
+    wb_op(out, 0x20, 2); wb_i32(out, 52); wb_op(out, 0x20, 4); wb_byte(out, 0x6b); wb_byte(out, 0xad); wb_byte(out, 0x88);
+    wb_byte(out, 0x05); wb_op(out, 0x20, 2); wb_op(out, 0x20, 4); wb_i32(out, 52); wb_byte(out, 0x6b); wb_byte(out, 0xad); wb_byte(out, 0x86); wb_byte(out, 0x0b); wb_op(out, 0x21, 3);
+    wb_op(out, 0x20, 1); wb_i64(out, 0); wb_byte(out, 0x53); wb_byte(out, 0x04); wb_byte(out, 0x7e); wb_i64(out, 0); wb_op(out, 0x20, 3); wb_byte(out, 0x7d);
+    wb_byte(out, 0x05); wb_op(out, 0x20, 3); wb_byte(out, 0x0b); wb_byte(out, 0x0b); wb_byte(out, 0x0b);
 }
 fn cg_emit_thunk(p: Program&, m: CgModule&, function_index: i64, out: u8[>..]&, code: u8[>..]&, locals: i64[>..]&, results: i64[>..]&) {
     let item = m.functions[function_index]; code.clear(); locals.clear();
