@@ -211,6 +211,20 @@ The first byte of `tags` makes Wasm memory grow far enough to reach the second r
 
 For each stack, `goosew` tracks how far it can grow before checking memory again. For `data`, that boundary starts at 64 KiB, then advances to 256 KiB, 512 KiB and so on. Most pushes just advance the stack top. A 64 KiB guard at the end of each default range protects the next stack from overflow.
 
+### How the Wasm layouts compare with native Goose
+
+**Sparse Wasm64 comes closest to the native layout.** Both give each stack its own address range. Portable Wasm preserves the same behavior by letting separate memories grow independently.
+
+| Property | Native Goose | Sparse Wasm64 | Portable Wasm |
+| --- | --- | --- | --- |
+| Address of an element | Native pointer | Byte offset in one memory | Memory ID and byte offset |
+| How a stack grows | Page faults bring in pages on first access | Check the chunk boundary and grow memory if needed | Check available space and add pages to the selected memory |
+| Default space | 2 GiB reserved per stack | 64 MiB per stack, including the guard | 16 MiB shared across all memories |
+
+The first two sizes describe virtual address space. The portable budget counts Wasm pages as the memories grow. None of these figures measures physical RAM usage.
+
+In all three layouts, the compiler plans stack lifetimes and storage becomes reusable when the owning scope ends. In the example, `data` grows independently of `tags` without Goose having to copy the array. Writing through `first` still updates `data[0]`.
+
 See [Choosing Wasm data stacks](docs/GUIDE.md#choosing-wasm-data-stacks) for overrides and compatibility fallbacks, and [the compiler self-check](bench/results/2026-12-21/stack-defaults/README.md) for a comparison on a full Goose program.
 
 ## Documentation
