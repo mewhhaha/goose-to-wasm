@@ -23,7 +23,10 @@ wtime-aot app.wasm --backend x64 --host host-x64.wasm -o app-x64
 wtime-aot app.wasm --backend aarch64 --host host-arm64.wasm -o app-arm64
 ```
 
-`--host` needs a wtime release newer than v0.18.42.
+`--host` needs wtime v0.18.43 or later. The program's memory is limited to
+16 MiB unless you pass a larger `--wasm-max-pages`, and a program that needs more
+stops with `data region exhausted`. A page is 64 KiB, so `--wasm-max-pages 8192`
+allows 512 MiB, enough for a few 4K frames.
 
 ## What the module offers
 
