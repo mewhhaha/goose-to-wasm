@@ -120,6 +120,21 @@ fn main() {
                 self.assertEqual(run.returncode, 0, run.stderr)
                 self.assertEqual(run.stdout, "230 55\n")
 
+    def test_payload_free_enum_equality_compares_tags_in_place(self):
+        source = """
+enum Tag { a, b, c }
+struct Node { tag: Tag, n: i64 }
+fn count(nodes: const Node[:]) -> i64 {
+    var total = 0;
+    for n in nodes { if n.tag == Tag.b || n.tag != Tag.c { total += n.n; } }
+    return total;
+}
+fn main() { print(count([Node { tag: Tag.a, n: 1 }, Node { tag: Tag.b, n: 2 }, Node { tag: Tag.c, n: 4 }])); }
+"""
+        c_text = self.emit_c(source)
+        compared = re.findall(r"\(g_t1\)\(g_read_length\(&g_v\d+,1\)==g_read_length\(&g_v\d+,1\)\)", c_text)
+        self.assertGreaterEqual(len(compared), 2)
+
     def test_nested_print_keeps_earlier_arguments(self):
         # The outer print buffers the original text. The format call must
         # publish ':' before evaluating log.len for its next argument.

@@ -13,6 +13,40 @@
   },
   "cases": [
     {
+      "id": "corpus/enum-equality/tags-wasm-direct",
+      "source": "tests/fixtures/enum_equality.goose",
+      "phase": "run",
+      "target": "wasm-direct",
+      "levels": [
+        0,
+        2
+      ],
+      "stdin": "",
+      "expect": {
+        "stdout": "2 6 15\ntrue true\ntrue false\n1 7\ntrue false false\n",
+        "exit": 0
+      },
+      "debug": false,
+      "provenance": "Verified with goosew v2026.6-18, which calls a generated function for each comparison."
+    },
+    {
+      "id": "corpus/enum-equality/tags-native",
+      "source": "tests/fixtures/enum_equality.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "stdin": "",
+      "expect": {
+        "stdout": "2 6 15\ntrue true\ntrue false\n1 7\ntrue false false\n",
+        "exit": 0
+      },
+      "debug": false,
+      "provenance": "Verified with goosew v2026.6-18, which calls a generated function for each comparison."
+    },
+    {
       "id": "corpus/nested-initializer/nonlocal-and-capture",
       "source": "tests/fixtures/nested_initializer.goose",
       "phase": "run",
