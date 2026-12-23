@@ -3387,6 +3387,17 @@ recursive fn cc_call(p: Program&, f: CcBody&, node: i64) -> i64 {
         if node_captures(p, function) >= 0 { closure = cc_closure(p, f, function, callable); }
     } else { f.has_indirect_call = true; closure = cc_expr(p, f, n.left); }
     if cc_kind(p, callable) != TY_FN { cc_fail(p, node, "c: call lacks a checked function signature"); return -1; }
+    let tag_bytes = operation_tag_equality(p, function);
+    if tag_bytes > 0 && !cc_image_type(p, p.nodes[p.types[callable].first].type_id) {
+        var operands: i64[2] = [-1; 2]; var operand = n.first; var formal = p.types[callable].first;
+        for i in 0..2 {
+            operands[i] = cc_to(p, f, operand, p.nodes[formal].type_id, true); if operands[i] < 0 { return -1; }
+            operand = p.nodes[operand].next; formal = p.nodes[formal].next;
+        }
+        let equal = cc_val_start(p, f, TYPE_BOOL);
+        f.out.format("(g_t1)(g_read_length(&g_v", operands[0], ",", tag_bytes, ")==g_read_length(&g_v", operands[1], ",", tag_bytes, "));\n");
+        return cc_convert(p, f, equal, TYPE_BOOL, n.type_id, node);
+    }
     let args_start = f.work.len; var args_count = 0; var param = p.types[callable].first; var arg = n.first;
     while arg >= 0 { f.work.push(CcScratchWord { value: -1 }); args_count++; arg = p.nodes[arg].next; }
     var authority = false; var scan = param;

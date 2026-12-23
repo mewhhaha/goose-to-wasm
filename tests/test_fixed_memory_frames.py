@@ -11,7 +11,7 @@ from run_wasmtime import run_module
 
 PROGRAM = """extern fn bench_input() -> i64;
 recursive fn descend(n: i64) -> i64 {
-    var values: u8[4096] = [0; 4096];
+    var values: u8[8192] = [0; 8192];
     values[0] = n as u8;
     if n <= 0 { return values[0] as i64; }
     return descend(n - 1) + values[0] as i64;

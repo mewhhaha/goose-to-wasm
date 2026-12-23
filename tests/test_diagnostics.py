@@ -141,6 +141,31 @@ class DiagnosticsAndHostImports(unittest.TestCase):
         self.assertIn("in fn clear_it (called from", res.stderr)
         self.assertIn("in fn main (", res.stderr)
 
+    def test_lifetime_error_in_a_large_recursive_cycle_with_every_job_count(self):
+        # Workers start at the last function of the cycle. The others only
+        # reach it while it is still being checked, so they look clean.
+        steps = 150
+        lines = ["struct Held { items: const i64[:] }",
+                 "fn first(v: const i64[:]) -> Held { return Held { items: v }; }",
+                 "fn second(v: const i64[:]) -> Held { return Held { items: v[1..] }; }"]
+        for i in range(steps):
+            shrink = ""
+            if i == steps - 1:
+                shrink = "{ var items: i64[>..] = [1, 2, 3]; let view = items[..]; items.clear(); print(view.len); }"
+            lines.append(f"recursive fn step{i}(n: i64, v: const i64[:]) -> Held {{ {shrink} "
+                         f"if n <= 0 {{ return Held {{ items: v }}; }} return step{(i + 1) % steps}(n - 1, v); }}")
+        lines.append("fn main() { let a = [1, 2, 3]; print(step0(3, a[..]).items.len + "
+                     "first(a[..]).items.len + second(a[..]).items.len); }")
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "cycle.goose"
+            source.write_text("\n".join(lines) + "\n")
+            for jobs in (1, 2, 4, 8):
+                with self.subTest(jobs=jobs):
+                    result = subprocess.run([COMPILER, "--check", "--jobs", str(jobs), source, "--stdlib", ROOT / "stdlib"],
+                                            capture_output=True, text=True, timeout=60)
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertIn("array shrink invalidates a reference or holder that is used afterward: `view`", result.stderr)
+
     def test_wasm_host_import_abi_error_is_actionable(self):
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)

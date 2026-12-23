@@ -14,13 +14,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # External fork PRs are held before this workflow starts by the repository
-  # Actions setting (approval_policy: all_external_contributors -> 1-click
-  # "Approve and run"). Same-repo branch PRs pause here on the pr-ci-approval
-  # environment until the maintainer approves. Nothing executes on any PR
-  # until explicitly approved.
+  # GitHub Actions already requires approval for all external contributors on forks.
+  # For local branches, check who opened the PR even when someone else reruns it.
   approve-branch-pr:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != github.repository_owner
     environment: pr-ci-approval
     runs-on: ubuntu-24.04
     steps:

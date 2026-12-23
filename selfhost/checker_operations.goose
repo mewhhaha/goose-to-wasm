@@ -181,6 +181,27 @@ fn operation_enum_body(p: Program&, body: i64, enum_type: i64, a: i64, b: i64, t
     }
     operation_return(p, body, outer, token);
 }
+// The tag width of a compiler-made `==` over two values of one enum whose
+// variants carry no payload, or -1. Backends compare the tags in place of
+// calling the function.
+fn operation_tag_equality(p: Program&, function: i64) -> i64 {
+    if function < 0 || (p.nodes[function].flags & F_SYNTHETIC) == 0 || p.nodes[function].aux != T_EQ { return -1; }
+    let first = p.nodes[function].first; if first < 0 { return -1; }
+    let second = p.nodes[first].next; if second < 0 || p.nodes[second].next >= 0 { return -1; }
+    let left = p.nodes[first].type_id; let right = p.nodes[second].type_id; if left < 0 || right < 0 { return -1; }
+    let t = p.types[left]; let other = p.types[right];
+    if t.kind != TY_ENUM || other.kind != TY_ENUM || t.declaration != other.declaration ||
+       ((t.flags | other.flags) & F_VARIABLE_MODE) != 0 || t.length_storage < 1 || t.length_storage > 2 || other.length_storage != t.length_storage { return -1; }
+    var variant = p.types[left].first;
+    while variant >= 0 { if p.nodes[variant].first >= 0 { return -1; } variant = p.nodes[variant].next; }
+    return t.length_storage;
+}
+// The variant a payload-free enum operand names, or -1 for any other value.
+fn operation_named_variant(p: Program&, node: i64) -> i64 {
+    let n: const Node& = p.nodes[node];
+    if (n.kind == N_RECORD || n.kind == N_MEMBER) && n.first < 0 && n.symbol >= 0 && n.symbol < p.nodes.len && p.nodes[n.symbol].kind == N_VARIANT { return n.symbol; }
+    return -1;
+}
 fn operation_enum_variant_body(p: Program&, body: i64, enum_type: i64, variant_type: i64, enum_param: i64, variant_param: i64, token: i64) {
     var variant = p.types[enum_type].first;
     while variant >= 0 {

@@ -512,9 +512,19 @@ The historical fixed-region 64-bit self-check under V8 fit in 16 GiB with equal 
 
 `--wasm-multi-memory` replaces the fixed linear-memory region partition with a
 compiler-native pool of independent Wasm 3.0 memories (`memory 1..K`) backed by
-a runtime free-bank stack in `memory 0`. This is the default for direct Wasm
-and Wasm32 AOT. `--portable` selects it explicitly, including on Wasm64 AOT
-where the default is sparse. Modules without dynamic regions need no banks.
+a runtime free-bank stack in `memory 0`. `--portable` selects it, including on
+Wasm64 AOT where the default is sparse. Modules without dynamic regions need no
+banks.
+
+Direct Wasm and Wasm32 AOT default to the same pool inside `memory 0`. Bank `b`
+starts at `stack end + (b - 1) * span`, so addresses need no bank tag and loads
+and stores stay plain. A span is the page budget, or less when the banks have to
+share the address space, and never less than the bank limit the separate
+memories would have. If that leaves no room, below 65,535 pages in Wasm32 or
+262,144 pages in Wasm64, the compiler falls back to separate memories.
+`--wasm-max-pages` still limits the pages that stacks have grown into, which
+`goose.grown_bytes` reports. The memory's declared maximum covers every span, and
+its size reaches the end of the highest bank in use.
 
 The compiler keeps the single-memory layout for foreign imports that
 can read raw byte buffers through references or edit owner payloads directly.

@@ -180,6 +180,55 @@ fn main() {{
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
         self.assertEqual(res.stdout.strip(), "STATIC_WORKERS_OK")
 
+    def test_float_casts_wrap_across_the_truncation_limit(self):
+        source = """
+fn show(x: f64) { print(x as! i64, " ", x as! u64, " ", x as! i32, " ", x as! u8); }
+fn main() {
+    var zero = 0.0;
+    for x in [0.5, -1.5, 255.9, 9007199254740993.0, 9223372036854774784.0, 9223372036854775808.0,
+              -9223372036854775808.0, -9223372036854777856.0, 18446744073709549568.0,
+              36893488147419107328.0, 1.0e25, -1.0e25, 1.0e300, 1.0 / zero, zero / zero] { show(x); }
+}
+"""
+        expected = []
+        for x in (0.5, -1.5, 255.9, 9007199254740993.0, 9223372036854774784.0, 9223372036854775808.0,
+                  -9223372036854775808.0, -9223372036854777856.0, 18446744073709549568.0,
+                  36893488147419107328.0, 1.0e25, -1.0e25, 1.0e300, None, None):
+            bits = int(x) % 2**64 if x is not None else 0
+            signed = lambda v, n: v - (1 << n) if v >> (n - 1) else v
+            expected.append(f"{signed(bits, 64)} {bits} {signed(bits % 2**32, 32)} {bits % 256}")
+        for level in ("-O0", "-O2"):
+            run = run_node_wasm(self.compile_wasm(source, level))
+            self.assertEqual(run.stdout.splitlines(), expected, run.stderr)
+
+    def test_repeated_constants_fill_without_a_loop(self):
+        source = """
+const N: i64 = 300;
+fn main() {
+    var zero: u8[N] = [0; N];
+    var ones: i32[40] = [-1; 40];
+    var mixed: i32[40] = [257; 40];
+    var signed: f64[9] = [-0.0; 9];
+    var flags: bool[33] = [true; 33];
+    zero[299] = 5; ones[1] = 4;
+    ones = [-1; 40];
+    var sum: i64 = 0;
+    for x in zero { sum += x; }
+    for x in ones { sum = sum * 3 % 1000003 + x; }
+    for x in mixed { sum = sum * 3 % 1000003 + x; }
+    for x in signed { if 1.0 / x < 0.0 { sum += 1; } }
+    for x in flags { if x { sum += 1; } }
+    print(sum);
+}
+"""
+        total = 5
+        for x in [-1] * 40 + [257] * 40:
+            product = total * 3
+            total = (product - int(product / 1000003) * 1000003) + x
+        for level in ("-O0", "-O2"):
+            run = run_node_wasm(self.compile_wasm(source, level))
+            self.assertEqual(run.stdout.strip(), str(total + 9 + 33), run.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

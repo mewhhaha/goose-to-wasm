@@ -2,9 +2,9 @@
 
 **`goosew` is a faster compiler for [Goose](https://github.com/aardappel/goose).** It compiles directly to WebAssembly for the browser or command line. For native executables, use wtime-aot or a C compiler.
 
-[Upstream Goose defines the language](docs/FEATURES.md). Our release titles name the version we follow. For example, [goosew v2026.6-18 for Goose v2026.6](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-18) is our eighteenth release targeting Goose v2026.6.
+[Upstream Goose defines the language](docs/FEATURES.md). Our release titles name the version we follow. For example, [goosew v2026.6-20 for Goose v2026.6](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-20) is our twentieth release targeting Goose v2026.6.
 
-**[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-18](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-18) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Install](#install) · [Benchmarks](#benchmarks)
+**[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-20](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-20) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Install](#install) · [Benchmarks](#benchmarks)
 
 Direct Wasm grows [Goose data stacks](#how-goose-data-stacks-work-in-wasm) on demand without a memory profile. Use `--wasm-sparse-stacks` for native Wasm64 hosts with ample virtual address space. [Choosing Wasm data stacks](docs/GUIDE.md#choosing-wasm-data-stacks) · [Self-check results](bench/results/2026-12-21/stack-defaults/README.md)
 
@@ -69,13 +69,13 @@ The eight Wasm files totaled **215,910 bytes**, identical to Snapshot 96. A sepa
 
 ## Install
 
-Download the [release archive](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-18) for Linux x64, macOS Apple silicon or Intel, or Windows x64. Keep the extracted directory together. It contains the compiler, standard libraries and JavaScript host. Building Wasm requires only `goosew`.
+Download the [release archive](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-20) for Linux x64, macOS Apple silicon or Intel, or Windows x64. Keep the extracted directory together. It contains the compiler, standard libraries and JavaScript host. Building Wasm requires only `goosew`.
 
 On Linux, run these commands from your downloads directory. On macOS, replace `linux-x64` in both commands with `macos-arm64` or `macos-x64`.
 
 ```sh
-tar -xzf goose-to-wasm-v2026.6-18-linux-x64.tar.gz
-cd goose-to-wasm-v2026.6-18-linux-x64
+tar -xzf goose-to-wasm-v2026.6-20-linux-x64.tar.gz
+cd goose-to-wasm-v2026.6-20-linux-x64
 export PATH="$PWD/bin:$PATH"
 goosew --version
 ```
@@ -84,8 +84,8 @@ goosew --version
 <summary>Windows PowerShell</summary>
 
 ```powershell
-Expand-Archive goose-to-wasm-v2026.6-18-windows-x64.zip -DestinationPath .
-Set-Location goose-to-wasm-v2026.6-18-windows-x64
+Expand-Archive goose-to-wasm-v2026.6-20-windows-x64.zip -DestinationPath .
+Set-Location goose-to-wasm-v2026.6-20-windows-x64
 $env:PATH = "$PWD\bin;$env:PATH"
 goosew --version
 ```
@@ -102,7 +102,7 @@ python3 scripts/bootstrap.py --verify
 export PATH="$PWD/build/bin:$PATH"
 ```
 
-The [portable Wasm64 bundle](https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-18/goose-to-wasm-v2026.6-18-wasm.tar.gz) lets you run the compiler itself in a Wasm engine. From the extracted bundle, with a memory64-capable Node installation, run `node scripts/run_wasm.mjs bin/goosew.wasm -- --version`.
+The [portable Wasm64 bundle](https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-20/goose-to-wasm-v2026.6-20-wasm.tar.gz) lets you run the compiler itself in a Wasm engine. From the extracted bundle, with a memory64-capable Node installation, run `node scripts/run_wasm.mjs bin/goosew.wasm -- --version`.
 
 For large builds from a source checkout, the [optional parallel Wasm compiler](selfhost/wasm-jobs/README.md) can run lifetime checks and code generation at the same time on wtime-aot and V8.
 
@@ -159,7 +159,7 @@ Each Goose worker has its own Wasm instance and private linear memory. Workers c
 
 `goosew` tracks [upstream Goose v2026.6](docs/FEATURES.md), including coroutines, linear handles, trusted functions and compile-time assertions. The name lets you keep upstream `goose` installed alongside it. `goosew fmt` and `goosew lsp` call upstream `goose` on your path or the executable specified by `GOOSE_UPSTREAM`.
 
-[Release v2026.6-18](selfhost/results/2026-12-22/snapshot-107/README.md) rewrites `stdlib/binary.goose` (`stdlib-web/binary.goose`) 16-, 32-, and 64-bit little- and big-endian word writers to single fixed-array appends, extends Wasm `-O2` `cg_append_small` to 2–8 bytes without requiring `--wasm-outline` (~3× fewer instructions on binary serialization), archives the six-runner `wtime-aot v0.18.35` CI self-build (`629.0 ms–1.11 s`, `421–471×`), and refreshes the bootstrap seed and Clang 23 PGO profile. The [specification map](docs/SPEC_COVERAGE.md) links all 600 rule groups to direct tests. Both Wasm failure lists are empty.
+[Release v2026.6-20](selfhost/results/2026-12-23/snapshot-109/README.md) reports lifetime errors in recursive cycles with any number of jobs, fills constant arrays in place and compares payload-free enums without a call. Since v2026.6-19, pooled Wasm data stacks share one memory by default, and the examples' Wasm is about 2.5× smaller than in v2026.6-18 by geometric mean. The [specification map](docs/SPEC_COVERAGE.md) links all 600 rule groups to direct tests. Both Wasm failure lists are empty.
 
 ## How Goose data stacks work in Wasm
 
@@ -184,12 +184,19 @@ Native Goose reserves a large virtual address range for each stack and gets phys
 
 Our original layout left room after each array by dividing memory into fixed regions up front. With the default 16 MiB budget, the example above fails with `data region exhausted` under `--wasm-fixed-regions`. The unused space in the region for `tags` can't help `data`. A profile can adjust the split for one workload, but another input may need a different split.
 
-### Two ways to grow in place
+### Three ways to grow in place
 
-`goosew` computes an upper bound on how many stacks can be live at once. Both layouts let the program grow them on demand without first profiling their sizes.
+`goosew` computes an upper bound on how many stacks can be live at once. All three layouts let the program grow them on demand without first profiling their sizes.
 
-- [**Portable**](#portable-stacks) (`--portable`) uses a pool of memories. Default for direct Wasm and Wasm32 ahead-of-time (AOT) builds.
+- [**Pooled in one memory**](#pooled-stacks-in-one-memory) is the default for direct Wasm and Wasm32 ahead-of-time (AOT) builds.
+- [**Portable**](#portable-stacks) (`--portable`) uses a pool of memories. `goosew` also picks it when one memory can't give every stack enough room.
 - [**Sparse**](#sparse-stacks) (`--wasm-sparse-stacks`) uses one large memory. Default for Wasm64 AOT builds.
+
+### Pooled stacks in one memory
+
+Call frames come first, and each stack in the pool gets its own range after them. A range is normally as long as the whole page budget, 16 MiB by default, so any one stack can use all of it. In the example, `data` fills 10 MiB of its range and `tags` uses the start of the next one.
+
+An element's address is an ordinary offset, so a load or store is one plain Wasm instruction. The budget still counts only the space that stacks have grown into. Wasm memory itself has to reach the last range in use, so its reported size can be much larger than that. Engines that map memory on first touch leave the gaps out of RAM. Use `--portable` on engines that copy memory to grow it, or where a host limits the size of a memory.
 
 ### Portable stacks
 
@@ -215,15 +222,15 @@ For each stack, `goosew` tracks how far it can grow before checking memory again
 
 **Sparse Wasm64 comes closest to the native layout.** Both give each stack its own address range. Portable Wasm preserves the same behavior by letting separate memories grow independently.
 
-| Property | Native Goose | Sparse Wasm64 | Portable Wasm |
-| --- | --- | --- | --- |
-| Address of an element | Native pointer | Byte offset in one memory | Memory ID and byte offset |
-| How a stack grows | Page faults bring in pages on first access | Check the chunk boundary and grow memory if needed | Check available space and add pages to the selected memory |
-| Default space | 2 GiB reserved per stack | 64 MiB per stack, including the guard | 16 MiB shared across all memories |
+| Property | Native Goose | Sparse Wasm64 | Pooled in one memory | Portable Wasm |
+| --- | --- | --- | --- | --- |
+| Address of an element | Native pointer | Byte offset in one memory | Byte offset in one memory | Memory ID and byte offset |
+| How a stack grows | Page faults bring in pages on first access | Check the chunk boundary and grow memory if needed | Check the budget and grow memory if needed | Check available space and add pages to the selected memory |
+| Default space | 2 GiB reserved per stack | 64 MiB per stack, including the guard | 16 MiB shared across all stacks | 16 MiB shared across all memories |
 
-The first two sizes describe virtual address space. The portable budget counts Wasm pages as the memories grow. None of these figures measures physical RAM usage.
+The first two sizes describe virtual address space. The pooled budgets count Wasm pages as the stacks grow. None of these figures measures physical RAM usage.
 
-In all three layouts, the compiler plans stack lifetimes and storage becomes reusable when the owning scope ends. In the example, `data` grows independently of `tags` without Goose having to copy the array. Writing through `first` still updates `data[0]`.
+In every layout, the compiler plans stack lifetimes and storage becomes reusable when the owning scope ends. In the example, `data` grows independently of `tags` without Goose having to copy the array. Writing through `first` still updates `data[0]`.
 
 See [Choosing Wasm data stacks](docs/GUIDE.md#choosing-wasm-data-stacks) for overrides and compatibility fallbacks, and [the compiler self-check](bench/results/2026-12-21/stack-defaults/README.md) for a comparison on a full Goose program.
 

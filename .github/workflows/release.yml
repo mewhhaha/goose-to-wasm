@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to build and attach assets to (e.g. v2026.6-18)'
+        description: 'Release tag to build and attach assets to (e.g. v2026.6-20)'
         required: true
         type: string
       prerelease:
@@ -331,6 +331,9 @@ jobs:
           else
             EXTRA=""
             if [ "$PRERELEASE" = "true" ]; then EXTRA="--prerelease"; fi
+            # Reviewed notes for this tag, when the repository has them.
+            NOTES=(--generate-notes)
+            if [ -f "docs/releases/$TAG.md" ]; then NOTES=(--notes-file "docs/releases/$TAG.md"); fi
             # The tag starts with the upstream Goose version, followed by our release number.
-            gh release create "$TAG" dist/* --title "goosew ${TAG} for Goose ${TAG%%-*}" --generate-notes $EXTRA
+            gh release create "$TAG" dist/* --title "goosew ${TAG} for Goose ${TAG%%-*}" "${NOTES[@]}" $EXTRA
           fi
