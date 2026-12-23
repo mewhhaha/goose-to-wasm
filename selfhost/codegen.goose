@@ -35,7 +35,7 @@ struct CgFunction {
     node: i64, symbol: i64, signature: i64 = -1, index: i64 = -1,
     closure_signature: i64 = -1, thunk: i64 = -1, table_index: i64 = -1,
     capture_count: i64 = 0, arena_local: bool = false, heap_flags: u8 = 0, elements: bool = false,
-    header_pure: bool = false, header_pure_state: u8 = 0, no_print: bool = false, sroa_return: i32 = 0, emit_nodes: i64 = 0, first_binding: i64 = -1, last_binding: i64 = -1, binding_count: i64 = 0,
+    header_pure: bool = false, header_pure_state: u8 = 0, no_print: bool = false, sroa_return: i32 = 0, sroa_params: bool = false, emit_nodes: i64 = 0, first_binding: i64 = -1, last_binding: i64 = -1, binding_count: i64 = 0,
 }
 // Positions in functions, before adding the import count.
 struct CgFunctionIndex { first: i32 = -1, elements: i32 = -1 }
@@ -1493,7 +1493,7 @@ fn cg_checked_results(p: Program&, function: i64, out: i64[>..]&) -> bool {
     return true;
 }
 struct CgSignatureScratch { args: u8[>..]&, results: u8[>..]&, types: i64[>..]&, bytes: u8[>..]& }
-fn cg_make_signature(p: Program&, m: CgModule&, function: i64, closure: bool, scratch: CgSignatureScratch&, sroa_ret: i64 = 0) -> i64 {
+fn cg_make_signature(p: Program&, m: CgModule&, function: i64, closure: bool, scratch: CgSignatureScratch&, sroa_ret: i64 = 0, sroa_params: bool = false) -> i64 {
     let args: u8[>..]& = scratch.args; args.clear();
     let results: u8[>..]& = scratch.results; results.clear();
     let types: i64[>..]& = scratch.types; types.clear();
@@ -1504,6 +1504,13 @@ fn cg_make_signature(p: Program&, m: CgModule&, function: i64, closure: bool, sc
     var param = p.nodes[function].first;
     while param >= 0 {
         if split && cg_type_kind(p, p.nodes[param].type_id) == TY_SLICE { args.push(0x7e); args.push(0x7e); }
+        else if !closure && sroa_params && cg_sroa_struct(p, p.nodes[param].type_id) > 0 {
+            var field = p.types[p.nodes[param].type_id].first;
+            while field >= 0 {
+                if (p.nodes[field].flags & F_PAD) == 0 { args.push(cg_wasm_type(p, p.nodes[field].type_id) as u8); }
+                field = p.nodes[field].next;
+            }
+        }
         else { args.push(cg_wasm_type(p, p.nodes[param].type_id) as u8); }
         param = p.nodes[param].next;
     }
@@ -4137,6 +4144,7 @@ recursive fn cg_call(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     // (cg_make_signature): a v128 cannot cross to the host. Internal Wasm
     // slice-pool externs keep slices packed as ws().
     let split = cg_wide && function >= 0 && (p.nodes[function].flags & F_EXTERN) != 0 && !location_extern(p, function);
+    let sroa_params = function >= 0 && index >= 0 && m.functions[index].sroa_params;
     let mm_host_extern = cg_mm_active && function >= 0 && index < 0 && (p.nodes[function].flags & F_EXTERN) != 0 &&
         !location_extern(p, function) && cg_intrinsic(p, function) == 0 && cg_spc_target(p, m, function) < 0;
     var mm_sp_mark: i64 = -1;
@@ -4170,6 +4178,23 @@ recursive fn cg_call(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     var arg = n.first;
     while param >= 0 && arg >= 0 {
         let id = p.nodes[param].type_id;
+        let split_fields = if sroa_params && id >= 13 { cg_sroa_struct(p, id) } else { 0 };
+        if split_fields > 0 {
+            let src = cg_sroa_unwrap_deref(p, arg);
+            var base: i64 = -1;
+            if src >= 0 && p.nodes[src].kind == N_NAME && p.nodes[src].symbol >= 0 {
+                let src_slot: const CgSlot& = f.slots[cg_slot_at(f, p.nodes[src].symbol)];
+                if src_slot.sroa_count > 0 && src_slot.local >= 0 && cg_same_sroa_struct(p, cg_sroa_sym_type(p, p.nodes[src].symbol), id) { base = src_slot.local; }
+            }
+            if base < 0 {
+                base = cg_sroa_temp_locals(p, f, id);
+                cg_emit_into_sroa(p, m, f, arg, id, base, split_fields, true);
+                if cg_diverges(p, arg) { if result_count > 1 { f.work.resize(variant_plans); } return; }
+            }
+            for fi in 0..split_fields { cg_get(f, base + fi); }
+            param = p.nodes[param].next; arg = p.nodes[arg].next;
+            continue;
+        }
         var spilled = false;
         if f.has_sroa && cg_type_kind(p, id) == TY_REF && (p.types[id].flags & TF_OPTIONAL) == 0 && p.types[id].length_storage < 0 {
             let arg_name = cg_sroa_alias_rhs_node(p, arg);
@@ -11064,12 +11089,19 @@ fn cg_coro_body(p: Program&, m: CgModule&, f: CgBody&, body_node: i64, inst_id: 
     if p.debug { cg_emit_coro_tag_write(p, m, f, inst_id, CORO_TAG_RUNNING, f.function); }
     cg_coro_stmt_list(p, m, f, child, n.right, TYPE_VOID, -1);
 }
+// The number of Wasm parameters that carry one source parameter.
+fn cg_param_width(p: Program&, param: i64, sroa_params: bool) -> i64 {
+    if !sroa_params || p.nodes[param].type_id < 13 { return 1; }
+    let fields = cg_sroa_struct(p, p.nodes[param].type_id);
+    return if fields > 0 { fields } else { 1 };
+}
 fn cg_prepare_function(p: Program&, m: CgModule&, f: CgBody&, function: i64) {
     if function >= 0 && (p.nodes[function].flags & F_CORO_RESUME_FN) != 0 {
         f.coro_inst = coro_fn_inst_get(p, function);
     }
     var param = -1; if function >= 0 { param = p.nodes[function].first; }
-    while param >= 0 { f.params++; param = p.nodes[param].next; }
+    let sroa_params = function >= 0 && f.function_index >= 0 && f.function_index < m.functions.len && m.functions[f.function_index].sroa_params;
+    while param >= 0 { f.params += cg_param_width(p, param, sroa_params); param = p.nodes[param].next; }
     f.params += cg_capture_count(m, function);
     let rw0 = f.work.len;
     if function >= 0 { cg_body_function_results(p, f, function, f.work); }
@@ -11095,7 +11127,16 @@ fn cg_prepare_function(p: Program&, m: CgModule&, f: CgBody&, function: i64) {
     while param >= 0 {
         let id = p.nodes[param].type_id;
         let sym = p.nodes[param].symbol;
-        if (p.nodes[function].flags & (F_EXPORT | CG_DISPATCH_ENTRY)) == 0 {
+        let split_fields = if sroa_params { cg_sroa_struct(p, id) } else { 0 };
+        if split_fields > 0 {
+            // The fields arrive in consecutive parameters. A record whose
+            // address is needed gets a frame copy in cg_parameter_copies.
+            if sym >= 0 && (p.symbols[sym].flags & (CG_ADDRESS_TAKEN | CG_NO_SROA)) == 0 {
+                f.slots[cg_slot_at(f, sym)] = CgSlot { local: parameter_count as i32, symbol: sym, sroa_count: split_fields as i32 };
+                f.has_sroa = true;
+            }
+            parameter_count += split_fields - 1;
+        } else if (p.nodes[function].flags & (F_EXPORT | CG_DISPATCH_ENTRY)) == 0 {
             if cg_type_kind(p, id) == TY_STRUCT && cg_snapshot_field(p, id) {
                 f.slots[cg_slot_at(f, sym)] = CgSlot { local: parameter_count as i32, symbol: sym };
             } else if sym >= 0 && (p.symbols[sym].flags & CG_ADDRESS_TAKEN) == 0 && cg_local_slot_type(p, id) {
@@ -11351,11 +11392,17 @@ fn cg_emit_prelude(p: Program&, m: CgModule&, f: CgBody&) {
 }
 fn cg_parameter_copies(p: Program&, m: CgModule&, f: CgBody&) {
     if f.function < 0 { return; } var param = p.nodes[f.function].first; var index = 0;
+    let sroa_params = f.function_index >= 0 && f.function_index < m.functions.len && m.functions[f.function_index].sroa_params;
     while param >= 0 {
         let symbol = p.nodes[param].symbol;
         if symbol < 0 { cg_body_fail(p, f, param, "wasm: parameter has no storage symbol"); return; }
         let id = p.nodes[param].type_id;
-        if f.slots[cg_slot_at(f, symbol)].local == index { param = p.nodes[param].next; index++; continue; }
+        let width = cg_param_width(p, param, sroa_params);
+        if f.slots[cg_slot_at(f, symbol)].local == index { param = p.nodes[param].next; index += width; continue; }
+        if sroa_params && cg_sroa_struct(p, id) > 0 {
+            cg_sroa_store_to_addr(p, f, id, index, f.slots[cg_slot_at(f, symbol)].local);
+            param = p.nodes[param].next; index += width; continue;
+        }
         let start = wb_code_len(f.code);
         if f.slots[cg_slot_at(f, symbol)].value { cg_get(f, index); cg_scalar_slot_store(p, f, symbol, true); }
         else if m.regions_enabled && cg_region_value(p, id) { cg_get(f, f.slots[cg_slot_at(f, symbol)].local); cg_get(f, index); wa_const(f.code, cg_size(p, id)); wb_copy(f.code); }
@@ -15241,7 +15288,11 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool, mm_known_bank
             if cg_type_kind(p, ret_ty) == TY_STRUCT { sroa_ret = cg_sroa_struct(p, ret_ty); }
         }
         m.functions[i].sroa_return = sroa_ret as i32;
-        let sig = cg_make_signature(p, m, fnode, false, sig_scratch, sroa_ret);
+        // Pass small records field by field where every call site is known. The
+        // fixed layouts keep their established pointer convention.
+        m.functions[i].sroa_params = cg_sparse_stacks && allow_sroa_ret && !m.functions[i].elements && fnode != p.entry &&
+            (p.nodes[fnode].flags & (F_EXPORT | F_EXTERN | F_THREAD | F_VALUE_USED | F_CORO_RESUME_FN | CG_DISPATCH_ENTRY)) == 0;
+        let sig = cg_make_signature(p, m, fnode, false, sig_scratch, sroa_ret, m.functions[i].sroa_params);
         m.functions[i].signature = sig;
         if (p.nodes[fnode].flags & F_VALUE_USED) != 0 {
             let csig = cg_make_signature(p, m, fnode, true, sig_scratch);
