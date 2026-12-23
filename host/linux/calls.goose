@@ -25,10 +25,11 @@ fn span(ptr: i64, size: i64) -> i64 {
 
 fn put(out: u8[:], at: i64, value: i64) { host_store64(host_address(out) + at, value); }
 fn get(data: u8[:], at: i64) -> i64 { return host_load64(host_address(data) + at); }
+fn least(a: i64, b: i64) -> i64 { return if a < b { a } else { b }; }
 
-fn again(number: i64, a: i64, b: i64, c: i64) -> i64 {
+fn again(number: i64, a: i64, b: i64, c: i64, d: i64 = 0, e: i64 = 0, f: i64 = 0) -> i64 {
     loop {
-        let rc = host_syscall(number, a, b, c, 0, 0, 0);
+        let rc = host_syscall(number, a, b, c, d, e, f);
         if rc != -4 { return rc; }
     }
 }
@@ -54,13 +55,13 @@ export fn linux_fcntl(fd: i64, op: i64, arg: i64) -> i64 {
 
 // Each pair of i32 is a Linux pollfd: the descriptor, then the events with the
 // results above them. A negative timeout waits without limit.
-export fn linux_poll(ptr: i64, len: i64, timeout_ms: i64) -> i64 {
+export fn linux_poll(ptr: i64, len: i64, timeout_us: i64) -> i64 {
     if len < 0 || len > 2048 || len % 2 != 0 { return -22; }
     var time: u8[16] = [0; 16];
     var wait: i64 = 0; // no limit
-    if timeout_ms >= 0 {
-        put(time[..], 0, timeout_ms / 1000);
-        put(time[..], 8, timeout_ms % 1000 * 1000000);
+    if timeout_us >= 0 {
+        put(time[..], 0, timeout_us / 1000000);
+        put(time[..], 8, timeout_us % 1000000 * 1000);
         wait = host_address(time[..]);
     }
     return host_syscall(numbers::PPOLL, span(ptr, 4 * len), len / 2, wait, 0, 8, 0);
@@ -143,6 +144,35 @@ export fn linux_receive(ptr: i64, len: i64, fds: i64, count: i64, fd: i64, flags
         return -90;
     }
     return kept << 32 | n;
+}
+
+// Internet and netlink sockets. An address is a raw Linux sockaddr.
+export fn linux_socket(domain: i64, kind: i64, protocol: i64) -> i64 {
+    return host_syscall(numbers::SOCKET, domain, kind | 0x80800, protocol, 0, 0, 0); // CLOEXEC, NONBLOCK
+}
+export fn linux_setsockopt(fd: i64, level: i64, name: i64, value: i64) -> i64 {
+    var word: u8[8] = [0; 8];
+    put(word[..], 0, value);
+    return host_syscall(numbers::SETSOCKOPT, fd, level, name, host_address(word[..]), 4, 0);
+}
+export fn linux_bind(ptr: i64, len: i64, fd: i64) -> i64 { return host_syscall(numbers::BIND, fd, span(ptr, len), len, 0, 0, 0); }
+export fn linux_getsockname(ptr: i64, len: i64, fd: i64) -> i64 {
+    var size: u8[8] = [0; 8];
+    put(size[..], 0, len);
+    let rc = host_syscall(numbers::GETSOCKNAME, fd, span(ptr, len), host_address(size[..]), 0, 0, 0);
+    return if rc < 0 { rc } else { least(get(size[..], 0), len) };
+}
+export fn linux_listen(fd: i64, backlog: i64) -> i64 { return host_syscall(numbers::LISTEN, fd, backlog, 0, 0, 0, 0); }
+export fn linux_accept(fd: i64) -> i64 { return again(numbers::ACCEPT4, fd, 0, 0, 0x80800); }
+export fn linux_sendto(ptr: i64, len: i64, to: i64, size: i64, fd: i64, flags: i64) -> i64 {
+    return again(numbers::SENDTO, fd, span(ptr, len), len, flags | 0x4000, span(to, size), size); // MSG_NOSIGNAL
+}
+// Returns the byte count in the low 32 bits and the address length above them.
+export fn linux_recvfrom(ptr: i64, len: i64, from: i64, room: i64, fd: i64, flags: i64) -> i64 {
+    var size: u8[8] = [0; 8];
+    put(size[..], 0, room);
+    let n = again(numbers::RECVFROM, fd, span(ptr, len), len, flags, span(from, room), host_address(size[..]));
+    return if n < 0 { n } else { least(get(size[..], 0), room) << 32 | n };
 }
 
 export fn linux_eventfd(value: i64, flags: i64) -> i64 { return host_syscall(numbers::EVENTFD2, value, flags | 0x80000, 0, 0, 0, 0); }

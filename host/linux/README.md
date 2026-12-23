@@ -1,7 +1,8 @@
 # Linux host for wtime-aot
 
-This host gives Goose programs compiled to Wasm Unix sockets, descriptor
-passing, shared memory, polling and atomics on Linux. It is written in Goose.
+This host gives Goose programs compiled to Wasm network and Unix sockets,
+descriptor passing, shared memory, polling and atomics on Linux. It is written
+in Goose.
 `wtime-aot --host` links it into a standalone executable, with no C compiler,
 Rust or loader.
 
@@ -33,7 +34,8 @@ allows 512 MiB, enough for a few 4K frames.
 | Functions | Use |
 | --- | --- |
 | `connect_unix`, `socket_pair`, `send`, `receive` | Unix stream sockets, with up to 28 descriptors in a message |
-| `wait` | Wait for up to 16 descriptors |
+| `socket`, `set_option`, `bind`, `local_address`, `listen`, `accept`, `send_to`, `receive_from` | UDP, TCP servers and netlink, with raw socket addresses |
+| `wait`, `wait_us` | Wait for up to 16 descriptors |
 | `read`, `write`, `close`, `size`, `set_nonblocking`, `eventfd`, `memfd` | Descriptors |
 | `map`, `unmap`, `copy_in`, `copy_out` | Shared mappings and bulk copies |
 | `load32`, `load64`, `store32`, `store64`, `add32`, `swap32`, `compare_swap32` | Words shared with other processes |
@@ -45,6 +47,9 @@ Its file functions and `os::getenv` need grants when the program starts, such as
 
 A mapping lies outside the program's own memory, so slices can't point into it.
 The functions on `Shared` check each offset and copy the bytes.
+
+Standalone programs have one thread. wtime-aot refuses `thread_spawn` with or
+without a host, so wait for several descriptors at once instead.
 
 ## Adding a call
 

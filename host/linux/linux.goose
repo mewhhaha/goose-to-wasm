@@ -12,11 +12,19 @@ extern fn linux_getuid() -> i64;
 extern fn linux_environment() -> i64;
 extern fn linux_size(fd: i64) -> i64;
 extern fn linux_fcntl(fd: i64, op: i64, arg: i64) -> i64;
-extern fn linux_poll(records: i32[:], timeout_ms: i64) -> i64;
+extern fn linux_poll(records: i32[:], timeout_us: i64) -> i64;
 extern fn linux_connect_unix(path: const u8[:], flags: i64) -> i64;
 extern fn linux_socketpair(fds: i32[:]) -> i64;
 extern fn linux_send(data: const u8[:], fds: const i32[:], fd: i64, flags: i64) -> i64;
 extern fn linux_receive(out: u8[:], fds: i32[:], fd: i64, flags: i64) -> i64;
+extern fn linux_socket(domain: i64, kind: i64, protocol: i64) -> i64;
+extern fn linux_setsockopt(fd: i64, level: i64, name: i64, value: i64) -> i64;
+extern fn linux_bind(address: const u8[:], fd: i64) -> i64;
+extern fn linux_getsockname(out: u8[:], fd: i64) -> i64;
+extern fn linux_listen(fd: i64, backlog: i64) -> i64;
+extern fn linux_accept(fd: i64) -> i64;
+extern fn linux_sendto(data: const u8[:], to: const u8[:], fd: i64, flags: i64) -> i64;
+extern fn linux_recvfrom(out: u8[:], from: u8[:], fd: i64, flags: i64) -> i64;
 extern fn linux_eventfd(value: i64, flags: i64) -> i64;
 extern fn linux_memfd(size: i64) -> i64;
 extern fn linux_map(fd: i64, offset: i64, len: i64, writable: i64) -> i64;
@@ -35,9 +43,15 @@ extern fn linux_add32(at: i64, value: i64) -> i64;
 extern fn linux_cas32(at: i64, expected: i64, value: i64) -> i64;
 
 const NONBLOCK: i64 = 0x800;      // connect_unix, eventfd
-const DONTWAIT: i64 = 0x40;       // send, receive
+const DONTWAIT: i64 = 0x40;       // send, receive, send_to, receive_from
 const READABLE: i64 = 1;          // wait
 const WRITABLE: i64 = 4;
+const INET: i64 = 2;              // socket domains
+const INET6: i64 = 10;
+const NETLINK: i64 = 16;
+const STREAM: i64 = 1;            // socket kinds
+const DATAGRAM: i64 = 2;
+const RAW: i64 = 3;
 const MAX_DESCRIPTORS: i64 = 28;  // in one message
 const PAGE: i64 = 65536;          // the largest page size on arm64
 
@@ -94,16 +108,40 @@ fn receive(fd: i32, out: u8[:], fds: i32[:], flags: i64 = 0) -> i64, i64 {
     return got & 0xffffffff, got >> 32;
 }
 
+// Internet and netlink sockets. Addresses are raw Linux sockaddr structures,
+// with ports in network order. These sockets never block: when nothing is
+// there, or a send has no room, the result is EAGAIN (-11).
+fn socket(domain: i64, kind: i64, protocol: i64 = 0) -> i64 { linux_socket(domain, kind, protocol) }
+fn set_option(fd: i32, level: i64, name: i64, value: i32) -> i64 { linux_setsockopt(fd, level, name, value) }
+fn bind(fd: i32, address: const u8[:]) -> i64 { linux_bind(address, fd) }
+// Stores the address that the socket is bound to and returns its length.
+fn local_address(fd: i32, out: u8[:]) -> i64 { linux_getsockname(out, fd) }
+fn listen(fd: i32, backlog: i64) -> i64 { linux_listen(fd, backlog) }
+fn accept(fd: i32) -> i64 { linux_accept(fd) }
+// One datagram and one system call each. receive_from returns the bytes
+// received and the length of the sender's address. A datagram longer than
+// `out` loses its end.
+fn send_to(fd: i32, to: const u8[:], data: const u8[:], flags: i64 = 0) -> i64 { linux_sendto(data, to, fd, flags) }
+fn receive_from(fd: i32, out: u8[:], from: u8[:], flags: i64 = 0) -> i64, i64 {
+    let got = linux_recvfrom(out, from, fd, flags);
+    if got < 0 { return got, 0; }
+    return got & 0xffffffff, got >> 32;
+}
+
 // Waits for any of up to 16 descriptors. Bit i of the result stands for
 // fds[i]. Zero means the time ran out. A negative time waits without limit.
 fn wait(fds: const i32[:], events: i64, timeout_ms: i64) -> i64 {
+    return wait_us(fds, events, if timeout_ms < 0 { -1 } else { timeout_ms * 1000 });
+}
+// The same with a time in microseconds.
+fn wait_us(fds: const i32[:], events: i64, timeout_us: i64) -> i64 {
     assert(fds.len <= 16);
     var records: i32[32] = [0; 32];
     for fd, i in fds {
         records[2 * i] = fd;
         records[2 * i + 1] = (events & 0x7fff) as! i32;
     }
-    let n = linux_poll(records[..2 * fds.len], timeout_ms);
+    let n = linux_poll(records[..2 * fds.len], timeout_us);
     if n < 0 { return n; }
     var ready: i64 = 0;
     for i in fds.len { if records[2 * i + 1] >> 16 != 0 { ready |= 1 << i; } }
