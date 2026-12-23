@@ -87,6 +87,33 @@ fn main() {
                     output = subprocess.check_output([*runner, module], text=True, timeout=30)
                     self.assertEqual(output, "7\n")
 
+    def test_array_headers_reload_after_later_values_and_defers(self):
+        # Each loop reads a length that a write outside the first value or
+        # in deferred code changes. An early header load printed 1224 or 1.
+        self.qualify('''fn two(b: i64[>..<]&) -> i64, i64 { return 1, b.pop(); }
+fn results(b: i64[>..<]&) -> i64 {
+    var t = 0;
+    for i in 0..3 { t += b.len * 100; let x, y = two(b); t += x + y; }
+    return t;
+}
+fn bindings(b: i64[>..<]&) -> i64 {
+    var t = 0;
+    for i in 0..3 { t += b.len * 100; let x, y = 1, b.pop(); t += x + y; }
+    return t;
+}
+fn deferred(a: i64[>..]&) -> i64 {
+    var t = 0;
+    defer print(a.len);
+    defer a.push(1);
+    for i in 0..3 { t += a.len; if i == 2 { return t; } }
+    return t;
+}
+fn main() {
+    var a: i64[>..<] = [5, 6, 7, 8]; print(results(a));
+    var b: i64[>..<] = [5, 6, 7, 8]; print(bindings(b));
+    var c: i64[>..] = [1]; print(deferred(c));
+}''', "924\n924\n2\n3\n")
+
     def test_byref_binding_and_owned_locals_survive_continue_and_return(self):
         self.qualify('''recursive fn visit(values:i64[:])->i64 {
     for &value in values {
