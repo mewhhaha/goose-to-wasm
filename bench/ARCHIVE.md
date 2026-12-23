@@ -2,6 +2,10 @@
 
 [Current charts](RESULTS.md) · [Benchmark methods](README.md) · [All benchmark files](results/) · [All release files](../selfhost/results/)
 
+## December 23, 2026
+
+- [`v2026.6-18` published PGO Linux release + official `wtime-aot v0.18.36` self-build across six GitHub Actions runners (two Xeon 6975P-C, EPYC 9V45, EPYC 9V74, Xeon 8573C, EPYC 7763) with Direct Wasm (`--jobs auto` `247.1–369.2 ms` / `1,168–1,639×` and `--jobs 1` `365.8–588.7 ms` / `763–1,009×`), `wtime-aot v0.18.36` (`627.9 ms–1.07 s` / `434–488×`, `14.07 MB`), Clang (`26.84–53.20 s` / `9.7–11.5×`), and upstream Goose](results/2026-12-23/v2026.6-18-wtime-0.18.36/README.md)
+
 ## December 22, 2026
 
 - [Snapshot 107 (`v2026.6-18`) release qualification](../selfhost/results/2026-12-22/snapshot-107/README.md)
