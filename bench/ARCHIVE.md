@@ -4,6 +4,7 @@
 
 ## December 23, 2026
 
+- [Snapshot 108 (`v2026.6-19`) release qualification](../selfhost/results/2026-12-23/snapshot-108/README.md)
 - [`v2026.6-18` published PGO Linux release + official `wtime-aot v0.18.38` self-build across six GitHub Actions runners (Xeon 6975P-C, EPYC 9V45, EPYC 9V74, two Xeon 8573C, EPYC 7763) with Direct Wasm (`--jobs auto` `238.7–363.1 ms` / `1,088–1,703×` and `--jobs 1` `378.4–569.9 ms` / `686–1,092×`), `wtime-aot v0.18.38` (`554.0–960.3 ms` / `469–552×`, `14.06 MB`), Clang (`26.57–53.05 s` / `9.8–11.4×`), and upstream Goose](results/2026-12-23/v2026.6-18-wtime-0.18.38/README.md)
 - [`v2026.6-18` published PGO Linux release + official `wtime-aot v0.18.36` self-build across six GitHub Actions runners (two Xeon 6975P-C, EPYC 9V45, EPYC 9V74, Xeon 8573C, EPYC 7763) with Direct Wasm (`--jobs auto` `247.1–369.2 ms` / `1,168–1,639×` and `--jobs 1` `365.8–588.7 ms` / `763–1,009×`), `wtime-aot v0.18.36` (`627.9 ms–1.07 s` / `434–488×`, `14.07 MB`), Clang (`26.84–53.20 s` / `9.7–11.5×`), and upstream Goose](results/2026-12-23/v2026.6-18-wtime-0.18.36/README.md)
 
