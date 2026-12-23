@@ -67,6 +67,34 @@ class SlicePoolBackends(unittest.TestCase):
                             self.assertEqual(ran.returncode, exp_rc, ran.stderr)
                         self.assertEqual(ran.stdout, exp_out)
 
+    def test_new_elements_keep_the_functions_their_defaults_call(self):
+        # Nothing else names next_id or first, which dead code removal dropped.
+        source = self.work / "defaults.goose"
+        source.write_text(
+            "var ids = 0;\n"
+            "fn next_id() -> i64 { ids += 1; return ids; }\n"
+            "fn first() -> i64 { return 40; }\n"
+            "struct Ticket { id: i64 = next_id() }\n"
+            "struct Seat { row: i64 = first() }\n"
+            "fn main() {\n"
+            "    reusable[] var tickets: Ticket[>..] = [];\n"
+            "    let a = tickets.alloc_slice(3);\n"
+            "    print(a[0].id, \" \", a[1].id, \" \", a[2].id);\n"
+            "    reusable[] var seats: Seat[>..] = [];\n"
+            "    let one = seats.alloc_slice(1);\n"
+            "    let b = seats.realloc_slice(one, 2);\n"
+            "    print(b[0].row + b[1].row);\n"
+            "}\n"
+        )
+        for tag, flags in (("O0", ("-O0",)), ("O2", ("-O2",)), ("mem64", ("--wasm-memory64", "-O2"))):
+            wasm = self.work / f"defaults-{tag}.wasm"
+            emitted = self.compile("wasm-direct", *flags, "-o", wasm, source=source)
+            self.assertEqual(emitted.returncode, 0, f"{tag}: {emitted.stderr}")
+            for engine, command in self.engines(wasm):
+                with self.subTest(tag=tag, engine=engine):
+                    ran = subprocess.run(list(map(str, command)), capture_output=True, text=True)
+                    self.assertEqual((ran.returncode, ran.stdout), (0, "1 2 3\n80\n"), ran.stderr)
+
     def test_wasm_direct_mixed_non_region_slice_pool_and_trim_memory(self):
         src = self.work / "mixed_pool.goose"
         src.write_text(
