@@ -8,9 +8,9 @@
         "/tmp/cc23/clang-23",
         "--version"
       ],
-      "cwd": "/home/user/gtw-release/build/release108/preview2",
+      "cwd": "/home/user/gtw-release/build/release109/preview",
       "exit_code": 0,
-      "seconds": 0.011963993999984268,
+      "seconds": 0.08097078699995564,
       "stdout_sha256": "79768f4e86da91e7f914ea147416eab276d59b19887f5a2cff9f302b6b6e8b65",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -20,28 +20,28 @@
         "/tmp/cc23/clang-23",
         "-dumpmachine"
       ],
-      "cwd": "/home/user/gtw-release/build/release108/preview2",
+      "cwd": "/home/user/gtw-release/build/release109/preview",
       "exit_code": 0,
-      "seconds": 0.010957135000012386,
+      "seconds": 0.009192639999923813,
       "stdout_sha256": "1c7da408e283702561a445e700b61c0f55a082230a3cfe323208841221274a6a",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "name": "seed-help",
       "command": [
-        "/home/user/gtw-release/build/release108/preview2/seed",
+        "/home/user/gtw-release/build/release109/preview/seed",
         "--help"
       ],
-      "cwd": "/home/user/gtw-release/build/release108/preview2",
+      "cwd": "/home/user/gtw-release/build/release109/preview",
       "exit_code": 0,
-      "seconds": 0.0026056840000592274,
-      "stdout_sha256": "8d8150efad5d393ea4e3d3161fce5b984d1d61060b06bd22f126e6c57b2725c1",
+      "seconds": 0.0019059539999943809,
+      "stdout_sha256": "cb359de1ca96165b1313bc21eedf2eb6b3a49516db4de471e09db28b4531f46e",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "name": "compile-goose",
       "command": [
-        "/home/user/gtw-release/build/release108/preview2/seed",
+        "/home/user/gtw-release/build/release109/preview/seed",
         "sources/main.goose",
         "--stdlib",
         "stdlib",
@@ -49,13 +49,13 @@
         "native",
         "-O2",
         "-o",
-        "/home/user/gtw-release/build/release108/preview2/compiler.c",
+        "/home/user/gtw-release/build/release109/preview/compiler.c",
         "--wasm-deps",
-        "/home/user/gtw-release/build/release108/preview2/seed-dependencies.json"
+        "/home/user/gtw-release/build/release109/preview/seed-dependencies.json"
       ],
-      "cwd": "/home/user/gtw-release/build/release108/preview2",
+      "cwd": "/home/user/gtw-release/build/release109/preview",
       "exit_code": 0,
-      "seconds": 0.7916645279999557,
+      "seconds": 0.683245434000014,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -72,9 +72,9 @@
         "-o",
         "runtime.o"
       ],
-      "cwd": "/home/user/gtw-release/build/release108/preview2/cc-build-goose",
+      "cwd": "/home/user/gtw-release/build/release109/preview/cc-build-goose",
       "exit_code": 0,
-      "seconds": 1.4295982280000317,
+      "seconds": 1.3361747769999965,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -92,9 +92,9 @@
         "-o",
         "unit2.o"
       ],
-      "cwd": "/home/user/gtw-release/build/release108/preview2/cc-build-goose",
+      "cwd": "/home/user/gtw-release/build/release109/preview/cc-build-goose",
       "exit_code": 0,
-      "seconds": 34.84252982700002,
+      "seconds": 22.473866262,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -112,9 +112,9 @@
         "-o",
         "unit1.o"
       ],
-      "cwd": "/home/user/gtw-release/build/release108/preview2/cc-build-goose",
+      "cwd": "/home/user/gtw-release/build/release109/preview/cc-build-goose",
       "exit_code": 0,
-      "seconds": 39.00692528299999,
+      "seconds": 24.421859132999998,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -132,9 +132,9 @@
         "-o",
         "unit3.o"
       ],
-      "cwd": "/home/user/gtw-release/build/release108/preview2/cc-build-goose",
+      "cwd": "/home/user/gtw-release/build/release109/preview/cc-build-goose",
       "exit_code": 0,
-      "seconds": 42.913170854999976,
+      "seconds": 28.750833127999954,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -152,9 +152,9 @@
         "-o",
         "unit0.o"
       ],
-      "cwd": "/home/user/gtw-release/build/release108/preview2/cc-build-goose",
+      "cwd": "/home/user/gtw-release/build/release109/preview/cc-build-goose",
       "exit_code": 0,
-      "seconds": 50.51713045600002,
+      "seconds": 32.044456306999905,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -173,18 +173,18 @@
         "-ldl",
         "-pthread",
         "-o",
-        "/home/user/gtw-release/build/release108/preview2/goosew"
+        "/home/user/gtw-release/build/release109/preview/goosew"
       ],
-      "cwd": "/home/user/gtw-release/build/release108/preview2/cc-build-goose",
+      "cwd": "/home/user/gtw-release/build/release109/preview/cc-build-goose",
       "exit_code": 0,
-      "seconds": 0.07434969999997065,
+      "seconds": 0.10030775299992456,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "name": "verify-selfhost",
       "command": [
-        "/home/user/gtw-release/build/release108/preview2/goosew",
+        "/home/user/gtw-release/build/release109/preview/goosew",
         "sources/main.goose",
         "--stdlib",
         "stdlib",
@@ -192,58 +192,58 @@
         "native",
         "-O2",
         "-o",
-        "/home/user/gtw-release/build/release108/preview2/next-generation.c"
+        "/home/user/gtw-release/build/release109/preview/next-generation.c"
       ],
-      "cwd": "/home/user/gtw-release/build/release108/preview2",
+      "cwd": "/home/user/gtw-release/build/release109/preview",
       "exit_code": 0,
-      "seconds": 0.7259097859999883,
+      "seconds": 0.630662540000003,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   ],
   "goose_optimization": 2,
   "requested_goose_optimization": 2,
-  "seed_c_sha256": "bfcdfac4c9e2ceb88903012f492a5391077677416c7073d3bc5058beb60588fd",
+  "seed_c_sha256": "dce96ee7f55cb7718bc389a437b19469a5713da1cbe5a742587069a55ae90188",
   "cc": "/tmp/cc23/clang-23",
   "cc_sha256": "c049c511c33aaa597715f5c402102541b39b922b5134b379a1737e77d2c5d1bc",
   "bootstrap_source_sha256": {
-    "cache.goose": "70a9af689ebbfcef04164399761a2fded97b41b8ad6c1573e094d24917e9b9af",
+    "expansion_bind.goose": "62d8481e7843b17ec4faa595cc468edabf80aa1bd61f639eef7763ee3c52c8ca",
+    "checker_validation.goose": "e2fec894141158622d94c3d94675385469626c9ab46776cadd53ffcb0d6f3043",
+    "cache.goose": "d01d0eeaed3b1e904db7e76e85fc40cdbb2732b62595fe1de7238709bfa9a1be",
+    "wasm.goose": "0621a6d27b54576e30f7d9a2a791bbfcc6c34c1ce8bf70735e4622a48926deb7",
+    "region_plan.goose": "0ae8d2ada8ecff6ca17b10185897ef31828a0f9e54a3a05210435e8be0816a75",
     "checker.goose": "aa32018f7125bdd1ead36e56b80376f8404ad7b871040b609abb63f1581c0ba8",
     "checker_lifetimes.goose": "911f79f464462e0e76f1c125eb3e4db62121f320e958c1c5c2bc01e08985d716",
+    "optimizer.goose": "096515fabd07122f8fa0b0b86bc0919bbcedcac84469fe68cba521ffd9da6738",
+    "watch_session.goose": "6a258dc00c462445b4663982f6ab3aa9a3c98ed7bc43bfadfdd29ee959d3b26e",
     "checker_operations.goose": "bdfe98cc5ad2a4293eff513a07d9defd25cd061bb4c3a214006ec71cee7dfea7",
-    "checker_rendering.goose": "35ffc62969bcd0f79a0b272121412fea416c61826423077d93afd92c8108f223",
-    "checker_validation.goose": "e2fec894141158622d94c3d94675385469626c9ab46776cadd53ffcb0d6f3043",
-    "codegen.goose": "35546f7130b4b870d60d99dc18f3c5392c2c1b7108d0c651bc4854216bea5c56",
-    "codegen_c.goose": "3f5fb8bc3e1face2be26962090c386976039249956fd308f85fe78cfcb3f2481",
-    "codegen_c_images.goose": "7f201576320b6ff808a937af7479fae9f10a394922d312b33932b93dfaafc8f3",
-    "codegen_c_split.goose": "e3097bee8a8c5462c0763c5427a8c1b41499588c1d7425c1020b898e5aa16395",
-    "codegen_c_storage.goose": "71c79a0bb579c7ff5256c67d94d9084ef6b051945f8ff9be82e4d2805f9adbf7",
-    "codegen_c_threads.goose": "3fb189b7df68ca91b2fbca45d07288b43923e1e4078c3be7663aa79ea187e9c6",
-    "diagnostic_widths.goose": "233c56981a0153398c7e7b6a935778c44f9b328810554aebfed1f5ea0e16b5f7",
-    "driver.goose": "56c125c19e58e8f123e779ea319f6a1b7125b9da13d15a5caa3b42d669baef03",
-    "expansion_bind.goose": "62d8481e7843b17ec4faa595cc468edabf80aa1bd61f639eef7763ee3c52c8ca",
-    "guide.goose": "3ecd5c9bf6adb9b0a3a5c2fdaafac486e985f0e8d89be59c919761e978411b26",
     "lexer.goose": "3229d962a7132828716ca44665f7aac5df0ea7a170297836903bc19c818ce3af",
-    "main.goose": "aedbadf2bb4536fc059812d4eeec6151d57de2bf25c1005fa6f5d4470aa45d1e",
-    "model.goose": "b72319aeb65cad0a5b46c40829ea5184d3c7b364aa8168d4f236291c779d1605",
-    "optimizer.goose": "a3a3afc66e3b54c62e04afed4e32d1d44ef1da98ec519ca0f6d53f8d20978b6d",
-    "parallel.goose": "26da8dd3aefa60aec2377823373b3155e98622b0997cf63925d43b66342dec65",
-    "parser.goose": "da0aa19a45a3475a8b55d628323fcaa48072fa2b22ddc5478174151f9d8dd96a",
-    "region_plan.goose": "0ae8d2ada8ecff6ca17b10185897ef31828a0f9e54a3a05210435e8be0816a75",
-    "sources.goose": "5c88d31362cb4a80df8950acce7caef17d337d88009cc025c783b59bbd28ca2c",
-    "thread_plan.goose": "878081a30cb2f7a382cf1def0cd485e0a8c1525498c2a41ff15787af7339b32d",
-    "wasm.goose": "0621a6d27b54576e30f7d9a2a791bbfcc6c34c1ce8bf70735e4622a48926deb7",
     "watch.goose": "e2800b5200bd4291b0e3c0075ec95c65b53272029385eb9469a7480ca0ee7360",
-    "watch_session.goose": "6a258dc00c462445b4663982f6ab3aa9a3c98ed7bc43bfadfdd29ee959d3b26e"
+    "codegen_c_threads.goose": "3fb189b7df68ca91b2fbca45d07288b43923e1e4078c3be7663aa79ea187e9c6",
+    "driver.goose": "9c380fdf7ba3331f4313e05847fd04100d553e6cf44423756f7fd7beaf2880fb",
+    "codegen_c_storage.goose": "71c79a0bb579c7ff5256c67d94d9084ef6b051945f8ff9be82e4d2805f9adbf7",
+    "diagnostic_widths.goose": "233c56981a0153398c7e7b6a935778c44f9b328810554aebfed1f5ea0e16b5f7",
+    "model.goose": "ce4a02d7cb2c60850e8aef4f15b5d0d58f3321c96632cdc20717ec599229b858",
+    "codegen_c_split.goose": "e3097bee8a8c5462c0763c5427a8c1b41499588c1d7425c1020b898e5aa16395",
+    "parser.goose": "da0aa19a45a3475a8b55d628323fcaa48072fa2b22ddc5478174151f9d8dd96a",
+    "parallel.goose": "26da8dd3aefa60aec2377823373b3155e98622b0997cf63925d43b66342dec65",
+    "thread_plan.goose": "878081a30cb2f7a382cf1def0cd485e0a8c1525498c2a41ff15787af7339b32d",
+    "guide.goose": "3ecd5c9bf6adb9b0a3a5c2fdaafac486e985f0e8d89be59c919761e978411b26",
+    "sources.goose": "5c88d31362cb4a80df8950acce7caef17d337d88009cc025c783b59bbd28ca2c",
+    "codegen_c_images.goose": "7f201576320b6ff808a937af7479fae9f10a394922d312b33932b93dfaafc8f3",
+    "codegen_c.goose": "3f5fb8bc3e1face2be26962090c386976039249956fd308f85fe78cfcb3f2481",
+    "main.goose": "aedbadf2bb4536fc059812d4eeec6151d57de2bf25c1005fa6f5d4470aa45d1e",
+    "codegen.goose": "8858ba86744719330e2ebb82b3798cab0dd0a8bf0b2d0823d5353f72b5785223",
+    "checker_rendering.goose": "35ffc62969bcd0f79a0b272121412fea416c61826423077d93afd92c8108f223"
   },
   "input_sha256": {
     "/home/user/gtw-release/selfhost/bootstrap.py": "954baef64390a44241427227f794125fa67bfd40dee201ca3f61ff18e813f17f",
-    "/home/user/gtw-release/bootstrap/seed.json": "b69d33d034159d9097771624a0b6275c9e7fdcd71b39fb8c95ebdfdab253f6e5",
-    "/home/user/gtw-release/bootstrap/seed.c.gz": "308757886e26b24adf96fd31843e83aab1d3f8b554346698bbb3714194bd727c",
-    "/home/user/gtw-release/bootstrap/sources.tar.gz": "836817876ecd33c223bde5af11717df16f77e2215eca8fcbe4f0b47e3acf765b",
+    "/home/user/gtw-release/bootstrap/seed.json": "2f22ce48ad938d7d9e52957928e45be8634491840132ff8934774f4dbed139bc",
+    "/home/user/gtw-release/bootstrap/seed.c.gz": "3c1404ed2ffa09924a8e0b9df6ffac3cdf7f747ad155ee20db917109b9c38452",
+    "/home/user/gtw-release/bootstrap/sources.tar.gz": "e4b25ea444db7863175519b4e6d489ea8aeb1bc0d3ddc42b5a2d642083b7b89a",
     "/tmp/cc23/clang-23": "c049c511c33aaa597715f5c402102541b39b922b5134b379a1737e77d2c5d1bc",
-    "/home/user/gtw-release/bootstrap/profile.json": "5c6452d3fb6356d0e6d1a441bec0f5c74b68a54e7d5561ebbf1596097e1f5023",
-    "/home/user/gtw-release/bootstrap/profile.profdata": "3fa5ed9d192da43447d476bcbcd8fcf63b0ee9422505e3503f63548281dec325",
+    "/home/user/gtw-release/bootstrap/profile.json": "90a9b4ba0d8aee828af98247c0a6a8f556f835c4e7d3feb240c0660bd428b7b3",
+    "/home/user/gtw-release/bootstrap/profile.profdata": "edc33b2e8785385e1d5050277ce7e73ad1c1f30d445947491bd43a72a8e27160",
     "/home/user/gtw-release/native/runtime/runtime.h": "7cece4930fa5a407bc72fc5af99e9402c87b3448efec85c023a0f47bd41258f6",
     "/home/user/gtw-release/native/runtime/runtime_impl.h": "bb4a1b327872c9fdec11cd851421f0ad22ffd338fe4a2459a93215c606820149",
     "/home/user/gtw-release/native/runtime/runtime_threads.h": "6fb375a2ef15271aa150aaf73b8a2d43008f3f4e90ad12ed6067948f4fb9cd39",
@@ -282,25 +282,25 @@
   },
   "builds": {
     "build-seed": {
-      "c_sha256": "bfcdfac4c9e2ceb88903012f492a5391077677416c7073d3bc5058beb60588fd",
-      "goose_optimization": 2,
-      "profile_used": false,
-      "profile_reason": "compiled as 4 units without profile",
-      "units": 4,
-      "cache": {
-        "hit": true,
-        "key": "8fc023d81adcc71c56245249ee64e1c164a8dbc5cd69f1c3e66ad73d62379c0b"
-      }
-    },
-    "build-goose": {
       "c_sha256": "dce96ee7f55cb7718bc389a437b19469a5713da1cbe5a742587069a55ae90188",
       "goose_optimization": 2,
       "profile_used": false,
       "profile_reason": "compiled as 4 units without profile",
       "units": 4,
       "cache": {
+        "hit": true,
+        "key": "911c303fd1de30b2752f19a405d03d0698f76b0fd821ad64c7490ae6feb95282"
+      }
+    },
+    "build-goose": {
+      "c_sha256": "3643b9a53f9a478016f247292e3fab3f0651445066acb180eae64ed40480eb35",
+      "goose_optimization": 2,
+      "profile_used": false,
+      "profile_reason": "compiled as 4 units without profile",
+      "units": 4,
+      "cache": {
         "hit": false,
-        "key": "d5796779c1ae1aaad266ba990bac0b2236b6037ed5bd104fb8b2db046ae876e9"
+        "key": "845f5140892102f31e35e5ef05934e9a7a0658c3d60604c91b8ec6e67e9af3fb"
       }
     }
   },
@@ -312,14 +312,14 @@
     "wasm.goose": "0621a6d27b54576e30f7d9a2a791bbfcc6c34c1ce8bf70735e4622a48926deb7",
     "region_plan.goose": "0ae8d2ada8ecff6ca17b10185897ef31828a0f9e54a3a05210435e8be0816a75",
     "checker.goose": "aa32018f7125bdd1ead36e56b80376f8404ad7b871040b609abb63f1581c0ba8",
-    "checker_lifetimes.goose": "911f79f464462e0e76f1c125eb3e4db62121f320e958c1c5c2bc01e08985d716",
+    "checker_lifetimes.goose": "9ce682423745fa0d6d2ec8898291f025ec45faae5884c9fb0c4eb75943651d64",
     "optimizer.goose": "096515fabd07122f8fa0b0b86bc0919bbcedcac84469fe68cba521ffd9da6738",
     "watch_session.goose": "6a258dc00c462445b4663982f6ab3aa9a3c98ed7bc43bfadfdd29ee959d3b26e",
-    "checker_operations.goose": "bdfe98cc5ad2a4293eff513a07d9defd25cd061bb4c3a214006ec71cee7dfea7",
+    "checker_operations.goose": "cb9bbe457fd612f7c68191e10ae85250a909c62e2d2503179dae5e15c46eb45a",
     "lexer.goose": "3229d962a7132828716ca44665f7aac5df0ea7a170297836903bc19c818ce3af",
     "watch.goose": "e2800b5200bd4291b0e3c0075ec95c65b53272029385eb9469a7480ca0ee7360",
     "codegen_c_threads.goose": "3fb189b7df68ca91b2fbca45d07288b43923e1e4078c3be7663aa79ea187e9c6",
-    "driver.goose": "9c380fdf7ba3331f4313e05847fd04100d553e6cf44423756f7fd7beaf2880fb",
+    "driver.goose": "9cfb964cee880ec0fec3dfb7d2a2cebffd5ccf264116f25dd05d136c88d106d3",
     "codegen_c_storage.goose": "71c79a0bb579c7ff5256c67d94d9084ef6b051945f8ff9be82e4d2805f9adbf7",
     "diagnostic_widths.goose": "233c56981a0153398c7e7b6a935778c44f9b328810554aebfed1f5ea0e16b5f7",
     "model.goose": "ce4a02d7cb2c60850e8aef4f15b5d0d58f3321c96632cdc20717ec599229b858",
@@ -330,9 +330,9 @@
     "guide.goose": "3ecd5c9bf6adb9b0a3a5c2fdaafac486e985f0e8d89be59c919761e978411b26",
     "sources.goose": "5c88d31362cb4a80df8950acce7caef17d337d88009cc025c783b59bbd28ca2c",
     "codegen_c_images.goose": "7f201576320b6ff808a937af7479fae9f10a394922d312b33932b93dfaafc8f3",
-    "codegen_c.goose": "3f5fb8bc3e1face2be26962090c386976039249956fd308f85fe78cfcb3f2481",
+    "codegen_c.goose": "9881b377590771c5d8b4d1683573fbc8ab80332d36366782336c3d61f8898a3d",
     "main.goose": "aedbadf2bb4536fc059812d4eeec6151d57de2bf25c1005fa6f5d4470aa45d1e",
-    "codegen.goose": "8858ba86744719330e2ebb82b3798cab0dd0a8bf0b2d0823d5353f72b5785223",
+    "codegen.goose": "d0ad9b42615f0f96604ec88caefc7151aad29b9cac24fda9a1b44d784a05c623",
     "checker_rendering.goose": "35ffc62969bcd0f79a0b272121412fea416c61826423077d93afd92c8108f223"
   },
   "asset_sha256": {
@@ -379,32 +379,32 @@
   },
   "seed_emission_cache": {
     "hit": false,
-    "key": "34c92d5f0820c62048992f53de7390b87a53e8fa1036a063710614170dbe94e1"
+    "key": "9f53730f11cfb6fabe083c4ff61b731bca74833c08cda5e87978b925e6387a42"
   },
-  "generated_c_sha256": "dce96ee7f55cb7718bc389a437b19469a5713da1cbe5a742587069a55ae90188",
-  "executable_c_sha256": "dce96ee7f55cb7718bc389a437b19469a5713da1cbe5a742587069a55ae90188",
-  "next_generation_c_sha256": "dce96ee7f55cb7718bc389a437b19469a5713da1cbe5a742587069a55ae90188",
+  "generated_c_sha256": "3643b9a53f9a478016f247292e3fab3f0651445066acb180eae64ed40480eb35",
+  "executable_c_sha256": "3643b9a53f9a478016f247292e3fab3f0651445066acb180eae64ed40480eb35",
+  "next_generation_c_sha256": "3643b9a53f9a478016f247292e3fab3f0651445066acb180eae64ed40480eb35",
   "fixed_point": true,
   "executable_build": {
-    "c_sha256": "dce96ee7f55cb7718bc389a437b19469a5713da1cbe5a742587069a55ae90188",
+    "c_sha256": "3643b9a53f9a478016f247292e3fab3f0651445066acb180eae64ed40480eb35",
     "goose_optimization": 2,
     "profile_used": false,
     "profile_reason": "compiled as 4 units without profile",
     "units": 4,
     "cache": {
       "hit": false,
-      "key": "d5796779c1ae1aaad266ba990bac0b2236b6037ed5bd104fb8b2db046ae876e9"
+      "key": "845f5140892102f31e35e5ef05934e9a7a0658c3d60604c91b8ec6e67e9af3fb"
     }
   },
   "profile_used": false,
   "input_sha256_after": {
     "/home/user/gtw-release/selfhost/bootstrap.py": "954baef64390a44241427227f794125fa67bfd40dee201ca3f61ff18e813f17f",
-    "/home/user/gtw-release/bootstrap/seed.json": "b69d33d034159d9097771624a0b6275c9e7fdcd71b39fb8c95ebdfdab253f6e5",
-    "/home/user/gtw-release/bootstrap/seed.c.gz": "308757886e26b24adf96fd31843e83aab1d3f8b554346698bbb3714194bd727c",
-    "/home/user/gtw-release/bootstrap/sources.tar.gz": "836817876ecd33c223bde5af11717df16f77e2215eca8fcbe4f0b47e3acf765b",
+    "/home/user/gtw-release/bootstrap/seed.json": "2f22ce48ad938d7d9e52957928e45be8634491840132ff8934774f4dbed139bc",
+    "/home/user/gtw-release/bootstrap/seed.c.gz": "3c1404ed2ffa09924a8e0b9df6ffac3cdf7f747ad155ee20db917109b9c38452",
+    "/home/user/gtw-release/bootstrap/sources.tar.gz": "e4b25ea444db7863175519b4e6d489ea8aeb1bc0d3ddc42b5a2d642083b7b89a",
     "/tmp/cc23/clang-23": "c049c511c33aaa597715f5c402102541b39b922b5134b379a1737e77d2c5d1bc",
-    "/home/user/gtw-release/bootstrap/profile.json": "5c6452d3fb6356d0e6d1a441bec0f5c74b68a54e7d5561ebbf1596097e1f5023",
-    "/home/user/gtw-release/bootstrap/profile.profdata": "3fa5ed9d192da43447d476bcbcd8fcf63b0ee9422505e3503f63548281dec325",
+    "/home/user/gtw-release/bootstrap/profile.json": "90a9b4ba0d8aee828af98247c0a6a8f556f835c4e7d3feb240c0660bd428b7b3",
+    "/home/user/gtw-release/bootstrap/profile.profdata": "edc33b2e8785385e1d5050277ce7e73ad1c1f30d445947491bd43a72a8e27160",
     "/home/user/gtw-release/native/runtime/runtime.h": "7cece4930fa5a407bc72fc5af99e9402c87b3448efec85c023a0f47bd41258f6",
     "/home/user/gtw-release/native/runtime/runtime_impl.h": "bb4a1b327872c9fdec11cd851421f0ad22ffd338fe4a2459a93215c606820149",
     "/home/user/gtw-release/native/runtime/runtime_threads.h": "6fb375a2ef15271aa150aaf73b8a2d43008f3f4e90ad12ed6067948f4fb9cd39",
@@ -427,6 +427,6 @@
     "/home/user/gtw-release/native/units.h": "23b0395c15dc4ea9a7fc3545560a49427007d1d1f0019a9a46a920b3de5d5560",
     "/home/user/gtw-release/native/runtime_unit.h": "44be08c60bd41768400c6185ef3ef489b5a3398e17f9bc0d0784f645e36cbfe2"
   },
-  "executable": "/home/user/gtw-release/build/release108/preview2/goosew",
-  "executable_sha256": "c348ee04cc98aa7b22acc856f00b35cb85b13fffc7b7aa246ce73c308d019dd8"
+  "executable": "/home/user/gtw-release/build/release109/preview/goosew",
+  "executable_sha256": "3bd604afb6de99df1840acae11230d5f58031c9edd9e902a7ad4b5494db81428"
 }
