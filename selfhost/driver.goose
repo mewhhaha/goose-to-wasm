@@ -529,8 +529,9 @@ fn driver_emit_diag_text(p: Program&, d: const Diagnostic&, color: bool, line: u
     driver_ansi(line, color, "1");
     if d.source >= 0 && d.source < p.sources.len {
         let s: const Source& = p.sources[d.source]; line.append(p.text[s.path_start..s.path_start + s.path_len]);
-    } else { line.append("<source>"); }
-    line.push(':'); line.format(d.line); line.push(':'); line.format(d.column);
+    } else if d.severity == 0 { line.append("goosew"); }  // about the build, not a place in it
+    else { line.append("<source>"); }
+    if d.source >= 0 || d.severity != 0 { line.push(':'); line.format(d.line); line.push(':'); line.format(d.column); }
     line.append(": ");
     if d.severity == 0 {
         driver_ansi(line, color, "1;33");

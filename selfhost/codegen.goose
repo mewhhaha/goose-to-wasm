@@ -17071,7 +17071,10 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
             watch_reused_wasm_bodies = 0;
             continue;
         }
-        if !m.publication_required { return; }
+        if !m.publication_required {
+            if cg_wide && cg_mm_tagged && p.wasm_flat_pool && m.mm_slots > 0 { cg_warn_separate(p, m.mm_slots); }
+            return;
+        }
         allow_publications = true;
         p.diagnostics.clear();
         out.clear();
@@ -21176,6 +21179,16 @@ fn cg_mm_span_pages(p: const Program&, regions: i64) -> i64 {
     let _, _, _, bank_max_pages = cg_mm_bit_layout(p, banks);
     if span < 1 || span < bank_max_pages { return 0; }
     return span;
+}
+// Say so when the budget alone costs the program its single memory.
+fn cg_warn_separate(p: Program&, slots: i64) {
+    let most = 262144 / (slots + 1);
+    if most < 1 || most >= p.maximum_pages { return; }
+    var text: u8[>..] = [];
+    format(text, "this Wasm is slower because its ", slots, " data stacks of up to ", p.maximum_pages,
+        " pages each don't fit in one memory\n  help: use `--wasm-max-pages ", most,
+        "` or less, `--wasm-sparse-stacks` or `--wasm-fixed-regions`, or `--portable` to keep separate memories");
+    warn_at(p, -1, 0, 0, text);
 }
 fn cg_mm_bit_layout(p: const Program&, banks: i64) -> i64, i64, i64, i64 {
     if cg_wide {

@@ -46,7 +46,8 @@ multi-memory and tail calls.
 A large `--wasm-max-pages` can cause this, because every stack must be able to
 use the whole budget. Those programs can run several times slower. For Wasm64,
 one budget for each stack, plus one more, has to fit in 16 GiB. If yours doesn't,
-lower the budget or use `--wasm-sparse-stacks`. A font shaper with 27 stacks
+`goosew` prints a warning with the largest budget that fits. Lower the budget or
+use `--wasm-sparse-stacks`, or silence the warning with `--portable`. A font shaper with 27 stacks
 took 171 ms at `--wasm-max-pages 65536`, 52 ms at 8192 and 56 ms with sparse
 stacks (`wtime-aot` v0.18.39).
 
