@@ -5003,7 +5003,7 @@ fn opt_prove_bounds_program(p: Program&, o: Optimizer&, count: i64) -> i64 {
     let facts = OptBoundsFacts { facts: o.facts[..], function_states: o.function_states[..],
                                  variable_elements: variable_elements[..], checkfree_prev: cf_prev[..],
                                  nodes: p.nodes[..], symbols: p.symbols[..], types: p.types[..] };
-    if p.jobs > 1 && tasks.len >= 64 { return opt_bounds_parallel(p, facts, tasks[..]); }
+    if p.jobs > 1 && tasks.len >= 64 && p.nodes.len >= 32768 { return opt_bounds_parallel(p, facts, tasks[..]); }
     var empty_results: OptBodyResult[0] = [];
     var empty_proofs: i64[0] = [];
     opt_run_bounds(p, facts, tasks[..], empty_results[..], empty_proofs[..], false);
@@ -5166,7 +5166,7 @@ fn optimize_program(p: Program&) {
         // collected first without changing the facts used by optimization.
         for node in globals { opt_collect(p, collector, node); }
         collector.track_deps = track_deps;
-        if p.jobs > 1 && reachable.len >= 64 { opt_collect_parallel(p, collector, reachable[..], edge_first, edge_count, fn_flags); }
+        if p.jobs > 1 && reachable.len >= 64 && p.nodes.len >= 32768 { opt_collect_parallel(p, collector, reachable[..], edge_first, edge_count, fn_flags); }
         else { opt_collect_fn_range(p, collector, reachable[..], 0, reachable.len, edge_first[..], edge_count[..], fn_flags[..], 0); }
     }
     for s_id in extra_slot_syms {

@@ -184,12 +184,19 @@ Native Goose reserves a large virtual address range for each stack and gets phys
 
 Our original layout left room after each array by dividing memory into fixed regions up front. With the default 16 MiB budget, the example above fails with `data region exhausted` under `--wasm-fixed-regions`. The unused space in the region for `tags` can't help `data`. A profile can adjust the split for one workload, but another input may need a different split.
 
-### Two ways to grow in place
+### Three ways to grow in place
 
-`goosew` computes an upper bound on how many stacks can be live at once. Both layouts let the program grow them on demand without first profiling their sizes.
+`goosew` computes an upper bound on how many stacks can be live at once. All three layouts let the program grow them on demand without first profiling their sizes.
 
-- [**Portable**](#portable-stacks) (`--portable`) uses a pool of memories. Default for direct Wasm and Wasm32 ahead-of-time (AOT) builds.
+- [**Pooled in one memory**](#pooled-stacks-in-one-memory) is the default for direct Wasm and Wasm32 ahead-of-time (AOT) builds.
+- [**Portable**](#portable-stacks) (`--portable`) uses a pool of memories. `goosew` also picks it when one memory can't give every stack enough room.
 - [**Sparse**](#sparse-stacks) (`--wasm-sparse-stacks`) uses one large memory. Default for Wasm64 AOT builds.
+
+### Pooled stacks in one memory
+
+Call frames come first, and each stack in the pool gets its own range after them. A range is normally as long as the whole page budget, 16 MiB by default, so any one stack can use all of it. In the example, `data` fills 10 MiB of its range and `tags` uses the start of the next one.
+
+An element's address is an ordinary offset, so a load or store is one plain Wasm instruction. The budget still counts only the space that stacks have grown into. Wasm memory itself has to reach the last range in use, so its reported size can be much larger than that. Engines that map memory on first touch leave the gaps out of RAM. Use `--portable` on engines that copy memory to grow it, or where a host limits the size of a memory.
 
 ### Portable stacks
 
@@ -215,15 +222,15 @@ For each stack, `goosew` tracks how far it can grow before checking memory again
 
 **Sparse Wasm64 comes closest to the native layout.** Both give each stack its own address range. Portable Wasm preserves the same behavior by letting separate memories grow independently.
 
-| Property | Native Goose | Sparse Wasm64 | Portable Wasm |
-| --- | --- | --- | --- |
-| Address of an element | Native pointer | Byte offset in one memory | Memory ID and byte offset |
-| How a stack grows | Page faults bring in pages on first access | Check the chunk boundary and grow memory if needed | Check available space and add pages to the selected memory |
-| Default space | 2 GiB reserved per stack | 64 MiB per stack, including the guard | 16 MiB shared across all memories |
+| Property | Native Goose | Sparse Wasm64 | Pooled in one memory | Portable Wasm |
+| --- | --- | --- | --- | --- |
+| Address of an element | Native pointer | Byte offset in one memory | Byte offset in one memory | Memory ID and byte offset |
+| How a stack grows | Page faults bring in pages on first access | Check the chunk boundary and grow memory if needed | Check the budget and grow memory if needed | Check available space and add pages to the selected memory |
+| Default space | 2 GiB reserved per stack | 64 MiB per stack, including the guard | 16 MiB shared across all stacks | 16 MiB shared across all memories |
 
-The first two sizes describe virtual address space. The portable budget counts Wasm pages as the memories grow. None of these figures measures physical RAM usage.
+The first two sizes describe virtual address space. The pooled budgets count Wasm pages as the stacks grow. None of these figures measures physical RAM usage.
 
-In all three layouts, the compiler plans stack lifetimes and storage becomes reusable when the owning scope ends. In the example, `data` grows independently of `tags` without Goose having to copy the array. Writing through `first` still updates `data[0]`.
+In every layout, the compiler plans stack lifetimes and storage becomes reusable when the owning scope ends. In the example, `data` grows independently of `tags` without Goose having to copy the array. Writing through `first` still updates `data[0]`.
 
 See [Choosing Wasm data stacks](docs/GUIDE.md#choosing-wasm-data-stacks) for overrides and compatibility fallbacks, and [the compiler self-check](bench/results/2026-12-21/stack-defaults/README.md) for a comparison on a full Goose program.
 

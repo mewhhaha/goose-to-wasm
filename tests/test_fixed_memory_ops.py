@@ -165,7 +165,7 @@ fn main() {}
 
     def test_field_load_displacement_fits_memory32(self):
         source = """struct Large { pad 65536, field: i64 = 42 }
-fn read(record: const Large&) -> i64 { record.field }
+recursive fn read(record: const Large&) -> i64 { record.field }
 fn main() {
     let record = Large {};
     var enabled: u8[>..] = [];
@@ -192,7 +192,7 @@ fn main() {
 
     def test_field_load_displacement_memory64(self):
         source = """struct Large { pad 65536, field: i64 = 42 }
-fn read(record: const Large&) -> i64 { record.field }
+recursive fn read(record: const Large&) -> i64 { record.field }
 fn main() {
     let record = Large {};
     var enabled: u8[>..] = [];

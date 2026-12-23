@@ -911,6 +911,7 @@ thread_fn cg_cs_worker(meta: u8[>..],
     cg_wide = h.wide; cg_region_stats = h.region_stats;
     cg_sparse_stacks = h.wasm_sparse_stacks; cg_sparse_trim = h.wasm_sparse_stacks && h.regions_enabled;
     cg_mm_active = h.mm_base >= 0; cg_mm_base = h.mm_base;
+    cg_mm_flat = false; cg_mm_tagged = cg_mm_active;
     cg_mm_known_banks = h.mm_known_banks; cg_mm_overflow = h.mm_overflow;
     if cg_mm_active && cg_mm_known_banks > 0 {
         let sh, bb, om, _ = cg_mm_bit_layout(p, cg_mm_known_banks);

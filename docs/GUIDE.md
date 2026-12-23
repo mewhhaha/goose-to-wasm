@@ -34,22 +34,30 @@ Every function in your own source files is checked, including functions the prog
 
 ## Choosing Wasm data stacks
 
-Ordinary Wasm32 and Wasm64 builds use **portable stacks**. Each live data stack
-can grow on demand in a pool of Wasm memories. You can skip the region profiling
-step. The default total budget is still 16 MiB. Increase `--wasm-max-pages` for
-larger programs. The engine must support multi-memory and tail calls.
+Ordinary Wasm32 and Wasm64 builds use **pooled stacks**. Each live data stack
+can grow on demand in its own range of one Wasm memory. You can skip the region
+profiling step. The default total budget is 16 MiB. Increase `--wasm-max-pages`
+for larger programs.
+
+When one memory can't give every stack as much room as a memory of its own
+would, the compiler uses `--portable` stacks. Their engine must support
+multi-memory and tail calls.
 
 | Build | Default | Override |
 | --- | --- | --- |
-| Direct Wasm, either pointer width | Portable | `--wasm-sparse-stacks` selects sparse Wasm64 |
-| AOT x64 or AArch64, Wasm32 | Portable | `--wasm-sparse-stacks` selects sparse Wasm64 |
-| AOT x64 or AArch64 with `--wasm-memory64` | Sparse | `--portable` keeps 64-bit pointers and uses the pool |
+| Direct Wasm, either pointer width | Pooled in one memory | `--portable` uses separate memories, `--wasm-sparse-stacks` selects sparse Wasm64 |
+| AOT x64 or AArch64, Wasm32 | Pooled in one memory | `--wasm-sparse-stacks` selects sparse Wasm64 |
+| AOT x64 or AArch64 with `--wasm-memory64` | Sparse | `--portable` keeps 64-bit pointers and uses a pool of memories |
+
+Pooled stacks space their ranges apart, so the memory reaches the last range in
+use even when little of it is touched. Use `--portable` where a host limits the
+size of a memory or copies it to grow, such as some browsers on phones.
 
 Sparse stacks reserve space for each stack in one large address range.
 Use them on native hosts with room for that reservation. The default is
 64 MiB per stack. Adjust it with `--wasm-stack-reserve 128M`. Sparse mode
 can raise the declared memory maximum beyond the requested page budget or
-the engine limit. Keep the portable default for V8.
+the engine limit. Keep the pooled default for V8.
 
 Use `--wasm-fixed-regions` for older engines or existing memory layouts.
 Profiling, region statistics, worker arrays and very small page budgets

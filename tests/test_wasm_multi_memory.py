@@ -52,6 +52,28 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def memory_count(module: bytes) -> int:
+    """The number of memories a module declares."""
+    def uleb(at: int) -> tuple[int, int]:
+        value = shift = 0
+        while True:
+            byte = module[at]
+            at += 1
+            value |= (byte & 0x7F) << shift
+            shift += 7
+            if byte < 0x80:
+                return value, at
+
+    at = 8
+    while at < len(module):
+        section = module[at]
+        size, at = uleb(at + 1)
+        if section == 5:
+            return uleb(at)[0]
+        at += size
+    return 0
+
+
 def run_v8(wasm: Path, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         ["node", str(RUN_WASM_JS), str(wasm)],
@@ -244,8 +266,11 @@ class WasmMultiMemoryTests(unittest.TestCase):
         for flags in ([], ["--wasm-memory64"]):
             default = self.compile(src, *flags).read_bytes()
             self.assertIn(b"goose.grown_bytes", default)
-            for option in ("--portable", "--wasm-multi-memory"):
-                self.assertEqual(default, self.compile(src, option, *flags).read_bytes())
+            self.assertEqual(1, memory_count(default))
+            portable = self.compile(src, "--portable", *flags).read_bytes()
+            self.assertIn(b"goose.grown_bytes", portable)
+            self.assertGreater(memory_count(portable), 1)
+            self.assertEqual(portable, self.compile(src, "--wasm-multi-memory", *flags).read_bytes())
             fixed = self.compile(src, "--wasm-fixed-regions", *flags).read_bytes()
             self.assertNotIn(b"goose.grown_bytes", fixed)
             self.assertEqual(fixed, self.compile(src, "--wasm-worker-arrays", *flags).read_bytes())
@@ -532,6 +557,38 @@ fn main() {
                 r_wt = run_wasmtime(wasm_ab)
                 self.assertNotEqual(r_wt.returncode, 0)
                 self.assertIn("boom from virtual bank", r_wt.stderr + r_wt.stdout)
+
+    def test_host_may_reserve_twice_in_one_import(self):
+        # A host that reads its input in chunks reserves room for each one
+        # before the import returns, and every chunk has to reach the array.
+        source = """import os;
+fn main() {
+    var data: u8[>..] = [9]; read_stdin(data);
+    var bad = 0;
+    for i in 1..data.len { if data[i] != (i - 1) % 251 { bad++; } }
+    print(data.len, " ", bad, " ", data[0]);
+}
+"""
+        payload = self.work / "input.bin"
+        payload.write_bytes(bytes(i % 251 for i in range(300_001)))
+        runner = ROOT / "scripts/run_wasm.mjs"
+        text = runner.read_text()
+        whole = "gs_os_read_stdin: (control) => {"
+        self.assertEqual(1, text.count(whole))
+        chunked = self.work / "chunked.mjs"
+        chunked.write_text(text.replace(whole, whole + """
+        const input = readInput();
+        for (let at = 0; at < input.length; at += 4096) appendBytes(control, input.subarray(at, at + 4096));
+        return;""").replace('from "../', f'from "{ROOT.as_uri()}/'))
+        for level in ("-O0", "-O2"):
+            for layout in ([], ["--portable"]):
+                for width in ([], ["--wasm-memory64"]):
+                    with self.subTest(level=level, layout=layout, width=width):
+                        wasm = self.compile(source, level, *layout, *width)
+                        with payload.open("rb") as stdin:
+                            run = subprocess.run(["node", str(chunked), str(wasm)], cwd=ROOT, stdin=stdin,
+                                                 capture_output=True, text=True, timeout=30)
+                        self.assertEqual((0, "300002 0 9\n"), (run.returncode, run.stdout), run.stderr)
 
     def test_cli_validation(self):
         src = self.work / "empty.goose"
