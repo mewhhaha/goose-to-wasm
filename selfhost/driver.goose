@@ -26,7 +26,7 @@ struct DriverOptions {
     cache_dir_arg: i64 = -1, cache_dir_eq: bool = false,
     region_stats: bool = false, bundled_host: bool = false, wasm_outline: bool = false, worker_arrays: bool = false,
     wasm_sparse_stacks: bool = false, wasm_stack_reserve: i64 = 0,
-    wasm_multi_memory: bool = false, wasm_multi_memory_count: i64 = 96, wasm_custom_page_sizes: bool = false,
+    wasm_multi_memory: bool = false, wasm_flat_pool: bool = false, wasm_multi_memory_count: i64 = 96, wasm_custom_page_sizes: bool = false,
     wasm_portable_opt: bool = false, wasm_sparse_opt: bool = false, wasm_fixed_regions: bool = false, wasm_mm_count_set: bool = false,
     target: i64 = 0, target_set: bool = false, runner: i64 = 0, optimization: i64 = 0, jobs: i64 = 0, initial_pages: i64 = 16, maximum_pages: i64 = 256, memory64: bool = false,
     check: bool = false, parse: bool = false, tokens: bool = false,
@@ -340,6 +340,8 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
     } else if o.target != 1 && !fixed {
         o.wasm_sparse_stacks = o.target >= 2 && o.memory64 && !o.wasm_mm_count_set && !o.wasm_custom_page_sizes;
         o.wasm_multi_memory = !o.wasm_sparse_stacks;
+        // The default pool lives in one memory when its banks fit there.
+        o.wasm_flat_pool = o.wasm_multi_memory && !o.wasm_mm_count_set && !o.wasm_custom_page_sizes;
     }
     if o.wasm_sparse_stacks { o.memory64 = true; }
     if o.wasm_stack_reserve > 0 && !o.wasm_sparse_stacks {
@@ -1413,6 +1415,7 @@ fn driver_build_session_sig(out: u8[>..]&, arguments: u8[:][:], o: const DriverO
     out.push(if o.wasm_sparse_stacks { '1' } else { '0' });
     if o.wasm_sparse_stacks { out.push(','); out.format(o.wasm_stack_reserve); }
     out.push(if o.wasm_multi_memory { '1' } else { '0' });
+    out.push(if o.wasm_flat_pool { '1' } else { '0' });
     out.push(if o.wasm_custom_page_sizes { '1' } else { '0' });
     out.format(o.wasm_multi_memory_count);
     out.push(0);
@@ -2036,7 +2039,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                                         o.initial_pages, o.maximum_pages, o.expansion_limit, o.stack_reserve,
                                         paths[source_start..source_end], paths[stdlib_start..stdlib_end], prof_slice,
                                         o.error_format, driver_use_color(o), cache_key, o.wasm_sparse_stacks, o.wasm_stack_reserve,
-                                        o.wasm_multi_memory, o.wasm_multi_memory_count, o.wasm_custom_page_sizes);
+                                        o.wasm_multi_memory, o.wasm_multi_memory_count, o.wasm_custom_page_sizes, o.wasm_flat_pool);
                         cache_active = true;
                         let hit_out: const u8[:] = if cache_mode == 2 { "" } else if is_aot { aot_wasm_path[..] } else { paths[output_start..output_end] };
                         var hit: i64 = 0;
@@ -2077,7 +2080,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                 p.check_only = o.check || o.parse; p.reachable_program = o.reachable_program; p.expansion_limit = o.expansion_limit; p.stack_reserve = o.stack_reserve;
                 p.wasm_outline = o.wasm_outline; p.worker_arrays = o.worker_arrays;
                 p.wasm_sparse_stacks = o.wasm_sparse_stacks; p.wasm_stack_reserve = o.wasm_stack_reserve;
-                p.wasm_multi_memory = o.wasm_multi_memory; p.wasm_multi_memory_count = o.wasm_multi_memory_count; p.wasm_custom_page_sizes = o.wasm_custom_page_sizes;
+                p.wasm_multi_memory = o.wasm_multi_memory; p.wasm_flat_pool = o.wasm_flat_pool; p.wasm_multi_memory_count = o.wasm_multi_memory_count; p.wasm_custom_page_sizes = o.wasm_custom_page_sizes;
                 p.initial_pages = o.initial_pages; p.maximum_pages = o.maximum_pages; p.region_stats = o.region_stats; p.bundled_host = o.bundled_host;
                 if o.target == 1 { p.pointer_bytes = 8; }
                 else if o.memory64 { p.pointer_bytes = 8; p.wide = true; p.control_bytes = 48; p.control_align = 8; }
@@ -2566,7 +2569,7 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
     else if o.memory64 { wp.pointer_bytes = 8; wp.wide = true; wp.control_bytes = 48; wp.control_align = 8; }
     wp.wasm_outline = o.wasm_outline; wp.worker_arrays = o.worker_arrays;
     wp.wasm_sparse_stacks = o.wasm_sparse_stacks; wp.wasm_stack_reserve = o.wasm_stack_reserve;
-    wp.wasm_multi_memory = o.wasm_multi_memory; wp.wasm_multi_memory_count = o.wasm_multi_memory_count; wp.wasm_custom_page_sizes = o.wasm_custom_page_sizes;
+    wp.wasm_multi_memory = o.wasm_multi_memory; wp.wasm_flat_pool = o.wasm_flat_pool; wp.wasm_multi_memory_count = o.wasm_multi_memory_count; wp.wasm_custom_page_sizes = o.wasm_custom_page_sizes;
     wp.initial_pages = o.initial_pages; wp.maximum_pages = o.maximum_pages;
     wp.region_stats = o.region_stats; wp.bundled_host = o.bundled_host;
     wp.emission_needs_proof = false;
@@ -2684,7 +2687,7 @@ fn driver_emit_cloned_opt(p: Program&, o: const DriverOptions&, output: u8[>..]&
     wp.region_stats = p.region_stats; wp.bundled_host = p.bundled_host;
     wp.wasm_outline = p.wasm_outline; wp.worker_arrays = p.worker_arrays;
     wp.wasm_sparse_stacks = p.wasm_sparse_stacks; wp.wasm_stack_reserve = p.wasm_stack_reserve;
-    wp.wasm_multi_memory = p.wasm_multi_memory; wp.wasm_multi_memory_count = p.wasm_multi_memory_count; wp.wasm_custom_page_sizes = p.wasm_custom_page_sizes;
+    wp.wasm_multi_memory = p.wasm_multi_memory; wp.wasm_flat_pool = p.wasm_flat_pool; wp.wasm_multi_memory_count = p.wasm_multi_memory_count; wp.wasm_custom_page_sizes = p.wasm_custom_page_sizes;
     let prev_watch = watch_active;
     watch_set_active(false);
     let t0 = clock_ns();
