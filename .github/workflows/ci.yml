@@ -14,13 +14,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Branches in this repository run without approval. Pull requests from forks
-  # wait for a maintainer on the pr-ci-approval environment. A fork can edit
-  # this file in its own pull request, so the enforced block is the repository
-  # Actions setting that requires approval for all external contributors.
-  # Keep that setting on.
-  approve-fork-pr:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+  # GitHub Actions already requires approval for all external contributors on forks.
+  # For local branches, check who opened the PR even when someone else reruns it.
+  approve-branch-pr:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != github.repository_owner
     environment: pr-ci-approval
     runs-on: ubuntu-24.04
     steps:
@@ -29,13 +29,13 @@ jobs:
           echo "Maintainer approved CI for PR #${{ github.event.pull_request.number }}"
 
   qualify:
-    needs: [approve-fork-pr]
-    if: always() && (needs.approve-fork-pr.result == 'success' || needs.approve-fork-pr.result == 'skipped')
+    needs: [approve-branch-pr]
+    if: always() && (needs.approve-branch-pr.result == 'success' || needs.approve-branch-pr.result == 'skipped')
     uses: ./.github/workflows/_qualify.yml
 
   differential:
-    needs: [approve-fork-pr]
-    if: always() && (needs.approve-fork-pr.result == 'success' || needs.approve-fork-pr.result == 'skipped')
+    needs: [approve-branch-pr]
+    if: always() && (needs.approve-branch-pr.result == 'success' || needs.approve-branch-pr.result == 'skipped')
     uses: ./.github/workflows/differential.yml
     with:
       count: ${{ github.event_name == 'pull_request' && 250 || 2000 }}

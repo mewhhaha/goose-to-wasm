@@ -33,7 +33,7 @@ See [tests/README.md](tests/README.md) for qualification details and [selfhost/R
 
 ## Pull Requests & CI Approval
 
-- **CI waits for approval on pull requests from forks.** For security and runner hygiene, a maintainer reviews the diff and approves the run before the full qualification workflow executes. Pull requests from branches in this repository run without approval.
+- **CI runs automatically for pull requests opened by the repository owner.** Other contributors need maintainer approval. GitHub Actions holds external fork runs, and the `pr-ci-approval` environment holds runs from other contributors on branches in this repository.
 - Keep pull requests focused and include regression tests (or conformance contract coverage) for compiler, runtime, or host changes.
 - Do not modify pinned benchmark results or conformance contracts without documenting the change and measurements per [AGENTS.md](AGENTS.md).
 - Keep any local sibling checkouts (such as upstream Goose or `squid-lang`) strictly read-only.
