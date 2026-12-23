@@ -6,7 +6,7 @@
 
 **[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-18](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-18) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Install](#install) · [Benchmarks](#benchmarks)
 
-Direct Wasm now grows data stacks on demand without a memory profile. Use `--wasm-sparse-stacks` for native Wasm64 hosts with ample virtual address space. [Choosing Wasm data stacks](docs/GUIDE.md#choosing-wasm-data-stacks) · [Self-check results](bench/results/2026-12-21/stack-defaults/README.md)
+Direct Wasm grows [Goose data stacks](#how-goose-data-stacks-work-in-wasm) on demand without a memory profile. Use `--wasm-sparse-stacks` for native Wasm64 hosts with ample virtual address space. [Choosing Wasm data stacks](docs/GUIDE.md#choosing-wasm-data-stacks) · [Self-check results](bench/results/2026-12-21/stack-defaults/README.md)
 
 ## Benchmarks
 
@@ -160,6 +160,38 @@ Each Goose worker has its own Wasm instance and private linear memory. Workers c
 `goosew` tracks [upstream Goose v2026.6](docs/FEATURES.md), including coroutines, linear handles, trusted functions and compile-time assertions. The name lets you keep upstream `goose` installed alongside it. `goosew fmt` and `goosew lsp` call upstream `goose` on your path or the executable specified by `GOOSE_UPSTREAM`.
 
 [Release v2026.6-18](selfhost/results/2026-12-22/snapshot-107/README.md) rewrites `stdlib/binary.goose` (`stdlib-web/binary.goose`) 16-, 32-, and 64-bit little- and big-endian word writers to single fixed-array appends, extends Wasm `-O2` `cg_append_small` to 2–8 bytes without requiring `--wasm-outline` (~3× fewer instructions on binary serialization), archives the six-runner `wtime-aot v0.18.35` CI self-build (`629.0 ms–1.11 s`, `421–471×`), and refreshes the bootstrap seed and Clang 23 PGO profile. The [specification map](docs/SPEC_COVERAGE.md) links all 600 rule groups to direct tests. Both Wasm failure lists are empty.
+
+## How Goose data stacks work in Wasm
+
+Goose stores variable-sized data on **data stacks** separate from the call stack. Each live resizable array sits at the top of its own data stack, so appending advances that stack's top without moving earlier elements. When the owning scope ends, another value can reuse the space.
+
+Here `data` grows to 10 MiB while `tags` stays at one byte. The reference `first` still points to the original element after all those pushes.
+
+```goose
+fn main() {
+    var data: u8[>..] = [7];
+    let first = &data[0];
+    var tags: u8[>..] = [1];
+    for i in 1..(10 * 1024 * 1024) { data.push(0); }
+    first = 42;
+    assert(data[0] == 42 && tags[0] == 1);
+}
+```
+
+### Why we moved away from fixed regions
+
+Native Goose reserves a large virtual address range for each stack and gets physical pages as it uses them. Wasm's `memory.grow` can only add pages at the end of a linear memory. If `tags` sits just after `data`, growing that memory adds space after `tags`, where `data` can't use it.
+
+Our original layout left room after each array by dividing memory into fixed regions up front. With the default 16 MiB budget, the example above fails with `data region exhausted` under `--wasm-fixed-regions`. The unused space in the region for `tags` can't help `data`. A profile can adjust the split for one workload, but another input may need a different split.
+
+### Two ways to grow in place
+
+`goosew` computes an upper bound on how many stacks can be live at once. Both layouts let the program grow them on demand without first profiling their sizes.
+
+- **Portable** (`--portable`) is the default for direct Wasm (32- and 64-bit) and Wasm32 ahead-of-time (AOT) builds. The program draws from a pool of Wasm memories. An address identifies the memory and the byte offset within it. In the example, the memory holding `data` can grow independently of the one holding `tags`, so both fit in the original 16 MiB budget.
+- **Sparse** (`--wasm-sparse-stacks`) is the default for Wasm64 AOT builds. Each stack gets its own range in one large 64-bit linear memory, 64 MiB per stack by default. The program grows memory in chunks as stacks need more space. Each address is a simple byte offset, but the total address range can exceed a browser engine's limit.
+
+See [Choosing Wasm data stacks](docs/GUIDE.md#choosing-wasm-data-stacks) for overrides and compatibility fallbacks, and [the compiler self-check](bench/results/2026-12-21/stack-defaults/README.md) for a comparison on a full Goose program.
 
 ## Documentation
 
