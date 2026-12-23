@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -274,6 +275,25 @@ class WasmMultiMemoryTests(unittest.TestCase):
             fixed = self.compile(src, "--wasm-fixed-regions", *flags).read_bytes()
             self.assertNotIn(b"goose.grown_bytes", fixed)
             self.assertEqual(fixed, self.compile(src, "--wasm-worker-arrays", *flags).read_bytes())
+
+    def test_budget_that_needs_separate_memories_warns(self):
+        def build(*flags):
+            out = self.work / "budget.wasm"
+            result = subprocess.run([COMPILER, ROOT / "examples/sieve.goose", "--target", "wasm-direct", *flags,
+                                     "-o", out], capture_output=True, text=True, check=True)
+            return memory_count(out.read_bytes()), result.stderr
+
+        wide = ["--wasm-memory64", "--wasm-max-pages"]
+        for level in ("-O0", "-O2"):
+            memories, warning = build(level, *wide, "200000")
+            self.assertGreater(memories, 1)
+            self.assertRegex(warning, r"\Agoosew: warning: this Wasm is slower because its \d+ data stacks")
+            most = int(re.search(r"--wasm-max-pages (\d+)` or less", warning)[1])
+            self.assertEqual((1, ""), build(level, *wide, str(most)))
+            self.assertGreater(build(level, *wide, str(most + 1))[0], 1)
+            for flag in ("--portable", "--wasm-sparse-stacks", "--wasm-fixed-regions"):
+                self.assertEqual("", build(level, *wide, "200000", flag)[1])
+            self.assertEqual("", build(level)[1])
 
     def test_conflicting_stack_modes(self):
         for first, second in (("--portable", "--wasm-sparse-stacks"),
