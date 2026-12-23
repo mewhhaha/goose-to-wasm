@@ -15220,7 +15220,7 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool, mm_known_bank
     // loads can fold their offsets. cg_map_frame abandons that attempt on
     // the first actual mapping, before any body is committed.
     m.omit_publications = m.regions_enabled && !allow_publications;
-    if m.regions_enabled && !(p.wasm_outline && m.omit_publications) {
+    if m.regions_enabled && !((p.wasm_outline || cg_sparse_stacks) && m.omit_publications) {
         m.header_helper = thunk_base; thunk_base += 1;
         var frames = false; for type_id in 0..p.types.len { if cg_frame_owner(p, type_id) { frames = true; } }
         if frames { m.prefix_helper = thunk_base; thunk_base += 1; }
@@ -15675,7 +15675,10 @@ fn cg_bundled_host_import(p: Program&, function: i64) -> bool {
     else if !library_node(p, function) { return false; }
     else if same_bytes(name, "gs_find_pair") { params = "sbib"; result = TYPE_I64; }
     else if same_bytes(name, "gs_os_read_file_range") { params = "siio"; result = TYPE_I64; }
-    else if same_bytes(name, "gs_os_read_file") || same_bytes(name, "gs_os_getenv") { params = "so"; result = TYPE_BOOL; }
+    else if same_bytes(name, "gs_os_read_file") || same_bytes(name, "gs_os_getenv") || same_bytes(name, "gs_os_list_dir") { params = "so"; result = TYPE_BOOL; }
+    else if same_bytes(name, "gs_os_read_line") { params = "o"; result = TYPE_BOOL; }
+    else if same_bytes(name, "gs_os_read_stdin") { params = "o"; }
+    else if same_bytes(name, "gs_os_read_stdin_max") { params = "oi"; result = TYPE_BOOL; }
     else if same_bytes(name, "gs_os_write_file") || same_bytes(name, "gs_os_write_file_atomic") { params = "ss"; result = TYPE_BOOL; }
     else if same_bytes(name, "gs_os_remove_file") || same_bytes(name, "gs_os_make_dir") { params = "s"; result = TYPE_BOOL; }
     else if same_bytes(name, "gs_os_file_exists") || same_bytes(name, "gs_os_is_dir") { params = "s"; result = TYPE_BOOL; }
@@ -15792,7 +15795,9 @@ fn cg_scalar_only_import(p: Program&, function: i64) -> bool {
         let tid = p.nodes[param].type_id;
         let k = cg_type_kind(p, tid);
         if k != TY_INT && k != TY_FLOAT && k != TY_BOOL {
-            if k == TY_REF && p.types[tid].length_storage < 0 {
+            // A slice of scalars, like a reference to one, reaches elements only
+            // and never the control words of the array they live in.
+            if k == TY_SLICE || k == TY_REF && p.types[tid].length_storage < 0 {
                 let tk = cg_type_kind(p, p.types[tid].element);
                 if tk != TY_INT && tk != TY_FLOAT && tk != TY_BOOL { return false; }
             } else { return false; }
@@ -16001,7 +16006,7 @@ fn cg_watch_module_hash(p: Program&, m: const CgModule&) -> u64, u64 {
                      (if m.nonlocal_returns { 16 } else { 0 }) | (if m.ordinary_owners { 32 } else { 0 }) |
                      (if m.safe_refs { 64 } else { 0 }) | (if m.omit_publications { 128 } else { 0 }) |
                      (if p.region_stats { 256 } else { 0 }) | (if p.wasm_sparse_stacks { 512 } else { 0 }) |
-                     (if p.wasm_multi_memory { 1024 } else { 0 }));
+                     (if p.wasm_multi_memory { 1024 } else { 0 }) | (if p.unchecked_indices { 2048 } else { 0 }));
     if p.wasm_sparse_stacks {
         cache_sp_i64(sp, p.wasm_stack_reserve);
         cache_sp_i64(sp, m.region_meta_address);
@@ -16766,6 +16771,13 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
         cg_fail(p, -1, "wasm: linear memory requires 1 <= initial_pages <= maximum_pages <= 65535"); return;
     }
     if p.pointer_bytes != 4 && p.pointer_bytes != 8 { cg_fail(p, -1, "wasm: checked layout must use memory32 or memory64 pointers"); return; }
+    // --unsafe-no-index-checks: the caller vouches for every index.
+    if p.unchecked_indices {
+        for node in 0..p.nodes.len {
+            let kind = p.nodes[node].kind;
+            if kind == N_INDEX || kind == N_SLICE { p.nodes[node].flags |= F_BOUNDS_PROVEN; }
+        }
+    }
     var allow_publications = false;
     var retried_cache = false;
     var mm_known_banks: i64 = -1;
@@ -17093,7 +17105,7 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
         wb_u(section, 0); wa_const(section, segment.address); wb_byte(section, 0x0b); wb_u(section, segment.count); wb_raw(section, m.data[segment.start..segment.start + segment.count]);
     }
     wb_section(out, 11, section); section.clear();
-    if p.debug {
+    if p.debug || p.wasm_names {
         var name_count = m.imports.len + m.functions.len + 1;
         if m.allocator >= 0 { name_count++; }
         if m.float_wrap >= 0 { name_count++; }
