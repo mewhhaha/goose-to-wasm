@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -386,6 +387,26 @@ class WasmSparseStacksTests(unittest.TestCase):
         run = run_on_engine("v8", self.work / "located16M.wasm")
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(run.stdout.strip(), "true false true 11")
+
+    def test_static_data_past_one_stride(self):
+        # The data stacks start after the static data, however large it is.
+        src = self.work / "static.goose"
+        src.write_text(
+            "var big: u8[600000000];\n"
+            "var list: i64[>..] = [];\n"
+            "fn main() { big[599999999] = 7; for i in 100 { list.push(i); } var s: i64 = 0; for i in list.len { s += list[i]; }\n"
+            "    print(s + big[599999999]); }\n"
+        )
+        wasm = self.work / "static.wasm"
+        r = compile_wasm(COMPILER, src, wasm, [
+            "--wasm-sparse-stacks", "--wasm-stack-reserve", "256M", "--wasm-bundled-host", "-O2"])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for aot in (os.environ.get("WTIME_AOT"), shutil.which("wtime-aot")):
+            if aot:
+                exe = self.work / "static"
+                subprocess.run([aot, wasm, "--backend", "x64", "-o", exe], check=True)
+                self.assertEqual(subprocess.run([exe], capture_output=True, text=True, check=True).stdout.strip(), "4957")
+                break
 
     def test_nonlocal_return_with_sparse_regions(self):
         src = self.work / "nonlocal.goose"

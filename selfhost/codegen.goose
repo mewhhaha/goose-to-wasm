@@ -1838,8 +1838,9 @@ fn cg_add_proven_index(p: Program&, m: CgModule&, f: CgBody&, index_node: i64, s
 }
 
 // With --wasm-sparse-stacks and a reserve of at least 256 MiB, region k starts
-// at (k + 1) * stride whatever the size of the static data. A global growable
-// array keeps its region for the whole run, so its base is this constant.
+// at (k + sparse_start) * stride. sparse_start is 1 unless the static data and
+// the activation stack need more, which starts emission again. A global
+// growable array keeps its region for the whole run, so its base is this constant.
 let CG_FIXED_STRIDE: i64 = 268435456;
 fn cg_sparse_stride(p: Program&) -> i64 {
     let stride = if p.wasm_stack_reserve > 0 { p.wasm_stack_reserve } else { 67108864 };
@@ -1857,7 +1858,7 @@ fn cg_fixed_base(p: Program&, m: CgModule&, node: i64) -> i64 {
     if n.kind != N_NAME || n.symbol < 0 || n.symbol >= m.global_regions.len || (p.symbols[n.symbol].flags & S_GLOBAL) == 0 { return -1; }
     let id = p.symbols[n.symbol].type_id;
     if id != n.type_id || cg_type_kind(p, id) != TY_ARRAY || p.types[id].array_kind != A_GROW || m.global_regions[n.symbol] < 0 { return -1; }
-    return (m.global_regions[n.symbol] + 1) * cg_sparse_stride(p);
+    return (m.global_regions[n.symbol] + p.sparse_start) * cg_sparse_stride(p);
 }
 fn cg_index_simple_local(p: Program&, f: CgBody&, expr: i64) -> i64 {
     let r: const Node& = p.nodes[expr];
@@ -15722,8 +15723,11 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
         var first = m.stack_limit;
         if stride >= CG_FIXED_STRIDE {
             // cg_fixed_base relies on this start.
-            if first > stride { cg_fail(p, -1, "static storage exceeds --wasm-stack-reserve"); return; }
-            first = stride;
+            if first > p.sparse_start * stride {
+                p.sparse_start = (first + stride - 1) / stride;
+                m.mm_reemit = true; return;
+            }
+            first = p.sparse_start * stride;
         }
         let max_mem_bytes: i64 = 4294967296 * 65536;
         if first >= max_mem_bytes || (m.region_count > 0 && stride > (max_mem_bytes - first) / m.region_count) {
@@ -16364,6 +16368,7 @@ fn cg_watch_module_hash(p: Program&, m: const CgModule&) -> u64, u64 {
                      (if p.wasm_multi_memory { 1024 } else { 0 }) | (if p.unchecked_indices { 2048 } else { 0 }));
     if p.wasm_sparse_stacks {
         cache_sp_i64(sp, p.wasm_stack_reserve);
+        cache_sp_i64(sp, p.sparse_start);
         cache_sp_i64(sp, m.region_meta_address);
         cache_sp_i64(sp, m.sparse_grow);
     }
@@ -17138,6 +17143,7 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
     var mm_known_banks: i64 = -1;
     var mm_known_overflow: bool = false;
     cg_mm_try_flat = p.wasm_flat_pool;
+    p.sparse_start = 1;
     cg_find_live(p);
     loop {
         var functions: CgFunction[>..] = []; var functions_by_symbol: CgFunctionIndex[>..] = []; var captures: CgCapture[>..] = []; var imports: CgImport[>..] = [];
@@ -17284,7 +17290,7 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
         wb_u(bodies, body.len); wb_raw(bodies, body);
     }
     let total_bodies = body_count + m.late_helpers.len;
-    if m.mm_base < 0 { cg_bound_regions(p, m); cg_layout_regions(p, m); }
+    if m.mm_base < 0 { cg_bound_regions(p, m); cg_layout_regions(p, m); if m.mm_reemit { return; } }
     if m.next_data >= m.stack_limit { cg_fail(p, -1, "wasm: static storage overlaps the activation arena"); }
     if p.diagnostics.len > 0 { return; }
     let start_signature = cg_sig_str(m, ">");

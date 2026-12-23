@@ -84,7 +84,7 @@ thread_fn emit_checked(o: DriverOptions, h: EmitHeader,
     p.wasm_sparse_stacks = o.wasm_sparse_stacks; p.wasm_stack_reserve = o.wasm_stack_reserve;
     p.wasm_multi_memory = o.wasm_multi_memory; p.wasm_multi_memory_count = o.wasm_multi_memory_count; p.wasm_custom_page_sizes = o.wasm_custom_page_sizes;
     p.initial_pages = o.initial_pages; p.maximum_pages = o.maximum_pages;
-    p.region_stats = o.region_stats; p.bundled_host = o.bundled_host;
+    p.region_stats = o.region_stats; p.bundled_host = o.bundled_host; p.unchecked_indices = o.unchecked_indices; p.wasm_names = o.wasm_names;
 
     var bytes: u8[>..] = [];
     p.emission_needs_proof = false;
