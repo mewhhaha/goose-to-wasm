@@ -10620,6 +10620,9 @@ recursive fn check_match(p: Program&, c: Checker&, node: i64, expected: i64) -> 
                     for previous_index in 0..arm_tags.count { if check_list_at(c, arm_tags, previous_index) == tag { diagnose(p, pat.token, "enum variant is listed twice in one arm"); } }
                     check_list_push(c, arm_tags, tag); p.nodes[item].symbol = variant as i32; p.nodes[item].integer = tag;
                     p.nodes[item].type_id = source as i32; p.nodes[item].flags |= F_CHECKED;
+                    // Its symbol is the variant's node, not a symbol. Left a name, the
+                    // walks over names would take it for the symbol of that index.
+                    if pat.kind == N_NAME { p.nodes[item].kind = N_INTEGER; }
                     payload = p.nodes[variant].type_id;
                 }
             } else {
