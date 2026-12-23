@@ -183,7 +183,7 @@ struct CgBody {
     region_live: i64 = 0, region_peak: i64 = 0, acquisitions: i64 = 0, publishes: bool = false, region_mark: i64 = -1, publication_mark: i64 = -1,
     frame: i64 = -1, frame_bytes: i64 = 0, frame_used: bool = false, effect: i64 = 0, effect_metadata: i64 = -1, done: i64 = -1, frame_free: bool = false,
     direct_return: bool = false, direct_node: i64 = -1, direct_dest: i64 = -1,
-    sroa_return: i64 = 0, sroa_call_node: i64 = -1, sroa_call_base: i64 = -1, has_sroa: bool = false,
+    sroa_return: i64 = 0, sroa_call_node: i64 = -1, sroa_call_base: i64 = -1, sroa_control_node: i64 = -1, sroa_control_base: i64 = -1, sroa_controls: i64[16] = [-1; 16], sroa_control_count: i64 = 0, has_sroa: bool = false,
     // diagnostic_line: a helper's line parameter. at: a located function's
     // caller's line (mark_located_functions), the host's abort taking a line.
     diagnostic_line: i64 = -1, at: i64 = -1, heap_mark: i64 = -1, forward_mark: i64 = -1, scratch: bool = false, elements: bool = false, raw_node: i64 = -1, active_node: i64 = -1, active_destination: i64 = -1,
@@ -1819,6 +1819,23 @@ fn cg_add_proven_index(p: Program&, m: CgModule&, f: CgBody&, index_node: i64, s
     wa_op(f.code, 0x6a);
 }
 
+// With --wasm-sparse-stacks and a reserve of at least 256 MiB, region k starts
+// at (k + 1) * stride whatever the size of the static data. A global growable
+// array keeps its region for the whole run, so its base is this constant.
+let CG_FIXED_STRIDE: i64 = 268435456;
+fn cg_sparse_stride(p: Program&) -> i64 {
+    let stride = if p.wasm_stack_reserve > 0 { p.wasm_stack_reserve } else { 67108864 };
+    return (stride + 65535) & -65536;
+}
+fn cg_fixed_base(p: Program&, m: CgModule&, node: i64) -> i64 {
+    if !cg_sparse_stacks || !cg_wide || !m.regions_enabled || !m.ordinary_owners || m.has_threads || cg_region_stats ||
+       p.optimization < 2 || cg_sparse_stride(p) < CG_FIXED_STRIDE { return -1; }
+    let n: const Node& = p.nodes[node];
+    if n.kind != N_NAME || n.symbol < 0 || n.symbol >= m.global_regions.len || (p.symbols[n.symbol].flags & S_GLOBAL) == 0 { return -1; }
+    let id = p.symbols[n.symbol].type_id;
+    if id != n.type_id || cg_type_kind(p, id) != TY_ARRAY || p.types[id].array_kind != A_GROW || m.global_regions[n.symbol] < 0 { return -1; }
+    return (m.global_regions[n.symbol] + 1) * cg_sparse_stride(p);
+}
 fn cg_index_simple_local(p: Program&, f: CgBody&, expr: i64) -> i64 {
     let r: const Node& = p.nodes[expr];
     if r.kind == N_NAME && r.symbol >= 0 && f.slots[cg_slot_at(f, r.symbol)].value &&
@@ -1877,6 +1894,10 @@ recursive fn cg_address(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
                     cg_get(f, h.ptr_local); cg_index_add_scaled(f, index, elem_size); return;
                 }
             }
+        }
+        let fixed = if encoded || is_ref || m.resolver >= 0 { -1 } else { cg_fixed_base(p, m, n.left) };
+        if proven && fixed >= 0 {
+            wa_const(f.code, fixed); cg_add_proven_index(p, m, f, n.right, elem_size); return;
         }
         if proven && m.resolver < 0 && !encoded &&
            (owner && m.ordinary_owners || kind == TY_SLICE || kind == TY_ARRAY && !owner) {
@@ -3953,11 +3974,31 @@ recursive fn cg_emit_into_sroa(p: Program&, m: CgModule&, f: CgBody&, node: i64,
         f.sroa_call_node = saved_cn; f.sroa_call_base = saved_cb;
         return;
     }
+    if cg_sparse_stacks && p.optimization >= 2 && n.type_id == id && f.coro_inst < 0 && (n.kind == N_BLOCK || n.kind == N_IF && n.third >= 0) &&
+       !cg_diverges(p, node) && cg_emit_type(p, node) == id && !cg_raw_value(f, node) && f.active_node != node && cg_receiving(f, -2 - node, 0) < 0 && f.sroa_control_count < 16 {
+        // Each arm writes the fields themselves. Deferred code can still read a
+        // variable that is being assigned, so that gets its fields at the end.
+        let base = if fresh { base_local } else { cg_sroa_temp_locals(p, f, id) };
+        let saved_node = f.sroa_control_node; let saved_base = f.sroa_control_base;
+        f.sroa_control_node = node; f.sroa_control_base = base;
+        f.sroa_controls[f.sroa_control_count] = base; f.sroa_control_count += 1;
+        cg_expr_body(p, m, f, node, id);
+        f.sroa_control_count -= 1;
+        if f.sroa_control_node == node { let addr = cg_save(f, wa()); cg_sroa_load_from_addr(p, f, id, addr, base); }
+        f.sroa_control_node = saved_node; f.sroa_control_base = saved_base;
+        if base != base_local { for fi in 0..sc { cg_get(f, base + fi); cg_set(f, base_local + fi); } }
+        return;
+    }
     cg_to(p, m, f, node, id);
     if !cg_diverges(p, node) {
         let addr = cg_save(f, wa());
         cg_sroa_load_from_addr(p, f, id, addr, base_local);
     }
+}
+fn cg_sroa_control(f: CgBody&, slot: i64) -> bool {
+    if slot < 0 { return false; }
+    for k in 0..f.sroa_control_count { if f.sroa_controls[k] == slot { return true; } }
+    return false;
 }
 fn cg_record_staged_ok(p: Program&, node: i64, id: i64) -> bool {
     if node < 0 || p.nodes[node].kind != N_RECORD || p.nodes[node].type_id != id { return false; }
@@ -4936,6 +4977,10 @@ recursive fn cg_set_values(p: Program&, m: CgModule&, f: CgBody&, first: i64, ty
             cg_emit_into_sroa(p, m, f, item, id, f.results[0], f.sroa_return, true);
             if cg_diverges(p, item) { return; }
             item = p.nodes[item].next; ordinal += 1; continue;
+        }
+        if count == 1 && p.nodes[item].next < 0 && cg_sroa_control(f, first_slot) {
+            cg_emit_into_sroa(p, m, f, item, id, first_slot, cg_sroa_struct(p, id), true);
+            return;
         }
         if f.direct_return && count == 1 && f.results.len > 0 && first_slot == f.results[0] && p.nodes[item].next < 0 {
             cg_emit_into_dest(p, m, f, item, id, f.destinations[0]);
@@ -6143,6 +6188,7 @@ fn cg_control_slots(p: Program&, f: CgBody&, id: i64, node: i64) -> i64 {
     let kind = cg_type_kind(p, id);
     if kind == TY_VOID { return -1; }
     if kind == TY_TUPLE { return cg_control_slots_tuple(p, f, id, node); }
+    if f.sroa_control_node == node { f.sroa_control_node = -1; return f.sroa_control_base; }
     let is_raw = cg_raw_value(f, node);
     var storage = id;
     let rec0 = cg_receiving(f, -2 - node, 0);
@@ -6171,7 +6217,7 @@ fn cg_control_slots(p: Program&, f: CgBody&, id: i64, node: i64) -> i64 {
 }
 fn cg_control_get(p: Program&, f: CgBody&, id: i64, first: i64) {
     let kind = cg_type_kind(p, id);
-    if kind == TY_VOID { return; }
+    if kind == TY_VOID || cg_sroa_control(f, first) { return; }
     if kind != TY_TUPLE { cg_get(f, first); return; }
     var part = p.types[id].first; var i = 0;
     while part >= 0 { cg_get(f, first + i); i++; part = p.nodes[part].next; }
@@ -15416,8 +15462,7 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
         // 32-byte-aligned static array `region_meta` in low linear memory,
         // followed by a zero-initialized `region_guard` array (R u64 words)
         // for nonlocal-return unwinding.
-        var stride = if p.wasm_stack_reserve > 0 { p.wasm_stack_reserve } else { 67108864 };
-        stride = (stride + 65535) & -65536;
+        let stride = cg_sparse_stride(p);
         let gap: i64 = if stride >= 131072 { 65536 } else { 0 };
         var table: i64 = 0;
         if cg_region_stats {
@@ -15436,11 +15481,17 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
         if stack_bytes > 67108864 { stack_bytes = 67108864; }
         if m.has_threads && stack_bytes < 4194304 { stack_bytes = 4194304; }
         m.stack_limit = cg_align(stack_base + stack_bytes, 65536);
+        var first = m.stack_limit;
+        if stride >= CG_FIXED_STRIDE {
+            // cg_fixed_base relies on this start.
+            if first > stride { cg_fail(p, -1, "static storage exceeds --wasm-stack-reserve"); return; }
+            first = stride;
+        }
         let max_mem_bytes: i64 = 4294967296 * 65536;
-        if m.stack_limit >= max_mem_bytes || (m.region_count > 0 && stride > (max_mem_bytes - m.stack_limit) / m.region_count) {
+        if first >= max_mem_bytes || (m.region_count > 0 && stride > (max_mem_bytes - first) / m.region_count) {
             cg_fail(p, -1, "sparse data stacks exceed 2^48-byte memory64 limit"); return;
         }
-        let needed_bytes = m.stack_limit + m.region_count * stride;
+        let needed_bytes = first + m.region_count * stride;
         let needed_pages = (needed_bytes + 65535) / 65536;
         if needed_pages > 4294967296 {
             cg_fail(p, -1, "sparse data stacks exceed 2^48-byte memory64 limit"); return;
@@ -15448,7 +15499,7 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
         if needed_pages > p.maximum_pages { p.maximum_pages = needed_pages; }
         if cg_region_stats {
             var tab_enc: u8[>..] = [];
-            var base = m.stack_limit;
+            var base = first;
             for index in 0..m.region_count {
                 for part in 0..8 { wb_byte(tab_enc, base >> (part * 8)); }
                 base += stride;
@@ -15460,7 +15511,7 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
         }
         var meta_enc: u8[>..] = [];
         for index in 0..m.region_count {
-            let base = m.stack_limit + index * stride;
+            let base = first + index * stride;
             let limit = base + stride - gap;
             for part in 0..8 { wb_byte(meta_enc, base >> (part * 8)); }
             for part in 0..8 { wb_byte(meta_enc, limit >> (part * 8)); }
