@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="330" viewBox="0 0 880 330" role="img" aria-labelledby="title desc">
+  <title id="title">Sparse stacks in one Wasm64 memory</title>
+  <desc id="desc">Two 64 MiB ranges sit side by side. Data uses 10 MiB. Tags uses one byte at the start of the next range. The detail below shows the first three growth boundaries at 64, 256 and 512 KiB.</desc>
+  <defs>
+    <pattern id="unused" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#f1f5f9"/>
+      <path d="M0 8L8 0" stroke="#d9e2ec"/>
+    </pattern>
+  </defs>
+  <rect x="1" y="1" width="878" height="328" rx="12" fill="white" stroke="#d9e2ec"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#11273f" font-size="18">
+    <text x="28" y="39" font-size="24" font-weight="700">One Wasm64 memory</text>
+    <text x="852" y="38" text-anchor="end" fill="#50647a">64 MiB per stack</text>
+    <path d="M28 58H852 M28 190H852" stroke="#d9e2ec"/>
+    <!-- 400 units per 64 MiB range. The one-byte marker is enlarged. -->
+    <text x="40" y="92" font-weight="700" fill="#125ba4">data · 10 MiB</text>
+    <text x="440" y="92" font-weight="700" fill="#007668">tags · 1 byte</text>
+    <rect x="40" y="106" width="800" height="38" fill="url(#unused)" stroke="#b3c2d2"/>
+    <rect x="40" y="106" width="62.5" height="38" fill="#1466b8"/>
+    <rect x="440" y="106" width="4" height="38" fill="#008477"/>
+    <g fill="#40576c" text-anchor="middle">
+      <text x="271" y="131">Unused space</text>
+      <text x="642" y="131">Unused space</text>
+      <text x="240" y="174">64 MiB</text>
+      <text x="640" y="174">64 MiB</text>
+    </g>
+    <path d="M40 151v16h148m104 0h148v-16m0 16h148m104 0h148v-16" fill="none" stroke="#7b90a6" stroke-width="1.5"/>
+    <!-- Detail of the first 512 KiB, with cumulative offsets from the stack base. -->
+    <text x="40" y="225" font-weight="700">First three growth boundaries for data</text>
+    <path d="M40 240h100v32H40z" fill="#104c88"/>
+    <path d="M140 240h300v32H140z" fill="#1466b8"/>
+    <path d="M440 240h400v32H440z" fill="#559bd6"/>
+    <path d="M140 239v34m300 0v-34" stroke="white" stroke-width="2"/>
+    <path d="M40 272v8m100-8v8m300-8v8m400-8v8" stroke="#50647a" stroke-width="1.5"/>
+    <text x="40" y="305">0</text>
+    <text x="140" y="305" text-anchor="middle">64 KiB</text>
+    <text x="440" y="305" text-anchor="middle">256 KiB</text>
+    <text x="840" y="305" text-anchor="end">512 KiB</text>
+  </g>
+</svg>

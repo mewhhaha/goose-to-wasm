@@ -188,8 +188,28 @@ Our original layout left room after each array by dividing memory into fixed reg
 
 `goosew` computes an upper bound on how many stacks can be live at once. Both layouts let the program grow them on demand without first profiling their sizes.
 
-- **Portable** (`--portable`) is the default for direct Wasm (32- and 64-bit) and Wasm32 ahead-of-time (AOT) builds. The program draws from a pool of Wasm memories. An address identifies the memory and the byte offset within it. In the example, the memory holding `data` can grow independently of the one holding `tags`, so both fit in the original 16 MiB budget.
-- **Sparse** (`--wasm-sparse-stacks`) is the default for Wasm64 AOT builds. Each stack gets its own range in one large 64-bit linear memory, 64 MiB per stack by default. The program grows memory in chunks as stacks need more space. Each address is a simple byte offset, but the total address range can exceed a browser engine's limit.
+- [**Portable**](#portable-stacks) (`--portable`) uses a pool of memories. Default for direct Wasm and Wasm32 ahead-of-time (AOT) builds.
+- [**Sparse**](#sparse-stacks) (`--wasm-sparse-stacks`) uses one large memory. Default for Wasm64 AOT builds.
+
+### Portable stacks
+
+`goosew` keeps call frames and array headers in memory 0. In our example, `data` and `tags` each get a separate memory from the pool for their elements. This lets `memory.grow` add pages to `data` alone.
+
+![Portable layout after the loop. Memory 0 uses 16 pages, data uses 160 pages and tags uses one, for a total of 177 out of 256 pages.](docs/portable-stacks.svg)
+
+Each address records which memory to use and the byte offset within it. As `data` grows from one page to 160, `first` keeps pointing to offset zero in the same memory. The single byte in `tags` costs one 64 KiB page. All three memories count toward the same 16 MiB budget.
+
+When a stack goes out of scope, the pool can reuse its memory. If more stacks are live than the pool has memories, the last memory holds multiple stacks in separate slots.
+
+### Sparse stacks
+
+With 64-bit addresses, `goosew` can leave a large gap between the starts of two stacks. Each address is a byte offset into one Wasm memory. By default, `tags` starts 64 MiB after `data`, so the 10 MiB of pushes fit without moving either array.
+
+![Sparse layout in one Wasm64 memory. Each stack has a 64 MiB range. Data occupies the first 10 MiB of its range and tags uses one byte at the start of the next.](docs/sparse-stacks.svg)
+
+The first byte of `tags` makes Wasm memory grow far enough to reach the second range. On a host that allocates physical pages only when touched, the unused gap can stay out of RAM. The trade-off is a large virtual address range that can exceed a browser engine's limit.
+
+For each stack, `goosew` tracks how far it can grow before checking memory again. For `data`, that boundary starts at 64 KiB, then advances to 256 KiB, 512 KiB and so on. Most pushes just advance the stack top. A 64 KiB guard at the end of each default range protects the next stack from overflow.
 
 See [Choosing Wasm data stacks](docs/GUIDE.md#choosing-wasm-data-stacks) for overrides and compatibility fallbacks, and [the compiler self-check](bench/results/2026-12-21/stack-defaults/README.md) for a comparison on a full Goose program.
 

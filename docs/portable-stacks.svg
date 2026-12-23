@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="288" viewBox="0 0 880 288" role="img" aria-labelledby="title desc">
+  <title id="title">Portable stacks after the loop</title>
+  <desc id="desc">Each square is a 64 KiB Wasm page. Memory 0 uses 16 pages. The data memory grows to 160 pages while tags stays at one. Together they use 177 of the 256 pages available.</desc>
+  <defs>
+    <pattern id="pages" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" rx="2" fill="#1466b8"/>
+    </pattern>
+  </defs>
+  <rect x="1" y="1" width="878" height="286" rx="12" fill="white" stroke="#d9e2ec"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#11273f" font-size="18">
+    <text x="28" y="39" font-size="24" font-weight="700">Separate memories</text>
+    <text x="852" y="38" text-anchor="end" fill="#50647a">Each square is one 64 KiB page</text>
+    <path d="M28 58H852 M28 108H852 M28 184H852 M28 234H852" stroke="#d9e2ec"/>
+    <g font-weight="700">
+      <text x="28" y="90">Memory 0</text>
+      <text x="28" y="152" fill="#125ba4">data</text>
+      <text x="28" y="216" fill="#007668">tags</text>
+    </g>
+    <!-- 16 pages, then four rows of 40 pages, then one page. -->
+    <path d="M168 83h192" stroke="#65798f" stroke-width="10" stroke-dasharray="10 2"/>
+    <rect x="168" y="120" width="480" height="48" fill="url(#pages)"/>
+    <rect x="168" y="204" width="10" height="10" rx="2" fill="#008477"/>
+    <g text-anchor="end">
+      <text x="852" y="90">16 pages · 1 MiB</text>
+      <text x="852" y="152">160 pages · 10 MiB</text>
+      <text x="852" y="216">1 page · 64 KiB</text>
+    </g>
+    <text x="28" y="268" font-weight="700">Shared budget</text>
+    <text x="852" y="268" text-anchor="end" font-weight="700">177 of 256 pages</text>
+  </g>
+</svg>
