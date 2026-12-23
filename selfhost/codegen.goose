@@ -3444,7 +3444,16 @@ recursive fn cg_run_defers(p: Program&, m: CgModule&, f: CgBody&, mark: i64) {
     // cached headers can be stale here. Loops inside a body cache their own.
     let hoist_base = f.hoist_base; let pinned_bank = f.mm_pinned_bank;
     f.hoist_base = f.hoists.len; f.mm_pinned_bank = -1;
-    while index > mark { index -= 1; cg_statement(p, m, f, p.nodes[f.defers[index]].right); }
+    // Every exit emits its own copy of a body, and the locals that one copy
+    // gives its variables can be in use around the next.
+    let work_mark = f.work.len;
+    if index > mark { for si in 0..f.slots.len { if f.slots[si].local == -2 { f.work.push(si); } } }
+    let work_end = f.work.len;
+    while index > mark {
+        index -= 1; cg_statement(p, m, f, p.nodes[f.defers[index]].right);
+        for wi in work_mark..work_end { f.slots[f.work[wi]].local = -2; }
+    }
+    f.work.resize(work_mark);
     f.hoist_base = hoist_base; f.mm_pinned_bank = pinned_bank;
     f.running_defers -= 1;
 }

@@ -114,6 +114,23 @@ fn main() {
     var c: i64[>..] = [1]; print(deferred(c));
 }''', "924\n924\n2\n3\n")
 
+    def test_each_copy_of_a_deferred_loop_has_its_own_locals(self):
+        # Both exits emit the deferred body. The second copy shared a local
+        # with live values, so its loop ran once and printed 5, or not at all.
+        self.qualify('''fn outer(n: i64) -> i64 {
+    var t = 1;
+    defer { for v in 0..n { t += n; } print(t); }
+    if t % 2 == 0 { return t; }
+    var w = 0;
+    return t + w;
+}
+fn inner(a: i64[:]) -> i64 {
+    var t = 1;
+    { defer { var v = 0; while v < a.len { t += a.len; v += 1; } } t += a.len; if t % 2 == 1 { return t; } }
+    return t;
+}
+fn main() { print(outer(4)); let x = [1, 2, 3]; print(inner(x[..])); }''', "17\n1\n13\n")
+
     def test_byref_binding_and_owned_locals_survive_continue_and_return(self):
         self.qualify('''recursive fn visit(values:i64[:])->i64 {
     for &value in values {
