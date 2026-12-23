@@ -34,6 +34,26 @@ true
 -90 0
 0 0 -9
 """
+NET_BEFORE = """24 1
+12 20
+true
+0 0 -22
+0 -92 0 0
+-11 0 -11
+0 true
+16 {udp}
+4 {web}
+"""
+NET_AFTER = """2
+ping 16 2 127
+4
+64 4
+0
+-11
+5
+hey
+0 -22 -9
+"""
 
 
 def links_hosts():
@@ -54,8 +74,8 @@ class LinuxHost(unittest.TestCase):
         result = subprocess.run([str(c) for c in command], capture_output=True, text=True, timeout=120)
         self.assertEqual(result.returncode, 0, result.stderr)
 
-    def check(self, arch, backend, runner, level):
-        shutil.copy(ROOT / "tests/fixtures/linux_host.goose", self.tmp / "app.goose")
+    def build(self, fixture, arch, backend, level):
+        shutil.copy(ROOT / f"tests/fixtures/{fixture}.goose", self.tmp / "app.goose")
         shutil.copy(ROOT / "host/linux/linux.goose", self.tmp)
         self.run_checked(GOOSE, ROOT / f"host/linux/{arch}.goose", *HOST, "-o", self.tmp / "host.wasm")
         self.run_checked(GOOSE, self.tmp / "app.goose", "--target", "wasm-direct", "--wasm-memory64", level,
@@ -63,6 +83,8 @@ class LinuxHost(unittest.TestCase):
         self.run_checked(WTIME_AOT, self.tmp / "app.wasm", "--backend", backend, "--host", self.tmp / "host.wasm",
                          "-o", self.tmp / "app")
 
+    def check(self, arch, backend, runner, level):
+        self.build("linux_host", arch, backend, level)
         env = dict(os.environ, GOOSE_HOST_TEST="a=b")
         name = f"goose-linux-host-{os.getpid()}-{arch}{level}"
         shared = os.memfd_create("shared")
@@ -99,12 +121,36 @@ class LinuxHost(unittest.TestCase):
             self.assertEqual(struct.unpack_from("<I", memory, 104), (50000,))
             self.assertEqual(memory[8096:8100], b"last")
 
+    def check_net(self, arch, backend, runner, level):
+        self.build("linux_net", arch, backend, level)
+        with (socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp,
+              subprocess.Popen([*runner, self.tmp / "app"], stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, text=True) as child):
+            try:
+                udp.settimeout(30)
+                before = "".join(child.stdout.readline() for _ in range(9))
+                ports = [int(line.split()[-1]) for line in before.splitlines()[7:]]
+                self.assertEqual(before, NET_BEFORE.format(udp=ports[0], web=ports[1]))
+                udp.connect(("127.0.0.1", ports[0]))
+                udp.send(b"ping")
+                self.assertEqual(udp.recv(16), b"pong")
+                udp.send(b"x" * 100)
+                udp.send(b"")
+                with socket.create_connection(("127.0.0.1", ports[1]), timeout=30) as web:
+                    self.assertEqual(web.recv(16), b"hello")
+                    web.sendall(b"hey")
+                    out, err = child.communicate(timeout=30)
+            finally:
+                child.kill()
+        self.assertEqual((out, child.returncode), (NET_AFTER, 0), err)
+
     def test_x64(self):
         if platform.machine() != "x86_64":
             self.skipTest("needs an x64 machine")
         for level in ("-O0", "-O2"):
             with self.subTest(level):
                 self.check("x64", "x64", [], level)
+                self.check_net("x64", "x64", [], level)
 
     def test_arm64(self):
         runner = []
@@ -113,6 +159,7 @@ class LinuxHost(unittest.TestCase):
             if runner == [None]:
                 self.skipTest("needs an arm64 machine or qemu-aarch64")
         self.check("arm64", "aarch64", runner, "-O2")
+        self.check_net("arm64", "aarch64", runner, "-O2")
 
 
 if __name__ == "__main__":

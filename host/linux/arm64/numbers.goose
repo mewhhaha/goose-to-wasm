@@ -1,12 +1,16 @@
 namespace numbers;
 
+let ACCEPT4: i64 = 242;
+let BIND: i64 = 200;
 let CLOSE: i64 = 57;
 let CONNECT: i64 = 203;
 let EVENTFD2: i64 = 19;
 let FCNTL: i64 = 25;
 let FTRUNCATE: i64 = 46;
 let GETPID: i64 = 172;
+let GETSOCKNAME: i64 = 204;
 let GETUID: i64 = 174;
+let LISTEN: i64 = 201;
 let LSEEK: i64 = 62;
 let MEMFD_CREATE: i64 = 279;
 let MMAP: i64 = 222;
@@ -14,8 +18,11 @@ let MUNMAP: i64 = 215;
 let OPENAT: i64 = 56;
 let PPOLL: i64 = 73;
 let READ: i64 = 63;
+let RECVFROM: i64 = 207;
 let RECVMSG: i64 = 212;
 let SENDMSG: i64 = 211;
+let SENDTO: i64 = 206;
+let SETSOCKOPT: i64 = 208;
 let SOCKET: i64 = 198;
 let SOCKETPAIR: i64 = 199;
 let WRITE: i64 = 64;
