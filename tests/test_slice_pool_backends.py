@@ -95,6 +95,30 @@ class SlicePoolBackends(unittest.TestCase):
                     ran = subprocess.run(list(map(str, command)), capture_output=True, text=True)
                     self.assertEqual((ran.returncode, ran.stdout), (0, "1 2 3\n80\n"), ran.stderr)
 
+    def test_new_elements_keep_the_constants_their_defaults_read(self):
+        # Nothing else names the table, which dead code removal left as zeros.
+        source = self.work / "default_table.goose"
+        source.write_text(
+            "let table: i64[3] = [7, 8, 9];\n"
+            "struct Row { all: i64[3] = table, one: i64 = table[1] }\n"
+            "fn main() {\n"
+            "    reusable[] var rows: Row[>..] = [];\n"
+            "    let a = rows.alloc_slice(1);\n"
+            "    let b = rows.realloc_slice(a, 3);\n"
+            "    var sum = 0;\n"
+            "    for row in b { sum += row.all[2] * 10 + row.one; }\n"
+            "    print(sum);\n"
+            "}\n"
+        )
+        for tag, flags in (("O0", ("-O0",)), ("O2", ("-O2",)), ("mem64", ("--wasm-memory64", "-O2"))):
+            wasm = self.work / f"default-table-{tag}.wasm"
+            emitted = self.compile("wasm-direct", *flags, "-o", wasm, source=source)
+            self.assertEqual(emitted.returncode, 0, f"{tag}: {emitted.stderr}")
+            for engine, command in self.engines(wasm):
+                with self.subTest(tag=tag, engine=engine):
+                    ran = subprocess.run(list(map(str, command)), capture_output=True, text=True)
+                    self.assertEqual((ran.returncode, ran.stdout), (0, "294\n"), ran.stderr)
+
     def test_wasm_direct_mixed_non_region_slice_pool_and_trim_memory(self):
         src = self.work / "mixed_pool.goose"
         src.write_text(
