@@ -4050,7 +4050,7 @@ recursive fn cg_emit_into_dest(p: Program&, m: CgModule&, f: CgBody&, node: i64,
         if n.kind == N_RECORD {
             cg_record_fields(p, m, f, id, dest, node, -1, false, unforwarded); return;
         }
-        if n.kind == N_ARRAY && cg_try_const_array_copy(p, m, f, node, id, dest) { return; }
+        if (n.kind == N_ARRAY || n.kind == N_FILL) && cg_try_const_array_copy(p, m, f, node, id, dest) { return; }
         if n.kind == N_CALL && (n.flags & F_DISPATCH) == 0 && f.active_node != node && cg_receiving(f, -2 - node, 0) < 0 {
             var direct = false;
             if n.symbol < 0 {
@@ -4564,6 +4564,10 @@ recursive fn cg_array_literal(p: Program&, m: CgModule&, f: CgBody&, node: i64) 
         cg_literal_elements(p, m, f, node, element, base, count_local); cg_get(f, destination); return;
     }
     if cg_encoded_scalar(p, element) { cg_encoded_array_initializers(p, m, f, node, destination, base, count_local, fill_value); cg_get(f, destination); return; }
+    if fill_value >= 0 && cg_size(p, element) == 1 && !cg_aggregate(p, element) {
+        cg_get(f, base); cg_get(f, fill_value); cg_get(f, count_local); cg_mm_fill(f.code);
+        cg_get(f, destination); return;
+    }
     if n.right >= 0 && n.first >= 0 {
         let value = fill_value;
         wa_const(f.code, 0); let counter = cg_save(f, wa());
@@ -12932,19 +12936,20 @@ fn cg_allocator_body(out: u8[>..]&) {
     wb_op(out, 0x20, 2); wb_op(out, 0x24, 1); wb_op(out, 0x20, 1); wb_byte(out, 0x0b);
 }
 fn cg_float_wrap_body(out: u8[>..]&) {
-    // Exact IEEE-754 exponent/mantissa decomposition implements Goose casts,
-    // including modulo 2^64 for huge finite values and zero for nonfinite ones.
-    wb_u(out, 2); wb_u(out, 3); wb_byte(out, 0x7e); wb_u(out, 1); wb_byte(out, 0x7f);
+    // Goose casts keep the value modulo 2^64 and turn nonfinite ones into zero.
+    wb_u(out, 2); wb_u(out, 2); wb_byte(out, 0x7e); wb_u(out, 1); wb_byte(out, 0x7f);
+    // Below 2^63 one instruction truncates. A NaN fails the comparison.
+    wb_op(out, 0x20, 0); wb_byte(out, 0x99); wb_f64(out, 9223372036854775808.0); wb_byte(out, 0x63);
+    wb_byte(out, 0x04); wb_byte(out, 0x7e); wb_op(out, 0x20, 0); wb_byte(out, 0xb0); wb_byte(out, 0x05);
+    // Above it the value is the 53-bit mantissa shifted left by the exponent.
     wb_op(out, 0x20, 0); wb_byte(out, 0xbd); wb_op(out, 0x21, 1);
-    wb_op(out, 0x20, 1); wb_i64(out, 52); wb_byte(out, 0x88); wb_i64(out, 2047); wb_byte(out, 0x83); wb_byte(out, 0xa7); wb_i32(out, 1023); wb_byte(out, 0x6b); wb_op(out, 0x21, 4);
-    wb_op(out, 0x20, 4); wb_i32(out, 0); wb_byte(out, 0x48); wb_op(out, 0x20, 4); wb_i32(out, 116); wb_byte(out, 0x4e); wb_byte(out, 0x72);
+    wb_op(out, 0x20, 1); wb_i64(out, 52); wb_byte(out, 0x88); wb_i64(out, 2047); wb_byte(out, 0x83); wb_byte(out, 0xa7); wb_i32(out, 1075); wb_byte(out, 0x6b); wb_op(out, 0x22, 3);
+    wb_i32(out, 64); wb_byte(out, 0x4e);
     wb_byte(out, 0x04); wb_byte(out, 0x7e); wb_i64(out, 0); wb_byte(out, 0x05);
-    wb_op(out, 0x20, 1); wb_i64(out, 4503599627370495); wb_byte(out, 0x83); wb_i64(out, 4503599627370496); wb_byte(out, 0x84); wb_op(out, 0x21, 2);
-    wb_op(out, 0x20, 4); wb_i32(out, 52); wb_byte(out, 0x48); wb_byte(out, 0x04); wb_byte(out, 0x7e);
-    wb_op(out, 0x20, 2); wb_i32(out, 52); wb_op(out, 0x20, 4); wb_byte(out, 0x6b); wb_byte(out, 0xad); wb_byte(out, 0x88);
-    wb_byte(out, 0x05); wb_op(out, 0x20, 2); wb_op(out, 0x20, 4); wb_i32(out, 52); wb_byte(out, 0x6b); wb_byte(out, 0xad); wb_byte(out, 0x86); wb_byte(out, 0x0b); wb_op(out, 0x21, 3);
-    wb_op(out, 0x20, 1); wb_i64(out, 0); wb_byte(out, 0x53); wb_byte(out, 0x04); wb_byte(out, 0x7e); wb_i64(out, 0); wb_op(out, 0x20, 3); wb_byte(out, 0x7d);
-    wb_byte(out, 0x05); wb_op(out, 0x20, 3); wb_byte(out, 0x0b); wb_byte(out, 0x0b); wb_byte(out, 0x0b);
+    wb_op(out, 0x20, 1); wb_i64(out, 4503599627370495); wb_byte(out, 0x83); wb_i64(out, 4503599627370496); wb_byte(out, 0x84);
+    wb_op(out, 0x20, 3); wb_byte(out, 0xad); wb_byte(out, 0x86); wb_op(out, 0x21, 2);
+    wb_i64(out, 0); wb_op(out, 0x20, 2); wb_byte(out, 0x7d); wb_op(out, 0x20, 2);
+    wb_op(out, 0x20, 1); wb_i64(out, 0); wb_byte(out, 0x53); wb_byte(out, 0x1b); wb_byte(out, 0x0b); wb_byte(out, 0x0b); wb_byte(out, 0x0b);
 }
 fn cg_emit_thunk(p: Program&, m: CgModule&, function_index: i64, out: u8[>..]&, code: u8[>..]&, locals: i64[>..]&, results: i64[>..]&) {
     let item = m.functions[function_index]; code.clear(); locals.clear();
@@ -20380,14 +20385,17 @@ fn cg_try_const_array_copy(p: Program&, m: CgModule&, f: CgBody&, node: i64, id:
     let t: const Type& = p.types[id];
     if t.kind != TY_ARRAY || t.array_kind != A_FIXED || t.count < 4 { return false; }
     let n: const Node& = p.nodes[node];
-    if n.kind != N_ARRAY || n.type_id != id || n.right >= 0 || n.third >= 0 || n.first < 0 { return false; }
+    if n.kind != N_ARRAY && n.kind != N_FILL || n.type_id != id || n.third >= 0 || n.first < 0 { return false; }
+    // The checker requires a repeat count to match its fixed array. One
+    // constant filling the whole array needs no loop.
+    let repeated = n.right >= 0;
     let elem = t.element;
     if elem < 0 || elem >= p.types.len { return false; }
     let et: const Type& = p.types[elem];
     if et.kind != TY_BOOL && et.kind != TY_FLOAT && !(et.kind == TY_INT && et.storage == 0 && et.index_type < 0) { return false; }
     let esize = cg_size(p, elem);
     if esize != 1 && esize != 2 && esize != 4 && esize != 8 { return false; }
-    let expected = t.count;
+    let expected = if repeated { 1 } else { t.count };
     var count = 0; var child = n.first;
     while child >= 0 { count++; child = p.nodes[child].next; }
     if count != expected { return false; }
@@ -20425,6 +20433,14 @@ fn cg_try_const_array_copy(p: Program&, m: CgModule&, f: CgBody&, node: i64, id:
             }
         }
         child = p.nodes[child].next;
+    }
+    if repeated {
+        let byte = raw[0];
+        for b in raw { if b != byte { return false; } }
+        cg_get(f, dest);
+        if byte == 0 { cg_clear_bytes(p, f, cg_size(p, id)); return true; }
+        wb_i32(f.code, byte); wa_const(f.code, cg_size(p, id)); cg_mm_fill(f.code);
+        return true;
     }
     let addr = cg_data_reference(m, raw[..]);
     cg_get(f, dest);
