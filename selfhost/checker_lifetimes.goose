@@ -26839,6 +26839,33 @@ fn life_par_validate(p: const Program&, l: Lifetimes&) -> i64 {
         }
         total_merged += life_par_val_merge(l, out[0..actual_buckets]);
     }
+    // A worker can finish a recursive caller before it rejects the callee.
+    // Later checks skip a validated caller and never reach that callee, so
+    // keep a result only when everything it calls was validated too. SCCs
+    // are numbered with callees first.
+    var redo: u8[>..] = []; redo.resize(scc_head.len, 0);
+    for sc in 0..scc_head.len {
+        var ci = scc_head[sc] as i64;
+        while ci >= 0 && redo[sc] == 0 {
+            if !l.frames[l.class_list[ci]].validated { redo[sc] = 1; break; }
+            let ef = e_first[ci] as i64; let ee = ef + (e_cnt[ci]);
+            for ei in ef..ee {
+                if redo[scc_id[e_to[ei] as i64] as i64] != 0 { redo[sc] = 1; break; }
+            }
+            ci = scc_next[ci];
+        }
+        if redo[sc] == 0 { continue; }
+        ci = scc_head[sc];
+        while ci >= 0 {
+            let fid = l.class_list[ci];
+            if l.frames[fid].validated {
+                life_reset_validation(l.frames[fid]);
+                l.frames[fid].par_val_settled_globs = false;
+                total_merged -= 1;
+            }
+            ci = scc_next[ci];
+        }
+    }
     return total_merged;
 }
 
