@@ -365,6 +365,28 @@ class WasmSparseStacksTests(unittest.TestCase):
             self.assertNotEqual(run.returncode, 0, f"expected overflow trap on {eng}")
             self.assertIn("data stack overflow", run.stderr)
 
+    def test_located_byte_equality(self):
+        # Library equality that takes its caller's line has one more parameter.
+        src = self.work / "located.goose"
+        src.write_text(
+            "import std;\n"
+            "fn main() {\n"
+            "    let v, ok = parse_flt(\"nan\");\n"
+            "    let w, also = parse_flt(\"-inf\");\n"
+            "    print(ok && also, \" \", v == v, \" \", w < 0.0, \" \", find(\"alpha beta gamma\", \"gamma\"));\n"
+            "}\n"
+        )
+        # The large stride also selects constant region bases and a committed
+        # activation stack; V8 cannot reserve it, so only the first one runs.
+        for reserve in ("16M", "512M"):
+            wasm = self.work / f"located{reserve}.wasm"
+            r = compile_wasm(COMPILER, src, wasm, [
+                "--wasm-sparse-stacks", "--wasm-stack-reserve", reserve, "--wasm-bundled-host"])
+            self.assertEqual(r.returncode, 0, r.stderr)
+        run = run_on_engine("v8", self.work / "located16M.wasm")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(run.stdout.strip(), "true false true 11")
+
     def test_nonlocal_return_with_sparse_regions(self):
         src = self.work / "nonlocal.goose"
         src.write_text(

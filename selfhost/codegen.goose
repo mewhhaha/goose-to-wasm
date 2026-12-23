@@ -1827,6 +1827,11 @@ fn cg_sparse_stride(p: Program&) -> i64 {
     let stride = if p.wasm_stack_reserve > 0 { p.wasm_stack_reserve } else { 67108864 };
     return (stride + 65535) & -65536;
 }
+// Such a module also starts with its whole activation stack in memory, so a
+// frame needs only the limit check.
+fn cg_stack_committed(p: Program&, m: CgModule&) -> bool {
+    return cg_sparse_stacks && cg_wide && m.regions_enabled && !m.has_threads && cg_sparse_stride(p) >= CG_FIXED_STRIDE;
+}
 fn cg_fixed_base(p: Program&, m: CgModule&, node: i64) -> i64 {
     if !cg_sparse_stacks || !cg_wide || !m.regions_enabled || !m.ordinary_owners || m.has_threads || cg_region_stats ||
        p.optimization < 2 || cg_sparse_stride(p) < CG_FIXED_STRIDE { return -1; }
@@ -11393,7 +11398,7 @@ fn cg_emit_prelude(p: Program&, m: CgModule&, f: CgBody&) {
             let top = if f.defer_prelude && f.frame_spliced { let t = cg_local(f, wa()); cg_set(f, t); t } else { cg_save(f, wa()) };
             // With fixed memory, every valid frame is already committed. A frame
             // that fits the remaining address bits also cannot wrap the addition.
-            let fixed = !cg_sparse_stacks && p.initial_pages == p.maximum_pages;
+            let fixed = if cg_sparse_stacks { cg_stack_committed(p, m) } else { p.initial_pages == p.maximum_pages };
             let check_wrap = !fixed || bytes < 0 || !cg_wide && bytes > 4294967295 - p.maximum_pages * 65536;
             if check_wrap { cg_get(f, top); cg_get(f, f.frame); wa_op(f.code, 0x49); }
             cg_get(f, top);
@@ -11617,17 +11622,20 @@ fn cg_byte_equality(p: Program&, m: CgModule&, function: i64, body: u8[>..]&) ->
            t.size != 2 * wa_bytes() || (t.flags & ~TF_CONST) != 0 { return false; }
     }
 
-    // Locals 2 and 3 are the two pointers, 4 is the remaining byte count.
+    // The two pointers, then the remaining byte count, follow the parameters,
+    // which include the caller's line when the function is located.
+    let left = if (n.flags & F_LOCATED) != 0 { 3 } else { 2 };
+    let rest = left + 2;
     // Branch out of the outer block on any mismatch. Each load is guarded
     // by the remaining length, including the unaligned final word.
     body.clear();
     wb_u(body, 1); wb_u(body, 3); wb_byte(body, wa());
     wb_pair(body, 0x02, 0x40);
-    wb_op(body, 0x20, 0); ws_len(body); wb_op(body, 0x22, 4);
+    wb_op(body, 0x20, 0); ws_len(body); wb_op(body, 0x22, rest);
     wb_op(body, 0x20, 1); ws_len(body); wa_op(body, 0x47); wb_op(body, 0x0d, 0);
-    wb_op(body, 0x20, 4); wa_op(body, 0x45); wb_pair(body, 0x04, 0x40);
+    wb_op(body, 0x20, rest); wa_op(body, 0x45); wb_pair(body, 0x04, 0x40);
     wb_i32(body, 1); wb_byte(body, 0x0f); wb_byte(body, 0x0b);
-    for i in 0..2 { wb_op(body, 0x20, i); ws_ptr(body); wb_op(body, 0x21, i + 2); }
+    for i in 0..2 { wb_op(body, 0x20, i); ws_ptr(body); wb_op(body, 0x21, left + i); }
 
     // Only the eight-byte step loops. Each smaller load can occur at most
     // once, so a seven-byte tail needs three comparisons instead of seven.
@@ -11635,17 +11643,17 @@ fn cg_byte_equality(p: Program&, m: CgModule&, function: i64, body: u8[>..]&) ->
         let depth = if step == 8 { 1 } else { 0 };
         wb_pair(body, 0x02, 0x40);
         if step == 8 { wb_pair(body, 0x03, 0x40); }
-        wb_op(body, 0x20, 4);
+        wb_op(body, 0x20, rest);
         if step == 1 { wa_op(body, 0x45); }
         else { wa_const(body, step); wa_op(body, 0x49); }
         wb_op(body, 0x0d, depth);
         let load = if step == 8 { 0x29 } else if step == 4 { 0x28 } else if step == 2 { 0x2f } else { 0x2d };
-        for i in 2..4 { wb_op(body, 0x20, i); cg_mm_mem(body, load, 0, 0); }
+        for i in left..rest { wb_op(body, 0x20, i); cg_mm_mem(body, load, 0, 0); }
         wb_byte(body, if step == 8 { 0x52 } else { 0x47 });
         wb_op(body, 0x0d, depth + 1);
         if step > 1 {
-            for i in 2..4 { wb_op(body, 0x20, i); wa_add(body, step); wb_op(body, 0x21, i); }
-            wb_op(body, 0x20, 4); wa_const(body, step); wa_op(body, 0x6b); wb_op(body, 0x21, 4);
+            for i in left..rest { wb_op(body, 0x20, i); wa_add(body, step); wb_op(body, 0x21, i); }
+            wb_op(body, 0x20, rest); wa_const(body, step); wa_op(body, 0x6b); wb_op(body, 0x21, rest);
         }
         if step == 8 { wb_op(body, 0x0c, 0); wb_byte(body, 0x0b); }
         wb_byte(body, 0x0b);
@@ -17126,6 +17134,7 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
     wb_u(section, 1); wb_byte(section, 0x70); wb_byte(section, 0); wb_u(section, m.thunk_count); wb_section(out, 4, section); section.clear();
     var initial_pages = p.initial_pages; let static_pages = (m.next_data + 65535) / 65536;
     if initial_pages < static_pages { initial_pages = static_pages; }
+    if cg_stack_committed(p, m) && initial_pages < m.stack_limit / 65536 { initial_pages = m.stack_limit / 65536; }
     // Limits with a maximum (0x01), of an i64-indexed memory (0x04) when wide.
     var memory_limits = 1; if cg_wide { memory_limits = 5; }
     if m.mm_base >= 0 {
