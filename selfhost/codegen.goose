@@ -15107,6 +15107,10 @@ recursive fn cg_mark_live_chain(p: Program&, nodes: const Node[:], live: bool[:]
                 if nodes[arm].symbol >= 0 { cg_mark_live_symbol(p, live, work, nodes[arm].symbol); }
                 arm = nodes[arm].next;
             }
+        } else if kind == N_CALL && n.aux >= 0 && n.symbol >= 0 && (p.symbols[n.symbol].flags & S_BUILTIN) != 0 {
+            // alloc_slice and realloc_slice keep the default of new elements here.
+            let builtin = p.symbols[n.symbol].index;
+            if builtin == 33 || builtin == 34 { cg_mark_live_chain(p, nodes, live, work, n.aux); }
         }
         if n.first >= 0 { cg_mark_live_chain(p, nodes, live, work, n.first); }
         if n.third >= 0 { cg_mark_live_chain(p, nodes, live, work, n.third); }

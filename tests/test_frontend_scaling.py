@@ -48,6 +48,43 @@ class FrontendScaling(unittest.TestCase):
         for size in (64, 256, 1024):
             self.build(program("".join(f"{i} => {i}, " for i in range(size))))
 
+    def test_variant_patterns_name_no_captured_binding(self):
+        # A variant pattern once carried its declaration's node index where a
+        # name has its symbol. Here those indexes cover captured bindings, which
+        # gave each recursive call below a body of its own without end.
+        count = 400
+        variants = ", ".join(f"k{i}" for i in range(count))
+        captured = "\n".join(f"    var c{i} = [{i}, 1];" for i in range(count))
+        total = " + ".join(f"c{i}[0]" for i in range(count))
+        walks = ""
+        for name in "ab":
+            calls = "".join(f"""
+    let own{i}: i64[4] = [depth; 4];
+    total += {callee}(own{i}[..], xs, k, depth + 1, Sel {{ fields: ys }});
+    total += {callee}(ys, own{i}[..], k, depth + 1, Sel {{ fields: own{i}[..] }});"""
+                            for i, callee in enumerate("abab"))
+            walks += f"""
+recursive fn {name}(xs: const i64[:], ys: const i64[:], k: Kind, depth: i64, sel: Sel) -> i64 {{
+    if depth > 2 {{ return xs.len + ys.len + sel.fields.len; }}
+    var total = 0;
+    match k {{ {variants} => {{ total += 1; }} }}{calls}
+    return total;
+}}"""
+        self.build(f"""enum Kind {{ {variants} }}
+struct Sel {{ fields: const i64[:] }}
+fn holder() -> i64 {{
+{captured}
+    fn read() -> i64 {{ return {total}; }}
+    return read();
+}}{walks}
+fn main() {{
+    let seed: i64[2] = [1, 2];
+    print(holder(), " ", a(seed[..], seed[..], Kind.k1, 0, Sel {{ fields: seed[..] }}));
+}}""")
+        result = subprocess.check_output(["node", ROOT / "scripts/run_wasm.mjs", "out.wasm"],
+                                         cwd=self.work, timeout=15)
+        self.assertEqual(result, b"79800 5833\n")
+
     def test_inversions_and_omitted_defaults(self):
         for default, values, error in (
             ("effect()", "c: 3, a: 1", "must follow declaration order"),
