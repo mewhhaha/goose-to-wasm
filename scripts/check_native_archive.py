@@ -20,6 +20,12 @@ def check(archive):
             )
             if result.stdout != "Hello\n":
                 raise SystemExit(f"Unexpected output for {flags}: {result.stdout!r}")
+        host = compiler.parent.parent / "host" / "linux" / "x64.goose"
+        subprocess.run(
+            [compiler, host, "--no-daemon", "--library", "--target", "wasm-direct", "--wasm-memory64",
+             "--wasm-fixed-regions", "--wasm-max-pages", "32", "--wasm-outline", "-O2", "-o", "host.wasm"],
+            cwd=work, check=True, timeout=60,
+        )
 
 
 if __name__ == "__main__":
