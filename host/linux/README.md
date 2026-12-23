@@ -23,7 +23,7 @@ wtime-aot app.wasm --backend x64 --host host-x64.wasm -o app-x64
 wtime-aot app.wasm --backend aarch64 --host host-arm64.wasm -o app-arm64
 ```
 
-`--host` needs a wtime release newer than v0.18.41.
+`--host` needs a wtime release newer than v0.18.42.
 
 ## What the module offers
 
