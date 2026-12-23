@@ -15782,6 +15782,7 @@ fn cg_bundled_host_import(p: Program&, function: i64) -> bool {
     let name = external_name(p, function);
     var params: const u8[:] = ""; var result = TYPE_VOID;
     if same_bytes(name, "system") { params = "p"; result = TYPE_I32; }
+    else if same_bytes(name, "wt_fork_receive") { params = "ioi"; result = TYPE_I32; }
     else if !library_node(p, function) { return false; }
     else if same_bytes(name, "gs_find_pair") { params = "sbib"; result = TYPE_I64; }
     else if same_bytes(name, "gs_os_read_file_range") { params = "siio"; result = TYPE_I64; }
@@ -15918,7 +15919,12 @@ fn cg_scalar_only_import(p: Program&, function: i64) -> bool {
 }
 fn cg_ordinary_owner_module(p: Program&, m: CgModule&) -> bool {
     if p.library { return false; }
-    for item in m.functions { if (p.nodes[item.node].flags & F_EXPORT) != 0 { return false; } }
+    for item in m.functions {
+        if (p.nodes[item.node].flags & F_EXPORT) == 0 { continue; }
+        // The host can only hand an export plain numbers here, never an owner in another mode.
+        let result = cg_type_kind(p, cg_result_type(p, item.node));
+        if p.nodes[item.node].first >= 0 || result != TY_VOID && result != TY_INT && result != TY_FLOAT && result != TY_BOOL { return false; }
+    }
     for imp in m.imports {
         if imp.symbol >= 0 && (!p.bundled_host || !cg_bundled_host_import(p, p.symbols[imp.symbol].node) && !cg_scalar_only_import(p, p.symbols[imp.symbol].node)) { return false; }
     }
