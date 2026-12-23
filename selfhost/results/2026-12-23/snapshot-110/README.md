@@ -55,4 +55,4 @@ Compile times are the same within noise.
 | Direct Wasm64 conformance | 4,799 / 4,799 passed |
 | Native checks | 58 passed |
 | Unit tests | 391 run, no failures, 16 skipped |
-| Output compared with `f7ec4454` (after #64) | 16 of 10,885 builds differ, all Wasm at `-O2`, where functions that nothing calls are now dropped |
+| Output compared with `f7ec4454` (after #64) | 16 of 10,885 builds differ, all Wasm at `-O2`: 15 drop functions that nothing calls, and one that failed to compile now compiles (#65) |
