@@ -4096,6 +4096,23 @@ recursive fn cg_call(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
         function = p.symbols[n.symbol].node; index = cg_function(m, n.symbol);
         if cg_raw_value(f, node) { index = cg_elements_function(m, n.symbol); }
     }
+    let tag_bytes = operation_tag_equality(p, function);
+    if tag_bytes > 0 && !cg_enum_image(p, p.nodes[p.nodes[function].first].type_id) {
+        var operand = n.first; var formal = p.nodes[function].first; var equal_tags: i64[2] = [-1; 2];
+        for i in 0..2 {
+            // Read each tag as its operand is evaluated, as a by-value argument would be.
+            let variant = operation_named_variant(p, operand);
+            if variant >= 0 { wb_i32(f.code, p.nodes[variant].integer); }
+            else {
+                cg_to(p, m, f, operand, p.nodes[formal].type_id); if cg_diverges(p, operand) { return; }
+                cg_mm_mem(f.code, if tag_bytes == 2 { 0x2f } else { 0x2d }, 0, 0);
+            }
+            equal_tags[i] = cg_save(f, 0x7f);
+            operand = p.nodes[operand].next; formal = p.nodes[formal].next;
+        }
+        cg_get(f, equal_tags[0]); cg_get(f, equal_tags[1]); wb_byte(f.code, 0x46);
+        cg_convert(p, m, f, TYPE_BOOL, type_id, node); return;
+    }
     var callable_type = -1;
     if function < 0 {
         cg_expr(p, m, f, n.left); closure = cg_save(f, 0x7e); callable_type = p.nodes[n.left].type_id;
