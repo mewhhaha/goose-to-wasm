@@ -189,7 +189,7 @@ struct CgBody {
     diagnostic_line: i64 = -1, at: i64 = -1, heap_mark: i64 = -1, forward_mark: i64 = -1, scratch: bool = false, elements: bool = false, raw_node: i64 = -1, active_node: i64 = -1, active_destination: i64 = -1,
     // The `defer` statements of the blocks being emitted, in registration
     // order (§6.6): an exit emits the bodies above its height, latest first.
-    defers: i64[>..]&, running_defers: i64 = 0,
+    defers: i64[>..]&, running_defers: i64 = 0, hoist_base: i64 = 0,
     // Whole assignments in flight whose resizable tails are abandoned on exit (§4.4).
     abandons: CgAbandon[>..]&,
     // Where a call's effect check sends a nonlocal return in flight while
@@ -3440,7 +3440,12 @@ fn cg_run_abandons(p: Program&, m: CgModule&, f: CgBody&, mark: i64, effect_loca
 recursive fn cg_run_defers(p: Program&, m: CgModule&, f: CgBody&, mark: i64) {
     var index = f.defers.len;
     f.running_defers += 1;
+    // A loop that the exit leaves never scanned these bodies, so its
+    // cached headers can be stale here. Loops inside a body cache their own.
+    let hoist_base = f.hoist_base; let pinned_bank = f.mm_pinned_bank;
+    f.hoist_base = f.hoists.len; f.mm_pinned_bank = -1;
     while index > mark { index -= 1; cg_statement(p, m, f, p.nodes[f.defers[index]].right); }
+    f.hoist_base = hoist_base; f.mm_pinned_bank = pinned_bank;
     f.running_defers -= 1;
 }
 // The opcode an extern is, where it is one instruction. CG_WRAP_COUNT marks
@@ -6175,7 +6180,7 @@ fn cg_hoist_unwrap(p: Program&, node: i64) -> i64 {
     return cur;
 }
 fn cg_hoist_find(p: Program&, f: CgBody&, expr: i64) -> i64 {
-    if f.hoists.len == 0 { return -1; }
+    if f.hoists.len <= f.hoist_base { return -1; }
     let node = cg_hoist_unwrap(p, expr);
     if node < 0 { return -1; }
     let n: const Node& = p.nodes[node];
@@ -6187,7 +6192,7 @@ fn cg_hoist_find(p: Program&, f: CgBody&, expr: i64) -> i64 {
         sym = p.nodes[base].symbol; field = n.symbol;
     } else { return -1; }
     var i = f.hoists.len;
-    while i > 0 {
+    while i > f.hoist_base {
         i -= 1;
         if f.hoists[i].sym == sym as i32 && f.hoists[i].field == field as i32 { return i; }
     }
@@ -6316,6 +6321,15 @@ fn cg_hoist_disjoint(p: Program&, f: CgBody&, cand: CgHoist&, target_node: i64) 
     }
     return cg_hoist_array_types_disjoint(p, ctgt, target_ty);
 }
+// An inlined return keeps every result on its left operand's chain, and a
+// declaration of several variables keeps every initializer on its right.
+// Returns the second value, or -1.
+fn cg_more_values(p: Program&, node: i64) -> i64 {
+    let n: const Node& = p.nodes[node];
+    if n.kind == N_BREAK && n.left >= 0 { return p.nodes[n.left].next; }
+    if n.kind == N_VARIABLE && n.right >= 0 { return p.nodes[n.right].next; }
+    return -1;
+}
 recursive fn cg_scan_header_pure(p: Program&, m: CgModule&, fn_node: i64, node: i64, budget: i64&) -> bool {
     if node < 0 { return true; }
     let nodes: const Node[:] = p.nodes;
@@ -6345,6 +6359,8 @@ recursive fn cg_scan_header_pure(p: Program&, m: CgModule&, fn_node: i64, node: 
     if n.left >= 0 { let lk = nodes[n.left].kind; if (lk < N_INTEGER || lk > N_NAME) && !cg_scan_header_pure(p, m, fn_node, n.left, budget) { return false; } }
     if n.right >= 0 { let rk = nodes[n.right].kind; if (rk < N_INTEGER || rk > N_NAME) && !cg_scan_header_pure(p, m, fn_node, n.right, budget) { return false; } }
     if n.third >= 0 { let tk = nodes[n.third].kind; if (tk < N_INTEGER || tk > N_NAME) && !cg_scan_header_pure(p, m, fn_node, n.third, budget) { return false; } }
+    var more = cg_more_values(p, node);
+    while more >= 0 { if !cg_scan_header_pure(p, m, fn_node, more, budget) { return false; } more = nodes[more].next; }
     var child = n.first;
     while child >= 0 {
         let ck = nodes[child].kind;
@@ -6396,7 +6412,7 @@ fn cg_hoist_add_cand(p: Program&, m: CgModule&, f: CgBody&, expr: i64, needs_len
     if !cg_hoist_match(p, m, f, expr, sym, field, target_ty, is_slice, false) { return; }
     var existing_ptr: i32 = -1;
     var hi = f.hoists.len;
-    while hi > 0 {
+    while hi > f.hoist_base {
         hi -= 1;
         if f.hoists[hi].sym == sym as i32 && f.hoists[hi].field == field as i32 {
             if f.hoists[hi].len_local >= 0 || !needs_len { return; }
@@ -6471,6 +6487,11 @@ recursive fn cg_hoist_scan_collect(p: Program&, m: CgModule&, f: CgBody&, cands:
     if record_mut { mut_nodes[hs.mut_count] = node as i32; hs.mut_count += 1; }
     if kind == N_INDEX { cg_hoist_add_cand(p, m, f, n.left, (n.flags & F_BOUNDS_PROVEN) == 0, cands, hs.cand_count); }
     if kind == N_MEMBER && n.symbol < 0 && token_is(p, n.token, "len") { cg_hoist_add_cand(p, m, f, n.left, true, cands, hs.cand_count); }
+    var more = cg_more_values(p, node);
+    while more >= 0 {
+        cg_hoist_scan_collect(p, m, f, cands, mut_nodes, hs, more); if hs.aborted { return; }
+        more = nodes[more].next;
+    }
     if n.first < 0 && n.right < 0 && n.third < 0 {
         if n.left < 0 { return; }
         let lk = nodes[n.left].kind;
