@@ -2984,6 +2984,31 @@ inline fn opt_is_index_var(o: const OptBoundsFacts&, sym: i64) -> bool {
     return sym >= 0 && sym < o.facts.len && (o.facts[sym].flags & OPT_FACT_INDEX_VAR) != 0;
 }
 
+// Whether a value of this type holds an array whose length can change, or
+// something that leads to one. Looks one level into structs and fixed arrays.
+fn opt_value_holds_array(p: Program&, ty: i64) -> bool {
+    if !opt_may_contain_array(p, ty) { return false; }
+    if ty < 0 || ty >= p.types.len { return true; }
+    if p.types[ty].kind == TY_ARRAY { return p.types[ty].array_kind != A_FIXED || opt_may_contain_array(p, p.types[ty].element); }
+    if p.types[ty].kind != TY_STRUCT { return true; }
+    var field = p.types[ty].first;
+    while field >= 0 {
+        if opt_may_contain_array(p, p.nodes[field].type_id) { return true; }
+        field = p.nodes[field].next;
+    }
+    return false;
+}
+// Whether assigning to a variable can change an array that a fact reaches
+// through a reference to the variable or to a part of it. Slicing a variable
+// and looping over its elements by reference do not mark it as addressed.
+fn opt_name_reaches_array(p: Program&, o: const OptBoundsFacts&, sym: i64) -> bool {
+    if sym < 0 || p.symbols[sym].type_id < 0 { return false; }
+    let ty: i64 = p.symbols[sym].type_id;
+    if !opt_value_holds_array(p, ty) { return false; }
+    return p.types[ty].kind != TY_SLICE || (p.symbols[sym].flags & (S_GLOBAL | S_CAPTURE)) != 0 ||
+        sym >= o.facts.len || (o.facts[sym].flags & OPT_FACT_ADDRESSED) != 0;
+}
+
 // A literal is built in the storage that receives it, one part after another,
 // and that storage can still hold the value an earlier fact was about. A
 // reference can keep reading it: §4.4 gives every field of a replaced value
@@ -3014,6 +3039,19 @@ fn opt_invalidate_built_part(p: Program&, bs: OptBoundState&, node: i64, part: i
     }
     opt_kill_mutable_arrays(bs);
 }
+// Whether the storage a literal fills can hold the array or its field.
+fn opt_literal_may_replace(p: Program&, node: i64, arr_field: i64) -> bool {
+    let ty = p.nodes[node].type_id;
+    if ty < 0 || ty >= p.types.len { return true; }
+    if p.types[ty].kind == TY_ARRAY { return opt_may_contain_array(p, p.types[ty].element); }
+    if p.types[ty].kind != TY_STRUCT { return true; }
+    var field = p.types[ty].first;
+    while field >= 0 {
+        if field == arr_field || opt_may_contain_array(p, p.nodes[field].type_id) { return true; }
+        field = p.nodes[field].next;
+    }
+    return false;
+}
 inline fn opt_builds_parts(kind: i64) -> bool { return kind == N_RECORD || kind == N_ARRAY || kind == N_FILL; }
 
 fn opt_invalidate_assign_target(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&, target: i64) {
@@ -3025,12 +3063,8 @@ fn opt_invalidate_assign_target(p: Program&, o: const OptBoundsFacts&, bs: OptBo
     let tty = tn.type_id;
     if tkind == N_NAME {
         opt_kill_sym(bs, tsym);
-        // References to the variable, or to a part of it, see the new value too.
-        if tsym >= 0 && p.symbols[tsym].type_id >= 0 && opt_may_contain_array(p, p.symbols[tsym].type_id) &&
-           (p.types[p.symbols[tsym].type_id].kind == TY_REF || (p.symbols[tsym].flags & (S_GLOBAL | S_CAPTURE)) != 0 ||
-            tsym >= o.facts.len || (o.facts[tsym].flags & OPT_FACT_ADDRESSED) != 0) {
-            opt_kill_mutable_arrays(bs);
-        }
+        if opt_name_reaches_array(p, o, tsym) { opt_kill_mutable_arrays(bs); }
+        else if tsym >= 0 && opt_may_contain_array(p, p.symbols[tsym].type_id) { opt_kill_ref_indices(bs); }
         return;
     }
     if tkind == N_UNARY && (tint == T_MUL || tint == T_XOR) {
@@ -3164,8 +3198,8 @@ recursive fn opt_invalidate_subtree(p: Program&, o: const OptBoundsFacts&, bs: O
         let r_go = r >= 0 && (nodes[r].kind < N_INTEGER || nodes[r].kind > N_NAME);
         if l_go && r_go {
             opt_invalidate_subtree(p, o, bs, l);
-            if bs.scan_budget > 0 { node = r; continue; }
-            return;
+            // The scan starts by giving up when the budget is used.
+            node = r; continue;
         }
         if l_go { node = l; continue; }
         if r_go { node = r; continue; }
@@ -3181,6 +3215,7 @@ recursive fn opt_invalidate_subtree(p: Program&, o: const OptBoundsFacts&, bs: O
             }
             child = nodes[child].next;
         }
+        if child >= 0 { opt_kill_mutable_all(o, bs); }
         return;
     }
     let first = n.first; let left = n.left;
@@ -3282,14 +3317,13 @@ recursive fn opt_subtree_modifies_sym(p: Program&, bs: OptBoundState&, node: i64
     return false;
 }
 
-recursive fn opt_subtree_may_shrink_arr(p: Program&, bs: OptBoundState&, node: i64, arr_sym: i64, arr_field: i64, arr_imm: bool) -> bool {
+recursive fn opt_subtree_may_shrink_arr(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&, node: i64, arr_sym: i64, arr_field: i64, arr_imm: bool) -> bool {
     if node < 0 || arr_imm { return false; }
     if bs.scan_budget <= 0 { return true; }
     bs.scan_budget--;
     let kind = p.nodes[node].kind;
     if kind == N_NAME || ((OPT_BOUNDS_LEAF >> (kind as u64)) & 1) != 0 { return false; }
-    // What a literal replaces can hold the array.
-    if opt_builds_parts(kind) { return true; }
+    if opt_builds_parts(kind) && opt_literal_may_replace(p, node, arr_field) { return true; }
     let first = p.nodes[node].first; let left = p.nodes[node].left;
     let right = p.nodes[node].right; let third = p.nodes[node].third;
     let tint = p.nodes[node].integer;
@@ -3298,7 +3332,7 @@ recursive fn opt_subtree_may_shrink_arr(p: Program&, bs: OptBoundState&, node: i
         while target >= 0 {
             let tk = p.nodes[target].kind; let ts = p.nodes[target].symbol; let tty = p.nodes[target].type_id;
             if tk == N_UNARY && (p.nodes[target].integer == T_MUL || p.nodes[target].integer == T_XOR) { return true; }
-            if tk == N_NAME && (ts == arr_sym || ts >= 0 && p.symbols[ts].type_id >= 0 && p.types[p.symbols[ts].type_id].kind == TY_REF) { return true; }
+            if tk == N_NAME && (ts == arr_sym || opt_name_reaches_array(p, o, ts)) { return true; }
             if tk == N_MEMBER {
                 if arr_field < 0 && check_place_root(p, target) == arr_sym { return true; }
                 if arr_field >= 0 && ts == arr_field { return true; }
@@ -3321,24 +3355,24 @@ recursive fn opt_subtree_may_shrink_arr(p: Program&, bs: OptBoundState&, node: i
     var child = first;
     while child >= 0 {
         let ck = p.nodes[child].kind;
-        if (ck < N_INTEGER || ck > N_NAME) && opt_subtree_may_shrink_arr(p, bs, child, arr_sym, arr_field, arr_imm) { return true; }
+        if (ck < N_INTEGER || ck > N_NAME) && opt_subtree_may_shrink_arr(p, o, bs, child, arr_sym, arr_field, arr_imm) { return true; }
         child = p.nodes[child].next;
     }
     if kind == N_VARIABLE && right >= 0 {
         var extra = p.nodes[right].next;
-        while extra >= 0 { if opt_subtree_may_shrink_arr(p, bs, extra, arr_sym, arr_field, arr_imm) { return true; } extra = p.nodes[extra].next; }
+        while extra >= 0 { if opt_subtree_may_shrink_arr(p, o, bs, extra, arr_sym, arr_field, arr_imm) { return true; } extra = p.nodes[extra].next; }
     }
     if left >= 0 && kind != N_RECORD && kind != N_VARIABLE {
         let lk = p.nodes[left].kind;
-        if (lk < N_INTEGER || lk > N_NAME) && opt_subtree_may_shrink_arr(p, bs, left, arr_sym, arr_field, arr_imm) { return true; }
+        if (lk < N_INTEGER || lk > N_NAME) && opt_subtree_may_shrink_arr(p, o, bs, left, arr_sym, arr_field, arr_imm) { return true; }
     }
     if right >= 0 {
         let rk = p.nodes[right].kind;
-        if (rk < N_INTEGER || rk > N_NAME) && opt_subtree_may_shrink_arr(p, bs, right, arr_sym, arr_field, arr_imm) { return true; }
+        if (rk < N_INTEGER || rk > N_NAME) && opt_subtree_may_shrink_arr(p, o, bs, right, arr_sym, arr_field, arr_imm) { return true; }
     }
     if third >= 0 {
         let tk = p.nodes[third].kind;
-        if (tk < N_INTEGER || tk > N_NAME) && opt_subtree_may_shrink_arr(p, bs, third, arr_sym, arr_field, arr_imm) { return true; }
+        if (tk < N_INTEGER || tk > N_NAME) && opt_subtree_may_shrink_arr(p, o, bs, third, arr_sym, arr_field, arr_imm) { return true; }
     }
     return false;
 }
@@ -4300,7 +4334,7 @@ recursive fn opt_prove_for(p: Program&, o: const OptBoundsFacts&, bs: OptBoundSt
         if bind_nonneg { opt_add_nonneg(bs, bind_sym); }
         if bind_asym >= 0 || bind_asym == -2 {
             var arr_ok = bind_aimm;
-            if !arr_ok { bs.scan_budget = 128; arr_ok = !opt_subtree_may_shrink_arr(p, bs, right, bind_asym, bind_afield, bind_aimm); }
+            if !arr_ok { bs.scan_budget = 128; arr_ok = !opt_subtree_may_shrink_arr(p, o, bs, right, bind_asym, bind_afield, bind_aimm); }
             if arr_ok {
                 opt_add_guard_raw(bs, bind_sym, -1, false, bind_asym, bind_afield, bind_aimm);
                 if bind_pos { opt_mark_guard_pos(bs, bind_sym); }
@@ -4384,10 +4418,10 @@ recursive fn opt_prove_while(p: Program&, o: const OptBoundsFacts&, bs: OptBound
                         var arr_ok = g.arr_imm_slice;
                         if !arr_ok {
                             bs.scan_budget = 64;
-                            arr_ok = !opt_subtree_may_shrink_arr(p, bs, left, g.arr_sym, g.arr_field, g.arr_imm_slice);
+                            arr_ok = !opt_subtree_may_shrink_arr(p, o, bs, left, g.arr_sym, g.arr_field, g.arr_imm_slice);
                             if arr_ok {
                                 bs.scan_budget = 128;
-                                arr_ok = !opt_subtree_may_shrink_arr(p, bs, right, g.arr_sym, g.arr_field, g.arr_imm_slice);
+                                arr_ok = !opt_subtree_may_shrink_arr(p, o, bs, right, g.arr_sym, g.arr_field, g.arr_imm_slice);
                             }
                         }
                         if arr_ok { dg[dg_count] = g; dg_count++; }

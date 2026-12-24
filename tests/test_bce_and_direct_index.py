@@ -265,6 +265,54 @@ struct F { ds: D[3] }
 fn main() { if g.len > 2 { let f = F { .. }; print(f.ds[2].x); } }
 """),
         ]
+        repeated = "q = b; " * 125
+        cases += [
+            ("loop_replaces_by_name", prelude + """fn main() {
+    var x = W { at: data[..] }; let y = W { at: data[..1] };
+    let r: const W& = x; var s = 0;
+    for i in 0..r.at.len { s += r.at[i]; x = y; }
+    print(s);
+}
+"""),
+            ("loop_writes", """struct M { at: i64[:] }
+fn main() {
+    var a: i64[4] = [1, 2, 3, 4]; var b: i64[4] = [7; 4];
+    var x = M { at: a[..] }; let y = M { at: b[..1] };
+    let r: const M& = x;
+    for i in 0..r.at.len { r.at[i] = 0; x = y; }
+    print(b);
+}
+"""),
+            ("loop_descends", prelude + """var x: W = W { at: data[..] };
+let y: W = W { at: data[..1] };
+fn main() {
+    let r: const W& = x; var j: i64 = 3; var s = 0;
+    if j < r.at.len { while j > 0 { s += r.at[j]; x = y; j--; } }
+    print(s);
+}
+"""),
+            ("loop_by_reference", prelude + """fn main() {
+    var ws: W[2] = [W { at: data[..] }, W { at: data[..] }];
+    let z: W[2] = [W { at: data[..1] }, W { at: data[..1] }];
+    for &w in ws { if w.at.len > 2 { ws = z; print(w.at[2]); } }
+}
+"""),
+            ("element_of_slice", prelude + """fn main() {
+    var ws: W[2] = [W { at: data[..] }, W { at: data[..] }];
+    let z: W[2] = [W { at: data[..1] }, W { at: data[..1] }];
+    let s: const W[:] = ws[..]; let w: const W& = s[1];
+    if w.at.len > 2 { ws = z; print(w.at[2]); }
+}
+"""),
+            # The scan of the loop body gives up exactly at `z[a]`.
+            ("scan_budget_ends", prelude + f"""fn main() {{
+    var x = W {{ at: data[..] }}; let y = W {{ at: data[..1] }}; let r: const W& = x;
+    let z: i64[>..] = [1, 2]; let a = 1; let b = 2; var q = 0; var s = 0; var k = 0;
+    if r.at.len > 2 {{ while k < 2 {{ k += 1; {repeated}z[a]; s += r.at[2]; x = y; }} }}
+    print(s + q);
+}}
+"""),
+        ]
         for label, source in cases:
             for extra, suffix in [((), "32"), (("--wasm-memory64",), "64")]:
                 with self.subTest(case=label, memory=suffix):
@@ -272,6 +320,33 @@ fn main() { if g.len > 2 { let f = F { .. }; print(f.ds[2].x); } }
                     res = run_wasm(wasm)
                     self.assertNotEqual(res.returncode, 0, f"{label} wasm{suffix} did not trap!")
                     self.assertIn("out of bounds", res.stderr.decode(errors="replace"))
+
+    def test_loop_reads_replaced_elements(self):
+        """A loop must not keep the pointer and length of an element that it replaces."""
+        prelude = "let data: i64[4] = [1, 2, 3, 4];\nstruct W { at: const i64[:] }\nstruct X { ws: W[2] }\n"
+        full = "[W { at: data[..] }, W { at: data[..] }]"
+        short = "[W { at: data[..1] }, W { at: data[..1] }]"
+        cases = [
+            ("by_reference", f"var ws: W[2] = {full}; let z: W[2] = {short};\n"
+             "    for &w in ws { for i in 0..3 { print(w.at.len); ws = z; } }", "4 1 1 1 1 1"),
+            ("reference", f"var ws: W[2] = {full}; let z: W[2] = {short};\n"
+             "    let w: const W& = ws[0]; for i in 0..3 { print(w.at.len); ws = z; }", "4 1 1"),
+            ("field", f"var x = X {{ ws: {full} }}; let z: W[2] = {short};\n"
+             "    let w: const W& = x.ws[0]; for i in 0..3 { print(w.at.len); x.ws = z; }", "4 1 1"),
+            ("slices", "var ws: (const i64[:])[2] = [data[..], data[..]]; let z: (const i64[:])[2] = [data[..1], data[..1]];\n"
+             "    for &w in ws { for i in 0..3 { print(w.len); ws = z; } }", "4 1 1 1 1 1"),
+            ("push_after_pop", "var ws: W[..2] = [W { at: data[..] }]; let small = W { at: data[..1] };\n"
+             "    let w: const W& = ws[0]; for i in 0..3 { print(w.at.len); ws.pop(); ws.push(copy(small)); }", "4 1 1"),
+        ]
+        for label, body, expected in cases:
+            source = prelude + "fn main() {\n    " + body + "\n}\n"
+            with self.subTest(case=label):
+                res = run_wasm(self.emit_wasm(source, "--wasm-bundled-host", name=f"{label}.wasm"))
+                self.assertEqual(res.returncode, 0, res.stderr)
+                self.assertEqual(res.stdout.decode().split(), expected.split())
+                _, native = self.emit_c(source)
+                res = subprocess.run([str(native)], stdin=subprocess.DEVNULL, capture_output=True, text=True)
+                self.assertEqual(res.stdout.split(), expected.split())
 
 
 if __name__ == "__main__":
