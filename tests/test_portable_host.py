@@ -68,10 +68,24 @@ def build(directory, backends):
     for backend in backends:
         host = directory / f"{backend}.wasm"
         run(GOOSE, ROOT / f"host/{HOSTS[backend]}.goose", *HOST, "-o", host)
-        run(WTIME_AOT, directory / "app.wasm", "--backend", backend, "--host", host, "-o", directory / backend)
+        # The default is the CPU of this machine, and the program may run on an older one.
+        cpu = ["--target-cpu", "x86-64-v3"] if backend == "x64" else []
+        run(WTIME_AOT, directory / "app.wasm", "--backend", backend, *cpu, "--host", host, "-o", directory / backend)
 
 
 class PortableHost(unittest.TestCase):
+    def accept(self, listener, child):
+        """Waits for the program to connect, and says why if it ends first."""
+        listener.settimeout(0.5)
+        for _ in range(60):
+            try:
+                return listener.accept()[0]
+            except TimeoutError:
+                if child.poll() is not None:
+                    out, err = child.communicate()
+                    self.fail(f"the program ended with {child.returncode} before it connected\n{out}{err}")
+        self.fail("the program did not connect within 30 seconds")
+
     def check(self, command):
         with (tempfile.TemporaryDirectory(prefix="goose-host-") as directory,
               tempfile.TemporaryFile() as shared, tempfile.TemporaryFile() as other,
@@ -81,14 +95,12 @@ class PortableHost(unittest.TestCase):
             path = directory + "/s"
             listener.bind(path)
             listener.listen(1)
-            listener.settimeout(30)
             udp.settimeout(30)
             env = dict(os.environ, GOOSE_HOST_TEST="a=b")
             with subprocess.Popen([*command, path], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                   stderr=subprocess.PIPE, text=True, env=env) as child:
                 try:
-                    peer, _ = listener.accept()
-                    with peer:
+                    with self.accept(listener, child) as peer:
                         peer.settimeout(30)
                         # The second is a pipe end nobody writes to.
                         quiet, writer = os.pipe()

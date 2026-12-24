@@ -25,6 +25,10 @@ wtime-aot app.wasm --backend x64 --host host-x64.wasm -o app-x64
 wtime-aot app.wasm --backend aarch64 --host host-arm64.wasm -o app-arm64
 ```
 
+The x64 program uses every feature of the processor that links it, and stops with
+`Unsupported CPU ISA` on one without them. To run it on other machines, add
+`--target-cpu x86-64-v3` (or `x86-64-v2` for older ones).
+
 `--host` needs wtime v0.18.43 or later. The program's memory is limited to
 16 MiB unless you pass a larger `--wasm-max-pages`, and a program that needs more
 stops with `data region exhausted`. A page is 64 KiB, so `--wasm-max-pages 8192`
