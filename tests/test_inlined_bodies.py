@@ -37,6 +37,19 @@ inline fn mixed(x: i64, log: u8[>..]&) {
     defer { log.push('|'); }
     if x == 1 { log.push('r'); return; } else { log.push('s'); }
 }
+inline fn inner(x: i64, log: u8[>..]&) { defer { log.push('d'); } { if x == 1 { return; } }; }
+inline fn deeper(x: i64, log: u8[>..]&) {
+    defer { log.push('d'); }
+    { defer { log.push('e'); } { if x == 1 { log.push('1'); return; } log.push('n'); } }
+}
+inline fn arms(x: i64, log: u8[>..]&) {
+    defer { log.push('k'); }
+    if x > 0 { if x == 1 { return; } log.push('m'); } else { log.push('z'); }
+}
+inline fn last(x: i64, log: u8[>..]&) -> i64 {
+    defer { log.push('d'); }
+    { defer { log.push('e'); } if x == 1 { return 5; } log.push('n'); return 6; }
+}
 inline fn text(x: i64) -> u8[] {
     if x == 0 { return "zero"; }
     var out: u8[>..] = [];
@@ -61,6 +74,9 @@ fn main() {
     var log: u8[>..] = [];
     for i in 6 { sums += cleanup(i, log); note(i, log); mixed(i, log); }
     print(log, " ", sums);
+    var nested: u8[>..] = []; var ends = 0;
+    for i in 3 { inner(i, nested); nested.push(' '); deeper(i, nested); nested.push(' '); arms(i, nested); nested.push(' '); ends = ends * 10 + last(i, nested); nested.push(';'); }
+    print(nested, " ", ends);
     for i in 3 { let t = text(i * 4); print(t, t.len); }
     for i in 1..5 { let n, big = pair(i); print(n, big); }
 
@@ -102,6 +118,7 @@ EXPECTED = """neg
 neg
 -9504074
 cidn.s|cid1.r|bid2.s|bidn.s|adn.s|adn.s| -9503870
+d ned zk ned;d 1ed k ed;d ned mk ned; 656
 zero4
 n42
 n8!3

@@ -6273,6 +6273,9 @@ recursive fn cg_falls_through(nodes: const Node[:], node: i64, target: i64, budg
         var child = n.first;
         while child >= 0 {
             if cg_leaving_if(nodes, child) == target {
+                // The rest of a nested block becomes the else arm, but what
+                // surrounds that block doesn't: its cleanup would run for both.
+                if node != target && !cg_always_leaves(nodes, node, target) { return false; }
                 if cg_leaves_early(nodes, nodes[child].left, target, budget) || !cg_falls_through(nodes, nodes[child].right, target, budget) { return false; }
                 child = nodes[child].next; continue;
             }
