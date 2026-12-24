@@ -159,6 +159,9 @@ struct CgHoist {
 let CG_HOIST_SLICE: u16 = 1;
 let CG_HOIST_LEN: u16 = 2;
 let CG_HOIST_ALIVE: u16 = 4;
+// One element access: the index is the group's base plus `constant`. After the
+// check, `local` holds the address of the group's lowest element.
+struct CgAccess { node: i32 = -1, group: i32 = -1, local: i32 = -1, constant: i64 = 0, offset: i64 = 0 }
 struct CgYieldSpan { node: i32, lo: i32, hi: i32 }
 struct CgBody {
     // User and start functions use wb_reuse_body. Scalar and hand-written
@@ -197,6 +200,9 @@ struct CgBody {
     effect_landing: i64 = -1,
     tu0: i32 = 0, tu1: i32 = 0, tu2: i32 = 0, tu3: i32 = 0, tu4: i32 = 0, sroa_used: i32 = 0,
     mm_pinned_hoist: i32 = -1, mm_pinned_bank: i32 = -1,
+    // Element accesses of the statements being emitted whose bounds are
+    // already checked together (cg_check_together).
+    accesses: CgAccess[16] = [CgAccess {}; 16], access_count: i64 = 0,
     coro_spans: CgYieldSpan[>..] = [],
 }
 struct CgEmitScratch {
@@ -1889,6 +1895,10 @@ recursive fn cg_address(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
         cg_field_place(p, m, f, object_type, node); cg_canonical_address(m, f, cg_size(p, p.nodes[n.symbol].type_id)); return;
     }
     if n.kind == N_INDEX {
+        if f.access_count > 0 {
+            let access = cg_access_find(f, node);
+            if access >= 0 { cg_get(f, f.accesses[access].local); wa_add(f.code, f.accesses[access].offset); return; }
+        }
         var id: i64 = p.nodes[n.left].type_id;
         let is_ref = cg_type_kind(p, id) == TY_REF;
         if is_ref { id = p.types[id].element; }
@@ -5343,6 +5353,13 @@ recursive fn cg_assign(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
                     }
                 }
             }
+            if !direct_frame && f.access_count > 0 && p.nodes[n.left].kind == N_INDEX {
+                let access = cg_access_find(f, n.left);
+                if access >= 0 {
+                    address = f.accesses[access].local; member_offset = f.accesses[access].offset;
+                    dest_unforwarded = true; direct_frame = true;
+                }
+            }
             if !direct_frame {
                 dest_unforwarded = cg_unforwarded_address(p, n.left);
                 if p.nodes[n.left].kind == N_MEMBER { member_offset = cg_member_memory_offset(p, m, n.left, id); }
@@ -6102,6 +6119,185 @@ fn cg_inline_argument(p: Program&, node: i64) -> bool {
     if (n.flags & F_INLINED_PARAM) != 0 { return true; }
     return node_origin(p, node) >= 0 && p.nodes[node_origin(p, node)].kind == N_PARAM;
 }
+// Statements in a loop often use neighbouring elements of one array, such as
+// a[4 * i], a[4 * i + 1] and a[4 * i + 2]. cg_check_together finds a run of
+// plain statements, checks the lowest and highest index of each group before
+// it, and lets every access use one address with a constant offset. The run has
+// no calls and nothing else that can fail, so an early failure is not visible.
+// The failing branch repeats the checks in order to report the right line.
+struct CgAccessScan {
+    count: i64 = 0, group_count: i64 = 0, written_count: i64 = 0,
+    bases: i64[4] = [-1; 4], hoists: i64[4] = [-1; 4],
+    written: i64[16] = [-1; 16],
+}
+fn cg_access_find(f: CgBody&, node: i64) -> i64 {
+    for i in f.access_count { if f.accesses[i].node == node { return i; } }
+    return -1;
+}
+fn cg_plain_scalar(id: i64) -> bool { return id > TYPE_VOID && id <= TYPE_F64; }
+fn cg_local_scalar(p: Program&, f: CgBody&, node: i64) -> bool {
+    let n: const Node& = p.nodes[node];
+    return n.kind == N_NAME && n.symbol >= 0 && cg_plain_scalar(n.type_id) && f.slots[cg_slot_at(f, n.symbol)].value;
+}
+// An index that costs nothing to evaluate early: locals, constants and
+// wrapping arithmetic on them.
+recursive fn cg_access_base(p: Program&, f: CgBody&, node: i64, s: CgAccessScan&) -> bool {
+    let n: const Node& = p.nodes[node];
+    if !cg_plain_scalar(n.type_id) || cg_type_kind(p, n.type_id) != TY_INT { return false; }
+    if n.kind == N_INTEGER { return true; }
+    if n.kind == N_NAME {
+        if !cg_local_scalar(p, f, node) { return false; }
+        for i in s.written_count { if s.written[i] == n.symbol { return false; } }
+        return true;
+    }
+    if n.kind == N_CAST { return cg_is_nontrapping_int_cast(p, node) && cg_access_base(p, f, n.left, s); }
+    return n.kind == N_BINARY && (n.integer == T_PLUS || n.integer == T_MINUS || n.integer == T_MUL) &&
+        cg_access_base(p, f, n.left, s) && cg_access_base(p, f, n.right, s);
+}
+recursive fn cg_same_base(p: Program&, a: i64, b: i64) -> bool {
+    if a < 0 || b < 0 { return a == b; }
+    let x: const Node& = p.nodes[a]; let y: const Node& = p.nodes[b];
+    if x.kind != y.kind || x.type_id != y.type_id { return false; }
+    if x.kind == N_NAME { return x.symbol == y.symbol; }
+    if x.kind == N_INTEGER { return x.integer == y.integer; }
+    if x.kind == N_CAST { return cg_same_base(p, x.left, y.left); }
+    return x.integer == y.integer && cg_same_base(p, x.left, y.left) && cg_same_base(p, x.right, y.right);
+}
+recursive fn cg_access_scan(p: Program&, f: CgBody&, node: i64, s: CgAccessScan&) -> bool {
+    if node < 0 { return false; }
+    let n: const Node& = p.nodes[node];
+    if !cg_plain_scalar(n.type_id) || (n.flags & F_DIVERGES) != 0 { return false; }
+    if n.kind == N_INTEGER || n.kind == N_FLOAT || n.kind == N_BOOL { return true; }
+    if n.kind == N_NAME { return cg_local_scalar(p, f, node); }
+    if n.kind == N_CAST { return cg_is_nontrapping_int_cast(p, node) && cg_access_scan(p, f, n.left, s); }
+    if n.kind == N_UNARY {
+        return (n.integer == T_MINUS || n.integer == T_BITNOT || n.integer == T_NOT) && cg_access_scan(p, f, n.left, s);
+    }
+    if n.kind == N_BINARY {
+        let op = n.integer;
+        if op == T_DIV || op == T_MOD || op == T_ANDAND || op == T_OROR { return false; }
+        let before = s.count;
+        // cg_try_wide_load joins byte loads under |, which is better still.
+        return cg_access_scan(p, f, n.left, s) && cg_access_scan(p, f, n.right, s) && (op != T_BITOR || s.count == before);
+    }
+    if n.kind != N_INDEX { return false; }
+    let hoist = cg_hoist_find(p, f, n.left);
+    if hoist < 0 { return false; }
+    var owner: i64 = p.nodes[n.left].type_id;
+    if cg_type_kind(p, owner) == TY_REF { owner = p.types[owner].element; }
+    if !cg_plain_scalar(p.types[owner].element) { return false; }
+    if (n.flags & F_BOUNDS_PROVEN) != 0 { return cg_access_base(p, f, n.right, s); }
+    if f.hoists[hoist].len_local < 0 || s.count >= f.accesses.len { return false; }
+    var base: i64 = n.right; var constant: i64 = 0;
+    loop {
+        let b: const Node& = p.nodes[base];
+        if b.type_id != TYPE_I64 && b.type_id != TYPE_U64 { break; }
+        if b.kind == N_INTEGER && b.integer >= 0 && b.integer <= 65536 { constant += b.integer; base = -1; break; }
+        if b.kind != N_BINARY || b.integer != T_PLUS && b.integer != T_MINUS { break; }
+        let k: const Node& = p.nodes[b.right];
+        if k.kind != N_INTEGER || k.integer < 0 || k.integer > 4096 { break; }
+        constant += if b.integer == T_PLUS { k.integer } else { -k.integer };
+        base = b.left;
+    }
+    if base >= 0 && !cg_access_base(p, f, base, s) { return false; }
+    if constant < -65536 || constant > 131072 { return false; }
+    var group: i64 = -1;
+    for i in s.group_count { if s.hoists[i] == hoist && cg_same_base(p, s.bases[i], base) { group = i; } }
+    if group < 0 {
+        if s.group_count >= s.bases.len { return false; }
+        group = s.group_count; s.group_count += 1;
+        s.bases[group] = base; s.hoists[group] = hoist;
+    }
+    f.accesses[s.count] = CgAccess { node: node as! i32, group: group as! i32, constant: constant, .. };
+    s.count += 1;
+    return true;
+}
+fn cg_access_statement(p: Program&, f: CgBody&, node: i64, s: CgAccessScan&) -> bool {
+    let n: const Node& = p.nodes[node];
+    if (n.flags & (F_TAIL | F_IMPLICIT_RETURN | F_DIVERGES)) != 0 { return false; }
+    var target: i64 = -1;
+    if n.kind == N_VARIABLE {
+        if n.first >= 0 || n.symbol < 0 || !cg_plain_scalar(p.symbols[n.symbol].type_id) { return false; }
+        target = n.symbol;
+    } else if n.kind == N_ASSIGN {
+        if n.integer == T_DOTASSIGN || n.integer != T_ASSIGN && (cg_assignment_operator(n.integer) == T_DIV || cg_assignment_operator(n.integer) == T_MOD) { return false; }
+        if p.nodes[n.left].kind == N_NAME {
+            if !cg_local_scalar(p, f, n.left) { return false; }
+            target = p.nodes[n.left].symbol;
+        } else if p.nodes[n.left].kind != N_INDEX || !cg_access_scan(p, f, n.left, s) { return false; }
+        if n.right < 0 { return n.integer == T_INC || n.integer == T_DEC; }
+    } else { return false; }
+    if !cg_access_scan(p, f, n.right, s) { return false; }
+    if target >= 0 {
+        if s.written_count >= s.written.len { return false; }
+        s.written[s.written_count] = target; s.written_count += 1;
+    }
+    return true;
+}
+// Returns the statement after the run, or -1 when nothing is gained.
+fn cg_check_together(p: Program&, m: CgModule&, f: CgBody&, first: i64) -> i64 {
+    var s = CgAccessScan {};
+    var node = first;
+    while node >= 0 {
+        let count = s.count; let groups = s.group_count;
+        if !cg_access_statement(p, f, node, s) { s.count = count; s.group_count = groups; break; }
+        node = p.nodes[node].next;
+    }
+    if node == first { return -1; }
+    var low: i64[4] = [0; 4]; var high: i64[4] = [0; 4]; var index: i64[4] = [-1; 4]; var used: bool[4] = [false; 4];
+    for i in s.count {
+        let a = f.accesses[i];
+        if !used[a.group] { used[a.group] = true; low[a.group] = a.constant; high[a.group] = a.constant; }
+        else if a.constant < low[a.group] { low[a.group] = a.constant; }
+        else if a.constant > high[a.group] { high[a.group] = a.constant; }
+    }
+    var checks: i64 = 0;
+    for g in s.group_count { checks += if low[g] == high[g] { 1 } else { 2 }; }
+    if s.count <= checks { return -1; }
+    for g in s.group_count {
+        if s.bases[g] < 0 { wb_i64(f.code, low[g]); }
+        else {
+            cg_to(p, m, f, s.bases[g], TYPE_U64);
+            if low[g] != 0 { wb_i64(f.code, low[g]); wb_byte(f.code, 0x7c); }
+        }
+        index[g] = cg_save(f, 0x7e);
+    }
+    for g in s.group_count {
+        let length: i64 = f.hoists[s.hoists[g]].len_local;
+        cg_get(f, index[g]); cg_get(f, length); wb_byte(f.code, 0x5a);
+        if g > 0 { wb_byte(f.code, 0x72); }
+        if low[g] != high[g] {
+            cg_get(f, index[g]); wb_i64(f.code, high[g] - low[g]); wb_byte(f.code, 0x7c);
+            cg_get(f, length); wb_byte(f.code, 0x5a); wb_byte(f.code, 0x72);
+        }
+    }
+    cg_begin(f, 0x04, 0x40);
+    for i in s.count {
+        let a = f.accesses[i];
+        if i == s.count - 1 { cg_abort(p, m, f, a.node, "array index out of bounds"); break; }
+        cg_get(f, index[a.group]);
+        if a.constant != low[a.group] { wb_i64(f.code, a.constant - low[a.group]); wb_byte(f.code, 0x7c); }
+        cg_get(f, f.hoists[s.hoists[a.group]].len_local); cg_check_bounds(p, m, f, a.node);
+    }
+    cg_end(f);
+    for g in s.group_count {
+        let hoist: i64 = s.hoists[g];
+        var element: i64 = -1;
+        for i in s.count { if f.accesses[i].group == g { element = p.nodes[f.accesses[i].node].left; break; } }
+        var owner: i64 = p.nodes[element].type_id;
+        if cg_type_kind(p, owner) == TY_REF { owner = p.types[owner].element; }
+        let size = cg_size(p, p.types[owner].element);
+        cg_get(f, f.hoists[hoist].ptr_local); cg_index_add_scaled(f, index[g], size);
+        let address = cg_save(f, wa());
+        for i in s.count {
+            if f.accesses[i].group != g { continue; }
+            f.accesses[i].local = address as! i32;
+            f.accesses[i].offset = (f.accesses[i].constant - low[g]) * size;
+        }
+    }
+    f.access_count = s.count;
+    return node;
+}
 recursive fn cg_block_into(p: Program&, m: CgModule&, f: CgBody&, node: i64, id: i64, result: i64) {
     if node < 0 { return; }
     let nodes = f.nodes;
@@ -6140,8 +6336,16 @@ recursive fn cg_block_into(p: Program&, m: CgModule&, f: CgBody&, node: i64, id:
     let reg_en = m.regions_enabled;
     let coro_off = f.coro_inst < 0;
     let unw = p.unwinding;
+    let together = p.optimization >= 2 && !p.debug && coro_off && m.resolver < 0 && m.prefix_helper < 0 && (!cg_mm_active || cg_mm_flat) && f.hoists.len > f.hoist_base;
+    var run_end: i64 = child;
     while child >= 0 {
         let item: const Node& = nodes[child];
+        if together {
+            if child == run_end { f.access_count = 0; }
+            if f.access_count == 0 && (item.kind == N_ASSIGN || item.kind == N_VARIABLE) {
+                run_end = cg_check_together(p, m, f, child);
+            }
+        }
         if item.kind == N_DEFER { f.defers.push(child); child = item.next; continue; }
         if item.kind == N_IF && item.third < 0 {
             let n1 = item.next;
@@ -6197,6 +6401,7 @@ recursive fn cg_block_into(p: Program&, m: CgModule&, f: CgBody&, node: i64, id:
         if cg_terminal_fast_nodes(p, nodes, child) { falls = false; break; }
         child = item.next;
     }
+    if together { f.access_count = 0; }
     if n.right >= 0 {
         if id == TYPE_VOID { cg_discard(p, m, f, n.right); } else { cg_set_values(p, m, f, n.right, id, result, node); }
     }
@@ -10382,6 +10587,13 @@ recursive fn cg_expr_body(p: Program&, m: CgModule&, f: CgBody&, node: i64, type
            f.hoists.len > 0 && cg_hoist_find(p, f, n.left) == f.mm_pinned_hoist {
             if cg_mm_emit_pinned_index_off(p, m, f, node) {
                 cg_load_fixed_mem(p, f.code, element, 0, f.mm_pinned_bank);
+                cg_convert(p, m, f, element, type_id, node); return;
+            }
+        }
+        if f.access_count > 0 {
+            let access = cg_access_find(f, node);
+            if access >= 0 {
+                cg_get(f, f.accesses[access].local); cg_load_fixed_body(p, f, element, f.accesses[access].offset);
                 cg_convert(p, m, f, element, type_id, node); return;
             }
         }
