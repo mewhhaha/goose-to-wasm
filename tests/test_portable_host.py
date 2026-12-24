@@ -22,7 +22,7 @@ from test_wtime_host import WTIME_AOT
 HOSTS = {"x64": "linux/x64", "aarch64": "linux/arm64", "aarch64-macos": "macos/arm64"}
 BEFORE = """true a=b false
 -2 -36
-hello 2
+hello 4
 0 8192
 peer
 4294967280 4294967280 7 7 9
@@ -33,6 +33,7 @@ peer
 -90 0
 0
 -32
+-32 -32
 0 0 -11
 4 1 4
 0 0 -9
@@ -91,10 +92,15 @@ class PortableHost(unittest.TestCase):
                         peer.settimeout(30)
                         # The second is a pipe end nobody writes to.
                         quiet, writer = os.pipe()
-                        socket.send_fds(peer, [b"hello"], [shared.fileno(), quiet])
+                        later, far = socket.socketpair()
+                        closed, gone = socket.socketpair()
+                        gone.close()
+                        socket.send_fds(peer, [b"hello"], [shared.fileno(), quiet, later.fileno(), closed.fileno()])
                         data, fds, _, _ = socket.recv_fds(peer, 16, 4)
                         self.assertEqual((data, len(fds)), (b"done", 1))
                         self.assertEqual(os.pread(fds[0], 10, 0), b"from goose")
+                        for end in (later, far, closed):
+                            end.close()
                         socket.send_fds(peer, [b"x"], [other.fileno(), other.fileno()])
                     before = "".join(child.stdout.readline() for _ in BEFORE.splitlines())
                     ports = [line.split()[-1] for line in before.splitlines()[-2:]]

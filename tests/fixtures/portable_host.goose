@@ -15,6 +15,7 @@ fn unix(path: const u8[:]) {
     var fds: i32[4] = [-1; 4];
     let n, count = linux::receive(sock, bytes[..], fds[..]);
     print(bytes[..n], " ", count);
+    let sent = fds;
 
     // Offset 100 does not start a page.
     var m = linux::Shared {};
@@ -43,6 +44,9 @@ fn unix(path: const u8[:]) {
     // The other end is closed by now. Writing gives an error and no signal.
     print(linux::receive(sock, bytes[..], fds[..]));
     print(linux::send(sock, "x"));
+    // Neither does writing to a socket from the peer, whether its other end
+    // was closed before it arrived or after.
+    print(linux::send(sent[2], "x"), " ", linux::send(sent[3], "x"));
 
     var pair: i32[2] = [-1; 2];
     print(linux::socket_pair(pair), " ", linux::set_nonblocking(pair[0]), " ", linux::read(pair[0], bytes[..]));

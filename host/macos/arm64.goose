@@ -28,9 +28,9 @@ let NSGETENVIRON: i64 = 10; let ERROR: i64 = 11; let SOCKET: i64 = 12; let CONNE
 let SOCKETPAIR: i64 = 14; let SENDMSG: i64 = 15; let RECVMSG: i64 = 16; let SETSOCKOPT: i64 = 17;
 let BIND: i64 = 18; let GETSOCKNAME: i64 = 19; let LISTEN: i64 = 20; let ACCEPT: i64 = 21;
 let SENDTO: i64 = 22; let RECVFROM: i64 = 23; let MKSTEMP: i64 = 24; let UNLINK: i64 = 25;
-let FTRUNCATE: i64 = 26; let MMAP: i64 = 27; let MUNMAP: i64 = 28;
-let NAMES: u8[] = "read write close getpid getuid fcntl lseek pipe poll usleep _NSGetEnviron __error socket connect socketpair sendmsg recvmsg setsockopt bind getsockname listen accept sendto recvfrom mkstemp unlink ftruncate mmap munmap ";
-var functions: i64[29] = [0; 29];
+let FTRUNCATE: i64 = 26; let MMAP: i64 = 27; let MUNMAP: i64 = 28; let SIGNAL: i64 = 29;
+let NAMES: u8[] = "read write close getpid getuid fcntl lseek pipe poll usleep _NSGetEnviron __error socket connect socketpair sendmsg recvmsg setsockopt bind getsockname listen accept sendto recvfrom mkstemp unlink ftruncate mmap munmap signal ";
+var functions: i64[30] = [0; 30];
 
 fn find(which: i64) -> i64 {
     var name: u8[32] = [0; 32];
@@ -107,10 +107,16 @@ fn least(a: i64, b: i64) -> i64 { return if a < b { a } else { b }; }
 fn prepare(fd: i64, socket: bool, nonblocking: bool) -> i64 {
     if fd < 0 { return fd; }
     let _ = plain(FCNTL, fd, 2, 1);  // F_SETFD, FD_CLOEXEC
-    if socket { let _ = option(fd, 0xffff, 0x1022, 1); }  // SO_NOSIGPIPE
+    if socket { quiet(fd); }
     let flags = plain(FCNTL, fd, 3);
     let _ = plain(FCNTL, fd, 4, if nonblocking { flags | 4 } else { flags & ~4 });
     return fd;
+}
+// Makes sending through a closed socket fail instead of raising SIGPIPE. The
+// option is refused for a socket whose other end is already closed. Only then
+// the whole program ignores the signal.
+fn quiet(fd: i64) {
+    if option(fd, 0xffff, 0x1022, 1) == -22 { let _ = raw(SIGNAL, 13, 1, 0, 0, 0, 0); }  // SO_NOSIGPIPE, SIG_IGN
 }
 fn option(fd: i64, level: i64, name: i64, value: i64) -> i64 {
     var word: u8[8] = [0; 8];
@@ -254,6 +260,7 @@ export fn linux_receive(ptr: i64, len: i64, fds: i64, count: i64, fd: i64, flags
             for i in (length - 12) / 4 {
                 let got = get32(control[..], at + 12 + 4 * i);
                 let _ = plain(FCNTL, got, 2, 1);  // F_SETFD, FD_CLOEXEC
+                quiet(got);
                 if kept < count { host_store32(out + 4 * kept, got); kept += 1; }
                 else { let _ = linux_close(got); lost = true; }
             }
