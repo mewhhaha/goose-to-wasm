@@ -141,11 +141,6 @@ fn watch_wait_dirty(events: bool, dirty_probes: i32[>..]&, dirty_bytes: u8[>..]&
         }
     }
 }
-fn watch_wait() {
-    var dp: i32[>..] = []; var db: u8[>..] = []; var ds: i64[>..] = []; var dl: i64[>..] = [];
-    let events = watch_arm_probes(dp, db, ds, dl);
-    watch_wait_dirty(events, dp, db, ds, dl);
-}
 
 struct WatchModule {
     library: bool, checkfree: bool, expansion: bool,

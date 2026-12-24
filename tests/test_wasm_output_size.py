@@ -6,9 +6,11 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_wasm_multi_memory import memory_count, run_v8
 
 ROOT = Path(__file__).resolve().parents[1]

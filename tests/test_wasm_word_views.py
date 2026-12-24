@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 
-from test_wasm_sparse_stacks import COMPILER, NODE_RUNNER, RUST_HOST, compile_wasm, find_wasmtime_python, run_on_engine
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests.test_wasm_sparse_stacks import COMPILER, NODE_RUNNER, RUST_HOST, compile_wasm, find_wasmtime_python, run_on_engine
 
 FLAGS = ["--wasm-memory64", "--wasm-sparse-stacks", "--wasm-stack-reserve", "256M", "--wasm-word-views"]
 

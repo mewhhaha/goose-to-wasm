@@ -1528,6 +1528,21 @@ fn driver_main() -> i64 {
     watch_active = o.watch;
     return driver_run_session(arguments, o);
 }
+// The options that decide what optimization and code generation make. Every
+// copy of the program that a worker compiles needs the same ones.
+fn driver_code_options(p: Program&, o: const DriverOptions&) {
+    p.optimization = o.optimization; p.debug = o.debug; p.library = o.library;
+    p.reachable_program = o.reachable_program; p.expansion_limit = o.expansion_limit; p.stack_reserve = o.stack_reserve;
+    if o.target == 1 { p.pointer_bytes = 8; }
+    else if o.memory64 { p.pointer_bytes = 8; p.wide = true; p.control_bytes = 48; p.control_align = 8; }
+    p.initial_pages = o.initial_pages; p.maximum_pages = o.maximum_pages;
+    p.region_stats = o.region_stats; p.bundled_host = o.bundled_host;
+    p.unchecked_indices = o.unchecked_indices; p.wasm_names = o.wasm_names; p.wasm_word_views = o.wasm_word_views;
+    p.wasm_outline = o.wasm_outline; p.worker_arrays = o.worker_arrays;
+    p.wasm_sparse_stacks = o.wasm_sparse_stacks; p.wasm_stack_reserve = o.wasm_stack_reserve;
+    p.wasm_multi_memory = o.wasm_multi_memory; p.wasm_flat_pool = o.wasm_flat_pool;
+    p.wasm_multi_memory_count = o.wasm_multi_memory_count; p.wasm_custom_page_sizes = o.wasm_custom_page_sizes;
+}
 fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon_serve: bool = false, daemon_sock: const u8[:] = "") -> i64 {
     var text: u8[>..] = []; var messages: u8[>..] = []; var sources: Source[>..] = [];
     var tokens: Token[>..] = []; var nodes: Node[>..] = []; var types: Type[>..] = [];
@@ -2081,16 +2096,10 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                     p.cache_compiler_len = p.cache_probe_text.len - p.cache_compiler_start;
                 }
                 let link_shared = o.shared && !ends_with(paths[output_start..output_end], ".c");
-                p.dump_ir = o.dump_ir; p.optimization = o.optimization; p.jobs = gp_effective_jobs(o.jobs); p.debug = o.debug; p.library = o.library;
+                p.dump_ir = o.dump_ir; p.jobs = gp_effective_jobs(o.jobs); p.check_only = o.check || o.parse;
                 p.c_target = o.target == 1; p.c_host = o.header_arg >= 0 || o.shared; p.shared = o.shared;
                 p.separate_runtime = o.header_arg >= 0 && !o.standalone && !link_shared;
-                p.check_only = o.check || o.parse; p.reachable_program = o.reachable_program; p.expansion_limit = o.expansion_limit; p.stack_reserve = o.stack_reserve;
-                p.wasm_outline = o.wasm_outline; p.worker_arrays = o.worker_arrays;
-                p.wasm_sparse_stacks = o.wasm_sparse_stacks; p.wasm_stack_reserve = o.wasm_stack_reserve;
-                p.wasm_multi_memory = o.wasm_multi_memory; p.wasm_flat_pool = o.wasm_flat_pool; p.wasm_multi_memory_count = o.wasm_multi_memory_count; p.wasm_custom_page_sizes = o.wasm_custom_page_sizes;
-                p.initial_pages = o.initial_pages; p.maximum_pages = o.maximum_pages; p.region_stats = o.region_stats; p.bundled_host = o.bundled_host; p.unchecked_indices = o.unchecked_indices; p.wasm_names = o.wasm_names; p.wasm_word_views = o.wasm_word_views;
-                if o.target == 1 { p.pointer_bytes = 8; }
-                else if o.memory64 { p.pointer_bytes = 8; p.wide = true; p.control_bytes = 48; p.control_align = 8; }
+                driver_code_options(p, o);
                 initialize_types(p);
                 let started = clock_ns(); load_sources(p, paths[source_start..source_end], paths[stdlib_start..stdlib_end], o.tokens); let parsed = clock_ns();
                 if p.diagnostics.len > 0 { driver_diagnostics(p, o); code = 1; break; }
@@ -2501,7 +2510,6 @@ struct NativeOverlapOut {
     assumed_static_globs: bool = false,
     optimize_ns: i64 = 0,
     backend_ns: i64 = 0,
-    aot_ns: i64 = 0,
     wasm_len: i64 = 0,
 }
 
@@ -2569,16 +2577,7 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
     wp.node_extra_neg = h_node_extra_neg; wp.type_indexed = 0;
     wp.type_scan_stamp = 0; wp.any_linear_type = h_any_linear_type;
     wp.has_optional_operand = h_has_optional_operand; wp.has_unsafe_ref_cast = h_has_unsafe_ref_cast;
-    wp.jobs = jobs; wp.stack_reserve = o.stack_reserve;
-    wp.optimization = o.optimization; wp.debug = o.debug; wp.library = o.library;
-    wp.reachable_program = o.reachable_program; wp.expansion_limit = o.expansion_limit;
-    if o.target == 1 { wp.pointer_bytes = 8; }
-    else if o.memory64 { wp.pointer_bytes = 8; wp.wide = true; wp.control_bytes = 48; wp.control_align = 8; }
-    wp.wasm_outline = o.wasm_outline; wp.worker_arrays = o.worker_arrays;
-    wp.wasm_sparse_stacks = o.wasm_sparse_stacks; wp.wasm_stack_reserve = o.wasm_stack_reserve;
-    wp.wasm_multi_memory = o.wasm_multi_memory; wp.wasm_flat_pool = o.wasm_flat_pool; wp.wasm_multi_memory_count = o.wasm_multi_memory_count; wp.wasm_custom_page_sizes = o.wasm_custom_page_sizes;
-    wp.initial_pages = o.initial_pages; wp.maximum_pages = o.maximum_pages;
-    wp.region_stats = o.region_stats; wp.bundled_host = o.bundled_host; wp.unchecked_indices = o.unchecked_indices; wp.wasm_names = o.wasm_names; wp.wasm_word_views = o.wasm_word_views;
+    wp.jobs = jobs; driver_code_options(wp, o);
     wp.emission_needs_proof = false;
 
     let val_clean = check_validate_parallel(wp);
@@ -2622,7 +2621,6 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
                 delete_file(aot_tmp_out);
             }
         }
-        out.aot_ns = clock_ns() - t2;
         out.aot_prepared = prepared;
         out.valid = if prepared { true } else { gp_overlap_stash_bytes(bytes[..]) };
     } else if ok {
@@ -2684,17 +2682,8 @@ fn driver_emit_cloned_opt(p: Program&, o: const DriverOptions&, output: u8[>..]&
     wp.has_optional_operand = p.has_optional_operand;
     wp.has_unsafe_ref_cast = p.has_unsafe_ref_cast;
     wp.unsafe_ref_cast_exact = !patched;
-    wp.optimization = p.optimization; wp.jobs = p.jobs; wp.debug = p.debug; wp.library = p.library;
+    wp.jobs = p.jobs; wp.check_only = p.check_only; driver_code_options(wp, o);
     wp.c_target = p.c_target; wp.c_host = p.c_host; wp.shared = p.shared; wp.separate_runtime = p.separate_runtime;
-    wp.check_only = p.check_only; wp.reachable_program = p.reachable_program;
-    wp.expansion_limit = p.expansion_limit; wp.stack_reserve = p.stack_reserve;
-    wp.pointer_bytes = p.pointer_bytes; wp.wide = p.wide;
-    wp.control_bytes = p.control_bytes; wp.control_align = p.control_align;
-    wp.initial_pages = p.initial_pages; wp.maximum_pages = p.maximum_pages;
-    wp.region_stats = p.region_stats; wp.bundled_host = p.bundled_host; wp.unchecked_indices = p.unchecked_indices; wp.wasm_names = p.wasm_names; wp.wasm_word_views = p.wasm_word_views;
-    wp.wasm_outline = p.wasm_outline; wp.worker_arrays = p.worker_arrays;
-    wp.wasm_sparse_stacks = p.wasm_sparse_stacks; wp.wasm_stack_reserve = p.wasm_stack_reserve;
-    wp.wasm_multi_memory = p.wasm_multi_memory; wp.wasm_flat_pool = p.wasm_flat_pool; wp.wasm_multi_memory_count = p.wasm_multi_memory_count; wp.wasm_custom_page_sizes = p.wasm_custom_page_sizes;
     let prev_watch = watch_active;
     watch_set_active(false);
     let t0 = clock_ns();

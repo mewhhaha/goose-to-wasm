@@ -62,10 +62,9 @@ struct CheckEnvironment {
     lin_state: i8 = 0, lin_empty: u32 = 0, next: i64 = -1,
 }
 struct CheckLinearEffect {
-    variable: i64, param_slot: i64 = -1, state: i8 = 0, old_state: i8 = 0,
-    empty: u32 = 0, old_empty: u32 = 0, claim: i64 = 0, at: i64 = -1, next: i64 = -1,
+    variable: i64, param_slot: i64 = -1, state: i8 = 0,
+    empty: u32 = 0, claim: i64 = 0, at: i64 = -1, next: i64 = -1,
 }
-struct CheckLinearLeaf { name_token: i64, parent_idx: i64 = -1, type_id: i64 = -1 }
 struct CheckRoot { value: i32, root: i32, kind: i32 = 0, next: i32 = -1 }
 // Each function's effects, return roots and captured environments, indexed by function symbol.
 struct CheckEffect { function_node: i64, root: i64, kind: i64, next: i64 = -1 }
@@ -78,10 +77,9 @@ struct CheckReturnRoot { function_node: i64, index: i64, root: i64, kind: i64 = 
 struct CheckNeed { function_node: i64, target: i64 }
 struct CheckNeedFrame { function_node: i64, parent: i64 }
 struct CheckNeedEdge { function_node: i64, token: i64, path: i64 }
-struct CheckSpecialization { original: i64, symbol: i64, binding_start: i64, binding_count: i64, binding_hash: u64 = 0, next_spec: i64 = -1, next_hash: i64 = -1, layout_only: bool = false }
+struct CheckSpecialization { original: i64, symbol: i64, binding_start: i64, binding_count: i64, binding_hash: u64 = 0, next_hash: i64 = -1, layout_only: bool = false }
 struct CoroPathEntry { node: i32 = -1, idx: i32 = -1, pos: i32 = 0, fn_node: i32 = -1 }
 struct CoroGlobalSave { sym: i32 = -1, vi: i32 = -1, type_id: i32 = -1, assigned: bool = false, maybeassigned: bool = false, global_initialized: bool = false, narrowed: i32 = -1 }
-struct CheckSpecializationRow { head: i32 = -1, tail: i32 = -1 }
 // A type a literal parameter adapted to inside its function (upstream §7.7):
 // each call's literal argument must fit it.
 struct CheckLiteralUse { symbol: i64, type_id: i64 }
@@ -8636,16 +8634,6 @@ fn lin_exit_scopes(p: Program&, c: Checker&, from_scope: i64, stop_scope: i64, t
         sc = c.scopes[sc].parent;
     }
 }
-// Walks scopes from `from_scope` up to (excluding) `stop_scope`, firing any
-// defer claims on exited scopes before checking surviving obligations.
-fn lin_run_claims_until(c: Checker&, from_scope: i64, stop_scope: i64) {
-    if !c.linear_used { return; }
-    var sc = from_scope;
-    while sc >= 0 && sc != stop_scope {
-        if c.scopes[sc].linear_claims { lin_release_scope_claims(c, c.scopes[sc].serial); }
-        sc = c.scopes[sc].parent;
-    }
-}
 fn lin_agree(p: Program&, c: Checker&, tok: i64, construct: const u8[:]) {
     if !c.linear_used || !c.reachable { return; }
     for vi in 0..c.variables.len {
@@ -15474,8 +15462,8 @@ recursive fn check_function_slow(p: Program&, c: Checker&, function_node: i64) {
                     let eid = c.linear_effects.len;
                     c.linear_effects.push(CheckLinearEffect {
                         variable: vi, param_slot: pslot,
-                        state: final_s, old_state: j.base_lin_state,
-                        empty: final_e, old_empty: j.base_lin_empty,
+                        state: final_s,
+                        empty: final_e,
                         claim: final_c, at: final_a,
                         next: c.linear_effect_heads[function_node],
                     });
@@ -16970,7 +16958,6 @@ recursive fn coro_settle_frame(p: Program&, c: Checker&, inst_id: i64, at_tok: i
     let st = p.coro.insts[inst_id].layout_state;
     if st == 2 || st == 1 || st == 3 { return; }
     p.coro.insts[inst_id].layout_state = 1;
-    if at_tok >= 0 { p.coro.insts[inst_id].need_token = at_tok as i32; }
 
     // Save LayoutRoot state.
     let saved_scope = c.scope; let saved_fn = c.function_node; let saved_res = c.result_type;
@@ -17080,7 +17067,6 @@ recursive fn coro_settle_frame(p: Program&, c: Checker&, inst_id: i64, at_tok: i
     let diag_before = p.diagnostics.len;
     check_function(p, c, copy);
     p.nodes[copy].flags |= F_CORO_SETTLED;
-    p.coro.insts[inst_id].resume_node = copy as i32;
 
     // Restore LayoutRoot state.
     while c.coro_glob_saves.len > saved_gs_len {
@@ -17848,7 +17834,6 @@ recursive fn coro_check_yield(p: Program&, c: Checker&, node: i64) -> i64 {
     let astart = p.coro.accepts.len;
     var alen: i64 = 0;
     let has_as = n.first >= 0;
-    p.coro.yields[yi].has_as = has_as;
     if has_as {
         if rt < 0 {
             var msg: u8[>..] = [];
@@ -18162,7 +18147,6 @@ recursive fn coro_check_resume(p: Program&, c: Checker&, node: i64, args: CheckL
     let rsym = check_specialize_function(p, c, resume_orig, bindings, tok);
     if rsym < 0 { return -1; }
     let rfn = p.symbols[rsym].node;
-    if c.layout_depth == 0 { p.coro.insts[inst_id].resume_sym = rsym as i32; }
     p.nodes[node].symbol = rsym as i32;
     p.nodes[p.nodes[node].left].symbol = rsym as i32;
     check_value(p, c, arg0, frame_ref_ty);
@@ -18224,7 +18208,6 @@ recursive fn coro_check_result(p: Program&, c: Checker&, node: i64, args: CheckL
     let xsym = check_specialize_function(p, c, result_orig, bindings, tok);
     if xsym < 0 { return -1; }
     let xfn = p.symbols[xsym].node;
-    if c.layout_depth == 0 { p.coro.insts[inst_id].result_sym = xsym as i32; }
     p.nodes[node].symbol = xsym as i32;
     p.nodes[p.nodes[node].left].symbol = xsym as i32;
     check_value(p, c, arg0, frame_ref_ty);
@@ -18481,14 +18464,12 @@ recursive fn check_top_declarations(p: Program&, c: Checker&, first: i64) {
                         let rsym = p.symbols.len;
                         p.symbols.push(Symbol { flags: S_FUNCTION, name_token: p.nodes[rfn].token, type_id: -1, node: rfn as i32, scope: scope as i32, slot: -1, owner: -1 });
                         p.nodes[rfn].symbol = rsym as i32; p.nodes[rfn].scope = scope as i32;
-                        p.coro.decls[decl_id].resume_sym = rsym as i32;
                     }
                     let xfn = p.coro.decls[decl_id].result_fn as i64;
                     if xfn >= 0 {
                         let xsym = p.symbols.len;
                         p.symbols.push(Symbol { flags: S_FUNCTION, name_token: p.nodes[xfn].token, type_id: -1, node: xfn as i32, scope: scope as i32, slot: -1, owner: -1 });
                         p.nodes[xfn].symbol = xsym as i32; p.nodes[xfn].scope = scope as i32;
-                        p.coro.decls[decl_id].result_sym = xsym as i32;
                     }
                 }
             } else {

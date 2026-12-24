@@ -2,13 +2,13 @@
 
 This optional compiler uses Goose's ordinary `thread_fn` and typed queues. It reads, parses and type checks each program once. The parent checks lifetimes and thread globals while a worker optimizes the typed program and generates Wasm. Only the parent can report diagnostics or write output.
 
-Use the same `--jobs` or `-j` argument as native `goosew`. The default build uses up to two compiler threads. The [optional pipeline](#parallel-body-finalization) scales up to six jobs (`Emit-0` plus up to four work-stealing streaming workers) on large inputs. The [experiment with up to four validators](../../bench/results/2026-12-12/lifetime-workers/README.md) used more memory without a consistent speedup on either host.
+Use the same `--jobs` or `-j` argument as native `goosew`. It uses up to two compiler threads. The [experiment with up to four validators](../../bench/results/2026-12-12/lifetime-workers/README.md) used more memory without a consistent speedup on either host.
 
 | Setting | Behavior |
 | --- | --- |
-| `--jobs auto` or omitted | Try the worker at 32,768 parsed nodes or more; `--pipeline` scales Wasmtime AOT builds to `min(hw, 6)` jobs while `--v8` keeps `Emit-0` only (avoiding Node per-isolate startup cost). |
+| `--jobs auto` or omitted | Try the worker at 32,768 parsed nodes or more. |
 | `--jobs 1` or host `--threads 1` | Always compile serially. |
-| `--jobs 2` through `--jobs 64` | Try the worker even for small programs if two host threads are available; `--pipeline` uses `min(jobs, hw) - 2` (capped at `4`) streaming workers for `jobs >= 3`. |
+| `--jobs 2` through `--jobs 64` | Try the worker even for small programs if two host threads are available. |
 
 The threshold is a heuristic. Use one job for small inputs or tight memory limits. `--threads` controls the host's reported capacity. Pass it before `--` and pass the compiler's `--jobs` after it.
 
@@ -38,14 +38,14 @@ cmp build/aot-out.wasm build/v8-out.wasm
 
 Add `--outline` to the builder to share Wasm code for opening empty array regions, appending literal bytes and growing memory. It also lets the compiler keep more record fields in Wasm locals and omit unused array forwarding helpers. If the program uses forwarding, the compiler retries with those helpers enabled.
 
-Add `--slim` to omit the native C backend, embedded guide docs, and watch/daemon loops for a smaller Wasm-only image (`~4.79 MB` when combined with `--pipeline --outline --bundled-host --worker-arrays`, `-20.7%` vs standard).
+Add `--slim` to omit the native C backend, embedded guide docs, and watch/daemon loops for a smaller Wasm-only image (about 5.0 MB with `--outline --bundled-host --worker-arrays`).
 
 Add `--bundled-host` when using the supplied runners. The compiler can then use simpler array accesses if the source has no special array layouts and every import meets the host contract. This changes how the **compiler itself** is built. Its output still uses the normal code generator unless you also pass `--wasm-outline` or `--wasm-bundled-host` when compiling your program. Smaller modules can reduce the time wtime-aot spends translating the compiler at startup. See the [time, size and output checks](../../bench/results/2026-12-13/regions/README.md).
 
 ```sh
-python3 selfhost/wasm-jobs/build.py --pipeline --outline --bundled-host -o build/compact.wasm
-python3 selfhost/wasm-jobs/build.py --pipeline --outline --bundled-host --v8 -o build/vcompact.wasm
-python3 selfhost/wasm-jobs/check.py --pipeline --outline --bundled-host --no-cache \
+python3 selfhost/wasm-jobs/build.py --outline --bundled-host -o build/compact.wasm
+python3 selfhost/wasm-jobs/build.py --outline --bundled-host --v8 -o build/vcompact.wasm
+python3 selfhost/wasm-jobs/check.py --outline --bundled-host --no-cache \
   build/bin/goosew build/compact.wasm build/vcompact.wasm build/compact-checks.json
 ```
 
@@ -61,33 +61,15 @@ builds the compiler with [two additional host imports](../../docs/TARGET.md#sepa
 Rebuild the runner first and use the matching JavaScript host for V8.
 
 ```sh
-python3 selfhost/wasm-jobs/build.py --pipeline --outline --bundled-host --worker-arrays -o build/tables.wasm
-python3 selfhost/wasm-jobs/build.py --pipeline --outline --bundled-host --worker-arrays --v8 -o build/vtables.wasm
-python3 selfhost/wasm-jobs/check.py --pipeline --outline --bundled-host --worker-arrays --no-cache \
+python3 selfhost/wasm-jobs/build.py --outline --bundled-host --worker-arrays -o build/tables.wasm
+python3 selfhost/wasm-jobs/build.py --outline --bundled-host --worker-arrays --v8 -o build/vtables.wasm
+python3 selfhost/wasm-jobs/check.py --outline --bundled-host --worker-arrays --no-cache \
   build/bin/goosew build/tables.wasm build/vtables.wasm build/tables-checks.json
 ```
 
 Programs built with these compilers still use the ordinary thread interface
 by default. To try the same transfer method for your own program, pass
 `--wasm-memory64 --wasm-worker-arrays` when you compile it.
-
-## Parallel body finalization
-
-For programs with at least 32,768 syntax nodes, the pipeline starts copying tables into a private worker while the parent finishes validation. The worker waits for the parent's approval before touching the syntax tree. A second validation pass can rewrite a declaration, such as an empty external symbol. If that pass is needed, the parent discards the old copy. The same applies to a failed check, a checked `checkfree` function or a 5-second timeout. The parent still checks lifetimes and thread globals and only emits a valid program. See `worker_used` in the build statistics to tell whether the worker's result was accepted.
-
-Build with `--pipeline`, then use `--jobs auto` (scales Wasmtime AOT builds to `min(hw, 6)` jobs at 32,768+ nodes; `--v8` stays on `Emit-0` under `auto`) or request explicit `--jobs 3`..`6` on a host reporting at least three threads. Streaming workers run when the emitter has at least 512 user functions to process. See the [higher-concurrency measurements](../../bench/results/2026-12-14/higher-concurrency/README.md) and [`v2026.6-4` reference runs](../../bench/results/2026-12-14/v2026.6-4/README.md).
-
-```sh
-python3 selfhost/wasm-jobs/build.py --pipeline --outline --bundled-host --worker-arrays --slim -o build/pipeline.wasm
-host/rust/target/release/goose-wasmtime --threads 16 \
-  build/pipeline.wasm -- selfhost/main.goose --stdlib stdlib --jobs auto \
-  --wasm-memory64 --wasm-max-pages 4194304 -O2 --wasm-stats build/pipeline.json -o build/pipeline-out.wasm
-cmp build/aot-out.wasm build/pipeline-out.wasm
-```
-
-The [emitter](pipeline.patch) sends a compact module skeleton once to `K = min(jobs, hw) - 2` (up to `4`) work-stealing [streaming workers](finalize.goose) in private Wasm instances, then dispatches 16-function BFS-compacted batches with deferred per-function bounds proving and replays completed bodies in deterministic definition order from a flat POD buffer. `worker_finalized` in the stats reports the count emitted by workers.
-
-This path adds a worker and copies data between instances. It helps when emission keeps the parent waiting. If a queue read times out after five seconds or a worker fails, the parent can retry emission after lifetime checks. A failed launch leaves finalization with the emitter.
 
 ## Verification and limits
 
@@ -101,11 +83,6 @@ Run the differential checks after building both guests. They compare diagnostics
 python3 selfhost/wasm-jobs/check.py build/bin/goosew build/jobs.wasm build/vjobs.wasm build/job-checks.json
 ```
 
-For the three-job path, also build the V8 guest and run the pipeline checks. They exercise the job and host limits, a partial batch on Wasm32 and a Wasm64 self-build on each engine.
-
-```sh
-python3 selfhost/wasm-jobs/build.py --pipeline --v8 -o build/vpipeline.wasm
-python3 selfhost/wasm-jobs/check.py --pipeline build/bin/goosew build/pipeline.wasm build/vpipeline.wasm build/pipeline-checks.json
-```
+An earlier `--pipeline` mode added up to four streaming workers. It stopped building on 2026-12-20 and has been removed. Its [measurements](../../bench/results/2026-12-14/higher-concurrency/README.md) remain.
 
 [Measured self-builds and tradeoffs](../../bench/results/2026-12-12/typed-workers/README.md)

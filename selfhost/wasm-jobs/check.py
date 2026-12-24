@@ -73,9 +73,9 @@ def compile_case(cwd, cmd, source, flags, error, jobs, worker):
                 wasm=sha256(out.read_bytes()).hexdigest() if out.exists() else None)
 
 
-def check(native, aot_guest, v8_guest, tmp, pipeline=False, outline=False,
+def check(native, aot_guest, v8_guest, tmp, outline=False,
           runner=None, cache=True, bundled_host=False, worker_arrays=False):
-    stage_sources(tmp, pipeline=pipeline)
+    stage_sources(tmp)
     (tmp / "message.txt").write_text("worker input\n")
     aot = [runner or ROOT / "host/rust/target/release/goose-wasmtime"]
     if cache:
@@ -94,7 +94,7 @@ def check(native, aot_guest, v8_guest, tmp, pipeline=False, outline=False,
         result = compile_case(tmp, [native], path, flags, error, "1", None)
         report[name] = result
         expected = None if name == "coro" else name != "proof"
-        cases = [("8", "3" if pipeline else "2", expected)]
+        cases = [("8", "2", expected)]
         if name == "workers":
             cases += [("1", "8", None), ("8", "1", None), ("8", "auto", None)]
         for engine, (host, guest) in hosts.items():
@@ -104,44 +104,6 @@ def check(native, aot_guest, v8_guest, tmp, pipeline=False, outline=False,
                 if observed != result:
                     raise ValueError(engine, name, result, observed)
         print(name, "ok", flush=True)
-
-    if pipeline:
-        # These sources cross the large-input threshold before type checking.
-        # All three decisions use the same parent-side diagnostics and output
-        # as a serial compiler, including the empty extern name rewrite.
-        padding = "".join(f"fn unused_{i}(x: i64) -> i64 {{ return x + {i}; }}\n" for i in range(4096))
-        delayed = {
-            "invalid_symbol": ('extern fn value() -> i64 = "while";', "C symbol is a C keyword", False),
-            "empty_symbol": ('extern fn value() -> i64 = "";', "", False),
-            "checkfree": ("checkfree fn value() -> i64 { return 7; }", "", False),
-            "approved": ("fn value() -> i64 { return 7; }", "", True),
-        }
-        for name, (decl, error, used) in delayed.items():
-            source = name + ".goose"
-            (tmp / source).write_text(padding + decl + "\nfn main() { print(value()); }\n")
-            ref = compile_case(tmp, [native], source, ["-O2"], error, "1", None)
-            for engine, (host, guest) in hosts.items():
-                cmd = [*host, "--threads", "8", guest, "--"]
-                observed = compile_case(tmp, cmd, source, ["-O2"], error, "auto", used)
-                if observed != ref:
-                    raise ValueError(engine, name, ref, observed)
-            report[name] = ref
-            print(name, "ok", flush=True)
-
-        # Exercise several batches and a partial tail in a wasm32 program.
-        funcs = [f"fn plus_{i}(x: i64) -> i64 {{ return x + {i}; }}" for i in range(517)]
-        calls = [f"    x = plus_{i}(x);" for i in range(517)]
-        (tmp / "many.goose").write_text("\n".join(
-            funcs + ["fn main() { var x: i64 = 0;"] + calls + ["    print(x); }"]))
-        ref = compile_case(tmp, [native], "many.goose", ["-O0"], "", "1", None)
-        for engine, (host, guest) in hosts.items():
-            for threads, jobs, active in [("2", "3", False), ("8", "2", False), ("8", "3", True)]:
-                cmd = [*host, "--threads", threads, guest, "--"]
-                observed = compile_case(tmp, cmd, "many.goose", ["-O0"], "", jobs, True)
-                count = json.loads((tmp / "trial.json").read_text())["worker_finalized"]
-                if observed != ref or (count < 518 if active else count != 0):
-                    raise ValueError(engine, threads, jobs, count, observed, ref)
-                report[f"{engine}_threads{threads}_jobs{jobs}"] = dict(observed, finalized=count)
 
     # Rebuild the worker-enabled compiler itself, including its thread_fn.
     # Both engines must reproduce the input AOT guest with the same codegen options.
@@ -154,14 +116,9 @@ def check(native, aot_guest, v8_guest, tmp, pipeline=False, outline=False,
         build_flags.append("--wasm-worker-arrays")
     for engine, (host, guest) in hosts.items():
         cmd = [*host, "--threads", "8", guest, "--"]
-        result = compile_case(tmp, cmd, "selfhost/main.goose", build_flags, "", "3" if pipeline else "auto", True)
+        result = compile_case(tmp, cmd, "selfhost/main.goose", build_flags, "", "auto", True)
         if result["wasm"] != sha256(aot_guest.read_bytes()).hexdigest():
             raise ValueError(engine, "Self-build mismatch", result)
-        if pipeline:
-            count = json.loads((tmp / "trial.json").read_text())["worker_finalized"]
-            if count < 512:
-                raise ValueError(engine, "Self-build did not use the finalizer")
-            result["finalized"] = count
         report[engine + "_self"] = result
         print(engine, "self-build ok", flush=True)
     return report
@@ -170,7 +127,6 @@ def check(native, aot_guest, v8_guest, tmp, pipeline=False, outline=False,
 if __name__ == "__main__":
     os.environ["GOOSEW_DAEMON"] = "0"
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--pipeline", action="store_true", help="check guests built with --pipeline")
     cli.add_argument("--bundled-host", action="store_true", help="use the bundled host contract for the compiler")
     cli.add_argument("--worker-arrays", action="store_true", help="check guests built with --worker-arrays")
     cli.add_argument("--outline", action="store_true", help="check guests built with --outline")
@@ -180,6 +136,6 @@ if __name__ == "__main__":
     args = cli.parse_args()
     native, aot, v8, out = [path.resolve() for path in args.paths]
     with TemporaryDirectory(dir=aot.parent) as temp:
-        data = check(native, aot, v8, Path(temp), args.pipeline, args.outline,
+        data = check(native, aot, v8, Path(temp), args.outline,
                      args.runner.resolve() if args.runner else None, not args.no_cache, args.bundled_host, args.worker_arrays)
     out.write_text(json.dumps(data, indent=2) + "\n")

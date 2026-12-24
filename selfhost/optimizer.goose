@@ -398,7 +398,7 @@ struct OptCollector {
     entries: OptFactDelta[:], slots: i32[:],
     fn_to_idx: const i32[:], sym_owner_idx: const i32[:], type_region: const u8[:],
     dep_edges: i32[:], dep_edges_vec: i32[>..]&,
-    cur_fn: i64 = -1, cur_fn_idx: i64 = -1, cur_fn_sym: i64 = -1,
+    cur_fn: i64 = -1, cur_fn_idx: i64 = -1,
     cur_flags: u8 = 0, last_dep: i32 = -2147483648,
     used: i64 = 0, dep_used: i64 = 0, overflow: bool = false,
 }
@@ -671,7 +671,7 @@ fn opt_collect_fn_range(p: Program&, c: OptCollector&, functions: const i64[:], 
     for i in first..stop {
         let fn_node = functions[i];
         if c.track_deps {
-            c.cur_fn = fn_node; c.cur_fn_idx = i; c.cur_fn_sym = c.nodes[fn_node].symbol;
+            c.cur_fn = fn_node; c.cur_fn_idx = i;
             c.cur_flags = 0; c.last_dep = -2147483648;
             let e0 = if c.slots.len == 0 { c.dep_edges_vec.len } else { c.dep_used };
             opt_collect(p, c, c.nodes[fn_node].right);
@@ -1316,14 +1316,6 @@ recursive fn opt_clone(p: Program&, o: Optimizer&, node: i64, callee: i64, targe
         if def_node >= 0 { o.clone_tmpl_ok = false; p.nodes[result].aux = opt_clone(p, o, def_node, callee, target, child_fix) as i32; }
     }
     return result;
-}
-inline fn opt_set_new_origin(p: Program&, id: i64, origin: i64) {
-    if id < p.node_extra_direct.len && p.node_extra_direct[id] == 0 {
-        let idx = p.node_extras.len; p.node_extra_direct[id] = (idx + 1) as i32;
-        p.node_extras.push(NodeExtra { node: id as i32, origin: origin as i32 });
-        p.nodes[id].flags |= F_HAS_EXTRA; return;
-    }
-    set_node_origin(p, id, origin);
 }
 fn opt_tmpl_snapshot(p: Program&, o: Optimizer&, fi: i64, body: i64, end: i64, target: i64, map_start: i64, nformals: i64, sym_start: i64) {
     let total_maps = o.maps_len - map_start;
@@ -4982,15 +4974,6 @@ fn opt_prove_bounds_program(p: Program&, o: Optimizer&, count: i64) -> i64 {
         }
     }
     if tasks.len == 0 { return 0; }
-    if opt_defer_bounds_allowed && !p.has_checked_checkfree && p.coro.decls.len == 0 &&
-       p.optimization >= 2 && p.nodes.len >= 32768 && tasks.len >= 256 && !watch_active {
-        opt_deferred_clear();
-        opt_deferred_facts.append(o.facts);
-        opt_deferred_states.append(o.function_states);
-        opt_deferred_tasks.append(tasks);
-        opt_deferred_active = true;
-        return 0;
-    }
     // Size-class queries can fill the checker's type cache. Precompute the
     // ones used by checkfree length stability before publishing the snapshot.
     var variable_elements: bool[>..] = [];
@@ -5230,53 +5213,6 @@ fn optimize_program(p: Program&) {
     if p.has_checked_checkfree && inline_calls { opt_remove_inlined_checkfree(p, count); }
     if p.optimization >= 2 || p.has_checked_checkfree { opt_prove_bounds_program(p, o, count); }
     life_refresh_named_results_for(p, o.inlined_blocks[..]);
-}
-
-// Staged worker-path handoff: allows codegen to prove bounds lazily per-function
-// or inside streaming compact worker batches without copying the full Program.
-var opt_defer_bounds_allowed: bool = false;
-var opt_deferred_active: bool = false;
-var opt_deferred_facts: OptFact[>..] = [];
-var opt_deferred_states: u8[>..] = [];
-var opt_deferred_tasks: i64[>..] = [];
-
-fn opt_deferred_clear() {
-    opt_deferred_active = false;
-    opt_deferred_facts.clear();
-    opt_deferred_states.clear();
-    opt_deferred_tasks.clear();
-}
-
-fn opt_build_variable_elements(p: Program&, out: bool[>..]&) {
-    out.clear();
-    while out.len < p.types.len { out.push(false); }
-    for ty in 0..p.types.len {
-        if p.types[ty].kind == TY_ARRAY {
-            out[ty] = check_size_class(p, p.types[ty].element, 0) > 0;
-        }
-    }
-}
-
-fn opt_prove_tasks_inplace(p: Program&, facts_arr: const OptFact[:], states_arr: const u8[:],
-                           var_elems: const bool[:], tasks_arr: const i64[:]) {
-    if tasks_arr.len == 0 { return; }
-    var empty_cf: i32[0] = [];
-    let facts = OptBoundsFacts {
-        facts: facts_arr, function_states: states_arr,
-        variable_elements: var_elems, checkfree_prev: empty_cf[..],
-        nodes: p.nodes[..], symbols: p.symbols[..], types: p.types[..],
-    };
-    var empty_results: OptBodyResult[0] = [];
-    var empty_proofs: i64[0] = [];
-    opt_run_bounds(p, facts, tasks_arr, empty_results[..], empty_proofs[..], false);
-}
-
-fn opt_finish_deferred_bounds_serial(p: Program&) {
-    if !opt_deferred_active { return; }
-    var variable_elements: bool[>..] = [];
-    opt_build_variable_elements(p, variable_elements);
-    opt_prove_tasks_inplace(p, opt_deferred_facts[..], opt_deferred_states[..], variable_elements[..], opt_deferred_tasks[..]);
-    opt_deferred_clear();
 }
 
 fn opt_ws_collect_tree_sparse(p: Program&, root: i64, entries: OptFactDelta[>..]&, used: i64&) -> bool {

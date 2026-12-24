@@ -37,7 +37,7 @@ def v8_layout(path):
     path.write_bytes(data.replace(old, struct.pack(fmt, *offsets, limit)))
 
 
-def stage_sources(root, source=ROOT, pipeline=False, slim=False, v8=False):
+def stage_sources(root, source=ROOT, slim=False):
     stage = root / "selfhost"
     stage.mkdir()
     for path in (source / "selfhost").glob("*.goose"):
@@ -54,20 +54,6 @@ def stage_sources(root, source=ROOT, pipeline=False, slim=False, v8=False):
                    cwd=root, check=True)
     with (stage / "driver.goose").open("a") as driver:
         driver.write("\n" + (HERE / "emission.goose").read_text())
-    if pipeline:
-        subprocess.run(["patch", "--batch", "--fuzz=0", "-p1", "-i", HERE / "pipeline.patch"],
-                       cwd=root, check=True)
-        with (stage / "codegen.goose").open("a") as codegen:
-            codegen.write((HERE / "finalize.goose").read_text())
-        if v8:
-            # Node/V8 worker_threads create a separate V8 isolate per streaming worker,
-            # so keep --jobs auto on Emit-0 only (explicit --jobs >= 3 still fans out).
-            drv = stage / "driver.goose"
-            src = drv.read_text()
-            old = "let eff_jobs = if o.jobs == 0 && p.nodes.len >= 32768 { min(hw, 6) } else { o.jobs };"
-            if old not in src:
-                raise ValueError("Expected pipeline auto-jobs hook in driver.goose")
-            drv.write_text(src.replace(old, "let eff_jobs = o.jobs;", 1))
     if slim:
         _slim_driver(stage / "driver.goose")
 
@@ -124,12 +110,12 @@ def _slim_driver(path):
     path.write_text(src)
 
 
-def build(native, output, v8, source=ROOT, pipeline=False, outline=False, bundled_host=False, worker_arrays=False, slim=False):
+def build(native, output, v8, source=ROOT, outline=False, bundled_host=False, worker_arrays=False, slim=False):
     output = output.resolve()
     output.parent.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=output.parent) as tmp:
         root = Path(tmp)
-        stage_sources(root, source, pipeline, slim=slim, v8=v8)
+        stage_sources(root, source, slim=slim)
         guest = root / "compiler.wasm"
         subprocess.run([native.resolve(strict=True), "selfhost/main.goose", "--stdlib", "stdlib",
                         "--wasm-memory64", "--wasm-max-pages", "262144" if v8 else "4194304",
@@ -147,12 +133,11 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--compiler", type=Path, default=ROOT / "build/bin/goosew")
     cli.add_argument("--v8", action="store_true", help="use the experimental 16 GiB V8 layout")
-    cli.add_argument("--pipeline", action="store_true", help="enable a body finalizer for explicit --jobs >= 3")
     cli.add_argument("--bundled-host", action="store_true", help="use the bundled host contract for the compiler")
     cli.add_argument("--worker-arrays", action="store_true", help="copy flat arrays directly into each worker's regions")
     cli.add_argument("--outline", action="store_true", help="share region setup, byte append and memory growth code in the compiler")
     cli.add_argument("--slim", action="store_true", help="omit the C backend and embedded guide docs for a smaller Wasm-only image")
     cli.add_argument("-o", type=Path, required=True)
     args = cli.parse_args()
-    build(args.compiler, args.o, args.v8, pipeline=args.pipeline, outline=args.outline,
+    build(args.compiler, args.o, args.v8, outline=args.outline,
           bundled_host=args.bundled_host, worker_arrays=args.worker_arrays, slim=args.slim)

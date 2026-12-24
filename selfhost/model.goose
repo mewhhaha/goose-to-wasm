@@ -417,8 +417,6 @@ struct CoroDecl {
     result_fn: i32 = -1,
     yield_type_node: i32 = -1,
     resume_type_node: i32 = -1,
-    resume_sym: i32 = -1,
-    result_sym: i32 = -1,
     param_count: i32 = 0,
     result_count: i32 = 0,
     deprecated: bool = false,
@@ -428,9 +426,6 @@ struct CoroInst {
     frame_type: i32 = -1,
     state_type: i32 = -1,
     state_struct: i32 = -1,
-    resume_node: i32 = -1,
-    resume_sym: i32 = -1,
-    result_sym: i32 = -1,
     yield_type: i32 = -1,
     resume_type: i32 = -1,
     results_start: i32 = 0,
@@ -443,7 +438,6 @@ struct CoroInst {
     accepts_all: bool = false,
     accepts_start: i32 = 0,
     accepts_len: i32 = 0,
-    need_token: i32 = -1,
 }
 struct CoroYield {
     tag: i32 = 0,
@@ -455,7 +449,6 @@ struct CoroYield {
     kept_len: i32 = 0,
     accepts_start: i32 = 0,
     accepts_len: i32 = 0,
-    has_as: bool = false,
 }
 struct CoroKept {
     sym: i32 = -1,
@@ -1074,6 +1067,10 @@ fn location_token(p: Program&, node: i64) -> i64 {
 // where the program called the standard library as a hidden last parameter
 // (upstream SpecInfo::located, 52282722). A failed check on one of its own
 // library lines reports there, and its calls from those lines pass it on.
+// Located are every checked function of a --stdlib module but its externs,
+// and the location_extern externs wherever declared; not exports, main,
+// thread functions or functions a function value names, which their callers
+// reach without a location.
 let F_LOCATED: i64 = 288230376151711744;
 // The runtime entry points that report a failure where the program called
 // the library (upstream SFunction::takesloc): the slice pool's span tree.
@@ -1104,82 +1101,11 @@ fn location_extern(p: Program&, function: i64) -> bool {
     return same_bytes(name, "gs_slice_pool_place") || same_bytes(name, "gs_slice_pool_free") ||
         same_bytes(name, "gs_slice_pool_regrow") || same_bytes(name, "gs_slice_pool_trim");
 }
-// Marks the located functions: every checked function of a --stdlib module
-// but its externs, and the location_extern externs wherever declared; not
-// exports, main, thread functions or functions a function value names,
-// which their callers reach without a location. A function value is a
-// function's name or a function literal that code generation evaluates,
-// so neither a direct call's callee nor the trailing block a call binds to
-// a function parameter. Returns whether any function is located.
+
 // Code generation scratch on function nodes: the function is used as a
-// first-class function value (mark_located_functions).
+// first-class function value.
 let F_VALUE_USED: i64 = 1152921504606846976;
 
-fn mark_located_functions(p: Program&, mark_values: bool = false) -> bool {
-    var candidates = false;
-    var roots: i64[>..] = [];
-    var fns: i32[>..] = [];
-    for id in 0..p.nodes.len {
-        let n: const Node& = p.nodes[id];
-        if n.kind != N_FUNCTION && n.kind != N_FUNCTION_VALUE { continue; }
-        p.nodes[id].flags &= ~(F_LOCATED | F_VALUE_USED);
-        if (n.flags & (F_CHECKED | F_GENERIC)) == F_CHECKED {
-            fns.push(id as i32);
-            roots.push(n.right);
-            if library_node(p, id) || (n.flags & F_EXTERN) != 0 && location_extern(p, id) { candidates = true; }
-        }
-    }
-    if !candidates && !mark_values { return false; }
-    for s_id in 0..p.symbols.len {
-        let s: const Symbol& = p.symbols[s_id];
-        if (s.flags & S_GLOBAL) != 0 && s.node >= 0 { roots.push(p.nodes[s.node].right); }
-    }
-    var work: i64[>..] = [];
-    for root in roots {
-        if root < 0 { continue; }
-        work.clear(); work.push(root);
-        while work.len > 0 {
-            var id = work.pop();
-            let walk_next = id != root;
-            loop {
-                let n: const Node& = p.nodes[id];
-                let kind = n.kind;
-                if kind >= N_INTEGER && kind <= N_NULL || kind == N_CONTINUE || kind == N_EMPTY {
-                } else if kind == N_FUNCTION || kind == N_IMPORT || kind == N_STRUCT || kind == N_ENUM || kind == N_ALIAS || kind == N_PATTERN {
-                } else if kind == N_FUNCTION_VALUE {
-                    p.nodes[id].flags |= F_VALUE_USED;
-                } else if kind == N_CALL && n.symbol >= 0 && ((n.flags & F_DISPATCH) != 0 || (p.symbols[n.symbol].flags & (S_FUNCTION | S_BUILTIN)) == S_FUNCTION) {
-                    if n.first >= 0 { work.push(n.first); }
-                } else {
-                    if kind == N_NAME && n.symbol >= 0 {
-                        let sym: const Symbol& = p.symbols[n.symbol];
-                        if (sym.flags & (S_FUNCTION | S_BUILTIN)) == S_FUNCTION && sym.node >= 0 {
-                            p.nodes[sym.node].flags |= F_VALUE_USED;
-                        }
-                    }
-                    if n.first >= 0 { work.push(n.first); }
-                    if n.left >= 0 { work.push(n.left); }
-                    if n.right >= 0 { work.push(n.right); }
-                    if n.third >= 0 { work.push(n.third); }
-                }
-                if !walk_next || n.next < 0 { break; }
-                id = n.next;
-            }
-        }
-    }
-    if !candidates { return false; }
-    var located = false;
-    for fn_id in fns {
-        let id = fn_id as i64;
-        let n: const Node& = p.nodes[id];
-        if (n.flags & F_VALUE_USED) != 0 { continue; }
-        if (n.flags & (F_EXPORT | F_THREAD)) != 0 || id == p.entry { continue; }
-        if (n.flags & F_EXTERN) != 0 { if !location_extern(p, id) { continue; } }
-        else if !library_node(p, id) { continue; }
-        p.nodes[id].flags |= F_LOCATED; located = true;
-    }
-    return located;
-}
 // Code generation scratch on function nodes: a call to the function may
 // leave through a nonlocal return in flight (mark_unwinding_functions).
 let F_UNWINDS: i64 = 576460752303423488;

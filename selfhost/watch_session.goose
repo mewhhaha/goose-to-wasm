@@ -47,7 +47,6 @@ struct WsSkelFn {
     tok_idx: i32,     // index in file's skeleton tokens of the T_LAZY_BODY token
     body_open: i32,   // byte offset of '{' relative to file raw start
     body_close: i32,  // byte offset of '}' relative to file raw start
-    open_line: i32,   // line number of '{'
     has_src_line: bool,
     can_fast: bool,
 }
@@ -78,7 +77,6 @@ root struct WatchSession {
     prog_has_optional_operand: bool = false,
     prog_has_unsafe_ref_cast: bool = false,
     prog_ident_count: i64 = 0,
-    prog_type_indexed: i64 = 0,
     prog_type_scan_stamp: i64 = 0,
     prog_node_extra_neg: i64 = 0,
     prog_record_cache_deps: bool = false,
@@ -109,7 +107,6 @@ root struct WatchSession {
     w0_fn_lists: i64 = 0,
     w0_return_roots: i64 = 0,
     w0_backedges: i64 = 0,
-    w0_node_nonneg: i64 = 0,
     w0_ctx_floats: i64 = 0,
     w0_ctx_lookup: i64 = 0,
     w0_logical_kills: i64 = 0,
@@ -238,7 +235,6 @@ fn ws_save_prog_scalars(p: const Program&, ws: WatchSession&) {
     ws.prog_has_optional_operand = p.has_optional_operand;
     ws.prog_has_unsafe_ref_cast = p.has_unsafe_ref_cast;
     ws.prog_ident_count = p.ident_count;
-    ws.prog_type_indexed = p.type_indexed;
     ws.prog_type_scan_stamp = p.type_scan_stamp;
     ws.prog_node_extra_neg = p.node_extra_neg;
     ws.prog_record_cache_deps = p.record_cache_deps;
@@ -292,7 +288,6 @@ fn ws_record_watermark(p: const Program&, c: const Checker&, ws: WatchSession&,
     ws.w0_fn_lists = if c.fn_lists.len < p.symbols.len { c.fn_lists.len } else { p.symbols.len };
     ws.w0_return_roots = c.return_roots.len;
     ws.w0_backedges = c.backedge_fns.len;
-    ws.w0_node_nonneg = p.nodes.len;
     ws.w0_ctx_floats = c.contextual_floats.len;
     ws.w0_ctx_lookup = if c.contextual_lookup.len < p.nodes.len { c.contextual_lookup.len } else { p.nodes.len };
     ws.w0_logical_kills = c.logical_kills.len;
@@ -727,7 +722,6 @@ fn ws_index_file(p: const Program&, c: const Checker&, ws: WatchSession&, sid: i
                 tok_idx: lazy_idx[i],
                 body_open: bo,
                 body_close: bc,
-                open_line: lt.line,
                 has_src_line: has_sl,
                 can_fast: elig,
             });
@@ -1226,7 +1220,6 @@ fn ws_try_apply_edit(p: Program&, c: Checker&, ws: WatchSession&, cg_store: CgWs
         p.nodes[fn_node].flags &= ~clear_flags;
         p.nodes[fn_node].right = new_body;
 
-        let fn_nodes0 = p.nodes.len;
         let fn_syms0 = p.symbols.len;
         ws.pending_w0_nodes_fn.push(new_body);
         ws.pending_w0_syms_fn.push(fn_syms0);
