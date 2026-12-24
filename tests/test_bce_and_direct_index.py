@@ -201,6 +201,78 @@ fn main() { var a: i64[>..] = [1]; print(bad(a, 5)); }
                     self.assertNotEqual(res.returncode, 0, f"{label} wasm{suffix} did not trap!")
                     self.assertIn("out of bounds", res.stderr.decode(errors="replace"))
 
+    def test_replaced_storage_keeps_checks(self):
+        """A reference sees each part of a value change while it is replaced (§4.4)."""
+        prelude = "let data: i64[4] = [1, 2, 3, 4];\nstruct W { at: const i64[:] }\nstruct Big { w: W, xs: i64[>..] }\n"
+        cases = [
+            ("whole_array", """fn main() {
+    var x: i64[>..] = [1, 2, 3];
+    let r: const i64[>..]& = x;
+    if r.len > 2 { x = [1]; print(r[2]); }
+}
+"""),
+            ("whole_slice", """let data: i64[4] = [1, 2, 3, 4];
+fn main() {
+    var s: const i64[:] = data[..];
+    let r: const (const i64[:])& = s;
+    if r.len > 2 { s = data[..1]; print(r[2]); }
+}
+"""),
+            ("whole_record", prelude + """var x: W = W { at: data[..] };
+let small: W = W { at: data[..1] };
+fn main() { let r: const W& = x; if r.at.len > 2 { x = small; print(r.at[2]); } }
+"""),
+            ("whole_record_index", """var data: i64[>..] = [1, 2, 3, 4];
+struct I { i: u32 }
+fn main() { var x = I { i: 1 }; let r: const I& = x; if r.i < data.len { x = I { i: 99 }; print(data[r.i]); } }
+"""),
+            ("field_built_in_place", prelude + """fn main() {
+    var x = Big { w: W { at: data[..] }, xs: [1] };
+    let r: const W& = x.w;
+    if r.at.len > 2 { x = Big { w: W { at: data[..1] }, xs: [r.at[2]] }; print(x.xs[0]); }
+}
+"""),
+            ("field_copied_in_place", prelude + """let small: W = W { at: data[..1] };
+fn main() {
+    var x = Big { w: W { at: data[..] }, xs: [1] };
+    let r: const W& = x.w;
+    if r.at.len > 2 { x = Big { w: small, xs: [r.at[2]] }; print(x.xs[0]); }
+}
+"""),
+            ("result_in_callers_variable", prelude + """recursive fn make(r: const W&, n: i64) -> Big {
+    if n > 0 { return make(r, n - 1); }
+    if r.at.len < 3 { return Big { w: W { at: data[..1] }, xs: [1] }; }
+    return Big { w: W { at: data[..1] }, xs: [r.at[2]] };
+}
+fn main() { var x = Big { w: W { at: data[..] }, xs: [1] }; x = make(x.w, 1); print(x.xs[0]); }
+"""),
+            ("result_in_element", """struct N { v: i64, at: i64[..4], w: i64, next: N&<u32>? }
+fn make(r: const N&) -> N {
+    if r.at.len < 3 { return N { v: 1, at: [1], w: 1, next: null }; }
+    return N { v: 1, at: [1], w: r.at[2], next: null };
+}
+fn main() {
+    var ns: N[>..] = [];
+    ns.push(N { v: 1, at: [1, 2, 3], w: 1, next: null });
+    ns[0] = make(ns[0]);
+    print(ns[0].w);
+}
+"""),
+            ("default_fill_repeats", """var g: i64[>..] = [1, 2, 3];
+fn shorten(x: i64) -> i64 { g.pop(); return x; }
+struct D { x: i64 = shorten(g[1]) }
+struct F { ds: D[3] }
+fn main() { if g.len > 2 { let f = F { .. }; print(f.ds[2].x); } }
+"""),
+        ]
+        for label, source in cases:
+            for extra, suffix in [((), "32"), (("--wasm-memory64",), "64")]:
+                with self.subTest(case=label, memory=suffix):
+                    wasm = self.emit_wasm(source, *extra, "--wasm-bundled-host", name=f"{label}_{suffix}.wasm")
+                    res = run_wasm(wasm)
+                    self.assertNotEqual(res.returncode, 0, f"{label} wasm{suffix} did not trap!")
+                    self.assertIn("out of bounds", res.stderr.decode(errors="replace"))
+
 
 if __name__ == "__main__":
     unittest.main()
