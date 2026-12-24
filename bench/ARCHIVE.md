@@ -4,6 +4,7 @@
 
 ## December 24, 2026
 
+- [Snapshot 113 (`v2026.6-24`) release qualification](../selfhost/results/2026-12-24/snapshot-113/README.md)
 - [Snapshot 112 (`v2026.6-23`) release qualification](../selfhost/results/2026-12-24/snapshot-112/README.md)
 
 ## December 23, 2026

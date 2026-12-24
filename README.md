@@ -2,9 +2,9 @@
 
 **`goosew` is a faster compiler for [Goose](https://github.com/aardappel/goose).** It compiles directly to WebAssembly for the browser or command line. For native executables, use wtime-aot or a C compiler.
 
-[Upstream Goose defines the language](docs/FEATURES.md). Our release titles name the version we follow. For example, [goosew v2026.6-23 for Goose v2026.6](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-23) is our twenty-third release targeting Goose v2026.6.
+[Upstream Goose defines the language](docs/FEATURES.md). Our release titles name the version we follow. For example, [goosew v2026.6-24 for Goose v2026.6](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-24) is our twenty-fourth release targeting Goose v2026.6.
 
-**[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-23](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-23) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Install](#install) · [Benchmarks](#benchmarks)
+**[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-24](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-24) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Install](#install) · [Benchmarks](#benchmarks)
 
 Direct Wasm grows [Goose data stacks](#how-goose-data-stacks-work-in-wasm) on demand without a memory profile. Use `--wasm-sparse-stacks` for native Wasm64 hosts with ample virtual address space. [Choosing Wasm data stacks](docs/GUIDE.md#choosing-wasm-data-stacks) · [Self-check results](bench/results/2026-12-21/stack-defaults/README.md)
 
@@ -69,13 +69,13 @@ The eight Wasm files totaled **215,910 bytes**, identical to Snapshot 96. A sepa
 
 ## Install
 
-Download the [release archive](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-23) for Linux x64, macOS Apple silicon or Intel, or Windows x64. Keep the extracted directory together. It contains the compiler, standard libraries and JavaScript host. Building Wasm requires only `goosew`.
+Download the [release archive](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-24) for Linux x64, macOS Apple silicon or Intel, or Windows x64. Keep the extracted directory together. It contains the compiler, standard libraries and JavaScript host. Building Wasm requires only `goosew`.
 
 On Linux, run these commands from your downloads directory. On macOS, replace `linux-x64` in both commands with `macos-arm64` or `macos-x64`.
 
 ```sh
-tar -xzf goose-to-wasm-v2026.6-23-linux-x64.tar.gz
-cd goose-to-wasm-v2026.6-23-linux-x64
+tar -xzf goose-to-wasm-v2026.6-24-linux-x64.tar.gz
+cd goose-to-wasm-v2026.6-24-linux-x64
 export PATH="$PWD/bin:$PATH"
 goosew --version
 ```
@@ -84,8 +84,8 @@ goosew --version
 <summary>Windows PowerShell</summary>
 
 ```powershell
-Expand-Archive goose-to-wasm-v2026.6-23-windows-x64.zip -DestinationPath .
-Set-Location goose-to-wasm-v2026.6-23-windows-x64
+Expand-Archive goose-to-wasm-v2026.6-24-windows-x64.zip -DestinationPath .
+Set-Location goose-to-wasm-v2026.6-24-windows-x64
 $env:PATH = "$PWD\bin;$env:PATH"
 goosew --version
 ```
@@ -102,7 +102,7 @@ python3 scripts/bootstrap.py --verify
 export PATH="$PWD/build/bin:$PATH"
 ```
 
-The [portable Wasm64 bundle](https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-23/goose-to-wasm-v2026.6-23-wasm.tar.gz) lets you run the compiler itself in a Wasm engine. From the extracted bundle, with a memory64-capable Node installation, run `node scripts/run_wasm.mjs bin/goosew.wasm -- --version`.
+The [portable Wasm64 bundle](https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-24/goose-to-wasm-v2026.6-24-wasm.tar.gz) lets you run the compiler itself in a Wasm engine. From the extracted bundle, with a memory64-capable Node installation, run `node scripts/run_wasm.mjs bin/goosew.wasm -- --version`.
 
 For large builds from a source checkout, the [optional parallel Wasm compiler](selfhost/wasm-jobs/README.md) can run lifetime checks and code generation at the same time on wtime-aot and V8.
 
@@ -159,7 +159,7 @@ Each Goose worker has its own Wasm instance and private linear memory. Workers c
 
 `goosew` tracks [upstream Goose v2026.6](docs/FEATURES.md), including coroutines, linear handles, trusted functions and compile-time assertions. The name lets you keep upstream `goose` installed alongside it. `goosew fmt` and `goosew lsp` call upstream `goose` on your path or the executable specified by `GOOSE_UPSTREAM`.
 
-[Release v2026.6-23](selfhost/results/2026-12-24/snapshot-112/README.md) checks neighbouring array elements together in Wasm loops, and adds a [macOS host](host/macos/README.md) beside the [Linux one](host/linux/README.md), both written in Goose, so one standalone program can use sockets and shared memory on either system. Since v2026.6-19, pooled Wasm data stacks share one memory by default, and the examples' Wasm is about 2.5× smaller than in v2026.6-18 by geometric mean. The [specification map](docs/SPEC_COVERAGE.md) links all 600 rule groups to direct tests. Both Wasm failure lists are empty.
+[Release v2026.6-24](selfhost/results/2026-12-24/snapshot-113/README.md) makes optimized Wasm 10% smaller across the examples and a drawing and H.264 program, jumps to the arm of a large `match`, and restores bounds checks that `-O2` could drop after a value was replaced. One Goose program can use sockets and shared memory on [Linux](host/linux/README.md) and [macOS](host/macos/README.md) through hosts written in Goose. Since v2026.6-19, pooled Wasm data stacks share one memory by default, and the examples' Wasm is about 2.5× smaller than in v2026.6-18 by geometric mean. The [specification map](docs/SPEC_COVERAGE.md) links all 600 rule groups to direct tests. Both Wasm failure lists are empty.
 
 ## How Goose data stacks work in Wasm
 
