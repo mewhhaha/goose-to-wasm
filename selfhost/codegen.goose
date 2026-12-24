@@ -7866,7 +7866,7 @@ recursive fn cg_match_jump(p: Program&, f: CgBody&, id: i64, value: i64, base: i
             cg_branch(p, f, other, true);
             cg_get(f, sel); wb_byte(f.code, 0xa7);
         }
-        cg_record(f, 0x0e, 0); wb_byte(f.code, 0x0e); wb_u(f.code, span as! i64);
+        wb_byte(f.code, 0x0e); wb_u(f.code, span as! i64);
         var at = from;
         for k in 0..span as! i64 {
             if ((f.work[base + at * 2] as! u64) - (lo as! u64)) as! i64 == k { wb_u(f.code, cg_match_depth(f, f.work[labels + f.work[base + at * 2 + 1]])); at++; }
