@@ -6225,9 +6225,9 @@ fn cg_access_statement(p: Program&, f: CgBody&, node: i64, s: CgAccessScan&) -> 
             if !cg_local_scalar(p, f, n.left) { return false; }
             target = p.nodes[n.left].symbol;
         } else if p.nodes[n.left].kind != N_INDEX || !cg_access_scan(p, f, n.left, s) { return false; }
-        if n.right < 0 { return n.integer == T_INC || n.integer == T_DEC; }
+        if n.right < 0 && n.integer != T_INC && n.integer != T_DEC { return false; }
     } else { return false; }
-    if !cg_access_scan(p, f, n.right, s) { return false; }
+    if n.right >= 0 && !cg_access_scan(p, f, n.right, s) { return false; }
     if target >= 0 {
         if s.written_count >= s.written.len { return false; }
         s.written[s.written_count] = target; s.written_count += 1;

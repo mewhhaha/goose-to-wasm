@@ -27,6 +27,7 @@ fn main() {
     for value in line { print(value as i64); }
 }
 '''
+BUILDS = ((0, ()), (2, ()), (2, ("--wasm-memory64",)), (2, ("--wasm-memory64", "--wasm-sparse-stacks")))
 
 
 class NeighbourChecks(unittest.TestCase):
@@ -35,14 +36,13 @@ class NeighbourChecks(unittest.TestCase):
 
     def run_case(self, line, first, count):
         text = SOURCE.replace("LINE", str(line)).replace("FIRST", str(first)).replace("COUNT", str(count))
-        results = []
-        for level, flags in ((0, ()), (2, ()), (2, ("--wasm-memory64",)),
-                             (2, ("--wasm-memory64", "--wasm-sparse-stacks"))):
-            path, _ = self.compile(level, text=text, flags=flags)
-            ran = subprocess.run([sys.executable, str(goose_stats.ROOT / "scripts/run_wasmtime.py"), str(path)],
-                                 capture_output=True, text=True, timeout=60)
-            results.append((ran.returncode == 0, ran.stdout, ran.stderr))
-        return results
+        return [self.run_text(level, flags, text) for level, flags in BUILDS]
+
+    def run_text(self, level, flags, text):
+        path, _ = self.compile(level, text=text, flags=flags)
+        ran = subprocess.run([sys.executable, str(goose_stats.ROOT / "scripts/run_wasmtime.py"), str(path)],
+                             capture_output=True, text=True, timeout=60)
+        return ran.returncode == 0, ran.stdout, ran.stderr
 
     def test_results(self):
         for ok, out, err in self.run_case(20, 0, 5):
@@ -58,6 +58,27 @@ class NeighbourChecks(unittest.TestCase):
                     self.assertFalse(ok)
                     self.assertEqual(out, "")
                     self.assertIn(f"array index out of bounds (line {expected})", err)
+
+    def test_index_changes_between_accesses(self):
+        # Accesses after a change to the index can't share the earlier address.
+        for change in ("j++;", "j += 1;", "j = j + 1;", "j ^= 1; j += 2; j--;"):
+            text = """fn paint(line: u8[:]) {
+    var j: i64 = 0;
+    while j + 4 < line.len { line[j] = 10; CHANGE line[j] = 20; line[j + 1] = 30; line[j + 2] = 40; j++; }
+}
+fn main() {
+    var line: u8[>..] = [];
+    line.resize(12, 0);
+    paint(line[..]);
+    for value in line { print(value as i64); }
+}
+""".replace("CHANGE", change)
+            outputs = [self.run_text(level, flags, text) for level, flags in BUILDS]
+            with self.subTest(change=change):
+                self.assertTrue(outputs[0][0], outputs[0][2])
+                self.assertEqual(outputs, outputs[:1] * len(outputs))
+                if change != "j ^= 1; j += 2; j--;":
+                    self.assertEqual(outputs[0][1].split()[:6], ["10", "20", "10", "20", "10", "20"])
 
 
 if __name__ == "__main__":
