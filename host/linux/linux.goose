@@ -12,7 +12,7 @@ extern fn linux_getuid() -> i64;
 extern fn linux_environment() -> i64;
 extern fn linux_size(fd: i64) -> i64;
 extern fn linux_fcntl(fd: i64, op: i64, arg: i64) -> i64;
-extern fn linux_poll(records: i32[:], timeout_us: i64) -> i64;
+extern fn linux_poll_us(records: i32[:], timeout_us: i64) -> i64;
 extern fn linux_connect_unix(path: const u8[:], flags: i64) -> i64;
 extern fn linux_socketpair(fds: i32[:]) -> i64;
 extern fn linux_send(data: const u8[:], fds: const i32[:], fd: i64, flags: i64) -> i64;
@@ -141,7 +141,7 @@ fn wait_us(fds: const i32[:], events: i64, timeout_us: i64) -> i64 {
         records[2 * i] = fd;
         records[2 * i + 1] = (events & 0x7fff) as! i32;
     }
-    let n = linux_poll(records[..2 * fds.len], timeout_us);
+    let n = linux_poll_us(records[..2 * fds.len], timeout_us);
     if n < 0 { return n; }
     var ready: i64 = 0;
     for i in fds.len { if records[2 * i + 1] >> 16 != 0 { ready |= 1 << i; } }

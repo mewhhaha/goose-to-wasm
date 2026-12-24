@@ -55,7 +55,7 @@ export fn linux_fcntl(fd: i64, op: i64, arg: i64) -> i64 {
 
 // Each pair of i32 is a Linux pollfd: the descriptor, then the events with the
 // results above them. A negative timeout waits without limit.
-export fn linux_poll(ptr: i64, len: i64, timeout_us: i64) -> i64 {
+export fn linux_poll_us(ptr: i64, len: i64, timeout_us: i64) -> i64 {
     if len < 0 || len > 2048 || len % 2 != 0 { return -22; }
     var time: u8[16] = [0; 16];
     var wait: i64 = 0; // no limit
