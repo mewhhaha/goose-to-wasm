@@ -14,7 +14,7 @@ Bootstrap builds the checked-in C seed, uses it to compile the Goose compiler to
 
 An optional Clang IR profile is used only when its C hash, target triple, Clang major version, C basename and base flags match, and its data checksum is valid. If the profile is missing, mismatched or fails to compile, bootstrap builds without it and records the reason. The supplied profile targets Clang 23 and `x86_64-pc-linux-gnu`; it was trained on non-timed compiler workloads and contract fixtures, excluding the timed benchmark programs.
 
-[Snapshot 112](results/2026-12-24/snapshot-112/README.md) supplies the seed and Clang 23 profile for `v2026.6-23`. Linux packaging trains a fresh profile with atomic counters. Single-unit builds for GNU/Linux x86-64 link the [compiler region policy](compiler_regions.c). It asks Linux for transparent huge pages after a 512 KiB prefix in default-sized regions. Set `GOOSEW_HUGE_PAGES=0` to opt out when memory is tight. See the [paired measurements](../bench/results/2026-12-17/compiler-pages/README.md).
+[Snapshot 113](results/2026-12-24/snapshot-113/README.md) supplies the seed and Clang 23 profile for `v2026.6-24`. Linux packaging trains a fresh profile with atomic counters. Single-unit builds for GNU/Linux x86-64 link the [compiler region policy](compiler_regions.c). It asks Linux for transparent huge pages after a 512 KiB prefix in default-sized regions. Set `GOOSEW_HUGE_PAGES=0` to opt out when memory is tight. See the [paired measurements](../bench/results/2026-12-17/compiler-pages/README.md).
 
 ## Profile-guided Wasm64 data regions
 
