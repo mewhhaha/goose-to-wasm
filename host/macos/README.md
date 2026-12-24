@@ -11,7 +11,7 @@ goosew host/macos/arm64.goose --library --target wasm-direct --wasm-memory64 \
 wtime-aot app.wasm --backend aarch64-macos --host host-macos.wasm -o app-macos
 ```
 
-You can link it on Linux too. It needs a wtime newer than v0.18.43, and the
+You can link it on Linux too. It needs wtime v0.18.44 or later, and the
 program needs macOS 12 or later. The executable carries only an ad-hoc
 signature, and macOS quarantines files downloaded through a browser.
 

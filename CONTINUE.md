@@ -2,9 +2,10 @@
 
 Standing rules are in [AGENTS.md](AGENTS.md).
 
-## Where it stands (2026-12-23)
+## Where it stands (2026-12-24)
 
-- **Latest release [`v2026.6-22`](selfhost/results/2026-12-23/snapshot-111/README.md) (Snapshot 111)** adds `host/linux`, a Linux host in Goose for `wtime-aot --host` (#67, #70, #71), warns when a large `--wasm-max-pages` needs separate memories (#69), indexes growable globals of large sparse stacks from constants (#66), and refreshes the frozen `bootstrap/` seed (`95e79e3b...`) and Clang 23 profile (`f4b02bec...`).
+- **Latest release [`v2026.6-23`](selfhost/results/2026-12-24/snapshot-112/README.md) (Snapshot 112)** checks neighbouring array elements together in `-O2` Wasm loops (#73), adds `host/macos` with the functions of `host/linux` and runs both on real machines in CI (#74), and refreshes the frozen `bootstrap/` seed (`bb1f1df4...`) and Clang 23 profile (`805cf56a...`).
+- **[`v2026.6-22`](selfhost/results/2026-12-23/snapshot-111/README.md) (Snapshot 111)** adds `host/linux`, a Linux host in Goose for `wtime-aot --host` (#67, #70, #71), warns when a large `--wasm-max-pages` needs separate memories (#69), indexes growable globals of large sparse stacks from constants (#66), and refreshes the frozen `bootstrap/` seed (`95e79e3b...`) and Clang 23 profile (`f4b02bec...`).
 - **[`v2026.6-21`](selfhost/results/2026-12-23/snapshot-110/README.md) (Snapshot 110)** gives each copy of a deferred body its own Wasm locals (#64), keeps functions and tables that only pooled element defaults use (#65), fixes a lifetime checker overflow on variant patterns (#65), and refreshes the frozen `bootstrap/` seed (`0f9102ea...`) and Clang 23 profile (`cf023b85...`).
 - **[`v2026.6-20`](selfhost/results/2026-12-23/snapshot-109/README.md) (Snapshot 109)** reports lifetime errors in recursive cycles with any job count (#62), writes `[c; N]` as one in-place `memory.fill` when every byte of `c` is equal (#61), compares payload-free enum tags in place (#60), and refreshes the frozen `bootstrap/` seed (`3643b9a5...`) and Clang 23 profile (`f07b13dc...`). Release notes now come from `docs/releases/<tag>.md`.
 - **Open: large Wasm64 budgets.** With a big `--wasm-max-pages`, pooled stacks don't fit in one memory and the compiler uses separate ones, which made goose-text 3 to 5 times slower ([measurements](selfhost/results/2026-12-23/snapshot-109/README.md#large---wasm-max-pages-budgets)). Since v2026.6-22 it warns and names the largest budget that fits.
