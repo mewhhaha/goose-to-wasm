@@ -29,6 +29,10 @@ to each other with alignment one; arrays use their element's allocation stride.
 Other representations remain target-specific. The sections below describe
 qualified layout and reference behavior.
 
+With `-O1` and up, a `match` over an integer or enum with five or more constants
+jumps to its arm: `br_table` where at least one in eight values of a range has an
+arm, and comparisons that halve the ranges in between. `-O0` compares arm by arm.
+
 Internal layout version 3 records packed fixed struct and variant fields,
 without implicit inter-field/trailing alignment. Layout 9 adds fixed alignment
 and explicit variable-prefix [padding](RECORD_PADDING.md). Each field keeps its own representation;

@@ -7799,6 +7799,129 @@ recursive fn cg_pattern(p: Program&, m: CgModule&, f: CgBody&, pattern: i64, typ
     }
     cg_get(f, value); cg_to(p, m, f, pattern, type_id); wb_byte(f.code, cg_numeric_opcode(T_EQ, cg_wasm_type(p, type_id), false));
 }
+// A match of an integer or an enum against constants jumps to its arm: f.work gets
+// a pair of value and arm for each constant, in order and without repeats.
+fn cg_match_constant(p: Program&, id: i64, pattern: i64, out: i64&) -> bool {
+    let n: const Node& = p.nodes[pattern];
+    if n.symbol >= 0 && n.symbol < p.nodes.len && p.nodes[n.symbol].kind == N_VARIANT { out = p.nodes[n.symbol].integer; return true; }
+    return cg_const_eq_val(p, id, pattern, out);
+}
+recursive fn cg_match_cases(p: Program&, f: CgBody&, id: i64, pattern: i64, arm: i64) -> bool {
+    let n: const Node& = p.nodes[pattern];
+    if n.kind == N_PATTERN {
+        var alternative = n.first;
+        if alternative < 0 { return false; }
+        while alternative >= 0 {
+            if !cg_match_cases(p, f, id, alternative, arm) { return false; }
+            alternative = p.nodes[alternative].next;
+        }
+        return true;
+    }
+    if n.kind == N_BINARY && n.integer == T_BITOR { return cg_match_cases(p, f, id, n.left, arm) && cg_match_cases(p, f, id, n.right, arm); }
+    var v: i64 = 0;
+    if n.kind == N_RANGE || !cg_match_constant(p, id, pattern, v) { return false; }
+    f.work.push(v); f.work.push(arm);
+    return true;
+}
+fn cg_match_any(p: Program&, pattern: i64) -> bool {
+    var at = pattern;
+    if p.nodes[at].kind == N_PATTERN {
+        at = p.nodes[at].first;
+        if at < 0 { return true; }
+        if p.nodes[at].next >= 0 { return false; }
+    }
+    return p.nodes[at].kind == N_NAME && token_is(p, p.nodes[at].token, "_");
+}
+inline fn cg_match_before(unsigned: bool, a: i64, b: i64) -> bool { return if unsigned { (a as! u64) < (b as! u64) } else { a < b }; }
+// Collects the constants of all arms. Returns how many arms there are, or 0 if comparing them one by one is as good.
+fn cg_match_plan(p: Program&, f: CgBody&, node: i64, id: i64) -> i64 {
+    if p.optimization < 1 || cg_type_kind(p, id) != TY_INT { return 0; }
+    let base = f.work.len; var arms: i64 = 0; var arm = p.nodes[node].first; let unsigned = cg_unsigned(p, id);
+    while arm >= 0 {
+        let item: const Node& = p.nodes[arm];
+        let any = cg_match_any(p, item.left);
+        if any && item.next >= 0 || !any && !cg_match_cases(p, f, id, item.left, arms) || item.third >= 0 { f.work.resize(base); return 0; }
+        arms++; arm = item.next;
+    }
+    let count = (f.work.len - base) / 2;
+    if count < 5 || arms < 2 { f.work.resize(base); return 0; }
+    // Shell sort by value. The first arm with a value wins.
+    var step = count / 2;
+    while step > 0 {
+        for i in step..count {
+            let v = f.work[base + i * 2]; let a = f.work[base + i * 2 + 1]; var j = i;
+            while j >= step {
+                let w = f.work[base + (j - step) * 2];
+                if !(cg_match_before(unsigned, v, w) || v == w && a < f.work[base + (j - step) * 2 + 1]) { break; }
+                f.work[base + j * 2] = w; f.work[base + j * 2 + 1] = f.work[base + (j - step) * 2 + 1];
+                j -= step;
+            }
+            f.work[base + j * 2] = v; f.work[base + j * 2 + 1] = a;
+        }
+        step = step / 2;
+    }
+    var kept: i64 = 0;
+    for i in 0..count {
+        if kept > 0 && f.work[base + kept * 2 - 2] == f.work[base + i * 2] { continue; }
+        f.work[base + kept * 2] = f.work[base + i * 2]; f.work[base + kept * 2 + 1] = f.work[base + i * 2 + 1]; kept++;
+    }
+    f.work.resize(base + kept * 2);
+    return arms;
+}
+fn cg_match_depth(f: CgBody&, label: i64) -> i64 {
+    var at = f.labels.len;
+    while at > 0 { at--; if (f.labels[at] >> 3) == label { return f.labels.len - at - 1; } }
+    return -1;
+}
+// Jumps for the values in f.work[base + from * 2 .. base + to * 2]: a table where they are close
+// together, or else a comparison that leaves a part of them. labels is where f.work has the label of each arm.
+recursive fn cg_match_jump(p: Program&, f: CgBody&, id: i64, value: i64, base: i64, from: i64, to: i64, labels: i64, other: i64) {
+    let w = cg_wasm_type(p, id); let count = to - from;
+    let lo = f.work[base + from * 2]; let span = ((f.work[base + to * 2 - 2] as! u64) - (lo as! u64)) + 1;
+    if count >= 4 && span > 0 && span <= (count as u64) * 8 {
+        cg_get(f, value);
+        if w == 0x7f {
+            if lo != 0 { wb_i32(f.code, lo); wb_byte(f.code, 0x6b); }
+        } else {
+            if lo != 0 { wb_i64(f.code, lo); wb_byte(f.code, 0x7d); }
+            let sel = cg_tee(f, 0x7e);
+            wb_i64(f.code, span as! i64); wb_byte(f.code, 0x5a); // i64.ge_u
+            cg_branch(p, f, other, true);
+            cg_get(f, sel); wb_byte(f.code, 0xa7);
+        }
+        cg_record(f, 0x0e, 0); wb_byte(f.code, 0x0e); wb_u(f.code, span as! i64);
+        var at = from;
+        for k in 0..span as! i64 {
+            if ((f.work[base + at * 2] as! u64) - (lo as! u64)) as! i64 == k { wb_u(f.code, cg_match_depth(f, f.work[labels + f.work[base + at * 2 + 1]])); at++; }
+            else { wb_u(f.code, cg_match_depth(f, other)); }
+        }
+        wb_u(f.code, cg_match_depth(f, other));
+        return;
+    }
+    if count <= 3 {
+        for i in from..to {
+            cg_get(f, value);
+            if w == 0x7f { wb_i32(f.code, f.work[base + i * 2]); wb_byte(f.code, 0x46); } else { wb_i64(f.code, f.work[base + i * 2]); wb_byte(f.code, 0x51); }
+            cg_branch(p, f, f.work[labels + f.work[base + i * 2 + 1]], true);
+        }
+        cg_branch(p, f, other, false);
+        return;
+    }
+    // Split where the gap is wide and both parts are large.
+    var split = from + count / 2; var best: f64 = 0.0;
+    for i in from + 1..to {
+        let gap = ((f.work[base + i * 2] as! u64) - (f.work[base + i * 2 - 2] as! u64)) as! f64;
+        let score = gap * (min(i - from, to - i) as! f64);
+        if score > best { best = score; split = i; }
+    }
+    cg_get(f, value);
+    if w == 0x7f { wb_i32(f.code, f.work[base + split * 2]); } else { wb_i64(f.code, f.work[base + split * 2]); }
+    wb_byte(f.code, cg_numeric_opcode(T_LT, w, cg_unsigned(p, id)));
+    cg_begin(f, 0x04, 0x40);
+    cg_match_jump(p, f, id, value, base, from, split, labels, other);
+    cg_end(f);
+    cg_match_jump(p, f, id, value, base, split, to, labels, other);
+}
 recursive fn cg_match(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     if cg_has_yield(f, node) { cg_coro_match(p, m, f, node); return; }
     let n: const Node& = p.nodes[node]; let type_id = cg_emit_type(p, node); var id: i64 = p.nodes[n.left].type_id; cg_expr(p, m, f, n.left); if cg_diverges(p, n.left) { return; }
@@ -7814,11 +7937,26 @@ recursive fn cg_match(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     let pre_fmay = f.frame_may_exist; let pre_rmay = f.region_may_exist;
     var out_fmay = pre_fmay; var out_rmay = pre_rmay;
     let can_prune_term = f.defer_prelude && f.loop_depth == 0 && f.exits.len == 0;
+    let work = f.work.len; let arms = cg_match_plan(p, f, node, id); var other = -1;
+    if arms > 0 {
+        // A block for each arm ends where its code starts, that of the first arm first.
+        let labels = f.work.len; let cases = (labels - work) / 2;
+        for _ in 0..arms { f.work.push(0); }
+        other = cg_begin(f, 0x02, 0x40);
+        var last: i64 = arms;
+        while last > 0 { last--; f.work[labels + last] = cg_begin(f, 0x02, 0x40); }
+        var final = n.first; while p.nodes[final].next >= 0 { final = p.nodes[final].next; }
+        if cg_match_any(p, p.nodes[final].left) { other = f.work[labels + arms - 1]; }
+        cg_match_jump(p, f, id, value, work, 0, cases, labels, other);
+        f.work.resize(work);
+    }
     var arm = n.first;
     while arm >= 0 {
         let a_tu0 = f.tu0; let a_tu1 = f.tu1; let a_tu2 = f.tu2; let a_tu3 = f.tu3; let a_tu4 = f.tu4; let a_su0 = f.sroa_used;
         let a_ab0 = f.abandons.len; let a_ex0 = f.exits.len; let a_sq0 = f.sequences.len; let a_ho0 = f.hoists.len; let a_rc0 = f.receiving.len;
-        let item: const Node& = p.nodes[arm]; cg_pattern(p, m, f, item.left, id, value); cg_begin(f, 0x04, 0x40);
+        let item: const Node& = p.nodes[arm];
+        if arms > 0 { cg_end(f); f.frame_may_exist = pre_fmay; f.region_may_exist = pre_rmay; }
+        else { cg_pattern(p, m, f, item.left, id, value); cg_begin(f, 0x04, 0x40); }
         let pat_fmay = f.frame_may_exist; let pat_rmay = f.region_may_exist;
         var binder = -1;
         if p.nodes[item.left].kind == N_PATTERN { binder = p.nodes[item.left].left; }
@@ -7848,12 +7986,13 @@ recursive fn cg_match(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
         }
         if item.third >= 0 { cg_end(f); f.frame_may_exist = guard_fmay; f.region_may_exist = guard_rmay; }
         else { f.frame_may_exist = pat_fmay; f.region_may_exist = pat_rmay; }
-        cg_end(f);
+        if arms == 0 { cg_end(f); }
         if f.coro_inst < 0 && f.abandons.len == a_ab0 && f.exits.len == a_ex0 && f.sequences.len == a_sq0 && f.hoists.len == a_ho0 && f.receiving.len == a_rc0 {
             f.tu0 = a_tu0; f.tu1 = a_tu1; f.tu2 = a_tu2; f.tu3 = a_tu3; f.tu4 = a_tu4; f.sroa_used = a_su0;
         }
         arm = item.next;
     }
+    if arms > 0 { cg_end(f); }
     cg_abort(p, m, f, node, "non-exhaustive match"); cg_end(f);
     f.frame_may_exist = out_fmay; f.region_may_exist = out_rmay;
     cg_control_get(p, f, type_id, result);
