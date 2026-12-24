@@ -210,11 +210,26 @@ struct WbCode {
     buf: u8[WB_CODE_CAP] = [0; WB_CODE_CAP],
     pos: i64 = 0, base: i64 = 0, backing: u8[>..]&,
     last_set_local: i64 = -1, last_set_off: i64 = -1, last_set_end: i64 = -1,
+    last_exit_end: i64 = -1, last_get_off: i64 = -1,
 }
 fn wb_code_flush(out: WbCode&) {
     if out.pos > 0 { out.backing.append(out.buf[..out.pos]); out.base += out.pos; out.pos = 0; }
 }
 inline fn wb_code_len(out: WbCode&) -> i64 { return out.base + out.pos; }
+// Removes a `local.set` of the slot that ends the code, which leaves its value
+// on the stack.
+fn wb_take_set(out: WbCode&, slot: i64) -> bool {
+    if out.last_set_local != slot || out.last_set_end != wb_code_len(out) || out.last_set_off < out.base { return false; }
+    out.pos = out.last_set_off - out.base; out.last_set_local = -1;
+    return true;
+}
+// Removes a `local.get` that ends the code, whose value nothing uses.
+fn wb_take_get(out: WbCode&) -> bool {
+    let at = out.last_get_off - out.base;
+    if at < 0 || at != out.pos - 2 || out.buf[at] != 0x20 { return false; }
+    out.pos = at; out.last_get_off = -1;
+    return true;
+}
 
 fn wb_byte_flush(out: WbCode&, value: i64) {
     wb_code_flush(out);

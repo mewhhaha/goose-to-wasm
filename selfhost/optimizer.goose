@@ -108,7 +108,7 @@ let OPT_HAS_INDEX: u8 = 64;
 let OPT_HAS_BREAK: u8 = 128;
 let OPT_META_SPECIAL: u16 = 1; let OPT_META_SCANNED: u16 = 2; let OPT_META_HAS_CALL: u16 = 4; let OPT_META_HAS_INDEX: u16 = 8;
 let OPT_META_NOT_HOOK: u16 = 16; let OPT_META_RP_KNOWN: u16 = 32; let OPT_META_RP_OK: u16 = 64; let OPT_META_HAS_TMPL: u16 = 128;
-let OPT_META_NEVER_INLINE: u16 = 256;
+let OPT_META_NEVER_INLINE: u16 = 256; let OPT_META_LOOP_KNOWN: u16 = 512; let OPT_META_LOOP: u16 = 1024;
 struct OptTmpl { n0: i64 = 0, n1: i64 = 0, r0: i64 = 0, r1: i64 = 0, f0: i64 = 0, f1: i64 = 0, nf0: i64 = 0, nf1: i64 = 0, all_lib: bool = false }
 struct OptTmplFix { rel: i32, kind: i32, val: i32 }
 struct OptDependencyQuery { owner: i64, strict: bool, epoch: u32 }
@@ -1160,6 +1160,30 @@ inline fn opt_copy_fact(o: Optimizer&, from: i64, to: i64) {
     if to >= o.facts.len { opt_fact(o, to); }
     o.facts[to] = o.facts[from]; o.facts[to].literal = -1;
 }
+// The caller's own variable when an argument is one that neither the caller
+// nor the callee ever changes. The inlined body then reads that variable
+// instead of a copy. Returns -1 when the parameter needs its own.
+recursive fn opt_has_loop(p: const Program&, node: i64) -> bool {
+    if node < 0 { return false; }
+    let n: const Node& = p.nodes[node];
+    if n.kind == N_FOR || n.kind == N_WHILE || n.kind == N_LOOP || opt_has_loop(p, n.left) || opt_has_loop(p, n.right) || opt_has_loop(p, n.third) { return true; }
+    var child = n.first; while child >= 0 { if opt_has_loop(p, child) { return true; } child = p.nodes[child].next; }
+    return false;
+}
+fn opt_same_argument(p: const Program&, o: Optimizer&, formal: i64, ty: i64, argument: i64) -> i64 {
+    let n: const Node& = p.nodes[argument];
+    if n.kind != N_NAME || n.symbol < 0 || n.type_id != ty || (n.flags & F_HAS_EXTRA) != 0 { return -1; }
+    let kind = p.types[ty].kind;
+    if (ty <= TYPE_VOID || ty > TYPE_F64) && kind != TY_REF && kind != TY_SLICE { return -1; }
+    let s: const Symbol& = p.symbols[n.symbol];
+    if s.type_id != ty || s.owner != o.current_function || s.node < 0 || (s.flags & (S_GLOBAL | S_FUNCTION | S_CAPTURE)) != 0 { return -1; }
+    let declared = p.nodes[s.node].kind; if declared != N_VARIABLE && declared != N_PARAM { return -1; }
+    if n.symbol >= o.facts.len { opt_fact(o, n.symbol); }
+    if formal >= o.facts.len { opt_fact(o, formal); }
+    let changed = OPT_FACT_DIRECT_WRITTEN | OPT_FACT_ADDRESSED;
+    if ((o.facts[n.symbol].flags | o.facts[formal].flags) & changed) != 0 { return -1; }
+    return n.symbol;
+}
 fn opt_call_may_hot_inline(p: Program&, o: Optimizer&, n: const Node&) -> bool {
     if p.optimization <= 0 || (n.flags & F_DISPATCH) != 0 || n.symbol < 0 || n.symbol >= p.symbols.len { return false; }
     let s: const Symbol& = p.symbols[n.symbol];
@@ -1653,6 +1677,11 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
     let sym_start = p.symbols.len;
     var any_lit_arg = false;
     var f_head: i32 = -1; var f_tail: i64 = -1; var nformals: i64 = 0;
+    var same_from: i32[8] = [-1; 8]; var same_to: i32[8] = [-1; 8]; var same_count = 0;
+    // A body that loops keeps its own copies: they end with it, so an engine
+    // can hold them in registers through the loop.
+    if (o.fn_meta[fi] & OPT_META_LOOP_KNOWN) == 0 { o.fn_meta[fi] |= OPT_META_LOOP_KNOWN | (if opt_has_loop(p, callee_right) { OPT_META_LOOP } else { 0 }); }
+    let looping = (o.fn_meta[fi] & OPT_META_LOOP) != 0;
     var formal = callee_first; var argument = call_first;
     while formal >= 0 {
         let next = p.nodes[argument].next;
@@ -1660,6 +1689,21 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
         let f_tok = p.nodes[formal].token; let f_ty = p.nodes[formal].type_id; let f_sym = p.nodes[formal].symbol as i64;
         let f_prov = p.symbols[f_sym].provenance;
         if f_prov >= 0 { o.clone_has_pos_prov = true; }
+        let same = if f_prov < 0 && !looping && same_count < 8 { opt_same_argument(p, o, f_sym, f_ty, argument) } else { -1 };
+        if same >= 0 {
+            o.facts[same].flags |= o.facts[f_sym].flags;
+            if use_tmpl { o.tmpl_smap[nformals] = same as i32; }
+            else if !o.clone_tmpl_ok { opt_push_map(o, f_sym, same); }
+            else {
+                // A template tells its parameters apart by their symbols, so
+                // the names change to the caller's variable after it is made.
+                let stand_in = p.symbols.len;
+                p.symbols.push(Symbol { name_token: f_tok, type_id: f_ty, node: -1, scope: -2, owner: -1 });
+                opt_push_map(o, f_sym, stand_in); opt_copy_fact(o, f_sym, stand_in);
+                same_from[same_count] = stand_in as i32; same_to[same_count] = same as i32; same_count++;
+            }
+            nformals++; formal = p.nodes[formal].next; argument = next; continue;
+        }
         let local = p.nodes.len; let lsym = p.symbols.len; let slot = o.next_slot; o.next_slot++;
         p.symbols.push(Symbol { name_token: f_tok, type_id: f_ty, node: local as i32, scope: -2, slot: slot as i32, owner: o.current_function as i32, provenance: f_prov });
         p.nodes.push(Node { flags: F_CHECKED | F_INLINED_PARAM, kind: N_VARIABLE, token: f_tok, right: argument, type_id: f_ty, symbol: lsym as i32, scope: call_scope });
@@ -1688,6 +1732,14 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
         if o.scan_meta { o.fn_meta[fi] |= o.clone_meta | OPT_META_SCANNED; }
         if o.clone_tmpl_ok && !o.clone_has_cap && !o.clone_has_pos_prov {
             opt_tmpl_snapshot(p, o, fi, body, clone_end, node, map_start, nformals, sym_start);
+        }
+        if same_count > 0 {
+            for id in body..clone_end {
+                let symbol = p.nodes[id].symbol;
+                // A member's symbol is its field's node, so only names count.
+                if symbol < sym_start || p.nodes[id].kind != N_NAME { continue; }
+                for i in 0..same_count { if same_from[i] == symbol { p.nodes[id].symbol = same_to[i]; break; } }
+            }
         }
         if o.pending_captures_len > 0 {
             for pci in 0..o.pending_captures_len { opt_capture(p, o, o.current_function, o.pending_captures[pci]); }

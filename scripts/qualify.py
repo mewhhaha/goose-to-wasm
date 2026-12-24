@@ -48,7 +48,7 @@ UNIT_TESTS = ['tests.test_frontend_scaling', 'tests.test_conformance_runner', 't
 # test_aot_wasmtime, test_native_wasmtime and test_runtime_session need
 # build/bin/goose-wasmtime (scripts/build_wasmtime_host.py), and
 # test_compiler_comparison_charts needs Matplotlib. They run on their own.
-BACKEND_TESTS = ['tests.test_bce_and_direct_index', 'tests.test_byte_scans', 'tests.test_merge_bounds',
+BACKEND_TESTS = ['tests.test_bce_and_direct_index', 'tests.test_inlined_bodies', 'tests.test_byte_scans', 'tests.test_merge_bounds',
                  'tests.test_function_value_forwarding', 'tests.test_native_c_codegen', 'tests.test_runtime_reference',
                  'tests.test_wasm_codegen_opts', 'tests.test_wasm_licm', 'tests.test_wasm_peephole',
                  'tests.test_wasm_sroa_multivalue', 'tests.test_wasm_output_size', 'tests.test_wasm_jobs', 'tests.test_wasm_word_views',
