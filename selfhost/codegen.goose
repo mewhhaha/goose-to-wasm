@@ -6823,7 +6823,9 @@ fn cg_hoist_array_types_disjoint(p: Program&, t1: i64, t2: i64) -> bool {
     if ek1 == TY_INT { return p.types[e1].count != p.types[e2].count || cg_unsigned(p, e1) != cg_unsigned(p, e2); }
     return false;
 }
-fn cg_hoist_disjoint(p: Program&, f: CgBody&, cand: CgHoist&, target_node: i64) -> bool {
+// `replaced` says that the whole target gets a new value, so every array and
+// slice header inside its elements changes with it.
+fn cg_hoist_disjoint(p: Program&, f: CgBody&, cand: CgHoist&, target_node: i64, replaced: bool = false) -> bool {
     let tn_id = cg_hoist_unwrap(p, target_node);
     if tn_id < 0 { return false; }
     let tn: const Node& = p.nodes[tn_id];
@@ -6831,11 +6833,14 @@ fn cg_hoist_disjoint(p: Program&, f: CgBody&, cand: CgHoist&, target_node: i64) 
     let cfield: i64 = cand.field;
     let ctgt: i64 = cand.target_type;
     let csym_ty = p.symbols[csym].type_id;
-    let csym_ref = cg_type_kind(p, csym_ty) == TY_REF;
+    // A loop or match binding can name a part of another variable.
+    let cdecl: i64 = p.symbols[csym].node;
+    let csym_ref = cg_type_kind(p, csym_ty) == TY_REF || cdecl >= 0 && p.nodes[cdecl].kind == N_BINDING;
     let cfield_ref = cfield >= 0 && cg_type_kind(p, p.nodes[cfield].type_id) == TY_REF;
     let c_is_param = (p.symbols[csym].flags & S_PARAMETER) != 0;
     var target_ty: i64 = tn.type_id;
     if cg_type_kind(p, target_ty) == TY_REF { target_ty = p.types[target_ty].element; }
+    let inner = replaced && cg_type_kind(p, target_ty) == TY_ARRAY && cg_may_contain_owner(p, p.types[target_ty].element, 0);
     if tn.kind == N_NAME {
         let tsym = tn.symbol;
         if tsym < 0 || tsym >= p.symbols.len || tsym == csym { return false; }
@@ -6845,12 +6850,12 @@ fn cg_hoist_disjoint(p: Program&, f: CgBody&, cand: CgHoist&, target_node: i64) 
             if !csym_ref && !cfield_ref { return true; }
             if c_is_param && !cfield_ref && (ts.flags & S_PARAMETER) == 0 { return true; }
         }
-        return cg_hoist_array_types_disjoint(p, ctgt, target_ty);
+        return !inner && cg_hoist_array_types_disjoint(p, ctgt, target_ty);
     }
     if tn.kind == N_MEMBER {
         let tbase = cg_hoist_unwrap(p, tn.left);
         if tbase < 0 || p.nodes[tbase].kind != N_NAME {
-            return cg_hoist_array_types_disjoint(p, ctgt, target_ty);
+            return !inner && cg_hoist_array_types_disjoint(p, ctgt, target_ty);
         }
         let tsym = p.nodes[tbase].symbol; let tfield = tn.symbol;
         if tsym < 0 || tsym >= p.symbols.len || tfield < 0 || tfield >= p.nodes.len || p.nodes[tfield].kind != N_FIELD { return false; }
@@ -6862,9 +6867,9 @@ fn cg_hoist_disjoint(p: Program&, f: CgBody&, cand: CgHoist&, target_node: i64) 
             if !csym_ref { return true; }
             if c_is_param && (ts.flags & S_PARAMETER) == 0 { return true; }
         }
-        return cg_hoist_array_types_disjoint(p, ctgt, target_ty);
+        return !inner && cg_hoist_array_types_disjoint(p, ctgt, target_ty);
     }
-    return cg_hoist_array_types_disjoint(p, ctgt, target_ty);
+    return !inner && cg_hoist_array_types_disjoint(p, ctgt, target_ty);
 }
 // An inlined return keeps every result on its left operand's chain, and a
 // declaration of several variables keeps every initializer on its right.
@@ -7076,9 +7081,9 @@ fn cg_hoist_kill_sym(cands: CgHoist[:], cand_count: i64, sym: i64, alive_count: 
         if (cands[j].flags & CG_HOIST_ALIVE) != 0 && cands[j].sym == s32 { cands[j].flags &= ~CG_HOIST_ALIVE; alive_count -= 1; }
     }
 }
-fn cg_hoist_kill_receiver(p: Program&, f: CgBody&, cands: CgHoist[:], cand_count: i64, receiver: i64, alive_count: i64&) {
+fn cg_hoist_kill_receiver(p: Program&, f: CgBody&, cands: CgHoist[:], cand_count: i64, receiver: i64, alive_count: i64&, replaced: bool = false) {
     for j in 0..cand_count {
-        if (cands[j].flags & CG_HOIST_ALIVE) != 0 && !cg_hoist_disjoint(p, f, cands[j], receiver) { cands[j].flags &= ~CG_HOIST_ALIVE; alive_count -= 1; }
+        if (cands[j].flags & CG_HOIST_ALIVE) != 0 && !cg_hoist_disjoint(p, f, cands[j], receiver, replaced) { cands[j].flags &= ~CG_HOIST_ALIVE; alive_count -= 1; }
     }
 }
 fn cg_hoist_apply_kills(p: Program&, f: CgBody&, mut_nodes: const i32[:], mut_count: i64, cands: CgHoist[:], cand_count: i64, alive_count: i64&) {
@@ -7118,10 +7123,11 @@ fn cg_hoist_apply_kills(p: Program&, f: CgBody&, mut_nodes: const i32[:], mut_co
             }
             var lhs_ty: i64 = lhs.type_id;
             if n.integer != T_DOTASSIGN && cg_type_kind(p, lhs_ty) == TY_REF { lhs_ty = p.types[lhs_ty].element; }
-            if lhs_ty > TYPE_F64 && cg_may_contain_owner(p, lhs_ty, 0) { cg_hoist_kill_receiver(p, f, cands, cand_count, n.left, alive_count); }
+            if lhs_ty > TYPE_F64 && cg_may_contain_owner(p, lhs_ty, 0) { cg_hoist_kill_receiver(p, f, cands, cand_count, n.left, alive_count, true); }
         } else if kind == N_CALL {
             let b = p.symbols[n.symbol].index;
-            if b == 2 || b >= 24 && b <= 29 { cg_hoist_kill_receiver(p, f, cands, cand_count, n.first, alive_count); }
+            // A push can fill the slot of a popped element that a reference still names (§5.3).
+            if b == 2 || b >= 24 && b <= 29 { cg_hoist_kill_receiver(p, f, cands, cand_count, n.first, alive_count, true); }
             else if b == 16 && n.first >= 0 && p.nodes[n.first].next >= 0 { cg_hoist_kill_receiver(p, f, cands, cand_count, p.nodes[n.first].next, alive_count); }
         }
     }
