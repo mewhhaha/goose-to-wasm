@@ -33,7 +33,7 @@ The layout is specific to the self-build. Programs with different allocation pat
 
 `goosew --target aot-x64` overlaps lifetime checking with standalone `wtime-aot` compilation (`wtime` Goose Edition) automatically.
 
-The [optional Wasm compiler](wasm-jobs/README.md) supports up to six concurrent jobs (`Emit-0` plus up to four work-stealing streaming workers) and `--slim` Wasm-only images through ordinary Goose threads on wtime-aot and V8. The guide covers building the compiler, selecting jobs and verifying output against native `goosew`.
+The [optional Wasm compiler](wasm-jobs/README.md) runs lifetime checks and code generation at the same time and builds `--slim` Wasm-only images through ordinary Goose threads on wtime-aot and V8. The guide covers building the compiler, selecting jobs and verifying output against native `goosew`.
 
 ```sh
 python3 scripts/bootstrap.py --build-dir build/dev --jobs 8 \

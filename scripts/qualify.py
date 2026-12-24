@@ -8,7 +8,7 @@ Bootstraps the compiler with --verify, then runs these at once:
 - the direct Wasm rows again, built with --wasm-memory64;
 - the native runtime checks;
 - output equivalence against a baseline compiler, when one is given;
-- the runner, bootstrap and backend unit tests.
+- the runner, bootstrap and backend unit tests, in two processes.
 
 Native builds and bootstrap executables are cached by content under
 --cache-dir, so a rerun compiles only C that changed. Writes summary.json
@@ -44,6 +44,17 @@ UNIT_TESTS = ['tests.test_frontend_scaling', 'tests.test_conformance_runner', 't
               'tests.test_wtime_host', 'tests.test_web_stdlib', 'tests.test_wasm_threads', 'tests.test_incremental_cache',
               'tests.test_v2026_5', 'tests.test_v2026_6', 'tests.test_upstream_fixes', 'tests.test_spec_coverage', 'tests.test_spec_rules',
               'tests.test_differential']
+# A second process, so that neither list decides how long qualification takes.
+# test_aot_wasmtime, test_native_wasmtime and test_runtime_session need
+# build/bin/goose-wasmtime (scripts/build_wasmtime_host.py), and
+# test_compiler_comparison_charts needs Matplotlib. They run on their own.
+BACKEND_TESTS = ['tests.test_bce_and_direct_index', 'tests.test_byte_scans', 'tests.test_merge_bounds',
+                 'tests.test_function_value_forwarding', 'tests.test_native_c_codegen', 'tests.test_runtime_reference',
+                 'tests.test_wasm_codegen_opts', 'tests.test_wasm_licm', 'tests.test_wasm_peephole',
+                 'tests.test_wasm_sroa_multivalue', 'tests.test_wasm_output_size', 'tests.test_wasm_jobs',
+                 'tests.test_linux_host', 'tests.test_portable_host', 'tests.test_python_wasmtime', 'tests.test_script_hosts',
+                 'tests.test_wtime_aot_runner', 'tests.test_reference_examples', 'tests.test_benchmark_process',
+                 'tests.test_compare_compilers', 'tests.test_langarena', 'tests.test_langbench', 'tests.test_langbench_hot']
 
 
 def run(name, command, log, env=None):
@@ -147,6 +158,7 @@ def main():
     if '--durations' in subprocess.check_output([*unit_command, '--help'], text=True):
         unit_command.extend(['--durations', '10'])
     jobs.append(('unit-tests', [*unit_command, *UNIT_TESTS]))
+    jobs.append(('backend-tests', [*unit_command, *BACKEND_TESTS]))
     with ThreadPoolExecutor(len(jobs)) as pool:
         results = list(pool.map(lambda job: run(job[0], job[1], out / (job[0] + '.log'), environment), jobs))
     summary['stages'] += results

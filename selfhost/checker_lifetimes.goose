@@ -165,7 +165,6 @@ struct LifeIslGlobDep { kind: u8 = 0, subj: i32 = 0, s0: i32 = 0, s1: i32 = 0, s
 struct LifeIslGShrink { place: i32 = 0, type_id: i32 = -1 }
 struct LifeIslRec {
     trans_h0: u64 = 0, trans_h1: u64 = 0,
-    key_h0: u64 = 0, key_h1: u64 = 0,
     key_first: i32 = 0, key_len: i32 = 0,
     class_base: i32 = 0, flags: u8 = 0,
     typed_first: i32 = 0, typed_count: i32 = 0,
@@ -195,7 +194,6 @@ root struct LifeIslState {
     load_keys: i32[>..] = [], load_slots: LifeIslSlot[>..] = [],
     edge_from: i32[>..] = [], edge_to: i32[>..] = [], edge_slots: i32[>..] = [],
     f_gshr_head: i32[>..] = [], f_gshr_next: i32[>..] = [], f_gshr_place: i32[>..] = [], f_gshr_type: i32[>..] = [],
-    glob_dep_frames: i32[>..] = [],
 }
 struct LifeWalkMemo {
     owners: i32 = -1, holder: i32 = -1, target: i32 = -1, element: i32 = -1,
@@ -296,7 +294,6 @@ let MV_LOADED: u16 = 8;
 let MV_GS: u16 = 16;
 let MV_READONLY: u16 = 32;
 let MV_BYTEVIEW: u16 = 64;
-let MV_DEAD: u16 = 128;
 let MV_PLACE: u16 = 256;
 
 struct LifeModShrink {
@@ -521,12 +518,11 @@ root struct LifeParValState {
     src_cycle_to_wl: i32[>..] = [],
     fn_keys: i32[>..] = [], fn_vals: i32[>..] = [], fn_count: i64 = 0,
     nb_keys: i32[>..] = [], nb_vals: i32[>..] = [], nb_count: i64 = 0,
-    vis_keys: i32[>..] = [], vis_gen: i32[>..] = [], vis_cur: i32 = 0, vis_count: i64 = 0,
+    vis_keys: i32[>..] = [], vis_gen: i32[>..] = [], vis_cur: i32 = 0,
     new_as_head: i32[>..] = [], new_as_at: i32[>..] = [], new_as_next: i32[>..] = [],
     gshr_head: i32[>..] = [], gshr_next: i32[>..] = [], gshr_data: LifeParGShrink[>..] = [],
     map_alts: LifeAlt[>..] = [], tmp_i64: i64[>..] = [],
     init_gcell_refs: i32[>..] = [], init_groot_conts: i32[>..] = [], init_gcell_live: u8[>..] = [],
-    exported: u8[>..] = [],
 }
 struct LifeParValOut {
     bucket: i64 = 0,
@@ -887,12 +883,6 @@ inline fn life_tf_rel(p: const Program&, l: Lifetimes&, ty: i64) -> bool {
     if ty < 0 { return false; }
     if l.nodes_prepared && ty < l.ro.type_flags.len { return (l.ro.type_flags[ty] & TF_L_REL) != 0; }
     return life_relative_storage(p, ty);
-}
-inline fn life_mix(a: i64, b: i64) -> i64 {
-    var h: u64 = 1469598103934665603;
-    h = life_hash_step(h, a);
-    h = life_hash_step(h, b);
-    return (h >> 1) as i64;
 }
 inline fn life_leaf_hash(kind: i64, node: i64, v: const LifeValue&) -> i64 {
     let p1 = (((kind as! u32) as u64) << 32) | ((node as! u32));
@@ -1747,11 +1737,6 @@ fn life_find(l: Lifetimes&, set: i64, root: i64) -> i64 {
     }
     return -1;
 }
-// Every set (empty, singleton via life_single, or canonical root-sorted
-// multi-element set via life_list_set) has a globally unique ID.
-inline fn life_same_list(l: Lifetimes&, a: i64, b: i64) -> bool {
-    return a == b;
-}
 inline fn life_equal(l: Lifetimes&, a: i64, b: i64) -> bool {
     return a == b;
 }
@@ -1822,13 +1807,9 @@ fn life_subset(l: Lifetimes&, b: i64, a: i64) -> bool {
 // alternatives. A LifeBuild yields what exactly those joins would (the
 // alternatives and their list order) but makes only the last set.
 // Below LIFE_BIG it joins as before. Past it, the list is kept in
-// build_alts as a deque, and the set is made when the build ends. A
-// join that adds lists the incoming new roots, last first, before out
-// reversed: the deque's front holds pushes in reverse order and its back in
-// order (side 0 or 1, kept in next), and flipped means the list reads it
-// back to front. Builds nest as a stack: one is extended only after every
-// build opened since has ended.
-struct LifeBuild { set: i64 = 0, base: i64 = -1, size: i64 = 0, table: i64 = -1, mask: i64 = 0, flipped: bool = false, fresh: bool = false }
+// build_alts, and the set is made when the build ends. Builds nest as a
+// stack: one is extended only after every build opened since has ended.
+struct LifeBuild { set: i64 = 0, base: i64 = -1, size: i64 = 0, table: i64 = -1, mask: i64 = 0, fresh: bool = false }
 // A set as life_single makes one.
 fn life_new_set(l: Lifetimes&) -> i64 {
     let set = l.sets.len; l.sets.push(LifeSet {});
@@ -1864,7 +1845,7 @@ fn life_build_push(l: Lifetimes&, b: LifeBuild&, slot: i64, alt: LifeAlt, side: 
     if 2 * b.size > b.mask + 1 { life_build_rehash(l, b, 2 * (b.mask + 1)); }
 }
 fn life_build_open(l: Lifetimes&, b: LifeBuild&) {
-    b.base = l.build_alts.len; b.size = 0; b.table = -1; b.mask = 0; b.flipped = false; b.fresh = false;
+    b.base = l.build_alts.len; b.size = 0; b.table = -1; b.mask = 0; b.fresh = false;
     let first = l.sets[b.set].first as i64; let count = l.sets[b.set].count as i64;
     for i in 0..count { l.build_alts.push(l.alts[first + i]); }
     b.size = count;
@@ -2196,13 +2177,6 @@ fn life_build_list_set(l: Lifetimes&, start: i64) -> i64 {
         }
     } else { life_build_sort(l, start); }
     return life_intern_list(l, l.build_alts[start..l.build_alts.len]);
-}
-// life_insert into the list scratch[start..], kept tail first.
-fn life_scratch_insert(l: Lifetimes&, start: i64, alt: LifeAlt) {
-    for at in start..l.scratch.len {
-        if l.scratch[at].root == alt.root { l.scratch[at] = life_merged(l.scratch[at], alt); return; }
-    }
-    l.scratch.push(alt);
 }
 // The accumulated set.
 fn life_build_end(l: Lifetimes&, b: LifeBuild&) -> i64 {
@@ -14080,11 +14054,6 @@ fn life_may_reach_local_with(p: const Program&, node: i64, candidate: i64, work:
     }
     return false;
 }
-fn life_may_reach_local(p: const Program&, node: i64, candidate: i64) -> bool {
-    var work: i64[>..] = [];
-    var ignored = false;
-    return life_may_reach_local_with(p, node, candidate, work, ignored);
-}
 inline fn life_type_may_need_named_result_cached(p: const Program&, ty: i64, memo: u8[>..]&) -> bool {
     if ty < 0 { return false; }
     if ty < memo.len {
@@ -16735,17 +16704,6 @@ fn check_lifetimes_full(p: Program&, scope_parent: const i64[>..]&, scope_depth:
     life_check_attempt(p, scope_parent, scope_depth, scope_functions, pool_references, true, false, false, fp_hex, canon_to_sym, sym_to_canon);
     if !cache_watch_active() && watch_isl_dec_recs.len > 0 { life_isl_watch_clear(); }
 }
-inline fn life_type_plain_ref_or_slice(p: const Program&, ty: i64) -> bool {
-    if ty < 0 { return false; }
-    let t: const Type& = p.types[ty];
-    return t.kind == TY_SLICE || t.kind == TY_REF && t.length_storage < 0;
-}
-inline fn life_type_is_scalar(l: Lifetimes&, ty: i64) -> bool {
-    return ty >= 0 && ty < l.ro.type_flags.len && (l.ro.type_flags[ty] & TF_L_SCALAR) != 0;
-}
-inline fn life_type_void_or_scalar(p: const Program&, l: Lifetimes&, ty: i64) -> bool {
-    return ty < 0 || p.types[ty].kind == TY_VOID || life_type_is_scalar(l, ty);
-}
 struct LifePrepBufs {
     node_flags: u8[>..]&, hold_flags: u8[>..]&, sym_flags: u8[>..]&,
     type_flags: u8[>..]&, scope_has_cell: u8[>..]&, type_exact_canon: i32[>..]&,
@@ -18739,20 +18697,6 @@ inline fn life_mod_single_param(mask: u64) -> i64 {
     var m = mask;
     while (m & 1) == 0 { m >>= 1; bit += 1; }
     return bit;
-}
-
-inline fn life_mod_struct_only_scalars(nodes: const Node[:], types: const Type[:], ty: i64) -> bool {
-    var f = types[ty].first;
-    while f >= 0 {
-        let ft = nodes[f].type_id;
-        if ft < 0 || ft >= types.len { return false; }
-        let fk = types[ft].kind;
-        if fk != TY_INT && fk != TY_BOOL && fk != TY_FLOAT && !(fk == TY_ENUM && (types[ft].flags & F_VARIABLE_MODE) == 0) {
-            return false;
-        }
-        f = nodes[f].next;
-    }
-    return true;
 }
 
 // Sound bounded containment check matching life_contains: can storage of `container`
@@ -23264,7 +23208,6 @@ fn life_isl_index_loaded(p: const Program&, l: Lifetimes&) -> bool {
             continue;
         }
         let kh = life_isl_key_hash_i32(rec.trans_h0, rec.trans_h1, l.isl.load_keys[..], kf, kl);
-        watch_isl_dec_recs[ri].key_h0 = kh;
         var slot = ((kh ^ (kh >> 29)) as! i64) & smask;
         while l.isl.load_slots[slot].rec >= 0 { slot = (slot + 1) & smask; }
         l.isl.load_slots[slot] = LifeIslSlot { h0: kh, rec: ri as i32 };
@@ -24180,9 +24123,6 @@ fn life_isl_try_hydrate(p: const Program&, l: Lifetimes&, target: i64, function_
     l.frames[target].checked_revision = l.pass;
     l.frames[target].validated_global_epoch = 1;
     l.frames[target].capture_inputs = -1;
-    if uses_gtab || rec.gdep_count > 0 {
-        l.isl.glob_dep_frames.push(target as i32);
-    }
     l.frames[target].cached_isl_rec = rec_idx as i32;
     if (rec.flags & ISL_REC_UNKNOWN_STORES) == 0 { l.isl.hydrated_without_unk = true; }
     if (rec.flags & ISL_REC_SETS_UNK) != 0 {

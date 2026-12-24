@@ -144,7 +144,6 @@ struct CgDestination {
     construction: i64 = -1, open0: i64 = 0, publication: i64 = -1, entry: i64 = -1, start: i64 = -1,
 }
 struct CgReceiving { slot: i64, ordinal: i64, destination: i64, symbol: i64 = -1, prefix: i64 = -1 }
-struct CgResultPlan { producer: i64 = -1, receiving: i64 = -1, adaptation: i64 = 0 }
 struct CgSequence {
     kind: i64, node: i64, parent: i64 = -1, saved: i64 = -1, index: i64 = -1, pointer: i64 = -1, address: bool = false,
 }
@@ -163,11 +162,12 @@ let CG_HOIST_ALIVE: u16 = 4;
 // check, `local` holds the address of the group's lowest element.
 struct CgAccess { node: i32 = -1, group: i32 = -1, local: i32 = -1, constant: i64 = 0, offset: i64 = 0 }
 struct CgYieldSpan { node: i32, lo: i32, hi: i32 }
+// The bytes that save or restore the region cursor. A function that acquires
+// no region drops them (cg_finish_body).
+struct CgRegionMark { start: i32, end: i32 }
 struct CgBody {
-    // User and start functions use wb_reuse_body. Scalar and hand-written
-    // helper bodies use their own encoding paths.
     nodes: const Node[:], symbols: const Symbol[:], types: const Type[:],
-    events: WbEvent[>..]&, record_events: bool = false,
+    region_marks: CgRegionMark[>..]&,
     code: WbCode, locals: i64[>..]&, slots: CgSlot[>..]&, addresses: CgFrameAddress[>..]&,
     labels: i64[>..]&, exits: CgExit[>..]&, results: i64[>..]&, destinations: i64[>..]&, work: i64[>..]&, raw_slots: i64[>..]&, sequences: CgSequence[>..]&,
     constructions: CgConstruction[>..]&, construction_destinations: CgDestination[>..]&, receiving: CgReceiving[>..]&,
@@ -184,11 +184,11 @@ struct CgBody {
     slot_base: i64 = -1, parallel: bool = false, failed: bool = false, no_print: bool = false,
     function: i64 = -1, function_index: i64 = -1, params: i64 = 0, serial: i64 = 0,
     region_live: i64 = 0, region_peak: i64 = 0, acquisitions: i64 = 0, publishes: bool = false, region_mark: i64 = -1, publication_mark: i64 = -1,
-    frame: i64 = -1, frame_bytes: i64 = 0, frame_used: bool = false, effect: i64 = 0, effect_metadata: i64 = -1, done: i64 = -1, frame_free: bool = false,
+    frame: i64 = -1, frame_bytes: i64 = 0, frame_used: bool = false, effect: i64 = 0, effect_metadata: i64 = -1, done: i64 = -1,
     direct_return: bool = false, direct_node: i64 = -1, direct_dest: i64 = -1,
     sroa_return: i64 = 0, sroa_call_node: i64 = -1, sroa_call_base: i64 = -1, sroa_control_node: i64 = -1, sroa_control_base: i64 = -1, sroa_controls: i64[16] = [-1; 16], sroa_control_count: i64 = 0, has_sroa: bool = false,
     // diagnostic_line: a helper's line parameter. at: a located function's
-    // caller's line (mark_located_functions), the host's abort taking a line.
+    // caller's line, the host's abort taking a line.
     diagnostic_line: i64 = -1, at: i64 = -1, heap_mark: i64 = -1, forward_mark: i64 = -1, scratch: bool = false, elements: bool = false, raw_node: i64 = -1, active_node: i64 = -1, active_destination: i64 = -1,
     // The `defer` statements of the blocks being emitted, in registration
     // order (§6.6): an exit emits the bodies above its height, latest first.
@@ -206,14 +206,15 @@ struct CgBody {
     coro_spans: CgYieldSpan[>..] = [],
 }
 struct CgEmitScratch {
-    events: WbEvent[>..]&,
+    region_marks: CgRegionMark[>..]&,
     code: u8[>..]&, body: u8[>..]&, locals: i64[>..]&, addresses: CgFrameAddress[>..]&,
     labels: i64[>..]&, exits: CgExit[>..]&, results: i64[>..]&, destinations: i64[>..]&,
     work: i64[>..]&, raw_slots: i64[>..]&, sequences: CgSequence[>..]&,
     constructions: CgConstruction[>..]&, construction_destinations: CgDestination[>..]&,
     receiving: CgReceiving[>..]&, defers: i64[>..]&, abandons: CgAbandon[>..]&, hoists: CgHoist[>..]&,
     defer_stack: u8[>..]&, lazy_frame_offs: i64[>..]&,
-    reuse: WbReuseScratch,
+    tp0: i32[>..]&, tp1: i32[>..]&, tp2: i32[>..]&, tp3: i32[>..]&, tp4: i32[>..]&,
+    sroa_types: i32[>..]&, sroa_bases: i32[>..]&, hoist_muts: i32[>..]&,
 }
 struct CgReserved { cursor: i64, limit: i64, top: i64 }
 
@@ -466,21 +467,12 @@ inline fn cg_temp_local(f: CgBody&, wasm_type: i64) -> i64 {
     }
     return cg_temp_local_rare(f, wasm_type);
 }
-// An event carries the original byte offset, operand and opcode. Locals in
-// the incoming signature do not take part in slot reuse.
-recursive fn cg_record_slow(f: CgBody&, opcode: i64, operand: i64) {
-    f.events.push(WbEvent { start: wb_code_len(f.code) as i32, operand: operand as i32, opcode: opcode as u8 });
-}
-inline fn cg_record(f: CgBody&, opcode: i64, operand: i64) {
-    if f.record_events { cg_record_slow(f, opcode, operand); }
-}
 inline fn cg_control(f: CgBody&, opcode: i64) {
     if opcode == 0x05 && f.labels.len > 0 {
         let saved = f.labels[f.labels.len - 1];
         f.frame_live_here = (saved & 1) != 0;
         f.region_live_here = (saved & 2) != 0;
     }
-    if opcode != 0x00 && opcode != 0x0f { cg_record(f, opcode, 0); }
     wb_byte(f.code, opcode);
 }
 inline fn cg_save(f: CgBody&, wasm_type: i64) -> i64 {
@@ -920,7 +912,6 @@ inline fn cg_mm_fill<Sink>(out: Sink&) {
     if !cg_mm_tagged { wb_fill(out); } else { wb_op(out, 0x10, cg_mm_fn(MM_FILL)); }
 }
 var cg_type_memos_frozen: bool = false;
-var cg_cur_allow_publications: bool = false;
 // The value type of an address, and of a slice.
 inline fn wa() -> i64 { if cg_wide { return 0x7e; } return 0x7f; }
 inline fn ws() -> i64 { if cg_wide { return 0x7b; } return 0x7e; }
@@ -955,9 +946,6 @@ inline fn wa_bytes() -> i64 { if cg_wide { return 8; } return 4; }
 // element size is checked where it is formed (wG_check_product).
 inline fn wn_limit() -> i64 { if cg_wide { return 4611686018427387903; } return 4294967295; }
 inline fn ww(words: i64) -> i64 { return words * wa_bytes(); }
-// Signed i64.extend of an address-sized number.
-inline fn wa_extend_s(out: u8[>..]&) { if !cg_wide { wb_byte(out, 0xac); } }
-inline fn wa_extend_s(out: WbCode&) { if !cg_wide { wb_byte(out, 0xac); } }
 // i64 to address (i32.wrap_i64), address to i64 (i64.extend_i32_u), and an
 // i32 count to and from an address-sized one: nothing where they are the same.
 inline fn wa_wrap(out: u8[>..]&) { if !cg_wide { wb_byte(out, 0xa7); } }
@@ -990,7 +978,7 @@ fn ws_pack(f: CgBody&) {
     let count = cg_save(f, 0x7e); wb_byte(f.code, 0xfd); wb_u(f.code, 0x12); cg_get(f, count); wb_byte(f.code, 0xfd); wb_u(f.code, 0x1e); wb_byte(f.code, 1);
 }
 fn cg_begin(f: CgBody&, opcode: i64, result: i64) -> i64 {
-    cg_record(f, opcode, 0); wb_pair(f.code, opcode as u8, result as u8);
+    wb_pair(f.code, opcode as u8, result as u8);
     var bits: i64 = 0;
     if f.frame_live_here { bits |= 1; }
     if f.region_live_here { bits |= 2; }
@@ -1017,7 +1005,7 @@ fn cg_branch(p: Program&, f: CgBody&, label: i64, conditional: bool) {
         if (f.labels[at] >> 3) == label {
             var opcode = 0x0c; if conditional { opcode = 0x0d; }
             let depth = f.labels.len - at - 1;
-            cg_record(f, opcode, depth); wb_op(f.code, opcode, depth); return;
+            wb_op(f.code, opcode, depth); return;
         }
     }
     cg_body_fail(p, f, f.function, "wasm: branch target is outside this function");
@@ -1262,9 +1250,6 @@ fn cg_address_const(m: CgModule&, f: CgBody&, address: i64) {
     } else {
         wb_byte(f.code, 0x41); cg_deferred_immediate(m, f, address, CG_ENC_I32);
     }
-}
-fn cg_text(m: CgModule&, f: CgBody&, text: u8[:]) {
-    cg_address_const(m, f, cg_data_reference(m, text)); wb_i32(f.code, text.len); wb_op(f.code, 0x10, CG_WRITE);
 }
 // The line a failed check at node reports, and the one a call at node passes
 // a located callee (upstream CodeGen::LocArgs, CallerLoc): its own, or, on a
@@ -2445,7 +2430,6 @@ recursive fn cg_emit_br_table_dispatch(p: Program&, m: CgModule&, f: CgBody&, lh
         cg_get(f, sel);
         wb_byte(f.code, 0xa7); // i32.wrap_i64
     }
-    cg_record(f, 0x0e, 0);
     wb_byte(f.code, 0x0e);
     wb_u(f.code, span);
     for si in 0..span { wb_u(f.code, f.work[tbl_base + si]); }
@@ -5494,7 +5478,7 @@ fn wB_slice_repoint(f: CgBody&, pointer: i64) {
     wb_i64(f.code, -4294967296); wb_byte(f.code, 0x83); cg_get(f, pointer); wb_byte(f.code, 0xad); wb_byte(f.code, 0x84);
 }
 fn cg_mark_publications(m: CgModule&, f: CgBody&) -> i64 {
-    if !m.regions_enabled || m.omit_publications { return -1; } cg_record(f, 0x23, 11); wb_op(f.code, 0x23, 11); return cg_save(f, wa());
+    if !m.regions_enabled || m.omit_publications { return -1; } wb_op(f.code, 0x23, 11); return cg_save(f, wa());
 }
 fn cg_restore_publications(f: CgBody&, mark: i64) { if mark >= 0 { cg_get(f, mark); wb_op(f.code, 0x24, 11); } }
 fn cg_publish_header(m: CgModule&, f: CgBody&, header: i64, word: i64) {
@@ -5562,7 +5546,7 @@ fn cg_mark_regions(f: CgBody&) -> i64 {
     let slot = cg_save(f, 0x7f);
     let end = wb_code_len(f.code);
     f.code.last_set_local = -1;
-    f.events.push(WbEvent { start: start as i32, operand: end as i32, opcode: 0x23 });
+    f.region_marks.push(CgRegionMark { start: start as i32, end: end as i32 });
     return slot;
 }
 fn cg_restore_regions(f: CgBody&, mark: i64) {
@@ -5572,7 +5556,7 @@ fn cg_restore_regions(f: CgBody&, mark: i64) {
         cg_get(f, mark);
         if cg_mm_active { wb_op(f.code, 0x10, cg_mm_fn(MM_RESTORE)); } else { wb_op(f.code, 0x24, 3); }
         let end = wb_code_len(f.code);
-        f.events.push(WbEvent { start: start as i32, operand: end as i32, opcode: 0x24 });
+        f.region_marks.push(CgRegionMark { start: start as i32, end: end as i32 });
     }
 }
 fn cg_named_result(p: Program&, function: i64, ordinal: i64) -> i64 {
@@ -7221,7 +7205,7 @@ fn cg_mm_emit_bank_decode_body(f: CgBody&, ptr_loc: i64, bank_loc: i64, off_loc:
 recursive fn cg_loop(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     let n: const Node& = p.nodes[node]; let type_id = cg_emit_type(p, node); let result = cg_control_slots(p, f, type_id, node);
     var scratch = -1;
-    if !f.no_print && cg_may_print(p, m, node) { cg_ensure_frame(f); cg_record(f, 0x23, 0); wb_op(f.code, 0x23, 0); scratch = cg_save(f, wa()); }
+    if !f.no_print && cg_may_print(p, m, node) { cg_ensure_frame(f); wb_op(f.code, 0x23, 0); scratch = cg_save(f, wa()); }
     var regions = -1; var publication = -1;
     if m.regions_enabled && cg_may_region(p, m, node) { regions = cg_mark_regions(f); publication = cg_mark_publications(m, f); }
     let hoist_mark = if f.coro_inst >= 0 { f.hoists.len } else { cg_hoist_enter_loop(p, m, f, node) };
@@ -7239,7 +7223,7 @@ recursive fn cg_loop(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
         let done = cg_begin(f, 0x02, 0x40);
         for _ in 0..banks + 2 { cg_begin(f, 0x02, 0x40); }
         cg_get(f, bank_loc);
-        cg_record(f, 0x0e, 0); wb_byte(f.code, 0x0e); wb_u(f.code, banks + 1);
+        wb_byte(f.code, 0x0e); wb_u(f.code, banks + 1);
         for i in 0..banks + 2 { wb_u(f.code, i); }
         let s_tu0 = f.tu0; let s_tu1 = f.tu1; let s_tu2 = f.tu2; let s_tu3 = f.tu3; let s_tu4 = f.tu4; let s_su0 = f.sroa_used;
         let s_fl = f.frame_live_here; let s_rl = f.region_live_here;
@@ -7290,13 +7274,6 @@ recursive fn cg_loop(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     }
     cg_block_into(p, m, f, n.right, TYPE_VOID, -1); f.exits.pop(); cg_branch(p, f, again, false);
     cg_end(f); cg_end(f); if clean_loop { f.clean_loop_depth -= 1; } f.hoists.resize(hoist_mark); cg_control_get(p, f, type_id, result);
-}
-recursive fn cg_replayable(p: Program&, node: i64) -> bool {
-    if node < 0 { return true; } let n: const Node& = p.nodes[node];
-    if n.kind == N_NAME || n.kind == N_INTEGER { return true; }
-    if n.kind == N_MEMBER || n.kind == N_UNARY { return cg_replayable(p, n.left); }
-    if n.kind == N_INDEX { return cg_replayable(p, n.left) && cg_replayable(p, n.right); }
-    return false;
 }
 recursive fn cg_index_effects(p: Program&, node: i64) -> bool {
     if node < 0 { return false; } let n: const Node& = p.nodes[node];
@@ -7632,7 +7609,7 @@ recursive fn cg_for(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
         m.resolver < 0 && iterable.kind == N_NAME && iterable.symbol >= 0 && cg_type_kind(p, p.symbols[iterable.symbol].type_id) == TY_SLICE &&
         (p.symbols[iterable.symbol].flags & (S_MUTABLE | S_GLOBAL | S_CAPTURE | CG_ADDRESS_TAKEN)) == 0);
     var scratch = -1;
-    if !f.no_print && cg_may_print(p, m, n.right) { cg_ensure_frame(f); cg_record(f, 0x23, 0); wb_op(f.code, 0x23, 0); scratch = cg_save(f, wa()); }
+    if !f.no_print && cg_may_print(p, m, n.right) { cg_ensure_frame(f); wb_op(f.code, 0x23, 0); scratch = cg_save(f, wa()); }
     var regions = -1; var publication = -1;
     if m.regions_enabled && cg_may_region(p, m, n.right) { regions = cg_mark_regions(f); publication = cg_mark_publications(m, f); }
     var hoisted_base = -1;
@@ -7657,7 +7634,7 @@ recursive fn cg_for(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
         f.hoists[spec_hi].mm_off_local = off_loc as i32;
         for _ in 0..banks + 2 { cg_begin(f, 0x02, 0x40); }
         cg_get(f, bank_loc);
-        cg_record(f, 0x0e, 0); wb_byte(f.code, 0x0e); wb_u(f.code, banks + 1);
+        wb_byte(f.code, 0x0e); wb_u(f.code, banks + 1);
         for i in 0..banks + 2 { wb_u(f.code, i); }
         let s_tu0 = f.tu0; let s_tu1 = f.tu1; let s_tu2 = f.tu2; let s_tu3 = f.tu3; let s_tu4 = f.tu4; let s_su0 = f.sroa_used;
         let s_fl = f.frame_live_here; let s_rl = f.region_live_here;
@@ -9932,7 +9909,7 @@ recursive fn cg_thread_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64,
 
 fn cg_emit_packet_alloc(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..]&) {
     // goose.packet_alloc(len: i32) -> addr
-    var events: WbEvent[>..] = []; var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = [];
+    var region_marks: CgRegionMark[>..] = []; var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = [];
     var addresses: CgFrameAddress[>..] = []; var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = [];
     var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = [];
     var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = [];
@@ -9940,7 +9917,7 @@ fn cg_emit_packet_alloc(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..
     var defer_stack: u8[>..] = []; var lazy_frame_offs: i64[>..] = [];
     var tp0: i32[>..] = []; var tp1: i32[>..] = []; var tp2: i32[>..] = []; var tp3: i32[>..] = []; var tp4: i32[>..] = [];
     var sroa_types: i32[>..] = []; var sroa_bases: i32[>..] = []; var hoist_muts: i32[>..] = [];
-    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: events, code: WbCode { backing: code }, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, defer_stack: defer_stack, lazy_frame_offs: lazy_frame_offs, tp0: tp0, tp1: tp1, tp2: tp2, tp3: tp3, tp4: tp4, sroa_types: sroa_types, sroa_bases: sroa_bases, hoist_muts: hoist_muts, params: 1, defers: defers, abandons: abandons };
+    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, region_marks: region_marks, code: WbCode { backing: code }, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, defer_stack: defer_stack, lazy_frame_offs: lazy_frame_offs, tp0: tp0, tp1: tp1, tp2: tp2, tp3: tp3, tp4: tp4, sroa_types: sroa_types, sroa_bases: sroa_bases, hoist_muts: hoist_muts, params: 1, defers: defers, abandons: abandons };
     wa_const(f.code, 0); let res = cg_save(f, wa());
     cg_get(f, 0); cg_begin(f, 0x04, 0x40);
     cg_get(f, 0); wa_from_i32(f.code); f.scratch = true; cg_allocate(p, m, f, -1); f.scratch = false; cg_set(f, res);
@@ -9952,7 +9929,7 @@ fn cg_emit_packet_alloc(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..
 
 fn cg_emit_worker_entry(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..]&) {
     // goose.worker(worker_id: i32, packet_ptr: addr, packet_len: i32) -> ()
-    var events: WbEvent[>..] = []; var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = [];
+    var region_marks: CgRegionMark[>..] = []; var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = [];
     var addresses: CgFrameAddress[>..] = []; var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = [];
     var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = [];
     var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = [];
@@ -9960,7 +9937,7 @@ fn cg_emit_worker_entry(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..
     var defer_stack: u8[>..] = []; var lazy_frame_offs: i64[>..] = [];
     var tp0: i32[>..] = []; var tp1: i32[>..] = []; var tp2: i32[>..] = []; var tp3: i32[>..] = []; var tp4: i32[>..] = [];
     var sroa_types: i32[>..] = []; var sroa_bases: i32[>..] = []; var hoist_muts: i32[>..] = [];
-    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: events, code: WbCode { backing: code }, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, defer_stack: defer_stack, lazy_frame_offs: lazy_frame_offs, tp0: tp0, tp1: tp1, tp2: tp2, tp3: tp3, tp4: tp4, sroa_types: sroa_types, sroa_bases: sroa_bases, hoist_muts: hoist_muts, params: 3, function_index: m.worker_region_fn, defers: defers, abandons: abandons };
+    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, region_marks: region_marks, code: WbCode { backing: code }, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, defer_stack: defer_stack, lazy_frame_offs: lazy_frame_offs, tp0: tp0, tp1: tp1, tp2: tp2, tp3: tp3, tp4: tp4, sroa_types: sroa_types, sroa_bases: sroa_bases, hoist_muts: hoist_muts, params: 3, function_index: m.worker_region_fn, defers: defers, abandons: abandons };
     f.frame = cg_local(f, wa());
     let done = cg_begin(f, 0x02, 0x40);
     var globals: bool[>..] = [];
@@ -10040,7 +10017,7 @@ fn cg_emit_worker_entry(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..
     var final_code: u8[>..] = [];
     if worker_frame_bytes > 0 {
         var pre_code: u8[>..] = [];
-        var pre_events: WbEvent[>..] = []; var pre_slots: CgSlot[>..] = [];
+        var pre_region_marks: CgRegionMark[>..] = []; var pre_slots: CgSlot[>..] = [];
         var pre_addrs: CgFrameAddress[>..] = []; var pre_labels: i64[>..] = []; var pre_exits: CgExit[>..] = [];
         var pre_results: i64[>..] = []; var pre_dests: i64[>..] = []; var pre_work: i64[>..] = [];
         var pre_raw: i64[>..] = []; var pre_seqs: CgSequence[>..] = []; var pre_cons: CgConstruction[>..] = [];
@@ -10049,7 +10026,7 @@ fn cg_emit_worker_entry(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..
         var pre_dstack: u8[>..] = []; var pre_loffs: i64[>..] = [];
         var pre_tp0: i32[>..] = []; var pre_tp1: i32[>..] = []; var pre_tp2: i32[>..] = []; var pre_tp3: i32[>..] = []; var pre_tp4: i32[>..] = [];
         var pre_st: i32[>..] = []; var pre_sb: i32[>..] = []; var pre_hm: i32[>..] = [];
-        var pf = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: pre_events, code: WbCode { backing: pre_code }, locals: f.locals, slots: pre_slots, addresses: pre_addrs, labels: pre_labels, exits: pre_exits, results: pre_results, destinations: pre_dests, work: pre_work, raw_slots: pre_raw, sequences: pre_seqs, constructions: pre_cons, construction_destinations: pre_cdests, receiving: pre_recv, hoists: pre_hoists, defer_stack: pre_dstack, lazy_frame_offs: pre_loffs, tp0: pre_tp0, tp1: pre_tp1, tp2: pre_tp2, tp3: pre_tp3, tp4: pre_tp4, sroa_types: pre_st, sroa_bases: pre_sb, hoist_muts: pre_hm, params: 3, defers: pre_defs, abandons: pre_abands };
+        var pf = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, region_marks: pre_region_marks, code: WbCode { backing: pre_code }, locals: f.locals, slots: pre_slots, addresses: pre_addrs, labels: pre_labels, exits: pre_exits, results: pre_results, destinations: pre_dests, work: pre_work, raw_slots: pre_raw, sequences: pre_seqs, constructions: pre_cons, construction_destinations: pre_cdests, receiving: pre_recv, hoists: pre_hoists, defer_stack: pre_dstack, lazy_frame_offs: pre_loffs, tp0: pre_tp0, tp1: pre_tp1, tp2: pre_tp2, tp3: pre_tp3, tp4: pre_tp4, sroa_types: pre_st, sroa_bases: pre_sb, hoist_muts: pre_hm, params: 3, defers: pre_defs, abandons: pre_abands };
         wa_const(pf.code, cg_align(worker_frame_bytes, 8));
         pf.scratch = true; cg_allocate(p, m, pf, -1); pf.scratch = false;
         cg_set(pf, worker_frame);
@@ -10343,14 +10320,6 @@ recursive fn cg_terminal(p: Program&, node: i64) -> bool {
     if cg_diverges(p, node) || n.kind == N_RETURN || n.kind == N_BREAK || n.kind == N_CONTINUE { return true; }
     if n.kind == N_EXPR_STMT { return cg_diverges(p, n.left); }
     if n.kind == N_VARIABLE || n.kind == N_ASSIGN { return cg_diverges(p, n.right); } return false;
-}
-inline fn cg_terminal_fast(p: Program&, node: i64) -> bool {
-    let n: const Node& = p.nodes[node];
-    let k = n.kind;
-    if (n.flags & F_DIVERGES) != 0 || k == N_RETURN || k == N_BREAK || k == N_CONTINUE { return cg_terminal(p, node); }
-    if k == N_EXPR_STMT { return n.left >= 0 && (p.nodes[n.left].flags & F_DIVERGES) != 0 && cg_terminal(p, node); }
-    if k == N_VARIABLE || k == N_ASSIGN { return n.right >= 0 && (p.nodes[n.right].flags & F_DIVERGES) != 0 && cg_terminal(p, node); }
-    return false;
 }
 inline fn cg_terminal_fast_nodes(p: Program&, nodes: const Node[:], node: i64) -> bool {
     let n: const Node& = nodes[node];
@@ -10719,7 +10688,7 @@ recursive fn cg_expr_body(p: Program&, m: CgModule&, f: CgBody&, node: i64, type
                 }
             }
             var scratch = -1;
-            if !f.no_print && cg_may_print(p, m, node) { cg_ensure_frame(f); cg_record(f, 0x23, 0); wb_op(f.code, 0x23, 0); scratch = cg_save(f, wa()); }
+            if !f.no_print && cg_may_print(p, m, node) { cg_ensure_frame(f); wb_op(f.code, 0x23, 0); scratch = cg_save(f, wa()); }
             var regions = -1; var publication = -1;
             if m.regions_enabled && cg_may_region(p, m, node) { regions = cg_mark_regions(f); publication = cg_mark_publications(m, f); }
             let done = cg_begin(f, 0x02, 0x40); f.exits.push(CgExit { label: done, node: node, result: result, type_id: type_id, scratch: scratch, regions: regions, publication: publication, defers: f.defers.len, abandons: f.abandons.len });
@@ -11287,7 +11256,7 @@ recursive fn cg_coro_for(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     var ordinal_binding: i64 = -1;
     if binding >= 0 { ordinal_binding = p.nodes[binding].symbol; }
     var scratch = -1;
-    if !f.no_print && cg_may_print(p, m, n.right) { cg_ensure_frame(f); cg_record(f, 0x23, 0); wb_op(f.code, 0x23, 0); scratch = cg_save(f, wa()); }
+    if !f.no_print && cg_may_print(p, m, n.right) { cg_ensure_frame(f); wb_op(f.code, 0x23, 0); scratch = cg_save(f, wa()); }
     let body_yields = cg_has_yield(f, n.right);
     let blo, bhi = cg_yield_span(f, n.right);
     let done = cg_begin(f, 0x02, 0x40);
@@ -11891,7 +11860,7 @@ fn cg_emit_epilogue(p: Program&, m: CgModule&, f: CgBody&) {
             cg_get(f, f.region_mark); cg_begin(f, 0x04, 0x40);
             cg_get(f, f.region_mark); wb_i32(f.code, 1); wb_byte(f.code, 0x6b);
             if cg_mm_active { wb_op(f.code, 0x10, cg_mm_fn(MM_RESTORE)); }
-            else { cg_record(f, 0x24, 3); wb_op(f.code, 0x24, 3); }
+            else { wb_op(f.code, 0x24, 3); }
             cg_end(f);
         }
     } else {
@@ -11929,17 +11898,6 @@ fn cg_emit_epilogue(p: Program&, m: CgModule&, f: CgBody&) {
         cg_get(f, f.frame); wb_op(f.code, 0x24, 0);
     }
     for result in f.results { cg_get(f, result); } cg_control(f, 0x0b);
-}
-// Move the events from an unchanged byte run. The write cursor can trail
-// the read cursor after a removed parameter use.
-fn cg_copy_events(events: WbEvent[>..]&, read: i64&, write: i64&, end: i64, delta: i64) {
-    while read < events.len {
-        let start = events[read].start as i64;
-        if start >= end { return; }
-        if read != write { events[write] = events[read]; }
-        if delta != 0 { events[write].start = (start + delta) as i32; }
-        read++; write++;
-    }
 }
 fn cg_copy_fixups(fixups: CgFixup[:], read: i64&, write: i64&, end: i64, delta: i64) {
     while read < fixups.len && fixups[read].raw_off < end {
@@ -12029,7 +11987,7 @@ fn cg_emit_function(p: Program&, m: CgModule&, function: i64, function_index: i6
     let slot_base, slot_count = cg_slot_layout(p, m, function, function_index, elements);
     slots.clear(); slots.resize(slot_count, CgSlot {});
     m.batch.parameter_uses_len = 0;
-    if scratch.events.len > 0 { scratch.events.clear(); }
+    if scratch.region_marks.len > 0 { scratch.region_marks.clear(); }
     if scratch.code.len > 0 { scratch.code.clear(); }
     if scratch.locals.len > 0 { scratch.locals.clear(); }
     if scratch.addresses.len > 0 { scratch.addresses.clear(); }
@@ -12048,14 +12006,14 @@ fn cg_emit_function(p: Program&, m: CgModule&, function: i64, function_index: i6
     if scratch.hoists.len > 0 { scratch.hoists.clear(); }
     if scratch.defer_stack.len > 0 { scratch.defer_stack.clear(); }
     if scratch.lazy_frame_offs.len > 0 { scratch.lazy_frame_offs.clear(); }
-    if scratch.reuse.ends.len > 0 { scratch.reuse.ends.clear(); }
-    if scratch.reuse.undo.len > 0 { scratch.reuse.undo.clear(); }
-    if scratch.reuse.covers.len > 0 { scratch.reuse.covers.clear(); }
-    if scratch.reuse.active_loops.len > 0 { scratch.reuse.active_loops.clear(); }
-    if scratch.reuse.head.len > 0 { scratch.reuse.head.clear(); }
-    if scratch.reuse.pairs.len > 0 { scratch.reuse.pairs.clear(); }
-    if scratch.reuse.bmin.len > 0 { scratch.reuse.bmin.clear(); }
-    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: scratch.events, code: WbCode { backing: scratch.code }, locals: scratch.locals, slots: slots, addresses: scratch.addresses, labels: scratch.labels, exits: scratch.exits, results: scratch.results, destinations: scratch.destinations, work: scratch.work, raw_slots: scratch.raw_slots, sequences: scratch.sequences, constructions: scratch.constructions, construction_destinations: scratch.construction_destinations, receiving: scratch.receiving, hoists: scratch.hoists, defer_stack: scratch.defer_stack, lazy_frame_offs: scratch.lazy_frame_offs, tp0: scratch.reuse.ends, tp1: scratch.reuse.undo, tp2: scratch.reuse.covers, tp3: scratch.reuse.active_loops, tp4: scratch.reuse.head, sroa_types: scratch.reuse.pairs, sroa_bases: scratch.reuse.bmin, hoist_muts: scratch.reuse.loop_end, slot_base: slot_base, parallel: m.batch.active, function: function, function_index: function_index, elements: elements, defers: scratch.defers, abandons: scratch.abandons };
+    if scratch.tp0.len > 0 { scratch.tp0.clear(); }
+    if scratch.tp1.len > 0 { scratch.tp1.clear(); }
+    if scratch.tp2.len > 0 { scratch.tp2.clear(); }
+    if scratch.tp3.len > 0 { scratch.tp3.clear(); }
+    if scratch.tp4.len > 0 { scratch.tp4.clear(); }
+    if scratch.sroa_types.len > 0 { scratch.sroa_types.clear(); }
+    if scratch.sroa_bases.len > 0 { scratch.sroa_bases.clear(); }
+    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, region_marks: scratch.region_marks, code: WbCode { backing: scratch.code }, locals: scratch.locals, slots: slots, addresses: scratch.addresses, labels: scratch.labels, exits: scratch.exits, results: scratch.results, destinations: scratch.destinations, work: scratch.work, raw_slots: scratch.raw_slots, sequences: scratch.sequences, constructions: scratch.constructions, construction_destinations: scratch.construction_destinations, receiving: scratch.receiving, hoists: scratch.hoists, defer_stack: scratch.defer_stack, lazy_frame_offs: scratch.lazy_frame_offs, tp0: scratch.tp0, tp1: scratch.tp1, tp2: scratch.tp2, tp3: scratch.tp3, tp4: scratch.tp4, sroa_types: scratch.sroa_types, sroa_bases: scratch.sroa_bases, hoist_muts: scratch.hoist_muts, slot_base: slot_base, parallel: m.batch.active, function: function, function_index: function_index, elements: elements, defers: scratch.defers, abandons: scratch.abandons };
     if function >= 0 && function_index >= 0 && function_index < m.functions.len && m.functions[function_index].node == function {
         f.no_print = m.functions[function_index].no_print;
     }
@@ -12148,7 +12106,7 @@ fn cg_finish_body(p: Program&, m: CgModule&, f: CgBody&, scratch: CgEmitScratch&
     // Emit the reservation only after that size has become final.
     scratch.body.clear();
     var splice_off = f.frame_splice_off;
-    let strip_g3 = m.regions_enabled && f.acquisitions == 0 && scratch.events.len > 0;
+    let strip_g3 = m.regions_enabled && f.acquisitions == 0 && scratch.region_marks.len > 0;
     if m.batch.parameter_uses_len == 0 && !(f.defer_prelude && f.frame_spliced && splice_off > 2) {
         let body_len = scratch.code.len;
         let body_fixup_count = m.batch.fixups_len;
@@ -12162,7 +12120,6 @@ fn cg_finish_body(p: Program&, m: CgModule&, f: CgBody&, scratch: CgEmitScratch&
         if prelude_bytes > 0 {
             scratch.body.append(scratch.code[body_len..]);
         }
-        let body_dst0 = scratch.body.len;
         if !strip_g3 {
             if prelude_bytes > 0 {
                 if m.batch.fixups_len > 0 {
@@ -12181,8 +12138,8 @@ fn cg_finish_body(p: Program&, m: CgModule&, f: CgBody&, scratch: CgEmitScratch&
             return;
         }
         var r = 0; var f_idx = 0;
-        for ev in scratch.events {
-            let st: i64 = ev.start; let en: i64 = ev.operand;
+        for mark in scratch.region_marks {
+            let st: i64 = mark.start; let en: i64 = mark.end;
             if st < r || en > body_len || en < st { continue; }
             let run = st - r;
             if run > 0 {
@@ -12214,7 +12171,7 @@ fn cg_finish_body(p: Program&, m: CgModule&, f: CgBody&, scratch: CgEmitScratch&
         return;
     }
     var cursor = 0;
-    var event_read = 0; var event_write = 0; var parameter_edits = false;
+    var mark_read = 0; var mark_write = 0; var parameter_edits = false;
     var fixup_read = 0; var fixup_write = 0;
     for pi in 0..m.batch.parameter_uses_len {
         let use = m.batch.parameter_uses[pi];
@@ -12223,14 +12180,14 @@ fn cg_finish_body(p: Program&, m: CgModule&, f: CgBody&, scratch: CgEmitScratch&
         parameter_edits = true;
         if strip_g3 {
             let delta = scratch.body.len - cursor;
-            while event_read < scratch.events.len && (scratch.events[event_read].start) < use.start {
-                var ev = scratch.events[event_read];
-                ev.start = ((ev.start) + delta) as i32;
-                ev.operand = ((ev.operand) + delta) as i32;
-                scratch.events[event_write] = ev;
-                event_read++; event_write++;
+            while mark_read < scratch.region_marks.len && scratch.region_marks[mark_read].start < use.start {
+                var mark = scratch.region_marks[mark_read];
+                mark.start = (mark.start + delta) as i32;
+                mark.end = (mark.end + delta) as i32;
+                scratch.region_marks[mark_write] = mark;
+                mark_read++; mark_write++;
             }
-            while event_read < scratch.events.len && (scratch.events[event_read].start) < use.end { event_read++; }
+            while mark_read < scratch.region_marks.len && scratch.region_marks[mark_read].start < use.end { mark_read++; }
         }
         if fixup_read < m.batch.fixups_len {
             cg_copy_fixups(m.batch.fixups[..m.batch.fixups_len], fixup_read, fixup_write, use.start, scratch.body.len - cursor);
@@ -12238,7 +12195,7 @@ fn cg_finish_body(p: Program&, m: CgModule&, f: CgBody&, scratch: CgEmitScratch&
         }
         scratch.body.append(scratch.code[cursor..use.start]);
         let before_rep = scratch.body.len;
-        // The replacement accesses an incoming parameter and needs no event.
+        // The replacement accesses an incoming parameter and needs no region mark.
         if !use.initial { wb_op(scratch.body, 0x20, slot.incoming); }
         if f.frame_spliced && use.end <= f.frame_splice_off {
             splice_off += (scratch.body.len - before_rep) - (use.end - use.start);
@@ -12247,25 +12204,25 @@ fn cg_finish_body(p: Program&, m: CgModule&, f: CgBody&, scratch: CgEmitScratch&
     }
     if parameter_edits && strip_g3 {
         let delta = scratch.body.len - cursor;
-        while event_read < scratch.events.len {
-            var ev = scratch.events[event_read];
-            ev.start = ((ev.start) + delta) as i32;
-            ev.operand = ((ev.operand) + delta) as i32;
-            scratch.events[event_write] = ev;
-            event_read++; event_write++;
+        while mark_read < scratch.region_marks.len {
+            var mark = scratch.region_marks[mark_read];
+            mark.start = (mark.start + delta) as i32;
+            mark.end = (mark.end + delta) as i32;
+            scratch.region_marks[mark_write] = mark;
+            mark_read++; mark_write++;
         }
-        scratch.events.resize(event_write);
+        scratch.region_marks.resize(mark_write);
     }
     if parameter_edits && m.batch.fixups_len > 0 {
         cg_copy_fixups(m.batch.fixups[..m.batch.fixups_len], fixup_read, fixup_write, scratch.code.len, scratch.body.len - cursor);
         m.batch.fixups_len = fixup_write;
     }
     scratch.body.append(scratch.code[cursor..]);
-    if strip_g3 && scratch.events.len > 0 {
+    if strip_g3 && scratch.region_marks.len > 0 {
         var w = 0; var r = 0; var f_idx = 0;
         let orig_splice = splice_off;
-        for ev in scratch.events {
-            let st = ev.start as i64; let en = ev.operand as i64;
+        for mark in scratch.region_marks {
+            let st = mark.start as i64; let en = mark.end as i64;
             if st < r || en > scratch.body.len || en < st { continue; }
             let run = st - r;
             if run > 0 {
@@ -13166,7 +13123,7 @@ fn cg_emit_frame_alloc(p: Program&, m: CgModule&, f: CgBody&) {
     cg_get(f, old);
 }
 fn cg_emit_helper(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..]&, kind: i64, checked: bool = false, arg: i64 = 0) {
-    var events: WbEvent[>..] = []; var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = [];
+    var region_marks: CgRegionMark[>..] = []; var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = [];
     var addresses: CgFrameAddress[>..] = []; var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = [];
     var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = [];
     var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = [];
@@ -13185,7 +13142,7 @@ fn cg_emit_helper(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..]&, ki
         else if arg == m.extend_memory || arg == m.empty_region || arg == m.owner_view || arg == m.frame_alloc { params = 2; diag = 1; }
         else { diag = 3; }
     }
-    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: events, code: WbCode { backing: code }, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, defer_stack: defer_stack, lazy_frame_offs: lazy_frame_offs, tp0: tp0, tp1: tp1, tp2: tp2, tp3: tp3, tp4: tp4, sroa_types: sroa_types, sroa_bases: sroa_bases, hoist_muts: hoist_muts, params: params, diagnostic_line: diag, defers: defers, abandons: abandons };
+    var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, region_marks: region_marks, code: WbCode { backing: code }, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, defer_stack: defer_stack, lazy_frame_offs: lazy_frame_offs, tp0: tp0, tp1: tp1, tp2: tp2, tp3: tp3, tp4: tp4, sroa_types: sroa_types, sroa_bases: sroa_bases, hoist_muts: hoist_muts, params: params, diagnostic_line: diag, defers: defers, abandons: abandons };
     if kind == 0 { if checked { cg_emit_spc_push_body(p, m, f); } else { cg_emit_pool_state_body(p, m, f); } }
     else if kind == 1 { cg_sp_body_newnode(p, m, f, checked); }
     else if kind == 2 { cg_sp_body_fix(p, m, f, checked); }
@@ -16960,19 +16917,14 @@ fn cg_append_parallel_bodies(p: Program&, m: CgModule&, offsets: const i64[:], b
 
 fn cg_emit_batch_bodies(p: Program&, m: CgModule&, buckets: WasmBatchOut[:], begin: i64, end: i64, watch_cache: CgWatchWasmView&? = null) {
     var slots: CgSlot[>..] = [];
-    var sc_events: WbEvent[>..] = []; var sc_code: u8[>..] = []; var sc_body: u8[>..] = []; var sc_locals: i64[>..] = [];
+    var sc_region_marks: CgRegionMark[>..] = []; var sc_code: u8[>..] = []; var sc_body: u8[>..] = []; var sc_locals: i64[>..] = [];
     var sc_addresses: CgFrameAddress[>..] = []; var sc_labels: i64[>..] = []; var sc_exits: CgExit[>..] = [];
     var sc_results: i64[>..] = []; var sc_destinations: i64[>..] = []; var sc_work: i64[>..] = []; var sc_raw_slots: i64[>..] = [];
     var sc_sequences: CgSequence[>..] = []; var sc_constructions: CgConstruction[>..] = [];
     var sc_construction_destinations: CgDestination[>..] = []; var sc_receiving: CgReceiving[>..] = []; var sc_defers: i64[>..] = []; var sc_abandons: CgAbandon[>..] = []; var sc_hoists: CgHoist[>..] = [];
     var sc_defer_stack: u8[>..] = []; var sc_lazy_frame_offs: i64[>..] = [];
-    var rw_locals: WbLocal[>..] = [];
-    var rw_loop_end: i32[>..] = [];
-    var rw_frames: WbFrame[>..] = []; var rw_undo: i32[>..] = []; var rw_covers: i32[>..] = []; var rw_active_loops: i32[>..] = [];
-    var rw_head: i32[>..] = []; var rw_kinds: i64[>..] = [];
-    var rw_ends: i32[>..] = [];
-    var rw_pairs: i32[>..] = []; var rw_bmin: i32[>..] = [];
-    var rw_epoch: i32 = 1;
+    var sc_tp0: i32[>..] = []; var sc_tp1: i32[>..] = []; var sc_tp2: i32[>..] = []; var sc_tp3: i32[>..] = []; var sc_tp4: i32[>..] = [];
+    var sc_sroa_types: i32[>..] = []; var sc_sroa_bases: i32[>..] = []; var sc_hoist_muts: i32[>..] = [];
     let wc = watch_cache;
     for b in begin..end {
         let bucket: WasmBatchOut& = buckets[b];
@@ -16992,27 +16944,23 @@ fn cg_emit_batch_bodies(p: Program&, m: CgModule&, buckets: WasmBatchOut[:], beg
             }
             let slot_base, slot_count = cg_slot_layout(p, m, item.node, index, item.elements);
             slots.clear(); slots.resize(slot_count, CgSlot {});
-            sc_events.clear(); sc_code.clear(); sc_locals.clear(); sc_addresses.clear();
+            sc_region_marks.clear(); sc_code.clear(); sc_locals.clear(); sc_addresses.clear();
             sc_labels.clear(); sc_exits.clear(); sc_results.clear(); sc_destinations.clear();
             sc_work.clear(); sc_raw_slots.clear(); sc_sequences.clear();
             sc_constructions.clear(); sc_construction_destinations.clear(); sc_receiving.clear(); sc_defers.clear(); sc_abandons.clear(); sc_hoists.clear(); sc_defer_stack.clear(); sc_lazy_frame_offs.clear();
-            rw_ends.clear(); rw_undo.clear(); rw_covers.clear(); rw_active_loops.clear(); rw_head.clear();
-            rw_pairs.clear(); rw_bmin.clear();
+            sc_tp0.clear(); sc_tp1.clear(); sc_tp2.clear(); sc_tp3.clear(); sc_tp4.clear();
+            sc_sroa_types.clear(); sc_sroa_bases.clear();
             var emit_scratch = CgEmitScratch {
-                events: sc_events, code: sc_code, body: sc_body, locals: sc_locals, addresses: sc_addresses,
+                region_marks: sc_region_marks, code: sc_code, body: sc_body, locals: sc_locals, addresses: sc_addresses,
                 labels: sc_labels, exits: sc_exits, results: sc_results, destinations: sc_destinations,
                 work: sc_work, raw_slots: sc_raw_slots, sequences: sc_sequences,
                 constructions: sc_constructions, construction_destinations: sc_construction_destinations,
                 receiving: sc_receiving, defers: sc_defers, abandons: sc_abandons, hoists: sc_hoists,
                 defer_stack: sc_defer_stack, lazy_frame_offs: sc_lazy_frame_offs,
-                reuse: WbReuseScratch {
-                    locals: rw_locals,
-                    loop_end: rw_loop_end, frames: rw_frames, undo: rw_undo, covers: rw_covers, active_loops: rw_active_loops,
-                    head: rw_head, kinds: rw_kinds, ends: rw_ends, pairs: rw_pairs, bmin: rw_bmin,
-                    epoch: rw_epoch,
-                },
+                tp0: sc_tp0, tp1: sc_tp1, tp2: sc_tp2, tp3: sc_tp3, tp4: sc_tp4,
+                sroa_types: sc_sroa_types, sroa_bases: sc_sroa_bases, hoist_muts: sc_hoist_muts,
             };
-            var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, events: emit_scratch.events, code: WbCode { backing: sc_code }, locals: emit_scratch.locals, slots: slots, addresses: emit_scratch.addresses, labels: emit_scratch.labels, exits: emit_scratch.exits, results: emit_scratch.results, destinations: emit_scratch.destinations, work: emit_scratch.work, raw_slots: emit_scratch.raw_slots, sequences: emit_scratch.sequences, constructions: emit_scratch.constructions, construction_destinations: emit_scratch.construction_destinations, receiving: emit_scratch.receiving, hoists: emit_scratch.hoists, defer_stack: emit_scratch.defer_stack, lazy_frame_offs: emit_scratch.lazy_frame_offs, tp0: rw_ends, tp1: rw_undo, tp2: rw_covers, tp3: rw_active_loops, tp4: rw_head, sroa_types: rw_pairs, sroa_bases: rw_bmin, hoist_muts: rw_loop_end, slot_base: slot_base, parallel: true, no_print: item.no_print, function: item.node, function_index: index, elements: item.elements, defers: emit_scratch.defers, abandons: emit_scratch.abandons };
+            var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, region_marks: emit_scratch.region_marks, code: WbCode { backing: sc_code }, locals: emit_scratch.locals, slots: slots, addresses: emit_scratch.addresses, labels: emit_scratch.labels, exits: emit_scratch.exits, results: emit_scratch.results, destinations: emit_scratch.destinations, work: emit_scratch.work, raw_slots: emit_scratch.raw_slots, sequences: emit_scratch.sequences, constructions: emit_scratch.constructions, construction_destinations: emit_scratch.construction_destinations, receiving: emit_scratch.receiving, hoists: emit_scratch.hoists, defer_stack: emit_scratch.defer_stack, lazy_frame_offs: emit_scratch.lazy_frame_offs, tp0: sc_tp0, tp1: sc_tp1, tp2: sc_tp2, tp3: sc_tp3, tp4: sc_tp4, sroa_types: sc_sroa_types, sroa_bases: sc_sroa_bases, hoist_muts: sc_hoist_muts, slot_base: slot_base, parallel: true, no_print: item.no_print, function: item.node, function_index: index, elements: item.elements, defers: emit_scratch.defers, abandons: emit_scratch.abandons };
             cg_prepare_function(p, m, f, item.node);
             f.done = cg_begin(f, 0x02, 0x40);
             if !f.failed { cg_parameter_copies(p, m, f); }
@@ -17027,7 +16975,6 @@ fn cg_emit_batch_bodies(p: Program&, m: CgModule&, buckets: WasmBatchOut[:], beg
                 cg_end(f); cg_emit_epilogue(p, m, f);
                 if !f.failed { cg_finish_body(p, m, f, emit_scratch); }
             }
-            rw_epoch = emit_scratch.reuse.epoch;
             m.batch.failed = f.failed; m.batch.publishes = f.publishes; m.batch.region_own = f.region_peak;
             cg_save_wasm_body(m.batch, bucket, i, cursor, sc_body);
         }
@@ -17036,30 +16983,23 @@ fn cg_emit_batch_bodies(p: Program&, m: CgModule&, buckets: WasmBatchOut[:], beg
 
 fn cg_emit_user_bodies(p: Program&, m: CgModule&, bodies: u8[>..]&, buckets: WasmBatchOut[:], packed: bool = false) {
     var slots: CgSlot[>..] = [];
-    var sc_events: WbEvent[>..] = []; var sc_code: u8[>..] = []; var sc_body: u8[>..] = []; var sc_locals: i64[>..] = [];
+    var sc_region_marks: CgRegionMark[>..] = []; var sc_code: u8[>..] = []; var sc_body: u8[>..] = []; var sc_locals: i64[>..] = [];
     var sc_addresses: CgFrameAddress[>..] = []; var sc_labels: i64[>..] = []; var sc_exits: CgExit[>..] = [];
     var sc_results: i64[>..] = []; var sc_destinations: i64[>..] = []; var sc_work: i64[>..] = []; var sc_raw_slots: i64[>..] = [];
     var sc_sequences: CgSequence[>..] = []; var sc_constructions: CgConstruction[>..] = [];
     var sc_construction_destinations: CgDestination[>..] = []; var sc_receiving: CgReceiving[>..] = []; var sc_defers: i64[>..] = []; var sc_abandons: CgAbandon[>..] = []; var sc_hoists: CgHoist[>..] = [];
     var sc_defer_stack: u8[>..] = []; var sc_lazy_frame_offs: i64[>..] = [];
-    var rw_locals: WbLocal[>..] = [];
-    var rw_loop_end: i32[>..] = [];
-    var rw_frames: WbFrame[>..] = []; var rw_undo: i32[>..] = []; var rw_covers: i32[>..] = []; var rw_active_loops: i32[>..] = [];
-    var rw_head: i32[>..] = []; var rw_kinds: i64[>..] = [];
-    var rw_ends: i32[>..] = [];
-    var rw_pairs: i32[>..] = []; var rw_bmin: i32[>..] = [];
+    var sc_tp0: i32[>..] = []; var sc_tp1: i32[>..] = []; var sc_tp2: i32[>..] = []; var sc_tp3: i32[>..] = []; var sc_tp4: i32[>..] = [];
+    var sc_sroa_types: i32[>..] = []; var sc_sroa_bases: i32[>..] = []; var sc_hoist_muts: i32[>..] = [];
     var emit_scratch = CgEmitScratch {
-        events: sc_events, code: sc_code, body: sc_body, locals: sc_locals, addresses: sc_addresses,
+        region_marks: sc_region_marks, code: sc_code, body: sc_body, locals: sc_locals, addresses: sc_addresses,
         labels: sc_labels, exits: sc_exits, results: sc_results, destinations: sc_destinations,
         work: sc_work, raw_slots: sc_raw_slots, sequences: sc_sequences,
         constructions: sc_constructions, construction_destinations: sc_construction_destinations,
         receiving: sc_receiving, defers: sc_defers, abandons: sc_abandons, hoists: sc_hoists,
         defer_stack: sc_defer_stack, lazy_frame_offs: sc_lazy_frame_offs,
-        reuse: WbReuseScratch {
-            locals: rw_locals,
-            loop_end: rw_loop_end, frames: rw_frames, undo: rw_undo, covers: rw_covers, active_loops: rw_active_loops,
-            head: rw_head, kinds: rw_kinds, ends: rw_ends, pairs: rw_pairs, bmin: rw_bmin,
-        },
+        tp0: sc_tp0, tp1: sc_tp1, tp2: sc_tp2, tp3: sc_tp3, tp4: sc_tp4,
+        sroa_types: sc_sroa_types, sroa_bases: sc_sroa_bases, hoist_muts: sc_hoist_muts,
     };
     let body: u8[>..]& = emit_scratch.body;
     if !packed && buckets.len == 0 {
@@ -17378,8 +17318,7 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
             thread_workers: thread_workers,
             stack_limit: (p.maximum_pages * 65536 / 2) & -8 };
         defer { cg_types.clear(); cg_mm_active = false; cg_mm_flat = false; cg_mm_tagged = false; cg_mm_base = -1; cg_mm_known_banks = -1; cg_mm_overflow = false; }
-        cg_cur_allow_publications = allow_publications;
-        cg_collect(p, m, allow_publications, mm_known_banks, mm_known_overflow); if p.diagnostics.len > 0 { opt_deferred_clear(); return; }
+        cg_collect(p, m, allow_publications, mm_known_banks, mm_known_overflow); if p.diagnostics.len > 0 { return; }
         let use_parallel_emit = (p.jobs > 1 && m.functions.len >= 64) || (cg_ws_want_capture && p.jobs >= 1 && m.functions.len >= 1);
         if use_parallel_emit { cg_compute_header_pure(p, m); }
         var body_count = m.functions.len + m.thunk_count + 1; if m.resolver >= 0 { body_count += 2; } if m.copy_both_helper >= 0 { body_count += 3; } if m.resolve_slice_helper >= 0 { body_count += 1; } if m.header_helper >= 0 { body_count++; } if m.prefix_helper >= 0 { body_count++; }
@@ -17388,7 +17327,6 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
         if m.mm_base >= 0 { body_count += cg_mm_helper_count(); }
         m.late_base = m.imports.len + body_count;
         if use_parallel_emit {
-            if opt_deferred_active { opt_finish_deferred_bounds_serial(p); }
             if cg_emit_parallel(p, m, out, body_count, ws_store) && !retried_cache {
                 retried_cache = true;
                 p.diagnostics.clear();
@@ -18669,30 +18607,24 @@ fn cg_ws_splice_emit_bodies(p: Program&, store: const CgWsModuleStore&, edited_i
     // Emit ONLY edited functions + patch line-shifted unchanged functions in sid!
     if ok {
         var slots: CgSlot[>..] = [];
-        var sc_events: WbEvent[>..] = []; var sc_code: u8[>..] = []; var sc_body: u8[>..] = []; var sc_locals: i64[>..] = [];
+        var sc_region_marks: CgRegionMark[>..] = []; var sc_code: u8[>..] = []; var sc_body: u8[>..] = []; var sc_locals: i64[>..] = [];
         var sc_addresses: CgFrameAddress[>..] = []; var sc_labels: i64[>..] = []; var sc_exits: CgExit[>..] = [];
         var sc_results: i64[>..] = []; var sc_destinations: i64[>..] = []; var sc_work: i64[>..] = []; var sc_raw_slots: i64[>..] = [];
         var sc_sequences: CgSequence[>..] = []; var sc_constructions: CgConstruction[>..] = [];
         var sc_construction_destinations: CgDestination[>..] = []; var sc_receiving: CgReceiving[>..] = [];
         var sc_defers: i64[>..] = []; var sc_abandons: CgAbandon[>..] = []; var sc_hoists: CgHoist[>..] = [];
         var sc_defer_stack: u8[>..] = []; var sc_lazy_frame_offs: i64[>..] = [];
-        var rw_locals: WbLocal[>..] = [];
-        var rw_loop_end: i32[>..] = []; var rw_frames: WbFrame[>..] = []; var rw_undo: i32[>..] = [];
-        var rw_covers: i32[>..] = []; var rw_active_loops: i32[>..] = []; var rw_head: i32[>..] = [];
-        var rw_kinds: i64[>..] = []; var rw_ends: i32[>..] = [];
-        var rw_pairs: i32[>..] = []; var rw_bmin: i32[>..] = [];
+        var sc_tp0: i32[>..] = []; var sc_tp1: i32[>..] = []; var sc_tp2: i32[>..] = []; var sc_tp3: i32[>..] = []; var sc_tp4: i32[>..] = [];
+        var sc_sroa_types: i32[>..] = []; var sc_sroa_bases: i32[>..] = []; var sc_hoist_muts: i32[>..] = [];
         var emit_scratch = CgEmitScratch {
-            events: sc_events, code: sc_code, body: sc_body, locals: sc_locals, addresses: sc_addresses,
+            region_marks: sc_region_marks, code: sc_code, body: sc_body, locals: sc_locals, addresses: sc_addresses,
             labels: sc_labels, exits: sc_exits, results: sc_results, destinations: sc_destinations,
             work: sc_work, raw_slots: sc_raw_slots, sequences: sc_sequences,
             constructions: sc_constructions, construction_destinations: sc_construction_destinations,
             receiving: sc_receiving, defers: sc_defers, abandons: sc_abandons, hoists: sc_hoists,
             defer_stack: sc_defer_stack, lazy_frame_offs: sc_lazy_frame_offs,
-            reuse: WbReuseScratch {
-                locals: rw_locals,
-                loop_end: rw_loop_end, frames: rw_frames, undo: rw_undo, covers: rw_covers, active_loops: rw_active_loops,
-                head: rw_head, kinds: rw_kinds, ends: rw_ends, pairs: rw_pairs, bmin: rw_bmin,
-            },
+            tp0: sc_tp0, tp1: sc_tp1, tp2: sc_tp2, tp3: sc_tp3, tp4: sc_tp4,
+            sroa_types: sc_sroa_types, sroa_bases: sc_sroa_bases, hoist_muts: sc_hoist_muts,
         };
         var resolved: i64[>..] = [];
         var new_res: i64[>..] = [];
