@@ -1731,6 +1731,7 @@ fn cg_slot_frame_offset(p: Program&, f: CgBody&, symbol: i64) -> i64 {
 fn cg_symbol_address(p: Program&, m: CgModule&, f: CgBody&, symbol: i64, node: i64) {
     if symbol < 0 || symbol >= p.symbols.len { cg_body_fail(p, f, node, "wasm: unresolved storage symbol"); return; }
     if (p.symbols[symbol].flags & S_GLOBAL) != 0 {
+        if m.global_regions[symbol] <= -2 { cg_body_fail(p, f, node, "wasm: a view of a word array can only be indexed"); return; }
         if symbol >= m.globals.len || m.globals[symbol] < 0 { cg_body_fail(p, f, node, "wasm: global storage was not assigned"); return; }
         wa_const(f.code, m.globals[symbol]); return;
     }
@@ -1842,6 +1843,13 @@ fn cg_sparse_stride(p: Program&) -> i64 {
 fn cg_stack_committed(p: Program&, m: CgModule&) -> bool {
     return cg_sparse_stacks && cg_wide && m.regions_enabled && !m.has_threads && cg_sparse_stride(p) >= CG_FIXED_STRIDE;
 }
+// Where a region starts in that layout. A word array with views has region 0
+// before the others, below 2 GiB, so that base + 4 * index + field is one
+// address of an instruction on most processors.
+fn cg_region_base(p: Program&, region: i64) -> i64 {
+    if region == 0 && p.wasm_word_views { return p.sparse_words; }
+    return (region + p.sparse_start) * cg_sparse_stride(p);
+}
 fn cg_fixed_base(p: Program&, m: CgModule&, node: i64) -> i64 {
     if !cg_sparse_stacks || !cg_wide || !m.regions_enabled || !m.ordinary_owners || m.has_threads || cg_region_stats ||
        p.optimization < 2 || cg_sparse_stride(p) < CG_FIXED_STRIDE { return -1; }
@@ -1849,7 +1857,65 @@ fn cg_fixed_base(p: Program&, m: CgModule&, node: i64) -> i64 {
     if n.kind != N_NAME || n.symbol < 0 || n.symbol >= m.global_regions.len || (p.symbols[n.symbol].flags & S_GLOBAL) == 0 { return -1; }
     let id = p.symbols[n.symbol].type_id;
     if id != n.type_id || cg_type_kind(p, id) != TY_ARRAY || p.types[id].array_kind != A_GROW || m.global_regions[n.symbol] < 0 { return -1; }
-    return (m.global_regions[n.symbol] + p.sparse_start) * cg_sparse_stride(p);
+    return cg_region_base(p, m.global_regions[n.symbol]);
+}
+// --wasm-word-views: a global array named X_in_Y holds no data. X_in_Y[i] is
+// the value that starts at word i of the global u32[>..] array Y, so one array
+// can hold values of many types. global_regions has -2 - the symbol of Y.
+fn cg_word_view(p: Program&, m: CgModule&, node: i64) -> i64 {
+    if !p.wasm_word_views { return -1; }
+    let n: const Node& = p.nodes[node];
+    if n.kind != N_NAME || n.symbol < 0 || n.symbol >= m.global_regions.len || (p.symbols[n.symbol].flags & S_GLOBAL) == 0 { return -1; }
+    return max(-2 - m.global_regions[n.symbol], -1);
+}
+fn cg_word_view_address(p: Program&, m: CgModule&, f: CgBody&, node: i64, words: i64) {
+    let index = p.nodes[node].right; let base = cg_region_base(p, m.global_regions[words]);
+    let at: const Node& = p.nodes[index];
+    if (p.nodes[node].flags & F_BOUNDS_PROVEN) != 0 {
+        if at.kind == N_INTEGER && at.integer >= 0 { wa_const(f.code, base + at.integer * 4); return; }
+        cg_to(p, m, f, index, TYPE_U64); cg_scale_index(f, 4); wa_add(f.code, base); return;
+    }
+    cg_to(p, m, f, index, TYPE_U64); let i = cg_save(f, 0x7e);
+    cg_get(f, i); wa_const(f.code, m.globals[words]); wa_load(f.code, 8);
+    cg_check_bounds(p, m, f, node);
+    cg_get(f, i); cg_scale_index(f, 4); wa_add(f.code, base);
+}
+// Whether growing an array leaves zeros in the new part: a word array never
+// shrinks, and new memory is zero.
+fn cg_grows_zeroed(p: Program&, m: CgModule&, array: i64, fill: i64) -> bool {
+    if !p.wasm_word_views || p.nodes[fill].kind != N_INTEGER || p.nodes[fill].integer != 0 || p.nodes[array].kind != N_NAME { return false; }
+    for symbol in m.global_symbols { if m.global_regions[symbol] == -2 - p.nodes[array].symbol { return true; } }
+    return false;
+}
+// Find the arrays that view another one.
+fn cg_word_views(p: Program&, m: CgModule&) {
+    if !p.wasm_word_views { return; }
+    if !cg_sparse_stacks || !cg_wide || cg_region_stats || p.optimization < 2 || cg_sparse_stride(p) < CG_FIXED_STRIDE {
+        cg_fail(p, -1, "--wasm-word-views needs -O2, --wasm-memory64, --wasm-sparse-stacks and a --wasm-stack-reserve of at least 256M"); return;
+    }
+    var words: i64 = -1;
+    for i in m.global_symbols {
+        let id = p.symbols[i].type_id;
+        if m.global_regions[i] < 0 || cg_type_kind(p, id) != TY_ARRAY || p.types[id].array_kind != A_GROW || p.types[id].element != TYPE_U32 { continue; }
+        let target = token_text(p, p.nodes[p.symbols[i].node].token);
+        for j in m.global_symbols {
+            let view = p.symbols[j].type_id;
+            if m.global_regions[j] < 0 || cg_type_kind(p, view) != TY_ARRAY || p.types[view].array_kind != A_GROW { continue; }
+            let name = token_text(p, p.nodes[p.symbols[j].node].token); let at = name.len - target.len - 4;
+            if at > 0 && name[at..at + 4] == "_in_" && name[at + 4..] == target {
+                m.global_regions[j] = -2 - i;
+                if words < 0 { words = i; }
+            }
+        }
+    }
+    if words < 0 { return; }
+    // Views need no region.
+    m.global_region_count = 1;
+    for i in m.global_symbols {
+        if m.global_regions[i] < 0 || i == words { continue; }
+        m.global_regions[i] = m.global_region_count; m.global_region_count += cg_region_width(p, p.symbols[i].type_id);
+    }
+    m.global_regions[words] = 0;
 }
 fn cg_index_simple_local(p: Program&, f: CgBody&, expr: i64) -> i64 {
     let r: const Node& = p.nodes[expr];
@@ -1880,6 +1946,8 @@ recursive fn cg_address(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
         cg_field_place(p, m, f, object_type, node); cg_canonical_address(m, f, cg_size(p, p.nodes[n.symbol].type_id)); return;
     }
     if n.kind == N_INDEX {
+        let words = cg_word_view(p, m, n.left);
+        if words >= 0 { cg_word_view_address(p, m, f, node, words); return; }
         if f.access_count > 0 {
             let access = cg_access_find(f, node);
             if access >= 0 { cg_get(f, f.accesses[access].local); wa_add(f.code, f.accesses[access].offset); return; }
@@ -7287,6 +7355,8 @@ recursive fn cg_pin_sequence(p: Program&, m: CgModule&, f: CgBody&, node: i64, a
     if n.kind == N_NAME { item.kind = 1; }
     else if n.kind == N_MEMBER && n.symbol >= 0 && n.symbol < p.nodes.len && p.nodes[n.symbol].kind == N_FIELD {
         item.kind = 2; item.parent = cg_pin_sequence(p, m, f, n.left, false);
+    } else if n.kind == N_INDEX && cg_word_view(p, m, n.left) >= 0 {
+        item.kind = 3; cg_word_view_address(p, m, f, node, cg_word_view(p, m, n.left)); item.pointer = cg_save(f, wa());
     } else if n.kind == N_INDEX {
         item.kind = 3; item.parent = cg_pin_sequence(p, m, f, n.left, false);
         var object: i64 = p.nodes[n.left].type_id; while cg_type_kind(p, object) == TY_REF { object = p.types[object].element; }
@@ -7347,6 +7417,13 @@ recursive fn cg_emit_sequence(p: Program&, m: CgModule&, f: CgBody&, recipe: i64
     }
     var object: i64 = p.nodes[n.left].type_id; while cg_type_kind(p, object) == TY_REF { object = p.types[object].element; }
     let element = p.types[object].element;
+    if item.pointer >= 0 && cg_word_view(p, m, n.left) >= 0 {
+        cg_get(f, item.pointer);
+        if !item.address && (cg_type_kind(p, n.type_id) != TY_REF || cg_type_kind(p, element) == TY_REF) {
+            cg_load(p, m, f, element, 0); cg_convert(p, m, f, element, n.type_id, item.node);
+        }
+        return;
+    }
     if f.hoists.len > 0 && item.saved < 0 && item.pointer < 0 && m.resolver < 0 && p.types[element].storage != 1 {
         let hi = cg_hoist_find(p, f, n.left);
         if hi >= 0 && ((n.flags & F_BOUNDS_PROVEN) != 0 || f.hoists[hi].len_local >= 0) {
@@ -8514,7 +8591,9 @@ recursive fn cg_array_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, 
         // and a non-wrapping end were checked before the first store.
         // Keep short runs out of the bulk helpers on both hosts.
         let threshold = if scalar { 16 } else { 64 };
-        if scalar || image {
+        if region_grow && cg_grows_zeroed(p, m, receiver, fill_node) {
+            // The new part is zero already.
+        } else if scalar || image {
             let branch = p.nodes[arg].kind != N_INTEGER || p.nodes[arg].integer >= threshold;
             if branch {
                 cg_get(f, added); wa_const(f.code, threshold); wa_op(f.code, 0x4f); cg_begin(f, 0x04, 0x40);
@@ -15430,6 +15509,7 @@ fn cg_init_static_globals(p: Program&, m: CgModule&) {
     m.global_static.resize(p.symbols.len, false);
     var raw: u8[>..] = [];
     for sym in m.global_symbols {
+        if m.global_regions[sym] <= -2 { m.global_static[sym] = true; continue; }
         let symbol: const Symbol& = p.symbols[sym];
         if (symbol.flags & (S_GLOBAL | S_MUTABLE | S_CAPTURE | S_EXTERN)) != S_GLOBAL { continue; }
         if symbol.component_owner >= 0 || symbol.node < 0 || symbol.type_id < 0 { continue; }
@@ -15481,6 +15561,7 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool, mm_known_bank
         }
     }
     cg_sort_ids(checked_fns);
+    cg_word_views(p, m);
     // A named component (`owner.field` in an index or relative reference
     // type) is that field's place inside its global owner's frame.
     if components {
@@ -15865,6 +15946,9 @@ fn cg_module_globals(p: Program&, m: CgModule&, out: u8[>..]&) {
 // profile, all are equal. The region table is static data: where each region
 // starts, and after the last where memory ends.
 fn cg_layout_regions(p: Program&, m: CgModule&) {
+    if p.wasm_word_views && (!m.regions_enabled || !m.ordinary_owners || m.has_threads) {
+        cg_fail(p, -1, "--wasm-word-views does not support threads and relative references, and needs --wasm-bundled-host if the program imports host functions"); return;
+    }
     if !m.regions_enabled { return; }
     if cg_sparse_stacks {
         // Sparse Wasm64 data stacks: each of the R regions gets its own fixed
@@ -15894,8 +15978,13 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
         if m.has_threads && stack_bytes < 4194304 { stack_bytes = 4194304; }
         m.stack_limit = cg_align(stack_base + stack_bytes, 65536);
         var first = m.stack_limit;
+        if p.wasm_word_views && first > p.sparse_words {
+            p.sparse_words = cg_align(first, 2097152);
+            if p.sparse_words >= 1073741824 { cg_fail(p, -1, "--wasm-word-views allows 1 GiB of static data"); return; }
+            m.mm_reemit = true; return;
+        }
         if stride >= CG_FIXED_STRIDE {
-            // cg_fixed_base relies on this start.
+            // cg_region_base relies on this start.
             if first > p.sparse_start * stride {
                 p.sparse_start = (first + stride - 1) / stride;
                 m.mm_reemit = true; return;
@@ -15926,7 +16015,7 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
         }
         var meta_enc: u8[>..] = [];
         for index in 0..m.region_count {
-            let base = first + index * stride;
+            let base = if index == 0 && p.wasm_word_views { p.sparse_words } else { first + index * stride };
             let limit = base + stride - gap;
             for part in 0..8 { wb_byte(meta_enc, base >> (part * 8)); }
             for part in 0..8 { wb_byte(meta_enc, limit >> (part * 8)); }
@@ -16538,10 +16627,11 @@ fn cg_watch_module_hash(p: Program&, m: const CgModule&) -> u64, u64 {
                      (if m.nonlocal_returns { 16 } else { 0 }) | (if m.ordinary_owners { 32 } else { 0 }) |
                      (if m.safe_refs { 64 } else { 0 }) | (if m.omit_publications { 128 } else { 0 }) |
                      (if p.region_stats { 256 } else { 0 }) | (if p.wasm_sparse_stacks { 512 } else { 0 }) |
-                     (if p.wasm_multi_memory { 1024 } else { 0 }) | (if p.unchecked_indices { 2048 } else { 0 }));
+                     (if p.wasm_multi_memory { 1024 } else { 0 }) | (if p.unchecked_indices { 2048 } else { 0 }) | (if p.wasm_word_views { 4096 } else { 0 }));
     if p.wasm_sparse_stacks {
         cache_sp_i64(sp, p.wasm_stack_reserve);
         cache_sp_i64(sp, p.sparse_start);
+        cache_sp_i64(sp, p.sparse_words);
         cache_sp_i64(sp, m.region_meta_address);
         cache_sp_i64(sp, m.sparse_grow);
     }
@@ -17300,6 +17390,7 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
     var mm_known_overflow: bool = false;
     cg_mm_try_flat = p.wasm_flat_pool;
     p.sparse_start = 1;
+    p.sparse_words = 134217728;
     cg_find_live(p);
     loop {
         var functions: CgFunction[>..] = []; var functions_by_symbol: CgFunctionIndex[>..] = []; var captures: CgCapture[>..] = []; var imports: CgImport[>..] = [];

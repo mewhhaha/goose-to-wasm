@@ -51,7 +51,7 @@ UNIT_TESTS = ['tests.test_frontend_scaling', 'tests.test_conformance_runner', 't
 BACKEND_TESTS = ['tests.test_bce_and_direct_index', 'tests.test_byte_scans', 'tests.test_merge_bounds',
                  'tests.test_function_value_forwarding', 'tests.test_native_c_codegen', 'tests.test_runtime_reference',
                  'tests.test_wasm_codegen_opts', 'tests.test_wasm_licm', 'tests.test_wasm_peephole',
-                 'tests.test_wasm_sroa_multivalue', 'tests.test_wasm_output_size', 'tests.test_wasm_jobs',
+                 'tests.test_wasm_sroa_multivalue', 'tests.test_wasm_output_size', 'tests.test_wasm_jobs', 'tests.test_wasm_word_views',
                  'tests.test_linux_host', 'tests.test_portable_host', 'tests.test_python_wasmtime', 'tests.test_script_hosts',
                  'tests.test_wtime_aot_runner', 'tests.test_reference_examples', 'tests.test_benchmark_process',
                  'tests.test_compare_compilers', 'tests.test_langarena', 'tests.test_langbench', 'tests.test_langbench_hot']
