@@ -5,6 +5,7 @@ descriptor passing, shared memory, polling and atomics on Linux. It is written
 in Goose.
 `wtime-aot --host` links it into a standalone executable, with no C compiler,
 Rust or loader.
+The [macOS host](../macos/README.md) offers the same functions on Apple silicon.
 
 Build the host once for each processor. Only the system call numbers differ.
 

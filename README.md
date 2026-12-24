@@ -237,7 +237,7 @@ See [Choosing Wasm data stacks](docs/GUIDE.md#choosing-wasm-data-stacks) for ove
 ## Documentation
 
 - [Command line and project files](docs/GUIDE.md) · [Language support](docs/FEATURES.md) · [Wasm target and host ABI](docs/TARGET.md)
-- [Web host](host/web/README.md) · [Browser standard library](stdlib-web/README.md) · [Wasmtime](host/rust/README.md) · [Linux host for wtime-aot](host/linux/README.md) · [wtime (Goose Edition)](https://github.com/mewhhaha/wtime)
+- [Web host](host/web/README.md) · [Browser standard library](stdlib-web/README.md) · [Wasmtime](host/rust/README.md) · [Linux host for wtime-aot](host/linux/README.md) · [macOS host for wtime-aot](host/macos/README.md) · [wtime (Goose Edition)](https://github.com/mewhhaha/wtime)
 - [Compiler and bootstrap](selfhost/README.md) · [Testing](tests/README.md) · [Benchmark methods](bench/README.md)
 - [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md)
 

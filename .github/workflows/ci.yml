@@ -39,3 +39,8 @@ jobs:
     uses: ./.github/workflows/differential.yml
     with:
       count: ${{ github.event_name == 'pull_request' && 250 || 2000 }}
+
+  hosts:
+    needs: [approve-branch-pr]
+    if: always() && (needs.approve-branch-pr.result == 'success' || needs.approve-branch-pr.result == 'skipped')
+    uses: ./.github/workflows/hosts.yml
