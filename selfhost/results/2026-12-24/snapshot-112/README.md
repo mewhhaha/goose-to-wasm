@@ -27,14 +27,14 @@ The compiler came from the official LLVM 23.1.0 archive. A `clang-23` wrapper pa
 
 ## Drawing and encoding a picture
 
-[This program](draw_scene_bench.goose) draws a 960 by 540 BGRA picture with [goose-webrtc's `scene.goose`](https://github.com/mewhhaha/goose-webrtc/blob/42c56ee/src/scene.goose) and encodes it with [goose-h264](https://github.com/mewhhaha/goose-h264/tree/62ec802fdcef12dcaf8ee6d821a4c6da3230056a). It was compiled with `--target wasm-direct --wasm-max-pages 2048 -O2`. Times per frame are the median of 20 alternating runs of 300 frames on a four-core cloud machine. `wtime-aot` v0.18.44 was built from its release commit `a0c15492`. [Raw data](draw-scene.json), in the order draw, encode
+[This program](draw_scene_bench.goose) draws a 960 by 540 BGRA picture with [goose-webrtc's `scene.goose`](https://github.com/mewhhaha/goose-webrtc/blob/42c56ee/src/scene.goose) and encodes it with [goose-h264](https://github.com/mewhhaha/goose-h264/tree/62ec802fdcef12dcaf8ee6d821a4c6da3230056a). It was compiled with `--target wasm-direct --wasm-max-pages 2048 -O2`. Times per frame are the median of 20 alternating runs of 300 frames on a four-core cloud machine. Both `wtime-aot` versions are the published Linux builds. [Raw data](draw-scene.json), in the order draw, encode
 
 | `goosew` | `wtime-aot` | Draw | Encode |
 |---|---|---|---|
-| `v2026.6-22` | v0.18.43 | 964 µs | 847 µs |
-| `v2026.6-23` | v0.18.43 | 788 µs | 848 µs |
-| `v2026.6-22` | v0.18.44 | 621 µs | 767 µs |
-| `v2026.6-23` | v0.18.44 | 359 µs | 774 µs |
+| `v2026.6-22` | v0.18.43 | 1,019 µs | 908 µs |
+| `v2026.6-23` | v0.18.43 | 866 µs | 910 µs |
+| `v2026.6-22` | v0.18.44 | 680 µs | 804 µs |
+| `v2026.6-23` | v0.18.44 | 378 µs | 812 µs |
 
 ## Comparison with the published `v2026.6-22` Linux build
 
@@ -57,7 +57,7 @@ Compile times are the same within noise.
 
 ## Qualification
 
-`scripts/qualify.py` ran on the release's compiler sources with Node 24, Wasmtime and the `wtime-aot` build above.
+`scripts/qualify.py` ran on the release's compiler sources with Node 24, Wasmtime and `wtime-aot` built from the v0.18.44 commit `a0c15492`.
 
 | Check | Result |
 |---|---|
@@ -70,4 +70,4 @@ Compile times are the same within noise.
 
 None of the compared programs has a loop that the new check applies to. `tests/test_neighbour_checks.py` covers it, and about 23,000 random programs with such loops behaved the same with and without the change.
 
-The `hosts` job passed on `macos-15`, `ubuntu-24.04-arm` and `ubuntu-24.04` at `e9c7f368`. `tests/test_linux_host.py` and `tests/test_portable_host.py` pass on x64 with this release's `goosew`.
+`tests/test_linux_host.py` and `tests/test_portable_host.py` pass on x64 with this release's `goosew` and the published wtime v0.18.44. The `hosts` job runs the second on macOS 15, arm64 Linux and x64 Linux. Its x64 program is now linked for `x86-64-v3`. It used to be linked for the processor of the linking machine and failed when a later job got an older one.
