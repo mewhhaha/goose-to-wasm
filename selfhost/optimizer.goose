@@ -2984,7 +2984,39 @@ inline fn opt_is_index_var(o: const OptBoundsFacts&, sym: i64) -> bool {
     return sym >= 0 && sym < o.facts.len && (o.facts[sym].flags & OPT_FACT_INDEX_VAR) != 0;
 }
 
-fn opt_invalidate_assign_target(p: Program&, bs: OptBoundState&, target: i64) {
+// A literal is built in the storage that receives it, one part after another,
+// and that storage can still hold the value an earlier fact was about. A
+// reference can keep reading it: §4.4 gives every field of a replaced value
+// its old or its new contents until the assignment is over.
+fn opt_invalidate_built(p: Program&, bs: OptBoundState&, field: i64, ty: i64) {
+    opt_kill_field(bs, field);
+    if opt_may_contain_array(p, ty) { opt_kill_mutable_arrays(bs); }
+}
+// Building starts by clearing the storage or by writing a tag or a length.
+fn opt_invalidate_build_start(p: Program&, bs: OptBoundState&, node: i64) {
+    let ty = p.nodes[node].type_id;
+    if ty < 0 || ty >= p.types.len { opt_kill_mutable_arrays(bs); return; }
+    let kind = p.types[ty].kind;
+    if kind == TY_STRUCT {
+        var field = p.types[ty].first;
+        while field >= 0 { opt_invalidate_built(p, bs, field, p.nodes[field].type_id); field = p.nodes[field].next; }
+    } else if kind != TY_ARRAY || p.types[ty].array_kind != A_FIXED {
+        opt_kill_mutable_arrays(bs);
+    }
+}
+fn opt_invalidate_built_part(p: Program&, bs: OptBoundState&, node: i64, part: i64) {
+    if p.nodes[node].kind == N_RECORD {
+        let field = p.nodes[part].symbol;
+        if field >= 0 && field < p.nodes.len { opt_invalidate_built(p, bs, field, p.nodes[field].type_id); return; }
+    } else {
+        let ty = p.nodes[node].type_id;
+        if ty >= 0 && ty < p.types.len && !opt_may_contain_array(p, p.types[ty].element) { return; }
+    }
+    opt_kill_mutable_arrays(bs);
+}
+inline fn opt_builds_parts(kind: i64) -> bool { return kind == N_RECORD || kind == N_ARRAY || kind == N_FILL; }
+
+fn opt_invalidate_assign_target(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&, target: i64) {
     if target < 0 { return; }
     let tn: const Node& = p.nodes[target];
     let tkind = tn.kind;
@@ -2993,7 +3025,10 @@ fn opt_invalidate_assign_target(p: Program&, bs: OptBoundState&, target: i64) {
     let tty = tn.type_id;
     if tkind == N_NAME {
         opt_kill_sym(bs, tsym);
-        if tsym >= 0 && p.symbols[tsym].type_id >= 0 && p.types[p.symbols[tsym].type_id].kind == TY_REF {
+        // References to the variable, or to a part of it, see the new value too.
+        if tsym >= 0 && p.symbols[tsym].type_id >= 0 && opt_may_contain_array(p, p.symbols[tsym].type_id) &&
+           (p.types[p.symbols[tsym].type_id].kind == TY_REF || (p.symbols[tsym].flags & (S_GLOBAL | S_CAPTURE)) != 0 ||
+            tsym >= o.facts.len || (o.facts[tsym].flags & OPT_FACT_ADDRESSED) != 0) {
             opt_kill_mutable_arrays(bs);
         }
         return;
@@ -3053,7 +3088,7 @@ fn opt_print_arg_pure(p: Program&, tid: i64) -> bool {
     }
     return false;
 }
-fn opt_invalidate_call(p: Program&, bs: OptBoundState&, node: i64) {
+fn opt_invalidate_call(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&, node: i64) {
     let sym = p.nodes[node].symbol;
     if sym >= 0 && (p.symbols[sym].flags & S_BUILTIN) != 0 {
         let b = p.symbols[sym].index;
@@ -3073,7 +3108,7 @@ fn opt_invalidate_call(p: Program&, bs: OptBoundState&, node: i64) {
         }
         opt_kill_mutable_arrays(bs);
         if p.nodes[node].first >= 0 {
-            if b == 41 || b == 42 { opt_invalidate_assign_target(p, bs, p.nodes[node].first); }
+            if b == 41 || b == 42 { opt_invalidate_assign_target(p, o, bs, p.nodes[node].first); }
             let root = check_place_root(p, p.nodes[node].first);
             if root >= 0 { opt_kill_sym(bs, root); }
         }
@@ -3152,22 +3187,25 @@ recursive fn opt_invalidate_subtree(p: Program&, o: const OptBoundsFacts&, bs: O
     let right = n.right; let third = n.third;
     let tint = n.integer;
     if kind == N_ASSIGN {
-        opt_invalidate_assign_target(p, bs, left);
+        opt_invalidate_assign_target(p, o, bs, left);
     } else if kind == N_MULTI_ASSIGN {
         var target = first;
-        while target >= 0 { opt_invalidate_assign_target(p, bs, target); target = p.nodes[target].next; }
+        while target >= 0 { opt_invalidate_assign_target(p, o, bs, target); target = p.nodes[target].next; }
     } else if kind == N_UNARY && tint == T_BITAND {
         let root = check_place_root(p, left);
         if root >= 0 { opt_kill_sym(bs, root); }
     } else if kind == N_CALL {
-        opt_invalidate_call(p, bs, node);
+        opt_invalidate_call(p, o, bs, node);
     } else if kind == N_YIELD {
         opt_kill_mutable_all(o, bs);
+    } else if opt_builds_parts(kind) {
+        opt_invalidate_build_start(p, bs, node);
     }
     var child = first;
     while child >= 0 && bs.scan_budget > 0 {
         let ck = p.nodes[child].kind;
         if ck < N_INTEGER || ck > N_NAME { opt_invalidate_subtree(p, o, bs, child); }
+        if opt_builds_parts(kind) { opt_invalidate_built_part(p, bs, node, child); }
         child = p.nodes[child].next;
     }
     if kind == N_VARIABLE && right >= 0 {
@@ -3250,6 +3288,8 @@ recursive fn opt_subtree_may_shrink_arr(p: Program&, bs: OptBoundState&, node: i
     bs.scan_budget--;
     let kind = p.nodes[node].kind;
     if kind == N_NAME || ((OPT_BOUNDS_LEAF >> (kind as u64)) & 1) != 0 { return false; }
+    // What a literal replaces can hold the array.
+    if opt_builds_parts(kind) { return true; }
     let first = p.nodes[node].first; let left = p.nodes[node].left;
     let right = p.nodes[node].right; let third = p.nodes[node].third;
     let tint = p.nodes[node].integer;
@@ -4405,7 +4445,7 @@ recursive fn opt_prove_assign(p: Program&, o: const OptBoundsFacts&, bs: OptBoun
         }
     }
     if bs.snap_depth > 0 || bs.glen > 0 || bs.nlen > 0 || bs.alen > 0 || bs.mlen > 0 || bs.elen > 0 {
-        opt_invalidate_assign_target(p, bs, left);
+        opt_invalidate_assign_target(p, o, bs, left);
     }
     if dst_sym >= 0 {
         if rhs_asym >= 0 {
@@ -4595,7 +4635,7 @@ fn opt_prove_call_post(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&
                     }
                 }
             }
-            opt_invalidate_call(p, bs, node);
+            opt_invalidate_call(p, o, bs, node);
             if has_rarr {
                 let r_min_imm = r_imm || r_field < 0 && opt_local_array_sym(p, o, r_sym);
                 if r_const >= 1 { opt_add_len_min_raw(bs, r_sym, r_field, r_min_imm, r_const); }
@@ -4608,7 +4648,7 @@ fn opt_prove_call_post(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&
         }
     }
     if bs.snap_depth > 0 || bs.glen > 0 || bs.nlen > 0 || bs.alen > 0 || bs.mlen > 0 || bs.elen > 0 {
-        opt_invalidate_call(p, bs, node);
+        opt_invalidate_call(p, o, bs, node);
     } else {
         bs.mut_any_gen++;
     }
@@ -4740,7 +4780,13 @@ recursive fn opt_prove_bounds(p: Program&, o: const OptBoundsFacts&, bs: OptBoun
     }
     if kind == N_RETURN {
         var child = n.first;
-        while child >= 0 { let ck = nodes[child].kind; if ck < N_INTEGER || ck > N_NAME { opt_prove_bounds(p, o, bs, sink, child); } child = nodes[child].next; }
+        while child >= 0 {
+            let ck = nodes[child].kind; if ck < N_INTEGER || ck > N_NAME { opt_prove_bounds(p, o, bs, sink, child); }
+            let following = nodes[child].next;
+            // An earlier result can already be in the caller's variable.
+            if following >= 0 && opt_may_contain_array(p, nodes[child].type_id) { opt_kill_mutable_arrays(bs); }
+            child = following;
+        }
         return;
     }
     if kind == N_BLOCK {
@@ -4808,7 +4854,7 @@ recursive fn opt_prove_bounds(p: Program&, o: const OptBoundsFacts&, bs: OptBoun
     }
     if kind == N_MULTI_ASSIGN {
         var target = first;
-        while target >= 0 { opt_invalidate_assign_target(p, bs, target); target = nodes[target].next; }
+        while target >= 0 { opt_invalidate_assign_target(p, o, bs, target); target = nodes[target].next; }
         target = first;
         while target >= 0 {
             if nodes[target].kind != N_NAME { opt_prove_bounds(p, o, bs, sink, target); }
@@ -4817,15 +4863,26 @@ recursive fn opt_prove_bounds(p: Program&, o: const OptBoundsFacts&, bs: OptBoun
         var expr = right;
         while expr >= 0 { opt_prove_bounds(p, o, bs, sink, expr); expr = nodes[expr].next; }
         target = first;
-        while target >= 0 { opt_invalidate_assign_target(p, bs, target); target = nodes[target].next; }
+        while target >= 0 { opt_invalidate_assign_target(p, o, bs, target); target = nodes[target].next; }
         return;
+    }
+    let builds = opt_builds_parts(kind);
+    var again: i64 = -1; let amark = opt_mut_mark(bs);
+    if builds {
+        opt_invalidate_build_start(p, bs, node);
+        // A default fill evaluates its element once for every slot.
+        if kind == N_FILL && (n.flags & F_DEFAULT) != 0 {
+            again = opt_snap_push(bs); bs.scan_budget = 128; opt_invalidate_subtree(p, o, bs, first);
+        }
     }
     var child = first;
     while child >= 0 {
         let ck = nodes[child].kind;
         if ck < N_INTEGER || ck > N_NAME { opt_prove_bounds(p, o, bs, sink, child); }
+        if builds { opt_invalidate_built_part(p, bs, node, child); }
         child = nodes[child].next;
     }
+    if again >= 0 { opt_snap_pop_replay(bs, again, amark); }
     if left >= 0 && kind != N_RECORD && kind != N_VARIABLE {
         let lk = nodes[left].kind;
         if lk < N_INTEGER || lk > N_NAME { opt_prove_bounds(p, o, bs, sink, left); }
