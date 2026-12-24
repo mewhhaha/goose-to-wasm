@@ -6244,9 +6244,12 @@ recursive fn cg_any_leaves_early(nodes: const Node[:], list: i64, target: i64, b
     while at >= 0 { if cg_leaves_early(nodes, at, target, budget) { return true; } at = nodes[at].next; }
     return false;
 }
+// Whether a node always leaves the target. A block around a folded `if` can lack
+// F_DIVERGES, and the blocks around that one then also clean up at their ends.
 recursive fn cg_always_leaves(nodes: const Node[:], node: i64, target: i64) -> bool {
     let n: const Node& = nodes[node];
     if n.kind == N_BREAK { return n.symbol == target; }
+    if (n.flags & F_DIVERGES) == 0 { return false; }
     if n.kind == N_IF { return n.right >= 0 && n.third >= 0 && cg_always_leaves(nodes, n.right, target) && cg_always_leaves(nodes, n.third, target); }
     if n.kind != N_BLOCK || (n.flags & F_EARLY) != 0 || n.right >= 0 || n.first < 0 { return false; }
     var last = n.first; while nodes[last].next >= 0 { last = nodes[last].next; }
@@ -6270,12 +6273,11 @@ recursive fn cg_falls_through(nodes: const Node[:], node: i64, target: i64, budg
         return n.left < 0 || nodes[n.left].next < 0 && !cg_leaves_early(nodes, n.left, target, budget);
     }
     if n.kind == N_BLOCK && ((n.flags & F_EARLY) == 0 || node == target) && n.right < 0 {
+        // What surrounds a nested block cleans up after it unless it always leaves.
+        if node != target && !cg_always_leaves(nodes, node, target) { return !cg_leaves_early(nodes, node, target, budget); }
         var child = n.first;
         while child >= 0 {
             if cg_leaving_if(nodes, child) == target {
-                // The rest of a nested block becomes the else arm, but what
-                // surrounds that block doesn't: its cleanup would run for both.
-                if node != target && !cg_always_leaves(nodes, node, target) { return false; }
                 if cg_leaves_early(nodes, nodes[child].left, target, budget) || !cg_falls_through(nodes, nodes[child].right, target, budget) { return false; }
                 child = nodes[child].next; continue;
             }
