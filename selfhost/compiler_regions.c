@@ -1,5 +1,5 @@
 /* Linked only into the native Linux x86-64 compiler. The frozen Goose
-   runtime has no region allocator hook. Match the two calls in its
+   runtime has no region allocator hook. Match the three calls in its
    gs_os_reserve, leaving smaller retries, trims and other mappings alone. */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -20,6 +20,7 @@
 
 extern void *__real_mmap(void *, size_t, int, int, int, off_t);
 extern int __real_madvise(void *, size_t, int);
+extern int __real_mprotect(void *, size_t, int);
 
 static pthread_once_t once = PTHREAD_ONCE_INIT;
 static int enabled;
@@ -81,40 +82,56 @@ static void init_pages(void) {
     fclose(policy);
 }
 
+/* Regions come from batches that one mapping reserves, so a small compile,
+   which needs about 200 regions, makes one system call for each instead of
+   three to five. The first full huge page starts after the ordinary prefix.
+   Everything between two regions stays inaccessible. */
+#define BATCH 16
+#define STRIDE (REGION + HUGE)
+
+static _Thread_local char *batch;
+static _Thread_local int left;
+
+static void *take_region(int prot, int flags) {
+    if (!left) {
+        size_t size = BATCH * STRIDE + HUGE;
+        char *raw = __real_mmap(NULL, size, PROT_NONE, flags, -1, 0);
+        if (raw == MAP_FAILED) return NULL;
+        if (enabled && __real_madvise(raw, size, MADV_HUGEPAGE)) {
+            munmap(raw, size);
+            return NULL;
+        }
+        batch = raw + (-((uintptr_t)raw + PREFIX) & (HUGE - 1));
+        left = BATCH;
+    }
+    char *base = batch;
+    if (__real_mprotect(base, REGION, prot)) return NULL;
+    batch += STRIDE;
+    left--;
+    return base;
+}
+
 void *__wrap_mmap(void *addr, size_t len, int prot, int flags, int fd, off_t off) {
     pending = NULL;
     if (!addr && len == REGION + GUARD && prot == (PROT_READ | PROT_WRITE) &&
         flags == (MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE) && fd == -1 && !off) {
         pthread_once(&once, init_pages);
-        if (enabled) {
-            /* The first full huge page starts after the ordinary prefix.
-               Return exactly len bytes. The runtime protects the guard
-               and records and releases the mapping as usual. */
-            char *raw = __real_mmap(NULL, len + HUGE, prot, flags, fd, off);
-            if (raw != MAP_FAILED) {
-                size_t skip = -((uintptr_t)raw + PREFIX) & (HUGE - 1);
-                char *base = raw + skip;
-                if (skip && munmap(raw, skip)) {
-                    munmap(raw, len + HUGE);
-                } else if (munmap(base + len, HUGE - skip)) {
-                    munmap(base, len + HUGE - skip);
-                } else {
-                    pending = base;
-                    return base;
-                }
-            }
-        }
+        void *base = take_region(prot, flags);
+        if (base) return pending = base;
     }
     return __real_mmap(addr, len, prot, flags, fd, off);
+}
+
+int __wrap_mprotect(void *addr, size_t len, int prot) {
+    /* The guard of a region from a batch was never accessible. */
+    if (pending && addr == (char *)pending + REGION && len == GUARD && prot == PROT_NONE) return 0;
+    return __real_mprotect(addr, len, prot);
 }
 
 int __wrap_madvise(void *addr, size_t len, int advice) {
     void *base = pending;
     pending = NULL;
-    if (base && addr == base && len == HUGE && advice == MADV_NOHUGEPAGE) {
-        /* Advise the whole usable VMA to avoid splitting it. Only full
-           aligned pages fit, and the PROT_NONE guard is outside it. */
-        if (!__real_madvise(base, REGION, MADV_HUGEPAGE)) return 0;
-    }
+    /* The batch is already advised to use huge pages. */
+    if (base && enabled && addr == base && len == HUGE && advice == MADV_NOHUGEPAGE) return 0;
     return __real_madvise(addr, len, advice);
 }

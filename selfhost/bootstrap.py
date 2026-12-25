@@ -292,7 +292,7 @@ def main():
                 regions = Path(__file__).with_name('compiler_regions.c').resolve()
                 checksum = digest(regions)
                 report['input_sha256'][str(regions)] = checksum
-                link = ['regions.o', '-Wl,--wrap=mmap', '-Wl,--wrap=madvise']
+                link = ['regions.o', '-Wl,--wrap=mmap', '-Wl,--wrap=mprotect', '-Wl,--wrap=madvise']
                 recipe.update(regions_sha256=checksum, link=link)
                 row['regions_sha256'] = checksum
 

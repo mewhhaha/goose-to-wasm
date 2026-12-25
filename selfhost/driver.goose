@@ -2154,7 +2154,8 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                             if is_aot {
                                 back_jobs = if orig_jobs <= 2 { 1 } else { orig_jobs - 1 };
                             } else {
-                                back_jobs = if orig_jobs <= 2 { 1 } else if orig_jobs <= 4 { 2 } else if orig_jobs <= 8 { 3 } else { 4 };
+                                // Emission takes about twice as long as the checks.
+                                back_jobs = max(1, orig_jobs - max(1, (orig_jobs + 1) / 3));
                             }
                             front_jobs = orig_jobs - back_jobs;
                             if front_jobs < 1 { front_jobs = 1; }

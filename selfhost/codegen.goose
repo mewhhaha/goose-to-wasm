@@ -2,6 +2,7 @@ import model;
 import parallel;
 import checker_rendering;
 import wasm;
+import tidy;
 import region_plan;
 import thread_plan;
 import watch;
@@ -217,7 +218,7 @@ struct CgEmitScratch {
     receiving: CgReceiving[>..]&, defers: i64[>..]&, abandons: CgAbandon[>..]&, hoists: CgHoist[>..]&,
     defer_stack: u8[>..]&, lazy_frame_offs: i64[>..]&,
     tp0: i32[>..]&, tp1: i32[>..]&, tp2: i32[>..]&, tp3: i32[>..]&, tp4: i32[>..]&,
-    sroa_types: i32[>..]&, sroa_bases: i32[>..]&, hoist_muts: i32[>..]&,
+    sroa_types: i32[>..]&, sroa_bases: i32[>..]&, hoist_muts: i32[>..]&, tidy: Tidy&,
 }
 struct CgReserved { cursor: i64, limit: i64, top: i64 }
 
@@ -12464,7 +12465,7 @@ fn cg_emit_function(p: Program&, m: CgModule&, function: i64, function_index: i6
     }
     if !f.failed {
         cg_end(f); cg_emit_epilogue(p, m, f);
-        if !f.failed { cg_finish_body(p, m, f, scratch); }
+        if !f.failed { cg_finish_body(p, m, f, scratch); cg_tidy(p, m, f, scratch); }
     }
     if m.batch.active {
         m.batch.failed = f.failed;
@@ -12708,6 +12709,23 @@ fn cg_finish_body(p: Program&, m: CgModule&, f: CgBody&, scratch: CgEmitScratch&
     if hdr_delta != 0 {
         for i in 0..m.batch.fixups_len { m.batch.fixups[i].raw_off += hdr_delta; }
     }
+}
+fn cg_tidy(p: Program&, m: CgModule&, f: CgBody&, scratch: CgEmitScratch&) {
+    if p.optimization < 2 || f.failed { return; }
+    let t: Tidy& = scratch.tidy;
+    if f.params > t.types.len { return; }
+    // No local takes the place of a parameter without a known type.
+    t.params = f.params;
+    for x in 0..f.params { t.types[x] = 0; }
+    if f.function_index >= 0 && f.function_index < m.functions.len && !f.elements {
+        let signature = m.functions[f.function_index].signature;
+        if signature >= 0 {
+            let bytes = m.signature_bytes[m.signatures[signature].start..]; var at = 1;
+            let count = tidy_u(bytes, at);
+            if count == f.params { for x in 0..count { t.types[x] = bytes[at + x]; } }
+        }
+    }
+    tidy_body(t, scratch.body, scratch.code, m.batch.fixups, m.batch.fixups_len);
 }
 // Hand-assembled runtime helpers: array/host helpers plus the unified 512-byte
 // B+ max-augmented span tree (LEAF = 31, FAN = 20, DEPTH = 24) used both by
@@ -17365,7 +17383,7 @@ fn cg_emit_batch_bodies(p: Program&, m: CgModule&, buckets: WasmBatchOut[:], beg
     var sc_construction_destinations: CgDestination[>..] = []; var sc_receiving: CgReceiving[>..] = []; var sc_defers: i64[>..] = []; var sc_abandons: CgAbandon[>..] = []; var sc_hoists: CgHoist[>..] = [];
     var sc_defer_stack: u8[>..] = []; var sc_lazy_frame_offs: i64[>..] = [];
     var sc_tp0: i32[>..] = []; var sc_tp1: i32[>..] = []; var sc_tp2: i32[>..] = []; var sc_tp3: i32[>..] = []; var sc_tp4: i32[>..] = [];
-    var sc_sroa_types: i32[>..] = []; var sc_sroa_bases: i32[>..] = []; var sc_hoist_muts: i32[>..] = [];
+    var sc_sroa_types: i32[>..] = []; var sc_sroa_bases: i32[>..] = []; var sc_hoist_muts: i32[>..] = []; var sc_tidy = Tidy {};
     let wc = watch_cache;
     for b in begin..end {
         let bucket: WasmBatchOut& = buckets[b];
@@ -17399,7 +17417,7 @@ fn cg_emit_batch_bodies(p: Program&, m: CgModule&, buckets: WasmBatchOut[:], beg
                 receiving: sc_receiving, defers: sc_defers, abandons: sc_abandons, hoists: sc_hoists,
                 defer_stack: sc_defer_stack, lazy_frame_offs: sc_lazy_frame_offs,
                 tp0: sc_tp0, tp1: sc_tp1, tp2: sc_tp2, tp3: sc_tp3, tp4: sc_tp4,
-                sroa_types: sc_sroa_types, sroa_bases: sc_sroa_bases, hoist_muts: sc_hoist_muts,
+                sroa_types: sc_sroa_types, sroa_bases: sc_sroa_bases, hoist_muts: sc_hoist_muts, tidy: sc_tidy,
             };
             var f = CgBody { nodes: p.nodes, symbols: p.symbols, types: p.types, region_marks: emit_scratch.region_marks, code: WbCode { backing: sc_code }, locals: emit_scratch.locals, slots: slots, addresses: emit_scratch.addresses, labels: emit_scratch.labels, exits: emit_scratch.exits, results: emit_scratch.results, destinations: emit_scratch.destinations, work: emit_scratch.work, raw_slots: emit_scratch.raw_slots, sequences: emit_scratch.sequences, constructions: emit_scratch.constructions, construction_destinations: emit_scratch.construction_destinations, receiving: emit_scratch.receiving, hoists: emit_scratch.hoists, defer_stack: emit_scratch.defer_stack, lazy_frame_offs: emit_scratch.lazy_frame_offs, tp0: sc_tp0, tp1: sc_tp1, tp2: sc_tp2, tp3: sc_tp3, tp4: sc_tp4, sroa_types: sc_sroa_types, sroa_bases: sc_sroa_bases, hoist_muts: sc_hoist_muts, slot_base: slot_base, parallel: true, no_print: item.no_print, function: item.node, function_index: index, elements: item.elements, defers: emit_scratch.defers, abandons: emit_scratch.abandons };
             cg_prepare_function(p, m, f, item.node);
@@ -17414,7 +17432,7 @@ fn cg_emit_batch_bodies(p: Program&, m: CgModule&, buckets: WasmBatchOut[:], beg
             }
             if !f.failed {
                 cg_end(f); cg_emit_epilogue(p, m, f);
-                if !f.failed { cg_finish_body(p, m, f, emit_scratch); }
+                if !f.failed { cg_finish_body(p, m, f, emit_scratch); cg_tidy(p, m, f, emit_scratch); }
             }
             m.batch.failed = f.failed; m.batch.publishes = f.publishes; m.batch.region_own = f.region_peak;
             cg_save_wasm_body(m.batch, bucket, i, cursor, sc_body);
@@ -17431,7 +17449,7 @@ fn cg_emit_user_bodies(p: Program&, m: CgModule&, bodies: u8[>..]&, buckets: Was
     var sc_construction_destinations: CgDestination[>..] = []; var sc_receiving: CgReceiving[>..] = []; var sc_defers: i64[>..] = []; var sc_abandons: CgAbandon[>..] = []; var sc_hoists: CgHoist[>..] = [];
     var sc_defer_stack: u8[>..] = []; var sc_lazy_frame_offs: i64[>..] = [];
     var sc_tp0: i32[>..] = []; var sc_tp1: i32[>..] = []; var sc_tp2: i32[>..] = []; var sc_tp3: i32[>..] = []; var sc_tp4: i32[>..] = [];
-    var sc_sroa_types: i32[>..] = []; var sc_sroa_bases: i32[>..] = []; var sc_hoist_muts: i32[>..] = [];
+    var sc_sroa_types: i32[>..] = []; var sc_sroa_bases: i32[>..] = []; var sc_hoist_muts: i32[>..] = []; var sc_tidy = Tidy {};
     var emit_scratch = CgEmitScratch {
         region_marks: sc_region_marks, code: sc_code, body: sc_body, locals: sc_locals, addresses: sc_addresses,
         labels: sc_labels, exits: sc_exits, results: sc_results, destinations: sc_destinations,
@@ -17440,7 +17458,7 @@ fn cg_emit_user_bodies(p: Program&, m: CgModule&, bodies: u8[>..]&, buckets: Was
         receiving: sc_receiving, defers: sc_defers, abandons: sc_abandons, hoists: sc_hoists,
         defer_stack: sc_defer_stack, lazy_frame_offs: sc_lazy_frame_offs,
         tp0: sc_tp0, tp1: sc_tp1, tp2: sc_tp2, tp3: sc_tp3, tp4: sc_tp4,
-        sroa_types: sc_sroa_types, sroa_bases: sc_sroa_bases, hoist_muts: sc_hoist_muts,
+        sroa_types: sc_sroa_types, sroa_bases: sc_sroa_bases, hoist_muts: sc_hoist_muts, tidy: sc_tidy,
     };
     let body: u8[>..]& = emit_scratch.body;
     if !packed && buckets.len == 0 {
@@ -17484,9 +17502,6 @@ struct WasmBatchPlan { first: i64, end: i64, body: i64, calls: i64, reqs: i64, p
 
 fn cg_plan_wasm_batches(p: Program&, m: CgModule&, plan: WasmBatchPlan[>..]&, total: WasmBatchCursor&, predicted_hit: u8[>..]&, use_watch_cache: bool = false) {
     let functions = m.functions.len;
-    // Finer buckets let guided dynamic stealing balance skewed functions across 4-16 cores.
-    var count = if p.jobs >= 4 || m.regions_enabled { p.jobs * 2 } else { p.jobs };
-    count = min(functions, count);
     predicted_hit.clear();
     if use_watch_cache { predicted_hit.resize(functions, 0); }
     var weights: i64[>..] = [0];
@@ -17503,6 +17518,10 @@ fn cg_plan_wasm_batches(p: Program&, m: CgModule&, plan: WasmBatchPlan[>..]&, to
         weights.push(weights[weights.len - 1] + w);
     }
     let weight = weights[functions];
+    // Finer buckets let guided dynamic stealing balance skewed functions across 4-16 cores.
+    var count = if p.jobs >= 4 || m.regions_enabled { p.jobs * 2 } else { p.jobs };
+    if weight >= 100000 && p.jobs > 1 { count = p.jobs * 4; }
+    count = min(functions, count);
     let complex = cg_wide || m.regions_enabled || m.resolver >= 0 || m.pool_global >= 0 || m.nonlocal_returns;
     var first = 0;
     for b in 0..count {
@@ -19057,7 +19076,7 @@ fn cg_ws_splice_emit_bodies(p: Program&, store: const CgWsModuleStore&, edited_i
         var sc_defers: i64[>..] = []; var sc_abandons: CgAbandon[>..] = []; var sc_hoists: CgHoist[>..] = [];
         var sc_defer_stack: u8[>..] = []; var sc_lazy_frame_offs: i64[>..] = [];
         var sc_tp0: i32[>..] = []; var sc_tp1: i32[>..] = []; var sc_tp2: i32[>..] = []; var sc_tp3: i32[>..] = []; var sc_tp4: i32[>..] = [];
-        var sc_sroa_types: i32[>..] = []; var sc_sroa_bases: i32[>..] = []; var sc_hoist_muts: i32[>..] = [];
+        var sc_sroa_types: i32[>..] = []; var sc_sroa_bases: i32[>..] = []; var sc_hoist_muts: i32[>..] = []; var sc_tidy = Tidy {};
         var emit_scratch = CgEmitScratch {
             region_marks: sc_region_marks, code: sc_code, body: sc_body, locals: sc_locals, addresses: sc_addresses,
             labels: sc_labels, exits: sc_exits, results: sc_results, destinations: sc_destinations,
@@ -19066,7 +19085,7 @@ fn cg_ws_splice_emit_bodies(p: Program&, store: const CgWsModuleStore&, edited_i
             receiving: sc_receiving, defers: sc_defers, abandons: sc_abandons, hoists: sc_hoists,
             defer_stack: sc_defer_stack, lazy_frame_offs: sc_lazy_frame_offs,
             tp0: sc_tp0, tp1: sc_tp1, tp2: sc_tp2, tp3: sc_tp3, tp4: sc_tp4,
-            sroa_types: sc_sroa_types, sroa_bases: sc_sroa_bases, hoist_muts: sc_hoist_muts,
+            sroa_types: sc_sroa_types, sroa_bases: sc_sroa_bases, hoist_muts: sc_hoist_muts, tidy: sc_tidy,
         };
         var resolved: i64[>..] = [];
         var new_res: i64[>..] = [];
