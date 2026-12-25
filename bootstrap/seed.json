@@ -6,14 +6,14 @@
     "wasm.goose": "5f491c32b3fc8b5caf97d1162b40648b235db223d89ec42a93a9c9eba8b37213",
     "region_plan.goose": "0ae8d2ada8ecff6ca17b10185897ef31828a0f9e54a3a05210435e8be0816a75",
     "checker.goose": "3f0e9b60eae9b3cbb19c084dbf8b760410a086b384eff812847d9892101da963",
-    "checker_lifetimes.goose": "516bd4f7dedb8cb28bec6414dd6bc0f107f8946c9964e027cf8727c3d096b049",
+    "checker_lifetimes.goose": "95aacb6c9616dd50559d5721393f475b01f3e20d1c8d313c14f8e2c7c586c234",
     "optimizer.goose": "3a491defcfb97b870b9e434117209c304dd9ba28116ddabd308309e1adfac58a",
     "watch_session.goose": "4b9feadf273f7737c8e450707b955738bf2c3dd28b707115b08f35b1758f5ed0",
     "checker_operations.goose": "cb9bbe457fd612f7c68191e10ae85250a909c62e2d2503179dae5e15c46eb45a",
     "lexer.goose": "3229d962a7132828716ca44665f7aac5df0ea7a170297836903bc19c818ce3af",
     "watch.goose": "1369a471bc9aaf083f87e4e3ec4d7b9cbefa115837fa4b1e0ff650410a96d3dc",
     "codegen_c_threads.goose": "3fb189b7df68ca91b2fbca45d07288b43923e1e4078c3be7663aa79ea187e9c6",
-    "driver.goose": "020be30a94be070f2195caf2b0132d5f4be92ce22eb5116afbf4521324de1424",
+    "driver.goose": "74b10fd752faa231bccbc91f77496db568652ffd0e6a0f1c6b5c2549d2b740e4",
     "codegen_c_storage.goose": "71c79a0bb579c7ff5256c67d94d9084ef6b051945f8ff9be82e4d2805f9adbf7",
     "diagnostic_widths.goose": "233c56981a0153398c7e7b6a935778c44f9b328810554aebfed1f5ea0e16b5f7",
     "model.goose": "22ba01384ce90625065f2684a11393b4fac01f82c63543c36076e3cebf575ded",
@@ -76,7 +76,7 @@
   "schema": "goose-bootstrap-seed-v1",
   "language": "C11",
   "producer": "Verified packaging preview",
-  "c_sha256": "18bd7bb9ba114564966937b2281e8e1abfe99f3172eede7f03d6d6020a29bfa7",
-  "compressed_sha256": "f79e1a2a2559b0888715a50725c13082018a5f6b75c33c0a8306897b15bda4e7",
-  "source_bundle_sha256": "e4da164b2ecbadb99a169704f3acf7a60e625329ccb6c1943f7069a38ee77be5"
+  "c_sha256": "6fd5cf5ec646b14517c6e77670150f3fef2f069e0aac129620f8d3ff170ea4c5",
+  "compressed_sha256": "73a46cd884d608218ebfce9ad88e0b758f8932060f4a1b890564e767ef160a19",
+  "source_bundle_sha256": "0c26fe4eceb557f5235a2334515cee7012aa4a54a59d58e375d623ea96bbd128"
 }
