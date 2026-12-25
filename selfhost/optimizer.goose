@@ -1078,7 +1078,7 @@ recursive fn opt_separate_call(p: Program&, o: Optimizer&, symbol: i64, query: c
         if query.strict && (called.index < 0 || called.index > 35 || called.index == 7 || called.index == 8 || called.index == 33 || called.index == 34) { return true; }
         return false;
     }
-    if (called.flags & S_EXTERN) != 0 { return query.strict; }
+    if (called.flags & S_EXTERN) != 0 { return query.strict && !opt_is_bit_extern(p, symbol); }
     let function_node = called.node;
     if function_node < 0 { return query.strict; }
     if query.strict {
@@ -1470,6 +1470,21 @@ fn opt_is_rec_pure_type(p: Program&, tid: i64) -> bool {
     if t.kind == TY_INT && t.storage == 0 { return true; }
     return false;
 }
+// Whether an extern function is one of the runtime's bit operations, which
+// become an instruction or two.
+fn opt_is_bit_extern(p: Program&, symbol: i64) -> bool {
+    let node = p.symbols[symbol].node as i64;
+    if node < 0 || p.nodes[node].kind != N_FUNCTION { return false; }
+    let at = p.nodes[node].integer;
+    if at < 0 || at >= p.tokens.len || p.tokens[at].kind != T_STRLIT { return false; }
+    let t: const Token& = p.tokens[at];
+    let name = p.text[t.text_start..t.text_start + t.text_len];
+    if name.len < 6 || !same_bytes(name[..3], "gs_") { return false; }
+    let tail = name[3..];
+    return same_bytes(tail, "rotl32") || same_bytes(tail, "rotl64") || same_bytes(tail, "rotr32") || same_bytes(tail, "rotr64") ||
+           same_bytes(tail, "byte_swap32") || same_bytes(tail, "byte_swap64") || same_bytes(tail, "clz") || same_bytes(tail, "ctz") ||
+           same_bytes(tail, "popcount") || same_bytes(tail, "mul_hi");
+}
 recursive fn opt_tree_rec_pure(p: Program&, node: i64, owner_sym: i64) -> bool {
     if node < 0 { return true; }
     let n: const Node& = p.nodes[node];
@@ -1484,7 +1499,7 @@ recursive fn opt_tree_rec_pure(p: Program&, node: i64, owner_sym: i64) -> bool {
     if k == N_CALL {
         if (n.flags & F_DISPATCH) != 0 || n.symbol < 0 || n.symbol >= p.symbols.len { return false; }
         let sf = p.symbols[n.symbol].flags;
-        if (sf & S_EXTERN) != 0 { return false; }
+        if (sf & S_EXTERN) != 0 && !opt_is_bit_extern(p, n.symbol) { return false; }
         if (sf & S_BUILTIN) != 0 {
             let bi = p.symbols[n.symbol].index;
             if bi != 4 && bi != 5 && bi != 21 { return false; }
