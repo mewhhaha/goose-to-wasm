@@ -1372,7 +1372,7 @@ fn driver_run_aot(o: const DriverOptions&, output_path: const u8[:], win: bool) 
     }
     return driver_exec(command, win);
 }
-let GOOSE_TO_WASM_VERSION = "v2026.6-25";
+let GOOSE_TO_WASM_VERSION = "v2026.6-26";
 fn driver_help() {
     write_stdout("goose-to-wasm "); write_stdout(GOOSE_TO_WASM_VERSION); write_stdout(" — fast Goose compiler (direct WebAssembly, wtime-aot & native C)\nUsage: goosew source.goose [--target wasm-direct|aot-x64|aot-aarch64|native|c] -o output [-O0|-O1|-O2]\n       goosew fmt|lsp [arguments...]  Use the upstream formatter or language server.\n       goosew guide [topic|--cheatsheet|--list]\n  --check --parse --tokens --dump --debug --stdlib DIR --wasm-stats FILE --wasm-deps FILE\n  --watch                   Rebuild after a source, import or embedded file changes.\n  --daemon, --no-daemon     Use/auto-start or bypass the local resident daemon (GOOSEW_DAEMON=1|0).\n  --daemon-status           Print status of the local resident daemon.\n  --daemon-stop             Stop the local resident daemon.\n  --cache-dir DIR           Content-addressed incremental build cache directory.\n  --jobs N|auto, -j N       Worker thread count for parallel compilation (default auto).\n  --error-format text|json  Diagnostic output format (default text).\n  --color auto|always|never Colorize text diagnostics (default auto; respects NO_COLOR).\n  --emit-runtime FILE  Write the standalone native C runtime unit and exit.\n  --c-split-dir DIR    Emit content-addressed split C units into DIR (with --c-units N).\n  --header FILE        Emit a C host header (goose_init, goose_exit, exports) and separate-runtime C.\n  --shared             Build or emit a C shared library with exported symbols.\n  --standalone         Embed the native C runtime even when emitting with --header.\n  --wasm-memory64      Target WebAssembly memory64.\n  --portable, --wasm-portable, --wasm-multi-memory\n                       Keep pooled data stacks in separate memories. The default is one\n                       memory. It also needs separate ones, which are slower, when\n                       --wasm-max-pages leaves too little room for every stack.\n  --wasm-multi-memory-count N  Cap pooled data-stack banks (1..4096, default 96).\n  --wasm-custom-page-sizes     Use 1-byte pages (pagesize 1) for data-stack banks (Wasmtime 50).\n  --wasm-sparse-stacks Give each Wasm64 data stack its own sparse stride, static region metadata, and OS trim_memory() (implies --wasm-memory64; default for aot-x64/aot-aarch64 --wasm-memory64).\n  --wasm-stack-reserve SIZE  Virtual stride per sparse Wasm64 data stack (default 64M; requires --wasm-sparse-stacks).\n  --wasm-fixed-regions Use legacy fixed-partition single linear memory.\n  --wasm-outline       Share Wasm helpers for region setup and memory growth.\n  --wasm-bundled-host  Target the bundled host implementations for recognized imports.\n  --wasm-word-views         A global array named X_in_Y, where Y is a global u32[>..] array, holds no data:\n                            X_in_Y[i] is the value that starts at word i of Y. Needs sparse stacks of at\n                            least 256M and -O2.\n  --wasm-names              Name functions in a Wasm name section, for profilers.\n  --unsafe-no-index-checks     Wasm: drop array and slice index checks. A bad index reads or overwrites other data.\n  --reachable-program  Check only functions a root reaches, and the signatures of the rest.\n  --expansion-node-limit N  Total const for expansion size (default 100000).\n  --stack-reserve SIZE  Address space reserved per data stack in a native program, from 64K to 256T\n                        with a K, M, G or T suffix (default 2G).\n  --runner MODE        Wasm runner for --run: auto, wasmtime, winch, wtime-aot, wtime-aot-fast, wtime, node.\n  --run                Build & run native C, run wtime-aot executable, or execute Wasm with --runner.\n  guide [topic]        Print Goose language & goosew CLI cheatsheet (--cheatsheet, --list).\n  --version            Print compiler version.\n");
 }
@@ -2543,14 +2543,14 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
     var aot_bin: u8[>..] = []; aot_bin.append(ctx.aot_bin);
     var aot_wasm_path: u8[>..] = []; aot_wasm_path.append(ctx.aot_wasm_path);
     var aot_tmp_out: u8[>..] = []; aot_tmp_out.append(ctx.aot_tmp_out);
-    var nodes: Node[>..] = []; nodes.append(ctx.nodes);
-    var types: Type[>..] = []; types.append(ctx.types);
-    var symbols: Symbol[>..] = []; symbols.append(ctx.symbols);
+    var nodes: Node[>..] = [];
+    var types: Type[>..] = [];
+    var symbols: Symbol[>..] = [];
     var type_properties: i8[>..] = []; type_properties.append(ctx.type_properties);
     var builtin_symbols: i64[>..] = []; builtin_symbols.append(ctx.builtin_symbols);
-    var node_extra_slots: i32[>..] = []; node_extra_slots.append(ctx.node_extra_slots);
-    var node_extra_direct: i32[>..] = []; node_extra_direct.append(ctx.node_extra_direct);
-    var node_extras: NodeExtra[>..] = []; node_extras.append(ctx.node_extras);
+    var node_extra_slots: i32[>..] = [];
+    var node_extra_direct: i32[>..] = [];
+    var node_extras: NodeExtra[>..] = [];
     var inline_sites: InlineSite[>..] = []; if ctx.inline_sites.len > 0 { inline_sites.append(ctx.inline_sites); }
     var messages: u8[>..] = [];
     var type_buckets: TypeBucket[>..] = []; var type_links: TypeLink[>..] = [];
@@ -2573,12 +2573,16 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
         inline_sites: inline_sites, instantiation_stack: instantiation_stack, region_profile: region_profile,
         idents: idents, cache_probes: cache_probes, cache_probe_text: cache_probe_text, coro: coro_data,
     };
+    wp.jobs = jobs;
+    var tables = OptCopy { nodes: ctx.nodes, types: ctx.types, symbols: ctx.symbols, extra_slots: ctx.node_extra_slots,
+                           extra_direct: ctx.node_extra_direct, extras: ctx.node_extras };
+    opt_copy_program(wp, tables);
     gp_overlap_copied();
     wp.entry = h_entry; wp.first_decl_source = h_first_source;
     wp.node_extra_neg = h_node_extra_neg; wp.type_indexed = 0;
     wp.type_scan_stamp = 0; wp.any_linear_type = h_any_linear_type;
     wp.has_optional_operand = h_has_optional_operand; wp.has_unsafe_ref_cast = h_has_unsafe_ref_cast;
-    wp.jobs = jobs; driver_code_options(wp, o);
+    driver_code_options(wp, o);
     wp.emission_needs_proof = false;
 
     let val_clean = check_validate_parallel(wp);
