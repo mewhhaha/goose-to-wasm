@@ -3,8 +3,6 @@ name: Benchmark a release
 # Measures the published Linux builds of goosew and wtime-aot against upstream
 # Goose for the graphs in README.md. bench/README.md has the steps.
 on:
-  push:
-    branches: [claude/project-thread-ws1egk]
   workflow_dispatch:
     inputs:
       goosew:
@@ -29,8 +27,8 @@ jobs:
         # The machines differ, and the graphs show the fastest Intel and AMD ones.
         runner: [1, 2, 3, 4, 5, 6]
     env:
-      GOOSEW: ${{ inputs.goosew || 'v2026.6-26' }}
-      WTIME: ${{ inputs.wtime || 'v0.18.53' }}
+      GOOSEW: ${{ inputs.goosew }}
+      WTIME: ${{ inputs.wtime }}
       CC: clang-23
     steps:
       - uses: actions/checkout@v4
