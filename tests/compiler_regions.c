@@ -1,28 +1,36 @@
 /* Exercise the pinned runtime's actual reserve, discard and release calls.
-   Simulate a refusal of the larger reservation or of huge-page advice.
+   Simulate a refusal of the batch, of its protection or of huge-page advice.
    No physical huge pages or changes to the host policy are required. */
 #include "../native/runtime/runtime.h"
 #include "../selfhost/compiler_regions.c"
 #define mmap __wrap_mmap
+#define mprotect __wrap_mprotect
 #define madvise __wrap_madvise
 #include "../native/runtime/runtime_impl.h"
 #undef madvise
+#undef mprotect
 #undef mmap
 #include <assert.h>
 #include <errno.h>
 #include <pthread.h>
 
-static int reject_extra, reject_advice;
-static _Atomic int extended, ordinary, promoted, suppressed;
+static int reject_batch, reject_advice, reject_access;
+static _Atomic int batches, ordinary, promoted, suppressed, guards;
 
 void *__real_mmap(void *p, size_t n, int prot, int flags, int fd, off_t off) {
     if (n > REGION + GUARD) {
-        ++extended;
-        if (reject_extra) return MAP_FAILED;
+        ++batches;
+        if (reject_batch) return MAP_FAILED;
     } else {
         ++ordinary;
     }
     return mmap(p, n, prot, flags, fd, off);
+}
+
+int __real_mprotect(void *p, size_t n, int prot) {
+    if (prot == PROT_NONE) ++guards;
+    else if (reject_access) return -1;
+    return mprotect(p, n, prot);
 }
 
 int __real_madvise(void *p, size_t n, int hint) {
@@ -68,22 +76,34 @@ static void *worker_exercise(void *arg) {
 
 int main(void) {
     assert(!setenv("GOOSEW_HUGE_PAGES", "0", 1));
-    exercise(GS_STACK_RESERVE, 0, 1);
-    assert(ordinary == 1 && suppressed == 1 && !extended && !promoted);
-    enabled = 1;
+    /* One batch serves many regions, and needs no other call for a guard. */
+    for (int i = 0; i < BATCH; ++i) exercise(GS_STACK_RESERVE, 1, 1);
+    assert(batches == 1 && suppressed == BATCH && !ordinary && !promoted && !guards);
     exercise(GS_STACK_RESERVE, 1, 1);
-    assert(extended == 1 && promoted == 1 && suppressed == 1);
-    /* Worker threads must also receive 512 KiB alignment and MADV_HUGEPAGE. */
+    assert(batches == 2 && suppressed == BATCH + 1);
+    suppressed = 0;
+    enabled = 1;
+    left = 0;
+    exercise(GS_STACK_RESERVE, 1, 1);
+    exercise(GS_STACK_RESERVE, 1, 1);
+    assert(batches == 3 && promoted == 1 && !suppressed);
+    /* Each thread has batches of its own, with the same alignment and advice. */
     pthread_t threads[4];
     for (int i = 0; i < 4; ++i) assert(pthread_create(&threads[i], NULL, worker_exercise, NULL) == 0);
     for (int i = 0; i < 4; ++i) assert(pthread_join(threads[i], NULL) == 0);
-    assert(extended == 5 && promoted == 5 && suppressed == 1);
-    reject_advice = 1;
-    exercise(GS_STACK_RESERVE, 1, 1);
-    assert(promoted == 6 && suppressed == 2);
-    reject_extra = 1;
+    assert(batches == 7 && promoted == 5 && !suppressed && !ordinary && !guards);
+    /* What a batch can't give comes from the ordinary calls. */
+    reject_access = 1;
     exercise(GS_STACK_RESERVE, 0, 1);
-    assert(extended == 7 && ordinary == 2 && suppressed == 3);
+    assert(batches == 7 && ordinary == 1 && suppressed == 1 && guards == 1);
+    reject_access = 0;
+    left = 0;
+    reject_advice = 1;
+    exercise(GS_STACK_RESERVE, 0, 1);
+    assert(batches == 8 && promoted == 6 && ordinary == 2 && suppressed == 2 && guards == 2);
+    reject_batch = 1;
+    exercise(GS_STACK_RESERVE, 0, 1);
+    assert(batches == 9 && promoted == 6 && ordinary == 3 && suppressed == 3 && guards == 3);
     exercise(GS_STACK_RESERVE / 2, 0, 1);
-    assert(extended == 7 && ordinary == 3 && suppressed == 4);
+    assert(batches == 9 && ordinary == 4 && suppressed == 4 && guards == 4);
 }
