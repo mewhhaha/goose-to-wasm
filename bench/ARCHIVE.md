@@ -5,6 +5,7 @@
 ## December 25, 2026
 
 - [Snapshot 115 (`v2026.6-26`) release qualification](../selfhost/results/2026-12-25/snapshot-115/README.md)
+- [Snapshot 118 (`v2026.6-29`) release qualification](../selfhost/results/2026-12-25/snapshot-118/README.md)
 - [Snapshot 117 (`v2026.6-28`) release qualification](../selfhost/results/2026-12-25/snapshot-117/README.md)
 - [Snapshot 116 (`v2026.6-27`) release qualification](../selfhost/results/2026-12-25/snapshot-116/README.md)
 - [Snapshot 114 (`v2026.6-25`) release qualification](../selfhost/results/2026-12-25/snapshot-114/README.md)
