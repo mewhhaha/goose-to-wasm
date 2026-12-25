@@ -345,3 +345,16 @@ jobs:
             # The tag starts with the upstream Goose version, followed by our release number.
             gh release create "$TAG" dist/* --title "goosew ${TAG} for Goose ${TAG%%-*}" "${NOTES[@]}" $EXTRA
           fi
+
+  benchmark:
+    name: Measure the release for the README graphs
+    if: github.event.inputs.prerelease != 'true'
+    permissions:
+      actions: write
+    needs: publish
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: gh workflow run benchmarks.yml --repo "$GITHUB_REPOSITORY" -f goosew="$TAG" -f wtime=latest

@@ -2,7 +2,7 @@
 
 [One compiler build](#one-compiler-build) · [Examples](#example-builds) · [Portable compiler](#portable-compiler) · [Large projects](#large-projects) · [Runtime](#program-runtime) · [Threads](#thread-scaling) · [Throughput](#compiler-throughput)
 
-Local runs used a Ryzen 7 7800X3D on Linux. Hosted runs identify the guest CPU. Compare results within a workload because the inputs, system load and timing boundaries vary. The December 12 comparison with upstream uses the compiler sources at `aeb051c`. The separate low-contention run uses the same compiler and sources as the December 11 run. The December 17 example builds and December 12 runtime charts compare against upstream Goose v2026.6. The V8 and wtime guest and batch measurements are from December 11. December 8 comparisons used frozen sources and upstream v2026.5 where shown.
+Local runs used a Ryzen 7 7800X3D on Linux. Hosted runs identify the guest CPU. Compare results within a workload because the inputs, system load and timing boundaries vary. The December 12 comparison with upstream uses the compiler sources at `aeb051c`. The separate low-contention run uses the same compiler and sources as the December 11 run. The example builds and December 12 runtime charts compare against upstream Goose v2026.6. The V8 and wtime guest and batch measurements are from December 11. December 8 comparisons used frozen sources and upstream v2026.5 where shown.
 
 Times are medians unless noted. Paired diagonal cuts mark a skipped range on an axis and the bars that cross it. The numbers above those bars give the full times.
 
@@ -10,9 +10,13 @@ Times are medians unless noted. Paired diagonal cuts mark a skipped range on an 
 
 ### Compiling goosew with four toolchains
 
-The [December 23 `v2026.6-18` + `wtime-aot v0.18.38` self-build](results/2026-12-23/v2026.6-18-wtime-0.18.38/README.md) compares the published, verified PGO Linux release of `goosew v2026.6-18` (Snapshot 107) and official `wtime-aot v0.18.38` (Goose Edition) with upstream Goose v2026.6 on 82,100 lines of Goose across six GitHub Actions runners (`Xeon 6975P-C`, `EPYC 9V45`, `EPYC 9V74`, two `Xeon 8573C`, and `EPYC 7763` guests). Each runner built the same source at `-O2`. Direct Wasm produces a portable Wasm64 module (`238.7–363.1 ms`, **1,088–1,703×**; single-core `--jobs 1` `378.4–569.9 ms`, **686–1,092×**). The other three paths produce native Linux x64 executables (`goosew` + `wtime-aot v0.18.38` `554.0–960.3 ms`, **469–552×**, `14.06 MB`; `goosew` + Clang `26.57–53.05 s`, **9.8–11.4×**). Each resulting compiler rebuilt an identical reference module. The earlier [`v2026.6-18` + `wtime-aot v0.18.36`](results/2026-12-23/v2026.6-18-wtime-0.18.36/README.md), [`v2026.6-17` + `wtime-aot v0.18.35`](results/2026-12-22/v2026.6-17-wtime-0.18.35/README.md), [`v2026.6-17` + `wtime-aot v0.18.34`](results/2026-12-22/v2026.6-17/README.md), [`v2026.6-16`](results/2026-12-22/v2026.6-16/README.md), pre-release [`main 0acda956`](results/2026-12-22/self-build-0acda956/README.md) (including the preserved rejected `4710c372` worker-THP-off Xeon/EPYC run), [December 21 `v2026.6-12`](results/2026-12-21/v2026.6-12/README.md), [December 20 (`02b015b7`)](results/2026-12-20/self-build-101/README.md), and [Snapshot 98](results/2026-12-17/self-build-98/README.md) self-builds remain archived for comparison.
+The [README](../README.md#benchmarks) has the numbers of the latest release, and this chart shows the same run. Each path built the same 82,100 lines of Goose at `-O2` on GitHub Actions runners with four vCPUs. Direct Wasm makes a portable Wasm64 module, the other three a native Linux x64 executable. [How the runs are made](README.md#the-graphs-in-the-readme)
+
+Earlier runs of the same build: [`v2026.6-18` + `wtime-aot v0.18.38`](results/2026-12-23/v2026.6-18-wtime-0.18.38/README.md), [`v2026.6-18` + `v0.18.36`](results/2026-12-23/v2026.6-18-wtime-0.18.36/README.md), [`v2026.6-17` + `v0.18.35`](results/2026-12-22/v2026.6-17-wtime-0.18.35/README.md), [`v2026.6-17` + `v0.18.34`](results/2026-12-22/v2026.6-17/README.md), [`v2026.6-16`](results/2026-12-22/v2026.6-16/README.md), [`main 0acda956`](results/2026-12-22/self-build-0acda956/README.md), [`v2026.6-12`](results/2026-12-21/v2026.6-12/README.md), [`02b015b7`](results/2026-12-20/self-build-101/README.md) and [Snapshot 98](results/2026-12-17/self-build-98/README.md).
 
 ![Time to compile goosew with four compiler paths on two Linux runners](charts/self_build_release.svg)
+
+![Speedup of the same build with one to four jobs](charts/self_build_scaling.svg)
 
 ### Direct Wasm64 under low contention
 
@@ -124,7 +128,7 @@ With four workers, mapping saved **647 MiB** of sampled peak memory. Copying too
 
 ## Example builds
 
-The first bar measures time to produce a Wasm module. The other three measure time to produce a Linux executable. Each example ran six times at `-O2` on December 17 with all 16 logical CPUs available. The chart takes the median of the eight program medians. Only runtime objects were cached on the Clang paths.
+The first bar measures time to produce a Wasm module. The other three measure time to produce a Linux executable. Each example ran six times at `-O2` on each of the six GitHub Actions runners of the latest release run. A program's time is the median of the six runner medians, and the chart takes the median of the eight programs. Only runtime objects were cached on the Clang paths. The [December 17 run](results/2026-12-17/v2026.6-8/README.md#eight-example-programs) has the same programs with v2026.6-8 on Ryzen.
 
 ![Median build time for Direct Wasm, wtime-aot x64 and two Clang toolchains](charts/build_comparison.svg)
 

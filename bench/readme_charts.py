@@ -1,8 +1,9 @@
-"""Generate the README and benchmark guide SVGs from the recorded trials."""
+"""Generate the graphs of README.md and the benchmark guide, and the README's benchmark text, from the recorded trials."""
 import argparse
 from html import escape
 from math import ceil, log10
 import json
+import re
 from pathlib import Path
 from statistics import median
 
@@ -14,6 +15,10 @@ COLD = REBUILD.parent / "cold-tiers"
 CHECKS = BENCH / "results/2026-12-14/v2026.6-4"
 CONC = BENCH / "results/2026-12-14/higher-concurrency"
 RELEASE = BENCH / "results/2026-12-17/v2026.6-8"
+# The release that README.md shows: the newest run that bench/release/collect.py saved.
+CURRENT = max((p.parent for p in BENCH.glob("results/*/*-wtime-*/run.json")),
+              key=lambda p: (p.parent.name, [int(n) for n in re.findall(r"\d+", p.name)]))
+GOOSEW, WTIME = CURRENT.name.split("-wtime-")
 NATIVE = BENCH / "results/2026-12-16/native-c"
 INK, MUTED, GRID = "#11273f", "#50647a", "#d9e2ec"
 # Green identifies goosew across toolchain comparisons, even where it takes longer.
@@ -67,6 +72,12 @@ def svg(title, height, body):
         '<g font-family="DejaVu Sans, sans-serif">', text(28, 40, title, 26, bold=True),
         *body, '</g>', '</svg>', ''
     ])
+
+
+def ticks_for(value):
+    """Round axis steps that leave room for a label past the longest bar."""
+    step = next(m * 10 ** e for e in range(-3, 6) for m in (1, 2, 5) if m * 10 ** e * 6 >= value * 1.12)
+    return [round(step * i, 6) for i in range(ceil(value * 1.12 / step) + 1)]
 
 
 def horizontal(title, rows, ticks, fmt, parts=(), *, ranges=()):
@@ -151,7 +162,7 @@ def grouped(title, rows, series, ticks, fmt, gap=None):
     return svg(title, bottom + 51, body)
 
 
-def scaling(title, counts, runs, maximum):
+def scaling(title, counts, runs, maximum, unit="T"):
     """Direct labels keep close curves identifiable at their final points."""
     top, bottom, left, right = 75, 397, 79, 651
     body = []
@@ -159,13 +170,13 @@ def scaling(title, counts, runs, maximum):
     def pos(v):
         return bottom - v * (bottom - top) / maximum
 
-    for t in range(0, maximum + 1, 2):
+    for t in range(0, maximum + 1, 2 if maximum > 4 else 1):
         body.extend([line(left, pos(t), right, pos(t), dash="4 4"),
                      text(left - 12, pos(t) + 6, f"{t}×", 16, MUTED, align="end")])
     xs = [left + i * (right - left) / (len(counts) - 1) for i in range(len(counts))]
     for x, t in zip(xs, counts):
         body.extend([line(x, top, x, bottom, dash="4 4"),
-                     text(x, bottom + 31, f"{t}T", 17, bold=True, align="middle")])
+                     text(x, bottom + 31, f"{t}{unit}", 17, bold=True, align="middle")])
     order = sorted(runs, key=lambda row: row[1][0] / row[1][-1])
     last = bottom + 29
     for i, (label, times, (color, dashed)) in enumerate(order):
@@ -222,38 +233,44 @@ def direct_baseline():
     yield "direct_baseline", svg("Direct Wasm64 self-build at -O2 under low contention", 359, body)
 
 
-def self_build_release():
-    """Compare four build paths on each guest using its own upstream reference."""
-    root = BENCH / "results/2026-12-23/v2026.6-18-wtime-0.18.38"
-    hosts = []
-    runners = [
-        (1, "Intel(R) Xeon(R) 6975P-C", "Xeon 6975P-C"),
-        (6, "AMD EPYC 9V45 96-Core Processor", "EPYC 9V45"),
-        (5, "AMD EPYC 9V74 80-Core Processor", "EPYC 9V74"),
-        (3, "INTEL(R) XEON(R) PLATINUM 8573C", "Xeon 8573C (runner 3)"),
-        (4, "INTEL(R) XEON(R) PLATINUM 8573C", "Xeon 8573C (runner 4)"),
-        (2, "AMD EPYC 7763 64-Core Processor", "EPYC 7763"),
-    ]
-    for idx, (i, cpu, label) in enumerate(runners):
-        data = read(root / f"goosew-{i}.json")
-        if data["cpu"] != cpu:
-            raise ValueError(f"Unexpected CPU for {label}")
-        ref = read(root / f"upstream-{i}.json")
+def release_runners():
+    """The runners of the current release run, checked, fastest first."""
+    runners = []
+    for path in sorted(CURRENT.glob("goosew-*.json")):
+        data = read(path)
+        ref = read(path.with_name(path.name.replace("goosew", "upstream")))
         if not ref["accepted"] or any(data[k] != ref[k] for k in ("cpu", "source", "host", "affinity", "other_cpus_limit")):
-            raise ValueError(f"Mismatched self-build reference on guest {i}")
+            raise ValueError(f"Mismatched upstream reference for {path.name}")
         if data["clang"] != ref["clang_sha256"] or not (
                 data["direct_rebuilt"] == data["aot_rebuilt"] == ref["rebuilt_sha256"]):
-            raise ValueError(f"Different Clang or rebuilt compiler output on guest {i}")
-        builds = [b for pair in data["trials"] if pair["accepted"] for b in pair["builds"]]
-        j1 = [t["build"]["wall"] for t in data.get("single_core_trials", []) if t["accepted"]]
+            raise ValueError(f"Different Clang or rebuilt compiler output in {path.name}")
+        builds = {}
+        for trial in data["trials"]:
+            for b in trial["builds"] if trial["accepted"] else []:
+                builds.setdefault(str(b["kind"]), []).append(b["wall"])
         clang = [r["trials"][0] for r in data["clang_builds"] if r["accepted"]]
         if any(c["mode"] != "runtime" or c["wasm"] != ref["rebuilt_sha256"] for c in clang):
-            raise ValueError(f"Invalid native rebuild on guest {i}")
-        samples = [[b["wall"] for b in builds if b["target"] == target] for target in ("wasm-direct", "aot-x64")]
-        if list(map(len, samples)) != [12, 12] or len(j1) != 12 or len(clang) != 3:
-            raise ValueError(f"Incomplete self-build comparison on guest {i}")
-        if idx < 2:
-            hosts.append((label, [*map(median, samples), median(c["wall"] for c in clang), ref["wall"]]))
+            raise ValueError(f"Invalid native rebuild in {path.name}")
+        if {len(v) for v in builds.values()} != {12} or len(clang) != 3:
+            raise ValueError(f"Incomplete self-build comparison in {path.name}")
+        times = {kind: median(v) for kind, v in builds.items()}
+        times.update(clang=median(c["wall"] for c in clang), upstream=ref["wall"])
+        name = re.sub(r"\((R|TM)\)|PLATINUM|Platinum|INTEL|Intel|AMD|CPU|Processor|\d+-Core|@.*", "", data["cpu"])
+        name = " ".join(name.split()).replace("XEON", "Xeon")
+        runners.append((name, times, data))
+    return sorted(runners, key=lambda r: r[1]["auto"])
+
+
+def release_hosts():
+    """The fastest runner from each CPU maker."""
+    runners = release_runners()
+    makers = [next(r for r in runners if key in r[2]["cpu"].lower()) for key in ("xeon", "epyc")]
+    return [(name, times) for name, times, _ in makers]
+
+
+def self_build_release():
+    """Compare four build paths on each guest using its own upstream reference."""
+    hosts = [(name, [times[k] for k in ("auto", "aot", "clang", "upstream")]) for name, times in release_hosts()]
 
     rows = [("Direct Wasm", "goosew → Wasm64"), ("goosew + wtime-aot", "Linux x64"),
             ("goosew + Clang", "Linux x64"), ("Upstream Goose", "Clang · Linux x64")]
@@ -286,7 +303,7 @@ def self_build_release():
                          text(column, y + 32, elapsed, 20, INK, True, "middle"),
                          text(column, y + 56, speed, 17, LABEL[JADE], True, "middle")])
     body.extend([line(28, bottom, 932, bottom),
-                 text(28, bottom + 32, "GitHub Actions · 4 vCPUs per runner · Log scale · Shorter bars mean faster builds.", 17, MUTED)])
+                 text(28, bottom + 32, f"{GOOSEW} · wtime {WTIME} · GitHub Actions, 4 vCPUs · Log scale, shorter is faster", 17, MUTED)])
     yield "self_build_release", svg("Time to compile goosew", bottom + 52, body)
 
 
@@ -387,6 +404,37 @@ def atomic_training():
     step = 50 * ceil(max(max(values) for _, values in rows) / 250)
     yield "atomic_training", grouped("Direct Wasm64 self-build by training profile (ms)", rows, series,
                                      range(0, 6 * step, step), "{:.1f}")
+
+
+def release_scaling():
+    """How one large compile speeds up with its number of jobs."""
+    styles = [(JADE, False), (BLUE, True)]
+    runs = [(name, [times[str(n)] for n in (1, 2, 3, 4)], style)
+            for (name, times), style in zip(release_hosts(), styles, strict=True)]
+    yield "self_build_scaling", scaling(
+        f"Compiling goosew · speedup by --jobs · {GOOSEW}", (1, 2, 3, 4), runs, 4, "")
+
+
+def release_examples():
+    """Fresh builds of small programs, the median over the runners of each program's median."""
+    runners = release_runners()
+    names = list(runners[0][2]["examples"])
+
+    def ms(name, path):
+        return median(median(data["examples"][name][path]) for _, _, data in runners)
+
+    rows = [(label, median(ms(name, path) for name in names), style) for label, path, style in [
+            ("Direct Wasm", "wasm", (GREEN, False)),
+            ("wtime-aot x64", "aot", (JADE, True)),
+            ("goosew + Clang", "clang", (LIME, False)),
+            ("Upstream + Clang", "upstream", (MANGO, True)),
+        ]]
+    yield "build_comparison", horizontal(f"Median build time across eight programs · {GOOSEW}",
+                                         rows, ticks_for(max(r[1] for r in rows)), "{:.1f} ms")
+    columns = [(name, [ms(name, path) for path in ("wasm", "aot")]) for name in names]
+    yield "everyday_dev_loop", grouped(
+        f"Build time at -O2 (ms) · {GOOSEW}", columns,
+        [("Direct Wasm", (GREEN, False)), ("wtime-aot x64", (JADE, True))], ticks_for(max(max(v) for _, v in columns)), "{:.1f}")
 
 
 def build_speed():
@@ -586,17 +634,6 @@ def examples():
     def rows(*keys):
         return [(name, [ms(case, key) for key in keys]) for name, case in builds.items()]
 
-    yield "build_comparison", horizontal(
-        "Median build time across eight programs · runtime cached",
-        [(label, overall(key), style) for label, key, style in [
-            ("Direct Wasm", "wasm", (GREEN, False)),
-            ("wtime-aot x64", "aot", (JADE, True)),
-            ("goosew + Clang", "after", (LIME, False)),
-            ("Upstream + Clang", "upstream", (MANGO, True)),
-        ]], range(0, 251, 50), "{:.2f} ms")
-    yield "everyday_dev_loop", grouped(
-        "Build time at -O2 (ms)", rows("wasm", "aot"),
-        [("Direct Wasm", (GREEN, False)), ("wtime-aot x64", (JADE, True))], range(0, 41, 10), "{:.1f}")
     keys = ["before", "after", "upstream"]
     series = [("Snapshot 96", (JADE, True)), ("Snapshot 97", (LIME, False)),
               ("Upstream Goose", (MANGO, True))]
@@ -757,18 +794,131 @@ def threading():
         [0, 10, 20, 30, 40, 70, 80, 90, 100, 110, 120, 130], "{:.1f}", gap=(40, 70))
 
 
+def ms_range(values):
+    return f"{min(values) * 1e3:,.0f} to {max(values) * 1e3:,.0f} ms"
+
+
+def ratio_range(runners, kind):
+    values = [times["upstream"] / times[kind] for _, times, _ in runners]
+    return f"{min(values):,.0f} to {max(values):,.0f} times"
+
+
+def release_text():
+    """The Benchmarks section of README.md, from the same samples as its graphs."""
+    runners = release_runners()
+    hosts = release_hosts()
+    results = CURRENT.relative_to(BENCH.parent).as_posix()
+
+    def every(kind):
+        return [times[kind] for _, times, _ in runners]
+
+    def pair(kind, digits=0, scale=1e3, unit="ms"):
+        return " and ".join(f"{times[kind] * scale:,.{digits}f}" for _, times in hosts) + f" {unit}"
+
+    sizes = {str(b["kind"]): b["size"] for b in runners[0][2]["trials"][0]["builds"]}
+    speedups = [times["1"] / times["4"] for _, times, _ in runners]
+    speedup = " to ".join(dict.fromkeys(f"{x:.1f}" for x in (min(speedups), max(speedups))))
+    names = " and ".join(name for name, _ in hosts)
+    small = runners[0][2]["examples"]
+
+    def small_ms(path):
+        return median(median(median(data["examples"][n][path]) for _, _, data in runners) for n in small)
+
+    return f"""**Our benchmark is the compiler itself.** `goosew` is written in Goose, and this version of it spans [82,100 lines across 27 files]({results}/README.md). We built the same source four ways at `-O2` on six GitHub Actions Linux runners with four vCPUs each, with the published builds of [`goosew {GOOSEW}`](https://github.com/mewhhaha/goose-to-wasm/releases/tag/{GOOSEW}) and [`wtime-aot {WTIME}`](https://github.com/mewhhaha/wtime/releases/tag/{WTIME}).
+
+![Time to compile goosew on {names}. Direct Wasm took {pair("auto")}, wtime-aot {pair("aot")}, goosew with Clang {pair("clang", 1, 1, "s")} and upstream Goose {pair("upstream", 0, 1, "s")}.](bench/charts/self_build_release.svg)
+
+- **Direct Wasm** made a portable Wasm64 module ({sizes["auto"] / 1e6:.2f} MB) in {ms_range(every("auto"))}. That is **{ratio_range(runners, "auto")} faster** than upstream Goose built a native executable on the same machine.
+- **Native x64 through `wtime-aot`** ({sizes["aot"] / 1e6:.2f} MB) took {ms_range(every("aot"))}, **{ratio_range(runners, "aot")} faster** than upstream.
+- **Native x64 through Clang** took {min(every("clang")):.0f} to {max(every("clang")):.0f} s, {ratio_range(runners, "clang")} faster than upstream.
+
+Each compiler that we built this way made the same Wasm module from the same source. [Measurements of all six runners]({results}/README.md)
+
+### More threads
+
+This large program compiles {speedup} times as fast with `--jobs 4` as with `--jobs 1`. The default, `--jobs auto`, uses all cores.
+
+![Speedup of compiling goosew with one to four jobs on {names}. With four jobs {" and ".join(f"{times['1'] / times['4']:.2f}" for _, times in hosts)} times as fast as with one.](bench/charts/self_build_scaling.svg)
+
+### Small programs
+
+Across eight examples at `-O2`, the median Wasm module took **{small_ms("wasm"):.1f} ms** and the median Linux x64 executable through `wtime-aot` **{small_ms("aot"):.1f} ms**, each in a new process. With its runtime cached, Clang took {small_ms("clang"):.0f} ms for the code of `goosew` and {small_ms("upstream"):.0f} ms for that of upstream Goose.
+
+![Median build time of eight programs. Direct Wasm {small_ms("wasm"):.1f} ms, wtime-aot {small_ms("aot"):.1f} ms, goosew with Clang {small_ms("clang"):.0f} ms and upstream Goose with Clang {small_ms("upstream"):.0f} ms.](bench/charts/build_comparison.svg)
+
+![Build times of the eight examples as Wasm modules and as Linux x64 executables](bench/charts/everyday_dev_loop.svg)"""
+
+
+def release_results():
+    """The README.md beside the samples."""
+    runners = release_runners()
+    first = runners[0][2]
+    run = read(CURRENT / "run.json")
+    paths = [("Direct Wasm64, `--jobs auto`", "auto")]
+    paths += [(f"Direct Wasm64, `--jobs {n}`", str(n)) for n in (1, 2, 3, 4)]
+    paths += [("`goosew` + `wtime-aot`", "aot"), ("`goosew` + Clang", "clang"), ("Upstream Goose + Clang", "upstream")]
+
+    def cell(times, kind):
+        wall = times[kind]
+        shown = f"{wall:,.1f} s" if kind in ("clang", "upstream") else f"{wall * 1e3:,.0f} ms"
+        return shown if kind == "upstream" else f"{shown} ({times['upstream'] / wall:,.0f}×)"
+
+    rows = "\n".join(f"| {label} | " + " | ".join(cell(times, kind) for _, times, _ in runners) + " |" for label, kind in paths)
+    small = "\n".join(
+        f"| {name} | " + " | ".join(f"{median(median(data['examples'][name][p]) for _, _, data in runners):.1f}"
+                                    for p in ("wasm", "aot", "clang", "upstream"))
+        + f" | {first['examples'][name]['bytes']:,} |" for name in first["examples"])
+    released = "\n".join(f"- `{r['archive']}`, SHA-256 `{r['sha256']}`" for r in first["releases"].values())
+    return f"""# Building goosew with `goosew {GOOSEW}` and `wtime-aot {WTIME}`
+
+`python3 bench/readme_charts.py` writes this page and the graphs from the samples beside it. They come from [this run]({run["url"]}) of the workflow [Benchmark a release](../../../../.github/workflows/benchmarks.yml) on six GitHub Actions runners with four vCPUs each. [How to measure a release](../../../README.md#the-graphs-in-the-readme)
+
+## Building the compiler
+
+The source is [goosew at `{first["source"][:7]}`](https://github.com/mewhhaha/goose-to-wasm/tree/{first["source"]}/selfhost), 82,100 lines in 27 files. It stays the same from release to release. Times are medians: 12 builds for Direct Wasm and `wtime-aot`, three for Clang and one for upstream Goose v2026.6. The number in brackets is how many times faster than upstream that is on the same runner.
+
+| | {" | ".join(name for name, _, _ in runners)} |
+| --- |{" ---: |" * len(runners)}
+{rows}
+
+Every build started a new process without the daemon. The other processes on the machine could use at most {first["other_cpus_limit"]} CPUs meanwhile, or the build was repeated. Direct Wasm and `wtime-aot` gave the same bytes in every round, and each compiler built here made the same Wasm module from the source again.
+
+## Small programs
+
+Milliseconds at `-O2`, the median over the six runners. Clang had its runtime cached.
+
+| | Direct Wasm | `wtime-aot` | `goosew` + Clang | Upstream + Clang | Bytes of Wasm |
+| --- | ---: | ---: | ---: | ---: | ---: |
+{small}
+
+## What was measured
+
+{released}
+"""
+
+
+def pages():
+    readme = BENCH.parent / "README.md"
+    page = readme.read_text()
+    start, end = "<!-- Written by bench/readme_charts.py -->\n", "\n<!-- End of the written part -->"
+    before, rest = page.split(start)
+    yield readme, before + start + release_text() + end + rest.split(end)[1]
+    yield CURRENT / "README.md", release_results()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="fail if a chart is missing or stale")
+    parser.add_argument("--check", action="store_true", help="fail if a chart or text is missing or stale")
     args = parser.parse_args()
-    for suite in (self_build_release, direct_baseline, atomic_training, direct_release, compiler_pages, build_speed, self_builds, cold_builds, examples, hosted, large, threading):
-        for name, svg in suite():
-            path = BENCH / "charts" / (name + ".svg")
-            if args.check:
-                if not path.exists() or path.read_bytes() != svg.encode():
-                    raise SystemExit(f"Regenerate {path} with python3 bench/readme_charts.py")
-            else:
-                path.write_bytes(svg.encode())
+    files = [(BENCH / "charts" / (name + ".svg"), svg)
+             for suite in (self_build_release, release_scaling, release_examples, direct_baseline, atomic_training, direct_release, compiler_pages, build_speed, self_builds, cold_builds, examples, hosted, large, threading)
+             for name, svg in suite()]
+    for path, content in [*files, *pages()]:
+        if args.check:
+            if not path.exists() or path.read_bytes() != content.encode():
+                raise SystemExit(f"Regenerate {path} with python3 bench/readme_charts.py")
+        else:
+            path.write_bytes(content.encode())
 
 
 if __name__ == "__main__":
