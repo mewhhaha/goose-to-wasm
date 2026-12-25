@@ -1372,7 +1372,7 @@ fn driver_run_aot(o: const DriverOptions&, output_path: const u8[:], win: bool) 
     }
     return driver_exec(command, win);
 }
-let GOOSE_TO_WASM_VERSION = "v2026.6-26";
+let GOOSE_TO_WASM_VERSION = "v2026.6-27";
 fn driver_help() {
     write_stdout("goose-to-wasm "); write_stdout(GOOSE_TO_WASM_VERSION); write_stdout(" — fast Goose compiler (direct WebAssembly, wtime-aot & native C)\nUsage: goosew source.goose [--target wasm-direct|aot-x64|aot-aarch64|native|c] -o output [-O0|-O1|-O2]\n       goosew fmt|lsp [arguments...]  Use the upstream formatter or language server.\n       goosew guide [topic|--cheatsheet|--list]\n  --check --parse --tokens --dump --debug --stdlib DIR --wasm-stats FILE --wasm-deps FILE\n  --watch                   Rebuild after a source, import or embedded file changes.\n  --daemon, --no-daemon     Use/auto-start or bypass the local resident daemon (GOOSEW_DAEMON=1|0).\n  --daemon-status           Print status of the local resident daemon.\n  --daemon-stop             Stop the local resident daemon.\n  --cache-dir DIR           Content-addressed incremental build cache directory.\n  --jobs N|auto, -j N       Worker thread count for parallel compilation (default auto).\n  --error-format text|json  Diagnostic output format (default text).\n  --color auto|always|never Colorize text diagnostics (default auto; respects NO_COLOR).\n  --emit-runtime FILE  Write the standalone native C runtime unit and exit.\n  --c-split-dir DIR    Emit content-addressed split C units into DIR (with --c-units N).\n  --header FILE        Emit a C host header (goose_init, goose_exit, exports) and separate-runtime C.\n  --shared             Build or emit a C shared library with exported symbols.\n  --standalone         Embed the native C runtime even when emitting with --header.\n  --wasm-memory64      Target WebAssembly memory64.\n  --portable, --wasm-portable, --wasm-multi-memory\n                       Keep pooled data stacks in separate memories. The default is one\n                       memory. It also needs separate ones, which are slower, when\n                       --wasm-max-pages leaves too little room for every stack.\n  --wasm-multi-memory-count N  Cap pooled data-stack banks (1..4096, default 96).\n  --wasm-custom-page-sizes     Use 1-byte pages (pagesize 1) for data-stack banks (Wasmtime 50).\n  --wasm-sparse-stacks Give each Wasm64 data stack its own sparse stride, static region metadata, and OS trim_memory() (implies --wasm-memory64; default for aot-x64/aot-aarch64 --wasm-memory64).\n  --wasm-stack-reserve SIZE  Virtual stride per sparse Wasm64 data stack (default 64M; requires --wasm-sparse-stacks).\n  --wasm-fixed-regions Use legacy fixed-partition single linear memory.\n  --wasm-outline       Share Wasm helpers for region setup and memory growth.\n  --wasm-bundled-host  Target the bundled host implementations for recognized imports.\n  --wasm-word-views         A global array named X_in_Y, where Y is a global u32[>..] array, holds no data:\n                            X_in_Y[i] is the value that starts at word i of Y. Needs sparse stacks of at\n                            least 256M and -O2.\n  --wasm-names              Name functions in a Wasm name section, for profilers.\n  --unsafe-no-index-checks     Wasm: drop array and slice index checks. A bad index reads or overwrites other data.\n  --reachable-program  Check only functions a root reaches, and the signatures of the rest.\n  --expansion-node-limit N  Total const for expansion size (default 100000).\n  --stack-reserve SIZE  Address space reserved per data stack in a native program, from 64K to 256T\n                        with a K, M, G or T suffix (default 2G).\n  --runner MODE        Wasm runner for --run: auto, wasmtime, winch, wtime-aot, wtime-aot-fast, wtime, node.\n  --run                Build & run native C, run wtime-aot executable, or execute Wasm with --runner.\n  guide [topic]        Print Goose language & goosew CLI cheatsheet (--cheatsheet, --list).\n  --version            Print compiler version.\n");
 }
@@ -2312,6 +2312,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                     generate_wasm(p, output, cg_store);
                     cg_ws_want_capture = false;
                 }
+                if native_ov_used && native_ov_out.separate_stacks > 0 { cg_warn_separate(p, native_ov_out.separate_stacks); }
                 let generated = clock_ns();
                 if p.diagnostics.len > 0 {
                     if native_ov_aot { delete_file(aot_ov_out); }
@@ -2512,6 +2513,7 @@ struct NativeOverlapOut {
     optimize_ns: i64 = 0,
     backend_ns: i64 = 0,
     wasm_len: i64 = 0,
+    separate_stacks: i64 = 0,  // for the main thread to warn about
 }
 
 fn native_overlap_allowed(p: const Program&, o: const DriverOptions&, daemon_serve: bool, session_mode: bool) -> bool {
@@ -2603,7 +2605,10 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
         }
     }
     let t2 = clock_ns();
-    let ok = !wp.emission_needs_proof && wp.diagnostics.len == 0 && wp.warnings.len == 0 && bytes.len > 0;
+    // The main thread repeats this one warning. Any other makes it generate the output again.
+    let repeated: i64 = if wp.separate_stacks > 0 { 1 } else { 0 };
+    let ok = !wp.emission_needs_proof && wp.diagnostics.len == 0 && wp.warnings.len == repeated && bytes.len > 0;
+    out.separate_stacks = wp.separate_stacks;
     out.assumed_static_globs = assumed_static;
     out.optimize_ns = t1 - t0;
     out.backend_ns = t2 - t1;

@@ -15799,17 +15799,6 @@ fn cg_try_extract_const_array_bytes(p: Program&, node: i64, id: i64, raw: u8[>..
 // whose readers are all gone needs no data segment.
 var cg_live: bool[>..] = [];
 
-fn cg_mark_live_symbol(p: Program&, live: bool[:], work: i64[>..]&, symbol: i64) {
-    if live[symbol] { return; }
-    live[symbol] = true;
-    let s: const Symbol& = p.symbols[symbol];
-    if s.component_owner >= 0 { live[s.component_owner] = true; }
-    if (s.flags & (S_FUNCTION | S_BUILTIN)) != S_FUNCTION || s.node < 0 { return; }
-    let n: const Node& = p.nodes[s.node];
-    if n.kind != N_FUNCTION && n.kind != N_FUNCTION_VALUE { return; }
-    if n.first >= 0 { work.push(n.first); }
-    if n.right >= 0 { work.push(n.right); }
-}
 // The functions and globals that each function names, collected on every thread.
 struct CgUses { index: i32[>..]&, refs: i32[>..]&, starts: i32[>..]&, counts: i32[>..]& }
 fn cg_collect_uses(p: Program&, u: CgUses&, uses: const u8[:]) {
@@ -21944,6 +21933,7 @@ fn cg_warn_separate(p: Program&, slots: i64) {
         " pages each don't fit in one memory\n  help: use `--wasm-max-pages ", most,
         "` or less, `--wasm-sparse-stacks` or `--wasm-fixed-regions`, or `--portable` to keep separate memories");
     warn_at(p, -1, 0, 0, text);
+    p.separate_stacks = slots;
 }
 fn cg_mm_bit_layout(p: const Program&, banks: i64) -> i64, i64, i64, i64 {
     if cg_wide {

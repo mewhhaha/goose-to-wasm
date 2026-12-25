@@ -295,6 +295,18 @@ class WasmMultiMemoryTests(unittest.TestCase):
                 self.assertEqual("", build(level, *wide, "200000", flag)[1])
             self.assertEqual("", build(level)[1])
 
+    def test_budget_warning_is_the_same_on_a_second_thread(self):
+        # A program of this size generates its Wasm on a second thread, which has to pass the warning on.
+        builds = []
+        for jobs in ("1", "4"):
+            out = self.work / f"compiler-{jobs}.wasm"
+            result = subprocess.run([COMPILER, ROOT / "selfhost/main.goose", "--stdlib", ROOT / "stdlib", "-O2",
+                                     "--wasm-memory64", "--wasm-max-pages", "4194304", "--target", "wasm-direct",
+                                     "--jobs", jobs, "-o", out], capture_output=True, text=True, check=True)
+            self.assertEqual(1, result.stderr.count("this Wasm is slower because its"))
+            builds.append((sha256_file(out), result.stderr))
+        self.assertEqual(*builds)
+
     def test_conflicting_stack_modes(self):
         for first, second in (("--portable", "--wasm-sparse-stacks"),
                               ("--wasm-fixed-regions", "--portable"),
