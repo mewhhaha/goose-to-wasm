@@ -47,6 +47,8 @@ Milliseconds at `-O2` on a shared four-core cloud machine, lower quartile of 200
 | `goosew` itself | 575 | 582 |
 | `goosew` itself, `--jobs 1` | 1,119 | 1,259 |
 
+The published `v2026.6-24` build made the last two rows look too good here. Against it, this version took 4 to 10% longer with four jobs and 20 to 30% with one. The release therefore lists the new code with less work and gives emission a thread for every job. [Its measurements](../snapshot-114/README.md#comparison-with-the-published-v20266-24-linux-build)
+
 ## Speed of the output
 
 With `wtime-aot` from main at 0790fcd4, in millions of instructions:
@@ -60,10 +62,10 @@ With `wtime-aot` from main at 0790fcd4, in millions of instructions:
 | LangArena `sort_merge` | 796.8 | 796.3 |
 | LangArena `hash_crc32`, `mandelbrot`, `sieve`, `sort_quick` | | unchanged |
 
-**Use `wtime-aot` v0.18.52 or later.** Older versions don't split the array views in the shorter code. With v0.18.51 the encoder takes about 1.45 times as long as before.
+**Use `wtime-aot` v0.18.52 or later.** Older versions don't split the array views in the shorter code. With v0.18.51 the encoder takes about 1.4 times as long as before when it is built as Wasm64 with sparse stacks. Wasm32 builds keep their speed.
 
 In V8 (Node 24) the drawing loop takes 1.91 instead of 2.12 ms a frame. Encoding and 22 measurements of goose-crypto differ by 5% or less in both directions.
 
 ## Tests
 
-`tests/tidy_fuzz.py` makes random modules that leave several values waiting on the stack, and compares results, traps, calls, globals and memory in Node before and after the pass. It found most of the mistakes in earlier versions, the last ones at a rate of 1 in 2,000 modules. The final version agrees on 19,500 modules. `tests/test_wasm_tidy.py` runs 1,000 of them.
+`tests/tidy_fuzz.py` makes random modules that leave several values waiting on the stack, and compares results, traps, calls, globals and memory in Node before and after the pass. It found most of the mistakes in earlier versions, the last ones at a rate of 1 in 2,000 modules. The version in #85 agrees on 19,500 modules, and the one in `v2026.6-25` on 7,800 others. `tests/test_wasm_tidy.py` runs 1,000 of them.

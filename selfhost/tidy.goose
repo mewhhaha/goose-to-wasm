@@ -34,7 +34,7 @@ struct TidyDef { class: i32, at: i32 = -1, before: i32 = -1, frame: i32 = 0, nam
 struct TidyItem { kind: i32, a: i32 = 0, b: i32 = 0 }
 struct TidyLocal {
     gets: i32 = 0, sets: i32 = 0, seen_gets: i32 = 0, seen_sets: i32 = 0, live: i32 = 0, pending: i32 = -1,
-    first: i32 = -1, last: i32 = -1, frame: i32 = -1, set_at: i32 = -1, loop_id: i32 = -1, slot: i32 = -1, kind: u8 = 0, entry: bool = false,
+    first: i32 = -1, last: i32 = -1, loop_id: i32 = -1, slot: i32 = -1, kind: u8 = 0, entry: bool = false,
 }
 struct TidySlot { kind: u8 = 0, count: i32 = 0, index: i32 = -1, busy: i32 = -1 }
 // Each growing array takes address space and system calls, so there are few.
@@ -306,14 +306,20 @@ fn tidy_decode(t: Tidy&, code: const u8[:], start: i64) -> bool {
     t.count = i + 1; t.last_use = last_use;
     return at == code.len;
 }
-fn tidy_name(t: Tidy&) {
+// A name that includes one of the first `declared` values, which the locals start
+// with, may be read before it is set.
+fn tidy_name(t: Tidy&, declared: i64) {
     t.locals.clear();
-    for x in 0..t.params { t.locals.push(TidyLocal { kind: t.types[x] }); t.defs[x].name = x as i32; }
+    for x in 0..t.params { t.locals.push(TidyLocal { first: 0, kind: t.types[x], entry: true }); t.defs[x].name = x as i32; }
     var use = t.last_use;
     while use >= 0 {
         let ins: TidyIns& = t.ins[use];
         let d = tidy_root(t, ins.arg); let def: TidyDef& = t.defs[d];
-        if def.name < 0 { def.name = t.locals.len as i32; t.locals.push(TidyLocal { kind: def.kind }); }
+        if def.name < 0 {
+            def.name = t.locals.len as i32;
+            let entry = d < declared;
+            t.locals.push(TidyLocal { first: if entry { 0 } else { -1 }, kind: def.kind, entry: entry });
+        }
         let x = def.name; let name: TidyLocal& = t.locals[x];
         if ins.op == 0x20 { name.gets += 1; name.live += 1; } else { name.sets += 1; }
         ins.arg = x; use = ins.last_use;
@@ -505,6 +511,7 @@ fn tidy_set(t: Tidy&, ins: TidyIns[:], locals: TidyLocal[:], code: const u8[:], 
         // Locals start with zero.
         if x >= params && l.seen_sets == 1 && l.seen_gets == 0 && code[before.at + 1] == 0 && t.looped == 0 {
             ins[v.end].act = TY_GONE; ins[i].act = TY_GONE;
+            l.entry = true; l.first = 0;
         }
     } else if (v.flags & TY_FIXED) != 0 || l.sets != 1 || l.seen_gets != 0 || l.gets == 0 { return; }
     if t.waiting >= 48 { tidy_forget(t, locals, 0); }
@@ -619,20 +626,11 @@ inline fn tidy_item(t: Tidy&, kind: i64, a: i64, b: i64) {
 // Notes a use of a local, to find from where to where it holds a value that is
 // read later. A local that a loop reads from outside keeps it until the loop
 // ends. One that may be read before it is set holds zero from the start.
-fn tidy_span(t: Tidy&, locals: TidyLocal[:], op: i64, x: i64) {
+inline fn tidy_span(t: Tidy&, locals: TidyLocal[:], op: i64, x: i64) {
     let i = t.item_count; let l: TidyLocal& = locals[x];
-    let known = l.frame >= 0 && tidy_reaches(t, l.frame, l.set_at);
-    if !known {
-        if op == 0x20 { l.entry = true; l.first = 0; }
-        else { l.frame = t.open[t.nest - 1]; l.set_at = i as i32; }
-    }
     if l.first < 0 { l.first = i as i32; }
     l.last = i as i32;
-    l.loop_id = -1;
-    if t.looped > 0 {
-        var first = l.first as i64; if l.entry { first = -1; }
-        l.loop_id = tidy_loop_after(t, first) as i32;
-    }
+    l.loop_id = if t.looped > 0 { tidy_loop_after(t, if l.entry { -1 } else { l.first as i64 }) as i32 } else { -1 };
     tidy_item(t, op, x, x);
 }
 inline fn tidy_flush(t: Tidy&) {
@@ -659,9 +657,17 @@ recursive fn tidy_list(t: Tidy&, ins: const TidyIns[:], locals: TidyLocal[:], fr
             if n.rule >= TY_OWN && op <= 0x0e {
                 // The position of the piece, which is not listed yet.
                 let at = t.item_count;
-                if op >= 0x02 && op <= 0x04 { tidy_open(t, op, at); }
-                else if op == 0x05 || op == 0x0b { if t.nest > 1 { tidy_close(t, op, at); } }
-                else if op >= 0x0c { tidy_jump(t, op, n.arg, at); }
+                if op >= 0x02 && op <= 0x04 {
+                    var b = -1;
+                    if op == 0x03 {
+                        b = t.blocks.len; t.blocks.push(TidyBlock { outer: -1, start: at as i32 });
+                        t.loop_stack[t.looped] = b as i32; t.looped += 1;
+                    }
+                    t.open[t.nest] = b as i32; t.nest += 1;
+                } else if op == 0x0b && t.nest > 0 {
+                    t.nest -= 1; let b = t.open[t.nest];
+                    if b >= 0 { t.looped -= 1; t.blocks[b].end = at as i32; }
+                }
             }
             continue;
         }
@@ -763,14 +769,14 @@ fn tidy_body(t: Tidy&, body: u8[>..]&, code: u8[>..]&, fixups: CgFixup[>..]&, fi
     }
     if t.def_count == 0 { return false; }
     if !t.ready { tidy_rules(t); }
+    let declared = t.def_count;
     if !tidy_decode(t, body, at) { return false; }
-    tidy_name(t);
+    tidy_name(t, declared);
     tidy_forward(t, body, params);
     tidy_backward(t);
     t.item_count = 0;
     if t.items.len < t.count * 2 + 2 { t.items.resize(t.count * 3, TidyItem { kind: 0 }); }
-    tidy_blocks(t);
-    for x in 0..params { t.locals[x].first = 0; t.locals[x].entry = true; }
+    t.blocks.clear(); t.nest = 0; t.looped = 0;    // now only the loops of the new code
     tidy_list(t, t.ins[..t.count], t.locals[..], 0, t.count - 1, false);
     tidy_flush(t);
     tidy_number(t, params);
