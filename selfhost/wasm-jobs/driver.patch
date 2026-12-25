@@ -82,4 +82,4 @@
 +                    } else { generate_wasm(p, output, cg_store); }
                      cg_ws_want_capture = false;
                  }
-                 let generated = clock_ns();
+                 if native_ov_used && native_ov_out.separate_stacks > 0 { cg_warn_separate(p, native_ov_out.separate_stacks); }

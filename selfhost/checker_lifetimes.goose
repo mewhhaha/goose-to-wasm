@@ -14219,8 +14219,18 @@ fn life_named_results_of(p: const Program&, function_node: i64, inline_body: boo
 
 struct LifeStandalone { function_node: i64, arguments: i64 }
 
-fn life_standalone_type(p: Program&, type_id: i64) -> i64 {
+// Types already listed for the argument at hand, by stamp: a large program's
+// types can all be reached from one reference.
+struct LifeTypeMarks { stamp: i32 = 0, stamps: i32[>..] = [] }
+inline fn life_type_mark(marks: LifeTypeMarks&, id: i64) -> bool {
+    if id < 0 { return false; }
+    while marks.stamps.len <= id { marks.stamps.push(0); }
+    if marks.stamps[id] == marks.stamp { return false; }
+    marks.stamps[id] = marks.stamp; return true;
+}
+fn life_standalone_type(p: Program&, marks: LifeTypeMarks&, type_id: i64) -> i64 {
     var work: i64[>..] = [type_id]; var at = 0; var first = -1; var last = -1;
+    marks.stamp++; life_type_mark(marks, type_id);
     while at < work.len {
         let ty = work[at]; at += 1; if ty < 0 { continue; } let t = p.types[ty];
         if t.kind == TY_REF && t.length_storage >= 0 { continue; }
@@ -14232,47 +14242,53 @@ fn life_standalone_type(p: Program&, type_id: i64) -> i64 {
             if first < 0 { first = field; } else { p.nodes[last].next = field as i32; } last = field;
         }
         if t.kind == TY_REF || t.kind == TY_SLICE || t.kind == TY_ARRAY {
-            var seen = t.element < 0; for old in work { if old == t.element { seen = true; } }
-            if !seen { work.push(t.element); }
+            if life_type_mark(marks, t.element) { work.push(t.element); }
         } else if t.kind == TY_STRUCT || t.kind == TY_ENUM || t.kind == TY_TUPLE {
             var child = t.first;
             while child >= 0 {
-                let ft = p.nodes[child].type_id; var seen = ft < 0; for old in work { if old == ft { seen = true; } }
-                if !seen { work.push(ft); } child = p.nodes[child].next;
+                let ft = p.nodes[child].type_id; if life_type_mark(marks, ft) { work.push(ft); }
+                child = p.nodes[child].next;
             }
         }
     }
     return add_type(p, Type { first: first as i32, kind: TY_TUPLE as u8 });
 }
 
-fn life_standalone_arguments(p: Program&, l: Lifetimes&, function_node: i64, has_pools: bool) -> i64 {
+// Each global that relative references point into, with the type it holds.
+struct LifePool { symbol: i64, element: i64 }
+fn life_collect_pools(p: const Program&, pools: LifePool[>..]&) {
+    var seen: bool[>..] = []; seen.resize(p.symbols.len, false);
+    for t in p.types {
+        if t.kind != TY_REF || t.length_storage < 0 || t.pool < 0 || seen[t.pool] { continue; }
+        seen[t.pool] = true;
+        // An owner of named components stands for its components
+        // (upstream poolowners).
+        let owner = p.symbols[t.pool].component_owner;
+        if owner >= 0 { pools.push(LifePool { symbol: owner, element: p.symbols[owner].type_id }); continue; }
+        let global = p.symbols[t.pool].type_id;
+        if global < 0 || p.types[global].kind != TY_ARRAY || p.types[global].array_kind != A_GROW { continue; }
+        pools.push(LifePool { symbol: t.pool, element: p.types[global].element });
+    }
+}
+
+fn life_standalone_arguments(p: Program&, l: Lifetimes&, marks: LifeTypeMarks&, function_node: i64, pools: const LifePool[:]) -> i64 {
     var items = LifeItemList {}; var formal = p.nodes[function_node].first;
     while formal >= 0 {
         let type_id = p.nodes[formal].type_id; var value = LifeValue { type_id: type_id };
         if life_is_ref(p, type_id) || life_holds(p, type_id) {
             var pool = -1;
-            if has_pools && p.types[type_id].kind == TY_REF && p.types[type_id].length_storage < 0 {
-                for t in p.types {
-                    if t.kind != TY_REF || t.length_storage < 0 || t.pool < 0 { continue; }
-                    // An owner of named components stands for its components
-                    // (upstream poolowners).
-                    var named = t.pool; let owner = p.symbols[t.pool].component_owner;
-                    if owner >= 0 {
-                        if !life_same(p, p.symbols[owner].type_id, p.types[type_id].element) { continue; }
-                        named = owner;
-                    } else {
-                        let global = p.symbols[t.pool].type_id;
-                        if global < 0 || p.types[global].kind != TY_ARRAY || p.types[global].array_kind != A_GROW ||
-                           !life_same(p, p.types[global].element, p.types[type_id].element) { continue; }
-                    }
-                    if pool >= 0 && pool != named { pool = -2; break; } pool = named;
+            if p.types[type_id].kind == TY_REF && p.types[type_id].length_storage < 0 {
+                for candidate in pools {
+                    if !life_same(p, candidate.element, p.types[type_id].element) { continue; }
+                    if pool >= 0 && pool != candidate.symbol { pool = -2; break; }
+                    pool = candidate.symbol;
                 }
             }
             var root = -1; var named = 0;
             if pool >= 0 { named = life_pool_places(p, l, pool); }
             if named != 0 { if life_is_ref(p, type_id) { value.refs = named as i32; } else { value.contents = named as i32; } }
             else {
-                let storage = life_standalone_type(p, type_id); root = l.roots.len;
+                let storage = life_standalone_type(p, marks, type_id); root = l.roots.len;
                 l.roots.push(LifeRoot { frame: 0, node: formal, type_id: storage as i32 });
                 let contents = life_root_set(l, root); life_set_contents(l, root, contents); life_set_live_contents(l, root, contents);
                 if life_is_ref(p, type_id) { value.refs = life_root_set(l, root) as i32; }
@@ -26990,7 +27006,8 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
     var standalone: LifeStandalone[>..] = []; let node_count = p.nodes.len;
     var global_var_nodes: i64[>..] = [];
     var global_syms: i32[>..] = [];
-    let has_pools = local_pool_refs.len > 0;
+    var pools: LifePool[>..] = []; if local_pool_refs.len > 0 { life_collect_pools(p, pools); }
+    var marks = LifeTypeMarks {};
     for s in 0..p.symbols.len {
         let sym: const Symbol& = p.symbols[s];
         if (sym.flags & S_GLOBAL) != 0 {
@@ -27006,7 +27023,7 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
         // or an export, which the runtime or a host calls with arguments of
         // its own (upstream's export bodies are roots too).
         if (n.flags & F_REACHABLE) != 0 && (n.flags & (F_THREAD | F_EXPORT)) == 0 { continue; }
-        standalone.push(LifeStandalone { function_node: id, arguments: life_standalone_arguments(p, l, id, has_pools) });
+        standalone.push(LifeStandalone { function_node: id, arguments: life_standalone_arguments(p, l, marks, id, pools[..]) });
     }
     while l.size_classes.len < p.types.len { l.size_classes.push(-1); }
     // Standalone argument synthesis is complete; evaluation only reads types.
