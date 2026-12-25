@@ -87,7 +87,7 @@ recursive fn operation_unsigned_leaf(p: Program&, type_id: i64) -> bool {
 }
 fn operation_leaf_binary(p: Program&, op: i64, left: i64, right: i64, field_type: i64, token: i64) -> i64 {
     var actual = op;
-    if op == T_EQ && p.types[field_type].kind == TY_REF { actual = T_DOTEQ; }
+    if op == T_EQ && field_type >= 0 && p.types[field_type].kind == TY_REF { actual = T_DOTEQ; }
     if right < 0 { let node = new_node(p, N_UNARY, token); p.nodes[node].left = left as i32; p.nodes[node].integer = T_MINUS; return node; }
     return operation_binary(p, actual, left, right, token);
 }
