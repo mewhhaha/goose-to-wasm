@@ -90,6 +90,19 @@ fn main() {
 }
 """
 
+RECURSIVE_BITS = """
+import std;
+recursive fn mix(depth: i64, z: u64, y: u32) -> u64 {
+    if depth == 0 { return z; }
+    let a = rotl(z, 7) ^ z;
+    let b = rotr(a, 9) + byte_swap(z);
+    let c = rotl(y, depth) ^ byte_swap(y);
+    let d = if popcount(b) > 20 { mul_hi(a, b) } else { b + clz(a) as! u64 + ctz(b) as! u64 };
+    return mix(depth - 1, d, rotr(c, 3)) ^ rotl(b, -depth) ^ c;
+}
+fn main() { for i in 1..40 { print(mix(i, hash("seed") + i as! u64, 77)); } }
+"""
+
 
 @unittest.skipUnless(COMPILER.is_file() and shutil.which("node"), "requires bootstrapped goosew and node")
 class WasmOutputSizeTests(unittest.TestCase):
@@ -154,6 +167,15 @@ class WasmOutputSizeTests(unittest.TestCase):
         for width in ([], ["--wasm-memory64"]):
             with self.subTest(width=width):
                 self.assertEqual((0, "truefalsetrue\n"), self.outcome(fixture, "-O2", "--wasm-outline", *width))
+
+    def test_bit_operations_in_recursive_functions_are_instructions(self):
+        # i64.const 7, i64.rotl: the helper around it is gone.
+        self.assertIn(b"\x42\x07\x89", self.compile(RECURSIVE_BITS, "-O2").read_bytes())
+        expected = self.outcome(RECURSIVE_BITS, "-O0")
+        self.assertEqual(0, expected[0])
+        for extra in (["-O1"], ["-O2"], ["-O2", "--wasm-memory64"]):
+            with self.subTest(extra=extra):
+                self.assertEqual(expected, self.outcome(RECURSIVE_BITS, *extra))
 
 
 if __name__ == "__main__":
