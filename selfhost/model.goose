@@ -1126,37 +1126,52 @@ fn mark_unwinding_functions(p: Program&, without_defers: bool = false) -> bool {
         if (n.flags & (F_CHECKED | F_GENERIC)) == F_CHECKED && n.right >= 0 { functions.push(id); }
     }
     if !defers && !without_defers { return false; }
-    var changed = true; var work: i64[>..] = [];
+    // One walk of each body notes the functions it calls. Marking then follows
+    // those lists until nothing changes, without walking a body again.
+    var callees: i32[>..] = []; var starts: i64[>..] = []; var by_value: i64[>..] = [];
+    var work: i64[>..] = [];
+    for function in functions {
+        starts.push(callees.len);
+        let root = p.nodes[function].right; var unwinds = false; var value_call = false;
+        work.clear(); work.push(root);
+        while work.len > 0 && !unwinds {
+            let id = work.pop();
+            let n: const Node& = p.nodes[id];
+            if id != root && n.next >= 0 { work.push(n.next); }
+            let kind = n.kind;
+            if kind == N_FUNCTION || kind == N_FUNCTION_VALUE || kind == N_IMPORT || kind == N_STRUCT || kind == N_ENUM || kind == N_ALIAS || kind == N_PATTERN { continue; }
+            if kind == N_RETURN && n.symbol >= 0 && n.symbol < p.symbols.len && p.symbols[n.symbol].node != function { unwinds = true; }
+            if kind == N_CALL && (n.flags & F_DISPATCH) != 0 {
+                var arm = n.third;
+                while arm >= 0 {
+                    let symbol = p.nodes[arm].symbol;
+                    if symbol >= 0 && p.symbols[symbol].node >= 0 { callees.push(p.symbols[symbol].node); }
+                    arm = p.nodes[arm].next;
+                }
+            } else if kind == N_CALL && n.symbol >= 0 {
+                let callee: const Symbol& = p.symbols[n.symbol];
+                if (callee.flags & (S_FUNCTION | S_BUILTIN)) == S_FUNCTION && callee.node >= 0 { callees.push(callee.node); }
+            } else if kind == N_CALL { value_call = true; }
+            if n.first >= 0 { work.push(n.first); }
+            if n.left >= 0 { work.push(n.left); }
+            if n.right >= 0 { work.push(n.right); }
+            if n.third >= 0 { work.push(n.third); }
+        }
+        if unwinds { p.nodes[function].flags |= F_UNWINDS; sites = true; }
+        else if value_call { by_value.push(function); }
+    }
+    if !sites { return false; }
+    starts.push(callees.len);
+    // A function-typed value may be any function, so one that may be left is enough.
+    for function in by_value { p.nodes[function].flags |= F_UNWINDS; }
+    var changed = true;
     while changed {
         changed = false;
-        for function in functions {
+        for function, i in functions {
             if (p.nodes[function].flags & F_UNWINDS) != 0 { continue; }
-            let root = p.nodes[function].right; var unwinds = false;
-            work.clear(); work.push(root);
-            while work.len > 0 && !unwinds {
-                let id = work.pop(); if id < 0 { continue; }
-                let n: const Node& = p.nodes[id];
-                if id != root && n.next >= 0 { work.push(n.next); }
-                let kind = n.kind;
-                if kind == N_FUNCTION || kind == N_FUNCTION_VALUE || kind == N_IMPORT || kind == N_STRUCT || kind == N_ENUM || kind == N_ALIAS || kind == N_PATTERN { continue; }
-                if kind == N_RETURN && n.symbol >= 0 && n.symbol < p.symbols.len && p.symbols[n.symbol].node != function { unwinds = true; sites = true; }
-                if kind == N_CALL && (n.flags & F_DISPATCH) != 0 {
-                    var arm = n.third;
-                    while arm >= 0 {
-                        let symbol = p.nodes[arm].symbol;
-                        if symbol >= 0 && p.symbols[symbol].node >= 0 && (p.nodes[p.symbols[symbol].node].flags & F_UNWINDS) != 0 { unwinds = true; }
-                        arm = p.nodes[arm].next;
-                    }
-                } else if kind == N_CALL && n.symbol >= 0 {
-                    let callee: const Symbol& = p.symbols[n.symbol];
-                    if (callee.flags & (S_FUNCTION | S_BUILTIN)) == S_FUNCTION && callee.node >= 0 && (p.nodes[callee.node].flags & F_UNWINDS) != 0 { unwinds = true; }
-                } else if kind == N_CALL && sites { unwinds = true; }
-                if n.first >= 0 { work.push(n.first); }
-                if n.left >= 0 { work.push(n.left); }
-                if n.right >= 0 { work.push(n.right); }
-                if n.third >= 0 { work.push(n.third); }
+            for callee in callees[starts[i]..starts[i + 1]] {
+                if (p.nodes[callee].flags & F_UNWINDS) != 0 { p.nodes[function].flags |= F_UNWINDS; changed = true; break; }
             }
-            if unwinds { p.nodes[function].flags |= F_UNWINDS; changed = true; }
         }
     }
     return sites;
