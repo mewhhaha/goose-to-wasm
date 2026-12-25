@@ -1696,7 +1696,7 @@ recursive fn check_substitute(p: Program&, c: Checker&, ty: i64, bindings: Check
             if item >= 0 {
                 let count = p.types[c.binding_work[item].value].count;
                 let array = check_array_type(p, element, count, t.array_kind, t.flags);
-                if !t.length_explicit { return array; }
+                if !t.length_explicit || element < 0 { return array; }
                 var sized = p.types[array]; sized.length_explicit = true; sized.length_storage = t.length_storage;
                 sized.size = check_array_bytes(count, p.types[element].size, t.length_storage);
                 return intern_type(p, sized);
@@ -1709,14 +1709,15 @@ recursive fn check_substitute(p: Program&, c: Checker&, ty: i64, bindings: Check
                 let tok = if t.declaration >= 0 { p.nodes[t.declaration].token } else { 0 };
                 diagnose(p, tok, "an array of fixed length cannot hold linear values: use a growable array");
             }
-            if t.array_kind == A_FIXED && t.count >= 0 { copy.size = check_array_bytes(t.count, p.types[element].size); copy.align = p.types[element].align; }
-            if t.array_kind == A_LIMITED && t.count >= 0 { copy.size = check_array_bytes(t.count, p.types[element].size, t.length_storage); }
+            if element >= 0 && t.array_kind == A_FIXED && t.count >= 0 { copy.size = check_array_bytes(t.count, p.types[element].size); copy.align = p.types[element].align; }
+            if element >= 0 && t.array_kind == A_LIMITED && t.count >= 0 { copy.size = check_array_bytes(t.count, p.types[element].size, t.length_storage); }
             if element >= 0 { return intern_type(p, copy); }
             return add_type(p, copy);
         }
         // A slice is interned like a written one, so a substituted const u8[:]
         // is the string type itself.
         if t.kind == TY_SLICE { return check_type(p, TY_SLICE, element, t.count, t.declaration, t.flags); }
+        if element < 0 { return -1; }
         // T? makes a reference type nullable while preserving its storage
         // form. T& exposes the loaded reference held in T (§3.8).
         if t.length_storage < 0 && p.types[element].kind == TY_REF {
@@ -2386,10 +2387,10 @@ recursive fn check_resolve_type_slow(p: Program&, c: Checker&, syntax: i64) -> i
             if element >= 0 && type_is_linear(p, element) {
                 diag_linear_borrow_err(p, n_tok, element, "&");
             }
-            result = check_type(p, TY_REF, element, 0, -1, flags);
+            result = if element < 0 { -1 } else { check_type(p, TY_REF, element, 0, -1, flags) };
         }
         if n_right >= 0 && root_struct_type(p, element) { diagnose(p, n_tok, "root struct references must be plain references, not relative references"); }
-        if n_right >= 0 {
+        if n_right >= 0 && result >= 0 {
             let storage = check_resolve_type(p, c, n_right);
             var copy = p.types[result];
             if storage >= 0 && p.types[storage].storage == 1 { copy.length_storage = 0; }
@@ -9558,7 +9559,8 @@ recursive fn check_expr_unary(p: Program&, c: Checker&, node: i64, left: i64, in
                     else { base_ty = type_borrowed_of(p, base_ty); }
                 }
                 if base_ty >= 0 && p.types[base_ty].storage == 1 { rflags |= TF_CONST; }
-                result = check_type(p, TY_REF, base_ty, 0, -1, rflags);
+                // A failed operand has no type to refer to.
+                result = if base_ty < 0 { -1 } else { check_type(p, TY_REF, base_ty, 0, -1, rflags) };
                 if (rflags & TF_CONST) == 0 { check_named_writable(p, c, check_place_root(p, left), tok); }
                 check_add_root(c, node, check_place_root(p, left), check_reference_kind(p, left));
             }

@@ -456,6 +456,24 @@ class DiagnosticsAndHostImports(unittest.TestCase):
         self.assertIn("warning: comparison is always false: i8 values are -128 to 127", res_cmp.stderr)
         self.assertEqual(res_cmp.stderr.count("warning:"), 5, res_cmp.stderr)
 
+    def test_unknown_names_report_errors_without_stopping_the_compiler(self):
+        cases = {
+            "reference as loop source": "fn main() { for i in &nope { } }",
+            "reference as assignment target": "fn main() { &nope = 1; }",
+            "reference in compound assignment": "fn main() { &nope += 1; }",
+            "reference in increment": "fn main() { (&nope)++; }",
+            "reference annotation": "fn main() { var x = 1; let r: nope& = x; r += 2; }",
+            "relative reference": "var items: i32[>..] = [];\ntype Link = nope&<u32 in items>;\nfn main() { }",
+            "field of compared structs": "struct Row { id: nope, n: i64 }\nfn main() { let a = Row { 1, 2 }; print(a == a); }",
+            "generic argument in a fixed array": "fn pair<T>(a: T[2], b: T) -> T[2] { [a[1], b] }\nfn main() { print(pair<nope>([1, 2], 1)); }",
+        }
+        for name, source in cases.items():
+            with self.subTest(name):
+                result = self.check_source(source, ("--check", "--color=never"))
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertRegex(result.stderr, r"error: unknown (name|type)\b.*nope")
+                self.assertNotIn("runtime error", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
