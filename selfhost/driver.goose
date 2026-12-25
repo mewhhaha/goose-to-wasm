@@ -2543,14 +2543,14 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
     var aot_bin: u8[>..] = []; aot_bin.append(ctx.aot_bin);
     var aot_wasm_path: u8[>..] = []; aot_wasm_path.append(ctx.aot_wasm_path);
     var aot_tmp_out: u8[>..] = []; aot_tmp_out.append(ctx.aot_tmp_out);
-    var nodes: Node[>..] = []; nodes.append(ctx.nodes);
-    var types: Type[>..] = []; types.append(ctx.types);
-    var symbols: Symbol[>..] = []; symbols.append(ctx.symbols);
+    var nodes: Node[>..] = [];
+    var types: Type[>..] = [];
+    var symbols: Symbol[>..] = [];
     var type_properties: i8[>..] = []; type_properties.append(ctx.type_properties);
     var builtin_symbols: i64[>..] = []; builtin_symbols.append(ctx.builtin_symbols);
-    var node_extra_slots: i32[>..] = []; node_extra_slots.append(ctx.node_extra_slots);
-    var node_extra_direct: i32[>..] = []; node_extra_direct.append(ctx.node_extra_direct);
-    var node_extras: NodeExtra[>..] = []; node_extras.append(ctx.node_extras);
+    var node_extra_slots: i32[>..] = [];
+    var node_extra_direct: i32[>..] = [];
+    var node_extras: NodeExtra[>..] = [];
     var inline_sites: InlineSite[>..] = []; if ctx.inline_sites.len > 0 { inline_sites.append(ctx.inline_sites); }
     var messages: u8[>..] = [];
     var type_buckets: TypeBucket[>..] = []; var type_links: TypeLink[>..] = [];
@@ -2573,12 +2573,16 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
         inline_sites: inline_sites, instantiation_stack: instantiation_stack, region_profile: region_profile,
         idents: idents, cache_probes: cache_probes, cache_probe_text: cache_probe_text, coro: coro_data,
     };
+    wp.jobs = jobs;
+    var tables = OptCopy { nodes: ctx.nodes, types: ctx.types, symbols: ctx.symbols, extra_slots: ctx.node_extra_slots,
+                           extra_direct: ctx.node_extra_direct, extras: ctx.node_extras };
+    opt_copy_program(wp, tables);
     gp_overlap_copied();
     wp.entry = h_entry; wp.first_decl_source = h_first_source;
     wp.node_extra_neg = h_node_extra_neg; wp.type_indexed = 0;
     wp.type_scan_stamp = 0; wp.any_linear_type = h_any_linear_type;
     wp.has_optional_operand = h_has_optional_operand; wp.has_unsafe_ref_cast = h_has_unsafe_ref_cast;
-    wp.jobs = jobs; driver_code_options(wp, o);
+    driver_code_options(wp, o);
     wp.emission_needs_proof = false;
 
     let val_clean = check_validate_parallel(wp);

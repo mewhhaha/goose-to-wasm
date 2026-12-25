@@ -688,14 +688,106 @@ fn opt_collect_fn_range(p: Program&, c: OptCollector&, functions: const i64[:], 
 struct OptCollectCtx {
     program: Program&, functions: const i64[:], track_bounds: bool, count_calls: bool,
     track_deps: bool = false, fn_to_idx: const i32[:], sym_owner_idx: const i32[:], type_region: const u8[:],
+    uses: OptUseTable&? = null, copy: OptCopy&? = null,
+}
+struct OptUseTable { symbols: const u8[:] }
+// The arrays that the overlapped back end copies, and their sources.
+struct OptCopy {
+    nodes: const Node[:], types: const Type[:], symbols: const Symbol[:], extra_slots: const i32[:], extra_direct: const i32[:], extras: const NodeExtra[:],
 }
 struct OptCollectOut {
     entries: OptFactDelta[:], dep_edges: i32[:], edge_first: i32[:], edge_count: i32[:], fn_flags: u8[:],
     used: i64 = 0, dep_used: i64 = 0, overflow: bool = false,
 }
 
+fn opt_copy_part<T>(dst: T[:], src: const T[:], part: i64, parts: i64) {
+    let first = part * src.len / parts; let stop = (part + 1) * src.len / parts;
+    copy_from(dst[first..stop], src[first..stop]);
+}
+fn opt_copy_parts(p: Program&, from: OptCopy&, part: i64, parts: i64) {
+    opt_copy_part<Node>(p.nodes[..], from.nodes, part, parts);
+    opt_copy_part<Type>(p.types[..], from.types, part, parts);
+    opt_copy_part<Symbol>(p.symbols[..], from.symbols, part, parts);
+    opt_copy_part<i32>(p.node_extra_slots[..], from.extra_slots, part, parts);
+    opt_copy_part<i32>(p.node_extra_direct[..], from.extra_direct, part, parts);
+    opt_copy_part<NodeExtra>(p.node_extras[..], from.extras, part, parts);
+}
+// Kinds whose symbol field isn't a use: an inlined body's block keeps the
+// function it copies, and the others hold a field, variant or loop node.
+let OPT_USE_FOREIGN: u64 = (1 << (N_BLOCK as u64)) | (1 << (N_BREAK as u64)) | (1 << (N_CONTINUE as u64)) | (1 << (N_MEMBER as u64)) |
+    (1 << (N_RECORD as u64)) | (1 << (N_BINDING as u64)) | (1 << (N_SELF as u64)) | (1 << (N_PATTERN as u64)) | (1 << (N_TYPE_NAME as u64));
+struct OptUses { symbols: const u8[:], stamps: i32[>..]&, out: i32[:], used: i64 = 0, current: i32 = 0, overflow: bool = false }
+fn opt_note_use(u: OptUses&, symbol: i64) {
+    if u.symbols[symbol] == 0 || u.stamps[symbol] == u.current { return; }
+    u.stamps[symbol] = u.current;
+    if u.used >= u.out.len { u.overflow = true; return; }
+    u.out[u.used] = symbol as i32; u.used++;
+}
+// Every function and global that one node chain names, once.
+recursive fn opt_collect_uses(p: Program&, nodes: const Node[:], u: OptUses&, start: i64) {
+    var id = start;
+    while id >= 0 {
+        let n: const Node& = nodes[id];
+        let kind = n.kind;
+        let next: i64 = n.next;
+        if kind >= N_INTEGER && kind <= N_NULL { id = next; continue; }
+        // A nested declaration is live only through its uses.
+        if kind == N_FUNCTION || kind == N_STRUCT || kind == N_ENUM || kind == N_ALIAS || kind == N_IMPORT { id = next; continue; }
+        if n.symbol >= 0 && n.symbol < u.symbols.len && ((OPT_USE_FOREIGN >> (kind as u64)) & 1) == 0 { opt_note_use(u, n.symbol); }
+        if kind == N_CALL && (n.flags & F_DISPATCH) != 0 {
+            // Each arm is a pattern node that holds its case function.
+            var arm = n.third;
+            while arm >= 0 {
+                if nodes[arm].symbol >= 0 { opt_note_use(u, nodes[arm].symbol); }
+                arm = nodes[arm].next;
+            }
+        } else if kind == N_CALL && n.aux >= 0 && n.symbol >= 0 && (p.symbols[n.symbol].flags & S_BUILTIN) != 0 {
+            // alloc_slice and realloc_slice keep the default of new elements here.
+            let builtin = p.symbols[n.symbol].index;
+            if builtin == 33 || builtin == 34 { opt_collect_uses(p, nodes, u, n.aux); }
+        }
+        if n.first >= 0 { opt_collect_uses(p, nodes, u, n.first); }
+        if n.third >= 0 { opt_collect_uses(p, nodes, u, n.third); }
+        // Continue in place down the last child of a node that ends its chain.
+        if next < 0 {
+            if n.right >= 0 {
+                if n.left >= 0 { opt_collect_uses(p, nodes, u, n.left); }
+                id = n.right;
+            } else { id = n.left; }
+            continue;
+        }
+        if n.left >= 0 { opt_collect_uses(p, nodes, u, n.left); }
+        if n.right >= 0 { opt_collect_uses(p, nodes, u, n.right); }
+        id = next;
+    }
+}
+// A negative count says that the list did not fit.
+fn opt_use_range(ctx: const OptCollectCtx&, symbols: const u8[:], out: OptCollectOut[:], begin: i64, end: i64) {
+    let p: Program& = ctx.program;
+    let nodes = p.nodes[..];
+    var stamps: i32[>..] = []; stamps.resize(symbols.len, 0);
+    var u = OptUses { symbols: symbols, stamps: stamps, out: out[begin].dep_edges };
+    for bucket in begin..end {
+        u.out = out[bucket].dep_edges; u.used = 0;
+        let first = bucket * ctx.functions.len / out.len;
+        let stop = (bucket + 1) * ctx.functions.len / out.len;
+        for i in first..stop {
+            u.current++; u.overflow = false;
+            let start = u.used;
+            let n: const Node& = nodes[ctx.functions[i]];
+            opt_collect_uses(p, nodes, u, n.first);
+            opt_collect_uses(p, nodes, u, n.right);
+            out[bucket].edge_first[i - first] = start as i32;
+            out[bucket].edge_count[i - first] = if u.overflow { -1 } else { (u.used - start) as i32 };
+        }
+    }
+}
 fn gp_opt_collect_range(ctx: const OptCollectCtx&, out: OptCollectOut[:], begin: i64, end: i64) {
     if begin >= end { return; }
+    let copy = ctx.copy;
+    if copy != null { for part in begin..end { opt_copy_parts(ctx.program, copy, part, out.len); } return; }
+    let uses = ctx.uses;
+    if uses != null { opt_use_range(ctx, uses.symbols, out, begin, end); return; }
     let capacity = out[begin].entries.len;
     var slots: i32[>..] = [];
     var slot_count = 1;
@@ -719,6 +811,24 @@ fn gp_opt_collect_range(ctx: const OptCollectCtx&, out: OptCollectOut[:], begin:
 fn gp_opt_collect_dispatch(jobs: i64, ctx: const OptCollectCtx&, out: OptCollectOut[:]) -> bool {
     gp_opt_collect_range(ctx, out, 0, out.len);
     return true;
+}
+
+// These push rather than resize: a resize can shrink, which would invalidate the tables copied from.
+fn gp_grow_opt_types(arr: Type[>..]&, new_len: i64) { while arr.len < new_len { arr.push(Type {}); } }
+fn gp_grow_opt_symbols(arr: Symbol[>..]&, new_len: i64) { while arr.len < new_len { arr.push(Symbol {}); } }
+fn gp_grow_opt_extras(arr: NodeExtra[>..]&, new_len: i64) { while arr.len < new_len { arr.push(NodeExtra {}); } }
+fn gp_grow_opt_slots(arr: i32[>..]&, new_len: i64) { while arr.len < new_len { arr.push(0); } }
+// Fill a program's empty tables from another's. A large program's tables take tens of megabytes.
+fn opt_copy_program(p: Program&, from: OptCopy&) {
+    gp_grow_nodes(p.nodes, from.nodes.len); gp_grow_opt_types(p.types, from.types.len); gp_grow_opt_symbols(p.symbols, from.symbols.len);
+    gp_grow_opt_slots(p.node_extra_slots, from.extra_slots.len); gp_grow_opt_slots(p.node_extra_direct, from.extra_direct.len);
+    gp_grow_opt_extras(p.node_extras, from.extras.len);
+    var no_functions: i64[0] = []; var no_entries: OptFactDelta[0] = []; var no_flags: u8[0] = []; var none: i32[0] = [];
+    var out: OptCollectOut[>..] = [];
+    out.resize(p.jobs * 4, OptCollectOut { entries: no_entries[..], dep_edges: none[..], edge_first: none[..], edge_count: none[..], fn_flags: no_flags[..] });
+    let ctx = OptCollectCtx { program: p, functions: no_functions[..], track_bounds: false, count_calls: false,
+                              fn_to_idx: none[..], sym_owner_idx: none[..], type_region: no_flags[..], copy: from };
+    if !gp_opt_collect_dispatch(p.jobs, ctx, out[..]) { opt_copy_parts(p, from, 0, 1); }
 }
 
 fn opt_collect_parallel(p: Program&, c: OptCollector&, functions: const i64[:],

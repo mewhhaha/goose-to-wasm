@@ -3,6 +3,7 @@ import parallel;
 import checker_rendering;
 import wasm;
 import tidy;
+import optimizer;
 import region_plan;
 import thread_plan;
 import watch;
@@ -15798,51 +15799,6 @@ fn cg_try_extract_const_array_bytes(p: Program&, node: i64, id: i64, raw: u8[>..
 // whose readers are all gone needs no data segment.
 var cg_live: bool[>..] = [];
 
-// Kinds whose symbol field isn't a use: an inlined body's block keeps the
-// function it copies, and the others hold a field, variant or loop node.
-let CG_LIVE_FOREIGN: u64 = (1 << (N_BLOCK as u64)) | (1 << (N_BREAK as u64)) | (1 << (N_CONTINUE as u64)) | (1 << (N_MEMBER as u64)) |
-    (1 << (N_RECORD as u64)) | (1 << (N_BINDING as u64)) | (1 << (N_SELF as u64)) | (1 << (N_PATTERN as u64)) | (1 << (N_TYPE_NAME as u64));
-
-// Mark what one node chain names, and queue the functions it first names.
-recursive fn cg_mark_live_chain(p: Program&, nodes: const Node[:], live: bool[:], work: i64[>..]&, start: i64) {
-    var id = start;
-    while id >= 0 {
-        let n: const Node& = nodes[id];
-        let kind = n.kind;
-        let next: i64 = n.next;
-        if kind >= N_INTEGER && kind <= N_NULL { id = next; continue; }
-        // A nested declaration is live only through its uses.
-        if kind == N_FUNCTION || kind == N_STRUCT || kind == N_ENUM || kind == N_ALIAS || kind == N_IMPORT { id = next; continue; }
-        if n.symbol >= 0 && n.symbol < live.len && !live[n.symbol] && ((CG_LIVE_FOREIGN >> (kind as u64)) & 1) == 0 {
-            cg_mark_live_symbol(p, live, work, n.symbol);
-        }
-        if kind == N_CALL && (n.flags & F_DISPATCH) != 0 {
-            // Each arm is a pattern node that holds its case function.
-            var arm = n.third;
-            while arm >= 0 {
-                if nodes[arm].symbol >= 0 { cg_mark_live_symbol(p, live, work, nodes[arm].symbol); }
-                arm = nodes[arm].next;
-            }
-        } else if kind == N_CALL && n.aux >= 0 && n.symbol >= 0 && (p.symbols[n.symbol].flags & S_BUILTIN) != 0 {
-            // alloc_slice and realloc_slice keep the default of new elements here.
-            let builtin = p.symbols[n.symbol].index;
-            if builtin == 33 || builtin == 34 { cg_mark_live_chain(p, nodes, live, work, n.aux); }
-        }
-        if n.first >= 0 { cg_mark_live_chain(p, nodes, live, work, n.first); }
-        if n.third >= 0 { cg_mark_live_chain(p, nodes, live, work, n.third); }
-        // Continue in place down the last child of a node that ends its chain.
-        if next < 0 {
-            if n.right >= 0 {
-                if n.left >= 0 { cg_mark_live_chain(p, nodes, live, work, n.left); }
-                id = n.right;
-            } else { id = n.left; }
-            continue;
-        }
-        if n.left >= 0 { cg_mark_live_chain(p, nodes, live, work, n.left); }
-        if n.right >= 0 { cg_mark_live_chain(p, nodes, live, work, n.right); }
-        id = next;
-    }
-}
 fn cg_mark_live_symbol(p: Program&, live: bool[:], work: i64[>..]&, symbol: i64) {
     if live[symbol] { return; }
     live[symbol] = true;
@@ -15854,23 +15810,85 @@ fn cg_mark_live_symbol(p: Program&, live: bool[:], work: i64[>..]&, symbol: i64)
     if n.first >= 0 { work.push(n.first); }
     if n.right >= 0 { work.push(n.right); }
 }
+// The functions and globals that each function names, collected on every thread.
+struct CgUses { index: i32[>..]&, refs: i32[>..]&, starts: i32[>..]&, counts: i32[>..]& }
+fn cg_collect_uses(p: Program&, u: CgUses&, uses: const u8[:]) {
+    var functions: i64[>..] = [];
+    for symbol, i in p.symbols {
+        if (symbol.flags & (S_FUNCTION | S_BUILTIN)) != S_FUNCTION || symbol.node < 0 { continue; }
+        let n: const Node& = p.nodes[symbol.node];
+        if (n.kind == N_FUNCTION || n.kind == N_FUNCTION_VALUE) && (n.flags & F_REACHABLE) != 0 {
+            u.index[i] = functions.len as i32; functions.push(symbol.node);
+        }
+    }
+    let buckets = min(functions.len, p.jobs * 8);
+    if buckets == 0 { return; }
+    let capacity = max(2048, functions.len / buckets * 64);
+    gp_grow_opt_i32(u.refs, buckets * capacity);
+    gp_grow_opt_i32(u.starts, functions.len); gp_grow_opt_i32(u.counts, functions.len);
+    var no_entries: OptFactDelta[0] = []; var no_flags: u8[0] = []; var none: i32[0] = [];
+    var out: OptCollectOut[>..] = [];
+    for b in 0..buckets {
+        let first = b * functions.len / buckets; let stop = (b + 1) * functions.len / buckets;
+        out.push(OptCollectOut { entries: no_entries[..], dep_edges: u.refs[b * capacity..(b + 1) * capacity],
+                                 edge_first: u.starts[first..stop], edge_count: u.counts[first..stop], fn_flags: no_flags[..] });
+    }
+    var table = OptUseTable { symbols: uses };
+    let ctx = OptCollectCtx { program: p, functions: functions, track_bounds: false, count_calls: false,
+                              fn_to_idx: none[..], sym_owner_idx: none[..], type_region: no_flags[..], uses: table };
+    if !gp_opt_collect_dispatch(p.jobs, ctx, out[..]) { for i in 0..u.index.len { u.index[i] = -1; } return; }
+    for b in 0..buckets {
+        for i in b * functions.len / buckets..(b + 1) * functions.len / buckets { u.starts[i] += (b * capacity) as i32; }
+    }
+}
 fn cg_find_live(p: Program&) {
     cg_live.clear();
     // Watch splices compare the module with the checker's reachable set.
     if p.optimization == 0 || cg_ws_want_capture { return; }
     cg_live.resize(p.symbols.len, false);
-    var work: i64[>..] = [];
+    var chains: i64[>..] = []; var work: i64[>..] = [];
+    var uses: u8[>..] = []; uses.resize(p.symbols.len, 0);
     for symbol, i in p.symbols {
+        if (symbol.flags & (S_FUNCTION | S_GLOBAL)) != 0 || symbol.component_owner >= 0 { uses[i] = 1; }
         if symbol.node < 0 { continue; }
         let n: const Node& = p.nodes[symbol.node];
-        if (symbol.flags & S_GLOBAL) != 0 { if n.right >= 0 { work.push(n.right); } }
+        if (symbol.flags & S_GLOBAL) != 0 { if n.right >= 0 { chains.push(n.right); } }
         else if (symbol.flags & S_FUNCTION) != 0 && n.symbol == i && (n.flags & F_REACHABLE) != 0 &&
-                (symbol.node == p.entry || (n.flags & (F_EXPORT | F_THREAD)) != 0) { cg_mark_live_symbol(p, cg_live[..], work, i); }
+                (symbol.node == p.entry || (n.flags & (F_EXPORT | F_THREAD)) != 0) { work.push(i); }
     }
     // A relative type addresses its owner without naming it in the body. Some
     // kinds keep another ID in this field, which at worst keeps one symbol.
-    for ty in p.types { if ty.pool >= 0 && ty.pool < cg_live.len { cg_mark_live_symbol(p, cg_live[..], work, ty.pool); } }
-    while work.len > 0 { let start = work.pop(); cg_mark_live_chain(p, p.nodes[..], cg_live[..], work, start); }
+    for ty in p.types { if ty.pool >= 0 && ty.pool < cg_live.len { work.push(ty.pool); } }
+    var index: i32[>..] = []; index.resize(p.symbols.len, -1);
+    var refs: i32[>..] = []; var starts: i32[>..] = []; var counts: i32[>..] = [];
+    let recorded = CgUses { index: index, refs: refs, starts: starts, counts: counts };
+    if p.jobs > 1 && p.nodes.len >= 32768 { cg_collect_uses(p, recorded, uses); }
+    var stamps: i32[>..] = []; stamps.resize(p.symbols.len, 0);
+    var found: i32[>..] = []; gp_grow_opt_i32(found, p.symbols.len);
+    var named = OptUses { symbols: uses, stamps: stamps, out: found[..] };
+    loop {
+        while work.len > 0 {
+            let symbol = work.pop();
+            if cg_live[symbol] { continue; }
+            cg_live[symbol] = true;
+            let s: const Symbol& = p.symbols[symbol];
+            if s.component_owner >= 0 { cg_live[s.component_owner] = true; }
+            if (s.flags & (S_FUNCTION | S_BUILTIN)) != S_FUNCTION || s.node < 0 { continue; }
+            let i = index[symbol] as i64;
+            if i >= 0 && counts[i] >= 0 {
+                for ref in refs[starts[i]..starts[i] + counts[i]] { if !cg_live[ref] { work.push(ref); } }
+                continue;
+            }
+            let n: const Node& = p.nodes[s.node];
+            if n.kind != N_FUNCTION && n.kind != N_FUNCTION_VALUE { continue; }
+            if n.first >= 0 { chains.push(n.first); }
+            if n.right >= 0 { chains.push(n.right); }
+        }
+        if chains.len == 0 { return; }
+        named.current++; named.used = 0;
+        opt_collect_uses(p, p.nodes[..], named, chains.pop());
+        for ref in found[..named.used] { if !cg_live[ref] { work.push(ref); } }
+    }
 }
 
 fn cg_init_static_globals(p: Program&, m: CgModule&) {
