@@ -12,7 +12,7 @@ Standing rules are in [AGENTS.md](AGENTS.md).
 ## Next priorities
 
 1. **Make `-O2` Wasm smaller still** as described above without slowing the compiler or its output.
-2. **Shorten large compiles,** first with several jobs. [The timeline of a self-build](selfhost/results/2026-12-25/snapshot-115/README.md#where-a-large-compile-spends-its-time) shows where the time goes. Type checking runs on one thread. So do the lifetime checks, and in goose-surf's host nothing else is left to do meanwhile. They start over in programs that shrink arrays inside recursion. Compare a new release with older ones too, not only with the last: `v2026.6-22` lost its second thread's work, and nobody noticed until `v2026.6-27`.
+2. **Shorten large compiles,** first with several jobs. [The timeline of a self-build](selfhost/results/2026-12-25/snapshot-115/README.md#where-a-large-compile-spends-its-time) shows where the time goes. Type checking runs on one thread. So do the lifetime checks, and in goose-surf's host nothing else is left to do meanwhile. Since `v2026.6-27` they no longer start over in programs that shrink arrays inside recursion. Compare a new release with older ones too, not only with the last: `v2026.6-22` lost its second thread's work, and nobody noticed until `v2026.6-27`.
 3. **Track upstream Goose:** Monitor [aardappel/goose](https://github.com/aardappel/goose) for post-`v2026.6` language/stdlib changes and burn down open items in [docs/FEATURES.md](docs/FEATURES.md).
 4. **Qualification & release gate:** Run `python3 scripts/qualify.py --output-dir build/qualify --jobs 8` (or `python3 scripts/bootstrap.py --verify`) before pushing compiler/runtime batches.
 
