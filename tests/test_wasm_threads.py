@@ -110,7 +110,9 @@ const bytes = fs.readFileSync(wasmPath);
 const res = await runGoose(bytes, { threads, workers: useShim, sharedQueue, sharedQueueSlots });
 if (res.stdout) process.stdout.write(res.stdout);
 if (res.stderr) process.stderr.write(res.stderr);
-process.exit(res.exitCode);
+// Not process.exit: Node 24 can wait there forever for a thread that compiles
+// JavaScript in the background and itself waits for the main thread to collect.
+process.exitCode = res.exitCode;
 """
     sq_arg = "auto" if shared_queue is None else ("1" if shared_queue else "0")
     slots_arg = "auto" if shared_queue_slots is None else str(shared_queue_slots)
