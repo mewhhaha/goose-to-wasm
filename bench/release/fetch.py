@@ -1,6 +1,8 @@
 """Download the published Linux builds of goosew and wtime-aot and check them.
 
 Usage: fetch.py GOOSEW_TAG WTIME_TAG FOLDER
+
+A tag can be "latest".
 """
 import hashlib
 import json
@@ -13,6 +15,13 @@ from pathlib import Path
 def get(url):
     with urllib.request.urlopen(url) as reply:
         return reply.read()
+
+
+def resolve(repo, tag):
+    if tag != "latest":
+        return tag
+    with urllib.request.urlopen(f"https://github.com/mewhhaha/{repo}/releases/latest") as reply:
+        return reply.geturl().rsplit("/", 1)[1]
 
 
 def archive(repo, tag, name):
@@ -34,7 +43,8 @@ def unpack(data, folder):
     path.unlink()
 
 
-goosew, wtime, folder = sys.argv[1], sys.argv[2], Path(sys.argv[3])
+goosew, wtime = resolve("goose-to-wasm", sys.argv[1]), resolve("wtime", sys.argv[2])
+folder = Path(sys.argv[3])
 data, first = archive("goose-to-wasm", goosew, f"goose-to-wasm-{goosew}-linux-x64.tar.gz")
 unpack(data, folder / "unpacked")
 (folder / "unpacked" / f"goose-to-wasm-{goosew}-linux-x64").rename(folder / "goosew")

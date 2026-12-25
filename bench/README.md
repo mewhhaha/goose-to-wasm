@@ -2,7 +2,20 @@
 
 [Current charts and source data](RESULTS.md) · [Benchmark and release archive](ARCHIVE.md)
 
-The [four-way `v2026.6-16` self-build](results/2026-12-22/v2026.6-16/README.md) compares Direct Wasm (`--jobs auto` and `--jobs 1`), `goosew` with wtime-aot, `goosew` with Clang and upstream Goose on the same large Goose project across six GitHub Actions runners.
+## The graphs in the README
+
+The README's benchmark section always shows the latest release. Publishing a release starts the workflow [Benchmark a release](../.github/workflows/benchmarks.yml), which measures the published Linux builds of `goosew` and `wtime-aot` against upstream Goose on six GitHub Actions runners. That takes about 20 minutes. Then:
+
+```sh
+gh api 'repos/mewhhaha/goose-to-wasm/actions/workflows/benchmarks.yml/runs?per_page=1' --jq '.workflow_runs[0].id'
+python3 bench/release/collect.py RUN_ID   # saves the samples in bench/results/
+python3 bench/readme_charts.py            # writes the graphs, the README's text and the page beside the samples
+python3 bench/readme_charts.py --check
+```
+
+Look at the graphs, compare the times with the release before and with older ones, and open a pull request. A new `wtime` release shows up after the same steps: start the workflow by hand and leave both tags at `latest`. [measure.py](release/measure.py) has the flags and the number of builds.
+
+## Older and more detailed measurements
 
 Use the [compiler profiler and paired benchmark](COMPILE_LAB.md) to find hot functions, inspect overlapping phases and test a change on the frozen Direct Wasm64 build. The [Snapshot 97 workload refresh](results/2026-12-17/v2026.6-8/README.md) covers targets, examples, large inputs and the experimental portable compiler.
 

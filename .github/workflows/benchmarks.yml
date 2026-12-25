@@ -1,17 +1,18 @@
 name: Benchmark a release
 
 # Measures the published Linux builds of goosew and wtime-aot against upstream
-# Goose for the graphs in README.md. bench/README.md has the steps.
+# Goose for the graphs in README.md. release.yml starts it for every release.
+# bench/README.md says how to put the results into the README.
 on:
   workflow_dispatch:
     inputs:
       goosew:
         description: 'goosew release tag'
-        required: true
+        default: latest
         type: string
       wtime:
         description: 'wtime release tag'
-        required: true
+        default: latest
         type: string
 
 permissions:
