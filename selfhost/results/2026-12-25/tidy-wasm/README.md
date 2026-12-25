@@ -66,4 +66,4 @@ In V8 (Node 24) the drawing loop takes 1.91 instead of 2.12 ms a frame. Encoding
 
 ## Tests
 
-`tests/tidy_fuzz.py` makes random modules that leave several values waiting on the stack, and compares results, traps, calls, globals and memory in Node before and after the pass. It found most of the mistakes in earlier versions, the last ones at a rate of 1 in 2,000 modules. The final version agrees on 35,000 modules. `tests/test_wasm_tidy.py` runs 1,000 of them.
+`tests/tidy_fuzz.py` makes random modules that leave several values waiting on the stack, and compares results, traps, calls, globals and memory in Node before and after the pass. It found most of the mistakes in earlier versions, the last ones at a rate of 1 in 2,000 modules. The final version agrees on 19,500 modules. `tests/test_wasm_tidy.py` runs 1,000 of them.
