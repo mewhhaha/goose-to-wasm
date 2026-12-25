@@ -96,7 +96,7 @@ struct CgModule {
     next_data: i64 = 1024, stack_limit: i64 = 0, thunk_count: i64 = 0, late_base: i64 = -1,
     region_count: i64 = 0, global_region_count: i64 = 0, regions_enabled: bool = false,
     nonlocal_returns: bool = false, ordinary_owners: bool = false, safe_refs: bool = false, omit_publications: bool = false,
-    publication_required: bool = false, inline_aborts: bool = false,
+    publication_required: bool = false, publication_expected: bool = false, published: bool = false, inline_aborts: bool = false,
     region_table_address: i64 = 0, region_meta_address: i64 = 0, host_reserve: i64 = -1, host_reserve_type: i64 = -1,
     start: i64 = -1, allocator: i64 = -1, float_wrap: i64 = -1, resolver: i64 = -1, forward_helper: i64 = -1,
     copy_both_helper: i64 = -1, copy_src_helper: i64 = -1, copy_dst_helper: i64 = -1, resolve_slice_helper: i64 = -1,
@@ -5610,7 +5610,7 @@ fn cg_canonical_address(m: CgModule&, f: CgBody&, bytes: i64) {
 fn cg_map_frame(p: Program&, m: CgModule&, f: CgBody&, source: i64, target: i64, prefix: i64) -> i64 {
     // A publication record is six address-sized words: the previous record,
     // the source, the target, the mapped prefix bytes twice, the mode.
-    f.publishes = true;
+    f.publishes = true; m.published = true;
     if m.omit_publications {
         // An optimistic emission must be discarded before any bytes are published.
         m.publication_required = true; f.failed = true; return -1;
@@ -5692,6 +5692,25 @@ fn cg_named_array_mode(p: Program&, from: i64, to: i64) -> bool {
     if p.types[from].array_kind != p.types[to].array_kind { return false; }
     return p.types[from].array_kind != A_VAR || p.types[from].length_storage == p.types[to].length_storage;
 }
+// Whether a function likely builds an array that it returns beside the
+// caller's, so that cg_map_frame maps it: no local is built in place as that
+// result. Emission has the last word.
+fn cg_expects_publication(p: Program&, m: const CgModule&) -> bool {
+    for item in m.functions {
+        let result = cg_result_type(p, item.node);
+        if result > -2 && result < 13 { continue; }
+        for ordinal in 0..cg_result_count(p, result) {
+            let id = cg_result_at(p, result, ordinal);
+            if !(cg_frame_owner(p, id) || cg_owner(p, id) && (p.types[id].array_kind == A_GROW || p.types[id].array_kind == A_GROWSHRINK || item.elements && ordinal == 0)) { continue; }
+            if item.elements { return true; }
+            let symbol = cg_named_result(p, item.node, ordinal);
+            if symbol < 0 || !cg_named_array_mode(p, p.symbols[symbol].type_id, id) { return true; }
+        }
+    }
+    return false;
+}
+// The attempt emitted code for the wrong case and starts again.
+fn cg_publications_misjudged(m: const CgModule&) -> bool { return m.publication_required || m.publication_expected && !m.published; }
 fn cg_named_array_destination(p: Program&, f: CgBody&, symbol: i64) -> i64 {
     var binding = f.receiving.len;
     while binding > 0 { binding -= 1; let item = f.receiving[binding]; if item.slot == -1 && item.symbol == symbol { return item.destination; } }
@@ -15906,7 +15925,7 @@ fn cg_init_static_globals(p: Program&, m: CgModule&) {
     }
 }
 
-fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool, mm_known_banks: i64 = -1, mm_known_overflow: bool = false) {
+fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool, mm_known_banks: i64 = -1, mm_known_overflow: bool = false, expect_publications: bool = false) {
     cg_root_layouts(p);
     if p.nodes.len >= 4096 { cg_cache_types(p); }
     for host in 0..9 { m.imports.push(CgImport { signature: cg_host_signature(m, host), host: host }); }
@@ -16175,8 +16194,11 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool, mm_known_bank
     // A type can carry a publishable frame even when no emitted code maps
     // one. On the first attempt omit the unused helpers so ordinary field
     // loads can fold their offsets. cg_map_frame abandons that attempt on
-    // the first actual mapping, before any body is committed.
-    m.omit_publications = m.regions_enabled && !allow_publications;
+    // the first actual mapping, before any body is committed. When a mapping
+    // is expected, the first attempt keeps the helpers, and is abandoned if
+    // nothing maps a frame after all. Both ways end with the same module.
+    m.publication_expected = m.regions_enabled && !allow_publications && expect_publications && cg_expects_publication(p, m);
+    m.omit_publications = m.regions_enabled && !allow_publications && !m.publication_expected;
     if m.regions_enabled && !((p.wasm_outline || cg_sparse_stacks) && m.omit_publications) {
         m.header_helper = thunk_base; thunk_base += 1;
         var frames = false; for type_id in 0..p.types.len { if cg_frame_owner(p, type_id) { frames = true; } }
@@ -17637,6 +17659,7 @@ fn cg_emit_parallel(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, w
         for bucket in buckets {
             for result in bucket.results {
                 if m.omit_publications && result.publishes { m.publication_required = true; return false; }
+                if result.publishes { m.published = true; }
                 if result.status != WASM_OK { packed = false; }
                 else if result.from_cache { watch_reused_wasm_bodies += 1; }
             }
@@ -17720,7 +17743,7 @@ fn cg_emit_parallel(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, w
         }
     }
     else { cg_emit_user_bodies(p, m, bodies, buckets[..0]); }
-    if m.publication_required { return false; }
+    if cg_publications_misjudged(m) { return false; }
     cg_finish_module(p, m, out, body_count, bodies, offsets, buckets, cache_fixup_vals[..]);
     if cg_ws_want_capture && ws_store != null {
         if packed_ok && p.diagnostics.len == 0 && out.len > 0 {
@@ -17762,6 +17785,8 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
         }
     }
     var allow_publications = false;
+    // A session keeps bodies of the first attempt.
+    var expect_publications = !cg_ws_want_capture && !watch_active;
     var retried_cache = false;
     var mm_known_banks: i64 = -1;
     var mm_known_overflow: bool = false;
@@ -17786,7 +17811,7 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
             thread_workers: thread_workers,
             stack_limit: (p.maximum_pages * 65536 / 2) & -8 };
         defer { cg_types.clear(); cg_mm_active = false; cg_mm_flat = false; cg_mm_tagged = false; cg_mm_base = -1; cg_mm_known_banks = -1; cg_mm_overflow = false; }
-        cg_collect(p, m, allow_publications, mm_known_banks, mm_known_overflow); if p.diagnostics.len > 0 { return; }
+        cg_collect(p, m, allow_publications, mm_known_banks, mm_known_overflow, expect_publications); if p.diagnostics.len > 0 { return; }
         let use_parallel_emit = (p.jobs > 1 && m.functions.len >= 64) || (cg_ws_want_capture && p.jobs >= 1 && m.functions.len >= 1);
         if use_parallel_emit { cg_compute_header_pure(p, m); }
         var body_count = m.functions.len + m.thunk_count + 1; if m.resolver >= 0 { body_count += 2; } if m.copy_both_helper >= 0 { body_count += 3; } if m.resolve_slice_helper >= 0 { body_count += 1; } if m.header_helper >= 0 { body_count++; } if m.prefix_helper >= 0 { body_count++; }
@@ -17806,7 +17831,7 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
         } else {
             var bodies: u8[>..] = []; var offsets: i64[>..] = []; var buckets: WasmBatchOut[>..] = []; var empty_vals: i64[>..] = [];
             cg_emit_user_bodies(p, m, bodies, buckets);
-            if !m.publication_required { cg_finish_module(p, m, out, body_count, bodies, offsets, buckets, empty_vals[..]); }
+            if !cg_publications_misjudged(m) { cg_finish_module(p, m, out, body_count, bodies, offsets, buckets, empty_vals[..]); }
         }
         if m.mm_reemit {
             // From one memory straight to banks specialized for their number,
@@ -17820,11 +17845,12 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
             watch_reused_wasm_bodies = 0;
             continue;
         }
-        if !m.publication_required {
+        if !cg_publications_misjudged(m) {
             if cg_wide && cg_mm_tagged && p.wasm_flat_pool && m.mm_slots > 0 { cg_warn_separate(p, m.mm_slots); }
             return;
         }
-        allow_publications = true;
+        allow_publications = m.publication_required;
+        expect_publications = false;
         p.diagnostics.clear();
         out.clear();
         watch_reused_wasm_bodies = 0;
