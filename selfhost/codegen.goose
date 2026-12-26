@@ -18342,7 +18342,7 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
         if m.host_reserve >= 0 { name_count++; } if m.mm_grown_bytes_fn >= 0 { name_count++; } if m.has_threads { name_count += 2; }
         wb_name(section, "name"); var names: u8[>..] = []; wb_u(names, name_count);
         for item, i in m.imports { wb_u(names, i); if item.host >= 0 { wb_name(names, cg_host_name(item.host)); } else { wb_name(names, external_name(p, p.symbols[item.symbol].node)); } }
-        for item in m.functions { wb_u(names, item.index); wb_name(names, token_text(p, p.nodes[item.node].token)); }
+        for item in m.functions { wb_u(names, item.index); wb_name(names, cg_function_name(p, item.node)); }
         wb_u(names, m.start); wb_name(names, "_start");
         if m.host_reserve >= 0 { wb_u(names, m.host_reserve); wb_name(names, "goose.reserve"); }
         if m.mm_grown_bytes_fn >= 0 { wb_u(names, m.mm_grown_bytes_fn); wb_name(names, "goose.grown_bytes"); }
@@ -18354,6 +18354,20 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
         wb_byte(section, 1); wb_u(section, names.len); wb_raw(section, names); wb_section(out, 0, section);
     }
     if p.diagnostics.len > 0 { out.resize(out_mark, 0); }
+}
+
+// The name of a function in the name section. A made function's own name ends in a
+// number that says when it was made, which differs with the number of threads.
+fn cg_function_name(p: Program&, node: i64) -> const u8[:] {
+    let name = token_text(p, p.nodes[node].token);
+    if (p.nodes[node].flags & F_SYNTHETIC) != 0 {
+        if cg_starts_with(name, "__goose_operation") { return "__goose_operation"; }
+        if cg_starts_with(name, "__goose_render") { return "__goose_render"; }
+    }
+    return name;
+}
+fn cg_starts_with(name: const u8[:], start: const u8[:]) -> bool {
+    return name.len >= start.len && same_bytes(name[..start.len], start);
 }
 
 // ============================================================================

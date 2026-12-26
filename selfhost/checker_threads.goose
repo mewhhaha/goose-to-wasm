@@ -308,11 +308,24 @@ recursive fn check_replay(p: Program&, c: Checker&, function_node: i64) {
 }
 // A function that a thread checked, and that nothing in the program has led to.
 fn check_only_by_thread(c: const Checker&, symbol: i64) -> bool { return symbol < c.records.entered.len && !c.records.entered[symbol]; }
+// Later stages look for calls and declarations among all nodes.
+fn check_forget_body(p: Program&, function_node: i64) {
+    var work: i64[>..] = [function_node];
+    while work.len > 0 {
+        let id = work.pop(); let n = p.nodes[id];
+        if id != function_node && n.next >= 0 { work.push(n.next); }
+        // Functions within it have their own symbols in the list.
+        if id != function_node && (n.kind == N_FUNCTION || n.kind == N_FUNCTION_VALUE || n.kind == N_STRUCT || n.kind == N_ENUM || n.kind == N_ALIAS) { continue; }
+        p.nodes[id].flags &= ~F_CHECKED;
+        if n.kind == N_CALL || n.kind == N_NAME || n.kind == N_ARM || n.kind == N_PATTERN || n.kind == N_BLOCK { p.nodes[id].symbol = -1; }
+        for child in [n.first, n.left, n.right, n.third] { if child >= 0 { work.push(child); } }
+    }
+}
 // The names made from a token that has its place now. A function that nothing led
 // to is as if it had not been checked.
 fn check_replay_end(p: Program&, c: Checker&) {
     for symbol in c.records.checked {
-        if !c.records.entered[symbol] { p.nodes[p.symbols[symbol].node].flags &= ~F_CHECKED; }
+        if !c.records.entered[symbol] { check_forget_body(p, p.symbols[symbol].node); }
     }
     let copies: const i32[>..]& = c.records.token_copies;
     for i in 0..copies.len / 2 {
@@ -880,7 +893,7 @@ fn check_threads_allowed(p: Program&, c: Checker&) -> bool {
     if watch_active || watch_chk_rec_active || c.watch_inplace_target >= 0 { return false; }
     if c.any_coro_fn || p.coro.decls.len > 0 || c.linear_used || p.any_linear_type || c.optional_globals || c.defers.count > 0 { return false; }
     if c.literal_uses.len > 0 || c.component_symbols.len > 0 { return false; }
-    if p.record_cache_deps || p.dump_ir || p.c_target || p.wasm_names { return false; }
+    if p.record_cache_deps || p.dump_ir || p.c_target || p.wasm_debug_map { return false; }
     for t in p.types { if t.kind == TY_ARRAY && t.element < 0 { return false; } }
     return true;
 }
