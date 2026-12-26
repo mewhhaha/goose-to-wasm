@@ -8,7 +8,7 @@ This release targets Goose `v2026.6`. Large programs compile faster with several
 
 - **Functions are optimized on several threads.** `opt_plan_units` groups a function, the functions nested in it and the callees that call back into a unit, and orders the units by levels. A callee is finished before its callers, whatever the number of threads.
 - **Most lifetimes are proven from summaries of functions** (`life_mod_*`) instead of walking every call again. All imports are found before parsing, so that one round parses every file.
-- **More summaries, and memory asked for ahead of time.** A function that passes a local struct with references to a function that stores a reference to the struct now has a summary too. That adds 129 functions of `goosew`, among them the type checker's largest recursive group. Type checking asks for nodes and tokens before it reads them (`check_ahead`), which takes 9 of 93 ms off checking function bodies.
+- **More summaries, and memory asked for ahead of time.** A function that passes a local struct with references to a function that stores a reference to the struct now has a summary too. That adds 129 functions of `goosew`, among them the type checker's largest recursive group. The walk over a struct's fields that this needs takes at most 16,384 steps, so that structs that refer to each other several times can't make it take exponential time. Type checking asks for nodes and tokens before it reads them (`check_ahead`), which takes 9 of 93 ms off checking function bodies.
 - **A nested function that uses outer variables and is passed by name to a generic function** gave invalid Wasm, or a crash in C, at `-O1` and `-O2`. Every release since at least `v2026.6-18` has this.
 - **References into arrays that a call shrinks** are refused in three cases that were accepted: `f(a[0], a.pop())` when `f` takes a reference, references that a callee stores, and shrinking through nested references.
 - **Misspelled names and types** no longer crash the compiler.
@@ -18,11 +18,11 @@ This release targets Goose `v2026.6`. Large programs compile faster with several
 
 Start from [Snapshot 118](https://github.com/mewhhaha/goose-to-wasm/tree/v2026.6-29/bootstrap) with the new sources, Clang 23.1.0 and LLVM 23.1.0 on Linux x86-64. The commands are those of [Snapshot 114](../../2026-12-25/snapshot-114/README.md#bootstrap), with `build/release119`.
 
-[Both C generations](../../../../bootstrap/proof.json) produced SHA-256 `0da7366b88cd2f847cd3540d2071c4fae75ee07fc68d487a5e9c1098256d1e5b`. The profile's SHA-256 is `9bb64b240007662954c1696743a3cd299e939b224f1a929dac905dbc25d650f6`. The [release bootstrap](bootstrap-default.json) reports `fixed_point`, `profile_used` and `seed_matches_sources` as true (`goosew` SHA-256 `7576301925e2e8e68c2294ef2e57215489434fe601b0daf817db5e3b70e4c846`).
+[Both C generations](../../../../bootstrap/proof.json) produced SHA-256 `1af7e375e686b271b87c188ffd5fddf3e0eb5e703870503830b5adddc5eca38a`. The profile's SHA-256 is `628a0706736951ebd10ecaaa20ed65823b7808758f4067172b0c546471d6c419`. The [release bootstrap](bootstrap-default.json) reports `fixed_point`, `profile_used` and `seed_matches_sources` as true (`goosew` SHA-256 `caeb8bd8703bd97f1aefb437b97fa27d1878947303171ef9f75f54ec239b5772`).
 
 ## Compile times
 
-Milliseconds to compile to Wasm64 at `-O2` on one four-core cloud machine, medians of 15 alternating runs. The first two are the published Linux builds, the last is the release bootstrap above. [Data](compile-times.json)
+Milliseconds to compile to Wasm64 at `-O2` on one four-core cloud machine, medians of 15 alternating runs. The first two are the published Linux builds, the last is a release bootstrap from before the step limit above. Nine more runs with the final one were within 3% of these. [Data](compile-times.json)
 
 | Program | Jobs | `v2026.6-18` | `v2026.6-29` | `v2026.6-30` | Against `-29` | Against `-18` |
 |---|---:|---:|---:|---:|---:|---:|
@@ -56,10 +56,10 @@ GitHub's Linux x64 machines have four virtual processors on two cores, and four 
 | Conformance | 11,787 / 11,787 passed |
 | Conformance, native in three units | 6,988 / 6,988 passed |
 | Direct Wasm64 conformance | 4,799 / 4,799 passed |
-| Unit tests | 411 run, 11 skipped, none failed |
+| Unit tests | 412 run, 11 skipped, none failed |
 | Backend tests | 153 run, 4 skipped, none failed |
 | Same bytes with 1, 2, 3, 4 and 8 jobs | scriptw, goose-surf's host and browser, `goosew` |
 | Same bytes on several threads in small programs | 7,002 compiles of 5,396 test files, none differ |
 | Random programs against upstream's checker | about 95,000 accepted programs, no missed lifetime error |
 
-For the second to last row, a build with low thresholds uses the threads in programs of any size. The last two rows ran before PR 100, which only adds an option.
+For the second to last row, a build with low thresholds uses the threads in programs of any size. The last two rows ran before PR 100, which only adds an option, and before the step limit.
