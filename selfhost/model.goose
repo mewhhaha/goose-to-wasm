@@ -699,7 +699,7 @@ struct Program {
     // Direct Wasm data regions: region_profile[i] is the bytes region i was
     // seen to need (--wasm-region-profile), the weight of its share of memory;
     // region_stats makes the module keep each region's high-water mark.
-    region_profile: i64[>..]&, region_stats: bool = false, bundled_host: bool = false, unchecked_indices: bool = false, wasm_names: bool = false, separate_stacks: i64 = 0, wasm_word_views: bool = false, wasm_outline: bool = false, worker_arrays: bool = false,
+    region_profile: i64[>..]&, region_stats: bool = false, bundled_host: bool = false, unchecked_indices: bool = false, wasm_names: bool = false, wasm_debug_map: bool = false, separate_stacks: i64 = 0, wasm_word_views: bool = false, wasm_outline: bool = false, worker_arrays: bool = false,
     wasm_sparse_stacks: bool = false, wasm_stack_reserve: i64 = 0,
     sparse_start: i64 = 1, // where the first of these stacks starts, in strides
     sparse_words: i64 = 134217728, // where the first stack starts with wasm_word_views

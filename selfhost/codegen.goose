@@ -31,6 +31,10 @@ let CG_QPOLL: i64 = 16;
 let CG_QLIMIT: i64 = 17;
 let CG_THREAD_SPAWNV: i64 = 18;
 let CG_THREAD_ARRAY: i64 = 19;
+let CG_DEBUG_POINT: i64 = 20;
+// Debug emission is serial. Reset both on every module layout retry.
+var cg_points: u8[>..] = [];
+var cg_point_id: i64 = 0;
 struct CgSignature { start: i64, count: i64 }
 struct CgImport { symbol: i64 = -1, signature: i64 = 0, host: i64 = -1 }
 struct CgFunction {
@@ -83,6 +87,7 @@ fn cg_push_parameter_use(m: CgModule&, use: CgParameterUse) {
     m.batch.parameter_uses_len = at + 1;
 }
 struct CgModule {
+    debug_import: i64 = -1,
     batch: CgBatchScratch,
     functions: CgFunction[>..]&, functions_by_symbol: CgFunctionIndex[>..]&, captures: CgCapture[>..]&, imports: CgImport[>..]&,
     capture_rows: CgCaptureRow[>..]&, capture_row_by_node: i64[>..]&, capture_pair_slots: i64[>..]&,
@@ -6527,6 +6532,38 @@ recursive fn cg_into_else(p: Program&, m: CgModule&, f: CgBody&, node: i64, resu
 fn cg_leave_result(f: CgBody&, result: i64) {
     if f.frame_splice_off > f.code.last_set_off || !wb_take_set(f.code, result) { cg_get(f, result); }
 }
+// Record a pre-statement stop in the outer function block. Only previous
+// simple declarations in this block are in scope. Never guess stack offsets.
+// Each row encodes file, line, function index, then (slot+1, name)*, zero.
+// The call carries a row number so final body layout can still change.
+fn cg_debug_point(p: Program&, m: CgModule&, f: CgBody&, body_node: i64, child: i64) {
+    if f.function < 0 || f.coro_inst >= 0 || body_node != p.nodes[f.function].right { return; }
+    let tok = location_token(p, child);
+    if tok < 0 || tok >= p.tokens.len || library_token(p, tok) { return; }
+    if cg_point_id >= 4096 || cg_points.len >= 1048576 {
+        cg_body_fail(p, f, child, "wasm: debug map exceeds worker limit"); f.failed = true; return;
+    }
+    let t = p.tokens[tok]; let src = p.sources[t.source];
+    wb_name(cg_points, p.text[src.path_start..src.path_start + src.path_len]);
+    wb_u(cg_points, t.line); wb_u(cg_points, m.functions[f.function_index].index);
+    var prev = p.nodes[body_node].first; var count = 0;
+    while prev >= 0 && prev != child {
+        let n = p.nodes[prev]; prev = n.next;
+        if n.kind != N_VARIABLE || n.symbol < 0 || n.first >= 0 { continue; }
+        let sym = p.symbols[n.symbol];
+        if sym.owner != f.function || sym.type_id != TYPE_I64 || sym.name_token < 0 { continue; }
+        let slot = f.slots[cg_slot_at(f, n.symbol)];
+        if slot.symbol != n.symbol || !slot.value || slot.local < 0 { continue; }
+        if count == 64 {
+            cg_body_fail(p, f, child, "wasm: debug point exceeds 64 locals"); f.failed = true; return;
+        }
+        count++;
+        wb_u(cg_points, slot.local as i64 + 1);
+        wb_name(cg_points, token_text(p, sym.name_token));
+    }
+    wb_u(cg_points, 0);
+    wb_i32(f.code, cg_point_id); wb_op(f.code, 0x10, m.debug_import); cg_point_id++;
+}
 recursive fn cg_block_into(p: Program&, m: CgModule&, f: CgBody&, node: i64, id: i64, result: i64) {
     if node < 0 { return; }
     let nodes = f.nodes;
@@ -6576,6 +6613,7 @@ recursive fn cg_block_into(p: Program&, m: CgModule&, f: CgBody&, node: i64, id:
             }
         }
         if item.kind == N_DEFER { f.defers.push(child); child = item.next; continue; }
+        if m.debug_import >= 0 { cg_debug_point(p, m, f, node, child); if f.failed { return; } }
         if item.kind == N_IF && item.third < 0 && f.exits.len > 0 && cg_into_else(p, m, f, child, left) {
             if f.failed { return; }
             arms++; child = item.next; run_end = child; f.access_count = 0; continue;
@@ -13773,7 +13811,7 @@ fn cg_host_signature(m: CgModule&, host: i64) -> i64 {
     else if host == CG_PRINT_I64 || host == CG_PRINT_U64 { args.push(0x7e); }
     else if host == CG_PRINT_F64 { args.push(0x7c); }
     else if host == CG_PRINT_F32 { args.push(0x7d); }
-    else if host == CG_PRINT_BOOL || host == CG_EXIT { args.push(0x7f); }
+    else if host == CG_PRINT_BOOL || host == CG_EXIT || host == CG_DEBUG_POINT { args.push(0x7f); }
     else if host == CG_ABORT { args.push(wa() as u8); args.push(0x7f); args.push(0x7f); }
     else if host == CG_FORMAT_F32 || host == CG_FORMAT_F64 {
         args.push(wa() as u8); if host == CG_FORMAT_F32 { args.push(0x7d); } else { args.push(0x7c); } results.push(0x7f);
@@ -13792,6 +13830,7 @@ fn cg_host_signature(m: CgModule&, host: i64) -> i64 {
     return cg_signature(m, args, results);
 }
 fn cg_host_name(host: i64) -> u8[:] {
+    if host == CG_DEBUG_POINT { return "debug_point"; }
     if host == CG_WRITE { return "write"; } if host == CG_PRINT_I64 { return "print_i64"; }
     if host == CG_PRINT_U64 { return "print_u64"; } if host == CG_PRINT_F64 { return "print_f64"; }
     if host == CG_PRINT_F32 { return "print_f32"; } if host == CG_PRINT_BOOL { return "print_bool"; }
@@ -15929,6 +15968,11 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool, mm_known_bank
     cg_root_layouts(p);
     if p.nodes.len >= 4096 { cg_cache_types(p); }
     for host in 0..9 { m.imports.push(CgImport { signature: cg_host_signature(m, host), host: host }); }
+    if p.wasm_debug_map {
+        cg_points.clear(); cg_point_id = 0;
+        m.debug_import = m.imports.len;
+        m.imports.push(CgImport { signature: cg_host_signature(m, CG_DEBUG_POINT), host: CG_DEBUG_POINT });
+    }
     var checked_fns: i64[>..] = [];
     var loc_candidates = false; var may_capture = false; var components = false;
     gp_grow_cg_symbol_ids(m.globals, p.symbols.len);
@@ -17817,7 +17861,7 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
             stack_limit: (p.maximum_pages * 65536 / 2) & -8 };
         defer { cg_types.clear(); cg_mm_active = false; cg_mm_flat = false; cg_mm_tagged = false; cg_mm_base = -1; cg_mm_known_banks = -1; cg_mm_overflow = false; }
         cg_collect(p, m, allow_publications, mm_known_banks, mm_known_overflow, expect_publications); if p.diagnostics.len > 0 { return; }
-        let use_parallel_emit = (p.jobs > 1 && m.functions.len >= 64) || (cg_ws_want_capture && p.jobs >= 1 && m.functions.len >= 1);
+        let use_parallel_emit = !p.wasm_debug_map && ((p.jobs > 1 && m.functions.len >= 64) || (cg_ws_want_capture && p.jobs >= 1 && m.functions.len >= 1));
         if use_parallel_emit { cg_compute_header_pure(p, m); }
         var body_count = m.functions.len + m.thunk_count + 1; if m.resolver >= 0 { body_count += 2; } if m.copy_both_helper >= 0 { body_count += 3; } if m.resolve_slice_helper >= 0 { body_count += 1; } if m.header_helper >= 0 { body_count++; } if m.prefix_helper >= 0 { body_count++; }
         if m.empty_region >= 0 { body_count++; } if m.append_bytes >= 0 { body_count++; } if m.extend_memory >= 0 { body_count++; } if m.frame_alloc >= 0 { body_count++; } if m.sparse_grow >= 0 { body_count++; }
@@ -18131,6 +18175,10 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
         wb_u(section, 0); wa_const(section, segment.address); wb_byte(section, 0x0b); wb_u(section, segment.count); wb_raw(section, m.data[segment.start..segment.start + segment.count]);
     }
     wb_section(out, 11, section); section.clear();
+    if p.wasm_debug_map {
+        wb_name(section, "goose.debug.v1"); wb_raw(section, cg_points);
+        wb_section(out, 0, section); section.clear();
+    }
     if p.debug || p.wasm_names {
         var name_count = m.imports.len + m.functions.len + 1;
         if m.allocator >= 0 { name_count++; }
