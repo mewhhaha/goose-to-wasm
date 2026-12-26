@@ -38,7 +38,7 @@ UNIT_TESTS = ['tests.test_frontend_scaling', 'tests.test_conformance_runner', 't
               'tests.test_slice_pool_backends',
               # Optimizer statistics: an optimization that stops firing changes no output.
               'tests.test_loop_ordinals', 'tests.test_neighbour_checks', 'tests.test_dynamic_remainder', 'tests.test_descending_while',
-              'tests.test_zero_stores', 'tests.test_owner_view_host', 'tests.test_ordinary_owner_modes', 'tests.test_aggregate_print', 'tests.test_while_unroll', 'tests.test_fixed_memory_frames', 'tests.test_holder_walks',
+              'tests.test_zero_stores', 'tests.test_owner_view_host', 'tests.test_ordinary_owner_modes', 'tests.test_aggregate_print', 'tests.test_while_unroll', 'tests.test_fixed_memory_frames', 'tests.test_holder_walks', 'tests.test_call_shrinks',
               'tests.test_data_segments', 'tests.test_fixed_memory_ops', 'tests.test_diagnostics',
               'tests.test_wasm_multi_memory', 'tests.test_wasm_sparse_stacks',
               'tests.test_wtime_host', 'tests.test_web_stdlib', 'tests.test_wasm_threads', 'tests.test_incremental_cache',

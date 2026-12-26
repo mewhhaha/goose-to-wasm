@@ -36,9 +36,9 @@ struct LifeBody { start: i64, captures: bool = false, globals: i64 = 0, global_c
 // map_class: the classification that last gave this root a class, and the class.
 // class_parent, class_type: for a storage class of one pointee type
 // (life_class_typed), the class root whose storage it is of and the pointee;
-// class_pointee: for an argument class, the type its parameters point at
-// (the outermost, where one holds the others), or -2 where that is not one
-// type: an exact reference to the class points into a value of that type.
+// class_pointee: for an argument class, the type its parameters point at (the
+// root struct, where one is and holds the others), or -2 where that is not
+// one type: an exact reference to the class points into a value of that type.
 // class_mask: for a storage class, the argument classes of its frame (a bit
 // each, by index) that a reference read out as this class may be: those
 // whose parameters' type can hold its pointee (life_class_candidates).
@@ -296,13 +296,26 @@ let MV_READONLY: u16 = 32;
 let MV_BYTEVIEW: u16 = 64;
 let MV_PLACE: u16 = 256;
 
+// mode: 0: what the parameter refers to; 1: component comp_sym of that; 2: inside
+// a value of type `field` that its storage holds a reference to, or in component
+// comp_sym of that value; 3: global
+// comp_sym, or component `field` of it; 4: an array owned anywhere in that
+// storage; 5: anything that can be reached from it. live: the parameters
+// that a value live at the shrink is derived from, which a caller must show to
+// be other storage; the top bit stands for the globals.
 struct LifeModShrink {
+    live: u64 = 0,
     comp_sym: i32 = -1,
+    field: i32 = -1,
     array_ty: i32 = -1,
     shrink_node: i32 = -1,
     param: u8 = 0,
     mode: u8 = 0,
 }
+
+// Shrinks that one function's summary can list.
+let MOD_SHRINKS: i64 = 192;
+let MOD_LIVE_GLOBAL: u64 = 9223372036854775808;
 
 struct LifeModSummary {
     ret_param_mask: u64 = 0,
@@ -9463,8 +9476,13 @@ fn life_class_points(p: const Program&, l: Lifetimes&, set: i64, classes: i64, n
         if root < classes || root >= classes + n { continue; }
         let old = l.class_roots[l.roots[root].class_root].class_pointee;
         if pointee < 0 || old == -2 { l.class_roots[l.roots[root].class_root].class_pointee = -2; }
-        else if old == -1 || life_contains(p, l, pointee, old) { l.class_roots[l.roots[root].class_root].class_pointee = pointee as i32; }
-        else if !life_contains(p, l, old, pointee) { l.class_roots[l.roots[root].class_root].class_pointee = -2; }
+        else if old == -1 { l.class_roots[l.roots[root].class_root].class_pointee = pointee as i32; }
+        // One type that can hold the other need not hold it here: the two may be
+        // different parts of what the class stands for. A root struct is all of it.
+        else if !life_same(p, old, pointee) {
+            if root_struct_type(p, pointee) && life_contains(p, l, pointee, old) { l.class_roots[l.roots[root].class_root].class_pointee = pointee as i32; }
+            else if !(root_struct_type(p, old) && life_contains(p, l, old, pointee)) { l.class_roots[l.roots[root].class_root].class_pointee = -2; }
+        }
         let old_h = l.class_roots[l.roots[root].class_root].class_holder;
         if holder < 0 || old_h == -2 { l.class_roots[l.roots[root].class_root].class_holder = -2; }
         else if old_h == -1 || life_contains(p, l, holder, old_h) { l.class_roots[l.roots[root].class_root].class_holder = holder as i32; }
@@ -11386,6 +11404,23 @@ recursive fn life_function(p: const Program&, l: Lifetimes&, function_node: i64,
     l.frame = previous_frame; l.scope = previous_scope;
     return result;
 }
+// Whether what a summarized function had live at a shrink may lie in the storage
+// that the shrink is about. Then the call is analyzed in full.
+fn life_mod_live_overlap(p: const Program&, l: Lifetimes&, sh: LifeModShrink, places: i64, args: i64, count: i64) -> bool {
+    if (sh.live & MOD_LIVE_GLOBAL) != 0 {
+        if l.globals_root < 0 { l.globals_root = l.roots.len; l.roots.push(LifeRoot { frame: 0 }); }
+        if life_overlaps(p, l, places, life_single(l, l.globals_root, false)) { return true; }
+    }
+    for i in 0..count {
+        if (sh.live & ((1 as u64) << i)) == 0 { continue; }
+        if l.mod_arg_has[args + i] == 0 { return true; }
+        let value = l.mod_arg_vals[args + i];
+        var at: i64 = value.refs;
+        if at == 0 && value.type_id >= 0 && !life_tf_is_ref(p, l, value.type_id) { at = value.place; }
+        if at != 0 && life_overlaps(p, l, places, at) { return true; }
+    }
+    return false;
+}
 
 recursive fn life_call_mod_shrink(p: const Program&, l: Lifetimes&, node: i64, n: const Node&,
                                   callee_node: i64, ms: const LifeModSummary&,
@@ -11482,7 +11517,7 @@ recursive fn life_call_mod_shrink(p: const Program&, l: Lifetimes&, node: i64, n
                 return false;
             }
             let gcell = life_cell(p, l, gsym);
-            if gcell >= 0 { places = life_root_set(l, l.cells[gcell].root); }
+            if gcell >= 0 { places = life_root_set(l, l.cells[gcell].root); if sh.field >= 0 { places = life_component(l, places, sh.field); } }
             if sh.shrink_node >= 0 { sh_node = sh.shrink_node; }
         } else {
             sp = sh.param;
@@ -11497,7 +11532,10 @@ recursive fn life_call_mod_shrink(p: const Program&, l: Lifetimes&, node: i64, n
             if sh.mode == 1 {
                 places = life_component(l, places, sh.comp_sym);
             } else if sh.mode == 2 {
-                places = life_typed_held(p, l, life_member_interior(l, places), sh.array_ty);
+                places = life_typed_held(p, l, life_member_interior(l, places), if sh.field >= 0 { sh.field } else { sh.array_ty });
+                if sh.comp_sym >= 0 { places = life_component(l, places, sh.comp_sym); }
+            } else if sh.mode == 5 {
+                places = life_deep(p, l, life_member_interior(l, places));
             } else if sh.mode == 4 {
                 places = life_member_interior(l, places);
             }
@@ -11510,14 +11548,30 @@ recursive fn life_call_mod_shrink(p: const Program&, l: Lifetimes&, node: i64, n
             l.val_errors.resize(err0); l.failures.resize(fail0);
             return false;
         }
+        if !l.discovery && sh.live != 0 && life_mod_live_overlap(p, l, sh, places, ab, n_args) {
+            l.mod_arg_vals.resize(ab); l.mod_arg_nodes.resize(ab); l.mod_arg_has.resize(ab);
+            l.val_errors.resize(err0); l.failures.resize(fail0);
+            return false;
+        }
         let sh_holds = l.hold_count;
         if !l.discovery {
             for j in 0..n_args {
-                if (sh.mode != 3 && j == sp && sh.mode != 2 && sh.mode != 4) || l.mod_arg_has[ab + j] == 0 { continue; }
+                if (j == sp && sh.mode <= 1) || l.mod_arg_has[ab + j] == 0 { continue; }
                 life_hold(l, l.mod_arg_vals[ab + j], l.mod_arg_nodes[ab + j]);
             }
         }
         let sh_val = LifeValue { type_id: sh.array_ty, place: places as i32 }; life_shrink(p, l, sh_node, sh_val);
+        if sh.mode == 5 {
+            // What was read deeper out of a storage class leaves out the class
+            // itself, which the set no longer names on its own.
+            var at = l.sets[places].first;
+            while at >= 0 {
+                let a = l.alts[at]; at = a.next;
+                if a.exact || l.roots[a.root].class_frame < 0 { continue; }
+                let own = LifeValue { type_id: sh.array_ty, place: life_single(l, a.root, true, -1, false, a.byteview) as i32 };
+                life_shrink(p, l, sh_node, own);
+            }
+        }
         if !l.discovery { life_pop_holds(l, sh_holds); }
         if l.val_errors.len > err_pre_sh || l.failures.len > fail_pre_sh {
             l.mod_arg_vals.resize(ab); l.mod_arg_nodes.resize(ab); l.mod_arg_has.resize(ab);
@@ -18613,10 +18667,30 @@ struct ModVal {
     proj_comp: i32 = -1,
     elem_arr: i32 = -1,
     proj_kind: u8 = 0,
+    // What a loaded value was read out of: a reference to a loaded_ty in the storage
+    // of parameter loaded_param, or anything reached from parameter deep_param.
     loaded_param: i8 = -1,
+    deep_param: i8 = -1,
+    origin: i32 = -1,
+    loaded_ty: i32 = -1,
+    // A local struct or array of references whose contents are known (ModHeld), or
+    // the reference read out of its field src_field.
+    src: i32 = -1,
+    src_field: i32 = -1,
 }
+// One reference in a local struct: its value and type, and the field. A list
+// starts at LifeModWorker.held_first[ModVal.src]. MOD_COPY: the struct began as a
+// copy of what val's parameter refers to.
+struct ModHeld { val: ModVal, ty: i32, field: i32, next: i32 }
+let MOD_ANY_FIELD: i32 = -3;
+let MOD_COPY: i32 = -4;
+// One call to the function with summary callee. For each argument call_args names the
+// parameter of the caller that it passes on unchanged, or is -1.
+struct LifeModCall { callee: i32, args: i32, count: i32 }
 
 root struct LifeModWorker {
+    // Collects LifeModShrink.live for the shrink being recorded.
+    live: u64 = 0,
     lmap_syms: i32[>..] = [],
     lmap_vals: ModVal[>..] = [],
     lmap_tys: i32[>..] = [],
@@ -18626,13 +18700,29 @@ root struct LifeModWorker {
     cur_gen: i32 = 0,
     prov_syms: i32[>..] = [],
     prov_vals: i32[>..] = [],
+    held: ModHeld[>..] = [], held_first: i32[>..] = [],
     shrinks: LifeModShrink[>..] = [],
+    // Calls to functions of the group under proof, whose summaries start at group
+    // (life_mod_close_group).
+    group: i64 = 9223372036854775807,
+    calls: LifeModCall[>..] = [],
+    call_args: i8[>..] = [],
+    // Where the last shrink was found in shrinks: lists of callees repeat in order.
+    shrink_at: i64 = 0,
+    // The live values and arguments of the current call that can matter to a shrink
+    // of something other than a local (see life_mod_quiet).
+    hot_vals: ModVal[>..] = [],
+    hot_tys: i32[>..] = [],
+    hot: bool = false,
+    hot_args: bool = false,
     arg_vals: ModVal[>..] = [],
     arg_tys: i32[>..] = [],
     for_vals: ModVal[>..] = [],
     for_tys: i32[>..] = [],
     live_slots: i32[>..] = [],
     live_tracking: bool = false,
+    // The function is recursive.
+    cyclic: bool = false,
     disj_key: u64[>..] = [],
     disj_val: u8[>..] = [],
     param_count: i64 = 0,
@@ -18659,7 +18749,10 @@ fn life_mod_worker_reset(w: LifeModWorker&) {
     if w.lmap_tys.len > 0 { w.lmap_tys.clear(); }
     if w.prov_syms.len > 0 { w.prov_syms.clear(); }
     if w.prov_vals.len > 0 { w.prov_vals.clear(); }
+    if w.held.len > 0 { w.held.clear(); }
+    if w.held_first.len > 0 { w.held_first.clear(); }
     if w.shrinks.len > 0 { w.shrinks.clear(); }
+    w.shrink_at = 0; w.hot = false; w.calls.clear(); w.call_args.clear();
     if w.arg_vals.len > 0 { w.arg_vals.clear(); }
     if w.arg_tys.len > 0 { w.arg_tys.clear(); }
     if w.for_vals.len > 0 { w.for_vals.clear(); }
@@ -18783,7 +18876,8 @@ recursive fn life_mod_ref_disjoint_slow(nodes: const Node[:], types: const Type[
     let rk = types[ref_ty].kind;
     if (lv.flags & MV_PLACE) != 0 && rk != TY_REF {
         let pt = ref_ty;
-        if pt == array_ty || pt == elem || (has_gbv && pt == TYPE_U8) || pt == TYPE_VOID { return false; }
+        // The array itself stays: only its elements are dropped.
+        if pt == elem || (has_gbv && pt == TYPE_U8) || pt == TYPE_VOID { return false; }
         if pt < tflags.len && (tflags[pt] & (TF_L_REL | TF_L_REL_POOL)) != 0 { return false; }
         if life_mod_type_contains(nodes, types, elem, pt, 0) { return false; }
         if pt < tflags.len && (tflags[pt] & (TF_L_REF | TF_L_HOLDS)) == 0 { return true; }
@@ -18791,7 +18885,7 @@ recursive fn life_mod_ref_disjoint_slow(nodes: const Node[:], types: const Type[
     }
     if rk == TY_REF || rk == TY_SLICE {
         let pt = types[ref_ty].element;
-        if pt < 0 || pt == array_ty || pt == elem || (has_gbv && pt == TYPE_U8) || pt == TYPE_VOID { return false; }
+        if pt < 0 || pt == elem || (has_gbv && pt == TYPE_U8) || pt == TYPE_VOID { return false; }
         if pt < tflags.len && (tflags[pt] & (TF_L_REL | TF_L_REL_POOL)) != 0 { return false; }
         if life_mod_type_contains(nodes, types, elem, pt, 0) { return false; }
         if pt < tflags.len && (tflags[pt] & (TF_L_REF | TF_L_HOLDS)) == 0 { return true; }
@@ -18811,36 +18905,157 @@ recursive fn life_mod_ref_disjoint_slow(nodes: const Node[:], types: const Type[
     return false;
 }
 
-fn life_mod_add_shrink(w: LifeModWorker&, sh: LifeModShrink) -> bool {
-    for existing in w.shrinks {
-        if existing.param == sh.param && existing.mode == sh.mode &&
-           existing.comp_sym == sh.comp_sym && existing.array_ty == sh.array_ty {
-            return true;
-        }
+// The place of sh in list[first..first + count], or -1. Looks at hint first.
+fn life_mod_find_shrink(list: const LifeModShrink[:], first: i64, count: i64, hint: i64, sh: const LifeModShrink&) -> i64 {
+    for k in 0..count {
+        var i = hint + k; if i >= count { i -= count; }
+        let e: const LifeModShrink& = list[first + i];
+        if e.field == sh.field && e.comp_sym == sh.comp_sym && e.param == sh.param && e.mode == sh.mode && e.array_ty == sh.array_ty { return i; }
     }
-    if w.shrinks.len >= 64 { return false; }
+    return -1;
+}
+fn life_mod_add_shrink(w: LifeModWorker&, sh: LifeModShrink) -> bool {
+    let at = life_mod_find_shrink(w.shrinks[..], 0, w.shrinks.len, w.shrink_at, sh);
+    if at >= 0 { w.shrinks[at].live |= sh.live; w.shrink_at = if at + 1 < w.shrinks.len { at + 1 } else { 0 }; return true; }
+    if w.shrinks.len >= MOD_SHRINKS { return false; }
     w.shrinks.push(sh);
     if sh.mode != 3 { w.shrunk_mask |= (1 as u64) << (sh.param as i64); }
     return true;
 }
 
+// A value that a parameter reaches without loading a reference lies in
+// storage that the parameter's own object holds. When no element of the
+// array can hold that object, and the object does not own such an array,
+// dropping elements cannot touch the value, whatever its own type is.
+recursive fn life_mod_origin_disjoint(ctx: const LifeBatchCtx&, w: const LifeModWorker&, ty: i64, v: ModVal, array_ty: i64) -> bool {
+    if v.param_mask == 0 || (v.flags & (MV_LOCAL | MV_GLOBAL | MV_LOADED | MV_BYTEVIEW)) != 0 || ty < 0 || v.src != -1 { return false; }
+    let types = ctx.types; let tflags = ctx.state;
+    if types[array_ty].kind != TY_ARRAY { return false; }
+    let ak = types[array_ty].array_kind;
+    if ak != A_GROW && ak != A_GROWSHRINK { return false; }
+    let elem = types[array_ty].element;
+    // What the value is or refers to must not hold references of its own.
+    var own = ty; let kind = types[ty].kind;
+    if (kind == TY_REF || kind == TY_SLICE) && (v.flags & MV_PLACE) == 0 { own = types[ty].element; }
+    let held = TF_L_REF | TF_L_HOLDS | TF_L_REL | TF_L_REL_POOL;
+    if own < 0 || own >= tflags.len || own == TYPE_VOID || (tflags[own] & held) != 0 { return false; }
+    if elem < 0 || elem >= tflags.len || (tflags[elem] & (TF_L_REL | TF_L_REL_POOL)) != 0 { return false; }
+    var mask = v.param_mask; var i = 0;
+    while mask != 0 {
+        if (mask & 1) != 0 {
+            if i >= w.lmap_tys.len { return false; }
+            let pt: i64 = w.lmap_tys[i];
+            if types[pt].kind != TY_REF && types[pt].kind != TY_SLICE { return false; }
+            let object = types[pt].element;
+            if object < 0 || object >= tflags.len || object == TYPE_VOID || ctx.has_grow_byteview && object == TYPE_U8 { return false; }
+            if (tflags[object] & (TF_L_REL | TF_L_REL_POOL)) != 0 { return false; }
+            if life_mod_type_contains(ctx.nodes, types, elem, object, 0) || life_mod_type_contains(ctx.nodes, types, object, array_ty, 0) { return false; }
+        }
+        mask >>= 1; i += 1;
+    }
+    return true;
+}
+fn life_mod_held_new(w: LifeModWorker&, first: i32) -> i32 {
+    w.held_first.push(first);
+    return (w.held_first.len - 1) as i32;
+}
+fn life_mod_held_add(w: LifeModWorker&, list: i32, val: ModVal, ty: i64, field: i32) {
+    w.held.push(ModHeld { val: val, ty: ty as i32, field: field, next: w.held_first[list] });
+    w.held_first[list] = (w.held.len - 1) as i32;
+}
+// Whether v and everything it may refer to is other storage than the target of a shrink.
+recursive fn life_mod_held_clear(w: LifeModWorker&, v: ModVal, is_local: bool, local_sym: i32, pbit: u64, mode: u8, comp: i32, field: i32) -> bool {
+    if v.src == -1 || (v.flags & MV_BYTEVIEW) != 0 { return false; }
+    if is_local && v.src_field == -1 && v.local_sym == local_sym { return false; }
+    var at = w.held_first[v.src];
+    while at >= 0 {
+        let h = w.held[at]; at = h.next;
+        if v.src_field >= 0 && h.field >= 0 && h.field != v.src_field { continue; }
+        if h.field == MOD_COPY { if is_local { continue; } return false; }
+        var x = h.val;
+        if x.src != -1 {
+            if x.src_field == -1 && v.src_field != -1 { x.src_field = MOD_ANY_FIELD; }
+            if !life_mod_held_clear(w, x, is_local, local_sym, pbit, mode, comp, field) { return false; }
+            continue;
+        }
+        if (x.flags & MV_BYTEVIEW) != 0 { return false; }
+        if is_local {
+            if (x.flags & MV_LOCAL) != 0 && ((x.flags & MV_LOADED) != 0 || x.local_sym == local_sym || x.local_sym == -1) { return false; }
+            continue;
+        }
+        if (x.flags & MV_LOADED) != 0 { return false; }
+        if x.param_mask == 0 && (x.flags & MV_GLOBAL) == 0 { continue; }
+        x.flags &= ~MV_LOCAL;
+        if v.src_field == -1 || v.proj_kind != MOD_PROJ_NONE { x.proj_kind = MOD_PROJ_COMPLEX; }
+        if !life_mod_defer(w, x, pbit, mode, comp, field) { return false; }
+    }
+    return true;
+}
+// Whether the shrink can stand although v is live, because each caller checks
+// what this function can't know: that the arguments (w.live) are other storage.
+fn life_mod_defer(w: LifeModWorker&, v: ModVal, pbit: u64, mode: u8, comp: i32, field: i32) -> bool {
+    if v.src != -1 || (v.flags & (MV_LOCAL | MV_LOADED | MV_BYTEVIEW)) != 0 { return false; }
+    var live: u64 = 0;
+    if (v.flags & MV_GLOBAL) != 0 {
+        if mode != 3 { live = MOD_LIVE_GLOBAL; }
+        else if v.local_sym < 0 || v.local_sym == comp && (field < 0 || v.origin < 0 || v.origin == field) { return false; }
+    } else {
+        if v.param_mask == 0 { return false; }
+        // Parameters are live in the whole body. A reference to what one refers to
+        // itself, not to an element of an array owned there, needs no more than they do.
+        if v.proj_kind == MOD_PROJ_NONE || v.proj_kind == MOD_PROJ_MEMBER || v.proj_kind == MOD_PROJ_COMP || v.proj_kind == MOD_PROJ_COMP_MEM { return true; }
+    }
+    if (v.param_mask & pbit) != 0 {
+        if mode == 2 { live |= pbit; }
+        else if mode != 1 || comp < 0 || v.origin < 0 || v.origin == comp { return false; }
+    }
+    w.live |= live | v.param_mask & ~pbit;
+    return true;
+}
+// Whether v can be live during any shrink of something that is not a local.
+// Nothing here depends on the shrink; life_mod_defer says why parameters may.
+inline fn life_mod_quiet(v: ModVal) -> bool {
+    if v.src != -1 || (v.flags & (MV_LOADED | MV_BYTEVIEW | MV_GLOBAL)) != 0 { return false; }
+    if v.param_mask == 0 { return true; }
+    return (v.flags & MV_LOCAL) == 0 &&
+        (v.proj_kind == MOD_PROJ_NONE || v.proj_kind == MOD_PROJ_MEMBER || v.proj_kind == MOD_PROJ_COMP || v.proj_kind == MOD_PROJ_COMP_MEM);
+}
+fn life_mod_find_hot(w: LifeModWorker&, args: i64) {
+    w.hot_vals.clear(); w.hot_tys.clear(); w.hot_args = false;
+    for slot in w.live_slots {
+        let v = w.lmap_vals[slot];
+        if !life_mod_quiet(v) { w.hot_vals.push(v); w.hot_tys.push(w.lmap_tys[slot]); }
+    }
+    for i in 0..w.for_vals.len {
+        let v = w.for_vals[i];
+        if !life_mod_quiet(v) { w.hot_vals.push(v); w.hot_tys.push(w.for_tys[i]); }
+    }
+    for i in args..w.arg_vals.len { if !life_mod_quiet(w.arg_vals[i]) { w.hot_args = true; } }
+    w.hot = true;
+}
 // Check that no live local ref in `w` can alias the shrunk target `(target_val, mode, comp_sym, array_ty)`,
 // even when distinct caller parameters alias each other.
 recursive fn life_mod_check_live_locals_for_shrink(ctx: const LifeBatchCtx&, w: LifeModWorker&,
                                                    is_local: bool, local_sym: i32,
-                                                   param_idx: i64, mode: u8, comp_sym: i32, array_ty: i64) -> bool {
+                                                   param_idx: i64, mode: u8, comp_sym: i32, field: i32, array_ty: i64) -> bool {
     if w.live_slots.len == 0 && w.for_vals.len == 0 { return true; }
     let types = ctx.types; let tflags = ctx.state;
     let pbit: u64 = if !is_local && mode != 3 && param_idx >= 0 { (1 as u64) << param_idx } else { 0 };
-    for lsi in 0..w.live_slots.len {
-        let li = w.live_slots[lsi] as i64;
-        let lv = w.lmap_vals[li];
-        let lty = w.lmap_tys[li] as i64;
-        if life_mod_ref_disjoint_from_array(w, ctx.nodes, types, tflags, lty, lv, array_ty, ctx.has_grow_byteview) { continue; }
+    let hot = w.hot && !is_local; let live = if hot { 0 } else { w.live_slots.len };
+    let count = if hot { w.hot_vals.len } else { live + w.for_vals.len };
+    for i in 0..count {
+        var lv: ModVal; var lty: i64;
+        if hot { lv = w.hot_vals[i]; lty = w.hot_tys[i]; }
+        else if i < live { let li = w.live_slots[i] as i64; lv = w.lmap_vals[li]; lty = w.lmap_tys[li]; }
+        else { lv = w.for_vals[i - live]; lty = w.for_tys[i - live]; }
+        if life_mod_ref_disjoint_from_array(w, ctx.nodes, types, tflags, lty, lv, array_ty, ctx.has_grow_byteview) ||
+           life_mod_origin_disjoint(ctx, w, lty, lv, array_ty) { continue; }
+        if lv.src != -1 { if life_mod_held_clear(w, lv, is_local, local_sym, pbit, mode, comp_sym, field) { continue; } return false; }
         if is_local {
             if (lv.flags & MV_LOCAL) != 0 && ((lv.flags & MV_LOADED) != 0 || lv.local_sym == local_sym || lv.local_sym == -1) { return false; }
             continue;
         }
+        if life_mod_defer(w, lv, pbit, mode, comp_sym, field) { continue; }
         if (lv.flags & MV_LOADED) != 0 { return false; }
         if lv.param_mask != 0 {
             if mode == 1 && comp_sym >= 0 && lv.param_mask == pbit && (lv.flags & MV_LOCAL) == 0 {
@@ -18858,39 +19073,56 @@ recursive fn life_mod_check_live_locals_for_shrink(ctx: const LifeBatchCtx&, w: 
             return false;
         }
     }
-    for fi in 0..w.for_vals.len {
-        let lv = w.for_vals[fi];
-        let lty = w.for_tys[fi] as i64;
-        if life_mod_ref_disjoint_from_array(w, ctx.nodes, types, tflags, lty, lv, array_ty, ctx.has_grow_byteview) { continue; }
-        if is_local {
-            if (lv.flags & MV_LOCAL) != 0 && ((lv.flags & MV_LOADED) != 0 || lv.local_sym == local_sym || lv.local_sym == -1) { return false; }
-            continue;
-        }
-        if (lv.flags & MV_LOADED) != 0 { return false; }
-        if lv.param_mask != 0 {
-            if mode == 1 && comp_sym >= 0 && lv.param_mask == pbit && (lv.flags & MV_LOCAL) == 0 {
-                let pk = lv.proj_kind;
-                if (pk == MOD_PROJ_COMP || pk == MOD_PROJ_COMP_GROW || pk == MOD_PROJ_COMP_MEM || pk == MOD_PROJ_COMP_INT) &&
-                   lv.proj_comp >= 0 && lv.proj_comp != comp_sym {
-                    continue;
-                }
+    return true;
+}
+
+// A shrink through a local struct of references, or through one read out of it.
+recursive fn life_mod_shrink_held(ctx: const LifeBatchCtx&, w: LifeModWorker&, target: ModVal,
+                                  sh_mode: u8, sh_comp: i32, sh_field: i32, sh_live: u64, array_ty: i64, sh_node: i32,
+                                  arg_vals: const ModVal[:], arg_tys: const i32[:], skip_arg: i64) -> bool {
+    let types = ctx.types; let itself = target.src_field == -1;
+    if itself && sh_mode != 2 && sh_mode != 5 { return false; }
+    var at = w.held_first[target.src];
+    while at >= 0 {
+        let h = w.held[at]; at = h.next;
+        if target.src_field >= 0 && h.field >= 0 && h.field != target.src_field { continue; }
+        var v = h.val; var mode = sh_mode; var field = sh_field;
+        if h.field == MOD_COPY {
+            if !itself {
+                let lp = life_mod_single_param(v.param_mask); if lp < 0 { return false; }
+                v = ModVal { flags: MV_LOADED, proj_comp: target.proj_comp, proj_kind: target.proj_kind, loaded_param: lp as i8, loaded_ty: target.loaded_ty };
             }
-            return false;
+        } else if itself {
+            let ty: i64 = h.ty;
+            if types[ty].kind != TY_REF && types[ty].kind != TY_SLICE {
+                if v.src == -1 || v.src_field != -1 { return false; }
+            } else {
+                let to = types[ty].element;
+                if sh_mode == 2 { if sh_field < 0 { return false; } if to != sh_field { continue; } }
+                else if to < 0 || to >= ctx.state.len || (ctx.state[to] & (TF_L_REF | TF_L_HOLDS | TF_L_REL | TF_L_REL_POOL)) != 0 { return false; }
+                else if !life_mod_type_contains(ctx.nodes, types, to, array_ty, 0) { continue; }
+                if types[ty].kind != TY_REF { return false; }
+                mode = if to == array_ty { 0 } else if sh_mode == 2 && sh_comp >= 0 { 1 } else { 4 }; field = -1;
+            }
+        } else if target.proj_kind != MOD_PROJ_NONE {
+            if v.src != -1 { return false; }
+            if v.proj_kind == MOD_PROJ_NONE && target.proj_kind == MOD_PROJ_COMP { v.origin = target.proj_comp; }
+            let pk, pc = life_mod_apply_proj(v.proj_kind, v.proj_comp, target.proj_kind, target.proj_comp);
+            v.proj_kind = pk; v.proj_comp = pc;
         }
-        if (lv.flags & MV_BYTEVIEW) != 0 { return false; }
-        if (lv.flags & MV_GLOBAL) != 0 {
-            if mode == 3 && comp_sym >= 0 && (lv.flags & MV_LOCAL) == 0 && lv.local_sym >= 0 && lv.local_sym != comp_sym { continue; }
-            return false;
-        }
+        if !life_mod_record_shrink(ctx, w, v, mode, sh_comp, field, sh_live, array_ty, sh_node, arg_vals, arg_tys, skip_arg) { return false; }
     }
     return true;
 }
 
 // Record a direct or callee-propagated shrink on `target_val` (already validated fixed-size non-pool array `array_ty`).
 recursive fn life_mod_record_shrink(ctx: const LifeBatchCtx&, w: LifeModWorker&, target_val: ModVal,
-                                    sh_mode: u8, sh_comp: i32, array_ty: i64, sh_node: i32,
+                                    sh_mode: u8, sh_comp: i32, sh_field: i32, sh_live: u64, array_ty: i64, sh_node: i32,
                                     arg_vals: const ModVal[:], arg_tys: const i32[:], skip_arg: i64) -> bool {
     let types = ctx.types; let symbols = ctx.symbols; let nodes = ctx.nodes; let depths = ctx.parents;
+    if target_val.src != -1 && !(target_val.src_field == -1 && (sh_mode == 1 || sh_mode == 4) && target_val.local_sym >= 0) {
+        return life_mod_shrink_held(ctx, w, target_val, sh_mode, sh_comp, sh_field, sh_live, array_ty, sh_node, arg_vals, arg_tys, skip_arg);
+    }
     if (target_val.flags & (MV_STATIC | MV_READONLY | MV_BYTEVIEW)) != 0 { return false; }
 
     var is_local = false;
@@ -18898,8 +19130,10 @@ recursive fn life_mod_record_shrink(ctx: const LifeBatchCtx&, w: LifeModWorker&,
     var out_param: i64 = -1;
     var out_mode: u8 = 0;
     var out_comp: i32 = -1;
+    var out_field: i32 = -1;
+    w.live = 0;
 
-    if (target_val.flags & MV_LOCAL) != 0 && (target_val.flags & MV_LOADED) == 0 && target_val.param_mask == 0 {
+    if (target_val.flags & MV_LOCAL) != 0 && (target_val.flags & MV_LOADED) == 0 && target_val.param_mask == 0 || target_val.src != -1 {
         let s = target_val.local_sym as i64;
         if s < 0 || s >= symbols.len { return false; }
         let sym: const Symbol& = symbols[s];
@@ -18915,15 +19149,28 @@ recursive fn life_mod_record_shrink(ctx: const LifeBatchCtx&, w: LifeModWorker&,
         if sym.node >= 0 && (nodes[sym.node].flags & F_REUSABLE) != 0 { return false; }
         let sty = sym.type_id;
         if sty < 0 || sty >= ctx.state.len || (ctx.state[sty] & (TF_L_REF | TF_L_HOLDS | TF_L_REL | TF_L_REL_POOL)) != 0 { return false; }
-        if sty != array_ty && root_struct_type(ctx.program, sty) { return false; }
+        if sh_mode == 3 { out_field = sh_field; }
+        else if sty != array_ty && root_struct_type(ctx.program, sty) {
+            if sh_mode == 0 && target_val.proj_kind == MOD_PROJ_COMP { out_field = target_val.proj_comp; }
+            else if sh_mode == 1 && target_val.proj_kind == MOD_PROJ_NONE { out_field = sh_comp; }
+        }
+        if sty != array_ty && out_field < 0 && root_struct_type(ctx.program, sty) { return false; }
         out_param = 0;
         out_mode = 3;
         out_comp = target_val.local_sym;
     } else if (target_val.flags & MV_LOADED) != 0 {
-        if target_val.loaded_param < 0 { return false; }
-        out_param = target_val.loaded_param;
-        out_mode = 2;
-        out_comp = -1;
+        out_param = if target_val.loaded_param >= 0 { target_val.loaded_param } else { target_val.deep_param };
+        if out_param < 0 || target_val.param_mask != 0 || (target_val.flags & (MV_LOCAL | MV_GLOBAL)) != 0 { return false; }
+        out_mode = 5;
+        if target_val.loaded_param >= 0 && target_val.loaded_ty >= 0 && (sh_mode == 0 || sh_mode == 1 || sh_mode == 4) {
+            out_mode = 2; out_field = target_val.loaded_ty;
+            let from = target_val.origin;
+            if sh_mode == 0 && from >= 0 && nodes[from].type_id == array_ty && !life_mod_type_contains(nodes, types, types[array_ty].element, array_ty, 0) { out_comp = from; }
+            else if sh_mode == 1 && from < 0 && sh_comp >= 0 && root_struct_type(ctx.program, out_field) {
+                var f = types[out_field].first;
+                while f >= 0 { if f == sh_comp { out_comp = sh_comp; } f = nodes[f].next; }
+            }
+        }
     } else if target_val.param_mask != 0 && (target_val.flags & MV_LOCAL) == 0 {
         let pk_idx = life_mod_single_param(target_val.param_mask);
         if pk_idx < 0 { return false; }
@@ -18943,29 +19190,33 @@ recursive fn life_mod_record_shrink(ctx: const LifeBatchCtx&, w: LifeModWorker&,
             } else { return false; }
         } else {
             if target_val.proj_kind == MOD_PROJ_NONE || target_val.proj_kind == MOD_PROJ_COMP || target_val.proj_kind == MOD_PROJ_MEMBER || target_val.proj_kind == MOD_PROJ_COMP_MEM {
-                out_mode = 2; out_comp = -1;
+                out_mode = sh_mode; out_field = sh_field; if sh_mode == 2 { out_comp = sh_comp; }
             } else { return false; }
         }
     } else {
         return false;
     }
 
-    if !life_mod_check_live_locals_for_shrink(ctx, w, is_local, loc_sym, out_param, out_mode, out_comp, array_ty) {
+    if !life_mod_check_live_locals_for_shrink(ctx, w, is_local, loc_sym, out_param, out_mode, out_comp, out_field, array_ty) {
         return false;
     }
 
     // Check that no OTHER ref/holding argument in the same call can alias the shrunk target.
     let pbit: u64 = if !is_local && out_mode != 3 && out_param >= 0 { (1 as u64) << out_param } else { 0 };
-    for j in 0..arg_vals.len {
+    let others = if w.hot && !w.hot_args && !is_local { 0 } else { arg_vals.len };
+    for j in 0..others {
         if j == skip_arg { continue; }
         let aty = arg_tys[j] as i64;
         if aty < 0 || aty >= ctx.state.len || (ctx.state[aty] & (TF_L_REF | TF_L_HOLDS)) == 0 { continue; }
         let aj = arg_vals[j];
-        if life_mod_ref_disjoint_from_array(w, nodes, types, ctx.state, aty, aj, array_ty, ctx.has_grow_byteview) { continue; }
+        if life_mod_ref_disjoint_from_array(w, nodes, types, ctx.state, aty, aj, array_ty, ctx.has_grow_byteview) ||
+           life_mod_origin_disjoint(ctx, w, aty, aj, array_ty) { continue; }
+        if aj.src != -1 { if life_mod_held_clear(w, aj, is_local, loc_sym, pbit, out_mode, out_comp, out_field) { continue; } return false; }
         if is_local {
             if (aj.flags & MV_LOCAL) != 0 && ((aj.flags & MV_LOADED) != 0 || aj.local_sym == loc_sym || aj.local_sym == -1) { return false; }
             continue;
         }
+        if life_mod_defer(w, aj, pbit, out_mode, out_comp, out_field) { continue; }
         if (aj.flags & MV_LOADED) != 0 { return false; }
         if aj.param_mask != 0 {
             if out_mode == 1 && out_comp >= 0 && aj.param_mask == pbit && (aj.flags & MV_LOCAL) == 0 {
@@ -18984,8 +19235,41 @@ recursive fn life_mod_record_shrink(ctx: const LifeBatchCtx&, w: LifeModWorker&,
         }
     }
 
+    if sh_live != 0 && !is_local {
+        // What the callee left to its callers. Its own argument for bit i may be
+        // any storage that the argument refers to or owns.
+        if (sh_live & MOD_LIVE_GLOBAL) != 0 {
+            if out_mode == 3 { return false; }
+            w.live |= MOD_LIVE_GLOBAL;
+        }
+        for j in 0..arg_vals.len {
+            if (sh_live & ((1 as u64) << j)) == 0 { continue; }
+            let v = arg_vals[j];
+            if v.src != -1 {
+                // A local struct itself is no parameter's storage.
+                if v.src_field == -1 { continue; }
+                var deep = v; deep.proj_kind = MOD_PROJ_COMPLEX;
+                if !life_mod_held_clear(w, deep, false, -1, pbit, out_mode, out_comp, out_field) { return false; }
+                continue;
+            }
+            if (v.flags & (MV_LOADED | MV_BYTEVIEW)) != 0 { return false; }
+            if v.param_mask == 0 && (v.flags & MV_GLOBAL) == 0 { continue; }
+            var whole = v; whole.flags &= ~MV_LOCAL; whole.proj_kind = MOD_PROJ_COMPLEX;
+            if !life_mod_defer(w, whole, pbit, out_mode, out_comp, out_field) { return false; }
+        }
+    } else if sh_live != 0 {
+        for j in 0..arg_vals.len {
+            let v = arg_vals[j];
+            if (sh_live & ((1 as u64) << j)) != 0 && v.src != -1 {
+                if !life_mod_held_clear(w, v, true, loc_sym, 0, 0, -1, -1) { return false; }
+                continue;
+            }
+            if (sh_live & ((1 as u64) << j)) != 0 && (v.flags & MV_LOCAL) != 0 &&
+               ((v.flags & MV_LOADED) != 0 || v.local_sym == loc_sym || v.local_sym == -1) { return false; }
+        }
+    }
     if !is_local {
-        if !life_mod_add_shrink(w, LifeModShrink { comp_sym: out_comp, array_ty: array_ty as i32, shrink_node: sh_node, param: out_param as u8, mode: out_mode }) {
+        if !life_mod_add_shrink(w, LifeModShrink { live: w.live, comp_sym: out_comp, field: out_field, array_ty: array_ty as i32, shrink_node: sh_node, param: out_param as u8, mode: out_mode }) {
             return false;
         }
     }
@@ -19116,9 +19400,24 @@ recursive fn life_mod_merge(a: ModVal, b: ModVal) -> ModVal {
     } else {
         out.proj_kind = MOD_PROJ_COMPLEX; out.proj_comp = -1;
     }
+    if a.param_mask == 0 && (a.flags & MV_GLOBAL) == 0 { out.origin = b.origin; }
+    else if b.param_mask == 0 && (b.flags & MV_GLOBAL) == 0 || a.origin == b.origin { out.origin = a.origin; }
+    if (out.flags & MV_GLOBAL) != 0 && (a.proj_kind != b.proj_kind || a.proj_comp != b.proj_comp) { out.proj_kind = MOD_PROJ_COMPLEX; out.proj_comp = -1; }
     if (a.flags & MV_LOADED) == 0 { out.loaded_param = b.loaded_param; }
     else if (b.flags & MV_LOADED) == 0 || a.loaded_param == b.loaded_param { out.loaded_param = a.loaded_param; }
     else { out.loaded_param = -1; }
+    if (a.flags & MV_LOADED) == 0 { out.deep_param = b.deep_param; out.loaded_ty = b.loaded_ty; }
+    else if (b.flags & MV_LOADED) == 0 { out.deep_param = a.deep_param; out.loaded_ty = a.loaded_ty; }
+    else {
+        if a.deep_param == b.deep_param { out.deep_param = a.deep_param; }
+        if a.loaded_ty == b.loaded_ty { out.loaded_ty = a.loaded_ty; }
+        if a.origin != b.origin { out.origin = -1; out.loaded_ty = -1; }
+    }
+    if ((a.flags ^ b.flags) & MV_LOADED) != 0 { out.origin = if (a.flags & MV_LOADED) != 0 { a.origin } else { b.origin }; }
+    if a.src != -1 || b.src != -1 {
+        if a.src == b.src && a.src_field == b.src_field { out.src = a.src; out.src_field = a.src_field; }
+        else { out.flags |= MV_LOADED; out.loaded_param = -1; out.deep_param = -1; }
+    }
     return out;
 }
 
@@ -19136,7 +19435,7 @@ recursive fn life_mod_coerce(types: const Type[:], v: ModVal, src_ty: i64, dst_t
                     out.flags |= MV_LOADED | MV_GS;
                     out.proj_kind = MOD_PROJ_COMPLEX;
                     out.proj_comp = -1;
-                    out.local_sym = -1;
+                    out.local_sym = -1; out.src = -1; out.src_field = -1;
                     return out;
                 }
                 if types[elem].kind == TY_ARRAY {
@@ -19277,6 +19576,13 @@ inline fn life_mod_can_skip_stmt(nodes: const Node[:], symbols: const Symbol[:],
     return life_mod_is_trivial(nodes, symbols, tflags, id);
 }
 
+// Whether nothing was stored in a struct since it was copied from a parameter.
+fn life_mod_only_copy(w: const LifeModWorker&, v: ModVal) -> bool {
+    if v.src == -1 { return true; }
+    var at = w.held_first[v.src];
+    while at >= 0 { if w.held[at].field != MOD_COPY { return false; } at = w.held[at].next; }
+    return true;
+}
 recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_node: i64, cur_depth: i64) -> ModVal {
     if !w.ok || start_node < 0 { return ModVal {}; }
     let fn_id = w.cur_fn_id; let ret_ty = w.cur_ret_ty; let is_tier2b = w.cur_is_tier2b;
@@ -19309,7 +19615,7 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
                 return ModVal { flags: MV_STATIC };
             }
             if sty >= 12 && sty < tf_len && (tflags[sty] & (TF_L_REF | TF_L_HOLDS)) != 0 { w.saw_global_ref = true; }
-            return ModVal { flags: MV_GLOBAL, local_sym: n.symbol, local_depth: 0, proj_kind: MOD_PROJ_COMPLEX };
+            return ModVal { flags: MV_GLOBAL, local_sym: n.symbol, local_depth: 0, proj_kind: MOD_PROJ_NONE };
         }
         let slot = life_mod_map_get(w, n.symbol);
         if slot >= 0 { return w.lmap_vals[slot]; }
@@ -19323,7 +19629,8 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
         return ModVal {};
     }
     if kind == N_STRING { return ModVal { flags: MV_STATIC }; }
-    if kind == N_FUNCTION_VALUE && (n.flags & F_CAPTURE) == 0 && (nflags[node] & NF_FN_INERT) != 0 {
+    // A function value that captures nothing is checked where it is called.
+    if kind == N_FUNCTION_VALUE && (n.flags & (F_CAPTURE | F_NONLOCAL)) == 0 && ((nflags[node] & NF_FN_INERT) != 0 || node_captures(ctx.program, node) < 0) {
         return ModVal { flags: MV_STATIC };
     }
     if kind == N_FUNCTION || kind == N_FUNCTION_VALUE || kind == N_DEFER { w.ok = false; return ModVal {}; }
@@ -19361,6 +19668,8 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
         }
         var out = base;
         if kind == N_MEMBER && n.symbol >= 0 && owner_ty >= 0 && root_struct_type(ctx.program, owner_ty) {
+            if out.proj_kind == MOD_PROJ_NONE && (out.param_mask != 0 || (out.flags & MV_GLOBAL) != 0) ||
+               (out.flags & MV_LOADED) != 0 && out.origin < 0 && out.loaded_ty == owner_ty { out.origin = n.symbol; }
             let npk, ncomp = life_mod_apply_proj(out.proj_kind, out.proj_comp, MOD_PROJ_COMP, n.symbol);
             out.proj_kind = npk; out.proj_comp = ncomp;
         } else if kind == N_MEMBER {
@@ -19378,6 +19687,7 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
                 out.flags |= MV_GS;
             }
         }
+        if out.src != -1 && out.src_field == -1 { out.src = -1; if out.param_mask != 0 || kind == N_SLICE { out.flags |= MV_LOADED | MV_LOCAL; out.param_mask = 0; } }
         if out.elem_arr < 0 && (kind == N_INDEX || kind == N_SLICE) {
             out.elem_arr = if owner_ty >= 0 { owner_ty as i32 } else { -2 };
         }
@@ -19394,7 +19704,28 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
             if (tflags[storage] & TF_L_REF) != 0 && !(types[storage].kind == TY_REF && types[storage].element >= 0 && types[types[storage].element].kind == TY_SLICE) {
                 gs_bit = 0;
             }
-            out = ModVal { flags: MV_LOADED | gs_bit | ro_bit | (base.flags & MV_LOCAL), local_sym: -1, local_depth: base.local_depth, elem_arr: out.elem_arr, proj_kind: MOD_PROJ_COMPLEX, loaded_param: lp };
+            var dp: i8 = -1;
+            if lp < 0 && (base.flags & (MV_LOCAL | MV_GLOBAL | MV_STATIC | MV_READONLY | MV_BYTEVIEW)) == 0 {
+                if base.param_mask != 0 { if (base.flags & MV_LOADED) == 0 { dp = life_mod_single_param(base.param_mask) as! i8; } }
+                else { dp = if base.loaded_param >= 0 { base.loaded_param } else { base.deep_param }; }
+            }
+            let is_ref_field = (tflags[storage] & TF_L_REF) != 0;
+            let to: i32 = if is_ref_field { types[storage].element } else { -1 };
+            out = ModVal { flags: MV_LOADED | gs_bit | ro_bit | (base.flags & MV_LOCAL), local_sym: -1, local_depth: base.local_depth, elem_arr: out.elem_arr, proj_kind: MOD_PROJ_COMPLEX, loaded_param: lp, deep_param: dp, loaded_ty: to };
+            if base.src != -1 && base.src_field == -1 {
+                // Out of a local struct whose contents are known.
+                let field: i32 = if kind == N_MEMBER && n.symbol >= 0 { n.symbol } else { MOD_ANY_FIELD };
+                var found: i64 = 0; var one = ModVal {};
+                var at = w.held_first[base.src];
+                while at >= 0 {
+                    let h = w.held[at]; at = h.next;
+                    if field >= 0 && h.field >= 0 && h.field != field { continue; }
+                    found += 1; if h.field != MOD_COPY { one = h.val; }
+                }
+                if found == 0 { return ModVal { flags: MV_STATIC }; }
+                if is_ref_field { out.src = base.src; out.src_field = field; out.proj_kind = MOD_PROJ_NONE; }
+                else if found == 1 && one.src != -1 && one.src_field == -1 { out.src = one.src; }
+            }
         }
         return out;
     }
@@ -19454,6 +19785,7 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
         if nty >= 0 && nty < tf_len && (tflags[nty] & TF_L_REF) != 0 { w.ok = false; return ModVal {}; }
         if n_holds && (kind == N_FILL || kind == N_TUPLE) { w.ok = false; return ModVal {}; }
         var max_ld: i32 = 0; var any_loc = false;
+        var list: i32 = if n_holds { life_mod_held_new(w, -1) } else { -1 };
         let hm = w.for_vals.len;
         var child = n.first;
         while child >= 0 {
@@ -19470,7 +19802,14 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
                     let stored_ref = fty >= 0 && fty < tf_len && (tflags[fty] & (TF_L_REF | TF_L_HOLDS)) != 0 ||
                         vty < 0 || vty >= tf_len || (tflags[vty] & (TF_L_REF | TF_L_HOLDS)) != 0;
                     if stored_ref {
-                        if (cv.flags & (MV_GS | MV_BYTEVIEW | MV_LOCAL)) != 0 || cv.param_mask != 0 {
+                        let holder = cv.src != -1 && cv.src_field == -1;
+                        if (cv.flags & MV_LOCAL) != 0 { any_loc = true; if cv.local_depth > max_ld { max_ld = cv.local_depth; } }
+                        if list >= 0 && fty >= 0 && (cv.param_mask != 0 || (cv.flags & ~MV_STATIC) != 0 || cv.src != -1) {
+                            life_mod_held_add(w, list, cv, fty, if kind == N_RECORD { nodes[child].symbol } else { MOD_ANY_FIELD });
+                        }
+                        if fty < 0 { list = -1; }
+                        // What a recursive cycle may store is judged for each activation.
+                        if w.cyclic && (cv.param_mask != 0 || (cv.flags & ~(MV_STATIC | MV_GLOBAL)) != 0 || cv.src != -1) || (cv.flags & MV_BYTEVIEW) != 0 || (cv.flags & MV_GS) != 0 && !holder {
                             w.for_vals.resize(hm); w.for_tys.resize(hm); w.ok = false; return ModVal {};
                         }
                     }
@@ -19478,7 +19817,7 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
                 if vty < 0 || vty >= tf_len || (tflags[vty] & TF_L_SCALAR) == 0 {
                     w.for_vals.push(cv); w.for_tys.push(vty);
                 }
-            }
+            } else { list = -1; }
             child = nodes[child].next;
         }
         if kind == N_FILL && n.first < 0 {
@@ -19487,7 +19826,7 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
         }
         w.for_vals.resize(hm); w.for_tys.resize(hm);
         if n_holds {
-            return ModVal { flags: (if any_loc { MV_LOCAL } else { 0 }) | MV_LOADED | MV_GS, local_sym: -1, local_depth: max_ld, proj_kind: MOD_PROJ_COMPLEX };
+            return ModVal { flags: (if any_loc { MV_LOCAL } else { 0 }) | MV_LOADED | MV_GS, local_sym: -1, local_depth: max_ld, proj_kind: MOD_PROJ_COMPLEX, src: list };
         }
         return ModVal { flags: MV_LOCAL, local_sym: -1, local_depth: 1000000, proj_kind: MOD_PROJ_COMPLEX };
     }
@@ -19541,6 +19880,11 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
             var hv = ModVal { flags: MV_LOCAL | MV_LOADED | MV_GS, local_sym: s, local_depth: depths[sym.scope] as i32, proj_kind: MOD_PROJ_COMPLEX };
             if n.right >= 0 && iv.param_mask != 0 && (iv.flags & (MV_LOCAL | MV_GLOBAL | MV_LOADED | MV_BYTEVIEW)) == 0 {
                 hv = ModVal { param_mask: iv.param_mask, flags: (iv.flags & MV_READONLY), local_sym: s, local_depth: depths[sym.scope] as i32, proj_kind: MOD_PROJ_COMPLEX };
+            }
+            if iv.src != -1 && iv.src_field == -1 { hv.src = life_mod_held_new(w, w.held_first[iv.src]); }
+            else if hv.param_mask != 0 && iv.src == -1 && iv.proj_kind == MOD_PROJ_NONE {
+                hv.src = life_mod_held_new(w, -1);
+                life_mod_held_add(w, hv.src, iv, sty, MOD_COPY);
             }
             life_mod_map_put(w, s, hv, sty);
         }
@@ -19604,7 +19948,9 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
             let same_v = merged.param_mask == old_v.param_mask && merged.flags == old_v.flags &&
                          merged.local_sym == old_v.local_sym && merged.local_depth == old_v.local_depth &&
                          merged.proj_kind == old_v.proj_kind && merged.proj_comp == old_v.proj_comp &&
-                         merged.elem_arr == old_v.elem_arr;
+                         merged.elem_arr == old_v.elem_arr && merged.origin == old_v.origin &&
+                         merged.loaded_param == old_v.loaded_param && merged.deep_param == old_v.deep_param && merged.loaded_ty == old_v.loaded_ty &&
+                         merged.src == old_v.src && merged.src_field == old_v.src_field;
             if !same_v && depths[sc] < (w.max_loop_depth) && (ctx.node_flags_ro[fn_id] & NF_MAY_SHRINK) != 0 { w.ok = false; return ModVal {}; }
             w.lmap_vals[slot] = merged;
             if !same_v {
@@ -19623,6 +19969,26 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
             }
             return ModVal {};
         }
+        if ln.kind == N_MEMBER && !through && !w.cyclic && ty >= 0 && ty < tf_len && (tflags[ty] & (TF_L_REF | TF_L_REL | TF_L_REL_POOL)) == TF_L_REF &&
+           (n.integer == T_ASSIGN || n.integer == T_DOTASSIGN) && ln.symbol >= 0 && n.right >= 0 && ln.left >= 0 && nodes[ln.left].kind == N_NAME {
+            // A field of a local struct takes another reference.
+            let hs: i64 = nodes[ln.left].symbol;
+            let slot = if hs >= 0 && hs < symbols.len && (symbols[hs].flags & (S_GLOBAL | S_PARAMETER | S_CAPTURE)) == 0 && (tflags[symbols[hs].type_id] & TF_L_REF) == 0 { life_mod_map_get(w, hs) } else { -1 };
+            if slot >= 0 && w.lmap_vals[slot].src != -1 && symbols[hs].scope >= 0 && symbols[hs].scope < depths.len && types[symbols[hs].type_id].kind == TY_STRUCT {
+                let sd = depths[symbols[hs].scope];
+                var rv = life_mod_walk(ctx, w, n.right, cur_depth);
+                if !w.ok { return ModVal {}; }
+                rv = life_mod_coerce(types, rv, nodes[n.right].type_id, ty);
+                if sd < w.max_loop_depth || (rv.flags & (MV_GS | MV_BYTEVIEW | MV_READONLY)) != 0 || (rv.flags & MV_LOCAL) != 0 && rv.local_depth > sd {
+                    w.ok = false; return ModVal {};
+                }
+                var hv = w.lmap_vals[slot];
+                life_mod_held_add(w, hv.src, rv, ty, ln.symbol);
+                hv.param_mask = 0; hv.flags |= MV_LOCAL | MV_LOADED | MV_GS;
+                w.lmap_vals[slot] = hv;
+                return ModVal {};
+            }
+        }
         if ty < 0 || ty >= tf_len || (tflags[ty] & (TF_L_REF | TF_L_SC2 | TF_L_REL | TF_L_REL_POOL)) != 0 {
             w.ok = false; return ModVal {};
         }
@@ -19639,7 +20005,7 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
             if !w.ok { return ModVal {}; }
             if lv.param_mask != 0 && (lv.flags & (MV_LOCAL | MV_GLOBAL | MV_LOADED | MV_STATIC | MV_READONLY | MV_BYTEVIEW)) == 0 &&
                (rv.flags & (MV_LOCAL | MV_GLOBAL | MV_LOADED | MV_BYTEVIEW)) == 0 &&
-               (rv.param_mask & ~lv.param_mask) == 0 {
+               (rv.param_mask & ~lv.param_mask) == 0 && life_mod_only_copy(w, rv) {
                 if ctx.has_readonly && (lv.flags & (MV_READONLY | MV_STATIC | MV_LOADED)) != 0 { w.ok = false; return ModVal {}; }
                 w.mut_written |= lv.param_mask;
                 return ModVal {};
@@ -19721,7 +20087,7 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
                         let elem = types[rty].element;
                         if elem >= 0 && elem < tf_len && (tflags[elem] & (TF_L_REF | TF_L_HOLDS | TF_L_REL | TF_L_REL_POOL | TF_L_SC1 | TF_L_SC2)) == 0 {
                             let no_av: ModVal[0] = []; let no_at: i32[0] = [];
-                            sh_ok = life_mod_record_shrink(ctx, w, arg0_val, 0, -1, rty, node as i32, no_av[..], no_at[..], -1);
+                            sh_ok = life_mod_record_shrink(ctx, w, arg0_val, 0, -1, -1, 0, rty, node as i32, no_av[..], no_at[..], -1);
                         }
                     }
                     if !sh_ok { w.ok = false; return ModVal {}; }
@@ -19809,7 +20175,8 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
             ms_sh_cnt = msr.shrink_count;
             if (ms_flags & MOD_SAW_GLOB_REF) != 0 { w.saw_global_ref = true; }
         }
-        let has_sh = midx >= 0 && ms_sh_cnt > 0;
+        let in_group = midx >= w.group;
+        let has_sh = midx >= 0 && ms_sh_cnt > 0 || in_group;
         let is_ref_ret = midx >= 0 && (ms_flags & MOD_RET_REF) != 0;
         var ret_acc = ModVal {};
         var has_ret_acc = false;
@@ -19881,24 +20248,51 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
         if has_sh {
             let av_end = w.arg_vals.len;
             let n_av = av_end - av_base;
+            if in_group {
+                w.calls.push(LifeModCall { callee: midx as i32, args: w.call_args.len as i32, count: n_av as i32 });
+                for i in av_base..av_end {
+                    let v = w.arg_vals[i];
+                    let pure = v.flags == 0 && v.src == -1 && v.proj_kind == MOD_PROJ_NONE;
+                    w.call_args.push(if pure { life_mod_single_param(v.param_mask) as i8 } else { -1 });
+                }
+            }
             let sf = ctx.mod_summaries[midx].shrink_first as i64;
             let se = sf + (ms_sh_cnt);
+            if ms_sh_cnt > 1 { life_mod_find_hot(w, av_base); }
+            let calm = w.hot && w.hot_vals.len == 0 && !w.hot_args;
             for si in sf..se {
                 let sh = ctx.mod_shrinks[si];
+                if calm && sh.live == 0 {
+                    // Nothing live can matter and the shrink is listed already.
+                    var known = sh;
+                    if sh.mode != 3 {
+                        known.param = 255;
+                        if av_base + sh.param < av_end {
+                            let v = w.arg_vals[av_base + sh.param];
+                            if v.flags == 0 && v.src == -1 && v.proj_kind == MOD_PROJ_NONE { known.param = life_mod_single_param(v.param_mask) as! u8; }
+                        }
+                    }
+                    let have = w.shrinks.len;
+                    if w.shrink_at < have && life_mod_find_shrink(w.shrinks[..], w.shrink_at, 1, 0, known) == 0 {
+                        w.shrink_at += 1; if w.shrink_at == have { w.shrink_at = 0; }
+                        continue;
+                    }
+                }
                 let snode: i32 = if sh.shrink_node >= 0 { sh.shrink_node } else { node as i32 };
                 if sh.mode == 3 {
                     let gval = ModVal { flags: MV_GLOBAL, local_sym: sh.comp_sym, local_depth: 0, proj_kind: MOD_PROJ_COMPLEX };
-                    if !life_mod_record_shrink(ctx, w, gval, 3, sh.comp_sym, sh.array_ty, snode, w.arg_vals[av_base..av_end], w.arg_tys[av_base..av_end], -1) {
+                    if !life_mod_record_shrink(ctx, w, gval, 3, sh.comp_sym, sh.field, sh.live, sh.array_ty, snode, w.arg_vals[av_base..av_end], w.arg_tys[av_base..av_end], -1) {
                         w.arg_vals.resize(av_base); w.arg_tys.resize(av_base); w.ok = false; return ModVal {};
                     }
                 } else {
                     let sp = sh.param as i64;
                     if sp >= n_av { w.arg_vals.resize(av_base); w.arg_tys.resize(av_base); w.ok = false; return ModVal {}; }
-                    if !life_mod_record_shrink(ctx, w, w.arg_vals[av_base + sp], sh.mode, sh.comp_sym, sh.array_ty, snode, w.arg_vals[av_base..av_end], w.arg_tys[av_base..av_end], sp) {
+                    if !life_mod_record_shrink(ctx, w, w.arg_vals[av_base + sp], sh.mode, sh.comp_sym, sh.field, sh.live, sh.array_ty, snode, w.arg_vals[av_base..av_end], w.arg_tys[av_base..av_end], sp) {
                         w.arg_vals.resize(av_base); w.arg_tys.resize(av_base); w.ok = false; return ModVal {};
                     }
                 }
             }
+            w.hot = false;
             w.arg_vals.resize(av_base); w.arg_tys.resize(av_base);
         }
         if is_ref_ret {
@@ -20100,6 +20494,8 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
                             if types[src_ty].array_kind == A_GROWSHRINK { bv.flags |= MV_GS; }
                         }
                         if bv.elem_arr < 0 { bv.elem_arr = src_ty as i32; }
+                    } else if sv.src != -1 && sv.src_field == -1 && w.held_first[sv.src] < 0 {
+                        bv = ModVal { flags: MV_STATIC };
                     } else {
                         bv = ModVal { flags: MV_LOADED | MV_GS | (sv.flags & MV_LOCAL), local_sym: -1, local_depth: sv.local_depth, proj_kind: MOD_PROJ_COMPLEX };
                     }
@@ -20169,6 +20565,7 @@ fn life_mod_verify_one(ctx: const LifeBatchCtx&, w: LifeModWorker&, fn_id: i64) 
     let nodes = ctx.nodes; let symbols = ctx.symbols; let types = ctx.types;
     let tflags = ctx.state; let depths = ctx.parents; let tf_len = tflags.len;
     let n: const Node& = nodes[fn_id];
+    w.cyclic = (n.flags & F_RECURSIVE) != 0 || w.group != 9223372036854775807;
     if n.type_id < 0 { w.ok = false; return LifeModSummary {}; }
     let ret_ty = types[n.type_id].element;
     if ret_ty < 0 || ret_ty >= tf_len || (tflags[ret_ty] & (TF_L_REL | TF_L_REL_POOL)) != 0 { w.ok = false; return LifeModSummary {}; }
@@ -20176,7 +20573,7 @@ fn life_mod_verify_one(ctx: const LifeBatchCtx&, w: LifeModWorker&, fn_id: i64) 
     if !is_tier2b && (tflags[ret_ty] & TF_L_HOLDS) != 0 { w.ok = false; return LifeModSummary {}; }
     var formal = n.first; var pi: i64 = 0;
     while formal >= 0 {
-        if pi >= 64 { w.ok = false; return LifeModSummary {}; }
+        if pi >= 63 { w.ok = false; return LifeModSummary {}; }
         let ps = nodes[formal].symbol;
         let pty = nodes[formal].type_id;
         if ps < 0 || ps >= symbols.len || pty < 0 || pty >= tf_len || (tflags[pty] & (TF_L_REL | TF_L_REL_POOL)) != 0 {
@@ -20260,11 +20657,12 @@ fn life_mod_verify_chunk(ctx: const LifeBatchCtx&, out: LifeBatchOut&) {
             }
             for sh in w.shrinks {
                 let idx = out.prep.ev_count;
-                if idx + 3 <= out.events.len {
+                if idx + 4 <= out.events.len {
                     out.events[idx] = (-(fi + 1) << 16) | ((sh.param as i64) << 8) | (sh.mode);
                     out.events[idx + 1] = (((sh.comp_sym as! u32) as i64) << 32) | ((sh.array_ty as! u32));
-                    out.events[idx + 2] = sh.shrink_node;
-                    out.prep.ev_count = idx + 3;
+                    out.events[idx + 2] = (((sh.field as! u32) as i64) << 32) | ((sh.shrink_node as! u32));
+                    out.events[idx + 3] = sh.live as! i64;
+                    out.prep.ev_count = idx + 4;
                 } else {
                     out.prep.overflow = true;
                 }
@@ -20275,6 +20673,50 @@ fn life_mod_verify_chunk(ctx: const LifeBatchCtx&, out: LifeBatchOut&) {
     }
 }
 
+// After one visit to each member of a recursive group, passes shrinks on along the
+// calls between the members, for arguments that are the caller's own parameters. Those
+// make up nearly all of what the visits to come would add one call at a time. Summaries
+// may claim too much, never too little: once each caller of a grown one has been
+// visited again, nothing new may be left to find.
+fn life_mod_close_group(summaries: LifeModSummary[>..]&, shrinks: LifeModShrink[>..]&, base: i64, count: i64,
+                        calls: const LifeModCall[:], args: const i8[:], first_call: const i32[:], grown: u8[>..]&) {
+    grown.clear(); grown.resize(count, 0);
+    var changed = true; var rounds = 0;
+    while changed && rounds < 16 {
+        changed = false; rounds += 1;
+        for j in 0..count {
+            let to = summaries[base + j].shrink_first as i64; var have = summaries[base + j].shrink_count as i64;
+            var hint: i64 = 0; var more = false;
+            for ci in first_call[j]..first_call[j + 1] {
+                let c = calls[ci]; if c.callee == base + j { continue; }
+                let from = summaries[c.callee].shrink_first as i64;
+                for i in from..from + summaries[c.callee].shrink_count {
+                    var sh = shrinks[i]; var live = sh.live & MOD_LIVE_GLOBAL; var known = true;
+                    if sh.mode != 3 {
+                        if sh.param >= c.count || args[c.args + sh.param] < 0 { continue; }
+                        sh.param = args[c.args + sh.param] as! u8;
+                    }
+                    for bit in 0..c.count {
+                        if (sh.live & (1 as u64) << bit) == 0 { continue; }
+                        let q = args[c.args + bit]; if q < 0 { known = false; break; }
+                        live |= (1 as u64) << q;
+                    }
+                    if !known { continue; }
+                    sh.live = live;
+                    let at = life_mod_find_shrink(shrinks[..], to, have, hint, sh);
+                    if at >= 0 {
+                        hint = if at + 1 < have { at + 1 } else { 0 };
+                        if (live & ~shrinks[to + at].live) != 0 { shrinks[to + at].live |= live; more = true; }
+                    } else if have < MOD_SHRINKS {
+                        shrinks[to + have] = sh; have += 1; more = true;
+                        if sh.mode != 3 { summaries[base + j].shrunk_param_mask |= (1 as u64) << sh.param; }
+                    }
+                }
+            }
+            if more { summaries[base + j].shrink_count = have as i32; grown[j] = 1; changed = true; }
+        }
+    }
+}
 fn life_mod_small_run(p: const Program&, l: Lifetimes&, fn_mod_idx_mut: i32[>..]&,
                       mod_summaries_mut: LifeModSummary[>..]&, mod_shrinks_mut: LifeModShrink[>..]&,
                       cand_fns: const i64[>..]&, omit_reads: bool, full: bool) {
@@ -20375,9 +20817,13 @@ fn life_prepare_modular(p: const Program&, l: Lifetimes&, fn_mod_idx_mut: i32[>.
         if id == p.entry { continue; }
         if (l.ro.node_flags[id] & NF_FN_INERT) != 0 { continue; }
         let n: const Node& = p.nodes[id];
-        if n.kind != N_FUNCTION || n.right < 0 { continue; }
-        if (n.flags & (F_CHECKED | F_GENERIC | F_EXTERN | F_CAPTURE | F_FORMAT_RAW | F_THREAD | F_EXPORT)) != F_CHECKED { continue; }
-        if n.symbol < 0 || p.symbols[n.symbol].owner >= 0 || (fn_has_nested[id] & 2) != 0 { continue; }
+        // A function value without captures is a function of its own.
+        let value = n.kind == N_FUNCTION_VALUE;
+        if (n.kind != N_FUNCTION && !value) || n.right < 0 { continue; }
+        if (n.flags & (F_GENERIC | F_EXTERN | F_CAPTURE | F_NONLOCAL | F_FORMAT_RAW | F_THREAD | F_EXPORT)) != 0 && value { continue; }
+        if (n.flags & (F_CHECKED | F_GENERIC | F_EXTERN | F_CAPTURE | F_FORMAT_RAW | F_THREAD | F_EXPORT)) != F_CHECKED && !value { continue; }
+        if n.symbol < 0 || (p.symbols[n.symbol].owner >= 0 && !value) || (fn_has_nested[id] & 2) != 0 { continue; }
+        if value && node_captures(p, id) >= 0 { continue; }
         let hf = l.ro.hold_flags[id];
         if (hf & (FH_FORMAT_RAW | FH_SC2_SITE)) != 0 { continue; }
         if !omit_reads && (hf & FH_CONSTRUCT_READ) != 0 { continue; }
@@ -20533,7 +20979,7 @@ fn life_prepare_modular(p: const Program&, l: Lifetimes&, fn_mod_idx_mut: i32[>.
     var rev_off: i32[>..] = [];
     var rev_cur: i32[>..] = [];
     var rev_to: i32[>..] = [];
-    var wl_q: i32[>..] = [];
+    var group_calls: LifeModCall[>..] = []; var group_args: i8[>..] = []; var call_s0: i32[>..] = []; var grown: u8[>..] = [];
     var wl_in: u8[>..] = [];
     var prov_s0: i32[>..] = [];
     var prov_s1: i32[>..] = [];
@@ -20558,7 +21004,7 @@ fn life_prepare_modular(p: const Program&, l: Lifetimes&, fn_mod_idx_mut: i32[>.
             let base_idx = mod_summaries_mut.len;
             let base_sh = mod_shrinks_mut.len;
             // Pre-allocate up to 64 shrink slots per SCC member so fixed-point updates happen in place.
-            mod_shrinks_mut.resize(base_sh + k * 64, LifeModShrink {});
+            mod_shrinks_mut.resize(base_sh + k * MOD_SHRINKS, LifeModShrink {});
             for j in 0..k {
                 let fn_id = cand_fns[scc_order[s0 + j] as i64];
                 let rty = p.types[p.nodes[fn_id].type_id].element;
@@ -20567,7 +21013,7 @@ fn life_prepare_modular(p: const Program&, l: Lifetimes&, fn_mod_idx_mut: i32[>.
                 fn_mod_idx_mut[p.nodes[fn_id].symbol] = (base_idx + j) as i32;
                 mod_summaries_mut.push(LifeModSummary {
                     ret_comp: -1, ret_elem_arr: -1,
-                    shrink_first: (base_sh + j * 64) as i32, shrink_count: 0,
+                    shrink_first: (base_sh + j * MOD_SHRINKS) as i32, shrink_count: 0,
                     flags: init_fl, ret_proj_kind: MOD_PROJ_NONE,
                 });
             }
@@ -20601,9 +21047,10 @@ fn life_prepare_modular(p: const Program&, l: Lifetimes&, fn_mod_idx_mut: i32[>.
                     }
                 }
             }
-            wl_q.clear();
             wl_in.clear(); wl_in.resize(k, 1);
-            for j in 0..k { wl_q.push(j as i32); }
+            var pending = k; var cursor: i64 = -1;
+            group_calls.clear(); group_args.clear(); call_s0.clear(); call_s0.resize(k + 1, 0);
+            ser_w.group = base_idx;
             cyc_prov_syms.clear(); cyc_prov_vals.clear();
             prov_s0.clear(); prov_s0.resize(k, 0);
             prov_s1.clear(); prov_s1.resize(k, 0);
@@ -20611,10 +21058,13 @@ fn life_prepare_modular(p: const Program&, l: Lifetimes&, fn_mod_idx_mut: i32[>.
             var all_ok = true;
             var wl_head: i64 = 0;
             let max_visits = k * 16;
-            while wl_head < wl_q.len {
+            // Callees come first in the list, so most summaries are final when their
+            // callers read them.
+            while pending > 0 {
                 if wl_head >= max_visits { break; }
-                let j = wl_q[wl_head] as i64;
-                wl_head += 1;
+                loop { cursor += 1; if cursor >= k { cursor = 0; } if wl_in[cursor] != 0 { break; } }
+                let j = cursor;
+                wl_head += 1; pending -= 1;
                 wl_in[j] = 0;
                 let fn_id = cand_fns[scc_order[s0 + j] as i64];
                 var sum = LifeModSummary {};
@@ -20643,6 +21093,13 @@ fn life_prepare_modular(p: const Program&, l: Lifetimes&, fn_mod_idx_mut: i32[>.
                 }
                 prov_s0[j] = p0;
                 prov_s1[j] = cyc_prov_syms.len as i32;
+                if wl_head <= k {
+                    // The first round visits the members in order.
+                    let first = group_args.len as i32;
+                    for c in ser_w.calls { group_calls.push(LifeModCall { callee: c.callee, args: c.args + first, count: c.count }); }
+                    group_args.append(ser_w.call_args[..]);
+                    call_s0[j + 1] = group_calls.len as i32;
+                }
                 let prev = mod_summaries_mut[base_idx + j];
                 var next_s = prev;
                 next_s.mut_written_mask = prev.mut_written_mask | sum.mut_written_mask;
@@ -20662,16 +21119,14 @@ fn life_prepare_modular(p: const Program&, l: Lifetimes&, fn_mod_idx_mut: i32[>.
                 let sf = prev.shrink_first as i64;
                 var scnt = prev.shrink_count as i64;
                 var member_changed = false;
+                var hint: i64 = 0;
                 for sh in ser_w.shrinks {
-                    var found = false;
-                    for ex_i in 0..scnt {
-                        let ex = mod_shrinks_mut[sf + ex_i];
-                        if ex.param == sh.param && ex.mode == sh.mode && ex.comp_sym == sh.comp_sym && ex.array_ty == sh.array_ty {
-                            found = true; break;
-                        }
-                    }
-                    if !found {
-                        if scnt >= 64 { all_ok = false; break; }
+                    let at = life_mod_find_shrink(mod_shrinks_mut[..], sf, scnt, hint, sh);
+                    if at >= 0 {
+                        if (sh.live & ~mod_shrinks_mut[sf + at].live) != 0 { mod_shrinks_mut[sf + at].live |= sh.live; member_changed = true; }
+                        hint = if at + 1 < scnt { at + 1 } else { 0 };
+                    } else {
+                        if scnt >= MOD_SHRINKS { all_ok = false; break; }
                         mod_shrinks_mut[sf + scnt] = sh;
                         scnt += 1;
                         member_changed = true;
@@ -20691,11 +21146,22 @@ fn life_prepare_modular(p: const Program&, l: Lifetimes&, fn_mod_idx_mut: i32[>.
                     let r0 = rev_off[j] as i64; let r1 = rev_off[j + 1] as i64;
                     for ri in r0..r1 {
                         let cj = rev_to[ri] as i64;
-                        if wl_in[cj] == 0 { wl_in[cj] = 1; wl_q.push(cj as i32); }
+                        if wl_in[cj] == 0 { wl_in[cj] = 1; pending += 1; }
+                    }
+                }
+                if wl_head == k && pending > 0 {
+                    life_mod_close_group(mod_summaries_mut, mod_shrinks_mut, base_idx, k, group_calls[..], group_args[..], call_s0[..], grown);
+                    for g in 0..k {
+                        if grown[g] == 0 { continue; }
+                        for ri in rev_off[g]..rev_off[g + 1] {
+                            let cj = rev_to[ri] as i64;
+                            if wl_in[cj] == 0 { wl_in[cj] = 1; pending += 1; }
+                        }
                     }
                 }
             }
-            if all_ok && wl_head == wl_q.len { converged = true; }
+            ser_w.group = 9223372036854775807;
+            if all_ok && pending == 0 { converged = true; }
             for j in 0..k { cand_scc_pos[scc_order[s0 + j] as i64] = -1; }
             if all_ok && converged {
                 // Compact shrink buffer by packing non-empty entries!
@@ -20849,14 +21315,16 @@ fn life_prepare_modular(p: const Program&, l: Lifetimes&, fn_mod_idx_mut: i32[>.
                             let ev1 = evs[ei + 1];
                             let ev2 = evs[ei + 2];
                             mod_shrinks_mut.push(LifeModShrink {
+                                live: evs[ei + 3] as! u64,
                                 comp_sym: ((ev1 >> 32) as u32) as! i32,
+                                field: ((ev2 >> 32) as u32) as! i32,
                                 array_ty: (ev1 as u32) as! i32,
-                                shrink_node: ev2 as i32,
+                                shrink_node: (ev2 as u32) as! i32,
                                 param: ((ev >> 8) & 255) as u8,
                                 mode: (ev & 255) as u8,
                             });
                             sh_got += 1;
-                            ei += 3;
+                            ei += 4;
                             if sh_got >= sh_cnt { break; }
                         }
                     }

@@ -253,6 +253,18 @@ def main():
                    'profile_used': False, 'profile_reason': profile_reason}
             report['builds'][name] = row
             driver_defines = ['-DGS_NO_HIGH_WATER=1'] if name != 'build-seed' else []
+            # Keep the frozen translation unit and its profile unchanged.
+            # Only the Linux driver links the region policy.
+            recipe = {'flags': [*base_flags, *driver_defines]}
+            link = []
+            if re.fullmatch(r'x86_64(-[a-z0-9_]+)?-linux-gnu', target_lower):
+                regions = Path(__file__).with_name('compiler_regions.c').resolve()
+                checksum = digest(regions)
+                report['input_sha256'][str(regions)] = checksum
+                link = ['regions.o', '-Wl,--wrap=mmap', '-Wl,--wrap=mprotect', '-Wl,--wrap=madvise']
+                recipe.update(regions_sha256=checksum, link=link)
+                row['regions_sha256'] = checksum
+
             text = staged_c.read_text(encoding='utf-8') if args.jobs > 1 else ''
             runtime_end = text.find('\n#else /* program units */\n')
             if runtime_end >= 0:
@@ -265,12 +277,14 @@ def main():
                     for unit in range(args.jobs):
                         compiles.append(([cc, *base_flags[:2], *driver_defines, f'-DG_UNITS={args.jobs}', f'-DG_UNIT={unit}', '-c', 'seed.c',
                                           '-o', f'unit{unit}.o'], f'{name}-unit{unit}'))
+                    if link:
+                        compiles.append(([cc, *base_flags[:2], *driver_defines, '-c', regions, '-o', 'regions.o'], f'{name}-regions'))
                     with ThreadPoolExecutor(len(compiles)) as pool:
                         list(pool.map(lambda job: command(*job, cwd=stage), compiles))
                     command([cc, *base_flags[:2], 'runtime.o', *(f'unit{unit}.o' for unit in range(args.jobs)),
-                             *base_flags[2:], '-o', executable], name, cwd=stage)
+                             *link, *base_flags[2:], '-o', executable], name, cwd=stage)
                     return True
-                reuse({'units': args.jobs, 'flags': [*base_flags, *driver_defines]}, c_hash, executable, row, units)
+                reuse(dict(recipe, units=args.jobs), c_hash, executable, row, units)
                 return row
             matched = False
             if not clang:
@@ -284,18 +298,6 @@ def main():
                     row['profile_reason'] = 'profile data checksum differs'
                 else:
                     matched = True
-            # Keep the frozen translation unit and its profile unchanged.
-            # Only the single-unit Linux driver links the region policy.
-            recipe = {'flags': [*base_flags, *driver_defines]}
-            link = []
-            if re.fullmatch(r'x86_64(-[a-z0-9_]+)?-linux-gnu', target_lower):
-                regions = Path(__file__).with_name('compiler_regions.c').resolve()
-                checksum = digest(regions)
-                report['input_sha256'][str(regions)] = checksum
-                link = ['regions.o', '-Wl,--wrap=mmap', '-Wl,--wrap=mprotect', '-Wl,--wrap=madvise']
-                recipe.update(regions_sha256=checksum, link=link)
-                row['regions_sha256'] = checksum
-
             def compile_driver(extra=()):
                 if link and not (stage / 'regions.o').exists():
                     command([cc, *base_flags[:2], *driver_defines, '-c', regions, '-o', 'regions.o'],
