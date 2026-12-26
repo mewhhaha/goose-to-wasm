@@ -30,7 +30,7 @@ for artifact in json.loads(api(f"actions/runs/{run['id']}/artifacts?per_page=100
             files[f"{kind}-{int(number)}.json"] = archive.read(f"{kind}.json")
 if len(files) != 12:
     raise SystemExit(f"Expected the samples of six runners, got {len(files)} files")
-tags = {json.dumps({k: v["tag"] for k, v in json.loads(data)["releases"].items()})
+tags = {json.dumps({k: json.loads(data)["releases"][k]["tag"] for k in ("goosew", "wtime_aot")})
         for name, data in files.items() if name.startswith("goosew")}
 if len(tags) != 1:
     raise SystemExit(f"The runners measured different releases: {tags}")
