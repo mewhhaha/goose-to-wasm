@@ -593,6 +593,54 @@ fn source_spmd_order_round(ctx: const ParseSpmdCtx&, r0: i64, r1: i64) {
     }
 }
 
+// The path of the plain `import a.b;` line that starts at text[at], and the start of
+// the next line; or an empty path for a blank or comment line. -1 after the last one.
+fn source_import_line(text: const u8[:], at: i64, name: u8[>..]&) -> i64 {
+    name.clear();
+    var end = at; while end < text.len && text[end] != '\n' { end++; }
+    if at >= text.len { return -1; }
+    var i = at; while i < end && (text[i] == ' ' || text[i] == '\t' || text[i] == '\r') { i++; }
+    if i == end || i + 1 < end && text[i] == '/' && text[i + 1] == '/' { return end + 1; }
+    if end - i < 8 || !same_bytes(text[i..i + 7], "import ") { return -1; }
+    i += 7;
+    while i < end && text[i] != ';' {
+        let c = text[i];
+        if c == '.' { name.push('/'); }
+        else if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_' { name.push(c); }
+        else { return -1; }
+        i++;
+    }
+    return if i < end && name.len > 0 && name[0] != '/' { end + 1 } else { -1 };
+}
+// Adds what the files import in their first lines, which is nearly always all of
+// it, so that one round can parse everything, the largest files first. This only
+// decides when a file is parsed. source_spmd_midpoint asks for what is missing and
+// takes the files that belong to the program.
+fn source_spmd_look_ahead(ctx: const ParseSpmdCtx&) {
+    var text: u8[>..] = []; var path: u8[>..] = []; var directory: u8[>..] = []; var name: u8[>..] = [];
+    var resolved: u8[>..] = []; var normalized: u8[>..] = []; var absent: u8[>..] = [];
+    var file = 0;
+    while file < ctx.files.len {
+        let f = ctx.files[file]; file++;
+        path.clear(); path.append(ctx.path_pool[f.path_start..f.path_start + f.path_len]);
+        text.clear(); if !read_file(path, text) { return; }
+        directory.clear();
+        var at = source_import_line(text[..], 0, name);
+        while at >= 0 {
+            if name.len > 0 {
+                var library = f.library;
+                if source_spmd_resolve_import(directory, f.library, ctx.root_dir, ctx.stdlib_buf, name, false, resolved, library, absent) {
+                    normalized.clear(); source_normalize(resolved, normalized);
+                    let seen = source_path_find(ctx.seen_index, ctx.p.text, normalized);
+                    if (seen < 0 || ctx.seen[seen].source == -1) && source_path_find(ctx.file_index, ctx.path_pool, normalized) < 0 &&
+                       !source_spmd_add_file(ctx, normalized, library) { return; }
+                }
+            }
+            at = source_import_line(text[..], at, name);
+        }
+    }
+}
+
 fn source_spmd_midpoint(ctx: const ParseSpmdCtx&) {
     let r0 = ctx.round_start;
     let r1 = ctx.round_end;
@@ -1025,6 +1073,7 @@ fn source_parse_wave_spmd(p: Program&, pending: SourceRequest[>..]&, seen: Sourc
         if !source_spmd_add_file(ctx, path, req.library) { return false; }
     }
     if files.len < 2 { return false; }
+    if participants > 1 { source_spmd_look_ahead(ctx); }
     source_spmd_grow_metadata(ctx);
     source_spmd_order_round(ctx, 0, files.len);
     round_end = files.len;
