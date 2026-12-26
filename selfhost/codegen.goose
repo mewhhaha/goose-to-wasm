@@ -1918,13 +1918,23 @@ fn cg_word_views(p: Program&, m: CgModule&) {
         }
     }
     if words < 0 { return; }
-    // Views need no region.
-    m.global_region_count = 1;
+    // The array of bytes that the program indexes most.
+    var uses: i64[>..] = []; uses.resize(p.symbols.len, 0);
+    for n in p.nodes { if n.kind == N_INDEX && n.left >= 0 && p.nodes[n.left].kind == N_NAME && p.nodes[n.left].symbol >= 0 { uses[p.nodes[n.left].symbol] += 1; } }
+    var text: i64 = -1;
     for i in m.global_symbols {
-        if m.global_regions[i] < 0 || i == words { continue; }
+        let id = p.symbols[i].type_id;
+        if m.global_regions[i] < 0 || cg_type_kind(p, id) != TY_ARRAY || p.types[id].array_kind != A_GROW || p.types[id].element != TYPE_U8 { continue; }
+        if text < 0 || uses[i] > uses[text] { text = i; }
+    }
+    // Views need no region.
+    m.global_region_count = if text >= 0 { 2 } else { 1 };
+    for i in m.global_symbols {
+        if m.global_regions[i] < 0 || i == words || i == text { continue; }
         m.global_regions[i] = m.global_region_count; m.global_region_count += cg_region_width(p, p.symbols[i].type_id);
     }
     m.global_regions[words] = 0;
+    if text >= 0 { m.global_regions[text] = 0; m.global_regions[words] = 1; }
 }
 fn cg_index_simple_local(p: Program&, f: CgBody&, expr: i64) -> i64 {
     let r: const Node& = p.nodes[expr];
@@ -3194,7 +3204,10 @@ fn cg_try_wide_load(p: Program&, m: CgModule&, f: CgBody&, node: i64, id: i64) -
     var len_loc: i64 = -1;
     var fixed_count: i64 = -1;
     let hi = if f.hoists.len > 0 { cg_hoist_find(p, f, obj_node) } else { -1 };
-    if hi >= 0 && (all_proven || f.hoists[hi].len_local >= 0) {
+    let fixed = if all_proven && !is_ref { cg_fixed_base(p, m, obj_node) } else { -1 };
+    if fixed >= 0 {
+        // The address needs no local.
+    } else if hi >= 0 && (all_proven || f.hoists[hi].len_local >= 0) {
         ptr_loc = f.hoists[hi].ptr_local;
         len_loc = f.hoists[hi].len_local;
     } else if okind == TY_ARRAY && !oowner {
@@ -3231,7 +3244,7 @@ fn cg_try_wide_load(p: Program&, m: CgModule&, f: CgBody&, node: i64, id: i64) -
     var idx_loc: i64 = -1;
     if idx_sym >= 0 {
         let simple_local = cg_index_simple_local(p, f, idx_node);
-        if min_off > 0 {
+        if min_off > 0 && fixed < 0 {
             if simple_local >= 0 { cg_get(f, simple_local); }
             else { cg_to(p, m, f, idx_node, TYPE_U64); }
             wb_i64(f.code, min_off); wb_byte(f.code, 0x7c);
@@ -3261,8 +3274,10 @@ fn cg_try_wide_load(p: Program&, m: CgModule&, f: CgBody&, node: i64, id: i64) -
             }
         }
     }
-    cg_get(f, ptr_loc);
-    if idx_loc >= 0 { cg_get(f, idx_loc); wa_wrap(f.code); wa_op(f.code, 0x6a); }
+    if fixed < 0 { cg_get(f, ptr_loc); }
+    if fixed >= 0 && idx_loc >= 0 { cg_get(f, idx_loc); wa_add(f.code, fixed + min_off); }
+    else if fixed >= 0 { wa_const(f.code, fixed + min_off); }
+    else if idx_loc >= 0 { cg_get(f, idx_loc); wa_wrap(f.code); wa_op(f.code, 0x6a); }
     else if min_off > 0 { wa_add(f.code, min_off); }
     if count == 2 {
         cg_mm_mem(f.code, 0x2f, 0, 0);
