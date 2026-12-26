@@ -27,7 +27,7 @@
     "codegen_c.goose": "0168e78365158acc1d5efef3a676f6e8bd6e6686fa1294790fbe0b479daa1536",
     "tidy.goose": "63e449faf38ca08d6273c8947aa4f6b2a860c850b91118cd99fcf9c8fc499544",
     "main.goose": "aedbadf2bb4536fc059812d4eeec6151d57de2bf25c1005fa6f5d4470aa45d1e",
-    "codegen.goose": "be30ee0524ae0e0bcc01bc1653fb1a61dcd2141eb896efda90f54bea3574f7d9",
+    "codegen.goose": "66ad76acb230bc6973a6109f777e0c1ead50d158ca37f69938f513a26b7f3292",
     "checker_rendering.goose": "35ffc62969bcd0f79a0b272121412fea416c61826423077d93afd92c8108f223"
   },
   "stdlib_sha256": {
@@ -76,7 +76,7 @@
   "schema": "goose-bootstrap-seed-v1",
   "language": "C11",
   "producer": "Verified packaging preview",
-  "c_sha256": "1af7e375e686b271b87c188ffd5fddf3e0eb5e703870503830b5adddc5eca38a",
-  "compressed_sha256": "3dd4249e3bfe597ba73ae4e41fcf773fb7105f84b4b63a542d043409392ea09d",
-  "source_bundle_sha256": "b454f30732881ba2d4e924058e6e688db6fb166ef0f9ee8b6532fea1a6e498d8"
+  "c_sha256": "cd8911182ef2098595d1b988c154e77e78fd30b69861324ae65a8474804e1842",
+  "compressed_sha256": "5cbc4eaff2146066d60d7a6f405950834766408954c310d9cad4396a1f94bbdb",
+  "source_bundle_sha256": "31ff89855ca6a3d248c03166bcf110b5b20dd30e742f3ac145da635c020b886d"
 }
