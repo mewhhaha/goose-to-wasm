@@ -16067,7 +16067,12 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool, mm_known_bank
             p.nodes[fnode].flags |= F_LOCATED;
         }
     }
-    p.unwinding = m.nonlocal_returns && mark_unwinding_functions(p);
+    p.unwinding = false;
+    if m.nonlocal_returns {
+        var emitted: i64[>..] = [];
+        for ci in 0..checked_fns.len { if checked_fn_idx[ci] >= 0 { emitted.push(checked_fns[ci]); } }
+        p.unwinding = mark_unwinding_among(p, emitted[..]);
+    }
     cg_sparse_trim = cg_sparse_stacks && !ps.helpers.pool && ps.region_ok && ps.region_owns;
     var sig_args: u8[>..] = []; var sig_results: u8[>..] = [];
     var sig_types: i64[>..] = []; var sig_bytes: u8[>..] = [];

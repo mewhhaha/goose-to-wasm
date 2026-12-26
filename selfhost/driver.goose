@@ -2576,6 +2576,8 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
         idents: idents, cache_probes: cache_probes, cache_probe_text: cache_probe_text, coro: coro_data,
     };
     wp.jobs = jobs;
+    // The C output names symbols by number, and growing tables is slow on Windows.
+    wp.optimize_shared = o.target != 1 && !driver_is_windows();
     var tables = OptCopy { nodes: ctx.nodes, types: ctx.types, symbols: ctx.symbols, extra_slots: ctx.node_extra_slots,
                            extra_direct: ctx.node_extra_direct, extras: ctx.node_extras };
     opt_copy_program(wp, tables);

@@ -122,6 +122,7 @@ struct CheckNamespaceAlias { source: i64, alias_token: i64, target_token: i64 }
 // and order are stable during a non-incremental type check.
 struct CheckMember {
     // Bit 30 of first encodes skip_pad (first >= 0 for valid cached entries).
+    // A field below -1 is a miss: -2 minus the list's last node, which has to be the last still.
     first: i32 = -1, ident: i32 = 0, field: i32 = -1, ordinal: i32 = -1,
 }
 struct CheckMemo {
@@ -692,10 +693,11 @@ fn check_find_member(p: Program&, c: Checker&, first: i64, tok: i64, skip_pad: b
         slot = ((mh ^ (mh >> 19)) as! i64) & (c.members.len - 1);
         let hit: const CheckMember& = c.members[slot];
         if hit.first == first_key && hit.ident == tok_canon {
-            return hit.field, hit.ordinal;
+            if hit.field >= 0 { return hit.field, hit.ordinal; }
+            if p.nodes[-2 - hit.field].next < 0 { return -1, hit.ordinal; }
         }
     }
-    var at = first; var ord = 0;
+    var at = first; var ord = 0; var last = first;
     while at >= 0 {
         let n: const Node& = p.nodes[at];
         if !skip_pad || (n.flags & F_PAD) == 0 {
@@ -711,8 +713,9 @@ fn check_find_member(p: Program&, c: Checker&, first: i64, tok: i64, skip_pad: b
                 return at, ord;
             }
         }
-        at = n.next; ord += 1;
+        last = at; at = n.next; ord += 1;
     }
+    if slot >= 0 { c.members[slot] = CheckMember { first: first_key, ident: tok_canon, field: (-2 - last) as i32, ordinal: ord as i32 }; }
     return -1, ord;
 }
 fn check_type_const(p: Program&, ty: i64, readonly: bool) -> i64 {
@@ -18643,7 +18646,7 @@ fn check_program_types_into(p: Program&, c: Checker&, declarations_only: bool, s
                             scope_functions: i64[>..]&, pool_references: i64[>..]&, defer_validation: bool = false) -> bool {
     if p.types.len == 0 { initialize_types(p); }
     // One table per full check. A watch edit can change the member list in place.
-    if !watch_active && p.tokens.len >= 8192 { c.members.resize(8192, CheckMember {}); }
+    if !watch_active && p.tokens.len >= 8192 { c.members.resize(32768, CheckMember {}); }
     for i in TYPE_I8..TYPE_STRING {
         if p.types[i].size > 0 { p.types[i].align = p.types[i].size as i32; }
     }

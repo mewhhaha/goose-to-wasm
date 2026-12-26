@@ -618,6 +618,21 @@ fn diagnostic_index_reset(index: DiagnosticIndex&) {
     index.errors.clear(); index.warnings.clear();
     index.error_count = 0; index.warning_count = 0;
 }
+// One thread's part of the node, symbol and extra tables, while several threads
+// add to them. The tables are grown beforehand. Behind their first entries they
+// consist of blocks, which the threads own in turns, so none has to wait for
+// another. The entries that a thread leaves unused are blank.
+let SHARE_NODES: i64 = 16384;
+let SHARE_SYMBOLS: i64 = 1024;
+let SHARE_EXTRAS: i64 = 1024;
+struct ShareCursor { start: i64, limit: i64, size: i64, at: i64 = 0, stop: i64 = 0, blocks: i64 = 0 }
+struct TableShare {
+    worker: i64, workers: i64,
+    nodes: ShareCursor, symbols: ShareCursor, extras: ShareCursor,
+    // By node: the call that a copied library node reports at, plus one, and the optimizer's state.
+    sites: i32[>..]&, states: u8[>..]&,
+    full: bool = false,
+}
 struct Program {
     diag_index: DiagnosticIndex&,
     text: u8[>..]&, messages: u8[>..]&, sources: Source[>..]&,
@@ -704,6 +719,9 @@ struct Program {
     life_cache_hit: bool = false,
     life_isl_hits: i64 = 0, life_isl_total: i64 = 0,
     coro: CoroData&,
+    // optimize_program may use several threads (native_overlap_allowed).
+    optimize_shared: bool = false,
+    share: TableShare&? = null,
 }
 fn coro_fn_inst_get(p: const Program&, fn_node: i64) -> i64 {
     var i = p.coro.fn_inst_nodes.len;
@@ -1000,9 +1018,19 @@ fn diagnostic_location(p: Program&, source: i64, start: i64) -> i64, i64 {
     if index.sources[source].count == 0 {
         let first = index.lines.len;
         index.lines.push(s.text_start);
-        for i in s.text_start..s.text_start + s.text_len {
-            if p.text[i] == 10 { index.lines.push(i + 1); }
+        let end = s.text_start + s.text_len;
+        var i = s.text_start;
+        // Eight bytes at a time: a zero byte of `other` is a newline, and its top bit survives below.
+        while i + 8 <= end {
+            let other = hash_le64(p.text, i) ^ 0x0A0A0A0A0A0A0A0A;
+            var found = ~(((other & 0x7F7F7F7F7F7F7F7F) + 0x7F7F7F7F7F7F7F7F) | other | 0x7F7F7F7F7F7F7F7F);
+            while found != 0 {
+                index.lines.push(i + (ctz(found) >> 3) + 1);
+                found &= found - 1;
+            }
+            i += 8;
         }
+        while i < end { if p.text[i] == 10 { index.lines.push(i + 1); } i++; }
         index.sources[source] = DiagnosticLines { start: first, count: index.lines.len - first };
     }
     let entry = index.sources[source];
@@ -1054,6 +1082,11 @@ inline fn library_token(p: Program&, token: i64) -> bool {
 fn location_token(p: Program&, node: i64) -> i64 {
     if node < 0 || node >= p.nodes.len { return -1; }
     let token = p.nodes[node].token;
+    let share = p.share;
+    if share != null {
+        if node < share.nodes.start || share.sites[node] == 0 { return token; }
+        return share.sites[node] - 1;
+    }
     if p.inline_sites.len == 0 || node < p.inline_sites[0].first || !library_token(p, token) { return token; }
     var low = 0; var high = p.inline_sites.len;
     while low < high {
@@ -1117,13 +1150,22 @@ let F_UNWINDS: i64 = 576460752303423488;
 // `without_defers`, marks the functions even where no `defer` is held and
 // returns whether any may be left.
 fn mark_unwinding_functions(p: Program&, without_defers: bool = false) -> bool {
-    var functions: i64[>..] = []; var defers = false; var sites = false;
+    var functions: i64[>..] = [];
     for id in 0..p.nodes.len {
         let n: const Node& = p.nodes[id];
-        if (n.flags & F_CHECKED) != 0 && (n.kind == N_DEFER || n.kind == N_ASSIGN && n.integer == T_ASSIGN) { defers = true; }
         if n.kind != N_FUNCTION && n.kind != N_FUNCTION_VALUE { continue; }
         p.nodes[id].flags &= ~F_UNWINDS;
         if (n.flags & (F_CHECKED | F_GENERIC)) == F_CHECKED && n.right >= 0 { functions.push(id); }
+    }
+    return mark_unwinding_among(p, functions[..], without_defers);
+}
+// The same for a known list of functions, which holds every function that
+// will be emitted and none that is generic.
+fn mark_unwinding_among(p: Program&, functions: const i64[:], without_defers: bool = false) -> bool {
+    var defers = false; var sites = false;
+    for function in functions { p.nodes[function].flags &= ~F_UNWINDS; }
+    for n in p.nodes {
+        if (n.flags & F_CHECKED) != 0 && (n.kind == N_DEFER || n.kind == N_ASSIGN && n.integer == T_ASSIGN) { defers = true; break; }
     }
     if !defers && !without_defers { return false; }
     // One walk of each body notes the functions it calls. Marking then follows
@@ -1133,7 +1175,7 @@ fn mark_unwinding_functions(p: Program&, without_defers: bool = false) -> bool {
     for function in functions {
         starts.push(callees.len);
         let root = p.nodes[function].right; var unwinds = false; var value_call = false;
-        work.clear(); work.push(root);
+        work.clear(); if root >= 0 { work.push(root); }
         while work.len > 0 && !unwinds {
             let id = work.pop();
             let n: const Node& = p.nodes[id];
@@ -1205,6 +1247,68 @@ fn node_extra_get(p: const Program&, id: i64) -> const NodeExtra& {
     }
     return p.node_extras[p.node_extra_slots[node_extra_slot(p, id)] - 1];
 }
+fn share_take(c: ShareCursor&, worker: i64, workers: i64) {
+    c.at = c.start + (c.blocks * workers + worker) * c.size;
+    c.stop = c.at + c.size; c.blocks++;
+    assert(c.stop <= c.limit);
+}
+// Whether a thread's part has room for one more inlined body.
+fn share_has_room(c: const ShareCursor&, workers: i64) -> bool {
+    return c.start + (c.blocks + 4) * workers * c.size <= c.limit;
+}
+fn share_blank_nodes(p: Program&, share: const TableShare&, first: i64, stop: i64) {
+    for id in first..stop { p.nodes[id] = Node {}; }
+}
+fn share_clear_nodes(p: Program&, share: TableShare&, first: i64, stop: i64) {
+    for id in first..stop { share.sites[id] = 0; }
+    for id in first..stop { share.states[id] = 0; }
+    for id in first..stop { p.node_extra_direct[id] = 0; }
+}
+// Start a new block unless `count` consecutive nodes still fit.
+fn share_reserve_nodes(p: Program&, share: TableShare&, count: i64) {
+    if share.nodes.stop - share.nodes.at >= count { return; }
+    share_blank_nodes(p, share, share.nodes.at, share.nodes.stop);
+    share_take(share.nodes, share.worker, share.workers);
+    share_clear_nodes(p, share, share.nodes.at, share.nodes.stop);
+}
+fn node_end(p: const Program&) -> i64 {
+    let share = p.share;
+    if share != null { return share.nodes.at; }
+    return p.nodes.len;
+}
+fn add_node(p: Program&, node: Node) -> i64 {
+    let share = p.share;
+    if share != null {
+        share_reserve_nodes(p, share, 1);
+        let id = share.nodes.at; share.nodes.at++;
+        p.nodes[id] = node;
+        return id;
+    }
+    let id = p.nodes.len; p.nodes.push(node);
+    return id;
+}
+fn add_symbol(p: Program&, symbol: Symbol) -> i64 {
+    let share = p.share;
+    if share != null {
+        if share.symbols.at == share.symbols.stop { share_take(share.symbols, share.worker, share.workers); }
+        let id = share.symbols.at; share.symbols.at++;
+        p.symbols[id] = symbol;
+        return id;
+    }
+    let id = p.symbols.len; p.symbols.push(symbol);
+    return id;
+}
+fn add_extra(p: Program&, extra: NodeExtra) -> i64 {
+    let share = p.share;
+    if share != null {
+        if share.extras.at == share.extras.stop { share_take(share.extras, share.worker, share.workers); }
+        let id = share.extras.at; share.extras.at++;
+        p.node_extras[id] = extra;
+        return id;
+    }
+    let id = p.node_extras.len; p.node_extras.push(extra);
+    return id;
+}
 fn node_extra_index(p: Program&, id: i64) -> i64 {
     if id >= 0 {
         if id < p.node_extra_direct.len {
@@ -1222,9 +1326,8 @@ fn node_extra_index(p: Program&, id: i64) -> i64 {
                 p.node_extra_direct.append(zeros[..chunk]);
             }
         }
-        let index = p.node_extras.len;
+        let index = add_extra(p, NodeExtra { node: id as i32 });
         p.node_extra_direct[id] = (index + 1) as i32;
-        p.node_extras.push(NodeExtra { node: id as i32 });
         return index;
     }
     if p.node_extra_slots.len > 0 {
