@@ -31,6 +31,8 @@ fn gp_pool_wait() {}
 fn gp_pool_wake() {}
 // What this thread wrote is visible to the others before what it writes next.
 fn gp_pool_fence() {}
+// What this thread reads next is at least as new as what it has read.
+fn gp_pool_read_fence() {}
 
 fn gp_file_size(path: const u8[:]) -> i64 {
     return 0;

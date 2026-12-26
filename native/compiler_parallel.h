@@ -213,6 +213,15 @@ static void g_cpool_fence(void) {
 #endif
 }
 
+/* Free on x64, where loads keep their order. */
+static void g_cpool_read_fence(void) {
+#if defined(_MSC_VER) && !defined(__clang__)
+    MemoryBarrier();
+#else
+    __atomic_thread_fence(__ATOMIC_ACQUIRE);
+#endif
+}
+
 #ifdef __linux__
 typedef struct {
     GRegion *region;

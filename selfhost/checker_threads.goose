@@ -560,6 +560,17 @@ fn gp_body_spmd_dispatch(jobs: i64, ctx: const CheckBodyCtx&, out: CheckBodyOut[
 
 struct CheckVisit { symbol: i64, part: i64 = 0, at: i64 = 0, other: i64 = -1, place: i64 = 0 }
 // Sort the declared functions that the roots reach into units.
+// A call looks at the parameters of every function with its name, also of those that need more arguments.
+fn check_prepare_named(p: Program&, c: Checker&, ctx: const CheckBodyCtx&, name: i64) {
+    var symbol: i64 = ctx.name_head[name];
+    while symbol >= 0 {
+        let node: i64 = p.symbols[symbol].node;
+        if p.nodes[node].kind == N_FUNCTION && p.nodes[node].type_id < 0 {
+            c.scope = p.symbols[symbol].scope; check_prepare_function(p, c, node); c.scope = 0;
+        }
+        symbol = ctx.name_next[symbol];
+    }
+}
 fn check_plan_units(p: Program&, c: Checker&, plan: CheckPlan&, ctx: const CheckBodyCtx&, roots: const i64[:]) {
     let declarations = plan.declarations;
     var marks = CheckNameMarks {}; check_name_marks(marks, ctx.name_head.len);
@@ -568,6 +579,7 @@ fn check_plan_units(p: Program&, c: Checker&, plan: CheckPlan&, ctx: const Check
     var late: CheckNames[>..] = []; late.resize(declarations, CheckNames {}); var late_places: i32[>..] = [];
     var work: i64[>..] = []; var weight: i32[>..] = []; weight.resize(declarations, 0);
     for root in roots { if !reached[root] { reached[root] = true; work.push(root); } }
+    var named: bool[>..] = []; named.resize(ctx.name_head.len, false);
     var scan = 0;
     while scan < work.len {
         let symbol = work[scan]; scan++;
@@ -589,7 +601,9 @@ fn check_plan_units(p: Program&, c: Checker&, plan: CheckPlan&, ctx: const Check
             let from = if part == 0 { ctx.starts[names.worker as i64] + names.first } else { list.first as i64 };
             for at in from..from + list.count {
                 let place: i64 = if part == 0 { ctx.places[at] } else { late_places[at] };
-                var other = check_place_symbol(ctx, ctx.name_head[place / CHECK_CODES], place);
+                let name = place / CHECK_CODES;
+                if !named[name] { named[name] = true; check_prepare_named(p, c, ctx, name); }
+                var other = check_place_symbol(ctx, ctx.name_head[name], place);
                 while other >= 0 {
                     if !reached[other] { reached[other] = true; work.push(other); }
                     other = check_place_symbol(ctx, ctx.name_next[other], place);

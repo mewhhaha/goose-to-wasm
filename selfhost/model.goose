@@ -1732,14 +1732,23 @@ fn type_index_sync(p: Program&) {
 // The first type that may have these fields; follow type_links[id].next.
 fn type_find(p: Program&, kind: i64, element: i64, count: i64, flags: i64, declaration: i64) -> i64 {
     type_index_sync(p);
-    return p.type_buckets[type_hash(kind, element, count, flags, declaration) & (p.type_buckets.len - 1)].head;
+    let id = p.type_buckets[type_hash(kind, element, count, flags, declaration) & (p.type_buckets.len - 1)].head;
+    if types_shared(p) { gp_pool_read_fence(); }
+    return id;
+}
+// Another thread may have added the next type just now: its fields, and the
+// length of the table, are read after its ID.
+inline fn type_next(p: const Program&, at: i64) -> i64 {
+    let id = p.type_links[at].next;
+    if types_shared(p) { gp_pool_read_fence(); }
+    return id;
 }
 fn intern_type(p: Program&, copy: Type) -> i64 {
     var id = type_find(p, copy.kind, copy.element, copy.count, copy.flags, copy.declaration);
     while id >= 0 {
         let c: const Type& = p.types[id];
         if type_identical(c, copy) { return id; }
-        id = p.type_links[id].next;
+        id = type_next(p, id);
     }
     return add_type(p, copy);
 }

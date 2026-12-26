@@ -702,7 +702,7 @@ fn check_type(p: Program&, kind: i64, element: i64, count: i64, declaration: i64
         if t.kind == kind && t.element == element && t.count == count &&
            t.declaration == declaration && t.flags == flags &&
            (kind != TY_REF || t.length_storage < 0 && t.pool < 0) { return id; }
-        id = p.type_links[id].next;
+        id = type_next(p, id);
     }
     var ty = Type { flags: flags, count: count, element: element as i32, declaration: declaration as i32, kind: kind as u8 };
     if kind == TY_REF || kind == TY_FN { ty.size = p.pointer_bytes; ty.align = p.pointer_bytes as i32; }
@@ -732,7 +732,7 @@ fn check_array_type(p: Program&, element: i64, count: i64, array_kind: i64, flag
         let t: const Type& = p.types[id];
         if t.kind == TY_ARRAY && !t.length_explicit && t.length_storage == default_length && t.element == element && t.count == count &&
            t.array_kind == array_kind && t.flags == flags { return id; }
-        id = p.type_links[id].next;
+        id = type_next(p, id);
     }
     var size = p.control_bytes; var align = p.control_align;
     if array_kind == A_FIXED && element >= 0 {
@@ -754,7 +754,7 @@ fn check_find_type_with_flags(p: Program&, t: const Type&, target_flags: i64) ->
            bt.length_storage == t.length_storage && bt.length_explicit == t.length_explicit && bt.pool == t.pool && bt.index_type == t.index_type {
             return id;
         }
-        id = p.type_links[id].next;
+        id = type_next(p, id);
     }
     return -1;
 }
@@ -5456,7 +5456,10 @@ inline fn check_builtin_kind(p: Program&, token: i64) -> i64 {
 }
 fn check_builtin_symbol(p: Program&, token: i64, builtin: i64, result: i64) -> i64 {
     // Builtin symbols are created only here, one per builtin ID.
-    if builtin < p.builtin_symbols.len && p.builtin_symbols[builtin] >= 0 { return p.builtin_symbols[builtin]; }
+    if builtin < p.builtin_symbols.len {
+        let known = p.builtin_symbols[builtin];
+        if known >= 0 { if types_shared(p) { gp_pool_read_fence(); } return known; }
+    }
     let type_id = add_type(p, Type { size: p.pointer_bytes, align: p.pointer_bytes as i32, element: result as i32, kind: TY_FN as u8 });
     let id = add_symbol(p, Symbol { flags: S_FUNCTION | S_BUILTIN, name_token: token as i32, type_id: type_id as i32, scope: -2,
         index: builtin as i32 });
@@ -6409,6 +6412,13 @@ recursive fn check_obvious_void_body(p: Program&, body: i64) -> bool {
 
 recursive fn check_prepare_function(p: Program&, c: Checker&, function_node: i64) {
     if p.nodes[function_node].type_id >= 0 { return; }
+    let share = c.share;
+    if share != null && p.nodes[function_node].symbol >= 0 && p.nodes[function_node].symbol < share.plan.declarations {
+        // Another thread can need it too, so one thread has to check the program.
+        check_lock(c);
+        if p.nodes[function_node].type_id < 0 { check_share_fail(c); check_prepare_function_slow(p, c, function_node); }
+        check_unlock(c); return;
+    }
     check_prepare_function_slow(p, c, function_node);
 }
 recursive fn check_prepare_function_slow(p: Program&, c: Checker&, function_node: i64) {
@@ -12766,7 +12776,7 @@ fn wchk_find_enum_with_flags(p: Program&, t: const Type&, target_flags: i64, mat
     while cand >= 0 {
         let bt: const Type& = p.types[cand];
         if bt.kind == TY_ENUM && bt.declaration == t.declaration && bt.flags == target_flags && (!match_first || bt.first == t.first) { return cand; }
-        cand = p.type_links[cand].next;
+        cand = type_next(p, cand);
     }
     return -1;
 }

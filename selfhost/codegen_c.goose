@@ -5690,6 +5690,7 @@ fn cc_parallel_builtin_kind(p: Program&, function: i64, needs_env: const bool[:]
         if same_bytes(name, "gp_pool_wait") && cc_kind(p, result) == TY_VOID { return 28; }
         if same_bytes(name, "gp_pool_wake") && cc_kind(p, result) == TY_VOID { return 29; }
         if same_bytes(name, "gp_pool_fence") && cc_kind(p, result) == TY_VOID { return 30; }
+        if same_bytes(name, "gp_pool_read_fence") && cc_kind(p, result) == TY_VOID { return 31; }
         return 0;
     }
     if result == TYPE_I64 && p.nodes[n.first].next < 0 && p.nodes[n.first].type_id == TYPE_I64 && same_bytes(name, "gp_spmd_claim") {
@@ -5950,6 +5951,7 @@ fn cc_emit_function(program: Program, out: u8[>..]&, function: i64, function_ind
             else if pb == 28 { cc_text(out, "g_cpool_wait();"); }
             else if pb == 29 { cc_text(out, "g_cpool_wake();"); }
             else if pb == 30 { cc_text(out, "g_cpool_fence();"); }
+            else if pb == 31 { cc_text(out, "g_cpool_read_fence();"); }
             else {
                 let cname = if pb == 6 { "g_sha256_blocks" } else if pb == 7 { "g_watch_events" } else if pb == 10 { "g_watch_write_spliced" } else if pb == 12 { "g_watch_output_matches" } else if pb == 13 { "g_daemon_client" } else if pb == 14 { "g_daemon_serve_next" } else { "g_os_write_atomic" };
                 let argc = if pb == 6 || pb == 13 { 3 } else if pb == 10 { 8 } else if pb == 12 { 1 } else if pb == 14 { 5 } else { 2 };

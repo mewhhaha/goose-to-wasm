@@ -39,7 +39,7 @@ fn render_output_type(p: Program&) -> i64 {
     while id >= 0 {
         let t: const Type& = p.types[id];
         if t.kind == TY_ARRAY && t.element == TYPE_U8 && t.array_kind == A_GROW && t.flags == 0 { array = id; break; }
-        id = p.type_links[id].next;
+        id = type_next(p, id);
     }
     if array < 0 { array = add_type(p, Type { size: p.control_bytes, count: -1, align: p.control_align as i32, element: TYPE_U8 as i32, kind: TY_ARRAY as u8, array_kind: A_GROW as u8 }); }
     return render_reference(p, array);
