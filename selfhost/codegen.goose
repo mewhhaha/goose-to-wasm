@@ -200,7 +200,7 @@ struct CgBody {
     region_live: i64 = 0, region_peak: i64 = 0, acquisitions: i64 = 0, publishes: bool = false, region_mark: i64 = -1, publication_mark: i64 = -1,
     frame: i64 = -1, frame_bytes: i64 = 0, frame_used: bool = false, effect: i64 = 0, effect_metadata: i64 = -1, done: i64 = -1,
     direct_return: bool = false, direct_node: i64 = -1, direct_dest: i64 = -1,
-    sroa_return: i64 = 0, sroa_call_node: i64 = -1, sroa_call_base: i64 = -1, sroa_control_node: i64 = -1, sroa_control_base: i64 = -1, sroa_controls: i64[16] = [-1; 16], sroa_control_count: i64 = 0, named: CgNamedResult = CgNamedResult {}, has_sroa: bool = false,
+    sroa_return: i64 = 0, sroa_call_node: i64 = -1, sroa_call_base: i64 = -1, sroa_control_node: i64 = -1, sroa_control_base: i64 = -1, sroa_controls: i64[16] = [-1; 16], address_controls: bool[16] = [false; 16], sroa_control_count: i64 = 0, named: CgNamedResult = CgNamedResult {}, has_sroa: bool = false,
     // diagnostic_line: a helper's line parameter. at: a located function's
     // caller's line, the host's abort taking a line.
     diagnostic_line: i64 = -1, at: i64 = -1, heap_mark: i64 = -1, forward_mark: i64 = -1, scratch: bool = false, elements: bool = false, raw_node: i64 = -1, active_node: i64 = -1, active_destination: i64 = -1,
@@ -4134,7 +4134,7 @@ recursive fn cg_emit_into_sroa(p: Program&, m: CgModule&, f: CgBody&, node: i64,
         let base = if fresh { base_local } else { cg_sroa_temp_locals(p, f, id) };
         let saved_node = f.sroa_control_node; let saved_base = f.sroa_control_base;
         f.sroa_control_node = node; f.sroa_control_base = base;
-        f.sroa_controls[f.sroa_control_count] = base; f.sroa_control_count += 1;
+        f.sroa_controls[f.sroa_control_count] = base; f.address_controls[f.sroa_control_count] = false; f.sroa_control_count += 1;
         cg_expr_body(p, m, f, node, id);
         f.sroa_control_count -= 1;
         if f.sroa_control_node == node { let addr = cg_save(f, wa()); cg_sroa_load_from_addr(p, f, id, addr, base); }
@@ -4257,7 +4257,7 @@ recursive fn cg_emit_into_dest(p: Program&, m: CgModule&, f: CgBody&, node: i64,
         // Each arm, and each return of an inlined function, writes the result there itself.
         let saved_node = f.sroa_control_node; let saved_base = f.sroa_control_base;
         f.sroa_control_node = node; f.sroa_control_base = dest;
-        f.sroa_controls[f.sroa_control_count] = dest; f.sroa_control_count += 1;
+        f.sroa_controls[f.sroa_control_count] = dest; f.address_controls[f.sroa_control_count] = true; f.sroa_control_count += 1;
         cg_expr_body(p, m, f, node, id);
         f.sroa_control_count -= 1;
         if f.sroa_control_node == node { let src = cg_save(f, wa()); cg_copy_ex(p, m, f, id, dest, src, node, false, true); }
@@ -5194,8 +5194,8 @@ recursive fn cg_set_values(p: Program&, m: CgModule&, f: CgBody&, first: i64, ty
             item = p.nodes[item].next; ordinal += 1; continue;
         }
         if count == 1 && p.nodes[item].next < 0 && cg_sroa_control(f, first_slot) {
-            let fields = cg_sroa_struct(p, id);
-            if fields > 0 { cg_emit_into_sroa(p, m, f, item, id, first_slot, fields, true); }
+            var place = f.sroa_control_count - 1; while f.sroa_controls[place] != first_slot { place -= 1; }
+            if !f.address_controls[place] { cg_emit_into_sroa(p, m, f, item, id, first_slot, cg_sroa_struct(p, id), true); }
             // A variable in the result's place is already there.
             else if !cg_is_named_result(f, item, first_slot) { cg_emit_into_dest(p, m, f, item, id, first_slot, true); }
             return;
