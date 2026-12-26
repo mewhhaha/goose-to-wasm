@@ -90,6 +90,39 @@ fn main() {
 }
 """
 
+# What a nested function captures goes with it wherever it is passed or returned from.
+NESTED = """
+import exception;
+enum Choice { A, B }
+fn via<F>(f: F, now: bool) { if now { f(); } }
+fn pick<F>(c: Choice.A, f: F) { print("skipped"); }
+fn pick<F>(c: Choice.B, f: F) { f(); }
+recursive fn later<F>(f: F, n: i64) { if n <= 0 { f(); } else { later(f, n - 1); } }
+fn append(x: i64, log: u8[>..]&) { var n = x; fn add() { log.push('y'); n += 1; } via(add, n == 1); via(add, n == 2); }
+fn leave(x: i64) -> i64 {
+    fn out() { return x * 10 from leave; }
+    via(out, x == 1);
+    pick(if x == 2 { Choice.B } else { Choice.A }, out);
+    later(out, x);
+    return -1;
+}
+fn stop() { exception::throw("stopped"); }
+fn visit(c: Choice.A) { stop(); }
+fn visit(c: Choice.B) { stop(); }
+fn main() {
+    var log: u8[>..] = [];
+    for x in 4 { append(x, log); }
+    print(log);
+    for x in 4 { print(leave(x)); }
+    var caught = 0;
+    fn catcher(e: const u8[:]) { caught += 1; }
+    fn dispatched() { visit(if caught == 1 { Choice.B } else { Choice.A }); }
+    exception::try<const u8[:]>(stop, catcher);
+    exception::try<const u8[:]>(dispatched, catcher);
+    print(caught);
+}
+"""
+
 RECURSIVE_BITS = """
 import std;
 recursive fn mix(depth: i64, z: u64, y: u32) -> u64 {
@@ -176,6 +209,13 @@ class WasmOutputSizeTests(unittest.TestCase):
         for extra in (["-O1"], ["-O2"], ["-O2", "--wasm-memory64"]):
             with self.subTest(extra=extra):
                 self.assertEqual(expected, self.outcome(RECURSIVE_BITS, *extra))
+
+    def test_nested_functions_that_are_passed_along(self):
+        expected = (0, "yyy\nskipped\n0\n10\n20\nskipped\n30\n2\n")
+        for level in ("-O0", "-O1", "-O2"):
+            for extra in ([], ["--jobs", "1"], ["--wasm-memory64"]):
+                with self.subTest(level=level, extra=extra):
+                    self.assertEqual(expected, self.outcome(NESTED, level, *extra))
 
 
 if __name__ == "__main__":

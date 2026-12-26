@@ -5800,6 +5800,7 @@ fn cc_parallel_range_name(name: const u8[:]) -> const u8[:] {
     if same_bytes(name, "gp_wasm_dispatch") { return "gp_wasm_range"; }
     if same_bytes(name, "gp_opt_collect_dispatch") { return "gp_opt_collect_range"; }
     if same_bytes(name, "gp_opt_body_dispatch") { return "gp_opt_body_range"; }
+    if same_bytes(name, "gp_opt_spmd_dispatch") { return "gp_opt_spmd_range"; }
     if same_bytes(name, "gp_check_dispatch") { return "gp_check_range"; }
     if same_bytes(name, "gp_life_dispatch") { return "gp_life_range"; }
     if same_bytes(name, "gp_life_val_dispatch") { return "gp_life_val_range"; }
@@ -5812,7 +5813,7 @@ fn cc_parallel_is_spmd(p: Program&, function: i64) -> bool {
     let tok = p.symbols[n.symbol].name_token;
     if tok < 0 || tok >= p.tokens.len { return false; }
     let name = token_text(p, tok);
-    return same_bytes(name, "gp_parse_spmd_dispatch");
+    return same_bytes(name, "gp_parse_spmd_dispatch") || same_bytes(name, "gp_opt_spmd_dispatch");
 }
 fn cc_parallel_is_overlap(p: Program&, function: i64) -> bool {
     let n: const Node& = p.nodes[function];
