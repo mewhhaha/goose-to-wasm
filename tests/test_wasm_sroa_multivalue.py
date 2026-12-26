@@ -465,6 +465,80 @@ fn main() {
         for extra, name in [((), "prog32.wasm"), (("--wasm-memory64",), "prog64.wasm")]:
             code = self.emit_wasm(source, *extra, name=name).read_bytes()
             self.assertNotIn(b"\xfc\x0b\x00", code, "memory.fill")
+    def test_filled_arrays_are_written_once(self):
+        source = """fn touch(b: u8[:], k: i64) -> i64 { b[k] += 1; return b[k] as! i64; }
+fn main() {
+    var n: i64 = 5;
+    for i in 3 { n += i; }
+    var a: u8[4096] = [n as! u8; 4096];
+    print(touch(a, n), " ", touch(a, n), " ", a[4095]);
+}
+"""
+        code = self.emit_wasm(source).read_bytes()
+        self.assertEqual(code.count(b"\xfc\x0b\x00"), 1, "memory.fill")
+        self.assertNotIn(b"\x41\x80\x20\xfc\x0a", code, "i32.const 4096, memory.copy")
+        self.check_matches_native(source, "9 10 8\n")
+
+    def test_filled_arrays_of_all_sizes(self):
+        source = """struct P { x: i32, y: f64 }
+fn seen(a: i64) -> i64 { print("seen ", a); return a; }
+inline fn made(v: u32) -> u32[20] { return [v; 20]; }
+fn main() {
+    var k: i64 = 5;
+    for i in 3 { k += i; }
+    var b: u64[5] = [k as! u64; 5];
+    var c: u16[40] = [seen(k) as! u16; 40];
+    let p = P { x: k as! i32, y: 0.5 };
+    var d: P[3] = [p; 3];
+    var e: P[12] = [p; 12];
+    b = [b[2] * 2; 5];
+    c = [c[7] + 1; 40];
+    d[1].x = 9;
+    d = [d[1]; 3];
+    e[11].y = 3.0;
+    e = [e[11]; 12];
+    var g: i32[2][4] = [[k as! i32, 1]; 4];
+    g[2][0] += 4;
+    g = [g[2]; 4];
+    var q = made(k as! u32);
+    q = made(q[3] + 1);
+    print(b[0], " ", b[4], " ", c[0], " ", c[39], " ", d[0].x, " ", d[2].x, " ", e[0].y, " ", e[11].x, " ", g[3][0], " ", g[0][1], " ", q[0], " ", q[19]);
+}
+"""
+        self.check_matches_native(source, "seen 8\n16 16 9 9 9 9 3.0 8 12 1 9 9\n")
+
+    def test_numbers_written_by_bytes(self):
+        source = """fn big(b: u8[:], at: i64, x: u32) {
+    let c = b[at..];
+    assert(c.len >= 4);
+    c[0] = (x >> 24) as! u8;
+    c[1] = (x >> 16) as! u8;
+    c[2] = (x >> 8) as! u8;
+    c[3] = x as! u8;
+}
+fn mixed(b: u8[16]&, x: i64) {
+    b[9] = (x >> 40) as! u8;
+    b[8] = (x >> 32) as! u8;
+    b[11] = (x >> 56) as! u8;
+    b[10] = (x >> 48) as! u8;
+    b[12] = x as! u8;
+    b[13] = x as! u8;
+}
+fn main() {
+    var k: u32 = 0x81a2c3d4;
+    for i in 3 { k += i as! u32; }
+    var a: u8[16] = [0; 16];
+    big(a, 1, k);
+    mixed(a, 0x0102030405060708 * (k & 1) as! i64);
+    for x in a { print(x as i64); }
+    let l: u8[7] = [k as! u8, (k >> 8) as! u8, (k >> 16) as! u8, (k >> 24) as! u8, 9, (k >> 8) as! u8, k as! u8];
+    for x in l { print(x as i64); }
+}
+"""
+        self.check_matches_native(source, "".join(f"{x}\n" for x in [0, 129, 162, 195, 215, 0, 0, 0, 4, 3, 2, 1, 8, 8, 0, 0, 215, 195, 162, 129, 9, 195, 215]))
+        code = (self.work / "prog32.wasm").read_bytes()
+        self.assertGreaterEqual(code.count(b"\x36\x00"), 3, "i32.store align=1")
+
 
 if __name__ == "__main__":
     unittest.main()
