@@ -77,6 +77,38 @@ class JobCountTest(unittest.TestCase):
         for flags in (['-O1'], ['-O2'], ['-O2', '--wasm-memory64']):
             self.check(self.source, *flags)
 
+    def test_functions_of_very_different_sizes(self):
+        """Threads get room by the average size of a function, so these need more than their share: one function
+        with a megabyte of text, one with most of the calls and one with most of the code."""
+        names = [f'zz_pad{i}' for i in range(900)]
+        texts = '\n'.join(f'    log.push("{i:04d}{chr(97 + i % 26) * 4000}");' for i in range(250))
+        calls = '\n'.join(f'    sum += {names[i * 7 % 900]}(sum + {i});' for i in range(6000))
+        code = '\n'.join(f'    if sum % {i + 2} == {i % 5} {{ sum = sum * {i * 2 + 3} + at[sum & 7]; }} at[{i % 8}] ^= sum;'
+                         for i in range(6000))
+        source = self.dir / 'uneven.goose'
+        source.write_text(f'''import std;
+fn long_texts(log: u8[:][>..]&) {{
+{texts}
+}}
+fn many_calls(x: i64) -> i64 {{
+    var sum = x;
+{calls}
+    return sum;
+}}
+fn much_code(x: i64) -> i64 {{
+    var sum = x; var at: i64[8] = [1, 2, 3, 4, 5, 6, 7, 8];
+{code}
+    return sum;
+}}
+fn main() {{
+    var log: u8[:][>..] = [];
+    long_texts(log);
+    print(log.len, log[249].len, many_calls(3), much_code(5));
+}}
+''' + padding())
+        for flags in (['-O0'], ['-O2']):
+            self.check(source, *flags)
+
     def test_compiler_itself(self):
         self.check(ROOT / 'selfhost/main.goose', '-O2', '--wasm-memory64', '--wasm-max-pages', '4194304')
 
