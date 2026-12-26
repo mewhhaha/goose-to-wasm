@@ -1250,6 +1250,8 @@ fn check_root_index(c: Checker&, value: i64, root: i64) {
             if want <= index { want = index + 1024; }
             c.root_symbols.resize(want, -1);
         }
+        // What a global refers to depends on the functions checked before.
+        let share = c.share; if share != null { if index < share.plan.declarations { check_share_fail(c); } }
         c.root_symbols[index] = root as i32;
     }
 }
@@ -2759,16 +2761,15 @@ recursive fn check_variable_enum_type(p: Program&, c: Checker&, base: i64) -> i6
     check_unlock(c); return result;
 }
 recursive fn check_variable_enum_type_locked(p: Program&, c: Checker&, base: i64) -> i64 {
-    let t = p.types[base]; var result = -1; var declaration_type = base;
+    let t = p.types[base]; var declaration_type = base;
     if (t.flags & F_VARIABLE_MODE) != 0 {
         for candidate, id in p.types { if candidate.kind == TY_ENUM && candidate.declaration == t.declaration && (candidate.flags & F_VARIABLE_MODE) == 0 { declaration_type = id; break; } }
     }
     let declaration_layout = p.types[declaration_type];
-    for candidate, id in p.types {
-        if candidate.kind == TY_ENUM && candidate.declaration == t.declaration && candidate.flags == (t.flags | F_VARIABLE_MODE) { result = id; break; }
+    var copy = t; copy.flags |= F_VARIABLE_MODE; copy.size = p.control_bytes; copy.align = p.control_align as i32;
+    if p.types[base].size == -1 || (p.nodes[t.declaration].flags & F_CHECKED) == 0 {
+        let known = check_variable_enum_find(p, copy); return if known >= 0 { known } else { add_type(p, copy) };
     }
-    if result < 0 { var copy = t; copy.flags |= F_VARIABLE_MODE; copy.size = p.control_bytes; copy.align = p.control_align as i32; result = add_type(p, copy); }
-    if p.types[base].size == -1 || (p.nodes[t.declaration].flags & F_CHECKED) == 0 { return result; }
     var size = p.control_bytes; var align = p.control_align; var variant = declaration_layout.first;
     while variant >= 0 {
         let payload = p.nodes[variant].type_id;
@@ -2780,9 +2781,22 @@ recursive fn check_variable_enum_type_locked(p: Program&, c: Checker&, base: i64
         }
         variant = p.nodes[variant].next;
     }
-    p.types[result].first = declaration_layout.first; p.types[result].count = declaration_layout.count; type_reindex(p, result);
-    p.types[result].length_storage = declaration_layout.length_storage; p.types[result].size = check_align(size, align); p.types[result].align = align as i32;
+    copy.first = declaration_layout.first; copy.count = declaration_layout.count;
+    copy.length_storage = declaration_layout.length_storage; copy.size = check_align(size, align); copy.align = align as i32;
+    // Other threads can see the type once it is in the table, so it goes in complete.
+    let result = check_variable_enum_find(p, copy); if result < 0 { return add_type(p, copy); }
+    let old: const Type& = p.types[result];
+    if old.first != copy.first || old.count != copy.count || old.length_storage != copy.length_storage || old.size != copy.size || old.align != copy.align {
+        p.types[result].first = copy.first; p.types[result].count = copy.count; type_reindex(p, result);
+        p.types[result].length_storage = copy.length_storage; p.types[result].size = copy.size; p.types[result].align = copy.align;
+    }
     return result;
+}
+fn check_variable_enum_find(p: Program&, layout: const Type&) -> i64 {
+    for candidate, id in p.types {
+        if candidate.kind == TY_ENUM && candidate.declaration == layout.declaration && candidate.flags == layout.flags { return id; }
+    }
+    return -1;
 }
 recursive fn check_layout_nominal(p: Program&, c: Checker&, type_id: i64) {
     if type_id < 0 { return; }
