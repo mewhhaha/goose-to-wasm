@@ -18729,7 +18729,8 @@ fn check_unreached(p: Program&, c: Checker&, declarations: i64) {
     for i in 0..declarations {
         let s_node = p.symbols[i].node; if s_node < 0 || p.symbols[i].owner >= 0 { continue; }
         let kind = p.nodes[s_node].kind; let right = p.nodes[s_node].right; let flags = p.nodes[s_node].flags;
-        if kind != N_FUNCTION || right < 0 || (flags & (F_GENERIC | F_THREAD | F_CHECKED | F_CORO | F_CORO_RESUME_FN)) != 0 { continue; }
+        if kind != N_FUNCTION || right < 0 || (flags & (F_GENERIC | F_THREAD | F_CORO | F_CORO_RESUME_FN)) != 0 { continue; }
+        if (flags & F_CHECKED) != 0 && !check_only_by_thread(c, i) { continue; }
         if library_node(p, s_node) { continue; }
         if (p.reachable_program || p.c_host) && (flags & F_EXPORT) == 0 { continue; }
         if check_specialization_head(c, s_node) >= 0 { continue; }
@@ -18888,7 +18889,6 @@ fn check_program_types_into(p: Program&, c: Checker&, declarations_only: bool, s
         if n.kind == N_FUNCTION && (n.flags & (F_THREAD | F_GENERIC)) == F_THREAD { check_function(p, c, symbol.node); }
     }
     if c.records.differs { p.check_restart = true; return false; }
-    check_replay_end(p, c);
     coro_finish_frames(p, c, declarations);
     if watch_active {
         if p.diagnostics.len > 0 {
@@ -18898,6 +18898,7 @@ fn check_program_types_into(p: Program&, c: Checker&, declarations_only: bool, s
         watch_chk_end_build();
     }
     check_unreached(p, c, declarations);
+    check_replay_end(p, c);
     check_unsent_queues(p);
     check_defers(p, c);
     var pending_arrays = false;

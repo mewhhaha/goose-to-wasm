@@ -56,10 +56,10 @@ root struct CheckPlan {
 }
 struct CheckShare {
     worker: i64, workers: i64,
-    // How often this thread has taken lock 1, and its warnings that have a record.
-    held: i64 = 0, warned: i64 = 0,
+    // How often this thread has taken lock 1.
+    held: i64 = 0,
     scopes: ShareCursor, roots: ShareCursor, effects: ShareCursor, returns: ShareCursor,
-    events: CheckEvent[>..]&, uses: CheckUse[>..]&, checked: i32[>..]&,
+    events: CheckEvent[>..]&, uses: CheckUse[>..]&, checked: i32[>..]&, warnings: Diagnostic[>..]&,
     plan: CheckPlan&, unit: i64 = -1,
 }
 root struct CheckReplay {
@@ -255,7 +255,11 @@ recursive fn check_function_shared(p: Program&, c: Checker&, function_node: i64)
 // What was found since the last time is function_node's.
 fn check_note_found(p: Program&, c: Checker&, function_node: i64) {
     let share = c.share; if share == null { return; }
-    while share.warned < p.warnings.len { check_event(c, function_node, CHECK_WARNING, share.warned); share.warned++; }
+    if p.warnings.len > 0 {
+        // Another function can have the same warning, such as an instance of this one. Then both have a record.
+        for warning in p.warnings { check_event(c, function_node, CHECK_WARNING, share.warnings.len); share.warnings.push(warning); }
+        p.warnings.clear();
+    }
     if !(p.has_optional_operand || p.saw_inline_checkfree || p.has_unsafe_ref_cast || !p.unsafe_ref_cast_exact) { return; }
     var found = 0;
     if p.has_optional_operand { found |= FOUND_OPTIONAL_OPERAND; }
@@ -300,6 +304,8 @@ recursive fn check_replay(p: Program&, c: Checker&, function_node: i64) {
     }
     replay.active[symbol] = false;
 }
+// A function that a thread checked, and that nothing in the program has led to.
+fn check_only_by_thread(c: const Checker&, symbol: i64) -> bool { return symbol < c.records.entered.len && !c.records.entered[symbol]; }
 // The names made from a token that has its place now. A function that nothing led
 // to is as if it had not been checked.
 fn check_replay_end(p: Program&, c: Checker&) {
@@ -459,13 +465,13 @@ fn check_stage_bodies(ctx: const CheckBodyCtx&, out: CheckBodyOut[:], worker_id:
     var node_share = TableShare { worker: worker_id, workers: out.len, nodes: ctx.nodes, symbols: ctx.symbols, extras: ctx.extras,
                                   check: ctx.columns, sites: ctx.columns.root_nodes, states: ctx.messages };
     var p: Program = ctx.program; p.share .= node_share;
-    var diag_index = DiagnosticIndex {}; var messages: u8[>..] = []; var diagnostics: Diagnostic[>..] = []; var warnings: Diagnostic[>..] = [];
+    var diag_index = DiagnosticIndex {}; var messages: u8[>..] = []; var diagnostics: Diagnostic[>..] = []; var warnings: Diagnostic[>..] = []; var noted: Diagnostic[>..] = [];
     var scan_marks: i64[>..] = []; var instantiations: InstantiationSite[>..] = [];
     p.diag_index .= diag_index; p.messages .= messages; p.diagnostics .= diagnostics; p.warnings .= warnings;
     p.type_scan_marks .= scan_marks; p.type_scan_stamp = 0; p.instantiation_stack .= instantiations; p.instantiation_depth = 0;
     var events: CheckEvent[>..] = []; var checked: i32[>..] = []; check_nothing_found(p); var uses: CheckUse[>..] = []; uses.resize(CHECK_USES, CheckUse {});
     var share = CheckShare { worker: worker_id, workers: out.len, scopes: ctx.scopes, roots: ctx.roots, effects: ctx.effects, returns: ctx.returns,
-                             events: events, uses: uses, checked: checked, plan: plan };
+                             events: events, uses: uses, checked: checked, warnings: noted, plan: plan };
     var c = Checker {
         records: base.records, share: share,
         scopes: base.scopes, variable_lookup: base.variable_lookup, roots: base.roots, root_nodes: base.root_nodes,
@@ -517,7 +523,7 @@ fn check_stage_bodies(ctx: const CheckBodyCtx&, out: CheckBodyOut[:], worker_id:
     // Under the lock still: this thread's records and warnings join the others.
     let warning_base = ctx.warnings.len; let text_base = ctx.messages.len;
     ctx.messages.append(messages);
-    for w in warnings { var warning = w; warning.message_start += text_base; ctx.warnings.push(warning); }
+    for w in noted { var warning = w; warning.message_start += text_base; ctx.warnings.push(warning); }
     for v, at in c.variables {
         if at >= base.variables.len { break; }
         let use = max(v.literal_use, v.nonnegative_use);
