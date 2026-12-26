@@ -5792,6 +5792,15 @@ fn cc_parallel_builtin_kind(p: Program&, function: i64, needs_env: const bool[:]
         if cc_kind(p, t1) != TY_INT || p.types[t1].count != 64 || (p.types[t1].flags & TF_UNSIGNED) != 0 { return 0; }
         return 4;
     }
+    if cc_kind(p, result) == TY_VOID && name.len > 9 && same_bytes(name[..9], "gp_ahead_") {
+        let p0 = n.first; let p1 = p.nodes[p0].next;
+        if p1 < 0 || p.nodes[p1].next < 0 || p.nodes[p.nodes[p1].next].next >= 0 { return 0; }
+        let t0 = p.nodes[p0].type_id;
+        if cc_kind(p, t0) != TY_REF || cc_relative_cell(p, t0) || cc_flat_image_reference(p, t0) || cc_run_reference(p, t0) { return 0; }
+        let arr_ty = p.types[t0].element;
+        if cc_kind(p, arr_ty) != TY_ARRAY || p.types[arr_ty].array_kind != A_GROW || p.nodes[p1].type_id != TYPE_I64 || p.nodes[p.nodes[p1].next].type_id != TYPE_I64 { return 0; }
+        return 25;
+    }
     return 0;
 }
 fn cc_parallel_range_name(name: const u8[:]) -> const u8[:] {
@@ -5908,6 +5917,12 @@ fn cc_emit_function(program: Program, out: u8[>..]&, function: i64, function_ind
                 cc_text(out, "g_cpool_grow_array("); cc_id(out, "g_s", p.nodes[p0].symbol);
                 cc_text(out, ",(int64_t)sizeof("); cc_type(out, elem_ty); cc_text(out, "),");
                 cc_id(out, "g_s", p.nodes[p1].symbol); cc_text(out, ");");
+            }
+            else if pb == 25 {
+                let p0 = n.first; let elem_ty = p.types[p.types[p.nodes[p0].type_id].element].element;
+                cc_text(out, "g_cpool_ahead("); cc_param(p, out, function, 0);
+                cc_text(out, ",(int64_t)sizeof("); cc_type(out, elem_ty); cc_text(out, "),");
+                cc_param(p, out, function, 1); cc_text(out, ","); cc_param(p, out, function, 2); cc_text(out, ");");
             }
             else if pb == 5 { cc_text(out, "return g_editor_tool();"); }
             else if pb == 11 { cc_text(out, "return g_watch_daemon_check();"); }

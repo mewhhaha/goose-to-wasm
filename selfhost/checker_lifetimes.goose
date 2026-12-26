@@ -18710,6 +18710,10 @@ root struct LifeModWorker {
     prov_syms: i32[>..] = [],
     prov_vals: i32[>..] = [],
     held: ModHeld[>..] = [], held_first: i32[>..] = [],
+    // How many entries of held the walks for one call may still visit. Structs that
+    // share others are visited once for each way to them, and those can double with
+    // every struct. Without the summary the function gets the full check.
+    held_steps: i64 = 0,
     shrinks: LifeModShrink[>..] = [],
     // Calls to functions of the group under proof, whose summaries start at group
     // (life_mod_close_group).
@@ -18965,6 +18969,7 @@ recursive fn life_mod_origin_disjoint(ctx: const LifeBatchCtx&, w: const LifeMod
     }
     return true;
 }
+let MOD_HELD_STEPS: i64 = 16384;
 fn life_mod_held_new(w: LifeModWorker&, first: i32) -> i32 {
     w.held_first.push(first);
     return (w.held_first.len - 1) as i32;
@@ -18980,6 +18985,7 @@ recursive fn life_mod_held_clear(w: LifeModWorker&, v: ModVal, is_local: bool, l
     var at = w.held_first[v.src];
     while at >= 0 {
         let h = w.held[at]; at = h.next;
+        w.held_steps -= 1; if w.held_steps < 0 { return false; }
         if v.src_field >= 0 && h.field >= 0 && h.field != v.src_field { continue; }
         if h.field == MOD_COPY { if is_local { continue; } return false; }
         var x = h.val;
@@ -19095,6 +19101,7 @@ recursive fn life_mod_shrink_held(ctx: const LifeBatchCtx&, w: LifeModWorker&, t
     var at = w.held_first[target.src];
     while at >= 0 {
         let h = w.held[at]; at = h.next;
+        w.held_steps -= 1; if w.held_steps < 0 { return false; }
         if target.src_field >= 0 && h.field >= 0 && h.field != target.src_field { continue; }
         var v = h.val; var mode = sh_mode; var field = sh_field;
         if h.field == MOD_COPY {
@@ -19588,13 +19595,30 @@ inline fn life_mod_can_skip_stmt(nodes: const Node[:], symbols: const Symbol[:],
     return life_mod_is_trivial(nodes, symbols, tflags, id);
 }
 
-// Whether nothing was stored in a struct since it was copied from a parameter.
 // Storing v in a struct asks the callers about the parameters that it comes from.
 fn life_mod_store(w: LifeModWorker&, v: ModVal) {
     w.stored |= v.param_mask;
     if v.loaded_param >= 0 { w.stored |= (1 as u64) << v.loaded_param; }
     if v.deep_param >= 0 { w.stored |= (1 as u64) << v.deep_param; }
 }
+// The same for a value that may lead into grow-shrink elements. What a local struct
+// with known contents holds was checked when it was stored there.
+recursive fn life_mod_store_held(w: LifeModWorker&, v: ModVal) -> bool {
+    if (v.flags & MV_BYTEVIEW) != 0 { return false; }
+    let known = v.src != -1 && v.src_field == -1;
+    if (v.flags & MV_GS) != 0 && !known { return false; }
+    life_mod_store(w, v);
+    if !known { return true; }
+    var at = w.held_first[v.src];
+    while at >= 0 {
+        let held = w.held[at]; at = held.next;
+        w.held_steps -= 1; if w.held_steps < 0 { return false; }
+        if held.field == MOD_COPY { life_mod_store(w, held.val); }
+        else if !life_mod_store_held(w, held.val) { return false; }
+    }
+    return true;
+}
+// Whether nothing was stored in a struct since it was copied from a parameter.
 fn life_mod_only_copy(w: const LifeModWorker&, v: ModVal) -> bool {
     if v.src == -1 { return true; }
     var at = w.held_first[v.src];
@@ -20106,6 +20130,7 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
                         let elem = types[rty].element;
                         if elem >= 0 && elem < tf_len && (tflags[elem] & (TF_L_REF | TF_L_HOLDS | TF_L_REL | TF_L_REL_POOL | TF_L_SC1 | TF_L_SC2)) == 0 {
                             let no_av: ModVal[0] = []; let no_at: i32[0] = [];
+                            w.held_steps = MOD_HELD_STEPS;
                             sh_ok = life_mod_record_shrink(ctx, w, arg0_val, 0, -1, -1, 0, rty, node as i32, no_av[..], no_at[..], -1);
                         }
                     }
@@ -20253,8 +20278,8 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
                 w.mut_written |= av.param_mask;
             }
             if ai < 64 && (ms_stored & ((1 as u64) << ai)) != 0 {
-                if (av.flags & (MV_GS | MV_BYTEVIEW)) != 0 { w.arg_vals.resize(av_base); w.arg_tys.resize(av_base); if track_ch { w.for_vals.resize(hm); w.for_tys.resize(hm); } w.ok = false; return ModVal {}; }
-                life_mod_store(w, av);
+                w.held_steps = MOD_HELD_STEPS;
+                if !life_mod_store_held(w, av) { w.arg_vals.resize(av_base); w.arg_tys.resize(av_base); if track_ch { w.for_vals.resize(hm); w.for_tys.resize(hm); } w.ok = false; return ModVal {}; }
             }
             if is_ref_ret && ai < 64 && (ms_ret_mask & ((1 as u64) << ai)) != 0 {
                 if !has_ret_acc { ret_acc = av; has_ret_acc = true; }
@@ -20306,12 +20331,14 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
                 let snode: i32 = if sh.shrink_node >= 0 { sh.shrink_node } else { node as i32 };
                 if sh.mode == 3 {
                     let gval = ModVal { flags: MV_GLOBAL, local_sym: sh.comp_sym, local_depth: 0, proj_kind: MOD_PROJ_COMPLEX };
+                    w.held_steps = MOD_HELD_STEPS;
                     if !life_mod_record_shrink(ctx, w, gval, 3, sh.comp_sym, sh.field, sh.live, sh.array_ty, snode, w.arg_vals[av_base..av_end], w.arg_tys[av_base..av_end], -1) {
                         w.arg_vals.resize(av_base); w.arg_tys.resize(av_base); w.ok = false; return ModVal {};
                     }
                 } else {
                     let sp = sh.param as i64;
                     if sp >= n_av { w.arg_vals.resize(av_base); w.arg_tys.resize(av_base); w.ok = false; return ModVal {}; }
+                    w.held_steps = MOD_HELD_STEPS;
                     if !life_mod_record_shrink(ctx, w, w.arg_vals[av_base + sp], sh.mode, sh.comp_sym, sh.field, sh.live, sh.array_ty, snode, w.arg_vals[av_base..av_end], w.arg_tys[av_base..av_end], sp) {
                         w.arg_vals.resize(av_base); w.arg_tys.resize(av_base); w.ok = false; return ModVal {};
                     }

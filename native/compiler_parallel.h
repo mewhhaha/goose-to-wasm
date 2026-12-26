@@ -220,6 +220,20 @@ static void g_cpool_grow_array(GRef ref, int64_t width, int64_t new_len) {
 #endif
 }
 
+static void g_cpool_ahead(GRef ref, int64_t width, int64_t first, int64_t stop) {
+#if defined(__GNUC__) || defined(__clang__)
+    GArray a;
+    memcpy(&a, g_address(ref), sizeof a);
+    int64_t len = g_len(ref, 3, -1, 0);
+    if (stop > len) stop = len;
+    if (first < 0 || first >= stop) return;
+    const char *at = (const char *)a.data + first * width, *end = (const char *)a.data + stop * width;
+    for (; at < end; at += 64) __builtin_prefetch(at, 0, 2);
+#else
+    (void)ref; (void)width; (void)first; (void)stop;
+#endif
+}
+
 static int64_t g_cpool_take_chunk(GCompilerPool *pool, int64_t *out_end) {
     int64_t begin = pool->next_index;
     int64_t total = pool->total;

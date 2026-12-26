@@ -8,9 +8,9 @@
         "/tmp/c23/clang-23",
         "--version"
       ],
-      "cwd": "/home/user/goose-to-wasm/build/release118/preview",
+      "cwd": "/home/user/goose-to-wasm/build/release119/preview",
       "exit_code": 0,
-      "seconds": 0.2922837240002991,
+      "seconds": 0.032469491998199373,
       "stdout_sha256": "73cd10ed31c08603eeeece4657eb537ddfb55d7b96652ed7df5abe761a1393e6",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -20,10 +20,27 @@
         "/tmp/c23/clang-23",
         "-dumpmachine"
       ],
-      "cwd": "/home/user/goose-to-wasm/build/release118/preview",
+      "cwd": "/home/user/goose-to-wasm/build/release119/preview",
       "exit_code": 0,
-      "seconds": 0.024616698000500037,
+      "seconds": 0.01855857299960917,
       "stdout_sha256": "1c7da408e283702561a445e700b61c0f55a082230a3cfe323208841221274a6a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build-seed-regions",
+      "command": [
+        "/tmp/c23/clang-23",
+        "-std=gnu11",
+        "-O2",
+        "-c",
+        "/home/user/goose-to-wasm/selfhost/compiler_regions.c",
+        "-o",
+        "regions.o"
+      ],
+      "cwd": "/home/user/goose-to-wasm/build/release119/preview/cc-build-seed",
+      "exit_code": 0,
+      "seconds": 0.13224295499821892,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -38,9 +55,9 @@
         "-o",
         "runtime.o"
       ],
-      "cwd": "/home/user/goose-to-wasm/build/release118/preview/cc-build-seed",
+      "cwd": "/home/user/goose-to-wasm/build/release119/preview/cc-build-seed",
       "exit_code": 0,
-      "seconds": 1.554879117999917,
+      "seconds": 1.121507659998315,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -57,9 +74,9 @@
         "-o",
         "unit2.o"
       ],
-      "cwd": "/home/user/goose-to-wasm/build/release118/preview/cc-build-seed",
+      "cwd": "/home/user/goose-to-wasm/build/release119/preview/cc-build-seed",
       "exit_code": 0,
-      "seconds": 26.596893206999994,
+      "seconds": 29.302105157999904,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -76,9 +93,9 @@
         "-o",
         "unit1.o"
       ],
-      "cwd": "/home/user/goose-to-wasm/build/release118/preview/cc-build-seed",
+      "cwd": "/home/user/goose-to-wasm/build/release119/preview/cc-build-seed",
       "exit_code": 0,
-      "seconds": 28.171264349999547,
+      "seconds": 30.375211988997762,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -95,9 +112,9 @@
         "-o",
         "unit3.o"
       ],
-      "cwd": "/home/user/goose-to-wasm/build/release118/preview/cc-build-seed",
+      "cwd": "/home/user/goose-to-wasm/build/release119/preview/cc-build-seed",
       "exit_code": 0,
-      "seconds": 35.71492688200033,
+      "seconds": 36.18662213599964,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -114,9 +131,9 @@
         "-o",
         "unit0.o"
       ],
-      "cwd": "/home/user/goose-to-wasm/build/release118/preview/cc-build-seed",
+      "cwd": "/home/user/goose-to-wasm/build/release119/preview/cc-build-seed",
       "exit_code": 0,
-      "seconds": 37.655288811999526,
+      "seconds": 38.318085634000454,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -131,34 +148,38 @@
         "unit1.o",
         "unit2.o",
         "unit3.o",
+        "regions.o",
+        "-Wl,--wrap=mmap",
+        "-Wl,--wrap=mprotect",
+        "-Wl,--wrap=madvise",
         "-lm",
         "-ldl",
         "-pthread",
         "-o",
-        "/home/user/goose-to-wasm/build/release118/preview/seed"
+        "/home/user/goose-to-wasm/build/release119/preview/seed"
       ],
-      "cwd": "/home/user/goose-to-wasm/build/release118/preview/cc-build-seed",
+      "cwd": "/home/user/goose-to-wasm/build/release119/preview/cc-build-seed",
       "exit_code": 0,
-      "seconds": 0.1036753830003363,
+      "seconds": 0.10944632799873943,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "name": "seed-help",
       "command": [
-        "/home/user/goose-to-wasm/build/release118/preview/seed",
+        "/home/user/goose-to-wasm/build/release119/preview/seed",
         "--help"
       ],
-      "cwd": "/home/user/goose-to-wasm/build/release118/preview",
+      "cwd": "/home/user/goose-to-wasm/build/release119/preview",
       "exit_code": 0,
-      "seconds": 0.002683483000510023,
-      "stdout_sha256": "98df8c2940753e77a634935893fc81b23486d74a2e3f641a078d908c5a36e61f",
+      "seconds": 0.002748291997704655,
+      "stdout_sha256": "c0bfc99a51779ef795c404f66c7773e51ccb7f68241c2fb470927475bbb1b3e8",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "name": "compile-goose",
       "command": [
-        "/home/user/goose-to-wasm/build/release118/preview/seed",
+        "/home/user/goose-to-wasm/build/release119/preview/seed",
         "sources/main.goose",
         "--stdlib",
         "stdlib",
@@ -166,13 +187,31 @@
         "native",
         "-O2",
         "-o",
-        "/home/user/goose-to-wasm/build/release118/preview/compiler.c",
+        "/home/user/goose-to-wasm/build/release119/preview/compiler.c",
         "--wasm-deps",
-        "/home/user/goose-to-wasm/build/release118/preview/seed-dependencies.json"
+        "/home/user/goose-to-wasm/build/release119/preview/seed-dependencies.json"
       ],
-      "cwd": "/home/user/goose-to-wasm/build/release118/preview",
+      "cwd": "/home/user/goose-to-wasm/build/release119/preview",
       "exit_code": 0,
-      "seconds": 0.597584316999928,
+      "seconds": 0.549035523999919,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build-goose-regions",
+      "command": [
+        "/tmp/c23/clang-23",
+        "-std=gnu11",
+        "-O2",
+        "-DGS_NO_HIGH_WATER=1",
+        "-c",
+        "/home/user/goose-to-wasm/selfhost/compiler_regions.c",
+        "-o",
+        "regions.o"
+      ],
+      "cwd": "/home/user/goose-to-wasm/build/release119/preview/cc-build-goose",
+      "exit_code": 0,
+      "seconds": 0.08656585000062478,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -189,29 +228,9 @@
         "-o",
         "runtime.o"
       ],
-      "cwd": "/home/user/goose-to-wasm/build/release118/preview/cc-build-goose",
+      "cwd": "/home/user/goose-to-wasm/build/release119/preview/cc-build-goose",
       "exit_code": 0,
-      "seconds": 1.0571511409998493,
-      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "name": "build-goose-unit2",
-      "command": [
-        "/tmp/c23/clang-23",
-        "-std=gnu11",
-        "-O2",
-        "-DGS_NO_HIGH_WATER=1",
-        "-DG_UNITS=4",
-        "-DG_UNIT=2",
-        "-c",
-        "seed.c",
-        "-o",
-        "unit2.o"
-      ],
-      "cwd": "/home/user/goose-to-wasm/build/release118/preview/cc-build-goose",
-      "exit_code": 0,
-      "seconds": 26.34433509900009,
+      "seconds": 0.8693339430028573,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -229,9 +248,29 @@
         "-o",
         "unit1.o"
       ],
-      "cwd": "/home/user/goose-to-wasm/build/release118/preview/cc-build-goose",
+      "cwd": "/home/user/goose-to-wasm/build/release119/preview/cc-build-goose",
       "exit_code": 0,
-      "seconds": 28.11721536099958,
+      "seconds": 32.382006738997006,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build-goose-unit2",
+      "command": [
+        "/tmp/c23/clang-23",
+        "-std=gnu11",
+        "-O2",
+        "-DGS_NO_HIGH_WATER=1",
+        "-DG_UNITS=4",
+        "-DG_UNIT=2",
+        "-c",
+        "seed.c",
+        "-o",
+        "unit2.o"
+      ],
+      "cwd": "/home/user/goose-to-wasm/build/release119/preview/cc-build-goose",
+      "exit_code": 0,
+      "seconds": 32.8586922780014,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -249,9 +288,9 @@
         "-o",
         "unit3.o"
       ],
-      "cwd": "/home/user/goose-to-wasm/build/release118/preview/cc-build-goose",
+      "cwd": "/home/user/goose-to-wasm/build/release119/preview/cc-build-goose",
       "exit_code": 0,
-      "seconds": 35.442088439000145,
+      "seconds": 39.16054723199704,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -269,9 +308,9 @@
         "-o",
         "unit0.o"
       ],
-      "cwd": "/home/user/goose-to-wasm/build/release118/preview/cc-build-goose",
+      "cwd": "/home/user/goose-to-wasm/build/release119/preview/cc-build-goose",
       "exit_code": 0,
-      "seconds": 37.32424292500036,
+      "seconds": 39.93254873999831,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -286,22 +325,26 @@
         "unit1.o",
         "unit2.o",
         "unit3.o",
+        "regions.o",
+        "-Wl,--wrap=mmap",
+        "-Wl,--wrap=mprotect",
+        "-Wl,--wrap=madvise",
         "-lm",
         "-ldl",
         "-pthread",
         "-o",
-        "/home/user/goose-to-wasm/build/release118/preview/goosew"
+        "/home/user/goose-to-wasm/build/release119/preview/goosew"
       ],
-      "cwd": "/home/user/goose-to-wasm/build/release118/preview/cc-build-goose",
+      "cwd": "/home/user/goose-to-wasm/build/release119/preview/cc-build-goose",
       "exit_code": 0,
-      "seconds": 0.08500675100003718,
+      "seconds": 0.08595906899790862,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "name": "verify-selfhost",
       "command": [
-        "/home/user/goose-to-wasm/build/release118/preview/goosew",
+        "/home/user/goose-to-wasm/build/release119/preview/goosew",
         "sources/main.goose",
         "--stdlib",
         "stdlib",
@@ -309,18 +352,18 @@
         "native",
         "-O2",
         "-o",
-        "/home/user/goose-to-wasm/build/release118/preview/next-generation.c"
+        "/home/user/goose-to-wasm/build/release119/preview/next-generation.c"
       ],
-      "cwd": "/home/user/goose-to-wasm/build/release118/preview",
+      "cwd": "/home/user/goose-to-wasm/build/release119/preview",
       "exit_code": 0,
-      "seconds": 0.5576609380004811,
+      "seconds": 0.5463662639995164,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   ],
   "goose_optimization": 2,
   "requested_goose_optimization": 2,
-  "seed_c_sha256": "6fd5cf5ec646b14517c6e77670150f3fef2f069e0aac129620f8d3ff170ea4c5",
+  "seed_c_sha256": "1af7e375e686b271b87c188ffd5fddf3e0eb5e703870503830b5adddc5eca38a",
   "cc": "/tmp/c23/clang-23",
   "cc_sha256": "bcb078a631ce08adf3f2af9ddc5829c79605e152218fea3536755a5ac616f997",
   "bootstrap_source_sha256": {
@@ -329,39 +372,40 @@
     "cache.goose": "4fcb0bd29a5e0fd6a8402d78cd3698653ba39834fe6cc8c2ef8d1f52b77c746f",
     "wasm.goose": "5f491c32b3fc8b5caf97d1162b40648b235db223d89ec42a93a9c9eba8b37213",
     "region_plan.goose": "0ae8d2ada8ecff6ca17b10185897ef31828a0f9e54a3a05210435e8be0816a75",
-    "checker.goose": "3f0e9b60eae9b3cbb19c084dbf8b760410a086b384eff812847d9892101da963",
-    "checker_lifetimes.goose": "95aacb6c9616dd50559d5721393f475b01f3e20d1c8d313c14f8e2c7c586c234",
-    "optimizer.goose": "3a491defcfb97b870b9e434117209c304dd9ba28116ddabd308309e1adfac58a",
+    "checker.goose": "e4171ad35a120e2dae43d8bda5cd8e949dd3dd3a57e6d1ed181599a603f80b4b",
+    "checker_lifetimes.goose": "d6fe7e1986dad0bd2fe2afadac5b172c50f5466c615ceb39fa111cec03e13366",
+    "optimizer.goose": "8ede41f792d41452ece50c0175a8f6abb400cd7a275db58977cb51cc4aa87cc3",
     "watch_session.goose": "4b9feadf273f7737c8e450707b955738bf2c3dd28b707115b08f35b1758f5ed0",
-    "checker_operations.goose": "cb9bbe457fd612f7c68191e10ae85250a909c62e2d2503179dae5e15c46eb45a",
+    "checker_operations.goose": "569fc196abcc2b659c912ed8eafb1af5b9130e8ec3a9fe53dee2f29df5ce7dbd",
     "lexer.goose": "3229d962a7132828716ca44665f7aac5df0ea7a170297836903bc19c818ce3af",
     "watch.goose": "1369a471bc9aaf083f87e4e3ec4d7b9cbefa115837fa4b1e0ff650410a96d3dc",
     "codegen_c_threads.goose": "3fb189b7df68ca91b2fbca45d07288b43923e1e4078c3be7663aa79ea187e9c6",
-    "driver.goose": "74b10fd752faa231bccbc91f77496db568652ffd0e6a0f1c6b5c2549d2b740e4",
+    "driver.goose": "5fb876268bdb1aaca8ae6a986d0f103ccb9ddf4d17cd69c75b1f69385dbcd47e",
     "codegen_c_storage.goose": "71c79a0bb579c7ff5256c67d94d9084ef6b051945f8ff9be82e4d2805f9adbf7",
     "diagnostic_widths.goose": "233c56981a0153398c7e7b6a935778c44f9b328810554aebfed1f5ea0e16b5f7",
-    "model.goose": "22ba01384ce90625065f2684a11393b4fac01f82c63543c36076e3cebf575ded",
+    "model.goose": "50dc7be10e2e23e60bac4a0e12a9af3efe00612c69a1f04e627a34b8609abb43",
     "codegen_c_split.goose": "e3097bee8a8c5462c0763c5427a8c1b41499588c1d7425c1020b898e5aa16395",
     "parser.goose": "da0aa19a45a3475a8b55d628323fcaa48072fa2b22ddc5478174151f9d8dd96a",
-    "parallel.goose": "26da8dd3aefa60aec2377823373b3155e98622b0997cf63925d43b66342dec65",
+    "parallel.goose": "e23783bb9d32512b349828d442145c2a38d1f64f24fdd83932bd72ef8442d6e4",
     "thread_plan.goose": "878081a30cb2f7a382cf1def0cd485e0a8c1525498c2a41ff15787af7339b32d",
     "guide.goose": "3ecd5c9bf6adb9b0a3a5c2fdaafac486e985f0e8d89be59c919761e978411b26",
-    "sources.goose": "5c88d31362cb4a80df8950acce7caef17d337d88009cc025c783b59bbd28ca2c",
+    "sources.goose": "f242c6e54b53a1b4f5c5c4f2abb63bdb477534a4bd232e32f3f3bacdbc1a0e83",
     "codegen_c_images.goose": "7f201576320b6ff808a937af7479fae9f10a394922d312b33932b93dfaafc8f3",
-    "codegen_c.goose": "9881b377590771c5d8b4d1683573fbc8ab80332d36366782336c3d61f8898a3d",
+    "codegen_c.goose": "0168e78365158acc1d5efef3a676f6e8bd6e6686fa1294790fbe0b479daa1536",
     "tidy.goose": "63e449faf38ca08d6273c8947aa4f6b2a860c850b91118cd99fcf9c8fc499544",
     "main.goose": "aedbadf2bb4536fc059812d4eeec6151d57de2bf25c1005fa6f5d4470aa45d1e",
-    "codegen.goose": "8995172a67e905246c016e29e59f1a1ce12a3275c6a0907c1244e29be071c2b4",
+    "codegen.goose": "be30ee0524ae0e0bcc01bc1653fb1a61dcd2141eb896efda90f54bea3574f7d9",
     "checker_rendering.goose": "35ffc62969bcd0f79a0b272121412fea416c61826423077d93afd92c8108f223"
   },
   "input_sha256": {
-    "/home/user/goose-to-wasm/selfhost/bootstrap.py": "65bc227453a171ca1340c39e9bdcde170e0b280cf0ff20b2a44a5e755f79fc07",
-    "/home/user/goose-to-wasm/bootstrap/seed.json": "50f428737d4cbe38f84c70168d238efc8c96afd8af64c8e3d682b03c6210b9a9",
-    "/home/user/goose-to-wasm/bootstrap/seed.c.gz": "73a46cd884d608218ebfce9ad88e0b758f8932060f4a1b890564e767ef160a19",
-    "/home/user/goose-to-wasm/bootstrap/sources.tar.gz": "0c26fe4eceb557f5235a2334515cee7012aa4a54a59d58e375d623ea96bbd128",
+    "/home/user/goose-to-wasm/selfhost/bootstrap.py": "cae1bcffc1f4532462182b8ca466be6aba616bb59d0d5dc4f7389e65918b8414",
+    "/home/user/goose-to-wasm/bootstrap/seed.json": "b3bb1ae2674572e13a6a516a3e9d7f480776262f87cd307edc475bb515f77c7f",
+    "/home/user/goose-to-wasm/bootstrap/seed.c.gz": "3dd4249e3bfe597ba73ae4e41fcf773fb7105f84b4b63a542d043409392ea09d",
+    "/home/user/goose-to-wasm/bootstrap/sources.tar.gz": "b454f30732881ba2d4e924058e6e688db6fb166ef0f9ee8b6532fea1a6e498d8",
     "/tmp/c23/clang-23": "bcb078a631ce08adf3f2af9ddc5829c79605e152218fea3536755a5ac616f997",
-    "/home/user/goose-to-wasm/bootstrap/profile.json": "16a235fce135e2cc26cf7f20cfa84c5e4cc55c89ed2f23fe334232316c7c653d",
-    "/home/user/goose-to-wasm/bootstrap/profile.profdata": "a5c00c5b4f6d0bedaca60ac0303358b3f4c5679bda8c4b2bffe77536cb925bf8",
+    "/home/user/goose-to-wasm/bootstrap/profile.json": "3f44e2ba89ea9caf38515e5a8c5fb8fb54456c270bca07ff4d153a76f70d3170",
+    "/home/user/goose-to-wasm/bootstrap/profile.profdata": "628a0706736951ebd10ecaaa20ed65823b7808758f4067172b0c546471d6c419",
+    "/home/user/goose-to-wasm/selfhost/compiler_regions.c": "8aed153702e92b00319228585f6081d283f343d9b901762fe8820f78dfac3b8f",
     "/home/user/goose-to-wasm/native/runtime/runtime.h": "7cece4930fa5a407bc72fc5af99e9402c87b3448efec85c023a0f47bd41258f6",
     "/home/user/goose-to-wasm/native/runtime/runtime_impl.h": "bb4a1b327872c9fdec11cd851421f0ad22ffd338fe4a2459a93215c606820149",
     "/home/user/goose-to-wasm/native/runtime/runtime_threads.h": "6fb375a2ef15271aa150aaf73b8a2d43008f3f4e90ad12ed6067948f4fb9cd39",
@@ -380,7 +424,7 @@
     "/home/user/goose-to-wasm/native/compiler_daemon.h": "1ca7c579fa74b1c1de4e71aed8e633d9265b236863356245bc0d853a4da211e5",
     "/home/user/goose-to-wasm/native/compiler_sha.h": "a22c2b5845fecf81756990641b3f6dba69620a64be17f588454296187e5780a4",
     "/home/user/goose-to-wasm/native/compiler_editor.h": "db3e2006624803d24e6f45d2fe61841e1854db5d61699c53612d2ba7b98facb2",
-    "/home/user/goose-to-wasm/native/compiler_parallel.h": "20487b59ced0c80e57856b46c82bdb7b64d87ab3ddd083adc91db78d861e4031",
+    "/home/user/goose-to-wasm/native/compiler_parallel.h": "e47ddf4f87fc2c8b406c7609d5a774854020261e27d9e57f08d6ecc12ee89e16",
     "/home/user/goose-to-wasm/native/units.h": "23b0395c15dc4ea9a7fc3545560a49427007d1d1f0019a9a46a920b3de5d5560",
     "/home/user/goose-to-wasm/native/runtime_unit.h": "44be08c60bd41768400c6185ef3ef489b5a3398e17f9bc0d0784f645e36cbfe2"
   },
@@ -400,25 +444,27 @@
   },
   "builds": {
     "build-seed": {
-      "c_sha256": "6fd5cf5ec646b14517c6e77670150f3fef2f069e0aac129620f8d3ff170ea4c5",
+      "c_sha256": "1af7e375e686b271b87c188ffd5fddf3e0eb5e703870503830b5adddc5eca38a",
       "goose_optimization": 2,
       "profile_used": false,
       "profile_reason": "compiled as 4 units without profile",
+      "regions_sha256": "8aed153702e92b00319228585f6081d283f343d9b901762fe8820f78dfac3b8f",
       "units": 4,
       "cache": {
         "hit": false,
-        "key": "9bca47bf0b1bde302e841ed9f65e37961eb569ac99bc68d6cbaac4df05c65fd8"
+        "key": "e141121fd063ec371cd8fc8ee62f66c6f1f4a6d21e3f97b0b57899a9160f3e97"
       }
     },
     "build-goose": {
-      "c_sha256": "27d1dcf063e4500682818cc01e8ac5268aea393f41f215b0c1541bb783f43531",
+      "c_sha256": "cd8911182ef2098595d1b988c154e77e78fd30b69861324ae65a8474804e1842",
       "goose_optimization": 2,
       "profile_used": false,
       "profile_reason": "compiled as 4 units without profile",
+      "regions_sha256": "8aed153702e92b00319228585f6081d283f343d9b901762fe8820f78dfac3b8f",
       "units": 4,
       "cache": {
         "hit": false,
-        "key": "af824559c31b9abb4a69620caef3cc7cee2918358de1a30046e49f1c499d6815"
+        "key": "65f049ccbaca724d4dc6e144908753d4510e87d702b951a0687e9281ce53b8df"
       }
     }
   },
@@ -429,29 +475,29 @@
     "cache.goose": "4fcb0bd29a5e0fd6a8402d78cd3698653ba39834fe6cc8c2ef8d1f52b77c746f",
     "wasm.goose": "5f491c32b3fc8b5caf97d1162b40648b235db223d89ec42a93a9c9eba8b37213",
     "region_plan.goose": "0ae8d2ada8ecff6ca17b10185897ef31828a0f9e54a3a05210435e8be0816a75",
-    "checker.goose": "3f0e9b60eae9b3cbb19c084dbf8b760410a086b384eff812847d9892101da963",
-    "checker_lifetimes.goose": "95aacb6c9616dd50559d5721393f475b01f3e20d1c8d313c14f8e2c7c586c234",
-    "optimizer.goose": "3a491defcfb97b870b9e434117209c304dd9ba28116ddabd308309e1adfac58a",
+    "checker.goose": "e4171ad35a120e2dae43d8bda5cd8e949dd3dd3a57e6d1ed181599a603f80b4b",
+    "checker_lifetimes.goose": "d6fe7e1986dad0bd2fe2afadac5b172c50f5466c615ceb39fa111cec03e13366",
+    "optimizer.goose": "8ede41f792d41452ece50c0175a8f6abb400cd7a275db58977cb51cc4aa87cc3",
     "watch_session.goose": "4b9feadf273f7737c8e450707b955738bf2c3dd28b707115b08f35b1758f5ed0",
-    "checker_operations.goose": "cb9bbe457fd612f7c68191e10ae85250a909c62e2d2503179dae5e15c46eb45a",
+    "checker_operations.goose": "569fc196abcc2b659c912ed8eafb1af5b9130e8ec3a9fe53dee2f29df5ce7dbd",
     "lexer.goose": "3229d962a7132828716ca44665f7aac5df0ea7a170297836903bc19c818ce3af",
     "watch.goose": "1369a471bc9aaf083f87e4e3ec4d7b9cbefa115837fa4b1e0ff650410a96d3dc",
     "codegen_c_threads.goose": "3fb189b7df68ca91b2fbca45d07288b43923e1e4078c3be7663aa79ea187e9c6",
-    "driver.goose": "8f62218e955b6fa470a85f93fbc2da33c59571378c065187ac162dc440c28cec",
+    "driver.goose": "5fb876268bdb1aaca8ae6a986d0f103ccb9ddf4d17cd69c75b1f69385dbcd47e",
     "codegen_c_storage.goose": "71c79a0bb579c7ff5256c67d94d9084ef6b051945f8ff9be82e4d2805f9adbf7",
     "diagnostic_widths.goose": "233c56981a0153398c7e7b6a935778c44f9b328810554aebfed1f5ea0e16b5f7",
-    "model.goose": "22ba01384ce90625065f2684a11393b4fac01f82c63543c36076e3cebf575ded",
+    "model.goose": "50dc7be10e2e23e60bac4a0e12a9af3efe00612c69a1f04e627a34b8609abb43",
     "codegen_c_split.goose": "e3097bee8a8c5462c0763c5427a8c1b41499588c1d7425c1020b898e5aa16395",
     "parser.goose": "da0aa19a45a3475a8b55d628323fcaa48072fa2b22ddc5478174151f9d8dd96a",
-    "parallel.goose": "26da8dd3aefa60aec2377823373b3155e98622b0997cf63925d43b66342dec65",
+    "parallel.goose": "e23783bb9d32512b349828d442145c2a38d1f64f24fdd83932bd72ef8442d6e4",
     "thread_plan.goose": "878081a30cb2f7a382cf1def0cd485e0a8c1525498c2a41ff15787af7339b32d",
     "guide.goose": "3ecd5c9bf6adb9b0a3a5c2fdaafac486e985f0e8d89be59c919761e978411b26",
-    "sources.goose": "5c88d31362cb4a80df8950acce7caef17d337d88009cc025c783b59bbd28ca2c",
+    "sources.goose": "f242c6e54b53a1b4f5c5c4f2abb63bdb477534a4bd232e32f3f3bacdbc1a0e83",
     "codegen_c_images.goose": "7f201576320b6ff808a937af7479fae9f10a394922d312b33932b93dfaafc8f3",
-    "codegen_c.goose": "9881b377590771c5d8b4d1683573fbc8ab80332d36366782336c3d61f8898a3d",
+    "codegen_c.goose": "0168e78365158acc1d5efef3a676f6e8bd6e6686fa1294790fbe0b479daa1536",
     "tidy.goose": "63e449faf38ca08d6273c8947aa4f6b2a860c850b91118cd99fcf9c8fc499544",
     "main.goose": "aedbadf2bb4536fc059812d4eeec6151d57de2bf25c1005fa6f5d4470aa45d1e",
-    "codegen.goose": "1090aed99034cdcb596c3ab864063a490b4bda75a681b9ea0866e829748674b4",
+    "codegen.goose": "66ad76acb230bc6973a6109f777e0c1ead50d158ca37f69938f513a26b7f3292",
     "checker_rendering.goose": "35ffc62969bcd0f79a0b272121412fea416c61826423077d93afd92c8108f223"
   },
   "asset_sha256": {
@@ -473,7 +519,7 @@
     "native/compiler_daemon.h": "1ca7c579fa74b1c1de4e71aed8e633d9265b236863356245bc0d853a4da211e5",
     "native/compiler_sha.h": "a22c2b5845fecf81756990641b3f6dba69620a64be17f588454296187e5780a4",
     "native/compiler_editor.h": "db3e2006624803d24e6f45d2fe61841e1854db5d61699c53612d2ba7b98facb2",
-    "native/compiler_parallel.h": "20487b59ced0c80e57856b46c82bdb7b64d87ab3ddd083adc91db78d861e4031",
+    "native/compiler_parallel.h": "e47ddf4f87fc2c8b406c7609d5a774854020261e27d9e57f08d6ecc12ee89e16",
     "native/units.h": "23b0395c15dc4ea9a7fc3545560a49427007d1d1f0019a9a46a920b3de5d5560",
     "native/runtime_unit.h": "44be08c60bd41768400c6185ef3ef489b5a3398e17f9bc0d0784f645e36cbfe2"
   },
@@ -498,32 +544,34 @@
   },
   "seed_emission_cache": {
     "hit": false,
-    "key": "79a1bfd21fab975eebfdb9625c3e43fcd100dface2138aa5e25e7b04358a1b68"
+    "key": "b310d8ec74fa2847e8ac1dc32bda3f80beef41af8ae5ea8d42235124b84bb61d"
   },
-  "generated_c_sha256": "27d1dcf063e4500682818cc01e8ac5268aea393f41f215b0c1541bb783f43531",
-  "executable_c_sha256": "27d1dcf063e4500682818cc01e8ac5268aea393f41f215b0c1541bb783f43531",
-  "next_generation_c_sha256": "27d1dcf063e4500682818cc01e8ac5268aea393f41f215b0c1541bb783f43531",
+  "generated_c_sha256": "cd8911182ef2098595d1b988c154e77e78fd30b69861324ae65a8474804e1842",
+  "executable_c_sha256": "cd8911182ef2098595d1b988c154e77e78fd30b69861324ae65a8474804e1842",
+  "next_generation_c_sha256": "cd8911182ef2098595d1b988c154e77e78fd30b69861324ae65a8474804e1842",
   "fixed_point": true,
   "executable_build": {
-    "c_sha256": "27d1dcf063e4500682818cc01e8ac5268aea393f41f215b0c1541bb783f43531",
+    "c_sha256": "cd8911182ef2098595d1b988c154e77e78fd30b69861324ae65a8474804e1842",
     "goose_optimization": 2,
     "profile_used": false,
     "profile_reason": "compiled as 4 units without profile",
+    "regions_sha256": "8aed153702e92b00319228585f6081d283f343d9b901762fe8820f78dfac3b8f",
     "units": 4,
     "cache": {
       "hit": false,
-      "key": "af824559c31b9abb4a69620caef3cc7cee2918358de1a30046e49f1c499d6815"
+      "key": "65f049ccbaca724d4dc6e144908753d4510e87d702b951a0687e9281ce53b8df"
     }
   },
   "profile_used": false,
   "input_sha256_after": {
-    "/home/user/goose-to-wasm/selfhost/bootstrap.py": "65bc227453a171ca1340c39e9bdcde170e0b280cf0ff20b2a44a5e755f79fc07",
-    "/home/user/goose-to-wasm/bootstrap/seed.json": "50f428737d4cbe38f84c70168d238efc8c96afd8af64c8e3d682b03c6210b9a9",
-    "/home/user/goose-to-wasm/bootstrap/seed.c.gz": "73a46cd884d608218ebfce9ad88e0b758f8932060f4a1b890564e767ef160a19",
-    "/home/user/goose-to-wasm/bootstrap/sources.tar.gz": "0c26fe4eceb557f5235a2334515cee7012aa4a54a59d58e375d623ea96bbd128",
+    "/home/user/goose-to-wasm/selfhost/bootstrap.py": "cae1bcffc1f4532462182b8ca466be6aba616bb59d0d5dc4f7389e65918b8414",
+    "/home/user/goose-to-wasm/bootstrap/seed.json": "b3bb1ae2674572e13a6a516a3e9d7f480776262f87cd307edc475bb515f77c7f",
+    "/home/user/goose-to-wasm/bootstrap/seed.c.gz": "3dd4249e3bfe597ba73ae4e41fcf773fb7105f84b4b63a542d043409392ea09d",
+    "/home/user/goose-to-wasm/bootstrap/sources.tar.gz": "b454f30732881ba2d4e924058e6e688db6fb166ef0f9ee8b6532fea1a6e498d8",
     "/tmp/c23/clang-23": "bcb078a631ce08adf3f2af9ddc5829c79605e152218fea3536755a5ac616f997",
-    "/home/user/goose-to-wasm/bootstrap/profile.json": "16a235fce135e2cc26cf7f20cfa84c5e4cc55c89ed2f23fe334232316c7c653d",
-    "/home/user/goose-to-wasm/bootstrap/profile.profdata": "a5c00c5b4f6d0bedaca60ac0303358b3f4c5679bda8c4b2bffe77536cb925bf8",
+    "/home/user/goose-to-wasm/bootstrap/profile.json": "3f44e2ba89ea9caf38515e5a8c5fb8fb54456c270bca07ff4d153a76f70d3170",
+    "/home/user/goose-to-wasm/bootstrap/profile.profdata": "628a0706736951ebd10ecaaa20ed65823b7808758f4067172b0c546471d6c419",
+    "/home/user/goose-to-wasm/selfhost/compiler_regions.c": "8aed153702e92b00319228585f6081d283f343d9b901762fe8820f78dfac3b8f",
     "/home/user/goose-to-wasm/native/runtime/runtime.h": "7cece4930fa5a407bc72fc5af99e9402c87b3448efec85c023a0f47bd41258f6",
     "/home/user/goose-to-wasm/native/runtime/runtime_impl.h": "bb4a1b327872c9fdec11cd851421f0ad22ffd338fe4a2459a93215c606820149",
     "/home/user/goose-to-wasm/native/runtime/runtime_threads.h": "6fb375a2ef15271aa150aaf73b8a2d43008f3f4e90ad12ed6067948f4fb9cd39",
@@ -542,10 +590,10 @@
     "/home/user/goose-to-wasm/native/compiler_daemon.h": "1ca7c579fa74b1c1de4e71aed8e633d9265b236863356245bc0d853a4da211e5",
     "/home/user/goose-to-wasm/native/compiler_sha.h": "a22c2b5845fecf81756990641b3f6dba69620a64be17f588454296187e5780a4",
     "/home/user/goose-to-wasm/native/compiler_editor.h": "db3e2006624803d24e6f45d2fe61841e1854db5d61699c53612d2ba7b98facb2",
-    "/home/user/goose-to-wasm/native/compiler_parallel.h": "20487b59ced0c80e57856b46c82bdb7b64d87ab3ddd083adc91db78d861e4031",
+    "/home/user/goose-to-wasm/native/compiler_parallel.h": "e47ddf4f87fc2c8b406c7609d5a774854020261e27d9e57f08d6ecc12ee89e16",
     "/home/user/goose-to-wasm/native/units.h": "23b0395c15dc4ea9a7fc3545560a49427007d1d1f0019a9a46a920b3de5d5560",
     "/home/user/goose-to-wasm/native/runtime_unit.h": "44be08c60bd41768400c6185ef3ef489b5a3398e17f9bc0d0784f645e36cbfe2"
   },
-  "executable": "/home/user/goose-to-wasm/build/release118/preview/goosew",
-  "executable_sha256": "4a4e1863d6df3a375d39bc95313f1a06a9c9b7169190ce0ecea27be65e58c587"
+  "executable": "/home/user/goose-to-wasm/build/release119/preview/goosew",
+  "executable_sha256": "38fd414cad428ecca8f9186d9d5ec5328d12e155518f60a28300fa5f1376a4a2"
 }

@@ -1465,6 +1465,7 @@ fn opt_is_parallel_hook(p: Program&, symbol: i64) -> bool {
     if len < 10 || p.text[t.start] != 'g' || p.text[t.start + 1] != 'p' || p.text[t.start + 2] != '_' { return false; }
     let name = p.text[t.start..t.end];
     if len > 8 && same_bytes(name[..8], "gp_grow_") { return true; }
+    if len > 9 && same_bytes(name[..9], "gp_ahead_") { return true; }
     if len > 11 && same_bytes(name[..11], "gp_overlap_") { return true; }
     return same_bytes(name, "gp_native_available") || same_bytes(name, "gp_default_jobs") ||
            same_bytes(name, "gp_barrier") || same_bytes(name, "gp_spmd_claim") ||
