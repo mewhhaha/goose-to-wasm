@@ -511,6 +511,69 @@ fn main() {
         added = re.compile(rb"\x41[\x01-\x3f]\x6a[\x28-\x2b\x2d-\x2f][\x00-\x03]\x00")
         self.assertEqual(added.findall(self.emit_wasm(source).read_bytes()), [])
 
+    def test_small_arrays_need_no_memory(self):
+        source = """fn mix(t: u64[6]&, x: u64) {
+    t[0] += x; t[1] ^= t[0] >> 3; t[2] += t[1] * 5; t[3] = t[3] - t[2]; t[4] |= t[3] << 2; t[5] = t[4] + t[0];
+    t[0] = t[0] * t[5] + (t[1] & t[2]); t[1] += t[0] >> 7; t[2] ^= t[1] << 1; t[3] += t[2] & 0xFFFF;
+    t[4] = t[4] * 3 + t[3]; t[5] ^= t[4] >> 11; t[0] += t[5]; t[1] = t[1] ^ t[0]; t[2] -= t[1];
+    t[3] = t[3] * t[2] + 1; t[4] += t[3] >> 5; t[5] += t[4] ^ t[2]; t[0] ^= t[5] << 3; t[1] += t[0] | 1;
+}
+fn work(a: u64, b: u64) -> u64 {
+    var t: u64[6] = [a, b, a ^ b, 3, 5, 0];
+    mix(t, a);
+    mix(t, b + t[2]);
+    let sign: i8[2] = [-1, 1];
+    var flags = [false; 3];
+    flags[1] = t[3] > t[4];
+    if flags[1] && !flags[0] { t[2] += 9; }
+    return t[0] ^ t[1] + t[2] ^ t[3] - t[4] ^ t[5] + (sign[0] as i64 + sign[1] as i64) as! u64;
+}
+fn main() {
+    var x: u64 = 0;
+    for i in 20 { x = work(x + i as! u64, i as! u64 * 77); }
+    print(x);
+}
+"""
+        native = subprocess.run([self.build_native(source)], capture_output=True, text=True, timeout=30)
+        self.assertEqual(native.returncode, 0, native.stderr)
+        self.check_matches_native(source, native.stdout)
+        # An i64.store of the sixth element of an array.
+        self.assertNotIn(b"\x37\x03\x28", self.emit_wasm(source).read_bytes())
+
+    def test_arrays_that_need_memory_keep_it(self):
+        source = """fn add(t: i32[4]&, k: i64) { t[k] += 1; t[0] += t[3]; }
+fn last(t: const i32[4]&) -> i32 { return t[3]; }
+fn main() {
+    var a: i32[4] = [1, 2, 3, 4];
+    for k in 4 { add(a, k); a[1] += last(a); }
+    let copy = a;
+    a[2] = 50;
+    print(a, " ", copy, " ", copy[3]);
+    var b: u8[3] = [1, 2, 3];
+    let whole = &b;
+    whole[1] = 9;
+    print(b[1], " ", b.len);
+    var c: f64[2] = [0.5, 1.5];
+    fn twice(x: f64) -> f64 { return c[0] * x + c[1]; }
+    c[1] = 4.0;
+    print(twice(2.0));
+    for turn in 3 {
+        var d = [0 as u16; 5];
+        d[turn + 1] = 7;
+        let e: u16[2] = [d[1], d[3]];
+        d[4] += e[0] + e[1];
+        print(d, " ", e[1]);
+    }
+    var i: i64 = 2;
+    var g: i64[3] = [i, i + 1, i * 2];
+    i = g[2]; g[0] = i; g[1] += g[0];
+    print(g[0], " ", g[1], " ", g[2]);
+}
+"""
+        native = subprocess.run([self.build_native(source)], capture_output=True, text=True, timeout=30)
+        self.assertEqual(native.returncode, 0, native.stderr)
+        self.check_matches_native(source, native.stdout)
+
     def test_filled_arrays_of_all_sizes(self):
         source = """struct P { x: i32, y: f64 }
 fn seen(a: i64) -> i64 { print("seen ", a); return a; }

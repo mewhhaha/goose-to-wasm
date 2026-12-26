@@ -108,8 +108,13 @@ let OPT_HAS_BREAK: u8 = 128;
 let OPT_META_SPECIAL: u8 = 1; let OPT_META_HAS_CALL: u8 = 2; let OPT_META_HAS_INDEX: u8 = 4; let OPT_META_LOOP: u8 = 8;
 let OPT_META_NEVER_INLINE: u8 = 16;
 let OPT_MEMO_RP_KNOWN: u8 = 1; let OPT_MEMO_RP_OK: u8 = 2; let OPT_MEMO_TMPL: u8 = 4; let OPT_MEMO_TMPL_TRIED: u8 = 8;
-// No budget goes past this, so larger bodies are never inlined.
-let OPT_INLINE_MAX: i64 = 200;
+// No budget goes past this,
+let OPT_INLINE_USUAL: i64 = 200;
+// unless a small array then needs no memory (opt_splits_array).
+// Larger bodies are never inlined.
+let OPT_INLINE_MAX: i64 = 480;
+// Arrays with up to this many elements become separate variables.
+let OPT_SPLIT_MAX: i64 = 16;
 struct OptTmpl { n0: i64 = 0, n1: i64 = 0, r0: i64 = 0, r1: i64 = 0, f0: i64 = 0, f1: i64 = 0, nf0: i64 = 0, nf1: i64 = 0, all_lib: bool = false }
 struct OptTmplFix { rel: i32, kind: i32, val: i32 }
 struct OptBodyResult { first: i64 = 0, end: i64 = 0, needs_serial: bool = true }
@@ -124,6 +129,8 @@ struct Optimizer {
     first_free_slots: const i64[:], inline_calls: bool, track_bounds: bool,
     facts: OptFact[>..]&, function_states: u8[>..]&, fn_inline_cost: i16[>..]&, maps: OptMap[>..]&, node_maps: OptNodeMap[>..]&, dependency_seen: u32[>..]&, proof_old: i64[>..]&, proof_new: i64[>..]&,
     inlined_blocks: i64[>..]&,
+    // Declarations of arrays in the function being optimized that opt_split_arrays may replace.
+    arrays: i64[>..]&,
     fn_to_idx: i32[>..]&,
     // Per reachable function: the unit it is optimized in, that unit's level, and
     // whether its calls reach a recursive function that uses an outer function's locals.
@@ -133,7 +140,7 @@ struct Optimizer {
     pending_captures_len: i64 = 0,
     fn_tmpl: OptTmpl[>..]&, tmpl_nodes: Node[>..]&, tmpl_relocs: u32[>..]&, tmpl_fix: OptTmplFix[>..]&, tmpl_nfx: u32[>..]&, tmpl_extras: NodeExtra[>..]&, tmpl_smap: i32[>..]&,
     fn_count: i64 = 0, dependency_epoch: u32 = 0,
-    maps_len: i64 = 0, node_maps_len: i64 = 0, node_maps_base: i64 = 0, proof_len: i64 = 0,
+    maps_len: i64 = 0, arrays_len: i64 = 0, node_maps_len: i64 = 0, node_maps_base: i64 = 0, proof_len: i64 = 0,
     current_function: i64 = -1, next_slot: i64 = 0, has_index: bool = false, has_break: bool = false,
     loop_depth: i64 = 0, cold_depth: i64 = 0,
     // While a library body is copied into the program's code, the call its
@@ -1035,7 +1042,7 @@ recursive fn opt_inline_cost(p: Program&, node: i64, budget: i64, exact: bool) -
 fn opt_inline_cost_of(p: Program&, o: Optimizer&, fn_node: i64, fi: i64) -> i64 {
     let cached = o.fn_inline_cost[fi] as i64;
     if cached != 0 { return if cached > 0 { cached - 1 } else { -cached }; }
-    let probe = 385;
+    let probe = OPT_INLINE_MAX + 1;
     let cost = opt_inline_cost(p, p.nodes[fn_node].right, probe, (p.nodes[fn_node].flags & F_INLINE) != 0);
     if cost <= probe { o.fn_inline_cost[fi] = (cost + 1) as i16; }
     else if cost < 32767 { o.fn_inline_cost[fi] = -(cost as i16); }
@@ -1633,7 +1640,7 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
         opt_function(p, o, callee_node);
         if (o.fn_meta[fi] & OPT_META_NEVER_INLINE) != 0 { return false; }
     }
-    var budget = OPT_INLINE_MAX;
+    var budget = OPT_INLINE_USUAL;
     let callee_has_reg = opt_fn_has_region(p, o, callee_node, fi);
     if (callee_flags & F_INLINE) == 0 {
         if p.optimization <= 0 {
@@ -1664,10 +1671,11 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
                 if budget < single_b { budget = single_b; }
             }
             if rec_pure_only && budget > 96 { budget = 96; }
+            if budget > OPT_INLINE_USUAL { budget = OPT_INLINE_USUAL; }
         }
     }
     let cost = opt_inline_cost_of(p, o, callee_node, fi);
-    if cost > budget { return false; }
+    if cost > budget && (rec_pure_only || same_unit || cost > OPT_INLINE_MAX || !opt_splits_array(p, o, node, callee_node, fi)) { return false; }
     let callee_first = p.nodes[callee_node].first;
     let call_first = p.nodes[node].first;
     if check_list_count(p, callee_first) != check_list_count(p, call_first) { return false; }
@@ -2164,6 +2172,10 @@ recursive fn opt_node(p: Program&, o: Optimizer&, start_node: i64, start_depth: 
         opt_fact(o, n.symbol);
         if (o.facts[n.symbol].flags & (OPT_FACT_WRITTEN | OPT_FACT_ADDRESSED)) == 0 && opt_literal(p, n.right) {
             o.facts[n.symbol].literal = n.right;
+        }
+        if n.type_id >= 13 && o.inline_calls && opt_may_split(p, node) {
+            if o.arrays_len < o.arrays.len { o.arrays[o.arrays_len] = node; } else { o.arrays.push(node); }
+            o.arrays_len++;
         }
     } else if n.kind == N_BINARY {
         let lk = p.nodes[n.left].kind;
@@ -5163,6 +5175,194 @@ fn opt_prove_bounds_program(p: Program&, o: Optimizer&, count: i64) -> i64 {
     return 0;
 }
 
+// Small arrays of numbers that are only read and written at constant places
+// become one variable per element. This runs once a function is otherwise
+// optimized: inlining is what shows most of these arrays.
+struct OptSplit { symbol: i64, node: i64, array: i64, count: i64, good: bool = true, listed: bool = false }
+struct OptSplitUse { node: i64, item: i64 }
+struct OptSplits { items: OptSplit[>..]&, uses: OptSplitUse[>..]&, callee: i64 = -1 }
+fn opt_split_type(p: const Program&, id: i64) -> bool {
+    if id < 13 { return false; }
+    let t: const Type& = p.types[id];
+    return t.kind == TY_ARRAY && t.array_kind == A_FIXED && t.count >= 2 && t.count <= OPT_SPLIT_MAX && (check_numeric(t.element) || t.element == TYPE_BOOL);
+}
+fn opt_may_split(p: Program&, node: i64) -> bool {
+    let n: const Node& = p.nodes[node];
+    if p.optimization < 2 || p.debug || n.right < 0 || !opt_split_type(p, n.type_id) || (n.flags & (F_REUSABLE | F_ROOT)) != 0 { return false; }
+    let value: const Node& = p.nodes[n.right];
+    if value.next >= 0 || value.type_id != n.type_id || value.third >= 0 || (value.flags & F_ARRAY_JOIN) != 0 { return false; }
+    let count = p.types[n.type_id].count;
+    if value.kind == N_FILL || value.kind == N_ARRAY && value.right >= 0 {
+        return value.first >= 0 && opt_literal(p, value.first) && value.right >= 0 && p.nodes[value.right].kind == N_INTEGER && p.nodes[value.right].integer == count;
+    }
+    if value.kind != N_ARRAY { return false; }
+    var seen = 0; var item = value.first;
+    while item >= 0 {
+        let ty = p.nodes[item].type_id;
+        if !check_numeric(ty) && ty != TYPE_BOOL { return false; }
+        seen++; item = p.nodes[item].next;
+    }
+    return seen == count;
+}
+fn opt_split_find(s: const OptSplits&, symbol: i64) -> i64 {
+    if symbol < 0 { return -1; }
+    for item, i in s.items { if item.symbol == symbol { return i; } }
+    return -1;
+}
+// The symbol of a variable, or of a reference to all of it, or -1.
+fn opt_split_name(p: const Program&, node: i64) -> i64 {
+    var at = node; if p.nodes[at].kind == N_UNARY && p.nodes[at].integer == T_BITAND { at = p.nodes[at].left; }
+    return if at >= 0 && p.nodes[at].kind == N_NAME { p.nodes[at].symbol } else { -1 };
+}
+fn opt_split_spoil(s: OptSplits&, item: i64) { if item >= 0 { s.items[s.items[item].array].good = false; } }
+// Finds every use of the arrays and spoils those that need their address.
+recursive fn opt_split_scan(p: const Program&, s: OptSplits&, node: i64, nested: bool) {
+    if node < 0 { return; }
+    let n: const Node& = p.nodes[node]; let kind = n.kind;
+    if kind >= N_INTEGER && kind <= N_NULL { return; }
+    if kind == N_NAME { opt_split_spoil(s, opt_split_find(s, n.symbol)); }
+    else if kind == N_SELF { for i in s.items.len { s.items[i].good = false; } }
+    else if kind == N_INDEX && !nested && n.left >= 0 {
+        var base: i64 = n.left;
+        if p.nodes[base].kind == N_UNARY && p.nodes[base].integer == T_MUL { base = p.nodes[base].left; }
+        let item = if p.nodes[base].kind == N_NAME { opt_split_find(s, p.nodes[base].symbol) } else { -1 };
+        if item >= 0 && n.right >= 0 && p.nodes[n.right].kind == N_INTEGER && p.nodes[n.right].integer >= 0 && p.nodes[n.right].integer < s.items[item].count &&
+           (n.flags & (F_REFERENCE_CONTEXT | F_FROM_END)) == 0 && (check_numeric(n.type_id) || n.type_id == TYPE_BOOL) && node_coerced_type(p, node) < 13 {
+            s.uses.push(OptSplitUse { node: node, item: item }); return;
+        }
+    }
+    else if kind == N_UNARY && n.integer == T_BITAND { opt_split_spoil(s, opt_split_find(s, check_place_root(p, n.left))); }
+    else if kind == N_VARIABLE && !nested && n.first < 0 && n.right >= 0 && n.symbol >= 0 && n.type_id >= 13 &&
+            p.types[n.type_id].kind == TY_REF && p.nodes[n.right].next < 0 && (p.symbols[n.symbol].flags & (S_MUTABLE | S_CAPTURE)) == 0 {
+        // Another name of the array, such as a parameter of an inlined function.
+        let item = opt_split_find(s, opt_split_name(p, n.right));
+        if item >= 0 {
+            let array = s.items[item].array;
+            if p.types[n.type_id].element == p.symbols[s.items[array].symbol].type_id {
+                s.items.push(OptSplit { symbol: n.symbol, node: node, array: array, count: s.items[array].count, listed: true }); return;
+            }
+        }
+    }
+    let inner = nested || kind == N_FUNCTION || kind == N_FUNCTION_VALUE;
+    if kind == N_BLOCK && !inner {
+        var child = n.first;
+        while child >= 0 {
+            if p.nodes[child].kind == N_VARIABLE && p.nodes[child].next >= 0 {
+                for i in s.items.len { if s.items[i].node == child { s.items[i].listed = true; } }
+            }
+            child = p.nodes[child].next;
+        }
+    }
+    let passes = kind == N_CALL && n.symbol == s.callee && s.callee >= 0;
+    var child = n.first;
+    while child >= 0 {
+        if !passes || opt_split_name(p, child) < 0 { opt_split_scan(p, s, child, inner); }
+        child = p.nodes[child].next;
+    }
+    opt_split_scan(p, s, n.right, inner); opt_split_scan(p, s, n.left, inner); opt_split_scan(p, s, n.third, inner);
+    if kind == N_VARIABLE && n.right >= 0 { child = p.nodes[n.right].next; }
+    else if kind == N_BREAK && n.left >= 0 { child = p.nodes[n.left].next; }
+    while child >= 0 { opt_split_scan(p, s, child, inner); child = p.nodes[child].next; }
+    // The aux of these calls of builtins is an expression (opt_collect).
+    if kind == N_CALL && n.aux >= 0 && (n.symbol < 0 || (p.symbols[n.symbol].flags & S_BUILTIN) != 0) { for i in s.items.len { s.items[i].good = false; } }
+}
+fn opt_split_add(p: const Program&, s: OptSplits&, node: i64) {
+    let n: const Node& = p.nodes[node];
+    if n.kind != N_VARIABLE || n.symbol < 0 || !opt_split_type(p, n.type_id) || (p.symbols[n.symbol].flags & S_CAPTURE) != 0 { return; }
+    s.items.push(OptSplit { symbol: n.symbol, node: node, array: s.items.len, count: p.types[n.type_id].count });
+}
+fn opt_split_arrays(p: Program&, o: Optimizer&, function: i64, start: i64) {
+    let end = o.arrays_len; o.arrays_len = start;
+    if end == start { return; }
+    let share = p.share;
+    if (p.nodes[function].flags & F_CORO_RESUME_FN) != 0 || share != null && !opt_share_has_room(share) {
+        if share != null && !opt_share_has_room(share) { share.full = true; }
+        return;
+    }
+    var items: OptSplit[>..] = []; var uses: OptSplitUse[>..] = [];
+    var s = OptSplits { items: items, uses: uses };
+    for i in start..end { opt_split_add(p, s, o.arrays[i]); }
+    if s.items.len == 0 { return; }
+    let arrays = s.items.len;
+    opt_split_scan(p, s, p.nodes[function].right, false);
+    var parts: i64[>..] = [];
+    for i in arrays {
+        let node = s.items[i].node; let first = parts.len;
+        for _ in s.items[i].count { parts.push(-1); }
+        if !s.items[i].good || !s.items[i].listed { s.items[i].good = false; }
+        else {
+            let n = p.nodes[node]; let value = p.nodes[n.right]; let array: const Symbol = p.symbols[n.symbol];
+            let element = p.types[n.type_id].element; let mutable = (array.flags & S_MUTABLE) != 0;
+            var item: i64 = value.first; var last = -1;
+            for k in s.items[i].count {
+                var initial = item;
+                if value.right >= 0 { if k > 0 { initial = opt_new_node(p, N_EMPTY, n.token); opt_replace(p, o, initial, item); } }
+                else { item = p.nodes[item].next; }
+                p.nodes[initial].next = -1;
+                let part = opt_temporary(p, o, function, n.scope, n.token, element, initial);
+                p.nodes[part].flags = n.flags & (F_CHECKED | F_VAR);
+                let symbol: i64 = p.nodes[part].symbol;
+                p.symbols[symbol].flags = array.flags & S_MUTABLE;
+                if mutable { o.facts[symbol].flags = OPT_FACT_WRITTEN | OPT_FACT_DIRECT_WRITTEN; }
+                parts[first + k] = symbol;
+                // The first part takes the place of the array's declaration.
+                if last < 0 { p.nodes[node] = p.nodes[part]; p.symbols[symbol].node = node as i32; last = node; }
+                else { p.nodes[last].next = part as i32; last = part; }
+            }
+            p.nodes[last].next = n.next;
+        }
+        s.items[i].node = first;
+    }
+    for i in arrays..s.items.len {
+        if !s.items[s.items[i].array].good { continue; }
+        let node = s.items[i].node; let next = p.nodes[node].next;
+        p.nodes[node] = Node { flags: F_CHECKED, kind: N_EMPTY, token: p.nodes[node].token, next: next, type_id: TYPE_VOID as i32 };
+    }
+    for use in s.uses {
+        let node = use.node; let array = s.items[use.item].array;
+        if !s.items[array].good { continue; }
+        let old = p.nodes[node]; let symbol = parts[s.items[array].node + p.nodes[old.right].integer];
+        p.nodes[node] = Node { flags: old.flags & (F_CHECKED | F_HAS_EXTRA), kind: N_NAME, token: old.token, next: old.next, type_id: old.type_id, symbol: symbol as i32, scope: old.scope };
+        if (p.symbols[symbol].flags & S_MUTABLE) == 0 {
+            let value: i64 = p.nodes[p.symbols[symbol].node].right;
+            if opt_literal(p, value) { opt_replace(p, o, node, value, true); }
+        }
+    }
+}
+// Whether inlining a call leaves an array that is passed to it without a use
+// that needs memory, neither in the function called nor around the call.
+fn opt_splits_array(p: Program&, o: Optimizer&, node: i64, callee_node: i64, fi: i64) -> bool {
+    if p.optimization < 2 || o.arrays_len == 0 || o.cold_depth > 0 || (o.fn_meta[fi] & (OPT_META_LOOP | OPT_META_SPECIAL)) != 0 { return false; }
+    let call: const Node& = p.nodes[node];
+    if call.symbol >= o.facts.len || o.facts[call.symbol].calls > 8 { return false; }
+    // Other bodies may have been inlined into the function since its cost was taken.
+    if opt_inline_cost(p, p.nodes[callee_node].right, OPT_INLINE_MAX + 1, false) > OPT_INLINE_MAX { return false; }
+    var argument: i64 = call.first; var formal: i64 = p.nodes[callee_node].first;
+    while argument >= 0 && formal >= 0 {
+        let array = opt_split_name(p, argument);
+        if array >= 0 && p.symbols[array].owner == o.current_function {
+            let declared: i64 = p.symbols[array].node; let ty = p.nodes[formal].type_id;
+            var known = false; for node in o.arrays[..o.arrays_len] { if node == declared { known = true; } }
+            if known && ty >= 13 && p.types[ty].kind == TY_REF && p.types[ty].element == p.symbols[array].type_id {
+                var outer: OptSplit[>..] = []; var inner: OptSplit[>..] = []; var uses: OptSplitUse[>..] = [];
+                var outside = OptSplits { items: outer, uses: uses, callee: call.symbol };
+                opt_split_add(p, outside, declared);
+                var inside = OptSplits { items: inner, uses: uses };
+                inside.items.push(OptSplit { symbol: p.nodes[formal].symbol, node: -1, array: 0, count: p.types[p.types[ty].element].count });
+                if outside.items.len == 1 {
+                    opt_split_scan(p, outside, p.nodes[o.current_function].right, false);
+                    if outside.items[0].good && outside.items[0].listed {
+                        let outside_uses = uses.len;
+                        opt_split_scan(p, inside, p.nodes[callee_node].right, false);
+                        if inside.items[0].good && inside.uses.len > outside_uses { return true; }
+                    }
+                }
+            }
+        }
+        argument = p.nodes[argument].next; formal = p.nodes[formal].next;
+    }
+    return false;
+}
 recursive fn opt_function(p: Program&, o: Optimizer&, node: i64) {
     if node < 0 { return; }
     if (o.function_states[node] & (OPT_ACTIVE | OPT_DONE)) != 0 { return; }
@@ -5179,7 +5379,8 @@ recursive fn opt_function(p: Program&, o: Optimizer&, node: i64) {
             let fi = o.fn_to_idx[fsym] as i64;
             if fi >= 0 && fi < o.first_free_slots.len { o.next_slot = o.first_free_slots[fi]; }
         }
-        opt_node(p, o, body, 0); opt_tail_function(p, o, node);
+        let arrays = o.arrays_len;
+        opt_node(p, o, body, 0); opt_split_arrays(p, o, node, arrays); opt_tail_function(p, o, node);
         if o.has_index { done_bits |= OPT_HAS_INDEX; }
         if o.has_break { done_bits |= OPT_HAS_BREAK; }
         o.current_function = saved; o.next_slot = saved_slot; o.has_index = saved_index; o.has_break = saved_break;
@@ -5356,7 +5557,7 @@ fn optimize_program(p: Program&) {
     var function_states: u8[>..] = []; opt_grow_fill<u8>(function_states, p.nodes.len, 0);
     var optimizer_maps: OptMap[>..] = []; var optimizer_node_maps: OptNodeMap[>..] = [];
     var optimizer_dependencies: u32[>..] = []; var optimizer_proof_old: i64[>..] = []; var optimizer_proof_new: i64[>..] = [];
-    var optimizer_inlined_blocks: i64[>..] = [];
+    var optimizer_inlined_blocks: i64[>..] = []; var optimizer_arrays: i64[>..] = [];
     // Each function is optimized once. Inlining and tail calls allocate their
     // temporaries from next_slot while that function is active.
     let inline_calls = p.optimization > 0 || p.saw_inline_checkfree || p.has_checked_checkfree;
@@ -5460,7 +5661,7 @@ fn optimize_program(p: Program&) {
         track_bounds: p.optimization > 0 || p.has_checked_checkfree,
         facts: optimizer_facts, function_states: function_states, fn_inline_cost: fn_inline_cost, maps: optimizer_maps,
         node_maps: optimizer_node_maps, dependency_seen: optimizer_dependencies, proof_old: optimizer_proof_old,
-        proof_new: optimizer_proof_new, inlined_blocks: optimizer_inlined_blocks,
+        proof_new: optimizer_proof_new, inlined_blocks: optimizer_inlined_blocks, arrays: optimizer_arrays,
         fn_to_idx: fn_to_idx, fn_unit: fn_unit, fn_level: fn_level, fn_outer_recursion: fn_outer_recursion,
         fn_meta: fn_meta, fn_memo: fn_memo, fn_nodes: fn_nodes, fn_region: fn_region, type_region: type_region, sym_remap: sym_remap, pending_captures: pending_captures,
         fn_tmpl: fn_tmpl, tmpl_nodes: tmpl_nodes, tmpl_relocs: tmpl_relocs, tmpl_fix: tmpl_fix, tmpl_nfx: tmpl_nfx, tmpl_extras: tmpl_extras, tmpl_smap: tmpl_smap,
@@ -5577,7 +5778,7 @@ fn opt_ws_try_single_fn(p: Program&, fn_node: i64, old_body: i64, new_body: i64,
     var empty_cost: i16[>..] = [];
     var empty_maps: OptMap[>..] = []; var empty_nmaps: OptNodeMap[>..] = [];
     var empty_deps: u32[>..] = []; var empty_po: i64[>..] = []; var empty_pn: i64[>..] = [];
-    var empty_inl: i64[>..] = [];
+    var empty_inl: i64[>..] = []; var empty_arrays: i64[>..] = [];
     var empty_f2i: i32[>..] = []; var empty_unit: i32[>..] = []; var empty_level: i32[>..] = [];
     var empty_u1: u8[>..] = []; var empty_u2: u8[>..] = []; var empty_fm: u8[>..] = []; var empty_fr: u8[>..] = []; var empty_tr_r: u8[>..] = [];
     var empty_sr: i32[>..] = []; var empty_pc: i64[>..] = [];
@@ -5586,7 +5787,7 @@ fn opt_ws_try_single_fn(p: Program&, fn_node: i64, old_body: i64, new_body: i64,
         first_free_slots: empty_slots[..], inline_calls: false, track_bounds: false,
         facts: opt_ws_facts, function_states: empty_states, fn_inline_cost: empty_cost, maps: empty_maps,
         node_maps: empty_nmaps, dependency_seen: empty_deps, proof_old: empty_po, proof_new: empty_pn,
-        inlined_blocks: empty_inl, fn_to_idx: empty_f2i, fn_unit: empty_unit, fn_level: empty_level, fn_outer_recursion: empty_u1,
+        inlined_blocks: empty_inl, arrays: empty_arrays, fn_to_idx: empty_f2i, fn_unit: empty_unit, fn_level: empty_level, fn_outer_recursion: empty_u1,
         fn_meta: empty_fm, fn_memo: empty_u2, fn_nodes: empty_level, fn_region: empty_fr, type_region: empty_tr_r, sym_remap: empty_sr, pending_captures: empty_pc,
         fn_tmpl: empty_ft, tmpl_nodes: empty_tn, tmpl_relocs: empty_tr, tmpl_fix: empty_tf, tmpl_nfx: empty_tnf, tmpl_extras: empty_te, tmpl_smap: empty_tsm,
     };
