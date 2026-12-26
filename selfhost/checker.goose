@@ -205,6 +205,8 @@ root struct Checker {
     eff_fn1: i64 = -1, eff_root1: i64 = -1, eff_kind1: i64 = -1,
     watch_inplace_target: i64 = -1, watch_inplace_w0_nodes: i64 = 0, watch_inplace_tainted: bool = false,
     declarations_count: i64 = 0,
+    // Nodes and tokens before these were asked for already (check_ahead).
+    ahead_node: i64 = 9223372036854775807, ahead_token: i64 = 0,
     // §7.16 coroutine typechecking state (zero overhead when cur_coro < 0).
     cur_coro: i64 = -1, coro_layout_check: bool = false, layout_depth: i64 = 0, any_coro_fn: bool = false,
     coro_slot_count: i64 = 0, coro_ret_next: i64 = -1,
@@ -15325,7 +15327,9 @@ recursive fn check_function_slow(p: Program&, c: Checker&, function_node: i64) {
     c.need_frames.push(CheckNeedFrame { function_node: function_node, parent: saved_need_path });
     check_push_function(c, function_node, mark);
     let saved_fresh = c.linear_fresh.len;
+    let saved_ahead = c.ahead_node; if p.nodes.len >= 32768 { c.ahead_node = n_right; }
     var body_node: i64 = n_right; check_expression(p, c, body_node, c.result_type);
+    c.ahead_node = saved_ahead;
     if c.linear_fresh.len > saved_fresh { c.linear_fresh.resize(saved_fresh, -1); }
     var first_effect = -1;
     if fn_list_sym >= 0 && fn_list_sym < c.fn_lists.len {
@@ -15552,7 +15556,16 @@ recursive fn check_function_slow(p: Program&, c: Checker&, function_node: i64) {
         }
     }
 }
+// A function's nodes and tokens are read about in the order the parser made them.
+fn check_ahead(p: Program&, c: Checker&, node: i64) {
+    let token = p.nodes[node].token;
+    gp_ahead_nodes(p.nodes, max(node, c.ahead_node), node + 160); c.ahead_node = node + 160;
+    if token < 0 { return; }
+    let first = if token > c.ahead_token || c.ahead_token > token + 256 { token } else { c.ahead_token };
+    if first < token + 128 { gp_ahead_tokens(p.tokens, first, token + 128); c.ahead_token = token + 128; }
+}
 recursive fn check_statement(p: Program&, c: Checker&, node: i64) {
+    if node + 144 > c.ahead_node { check_ahead(p, c, node); }
     let returning = c.returning; c.returning = false;
     let kind = p.nodes[node].kind;
     if kind == N_VARIABLE { check_variable(p, c, node); }

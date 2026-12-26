@@ -93,6 +93,21 @@ recursive fn descend(s: const i64[:], n: i64) -> i64 { if n <= 0 { return passed
                 self.check(f"{functions}\nfn run() {{ var a: i64[{kind}] = [1, 2]; print({call}); }}\nfn main() {{ run(); }}\n",
                            status, "grow-shrink elements cannot be stored")
 
+    def test_local_struct_passed_to_a_storing_callee(self):
+        # The local struct holds the reference, and a callee stores another reference to
+        # the struct, as in a stack of scopes.
+        functions = """struct Leaf { at: const i64[:] }
+struct Link { up: const Leaf&, n: i64 }
+fn keep(leaf: const Leaf&) -> i64 { var l = Link { up: leaf, n: 1 }; return l.up.at.len; }
+fn local(s: const i64[:]) -> i64 { var leaf = Leaf { at: s }; return keep(leaf); }
+fn outer(s: const i64[:]) -> i64 { return local(s) + 1; }
+recursive fn again(s: const i64[:], n: i64) -> i64 { var leaf = Leaf { at: s }; if n <= 0 { return keep(leaf); } return again(s, n - 1); }"""
+        for name in ("local", "outer", "again"):
+            for kind, status in ((">..", 0), (">..<", 1)):
+                call = f"{name}(a[..]" + (", 3)" if name == "again" else ")")
+                self.check(f"{functions}\nfn run() {{ var a: i64[{kind}] = [1, 2]; print({call}); }}\nfn main() {{ run(); }}\n",
+                           status, "grow-shrink elements cannot be stored")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -39,6 +39,11 @@ fn gp_grow_u8(arr: u8[>..]&, new_len: i64) {
     while arr.len < new_len { arr.push(0); }
 }
 
+// Ask for elements first..stop before they are read. A walk through a large program
+// otherwise waits for memory at almost every node.
+fn gp_ahead_nodes(arr: const Node[>..]&, first: i64, stop: i64) {}
+fn gp_ahead_tokens(arr: const Token[>..]&, first: i64, stop: i64) {}
+
 fn gp_effective_jobs(requested: i64) -> i64 {
     if GP_COMPILER_PARALLEL_MARKER == 0 || !gp_native_available() { return 1; }
     if requested <= 0 {

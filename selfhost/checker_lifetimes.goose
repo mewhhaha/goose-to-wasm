@@ -19588,13 +19588,29 @@ inline fn life_mod_can_skip_stmt(nodes: const Node[:], symbols: const Symbol[:],
     return life_mod_is_trivial(nodes, symbols, tflags, id);
 }
 
-// Whether nothing was stored in a struct since it was copied from a parameter.
 // Storing v in a struct asks the callers about the parameters that it comes from.
 fn life_mod_store(w: LifeModWorker&, v: ModVal) {
     w.stored |= v.param_mask;
     if v.loaded_param >= 0 { w.stored |= (1 as u64) << v.loaded_param; }
     if v.deep_param >= 0 { w.stored |= (1 as u64) << v.deep_param; }
 }
+// The same for a value that may lead into grow-shrink elements. What a local struct
+// with known contents holds was checked when it was stored there.
+recursive fn life_mod_store_held(w: LifeModWorker&, v: ModVal) -> bool {
+    if (v.flags & MV_BYTEVIEW) != 0 { return false; }
+    let known = v.src != -1 && v.src_field == -1;
+    if (v.flags & MV_GS) != 0 && !known { return false; }
+    life_mod_store(w, v);
+    if !known { return true; }
+    var at = w.held_first[v.src];
+    while at >= 0 {
+        let held = w.held[at]; at = held.next;
+        if held.field == MOD_COPY { life_mod_store(w, held.val); }
+        else if !life_mod_store_held(w, held.val) { return false; }
+    }
+    return true;
+}
+// Whether nothing was stored in a struct since it was copied from a parameter.
 fn life_mod_only_copy(w: const LifeModWorker&, v: ModVal) -> bool {
     if v.src == -1 { return true; }
     var at = w.held_first[v.src];
@@ -20253,8 +20269,7 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
                 w.mut_written |= av.param_mask;
             }
             if ai < 64 && (ms_stored & ((1 as u64) << ai)) != 0 {
-                if (av.flags & (MV_GS | MV_BYTEVIEW)) != 0 { w.arg_vals.resize(av_base); w.arg_tys.resize(av_base); if track_ch { w.for_vals.resize(hm); w.for_tys.resize(hm); } w.ok = false; return ModVal {}; }
-                life_mod_store(w, av);
+                if !life_mod_store_held(w, av) { w.arg_vals.resize(av_base); w.arg_tys.resize(av_base); if track_ch { w.for_vals.resize(hm); w.for_tys.resize(hm); } w.ok = false; return ModVal {}; }
             }
             if is_ref_ret && ai < 64 && (ms_ret_mask & ((1 as u64) << ai)) != 0 {
                 if !has_ret_acc { ret_acc = av; has_ret_acc = true; }
