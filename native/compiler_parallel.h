@@ -66,6 +66,8 @@ typedef struct {
     uint64_t barrier_gen;
     int64_t barrier_arrived;
     int64_t spmd_next;
+    GPoolMutex shared_lock[2];
+    GPoolCond shared_cv;
     int initialized;
     int stop;
     int in_flight;
@@ -107,6 +109,9 @@ static void g_cpool_init_one(GCompilerPool *pool, int64_t worker_regions) {
     g_cp_cond_init(&pool->done_cv);
     g_cp_mutex_init(&pool->barrier_lock);
     g_cp_cond_init(&pool->barrier_cv);
+    g_cp_mutex_init(&pool->shared_lock[0]);
+    g_cp_mutex_init(&pool->shared_lock[1]);
+    g_cp_cond_init(&pool->shared_cv);
     pool->worker_regions = worker_regions;
     pool->initialized = 1;
 }
@@ -156,6 +161,65 @@ static int64_t g_cpool_spmd_claim(int64_t total) {
     int64_t idx = __atomic_fetch_add(&pool->spmd_next, 1, __ATOMIC_ACQ_REL);
 #endif
     return idx < total ? idx : -1;
+}
+
+static GCompilerPool *g_cpool_spmd_pool(void) {
+    int pid = g_cpool_id;
+    GCompilerPool *pool = &g_cpools[pid < 0 || pid >= G_CPOOL_COUNT ? 0 : pid];
+    return pool->initialized && pool->spmd_mode ? pool : NULL;
+}
+
+static void g_cpool_lock(int64_t which) {
+    GCompilerPool *pool = g_cpool_spmd_pool();
+    if (!pool) return;
+    GPoolMutex *lock = &pool->shared_lock[which & 1];
+#ifndef _WIN32
+    /* Held for less than a microsecond as a rule, and to sleep and wake up
+       takes longer. Windows' locks do this themselves. */
+    for (int tries = 0; tries < 100; tries++) {
+        if (pthread_mutex_trylock(lock) == 0) return;
+        for (int i = 0; i < 8; i++) {
+#if defined(__x86_64__) || defined(__i386__)
+            __builtin_ia32_pause();
+#elif defined(__aarch64__)
+            __asm__ volatile("yield");
+#endif
+        }
+    }
+#endif
+    g_cp_mutex_lock(lock);
+}
+
+static void g_cpool_unlock(int64_t which) {
+    GCompilerPool *pool = g_cpool_spmd_pool();
+    if (pool) g_cp_mutex_unlock(&pool->shared_lock[which & 1]);
+}
+
+static void g_cpool_wait(void) {
+    GCompilerPool *pool = g_cpool_spmd_pool();
+    if (pool) g_cp_cond_wait(&pool->shared_cv, &pool->shared_lock[0]);
+}
+
+static void g_cpool_wake(void) {
+    GCompilerPool *pool = g_cpool_spmd_pool();
+    if (pool) g_cp_cond_broadcast(&pool->shared_cv);
+}
+
+static void g_cpool_fence(void) {
+#if defined(_MSC_VER) && !defined(__clang__)
+    MemoryBarrier();
+#else
+    __atomic_thread_fence(__ATOMIC_RELEASE);
+#endif
+}
+
+/* Free on x64, where loads keep their order. */
+static void g_cpool_read_fence(void) {
+#if defined(_MSC_VER) && !defined(__clang__)
+    MemoryBarrier();
+#else
+    __atomic_thread_fence(__ATOMIC_ACQUIRE);
+#endif
 }
 
 #ifdef __linux__

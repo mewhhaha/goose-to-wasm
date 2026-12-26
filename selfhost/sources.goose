@@ -794,7 +794,7 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
     var w_type_properties: i8[>..] = []; var w_builtin_symbols: i64[>..] = [];
     var w_type_buckets: TypeBucket[>..] = []; var w_type_links: TypeLink[>..] = [];
     var w_type_scan_marks: i64[>..] = []; var w_type_holds: i64[>..] = []; var w_enum_fixed_cache: i8[>..] = [];
-    var w_inline_sites: InlineSite[>..] = []; var w_instantiation_stack: InstantiationSite[>..] = [];
+    var w_inline_sites: InlineSite[>..] = []; var w_function_order: i64[>..] = []; var w_instantiation_stack: InstantiationSite[>..] = [];
     var w_region_profile: i64[>..] = []; var w_idents = IdentPool {};
     var w_extra_slots: i32[>..] = []; var w_extra_direct: i32[>..] = []; var w_extras: NodeExtra[>..] = [];
     var w_token_columns: TokenColumn[>..] = [];
@@ -809,7 +809,7 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
         type_properties: w_type_properties, builtin_symbols: w_builtin_symbols,
         type_buckets: w_type_buckets, type_links: w_type_links,
         type_scan_marks: w_type_scan_marks, type_holds: w_type_holds, enum_fixed_cache: w_enum_fixed_cache,
-        inline_sites: w_inline_sites, instantiation_stack: w_instantiation_stack,
+        inline_sites: w_inline_sites, function_order: w_function_order, instantiation_stack: w_instantiation_stack,
         dump_ir: ctx.p.dump_ir, region_profile: w_region_profile, idents: w_idents,
         cache_probes: w_cache_probes, cache_probe_text: w_cache_probe_text, coro: w_coro,
     };

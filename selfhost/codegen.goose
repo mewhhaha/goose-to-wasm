@@ -107,7 +107,7 @@ struct CgModule {
     region_table_address: i64 = 0, region_meta_address: i64 = 0, host_reserve: i64 = -1, host_reserve_type: i64 = -1,
     start: i64 = -1, allocator: i64 = -1, float_wrap: i64 = -1, resolver: i64 = -1, forward_helper: i64 = -1,
     copy_both_helper: i64 = -1, copy_src_helper: i64 = -1, copy_dst_helper: i64 = -1, resolve_slice_helper: i64 = -1,
-    header_helper: i64 = -1, prefix_helper: i64 = -1, pool_global: i64 = -1,
+    header_helper: i64 = -1, prefix_helper: i64 = -1, pool_global: i64 = -1, unused_types: i64 = 0,
     span_scratch: i64 = -1, pool_state_fn: i64 = -1,
     spans_newnode: i64 = -1, spans_fix: i64 = -1, spans_delete: i64 = -1, spans_insert: i64 = -1,
     spans_near: i64 = -1, spans_release: i64 = -1, spans_alloc: i64 = -1, spans_free: i64 = -1, spans_regrow: i64 = -1,
@@ -5207,12 +5207,18 @@ fn cg_fixed_relative_results(p: Program&, type_id: i64) -> bool {
 }
 let CG_EFFECT_TARGET: i64 = 2305843009213693952;
 fn cg_nonlocal_target(p: Program&, function: i64) -> bool { return function >= 0 && (p.nodes[function].flags & CG_EFFECT_TARGET) != 0; }
+// Its place in the module, because node numbers depend on the number of threads.
+// Zero is the start function's.
+fn cg_effect_number(p: Program&, m: CgModule&, function: i64) -> i64 {
+    if function < 0 { return 0; }
+    return m.functions_by_symbol[p.nodes[function].symbol].first + 1;
+}
 fn cg_effect_frame(p: Program&, m: CgModule&, f: CgBody&, target: i64, node: i64) -> i64 {
     // An effect record: word 0 the previous one, word 1 the function number.
     wb_op(f.code, 0x23, 4); let frame = cg_save(f, wa());
     let found = cg_begin(f, 0x02, 0x40); let again = cg_begin(f, 0x03, 0x40);
     cg_get(f, frame); wa_op(f.code, 0x45); cg_trap_if(p, m, f, node, "nonlocal return target is no longer active");
-    cg_get(f, frame); wa_load(f.code, ww(1)); wa_const(f.code, target + 1); wa_op(f.code, 0x46); cg_branch(p, f, found, true);
+    cg_get(f, frame); wa_load(f.code, ww(1)); wa_const(f.code, cg_effect_number(p, m, target)); wa_op(f.code, 0x46); cg_branch(p, f, found, true);
     cg_get(f, frame); wa_load(f.code, 0); cg_set(f, frame); cg_branch(p, f, again, false); cg_end(f); cg_end(f); return frame;
 }
 recursive fn cg_emit_return(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
@@ -12279,7 +12285,7 @@ fn cg_emit_prelude(p: Program&, m: CgModule&, f: CgBody&) {
     // The effect record: word 0 the previous chain, word 1 the function
     // number, both address-sized; the result mailbox from byte 16 on.
     cg_frame_address(f, f.effect); wb_op(f.code, 0x23, 4); wa_store(f.code, 0);
-    cg_frame_address(f, f.effect); wa_const(f.code, f.function + 1); wa_store(f.code, ww(1));
+    cg_frame_address(f, f.effect); wa_const(f.code, cg_effect_number(p, m, f.function)); wa_store(f.code, ww(1));
     cg_frame_address(f, f.effect); wb_op(f.code, 0x24, 4);
     if f.effect_metadata >= 0 {
         let result_type = cg_result_type(p, f.function);
@@ -14010,6 +14016,76 @@ recursive fn cg_unforwarded_body(p: Program&, function: i64, node: i64) -> bool 
     if !cg_unforwarded_body(p, function, n.left) || !cg_unforwarded_body(p, function, n.right) || !cg_unforwarded_body(p, function, n.third) { return false; }
     var child = n.first; while child >= 0 { if !cg_unforwarded_body(p, function, child) { return false; } child = p.nodes[child].next; }
     return true;
+}
+// The kinds of types that change how a whole module is made.
+let CG_TYPES_GROW: i64 = 1;
+let CG_TYPES_FRAME: i64 = 2;
+let CG_TYPES_ENCODED: i64 = 4;
+let CG_TYPES_BYTES: i64 = 8;
+fn cg_type_of_kinds(p: Program&, id: i64, kinds: i64) -> bool {
+    let t: const Type& = p.types[id];
+    if (kinds & CG_TYPES_GROW) != 0 && t.kind == TY_ARRAY && (t.array_kind == A_GROW || t.array_kind == A_GROWSHRINK) { return true; }
+    if (kinds & CG_TYPES_FRAME) != 0 && cg_frame_owner(p, id) { return true; }
+    if (kinds & CG_TYPES_ENCODED) != 0 {
+        if t.kind == TY_ARRAY && (t.array_kind == A_VAR || t.array_kind == A_LIMITED && t.count < 0) { return true; }
+        if t.kind == TY_REF && t.length_storage >= 0 { return true; }
+        if t.kind == TY_ENUM && (t.flags & F_VARIABLE_MODE) != 0 { return true; }
+    }
+    return (kinds & CG_TYPES_BYTES) != 0 && cg_raw_append_type(p, id);
+}
+struct CgTypeSearch { kinds: i64, seen: bool[>..]&, types: i64[>..]&, nodes: i64[>..]& }
+// Whether a type of these kinds is in this one, at any depth.
+fn cg_search_type(p: Program&, s: CgTypeSearch&, id: i64) -> bool {
+    if id < 0 || s.seen[id] { return false; }
+    s.seen[id] = true; s.types.push(id);
+    while s.types.len > 0 {
+        let at = s.types.pop(); if cg_type_of_kinds(p, at, s.kinds) { return true; }
+        let t: const Type& = p.types[at];
+        if t.element >= 0 && !s.seen[t.element] { s.seen[t.element] = true; s.types.push(t.element); }
+        var field = t.first;
+        while field >= 0 {
+            let inner = p.nodes[field].type_id;
+            if inner >= 0 && !s.seen[inner] { s.seen[inner] = true; s.types.push(inner); }
+            field = p.nodes[field].next;
+        }
+    }
+    return false;
+}
+fn cg_search_body(p: Program&, s: CgTypeSearch&, root: i64) -> bool {
+    if root >= 0 { s.nodes.push(root); }
+    while s.nodes.len > 0 {
+        let node = s.nodes.pop(); let n: const Node& = p.nodes[node];
+        if n.kind == N_FUNCTION && node != root { continue; }
+        if cg_search_type(p, s, n.type_id) || cg_search_type(p, s, node_coerced_type(p, node)) { s.nodes.clear(); return true; }
+        if n.left >= 0 { s.nodes.push(n.left); }
+        if n.right >= 0 { s.nodes.push(n.right); }
+        if n.third >= 0 { s.nodes.push(n.third); }
+        var child = n.first; while child >= 0 { s.nodes.push(child); child = p.nodes[child].next; }
+    }
+    return false;
+}
+// Whether the module's data or code has a type of these kinds. Types that only
+// functions outside the module have don't count: several threads can check
+// functions that no call leads to, so which of those types exist differs.
+fn cg_module_has_types(p: Program&, m: CgModule&, kinds: i64) -> bool {
+    var exists = false;
+    for id in 0..p.types.len { if cg_type_of_kinds(p, id, kinds) { exists = true; break; } }
+    if !exists { return false; }
+    var seen: bool[>..] = []; seen.resize(p.types.len, false); var types: i64[>..] = []; var nodes: i64[>..] = [];
+    let s = CgTypeSearch { kinds: kinds, seen: seen, types: types, nodes: nodes };
+    for symbol in p.symbols {
+        if symbol.type_id < 0 || (symbol.flags & (S_FUNCTION | S_TYPE | S_BUILTIN)) != 0 { continue; }
+        var used = (symbol.flags & S_GLOBAL) != 0;
+        if symbol.owner >= 0 {
+            let owner = p.nodes[symbol.owner].symbol;
+            used = used || owner >= 0 && m.functions_by_symbol[owner].first >= 0 && m.functions[m.functions_by_symbol[owner].first].node == symbol.owner;
+        }
+        if used && cg_search_type(p, s, symbol.type_id) { return true; }
+    }
+    for symbol in m.global_symbols { if cg_search_body(p, s, p.nodes[p.symbols[symbol].node].right) { return true; } }
+    for item in m.functions { if cg_search_body(p, s, item.node) { return true; } }
+    m.unused_types |= kinds;
+    return false;
 }
 fn cg_unforwarded_module(p: Program&, m: CgModule&) -> bool {
     if m.pool_global >= 0 { return false; }
@@ -15958,9 +16034,9 @@ fn cg_find_live(p: Program&) {
         else if (symbol.flags & S_FUNCTION) != 0 && n.symbol == i && (n.flags & F_REACHABLE) != 0 &&
                 (symbol.node == p.entry || (n.flags & (F_EXPORT | F_THREAD)) != 0) { work.push(i); }
     }
-    // A relative type addresses its owner without naming it in the body. Some
-    // kinds keep another ID in this field, which at worst keeps one symbol.
-    for ty in p.types { if ty.pool >= 0 && ty.pool < cg_live.len { work.push(ty.pool); } }
+    // A relative type addresses its owner without naming it in the body. The
+    // struct of an enum's variant has the enum's type there instead.
+    for ty in p.types { if ty.kind != TY_STRUCT && ty.pool >= 0 && ty.pool < cg_live.len { work.push(ty.pool); } }
     var index: i32[>..] = []; index.resize(p.symbols.len, -1);
     var refs: i32[>..] = []; var starts: i32[>..] = []; var counts: i32[>..] = [];
     let recorded = CgUses { index: index, refs: refs, starts: starts, counts: counts };
@@ -16019,6 +16095,37 @@ fn cg_init_static_globals(p: Program&, m: CgModule&) {
     }
 }
 
+// The functions that several threads made come in the program's order, not in that
+// of their nodes. A nested function's nodes were made with those of the function
+// around it: when that was made for a use, or when its body was parsed.
+fn cg_order_functions(p: Program&, functions: i64[>..]&) {
+    let parsed = p.function_order[1];
+    var nested: bool[>..] = []; nested.resize(p.symbols.len, false);
+    for at in 2..p.function_order.len { let made = p.function_order[at]; if (made & 3) == ORDER_NESTED { nested[made >> 2] = true; } }
+    // A function that a const for made has a place of its own.
+    for at in 2..p.function_order.len {
+        let made = p.function_order[at];
+        if (made & 3) == ORDER_COPIED { let symbol = p.nodes[made >> 2].symbol; if symbol >= 0 { nested[symbol] = false; } }
+    }
+    // By symbol: the functions made with it, the last one first.
+    var heads: i32[>..] = []; heads.resize(p.symbols.len, -1); var next: i32[>..] = []; next.resize(functions.len, -1);
+    var ordered: i64[>..] = []; var index = functions.len;
+    for node in functions { if node < parsed { ordered.push(node); } }
+    while index > 0 {
+        index--; let node = functions[index]; if node < parsed { break; }
+        var symbol: i64 = p.nodes[node].symbol;
+        while nested[symbol] { symbol = p.nodes[p.symbols[symbol].owner].symbol; }
+        next[index] = heads[symbol]; heads[symbol] = index as i32;
+    }
+    for at in 2..p.function_order.len + p.symbols.len {
+        // What nothing in the order leads to comes last.
+        var symbol = at - p.function_order.len;
+        if at < p.function_order.len { let made = p.function_order[at]; if (made & 3) == ORDER_NESTED { continue; } symbol = made >> 2; if (made & 3) == ORDER_COPIED { symbol = p.nodes[symbol].symbol; if symbol < 0 { continue; } } }
+        var item: i64 = heads[symbol]; heads[symbol] = -1;
+        while item >= 0 { ordered.push(functions[item]); item = next[item]; }
+    }
+    functions.clear(); functions.append(ordered);
+}
 fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool, mm_known_banks: i64 = -1, mm_known_overflow: bool = false, expect_publications: bool = false) {
     cg_root_layouts(p);
     if p.nodes.len >= 4096 { cg_cache_types(p); }
@@ -16055,6 +16162,7 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool, mm_known_bank
         }
     }
     cg_sort_ids(checked_fns);
+    if p.function_order.len > 0 { cg_order_functions(p, checked_fns); }
     cg_word_views(p, m);
     // A named component (`owner.field` in an index or relative reference
     // type) is that field's place inside its global owner's frame.
@@ -16276,11 +16384,7 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool, mm_known_bank
         if first >= 0 { m.functions[index].heap_flags = m.functions[first].heap_flags; }
     }
     if !m.regions_enabled {
-        for ty in p.types {
-            if ty.kind != TY_ARRAY || ty.array_kind != A_GROW && ty.array_kind != A_GROWSHRINK { continue; }
-            if !cg_unforwarded_module(p, m) { m.resolver = m.start + 1; m.forward_helper = m.start + 2; }
-            break;
-        }
+        if cg_module_has_types(p, m, CG_TYPES_GROW) && !cg_unforwarded_module(p, m) { m.resolver = m.start + 1; m.forward_helper = m.start + 2; }
     }
     if m.pool_global >= 0 { m.pool_global = 5; if m.resolver >= 0 { m.pool_global = 9; } }
     var thunk_base = m.start + 1;
@@ -16305,8 +16409,7 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool, mm_known_bank
     m.omit_publications = m.regions_enabled && !allow_publications && !m.publication_expected;
     if m.regions_enabled && !((p.wasm_outline || cg_sparse_stacks) && m.omit_publications) {
         m.header_helper = thunk_base; thunk_base += 1;
-        var frames = false; for type_id in 0..p.types.len { if cg_frame_owner(p, type_id) { frames = true; } }
-        if frames { m.prefix_helper = thunk_base; thunk_base += 1; }
+        if cg_module_has_types(p, m, CG_TYPES_FRAME) { m.prefix_helper = thunk_base; thunk_base += 1; }
     }
     let allow_sroa_ret = p.optimization >= 2 && !m.nonlocal_returns && m.resolver < 0 && m.prefix_helper < 0;
     for i in 0..m.functions.len {
@@ -16344,8 +16447,10 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool, mm_known_bank
     m.safe_refs = p.optimization >= 2 && cg_safe_refs_module(p, m);
     if p.wasm_outline && m.regions_enabled { m.empty_region = thunk_base; thunk_base++; }
     if p.wasm_outline && m.regions_enabled && m.ordinary_owners && ps.helpers.owner_mutations > 1 {
-        for _t, id in p.types {
-            if cg_raw_append_type(p, id) { m.byte_owner = id; m.append_bytes = thunk_base; thunk_base++; break; }
+        if cg_module_has_types(p, m, CG_TYPES_BYTES) {
+            for _t, id in p.types {
+                if cg_raw_append_type(p, id) { m.byte_owner = id; m.append_bytes = thunk_base; thunk_base++; break; }
+            }
         }
     }
     if p.wasm_outline && p.initial_pages != p.maximum_pages { m.extend_memory = thunk_base; thunk_base++; }
@@ -16935,11 +17040,7 @@ fn cg_ordinary_owner_module(p: Program&, m: CgModule&) -> bool {
     for imp in m.imports {
         if imp.symbol >= 0 && (!p.bundled_host || !cg_bundled_host_import(p, p.symbols[imp.symbol].node) && !cg_scalar_only_import(p, p.symbols[imp.symbol].node)) { return false; }
     }
-    for t in p.types {
-        if t.kind == TY_ARRAY && (t.array_kind == A_VAR || t.array_kind == A_LIMITED && t.count < 0) { return false; }
-        if t.kind == TY_REF && t.length_storage >= 0 { return false; }
-        if t.kind == TY_ENUM && (t.flags & F_VARIABLE_MODE) != 0 { return false; }
-    }
+    if cg_module_has_types(p, m, CG_TYPES_ENCODED) { return false; }
     return cg_no_unsafe_ref_casts(p, m);
 }
 let WASM_FALLBACK: u8 = 0;
@@ -18241,7 +18342,7 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
         if m.host_reserve >= 0 { name_count++; } if m.mm_grown_bytes_fn >= 0 { name_count++; } if m.has_threads { name_count += 2; }
         wb_name(section, "name"); var names: u8[>..] = []; wb_u(names, name_count);
         for item, i in m.imports { wb_u(names, i); if item.host >= 0 { wb_name(names, cg_host_name(item.host)); } else { wb_name(names, external_name(p, p.symbols[item.symbol].node)); } }
-        for item in m.functions { wb_u(names, item.index); wb_name(names, token_text(p, p.nodes[item.node].token)); }
+        for item in m.functions { wb_u(names, item.index); wb_name(names, cg_function_name(p, item.node)); }
         wb_u(names, m.start); wb_name(names, "_start");
         if m.host_reserve >= 0 { wb_u(names, m.host_reserve); wb_name(names, "goose.reserve"); }
         if m.mm_grown_bytes_fn >= 0 { wb_u(names, m.mm_grown_bytes_fn); wb_name(names, "goose.grown_bytes"); }
@@ -18255,6 +18356,20 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
     if p.diagnostics.len > 0 { out.resize(out_mark, 0); }
 }
 
+// The name of a function in the name section. A made function's own name ends in a
+// number that says when it was made, which differs with the number of threads.
+fn cg_function_name(p: Program&, node: i64) -> const u8[:] {
+    let name = token_text(p, p.nodes[node].token);
+    if (p.nodes[node].flags & F_SYNTHETIC) != 0 {
+        if cg_starts_with(name, "__goose_operation") { return "__goose_operation"; }
+        if cg_starts_with(name, "__goose_render") { return "__goose_render"; }
+    }
+    return name;
+}
+fn cg_starts_with(name: const u8[:], start: const u8[:]) -> bool {
+    return name.len >= start.len && same_bytes(name[..start.len], start);
+}
+
 // ============================================================================
 // Persistent CgWatchImage + Bit-Exact Wasm Hot-Splice (WatchSession Fast Path)
 // ============================================================================
@@ -18266,7 +18381,7 @@ struct CgWsMeta {
     region_table_address: i64 = 0, region_meta_address: i64 = 0, host_reserve: i64 = -1, host_reserve_type: i64 = -1,
     start: i64 = -1, allocator: i64 = -1, float_wrap: i64 = -1, resolver: i64 = -1, forward_helper: i64 = -1,
     copy_both_helper: i64 = -1, copy_src_helper: i64 = -1, copy_dst_helper: i64 = -1, resolve_slice_helper: i64 = -1,
-    header_helper: i64 = -1, prefix_helper: i64 = -1, pool_global: i64 = -1,
+    header_helper: i64 = -1, prefix_helper: i64 = -1, pool_global: i64 = -1, unused_types: i64 = 0,
     span_scratch: i64 = -1, pool_state_fn: i64 = -1,
     spans_newnode: i64 = -1, spans_fix: i64 = -1, spans_delete: i64 = -1, spans_insert: i64 = -1,
     spans_near: i64 = -1, spans_release: i64 = -1, spans_alloc: i64 = -1, spans_free: i64 = -1, spans_regrow: i64 = -1,
@@ -18588,7 +18703,7 @@ fn cg_ws_finalize_capture(p: const Program&, m: const CgModule&, store: CgWsModu
     cg_ws_meta.resolver = m.resolver; cg_ws_meta.forward_helper = m.forward_helper;
     cg_ws_meta.copy_both_helper = m.copy_both_helper; cg_ws_meta.copy_src_helper = m.copy_src_helper;
     cg_ws_meta.copy_dst_helper = m.copy_dst_helper; cg_ws_meta.resolve_slice_helper = m.resolve_slice_helper;
-    cg_ws_meta.header_helper = m.header_helper; cg_ws_meta.prefix_helper = m.prefix_helper;
+    cg_ws_meta.header_helper = m.header_helper; cg_ws_meta.prefix_helper = m.prefix_helper; cg_ws_meta.unused_types = m.unused_types;
     cg_ws_meta.pool_global = m.pool_global; cg_ws_meta.span_scratch = m.span_scratch; cg_ws_meta.pool_state_fn = m.pool_state_fn;
     cg_ws_meta.spans_newnode = m.spans_newnode; cg_ws_meta.spans_fix = m.spans_fix; cg_ws_meta.spans_delete = m.spans_delete;
     cg_ws_meta.spans_insert = m.spans_insert; cg_ws_meta.spans_near = m.spans_near; cg_ws_meta.spans_release = m.spans_release;
@@ -19423,6 +19538,13 @@ fn cg_ws_try_splice(p: Program&, store: CgWsModuleStore&, edited_fns: const i32[
         for fn_node in edited_fns {
             if (p.nodes[fn_node].flags & F_REACHABLE) != 0 && !cg_unforwarded_body(p, fn_node, fn_node) { return -1; }
         }
+    }
+
+    // An edited function can be the first with a type that only others had.
+    if cg_ws_meta.unused_types != 0 {
+        var seen: bool[>..] = []; seen.resize(p.types.len, false); var types: i64[>..] = []; var nodes: i64[>..] = [];
+        let s = CgTypeSearch { kinds: cg_ws_meta.unused_types, seen: seen, types: types, nodes: nodes };
+        for fn_node in edited_fns { if (p.nodes[fn_node].flags & F_REACHABLE) != 0 && cg_search_body(p, s, fn_node) { return -1; } }
     }
 
     // Collect edited function indices (ordinary + .elements twin), sorted ascending, plus unreachable-but-checked nodes.

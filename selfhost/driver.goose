@@ -1554,7 +1554,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
     var symbols: Symbol[>..] = []; var diagnostics: Diagnostic[>..] = []; var warnings: Diagnostic[>..] = [];
     var type_properties: i8[>..] = []; var builtin_symbols: i64[>..] = [];
     var type_buckets: TypeBucket[>..] = []; var type_links: TypeLink[>..] = []; var type_scan_marks: i64[>..] = []; var type_holds: i64[>..] = []; var enum_fixed_cache: i8[>..] = [];
-    var inline_sites: InlineSite[>..] = []; var instantiation_stack: InstantiationSite[>..] = []; var region_profile: i64[>..] = [];
+    var inline_sites: InlineSite[>..] = []; var function_order: i64[>..] = []; var instantiation_stack: InstantiationSite[>..] = []; var region_profile: i64[>..] = [];
     var idents = IdentPool {};
     var node_extra_slots: i32[>..] = []; var node_extra_direct: i32[>..] = []; var node_extras: NodeExtra[>..] = [];
     var token_columns: TokenColumn[>..] = [];
@@ -1568,10 +1568,24 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
         token_columns: token_columns, symbols: symbols, diagnostics: diagnostics, warnings: warnings,
         type_properties: type_properties, builtin_symbols: builtin_symbols,
         type_buckets: type_buckets, type_links: type_links, type_scan_marks: type_scan_marks, type_holds: type_holds, enum_fixed_cache: enum_fixed_cache,
-        inline_sites: inline_sites, instantiation_stack: instantiation_stack, region_profile: region_profile, idents: idents,
+        inline_sites: inline_sites, function_order: function_order, instantiation_stack: instantiation_stack, region_profile: region_profile, idents: idents,
         cache_probes: cache_probes, cache_probe_text: cache_probe_text, coro: coro_data,
     };
-    var ws_chk = Checker {};
+    var tables = CheckTables {}; var records = CheckReplay {};
+    var ws_chk = Checker {
+        records: records,
+        scopes: tables.scopes, variable_lookup: tables.variable_lookup, roots: tables.roots, root_nodes: tables.root_nodes,
+        root_symbols: tables.root_symbols, link_scopes: tables.link_scopes, name_hashes: tables.name_hashes,
+        effects: tables.effects, fn_lists: tables.fn_lists, return_roots: tables.return_roots,
+        specializations: tables.specializations, spec_originals: tables.spec_originals, spec_hash_table: tables.spec_hash_table,
+        bindings: tables.bindings, operation_functions: tables.operation_functions, syntax_nodes: tables.syntax_nodes,
+        syntax_lookup: tables.syntax_lookup, reparse_body_tok: tables.reparse_body_tok, reparse_body_node: tables.reparse_body_node,
+        reparse_nodes: tables.reparse_nodes, reparse_extra_slots: tables.reparse_extra_slots,
+        reparse_extra_direct: tables.reparse_extra_direct, reparse_extras: tables.reparse_extras, global_table: tables.global_table,
+        format_symbols: tables.format_symbols, namespace_aliases: tables.namespace_aliases,
+        parameter_default_contexts: tables.parameter_default_contexts,
+        render_cache: tables.render_cache, render_uses: tables.render_uses, render_hooks: tables.render_hooks, literal_uses: tables.literal_uses,
+    };
     var ws = WatchSession {};
     var cg_store = CgWsModuleStore {};
     var dirty_probes: i32[>..] = [];
@@ -2142,7 +2156,12 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                 } else if native_overlap_allowed(p, o, daemon_serve, session_mode) {
                     var sp: i64[>..] = []; var sd: i64[>..] = [];
                     var sf: i64[>..] = []; var pr: i64[>..] = [];
-                    if check_program_types(p, false, sp, sd, sf, pr, true) && p.diagnostics.len == 0 {
+                    var typed = check_program_types(p, false, sp, sd, sf, pr, true);
+                    if p.check_restart {
+                        driver_restart_check(p, paths[source_start..source_end], paths[stdlib_start..stdlib_end]);
+                        typed = check_program_types(p, false, sp, sd, sf, pr, true);
+                    }
+                    if typed && p.diagnostics.len == 0 {
                         let pure = p.coro.decls.len == 0 && life_try_pure_fast_path(p, pr);
                         var ov_started = false;
                         let orig_jobs = p.jobs;
@@ -2177,7 +2196,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                                     nodes: nodes[..], types: types[..], symbols: symbols[..],
                                     type_properties: type_properties[..], builtin_symbols: builtin_symbols[..],
                                     node_extra_slots: node_extra_slots[..], node_extra_direct: node_extra_direct[..],
-                                    node_extras: node_extras[..], inline_sites: inline_sites[..],
+                                    node_extras: node_extras[..], inline_sites: inline_sites[..], function_order: function_order[..],
                                 };
                                 ov_started = gp_overlap_start(ov_ctx, native_ov_out);
                             }
@@ -2224,6 +2243,16 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                         }
                     }
                 } else {
+                    check_program(p);
+                    if p.check_restart {
+                        driver_restart_check(p, paths[source_start..source_end], paths[stdlib_start..stdlib_end]);
+                        check_program(p);
+                    }
+                }
+                if p.diagnostics.len > 0 && p.function_order.len > 0 {
+                    // One thread reports errors in the program's order.
+                    p.check_restart = true;
+                    driver_restart_check(p, paths[source_start..source_end], paths[stdlib_start..stdlib_end]);
                     check_program(p);
                 }
                 let checked = clock_ns();
@@ -2508,7 +2537,7 @@ struct NativeOverlapCtx {
     nodes: const Node[:], types: const Type[:], symbols: const Symbol[:],
     type_properties: const i8[:], builtin_symbols: const i64[:],
     node_extra_slots: const i32[:], node_extra_direct: const i32[:],
-    node_extras: const NodeExtra[:], inline_sites: const InlineSite[:],
+    node_extras: const NodeExtra[:], inline_sites: const InlineSite[:], function_order: const i64[:],
 }
 struct NativeOverlapOut {
     valid: bool = false,
@@ -2519,6 +2548,13 @@ struct NativeOverlapOut {
     backend_ns: i64 = 0,
     wasm_len: i64 = 0,
     separate_stacks: i64 = 0,  // for the main thread to warn about
+}
+// Several threads met an error, or something that they can't check. Start
+// again with the sources: one thread checks them, and reports what is wrong.
+fn driver_restart_check(p: Program&, source: const u8[:], stdlib: const u8[:]) {
+    var profile: i64[>..] = []; profile.append(p.region_profile);
+    ws_program_clear(p); initialize_types(p);
+    p.region_profile.append(profile); load_sources(p, source, stdlib, false);
 }
 
 fn native_overlap_allowed(p: const Program&, o: const DriverOptions&, daemon_serve: bool, session_mode: bool) -> bool {
@@ -2558,6 +2594,7 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
     var node_extra_slots: i32[>..] = [];
     var node_extra_direct: i32[>..] = [];
     var node_extras: NodeExtra[>..] = [];
+    var function_order: i64[>..] = []; if ctx.function_order.len > 0 { function_order.append(ctx.function_order); }
     var inline_sites: InlineSite[>..] = []; if ctx.inline_sites.len > 0 { inline_sites.append(ctx.inline_sites); }
     var messages: u8[>..] = [];
     var type_buckets: TypeBucket[>..] = []; var type_links: TypeLink[>..] = [];
@@ -2577,7 +2614,7 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
         diagnostics: diagnostics, warnings: warnings, type_properties: type_properties, builtin_symbols: builtin_symbols,
         type_buckets: type_buckets, type_links: type_links, type_scan_marks: type_scan_marks,
         type_holds: type_holds, enum_fixed_cache: enum_fixed_cache,
-        inline_sites: inline_sites, instantiation_stack: instantiation_stack, region_profile: region_profile,
+        inline_sites: inline_sites, function_order: function_order, instantiation_stack: instantiation_stack, region_profile: region_profile,
         idents: idents, cache_probes: cache_probes, cache_probe_text: cache_probe_text, coro: coro_data,
     };
     wp.jobs = jobs;
@@ -2673,6 +2710,7 @@ fn driver_emit_cloned_opt(p: Program&, o: const DriverOptions&, output: u8[>..]&
     var node_extras: NodeExtra[>..] = []; node_extras.append(p.node_extras);
     var token_columns: TokenColumn[>..] = []; token_columns.append(p.token_columns);
     var inline_sites: InlineSite[>..] = []; inline_sites.append(p.inline_sites);
+    var function_order: i64[>..] = []; function_order.append(p.function_order);
     var region_profile: i64[>..] = []; region_profile.append(p.region_profile);
     var diagnostics: Diagnostic[>..] = []; var warnings: Diagnostic[>..] = [];
     var instantiation_stack: InstantiationSite[>..] = [];
@@ -2688,7 +2726,7 @@ fn driver_emit_cloned_opt(p: Program&, o: const DriverOptions&, output: u8[>..]&
         diagnostics: diagnostics, warnings: warnings, type_properties: type_properties, builtin_symbols: builtin_symbols,
         type_buckets: type_buckets, type_links: type_links, type_scan_marks: type_scan_marks,
         type_holds: type_holds, enum_fixed_cache: enum_fixed_cache,
-        inline_sites: inline_sites, instantiation_stack: instantiation_stack, region_profile: region_profile,
+        inline_sites: inline_sites, function_order: function_order, instantiation_stack: instantiation_stack, region_profile: region_profile,
         idents: idents, cache_probes: cache_probes, cache_probe_text: cache_probe_text, coro: coro_data,
     };
     wp.entry = p.entry; wp.first_decl_source = p.first_decl_source;
