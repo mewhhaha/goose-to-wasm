@@ -157,6 +157,8 @@ struct CgSequence {
     kind: i64, node: i64, parent: i64 = -1, saved: i64 = -1, index: i64 = -1, pointer: i64 = -1, address: bool = false,
 }
 struct CgSlot { frame_offset: i64 = -1, spill_offset: i64 = -1, local: i32 = -1, incoming: i32 = -1, symbol: i32 = -1, sroa_count: i32 = 0, sroa_alias: i32 = -1, value: bool = false, address_used: bool = false }
+// A block's result that one variable holds at every exit, and the block's result slot.
+struct CgNamedResult { node: i64 = -1, symbol: i64 = -1, slot: i64 = -1 }
 struct CgFrameAddress { local: i64, offset: i64 }
 struct CgHoist {
     sym: i32 = -1, field: i32 = -1, ptr_local: i32 = -1, len_local: i32 = -1,
@@ -198,7 +200,7 @@ struct CgBody {
     region_live: i64 = 0, region_peak: i64 = 0, acquisitions: i64 = 0, publishes: bool = false, region_mark: i64 = -1, publication_mark: i64 = -1,
     frame: i64 = -1, frame_bytes: i64 = 0, frame_used: bool = false, effect: i64 = 0, effect_metadata: i64 = -1, done: i64 = -1,
     direct_return: bool = false, direct_node: i64 = -1, direct_dest: i64 = -1,
-    sroa_return: i64 = 0, sroa_call_node: i64 = -1, sroa_call_base: i64 = -1, sroa_control_node: i64 = -1, sroa_control_base: i64 = -1, sroa_controls: i64[16] = [-1; 16], sroa_control_count: i64 = 0, has_sroa: bool = false,
+    sroa_return: i64 = 0, sroa_call_node: i64 = -1, sroa_call_base: i64 = -1, sroa_control_node: i64 = -1, sroa_control_base: i64 = -1, sroa_controls: i64[16] = [-1; 16], sroa_control_count: i64 = 0, named: CgNamedResult = CgNamedResult {}, has_sroa: bool = false,
     // diagnostic_line: a helper's line parameter. at: a located function's
     // caller's line, the host's abort taking a line.
     diagnostic_line: i64 = -1, at: i64 = -1, heap_mark: i64 = -1, forward_mark: i64 = -1, scratch: bool = false, elements: bool = false, raw_node: i64 = -1, active_node: i64 = -1, active_destination: i64 = -1,
@@ -4125,7 +4127,7 @@ recursive fn cg_emit_into_sroa(p: Program&, m: CgModule&, f: CgBody&, node: i64,
         f.sroa_call_node = saved_cn; f.sroa_call_base = saved_cb;
         return;
     }
-    if cg_sparse_stacks && p.optimization >= 2 && n.type_id == id && f.coro_inst < 0 && (n.kind == N_BLOCK || n.kind == N_IF && n.third >= 0) &&
+    if p.optimization >= 2 && n.type_id == id && f.coro_inst < 0 && (n.kind == N_BLOCK || n.kind == N_IF && n.third >= 0) &&
        !cg_diverges(p, node) && cg_emit_type(p, node) == id && !cg_raw_value(f, node) && f.active_node != node && cg_receiving(f, -2 - node, 0) < 0 && f.sroa_control_count < 16 {
         // Each arm writes the fields themselves. Deferred code can still read a
         // variable that is being assigned, so that gets its fields at the end.
@@ -4146,6 +4148,7 @@ recursive fn cg_emit_into_sroa(p: Program&, m: CgModule&, f: CgBody&, node: i64,
         cg_sroa_load_from_addr(p, f, id, addr, base_local);
     }
 }
+// Whether a result goes to the fields' locals from `slot`, or to the address in it.
 fn cg_sroa_control(f: CgBody&, slot: i64) -> bool {
     if slot < 0 { return false; }
     for k in 0..f.sroa_control_count { if f.sroa_controls[k] == slot { return true; } }
@@ -4227,6 +4230,7 @@ recursive fn cg_emit_into_dest(p: Program&, m: CgModule&, f: CgBody&, node: i64,
             cg_record_fields(p, m, f, id, dest, node, -1, false, unforwarded); return;
         }
         if (n.kind == N_ARRAY || n.kind == N_FILL) && n.type_id == id && cg_try_const_array_copy(p, m, f, node, id, dest) { return; }
+        if unforwarded && cg_full_array_literal(p, node, id) { cg_array_in_place(p, m, f, node, id, dest); return; }
         if n.kind == N_CALL && n.type_id == id && (n.flags & F_DISPATCH) == 0 && f.active_node != node && cg_receiving(f, -2 - node, 0) < 0 {
             var direct = false;
             if n.symbol < 0 {
@@ -4246,6 +4250,19 @@ recursive fn cg_emit_into_dest(p: Program&, m: CgModule&, f: CgBody&, node: i64,
                 return;
             }
         }
+    }
+    if unforwarded && p.optimization >= 2 && n.type_id == id && cg_plain_fixed_aggregate(p, id) && f.coro_inst < 0 && m.resolver < 0 &&
+       (n.kind == N_BLOCK || n.kind == N_IF && n.third >= 0) && !cg_diverges(p, node) && cg_emit_type(p, node) == id && !cg_raw_value(f, node) &&
+       f.active_node != node && cg_receiving(f, -2 - node, 0) < 0 && f.sroa_control_count < 16 {
+        // Each arm, and each return of an inlined function, writes the result there itself.
+        let saved_node = f.sroa_control_node; let saved_base = f.sroa_control_base;
+        f.sroa_control_node = node; f.sroa_control_base = dest;
+        f.sroa_controls[f.sroa_control_count] = dest; f.sroa_control_count += 1;
+        cg_expr_body(p, m, f, node, id);
+        f.sroa_control_count -= 1;
+        if f.sroa_control_node == node { let src = cg_save(f, wa()); cg_copy_ex(p, m, f, id, dest, src, node, false, true); }
+        f.sroa_control_node = saved_node; f.sroa_control_base = saved_base;
+        return;
     }
     if cg_aggregate(p, id) && cg_lifts(p, m, f, id, node) { cg_store_new(p, m, f, id, dest, 0, node, node); return; }
     cg_to(p, m, f, node, id);
@@ -4718,6 +4735,31 @@ recursive fn cg_call(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     if result_count > 1 { f.work.resize(variant_plans); }
     if result_count == 1 && type_id != res0 && !cg_diverges(p, node) { cg_convert(p, m, f, res0, type_id, node); }
 }
+// Whether a literal gives every element of a fixed array of plain values. Then
+// nothing has to be cleared first.
+fn cg_full_array_literal(p: Program&, node: i64, id: i64) -> bool {
+    let n: const Node& = p.nodes[node]; let t: const Type& = p.types[id];
+    if n.kind != N_ARRAY || n.type_id != id || n.right >= 0 || n.third >= 0 || t.kind != TY_ARRAY || t.array_kind != A_FIXED ||
+       !cg_plain_fixed_aggregate(p, id) || cg_encoded_scalar(p, t.element) || cg_has_relative(p, t.element) ||
+       cg_size(p, id) != t.count * cg_size(p, t.element) { return false; }
+    var count: i64 = 0; var child = n.first;
+    while child >= 0 { count += 1; child = p.nodes[child].next; }
+    return count == t.count;
+}
+// Writes such a literal to storage that nothing in it can read.
+recursive fn cg_array_in_place(p: Program&, m: CgModule&, f: CgBody&, node: i64, id: i64, destination: i64) {
+    let element = p.types[id].element; let size = cg_size(p, element); let nested = cg_plain_fixed_aggregate(p, element);
+    var child: i64 = p.nodes[node].first; var offset: i64 = 0;
+    while child >= 0 {
+        if nested {
+            var address = destination;
+            if offset != 0 { cg_get(f, destination); wa_add(f.code, offset); address = cg_save(f, wa()); }
+            cg_emit_into_dest(p, m, f, child, element, address, true);
+        } else { cg_store_new(p, m, f, element, destination, offset, child, child); }
+        if cg_diverges(p, child) { return; }
+        child = p.nodes[child].next; offset += size;
+    }
+}
 recursive fn cg_array_literal(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     let n: const Node& = p.nodes[node]; let id = n.type_id; let element = p.types[id].element;
     if cg_type_kind(p, id) == TY_SLICE && n.first < 0 && n.right < 0 && n.third < 0 { cg_zero(f.code, ws()); return; }
@@ -4729,6 +4771,7 @@ recursive fn cg_array_literal(p: Program&, m: CgModule&, f: CgBody&, node: i64) 
     }
     let destination = cg_temporary(p, f, id);
     if cg_try_const_array_copy(p, m, f, node, id, destination) { cg_get(f, destination); return; }
+    if cg_full_array_literal(p, node, id) { cg_array_in_place(p, m, f, node, id, destination); cg_get(f, destination); return; }
     if !cg_owner(p, id) && !cg_encoded_scalar(p, element) && cg_has_relative(p, element) {
         cg_literal_at(p, m, f, node, id, destination); cg_get(f, destination); return;
     }
@@ -5151,7 +5194,10 @@ recursive fn cg_set_values(p: Program&, m: CgModule&, f: CgBody&, first: i64, ty
             item = p.nodes[item].next; ordinal += 1; continue;
         }
         if count == 1 && p.nodes[item].next < 0 && cg_sroa_control(f, first_slot) {
-            cg_emit_into_sroa(p, m, f, item, id, first_slot, cg_sroa_struct(p, id), true);
+            let fields = cg_sroa_struct(p, id);
+            if fields > 0 { cg_emit_into_sroa(p, m, f, item, id, first_slot, fields, true); }
+            // A variable in the result's place is already there.
+            else if !cg_is_named_result(f, item, first_slot) { cg_emit_into_dest(p, m, f, item, id, first_slot, true); }
             return;
         }
         if f.direct_return && count == 1 && f.results.len > 0 && first_slot == f.results[0] && p.nodes[item].next < 0 {
@@ -5178,7 +5224,10 @@ recursive fn cg_set_values(p: Program&, m: CgModule&, f: CgBody&, first: i64, ty
         if cg_diverges(p, item) { return; }
         // Every aggregate channel owns its value, including the last one.
         // Views of an inline call or a control construct consume this copy.
-        if cg_aggregate(p, id) {
+        // A literal is a new value already, and nothing changes a named result.
+        let owned = (p.nodes[item].kind == N_RECORD || p.nodes[item].kind == N_ARRAY || cg_is_named_result(f, item, first_slot)) &&
+            p.nodes[item].type_id == id && cg_plain_fixed_aggregate(p, id);
+        if cg_aggregate(p, id) && !owned {
             let source = cg_save(f, wa()); let snapshot = cg_temporary(p, f, id);
             if cg_named_owner(p, f, item, id) {
                 cg_get(f, snapshot); cg_get(f, source); wa_const(f.code, cg_size(p, id)); cg_mm_copy(f.code);
@@ -5585,7 +5634,11 @@ recursive fn cg_assign(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
             cg_get(f, effect); wb_op(f.code, 0x24, 2); cg_branch(p, f, f.done, false); cg_end(f);
         }
         f.abandons.pop();
-    } else { cg_to(p, m, f, n.right, id); }
+    } else {
+        let outer = f.named;
+        if n.integer == T_ASSIGN && !value { f.named = CgNamedResult { node: n.right, symbol: cg_named_result(p, f, n.right, id) }; }
+        cg_to(p, m, f, n.right, id); f.named = outer;
+    }
     if p.types[id].storage == 1 { cg_body_fail(p, f, node, "wasm: encoded element replacement requires a size-preserving image edit"); return; }
     if value { cg_sroa_field_store(p, f, id, value_local); }
     else if stacked {
@@ -6196,7 +6249,11 @@ recursive fn cg_plain_declaration(p: Program&, m: CgModule&, f: CgBody&, node: i
     else if (p.symbols[symbol].flags & S_GLOBAL) != 0 && cg_try_global_byte_fill(p, f, n.right, n.type_id, address) {}
     else if cg_try_const_array_copy(p, m, f, n.right, n.type_id, address) {}
     else if (p.symbols[symbol].flags & S_GLOBAL) == 0 && cg_plain_fixed_aggregate(p, n.type_id) {
-        cg_emit_into_dest(p, m, f, n.right, n.type_id, address, true);
+        let named = cg_named_result(p, f, n.right, n.type_id); let outer = f.named;
+        if named >= 0 && f.slots[sl_idx].frame_offset != -1 {
+            f.slots[cg_slot_at(f, named)].frame_offset = cg_slot_frame_offset(p, f, symbol); f.named = CgNamedResult { node: n.right, symbol: named };
+        }
+        cg_emit_into_dest(p, m, f, n.right, n.type_id, address, true); f.named = outer;
     } else {
         cg_to(p, m, f, n.right, n.type_id); cg_write_value_ex(p, m, f, n.type_id, address, node, false);
     }
@@ -6277,6 +6334,38 @@ recursive fn cg_any_leaves_early(nodes: const Node[:], list: i64, target: i64, b
     var at = list;
     while at >= 0 { if cg_leaves_early(nodes, at, target, budget) { return true; } at = nodes[at].next; }
     return false;
+}
+// The variable of an inlined body that every exit returns, or -1. It then can be
+// the place of the result itself. Deferred code could still change it, and the
+// walk stops at a fixed number of nodes like the one above.
+fn cg_named_result(p: Program&, f: CgBody&, node: i64, id: i64) -> i64 {
+    if node < 0 || p.optimization < 2 || f.coro_inst >= 0 { return -1; }
+    let n: const Node& = p.nodes[node];
+    if n.kind != N_BLOCK || n.type_id != id || n.first < 0 || n.right >= 0 || !cg_plain_fixed_aggregate(p, id) { return -1; }
+    var symbol = -1; var last: i64 = n.first; while p.nodes[last].next >= 0 { last = p.nodes[last].next; }
+    if !cg_diverges(p, last) { if p.nodes[last].kind != N_NAME { return -1; } symbol = p.nodes[last].symbol; }
+    var budget = 256;
+    if !cg_one_result(p.nodes[..], n.first, node, symbol, budget) || symbol < 0 { return -1; }
+    let s: const Symbol& = p.symbols[symbol]; let slot: const CgSlot& = f.slots[cg_slot_at(f, symbol)];
+    // An offset of -2 is one that nothing used yet: the variable starts inside.
+    if (s.flags & S_GLOBAL) != 0 || s.type_id != id || s.node < 0 || p.nodes[s.node].kind != N_VARIABLE || (p.nodes[s.node].flags & F_INLINED_PARAM) != 0 ||
+       slot.frame_offset != -2 || slot.value || slot.sroa_count > 0 || slot.incoming >= 0 || slot.sroa_alias >= 0 { return -1; }
+    return symbol;
+}
+recursive fn cg_one_result(nodes: const Node[:], list: i64, target: i64, symbol: i64&, budget: i64&) -> bool {
+    var at = list;
+    while at >= 0 {
+        budget -= 1; if budget < 0 { return false; }
+        let n: const Node& = nodes[at];
+        if n.kind == N_DEFER || n.kind == N_YIELD || n.kind == N_FUNCTION || n.kind == N_FUNCTION_VALUE { return false; }
+        if n.kind == N_BREAK && n.symbol == target {
+            if n.left < 0 || nodes[n.left].next >= 0 || nodes[n.left].kind != N_NAME || symbol >= 0 && nodes[n.left].symbol != symbol { return false; }
+            symbol = nodes[n.left].symbol;
+        } else if !cg_one_result(nodes, n.first, target, symbol, budget) || !cg_one_result(nodes, n.left, target, symbol, budget) ||
+                  !cg_one_result(nodes, n.right, target, symbol, budget) || !cg_one_result(nodes, n.third, target, symbol, budget) { return false; }
+        at = n.next;
+    }
+    return true;
 }
 // Whether a node always leaves the target. A block around a folded `if` can lack
 // F_DIVERGES, and the blocks around that one then also clean up at their ends.
@@ -6780,7 +6869,15 @@ recursive fn cg_control_slots_tuple(p: Program&, f: CgBody&, id: i64, node: i64)
     }
     return first;
 }
+fn cg_is_named_result(f: CgBody&, item: i64, slot: i64) -> bool {
+    return f.named.symbol >= 0 && f.nodes[item].kind == N_NAME && f.nodes[item].symbol == f.named.symbol && slot == f.named.slot;
+}
 fn cg_control_slots(p: Program&, f: CgBody&, id: i64, node: i64) -> i64 {
+    let slot = cg_new_control_slots(p, f, id, node);
+    if f.named.node == node { f.named.slot = slot; }
+    return slot;
+}
+fn cg_new_control_slots(p: Program&, f: CgBody&, id: i64, node: i64) -> i64 {
     let kind = cg_type_kind(p, id);
     if kind == TY_VOID { return -1; }
     if kind == TY_TUPLE { return cg_control_slots_tuple(p, f, id, node); }

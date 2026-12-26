@@ -404,6 +404,67 @@ fn main() {
 """
         self.check_matches_native(source, "5 20 10 11 70 4 4 212078\n")
 
+    def test_results_in_place(self):
+        source = """struct Big { v: u64[20], n: i64 }
+var log: i64 = 0;
+fn filled(k: u64) -> Big {
+    var b = Big { v: [k; 20], n: 1 };
+    b.v[3] = k + 1;
+    return b;
+}
+// Every exit returns one variable, which is read while it is assigned again.
+fn twice(k: u64) -> Big {
+    let base = filled(k);
+    var a = if k > 1 { base } else { filled(9) };
+    let c = if base.n > 1 { a } else { a };
+    a.v[0] = 77;
+    a = c;
+    if k == 3 { return a; }
+    a.n = 5;
+    return a;
+}
+fn deferred(k: u64) -> Big {
+    var b = filled(k);
+    defer { b.v[3] = 1000; log += 1; }
+    if k > 2 { b.n = 7; return b; }
+    return b;
+}
+fn swapped(a: const u64[5]&) -> u64[5] {
+    return [a[4], a[3], a[2], a[1], a[0] + 1];
+}
+fn main() {
+    var total: u64 = 0;
+    var m = filled(1);
+    for i in 1..5 {
+        let q = twice(i as! u64);
+        m = deferred(m.v[3]);
+        total += q.v[0] + q.v[3] * 10 + m.v[3] * 100;
+        if q.n == 5 { total += 10000; }
+    }
+    var s: u64[5] = [1, 2, 3, 4, total];
+    s = swapped(s);
+    s = [s[4], s[0], s[1], s[2], s[3]];
+    print(total, " ", m.v[2], " ", m.v[3], " ", m.n, " ", log);
+    print(s[0], " ", s[1], " ", s[2], " ", s[3], " ", s[4]);
+}
+"""
+        self.check_matches_native(source, "32038 5 6 7 4\n2 32038 4 3 2\n")
+
+    def test_array_literals_need_no_clearing(self):
+        source = """struct Limbs { v: u64[9] }
+fn next(a: const Limbs&, k: u64) -> Limbs {
+    let t: u64[9] = [a.v[8] ^ k, a.v[0] + k, a.v[1] * 3, a.v[2] + 1, a.v[3], a.v[4], a.v[5] - k, a.v[6], a.v[7]];
+    return Limbs { v: t };
+}
+fn main() {
+    var a = Limbs { v: [1, 2, 3, 4, 5, 6, 7, 8, 9] };
+    for i in 9 { a = next(a, i as! u64); }
+    for x in a.v { print(x); }
+}
+"""
+        for extra, name in [((), "prog32.wasm"), (("--wasm-memory64",), "prog64.wasm")]:
+            code = self.emit_wasm(source, *extra, name=name).read_bytes()
+            self.assertNotIn(b"\xfc\x0b\x00", code, "memory.fill")
 
 if __name__ == "__main__":
     unittest.main()
