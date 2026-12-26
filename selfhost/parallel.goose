@@ -23,6 +23,15 @@ fn gp_spmd_claim(total: i64) -> i64 {
 
 fn gp_overlap_wait_copied() {}
 
+// The threads of an SPMD stage take turns at what they share. Lock 1 is for long
+// work and is taken before lock 0. A wait gives up lock 0 until another thread wakes all.
+fn gp_pool_lock(which: i64) {}
+fn gp_pool_unlock(which: i64) {}
+fn gp_pool_wait() {}
+fn gp_pool_wake() {}
+// What this thread wrote is visible to the others before what it writes next.
+fn gp_pool_fence() {}
+
 fn gp_file_size(path: const u8[:]) -> i64 {
     return 0;
 }

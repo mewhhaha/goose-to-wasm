@@ -5,6 +5,27 @@ import checker_operations;
 // evaluation order, places, and the same default aggregate spelling.
 struct RenderKey {
     type_id: i64, parameter_type: i64, quoted: bool, variant: bool, helper: i64,
+    // The first and the last of the helpers that this one calls.
+    uses: i64 = -1, last_use: i64 = -1,
+}
+// The helpers that a helper calls, in the order in which it asked for them.
+struct RenderUse { key: i64, next: i64 = -1 }
+// A helper by its place in the cache. The caller, if any, is another helper.
+recursive fn render_helper(p: Program&, cache: RenderKey[>..]&, uses: RenderUse[>..]&, hooks: const i64[:], caller: i64,
+                           type_id: i64, parameter_type: i64, quoted: bool = false, variant: bool = false) -> i64 {
+    var at = 0;
+    while at < cache.len {
+        let key = cache[at]; if key.type_id == type_id && key.parameter_type == parameter_type && key.quoted == quoted && key.variant == variant { break; }
+        at++;
+    }
+    let known = at < cache.len;
+    if caller >= 0 {
+        let use = uses.len; uses.push(RenderUse { key: at });
+        if cache[caller].last_use >= 0 { uses[cache[caller].last_use].next = use; } else { cache[caller].uses = use; }
+        cache[caller].last_use = use;
+    }
+    if !known { render_function(p, cache, uses, hooks, type_id, parameter_type, quoted, variant); }
+    return at;
 }
 
 fn render_reference(p: Program&, type_id: i64, flags: i64 = 0) -> i64 {
@@ -20,14 +41,13 @@ fn render_output_type(p: Program&) -> i64 {
         if t.kind == TY_ARRAY && t.element == TYPE_U8 && t.array_kind == A_GROW && t.flags == 0 { array = id; break; }
         id = p.type_links[id].next;
     }
-    if array < 0 { array = add_type(p, Type { size: 24, count: -1, align: 4, element: TYPE_U8 as i32, kind: TY_ARRAY as u8, array_kind: A_GROW as u8 }); }
+    if array < 0 { array = add_type(p, Type { size: p.control_bytes, count: -1, align: p.control_align as i32, element: TYPE_U8 as i32, kind: TY_ARRAY as u8, array_kind: A_GROW as u8 }); }
     return render_reference(p, array);
 }
 fn render_literal(p: Program&, at: i64, text: const u8[:]) -> i64 {
     if p.dump_ir { remember_token_column(p, at); }
-    var token = p.tokens[at]; token.kind = T_STRLIT as u8; token.start = p.text.len as i32;
-    p.text.append(text); token.end = p.text.len as i32; token.text_start = token.start; token.text_len = text.len as i32;
-    let id = p.tokens.len; p.tokens.push(token); return new_node(p, N_STRING, id);
+    var token = p.tokens[at]; token.kind = T_STRLIT as u8;
+    return new_node(p, N_STRING, add_text_token(p, token, text, true));
 }
 fn render_call(p: Program&, body: i64, callee: i64, out: i64, value: i64, raw: bool = false, symbol: i64 = -1) {
     let call = new_node(p, N_CALL, callee); p.nodes[call].left = operation_ident(p, callee) as i32;
@@ -169,35 +189,32 @@ fn render_empty_enum(p: Program&, body: i64, out: i64, value: i64, type_id: i64,
     render_raw(p, body, out, match_node, token);
 }
 
-recursive fn render_function(p: Program&, cache: RenderKey[>..]&, hooks: const i64[:],
-                             type_id: i64, parameter_type: i64, quoted: bool = false, variant: bool = false) -> i64 {
-    for key in cache {
-        if key.type_id == type_id && key.parameter_type == parameter_type && key.quoted == quoted && key.variant == variant { return key.helper; }
-    }
+recursive fn render_function(p: Program&, cache: RenderKey[>..]&, uses: RenderUse[>..]&, hooks: const i64[:],
+                             type_id: i64, parameter_type: i64, quoted: bool, variant: bool) {
     let t = p.types[type_id]; var token = t.name_token;
     if token < 0 && t.declaration >= 0 { token = p.nodes[t.declaration].token; }
     if token < 0 { token = 0; }
     let name = operation_name(p, token, "__goose_render"); let out = operation_name(p, token, "__goose_render_out");
     let value = operation_name(p, token, "__goose_render_value");
     let function_node = new_node(p, N_FUNCTION, name); p.nodes[function_node].flags = F_SYNTHETIC | F_RECURSIVE;
-    cache.push(RenderKey { type_id: type_id, parameter_type: parameter_type, quoted: quoted, variant: variant, helper: function_node });
+    let caller = cache.len; cache.push(RenderKey { type_id: type_id, parameter_type: parameter_type, quoted: quoted, variant: variant, helper: function_node });
     let destination = new_node(p, N_PARAM, out); p.nodes[destination].type_id = render_output_type(p) as i32; append_child(p, function_node, destination);
     let source = new_node(p, N_PARAM, value); p.nodes[source].type_id = parameter_type as i32; append_child(p, function_node, source);
     p.nodes[function_node].left = operation_type(p, TYPE_VOID, token) as i32;
     let body = new_node(p, N_BLOCK, token); p.nodes[function_node].right = body as i32;
     if !variant && type_id < hooks.len && hooks[type_id] >= 0 {
-        let symbol = hooks[type_id]; render_call(p, body, p.symbols[symbol].name_token, out, operation_ident(p, value), false, symbol); return function_node;
+        let symbol = hooks[type_id]; render_call(p, body, p.symbols[symbol].name_token, out, operation_ident(p, value), false, symbol); return;
     }
     p.nodes[function_node].flags |= F_FORMAT_RAW;
     var const_flags = (p.types[parameter_type].flags | t.flags) & TF_CONST;
     if t.kind == TY_REF {
-        if t.element == TYPE_VOID { render_text(p, body, out, "null", token); return function_node; }
+        if t.element == TYPE_VOID { render_text(p, body, out, "null", token); return; }
         var element_type: i64 = t.element;
         if (t.flags & TF_CONST) != 0 && p.types[element_type].kind == TY_SLICE && (p.types[element_type].flags & TF_CONST) == 0 {
             var qualified = p.types[element_type]; qualified.flags |= TF_CONST; element_type = intern_type(p, qualified);
         }
         let child_type = render_reference(p, element_type, const_flags);
-        let child = render_function(p, cache, hooks, element_type, child_type, quoted);
+        let called = render_helper(p, cache, uses, hooks, caller, element_type, child_type, quoted); let child = cache[called].helper;
         if (t.flags & TF_OPTIONAL) == 0 { render_call(p, body, p.nodes[child].token, out, operation_ident(p, value)); }
         else {
             let branch = new_node(p, N_IF, token); let null_node = new_node(p, N_NULL, token);
@@ -221,7 +238,7 @@ recursive fn render_function(p: Program&, cache: RenderKey[>..]&, hooks: const i
         let element = p.types[t.element];
         if element.kind == TY_INT && element.count == 8 && (element.flags & TF_UNSIGNED) != 0 {
             if quoted { render_escape(p, body, out, sequence, token); } else { render_raw(p, body, out, operation_ident(p, sequence), token); }
-            return function_node;
+            return;
         }
         render_text(p, body, out, "[", token);
         let index = operation_name(p, token, "__goose_render_index"); let item = operation_name(p, token, "__goose_render_item");
@@ -233,19 +250,19 @@ recursive fn render_function(p: Program&, cache: RenderKey[>..]&, hooks: const i
         let separator = new_node(p, N_IF, token);
         p.nodes[separator].left = operation_binary(p, T_NEQ, operation_ident(p, index), operation_integer(p, 0, token), token) as i32;
         let separated = new_node(p, N_BLOCK, token); p.nodes[separator].right = separated as i32; append_child(p, loop_body, separator); render_text(p, separated, out, ", ", token);
-        let child = render_function(p, cache, hooks, t.element, render_reference(p, t.element, const_flags), true);
+        let called = render_helper(p, cache, uses, hooks, caller, t.element, render_reference(p, t.element, const_flags), true); let child = cache[called].helper;
         render_call(p, loop_body, p.nodes[child].token, out, operation_ident(p, item)); render_text(p, body, out, "]", token);
     } else if t.kind == TY_STRUCT {
         let empty = t.first < 0; var field = t.first;
         if t.pool >= 0 && p.nodes[t.declaration].kind == N_VARIANT { render_variant_label(p, body, out, type_id, token, empty); }
         else { render_label(p, body, out, type_id, token); }
-        if empty && t.pool >= 0 { return function_node; }
+        if empty && t.pool >= 0 { return; }
         render_text(p, body, out, " { ", token); field = t.first; var separator = false;
         while field >= 0 {
             let f = p.nodes[field];
             if (f.flags & (F_PAD | F_HIDDEN)) == 0 {
                 if separator { render_text(p, body, out, ", ", token); } separator = true;
-                let child = render_function(p, cache, hooks, f.type_id, render_reference(p, f.type_id, const_flags), true);
+                let called = render_helper(p, cache, uses, hooks, caller, f.type_id, render_reference(p, f.type_id, const_flags), true); let child = cache[called].helper;
                 render_call(p, body, p.nodes[child].token, out, operation_member(p, value, f.token));
             }
             field = f.next;
@@ -254,7 +271,7 @@ recursive fn render_function(p: Program&, cache: RenderKey[>..]&, hooks: const i
     } else if t.kind == TY_ENUM {
         var empty = t.first >= 0; var variant = t.first;
         while variant >= 0 { if p.nodes[variant].first >= 0 { empty = false; } variant = p.nodes[variant].next; }
-        if empty { render_empty_enum(p, body, out, value, type_id, token); return function_node; }
+        if empty { render_empty_enum(p, body, out, value, type_id, token); return; }
         let match_node = new_node(p, N_MATCH, token); p.nodes[match_node].left = operation_ident(p, value) as i32; append_child(p, body, match_node);
         var arm_variant = t.first;
         while arm_variant >= 0 {
@@ -268,11 +285,10 @@ recursive fn render_function(p: Program&, cache: RenderKey[>..]&, hooks: const i
                     p.nodes[binding].flags |= F_REFERENCE | F_SYNTHETIC;
                 }
                 p.nodes[pattern].left = binding as i32;
-                let child = render_function(p, cache, hooks, v.type_id, render_reference(p, v.type_id, const_flags), true, true);
+                let called = render_helper(p, cache, uses, hooks, caller, v.type_id, render_reference(p, v.type_id, const_flags), true, true); let child = cache[called].helper;
                 render_call(p, arm_body, p.nodes[child].token, out, operation_ident(p, payload));
             } else { render_variant_label(p, arm_body, out, v.type_id, token, true); }
             arm_variant = v.next;
         }
     } else { render_raw(p, body, out, operation_ident(p, value), token); }
-    return function_node;
 }

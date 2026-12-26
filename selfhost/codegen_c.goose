@@ -5687,10 +5687,17 @@ fn cc_parallel_builtin_kind(p: Program&, function: i64, needs_env: const bool[:]
         if same_bytes(name, "gp_overlap_wait") && result == TYPE_BOOL { return 17; }
         if same_bytes(name, "gp_overlap_drop_stashed") && cc_kind(p, result) == TY_VOID { return 21; }
         if same_bytes(name, "gp_overlap_wait_copied") && cc_kind(p, result) == TY_VOID { return 23; }
+        if same_bytes(name, "gp_pool_wait") && cc_kind(p, result) == TY_VOID { return 28; }
+        if same_bytes(name, "gp_pool_wake") && cc_kind(p, result) == TY_VOID { return 29; }
+        if same_bytes(name, "gp_pool_fence") && cc_kind(p, result) == TY_VOID { return 30; }
         return 0;
     }
     if result == TYPE_I64 && p.nodes[n.first].next < 0 && p.nodes[n.first].type_id == TYPE_I64 && same_bytes(name, "gp_spmd_claim") {
         return 22;
+    }
+    if cc_kind(p, result) == TY_VOID && p.nodes[n.first].next < 0 && p.nodes[n.first].type_id == TYPE_I64 {
+        if same_bytes(name, "gp_pool_lock") { return 26; }
+        if same_bytes(name, "gp_pool_unlock") { return 27; }
     }
     if result == TYPE_I64 && p.nodes[n.first].next < 0 && same_bytes(name, "gp_file_size") {
         let a = p.nodes[n.first].type_id;
@@ -5811,6 +5818,7 @@ fn cc_parallel_range_name(name: const u8[:]) -> const u8[:] {
     if same_bytes(name, "gp_opt_body_dispatch") { return "gp_opt_body_range"; }
     if same_bytes(name, "gp_opt_spmd_dispatch") { return "gp_opt_spmd_range"; }
     if same_bytes(name, "gp_check_dispatch") { return "gp_check_range"; }
+    if same_bytes(name, "gp_body_spmd_dispatch") { return "gp_body_spmd_range"; }
     if same_bytes(name, "gp_life_dispatch") { return "gp_life_range"; }
     if same_bytes(name, "gp_life_val_dispatch") { return "gp_life_val_range"; }
     if same_bytes(name, "gp_cgen_dispatch") { return "gp_cgen_range"; }
@@ -5822,7 +5830,8 @@ fn cc_parallel_is_spmd(p: Program&, function: i64) -> bool {
     let tok = p.symbols[n.symbol].name_token;
     if tok < 0 || tok >= p.tokens.len { return false; }
     let name = token_text(p, tok);
-    return same_bytes(name, "gp_parse_spmd_dispatch") || same_bytes(name, "gp_opt_spmd_dispatch");
+    return same_bytes(name, "gp_parse_spmd_dispatch") || same_bytes(name, "gp_opt_spmd_dispatch") ||
+           same_bytes(name, "gp_body_spmd_dispatch");
 }
 fn cc_parallel_is_overlap(p: Program&, function: i64) -> bool {
     let n: const Node& = p.nodes[function];
@@ -5936,6 +5945,11 @@ fn cc_emit_function(program: Program, out: u8[>..]&, function: i64, function_ind
             else if pb == 22 { cc_text(out, "return g_cpool_spmd_claim("); cc_param(p, out, function, 0); cc_text(out, ");"); }
             else if pb == 23 { cc_text(out, "g_cpool_overlap_wait_copied();"); }
             else if pb == 24 { cc_text(out, "return g_cpool_file_size("); cc_param(p, out, function, 0); cc_text(out, ");"); }
+            else if pb == 26 { cc_text(out, "g_cpool_lock("); cc_param(p, out, function, 0); cc_text(out, ");"); }
+            else if pb == 27 { cc_text(out, "g_cpool_unlock("); cc_param(p, out, function, 0); cc_text(out, ");"); }
+            else if pb == 28 { cc_text(out, "g_cpool_wait();"); }
+            else if pb == 29 { cc_text(out, "g_cpool_wake();"); }
+            else if pb == 30 { cc_text(out, "g_cpool_fence();"); }
             else {
                 let cname = if pb == 6 { "g_sha256_blocks" } else if pb == 7 { "g_watch_events" } else if pb == 10 { "g_watch_write_spliced" } else if pb == 12 { "g_watch_output_matches" } else if pb == 13 { "g_daemon_client" } else if pb == 14 { "g_daemon_serve_next" } else { "g_os_write_atomic" };
                 let argc = if pb == 6 || pb == 13 { 3 } else if pb == 10 { 8 } else if pb == 12 { 1 } else if pb == 14 { 5 } else { 2 };

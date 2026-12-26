@@ -1465,7 +1465,7 @@ fn opt_is_parallel_hook(p: Program&, symbol: i64) -> bool {
     if len < 10 || p.text[t.start] != 'g' || p.text[t.start + 1] != 'p' || p.text[t.start + 2] != '_' { return false; }
     let name = p.text[t.start..t.end];
     if len > 8 && same_bytes(name[..8], "gp_grow_") { return true; }
-    if len > 9 && same_bytes(name[..9], "gp_ahead_") { return true; }
+    if len > 9 && (same_bytes(name[..9], "gp_ahead_") || same_bytes(name[..8], "gp_pool_")) { return true; }
     if len > 11 && same_bytes(name[..11], "gp_overlap_") { return true; }
     return same_bytes(name, "gp_native_available") || same_bytes(name, "gp_default_jobs") ||
            same_bytes(name, "gp_barrier") || same_bytes(name, "gp_spmd_claim") ||
@@ -1477,7 +1477,7 @@ fn opt_is_parallel_hook(p: Program&, symbol: i64) -> bool {
            same_bytes(name, "gp_parse_dispatch") || same_bytes(name, "gp_parse_spmd_dispatch") ||
            same_bytes(name, "gp_wasm_dispatch") || same_bytes(name, "gp_cgen_dispatch") ||
            same_bytes(name, "gp_opt_collect_dispatch") || same_bytes(name, "gp_opt_body_dispatch") ||
-           same_bytes(name, "gp_opt_spmd_dispatch") ||
+           same_bytes(name, "gp_opt_spmd_dispatch") || same_bytes(name, "gp_body_spmd_dispatch") ||
            same_bytes(name, "gp_check_dispatch") ||
            same_bytes(name, "gp_life_dispatch") || same_bytes(name, "gp_life_val_dispatch");
 }
@@ -5363,7 +5363,10 @@ fn optimize_program(p: Program&) {
     let count = p.symbols.len;
     var reachable: i64[>..] = [];
     var globals: i64[>..] = [];
-    for i in 0..count {
+    var in_order = count; if p.function_order.len > 0 { in_order = p.function_order[0]; }
+    for at in 0..in_order + max(0, p.function_order.len - 2) {
+        var i = at;
+        if at >= in_order { let made = p.function_order[at - in_order + 2]; if (made & 3) >= ORDER_ENTERED { continue; } i = made >> 2; }
         let s: const Symbol& = p.symbols[i]; if s.node < 0 { continue; }
         if (s.flags & S_GLOBAL) != 0 && s.component_owner < 0 { globals.push(s.node); }
         if (s.flags & (S_FUNCTION | S_BUILTIN)) == S_FUNCTION && (p.nodes[s.node].flags & F_REACHABLE) != 0 {
