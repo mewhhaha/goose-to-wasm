@@ -32,9 +32,11 @@ let CG_QLIMIT: i64 = 17;
 let CG_THREAD_SPAWNV: i64 = 18;
 let CG_THREAD_ARRAY: i64 = 19;
 let CG_DEBUG_POINT: i64 = 20;
-// Debug emission is serial. Reset both on every module layout retry.
+// Debug emission is serial. Reset all map state on every module layout retry.
 var cg_points: u8[>..] = [];
 var cg_point_id: i64 = 0;
+// Only used during serial debug emission. Each block pops its declarations.
+var cg_visible: i64[>..] = [];
 struct CgSignature { start: i64, count: i64 }
 struct CgImport { symbol: i64 = -1, signature: i64 = 0, host: i64 = -1 }
 struct CgFunction {
@@ -6532,36 +6534,60 @@ recursive fn cg_into_else(p: Program&, m: CgModule&, f: CgBody&, node: i64, resu
 fn cg_leave_result(f: CgBody&, result: i64) {
     if f.frame_splice_off > f.code.last_set_off || !wb_take_set(f.code, result) { cg_get(f, result); }
 }
-// Record a pre-statement stop in the outer function block. Only previous
-// simple declarations in this block are in scope. Never guess stack offsets.
-// Each row encodes file, line, function index, then (slot+1, name)*, zero.
-// The call carries a row number so final body layout can still change.
-fn cg_debug_point(p: Program&, m: CgModule&, f: CgBody&, body_node: i64, child: i64) {
-    if f.function < 0 || f.coro_inst >= 0 || body_node != p.nodes[f.function].right { return; }
+// Keep declarations in lexical order. Stable symbol identifiers
+// distinguish shadowed bindings. Only publish validated scalar value slots.
+fn cg_debug_bind(p: Program&, f: CgBody&, symbol: i64) {
+    if symbol < 0 || f.function < 0 || f.coro_inst >= 0 { return; }
+    let sym = p.symbols[symbol];
+    if sym.owner != f.function || !cg_plain_scalar(sym.type_id) || sym.name_token < 0 { return; }
+    let slot = f.slots[cg_slot_at(f, symbol)];
+    if slot.symbol == symbol && slot.value && slot.local >= 0 { cg_visible.push(symbol); }
+}
+// The debug host never opens a path from a module. Embed a bounded printable
+// excerpt, replacing terminal controls and non-ASCII bytes in the preview.
+fn cg_debug_line(p: Program&, tok: i64) {
+    let t = p.tokens[tok]; let src = p.sources[t.source];
+    var start: i64 = t.start;
+    while start > src.text_start && p.text[start - 1] != 10 { start--; }
+    var end = start;
+    while end < src.text_start + src.text_len && end - start < 240 && p.text[end] != 10 && p.text[end] != 13 { end++; }
+    wb_u(cg_points, end - start);
+    for c in p.text[start..end] {
+        if c == 9 { cg_points.push(32); }
+        else if c < 32 || c > 126 { cg_points.push(63); }
+        else { cg_points.push(c); }
+    }
+}
+fn cg_debug_point(p: Program&, m: CgModule&, f: CgBody&, body_node: i64, child: i64, entry: bool) {
+    if f.function < 0 || f.coro_inst >= 0 { return; }
     let tok = location_token(p, child);
     if tok < 0 || tok >= p.tokens.len || library_token(p, tok) { return; }
-    if cg_point_id >= 4096 || cg_points.len >= 1048576 {
-        cg_body_fail(p, f, child, "wasm: debug map exceeds worker limit"); f.failed = true; return;
+    // Inline expression arms share the parent statement's source line.
+    // Avoid a second stop on e.g. the literal in "if flag { 1 } else { 0 }".
+    let block_tok = p.nodes[body_node].token;
+    if body_node != p.nodes[f.function].right && block_tok >= 0 &&
+       (p.nodes[child].flags & F_TAIL) != 0 && p.tokens[block_tok].line == p.tokens[tok].line { return; }
+    if cg_point_id >= 4096 || cg_visible.len > 64 {
+        cg_body_fail(p, f, child, "wasm: debug map exceeds 4096 statements or 64 visible locals"); f.failed = true; return;
     }
     let t = p.tokens[tok]; let src = p.sources[t.source];
     wb_name(cg_points, p.text[src.path_start..src.path_start + src.path_len]);
     wb_u(cg_points, t.line); wb_u(cg_points, m.functions[f.function_index].index);
-    var prev = p.nodes[body_node].first; var count = 0;
-    while prev >= 0 && prev != child {
-        let n = p.nodes[prev]; prev = n.next;
-        if n.kind != N_VARIABLE || n.symbol < 0 || n.first >= 0 { continue; }
-        let sym = p.symbols[n.symbol];
-        if sym.owner != f.function || sym.type_id != TYPE_I64 || sym.name_token < 0 { continue; }
-        let slot = f.slots[cg_slot_at(f, n.symbol)];
-        if slot.symbol != n.symbol || !slot.value || slot.local < 0 { continue; }
-        if count == 64 {
-            cg_body_fail(p, f, child, "wasm: debug point exceeds 64 locals"); f.failed = true; return;
-        }
-        count++;
+    let fn_tok = p.nodes[f.function].token;
+    if fn_tok >= 0 { wb_name(cg_points, token_text(p, fn_tok)); } else { wb_name(cg_points, "<anonymous>"); }
+    wb_u(cg_points, if entry && body_node == p.nodes[f.function].right { 1 } else { 0 });
+    cg_debug_line(p, tok);
+    for symbol in cg_visible {
+        let sym = p.symbols[symbol];
+        let slot = f.slots[cg_slot_at(f, symbol)];
         wb_u(cg_points, slot.local as i64 + 1);
         wb_name(cg_points, token_text(p, sym.name_token));
+        wb_u(cg_points, sym.type_id); wb_u(cg_points, symbol + 1);
     }
     wb_u(cg_points, 0);
+    if cg_points.len > 1048576 {
+        cg_body_fail(p, f, child, "wasm: debug map exceeds worker limit"); f.failed = true; return;
+    }
     wb_i32(f.code, cg_point_id); wb_op(f.code, 0x10, m.debug_import); cg_point_id++;
 }
 recursive fn cg_block_into(p: Program&, m: CgModule&, f: CgBody&, node: i64, id: i64, result: i64) {
@@ -6604,6 +6630,17 @@ recursive fn cg_block_into(p: Program&, m: CgModule&, f: CgBody&, node: i64, id:
     let unw = p.unwinding;
     let together = p.optimization >= 2 && !p.debug && coro_off && m.resolver < 0 && m.prefix_helper < 0 && (!cg_mm_active || cg_mm_flat) && f.hoists.len > f.hoist_base;
     var run_end: i64 = child;
+    var debug_mark = 0; var debug_first = true;
+    if m.debug_import >= 0 {
+        debug_mark = cg_visible.len;
+        if f.function >= 0 && node == p.nodes[f.function].right {
+            var param = p.nodes[f.function].first;
+            while param >= 0 {
+                cg_debug_bind(p, f, p.nodes[param].symbol);
+                param = p.nodes[param].next;
+            }
+        }
+    }
     while child >= 0 {
         let item: const Node& = nodes[child];
         if together {
@@ -6613,7 +6650,10 @@ recursive fn cg_block_into(p: Program&, m: CgModule&, f: CgBody&, node: i64, id:
             }
         }
         if item.kind == N_DEFER { f.defers.push(child); child = item.next; continue; }
-        if m.debug_import >= 0 { cg_debug_point(p, m, f, node, child); if f.failed { return; } }
+        if m.debug_import >= 0 {
+            cg_debug_point(p, m, f, node, child, debug_first); debug_first = false;
+            if f.failed { return; }
+        }
         if item.kind == N_IF && item.third < 0 && f.exits.len > 0 && cg_into_else(p, m, f, child, left) {
             if f.failed { return; }
             arms++; child = item.next; run_end = child; f.access_count = 0; continue;
@@ -6669,6 +6709,14 @@ recursive fn cg_block_into(p: Program&, m: CgModule&, f: CgBody&, node: i64, id:
         if item.kind != N_VARIABLE && coro_off && f.abandons.len == ab0 && f.exits.len == ex0 && f.sequences.len == sq0 && f.hoists.len == ho0 && f.receiving.len == rc0 {
             f.tu0 = tu0; f.tu1 = tu1; f.tu2 = tu2; f.tu3 = tu3; f.tu4 = tu4; f.sroa_used = su0;
         }
+        if m.debug_import >= 0 && item.kind == N_VARIABLE {
+            if item.first < 0 { cg_debug_bind(p, f, item.symbol); }
+            var part = item.first;
+            while part >= 0 {
+                cg_debug_bind(p, f, nodes[part].symbol);
+                part = nodes[part].next;
+            }
+        }
         if cg_terminal_fast_nodes(p, nodes, child) { falls = false; break; }
         child = item.next;
     }
@@ -6687,6 +6735,7 @@ recursive fn cg_block_into(p: Program&, m: CgModule&, f: CgBody&, node: i64, id:
         cg_end(f); if left >= 0 { cg_set(f, left); }
         arms--;
     }
+    if m.debug_import >= 0 { cg_visible.resize(debug_mark); }
     f.region_live = live;
     if f.coro_inst < 0 && f.abandons.len == blk_ab0 && f.exits.len == blk_ex0 && f.sequences.len == blk_sq0 && f.hoists.len == blk_ho0 && f.receiving.len == blk_rc0 {
         f.tu0 = blk_tu0; f.tu1 = blk_tu1; f.tu2 = blk_tu2; f.tu3 = blk_tu3; f.tu4 = blk_tu4; f.sroa_used = blk_su0;
@@ -7820,7 +7869,13 @@ recursive fn cg_for_emit_core(p: Program&, m: CgModule&, f: CgBody&, node: i64, 
         }
     }
     let step = cg_begin(f, 0x02, 0x40); f.exits.push(CgExit { label: done, again: step, node: node, scratch: scratch, regions: regions, publication: publication, defers: f.defers.len, abandons: f.abandons.len });
+    var debug_mark = 0;
+    if m.debug_import >= 0 {
+        debug_mark = cg_visible.len;
+        cg_debug_bind(p, f, element_binding); cg_debug_bind(p, f, ordinal_binding);
+    }
     cg_block_into(p, m, f, n.right, TYPE_VOID, -1); f.exits.pop(); cg_end(f);
+    if m.debug_import >= 0 { cg_visible.resize(debug_mark); }
     if iterable.kind == N_RANGE && (iterable.flags & F_INCLUSIVE) != 0 {
         cg_get(f, counter); cg_get(f, limit); wb_byte(f.code, cg_numeric_opcode(T_EQ, cg_wasm_type(p, counter_type), false)); cg_branch(p, f, done, true);
     }
@@ -15969,7 +16024,7 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool, mm_known_bank
     if p.nodes.len >= 4096 { cg_cache_types(p); }
     for host in 0..9 { m.imports.push(CgImport { signature: cg_host_signature(m, host), host: host }); }
     if p.wasm_debug_map {
-        cg_points.clear(); cg_point_id = 0;
+        cg_points.clear(); cg_visible.clear(); cg_point_id = 0;
         m.debug_import = m.imports.len;
         m.imports.push(CgImport { signature: cg_host_signature(m, CG_DEBUG_POINT), host: CG_DEBUG_POINT });
     }
@@ -18176,7 +18231,7 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
     }
     wb_section(out, 11, section); section.clear();
     if p.wasm_debug_map {
-        wb_name(section, "goose.debug.v1"); wb_raw(section, cg_points);
+        wb_name(section, "goose.debug.v2"); wb_raw(section, cg_points);
         wb_section(out, 0, section); section.clear();
     }
     if p.debug || p.wasm_names {

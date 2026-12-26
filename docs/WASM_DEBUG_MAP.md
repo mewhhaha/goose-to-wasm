@@ -1,22 +1,59 @@
-# Experimental direct Wasm source map
+# Goose Wasm source maps for time travel
 
-`--wasm-debug-map` opts a checked `--target wasm-direct -O0` build into
-instrumentation for the wtime worker debugger. It adds a required
-`goose.debug_point(i32)` import returning nothing. Use the matching debug host.
-Ordinary builds retain the existing ABI. The emitter runs serially with build
-cache reuse and watch mode disabled for this option.
+Use a checked, single-threaded build and the matching wtime replay host.
 
-Before an emitted statement in the outer block of a non-library, non-coroutine
-function, the compiler calls the probe with a zero-based row index. The map
-survives subsequent body layout changes because it references calls, not raw
-byte offsets. Rows in the `goose.debug.v1` custom section run to the end of
-the payload. Each contains a Wasm name for the source path, one-based line,
-module function index including imports, then pairs of one-based Wasm local
-slot and name, terminated by slot zero. Integers are unsigned LEB128. The
-first version maps only prior simple i64 declarations held in value slots in
-that block. Parameters, aggregates, memory-resident locals, nested scopes and
-optimized code are outside this experiment.
+```sh
+goosew worker.goose --target wasm-direct -O0 --wasm-debug-map -o worker.wasm
+goose-tools debug worker.wasm --input 7
+```
 
-The companion goose-tools `tests/debug/build.sh` compiles the sample in both
-modes and checks that optimized instrumentation fails. Its launcher tests
-exercise source lines, slot values, rewind and malformed metadata.
+This opt-in build requires a `goose.debug_point(i32)` import with no results.
+It emits serially and disables cache reuse and watch mode. Ordinary builds
+retain the original ABI. A debug binary contains source paths, identifiers
+and excerpts that may be sensitive.
+
+## Stops and bindings
+
+Each probe carries a zero-based row index and runs **before** its statement.
+The index survives changes in final Wasm layout. A loop body gets a stop
+on each iteration. A same-line expression arm such as the literal in
+`if urgent { 2 } else { 1 }` shares the containing statement's stop.
+A nested block keeps its outer bindings and removes its own on exit.
+Parameters are visible on entry. A declaration appears after its initializer.
+The same name may refer to several symbols, in outer-to-inner order.
+Symbol identity is local to one compilation.
+
+The emitter covers ordinary user function blocks and scalar parameters,
+loop bindings and declarations held in Wasm value slots. It does not infer
+stack offsets for address-taken locals, aggregates or references. Library
+code, coroutines, optimized builds, synthetic instructions and expression
+substeps are outside this format.
+
+## Version 2 layout
+
+One custom section named `goose.debug.v2` holds consecutive rows to the
+end of the payload. Every integer is unsigned LEB128. Strings are Wasm
+names, each with a byte length followed by UTF-8 bytes.
+
+| Field in wire order | Encoding |
+| --- | --- |
+| Source location | Path string, one-based line |
+| Function | Module function index including imports, display name string |
+| Entry | 1 for the first statement of a function invocation, 0 otherwise |
+| Preview | Up to 240 bytes of the source line, printable ASCII with tabs converted to spaces and other bytes replaced by `?` |
+| Visible bindings | Repeated nonzero slot plus name string, scalar tag and nonzero symbol key |
+| End of row | Slot zero |
+
+A nonzero slot encodes the Wasm local index plus one, including parameters.
+The scalar tags in order from 1 to 11 are `bool`, `i8`, `i16`, `i32`, `i64`,
+`u8`, `u16`, `u32`, `u64`, `f32`, `f64`. The interpreter validates physical
+slot types when it observes a probe. Limits are 4,096 rows, 64 mapped
+bindings per row and 1 MiB of row data. The worker host also bounds the
+whole module and accepts only printable ASCII labels of at most 512 bytes.
+It never opens a path supplied by a map.
+
+The new reader also accepts old `goose.debug.v1` artifacts with their
+original outer-block i64-only metadata. Use a v2-aware host for new builds.
+The qualification suite includes an independent decoder in
+`tests/test_wasm_debug_map.py`. The companion goose-tools tests exercise
+the emitted probes through the actual debugger.
