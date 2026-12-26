@@ -2,6 +2,7 @@
 """Large programs compile on several threads, and the output does not depend on how many."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
 import shutil
@@ -37,6 +38,18 @@ recursive fn e{i}(x: i64, log: u8[>..]&) -> i64 {{ if x <= 0 {{ return c{i}(3, l
     return '\n'.join(parts) + '\nfn main() {\n    var log: u8[>..] = []; var total = 0;\n    ' + '\n    '.join(calls) + '\n    print(total, log.len);\n}\n'
 
 
+def padding():
+    """Functions that bring a small program above the 32,768 nodes from which its functions are checked on
+    several threads. None of them calls another, so that the threads have something to share."""
+    parts = [f'''fn zz_pad{i}(x: i64) -> i64 {{
+    var sum = x; var at = 0;
+    while at < {i % 7 + 2} {{ if (sum & 3) == {i % 4} {{ sum += at * {i + 3}; }} else {{ sum ^= at + {i}; }} at += 1; }}
+    return sum;
+}}''' for i in range(900)]
+    calls = ' '.join(f'sum += zz_pad{i}(x);' for i in range(900))
+    return '\n' + '\n'.join(parts) + f'\nexport fn zz_pad(x: i64) -> i64 {{ var sum = x; {calls} return sum; }}\n'
+
+
 class JobCountTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -66,6 +79,71 @@ class JobCountTest(unittest.TestCase):
 
     def test_compiler_itself(self):
         self.check(ROOT / 'selfhost/main.goose', '-O2', '--wasm-memory64', '--wasm-max-pages', '4194304')
+
+    def compile_padded(self, name, text, jobs, *flags):
+        """The messages and the output of a program that may have errors."""
+        folder = self.dir / f'{name}-{jobs}'
+        folder.mkdir()
+        (folder / 'padded.goose').write_text(text)
+        run = subprocess.run([COMPILER, 'padded.goose', '--stdlib', ROOT / 'stdlib', *flags, '--jobs', str(jobs), '-o', 'out.wasm'],
+                             cwd=folder, env=dict(os.environ, GOOSEW_DAEMON='0'), stdin=subprocess.DEVNULL,
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+        output = folder / 'out.wasm'
+        result = run.returncode, run.stderr, output.read_bytes() if output.exists() else None
+        shutil.rmtree(folder)
+        return result
+
+    def test_fixtures_in_large_programs(self):
+        """Type checking on several threads gives the types, functions and messages of one thread."""
+        fixtures = ROOT / 'tests/fixtures'
+        files = [path for path in sorted(fixtures.rglob('*.goose')) if 'import' not in str(path.relative_to(fixtures))]
+        # Programs that once differed, and a part of the others.
+        known = ['located_byte_equality.goose', 'compound_exit.goose', 'contracts/slice-pool/spans.goose',
+                 'contracts/multiassignment-results/multi_assign.goose',
+                 'contracts/plain-values-and-views/const_struct_slots.goose',
+                 'contracts/plain-values-and-views/forward_adaptation.goose',
+                 'upstream-756766ce/accepted/stdlib_block_no_copy.goose']
+        chosen = [fixtures / name for name in known] + files[::len(files) // 200]
+        pad = padding()
+        levels = (['-O2', '--debug'], ['-O0', '--wasm-names'], ['-O1'])
+
+        def one(item):
+            i, path = item
+            text = path.read_text(errors='surrogateescape').encode(errors='surrogateescape').decode(errors='replace') + pad
+            flags = levels[i % len(levels)] if i >= len(known) else levels[0]
+            single = self.compile_padded(str(i), text, 1, *flags)
+            return path, flags, single, self.compile_padded(str(i), text, 4, *flags)
+
+        compiled = 0
+        with ThreadPoolExecutor(2) as pool:
+            for path, flags, single, several in pool.map(one, enumerate(chosen)):
+                compiled += single[2] is not None
+                with self.subTest(program=str(path.relative_to(fixtures)), flags=flags):
+                    self.assertEqual(single[:2], several[:2])
+                    self.assertTrue(single[2] == several[2], 'the output differs from one job')
+        self.assertGreater(compiled, len(chosen) // 3)
+
+    def test_messages(self):
+        """Warnings come once per place, in the order of one thread, also from generic functions and their
+        instances. A mistake, or a global whose place depends on the order of functions, is no different."""
+        text = '''import std;
+fn twice<T>(x: T) -> i64 { let y = 3 as i64; return y * 2; }
+fn first(x: i64) -> i64 { let y = x as i64; return y + twice(x); }
+fn second(x: i64) -> i64 { let y = x as i64; return y + twice(x as f64) + twice(true); }
+var saved: u8[:]; var backing: u8[4] = [17, 34, 51, 68];
+fn scan() -> i64 { let view = saved; return view.len; }
+fn choose() { saved = backing[..]; }
+fn main() { choose(); print(second(2), " ", first(1), " ", scan()); }
+'''
+        for name, change in (('fine', ('', '')), ('unknown', ('y + twice(x);', 'y + twce(x);')), ('type', ('view.len;', 'view;'))):
+            changed = text.replace(*change) if change[0] else text
+            single = self.compile_padded(name, changed + padding(), 1, '-O2')
+            self.assertEqual(single[0] == 0, name == 'fine', single[1])
+            if name == 'fine':
+                self.assertGreater(single[1].count(b'warning'), 1, single[1])
+            for jobs in (2, 4, 4, 4, 8):
+                with self.subTest(program=name, jobs=jobs):
+                    self.assertEqual(single, self.compile_padded(name, changed + padding(), jobs, '-O2'))
 
     @unittest.skipUnless(shutil.which('node'), 'needs Node')
     def test_same_result_without_optimization(self):
