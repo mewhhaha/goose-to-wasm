@@ -31,6 +31,25 @@ class CallShrinks(goose_stats.Compile, unittest.TestCase):
     def calls(self, functions, body, status):
         self.check(f"{functions}\nfn main() {{\n{SETUP}    {body}\n}}\n", status)
 
+    def test_structs_that_share_structs(self):
+        # Each struct refers twice to the one before, so 40 of them have 2 ** 40 ways to the first.
+        types = "struct Two { l: const Two&?, r: const Two&?, s: const Store& }\nstruct Hold { at: const Two& }\n"
+        structs = "var t0 = Two { l: null, r: null, s: s };\n"
+        structs += "".join(f"var t{i} = Two {{ l: t{i - 1}, r: t{i - 1}, s: s }};\n" for i in range(1, 40))
+        functions = types + """fn keep(leaf: const Two&) -> i64 { var h = Hold { at: leaf }; return h.at.s.a.len; }
+fn drop(s: Store&) { s.c.clear(); }
+"""
+        for use, status in (("return keep(t39);", 0), ("drop(u); return t39.s.a.len;", 0),
+                            ("let v = u.c[..]; drop(u); return t39.s.a.len + v[0];", 1)):
+            source = self.work / "shared.goose"
+            source.write_text(f"{TYPES}{functions}fn local(s: Store&, u: Store&) -> i64 {{\n{structs}{use}\n}}\n"
+                              "fn main() { var s = Store {}; var u = Store {}; print(local(s, u)); }\n")
+            for jobs in ("1", "4"):
+                with self.subTest(use=use, jobs=jobs):
+                    result = subprocess.run([goose_stats.GOOSE, source, "--check", "--jobs", jobs],
+                                            capture_output=True, text=True, timeout=20)
+                    self.assertEqual(result.returncode, status, result.stderr)
+
     def test_through_one_reference(self):
         functions = "fn drop(o: Outer&) { o.s.c.clear(); }\nfn pass(o: Outer&) { drop(o); }"
         for name in ("drop", "pass"):
