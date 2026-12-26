@@ -26,6 +26,9 @@ let CHECK_COPIED: i64 = 8; // value: the node of a function that a const for mad
 let CHECK_WARNING: i64 = 1; // value: a warning's index
 let CHECK_INSTANCE: i64 = 2; // value: a new instance's node
 
+let CHECK_DEFER: i64 = 9; // value: a defer in the function
+let CHECK_MENTION: i64 = 10; // the same, with the symbol of a local of the function that it names
+let CHECK_NEED: i64 = 11; // value: a function that is left by a return from another one, the token
 let CHECK_FOUND: i64 = 7; // value: what the program has because of this function, FOUND_* bits
 let CHECK_SITE: i64 = 5; // the same, of a function made for an operator, with the token of the operator
 let FOUND_OPTIONAL_OPERAND: i64 = 1;
@@ -297,7 +300,10 @@ recursive fn check_replay(p: Program&, c: Checker&, function_node: i64) {
         } else if event.kind == CHECK_WARNING {
             let warning = replay.warnings[event.value];
             warn_at(p, warning.source, warning.start, warning.end, replay.messages[warning.message_start..warning.message_start + warning.message_len]);
-        } else if event.kind == CHECK_FOUND {
+        } else if event.kind == CHECK_DEFER { check_note_defer(c, event.value, event.function); }
+        else if event.kind == CHECK_MENTION { check_note_mention(c, event.value, event.token); }
+        else if event.kind == CHECK_NEED { check_note_need(c, event.value, event.token); }
+        else if event.kind == CHECK_FOUND {
             if (event.value & FOUND_OPTIONAL_OPERAND) != 0 { p.has_optional_operand = true; }
             if (event.value & FOUND_INLINE_CHECKFREE) != 0 { p.saw_inline_checkfree = true; }
             if (event.value & FOUND_UNSAFE_REF_CAST) != 0 { p.has_unsafe_ref_cast = true; }
@@ -347,6 +353,8 @@ struct CheckBodyCtx {
     name_head: i32[>..]&, name_next: i32[>..]&,
     // By symbol: the least number of arguments, and the most times 256.
     arity: i32[>..]&,
+    // The name of the program's functions that render a value, which every print, write and format can call. -1 without one.
+    format_name: i64,
     names: CheckNames[>..]&, places: i32[>..]&, starts: i64[>..]&,
     nodes: ShareCursor, symbols: ShareCursor, extras: ShareCursor,
     scopes: ShareCursor, roots: ShareCursor, effects: ShareCursor, returns: ShareCursor,
@@ -396,6 +404,10 @@ fn check_find_names(p: Program&, ctx: const CheckBodyCtx&, first: i64, stop: i64
         if kind == T_IDENT {
             if t.text_start <= 0 { continue; }
             let name: i64 = t.text_start;
+            if ctx.format_name >= 0 && name <= p.idents.entries.len {
+                let builtin = p.idents.entries[name - 1].builtin;
+                if builtin >= 0 && builtin <= 2 { check_found_name(marks, mark, ctx.format_name, CHECK_ANY_CALL, out); }
+            }
             if name >= ctx.name_head.len || ctx.name_head[name] < 0 { continue; }
             let after: i64 = if at + 1 < stop { p.tokens[at + 1].kind } else { T_EOF };
             if after == T_LPAREN { marks.callee = name as i32; marks.receiver = if last == T_DOT { 1 } else { 0 }; continue; }
@@ -499,7 +511,7 @@ fn check_stage_bodies(ctx: const CheckBodyCtx&, out: CheckBodyOut[:], worker_id:
         reparse_extra_direct: base.reparse_extra_direct, reparse_extras: base.reparse_extras, global_table: base.global_table,
         format_symbols: base.format_symbols, namespace_aliases: base.namespace_aliases,
         parameter_default_contexts: base.parameter_default_contexts, render_cache: base.render_cache, render_uses: base.render_uses, render_hooks: base.render_hooks,
-        has_format_hooks: base.has_format_hooks, declarations_count: base.declarations_count,
+        literal_uses: base.literal_uses, has_format_hooks: base.has_format_hooks, declarations_count: base.declarations_count,
     };
     c.scope_serial = base.scope_serial + (worker_id + 1) * (1 << 40); c.flow_clock = base.flow_clock; c.next_stamp = base.next_stamp;
     c.variables.append(base.variables); c.name_table.append(base.name_table);
@@ -558,7 +570,7 @@ fn check_stage_bodies(ctx: const CheckBodyCtx&, out: CheckBodyOut[:], worker_id:
     out[worker_id] = CheckBodyOut {
         nodes: node_share.nodes.blocks, symbols: node_share.symbols.blocks, extras: node_share.extras.blocks,
         scopes: share.scopes.blocks, roots: share.roots.blocks, effects: share.effects.blocks, returns: share.returns.blocks,
-        failed: diagnostics.len > 0 || undecided || p.any_linear_type || node_share.full || c.literal_uses.len > 0 || c.component_symbols.len > 0 || c.linear_used || c.defers.count > 0,
+        failed: diagnostics.len > 0 || undecided || p.any_linear_type || node_share.full || c.component_symbols.len > 0 || c.linear_used,
         expansion_nodes: c.expansion_nodes, expansion_bindings: p.has_expansion_bindings,
     };
 }
@@ -725,7 +737,7 @@ fn check_functions_shared(p: Program&, c: Checker&, declarations: i64, roots: co
     var plan = CheckPlan { declarations: declarations };
     var name_head: i32[>..] = []; name_head.resize(p.ident_count + 1, -1);
     var name_next: i32[>..] = []; name_next.resize(declarations, -1);
-    var arity: i32[>..] = []; arity.resize(declarations, 255 << 8);
+    var arity: i32[>..] = []; arity.resize(declarations, 255 << 8); var format_name = -1;
     for symbol in 0..declarations {
         let s: const Symbol& = p.symbols[symbol]; if s.node < 0 || s.name_token < 0 { continue; }
         let kind = p.nodes[s.node].kind;
@@ -734,6 +746,7 @@ fn check_functions_shared(p: Program&, c: Checker&, declarations: i64, roots: co
         if name >= name_head.len { name_head.resize(name + 256, -1); }
         name_next[symbol] = name_head[name]; name_head[name] = symbol as i32;
         if kind == N_FUNCTION {
+            if name <= p.idents.entries.len && p.idents.entries[name - 1].builtin == 2 { format_name = name; }
             var least: i64 = 0; var most: i64 = 0; var parameter: i64 = p.nodes[s.node].first;
             while parameter >= 0 { most++; if p.nodes[parameter].right < 0 { least = most; } parameter = p.nodes[parameter].next; }
             // More than a place can say.
@@ -749,7 +762,7 @@ fn check_functions_shared(p: Program&, c: Checker&, declarations: i64, roots: co
     var relied: i32[>..] = []; var exposed: i32[>..] = [];
     var ctx = CheckBodyCtx {
         relied: relied, exposed: exposed,
-        program: p, base: c, stage: 0, plan: plan, name_head: name_head, name_next: name_next, arity: arity, names: names, places: places, starts: starts,
+        program: p, base: c, stage: 0, plan: plan, name_head: name_head, name_next: name_next, arity: arity, format_name: format_name, names: names, places: places, starts: starts,
         nodes: check_cursor(0, 0), symbols: check_cursor(0, 0), extras: check_cursor(0, 0),
         scopes: check_cursor(0, 0), roots: check_cursor(0, 0), effects: check_cursor(0, 0), returns: check_cursor(0, 0),
         columns: columns, events: replay.events, warnings: replay.warnings, messages: replay.messages,
@@ -891,8 +904,8 @@ let CHECK_WORTH: i64 = 35; let CHECK_WORTH_PARTS: i64 = 100;
 fn check_threads_allowed(p: Program&, c: Checker&) -> bool {
     if p.check_restart || p.jobs < 2 || p.nodes.len < CHECK_SHARE_NODES || p.share != null || p.diagnostics.len > 0 { return false; }
     if watch_active || watch_chk_rec_active || c.watch_inplace_target >= 0 { return false; }
-    if c.any_coro_fn || p.coro.decls.len > 0 || c.linear_used || p.any_linear_type || c.optional_globals || c.defers.count > 0 { return false; }
-    if c.literal_uses.len > 0 || c.component_symbols.len > 0 { return false; }
+    if c.any_coro_fn || p.coro.decls.len > 0 || c.linear_used || p.any_linear_type || c.optional_globals { return false; }
+    if c.component_symbols.len > 0 { return false; }
     if p.record_cache_deps || p.dump_ir || p.c_target || p.wasm_debug_map { return false; }
     for t in p.types { if t.kind == TY_ARRAY && t.element < 0 { return false; } }
     return true;

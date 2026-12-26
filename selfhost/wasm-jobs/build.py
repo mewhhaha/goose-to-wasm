@@ -67,7 +67,7 @@ def _slim_driver(path):
     src = src.replace("    watch_active = o.watch;\n    return driver_run_session(arguments, o);",
                       '    if o.watch { driver_error("slim Wasm-only build does not include --watch"); return 2; }\n    return driver_run_session(arguments, o);')
     # 2. Collapse driver_run_session's resident watch/daemon loop so ws_*/watch_*/daemon* become unreachable.
-    start_marker = "    var ws_chk = Checker {};"
+    start_marker = "    var tables = CheckTables {}; var records = CheckReplay {};\n    var ws_chk = Checker {"
     end_marker = "        if !ran_fast {\n            if !force_full || session_mode {"
     i = src.index(start_marker)
     j = src.index(end_marker)

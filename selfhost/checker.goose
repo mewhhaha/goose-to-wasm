@@ -156,6 +156,7 @@ root struct CheckTables {
     namespace_aliases: CheckNamespaceAlias[>..] = [],
     parameter_default_contexts: CheckDefaultCapture[>..] = [],
     render_cache: RenderKey[>..] = [], render_uses: RenderUse[>..] = [], render_hooks: i64[>..] = [],
+    literal_uses: CheckLiteralUse[>..] = [],
 }
 root struct Checker {
     // Set in the threads that check functions, and afterwards.
@@ -187,6 +188,7 @@ root struct Checker {
     namespace_aliases: CheckNamespaceAlias[>..]&,
     parameter_default_contexts: CheckDefaultCapture[>..]&,
     render_cache: RenderKey[>..]&, render_uses: RenderUse[>..]&, render_hooks: i64[>..]&,
+    literal_uses: CheckLiteralUse[>..]&,
     constant_memo: CheckMemo[>..] = [],
     constant_names: i64[>..] = [],
     members: CheckMember[>..] = [],
@@ -216,7 +218,6 @@ root struct Checker {
     scope: i64 = 0, function_node: i64 = -1, result_type: i64 = -1,
     next_slot: i64 = 0, reachable: bool = true, tuple_context: bool = false, returning: bool = false,
     logical_kills: CheckLogicalKill[>..] = [],
-    literal_uses: CheckLiteralUse[>..] = [],
     implicit_type_scope: i64 = -1, implicit_types: CheckList = CheckList {},
     type_build_depth: i64 = 0, pointees: CheckPointee[>..] = [],
     parameter_default_function: i64 = -1, parameter_default_floor: i64 = -1,
@@ -1096,7 +1097,20 @@ fn check_lookup_name_qualified(p: Program&, c: Checker&, node: i64, role: i64 = 
 }
 inline fn check_variable_index(c: Checker&, symbol: i64) -> i64 {
     if symbol < 0 || symbol >= c.variable_lookup.len { return -1; }
-    return c.variable_lookup[symbol];
+    // Another thread's variable has its place in that thread's table.
+    let vi: i64 = c.variable_lookup[symbol];
+    return if vi >= 0 && vi < c.variables.len && c.variables[vi].symbol == symbol { vi } else { -1 };
+}
+// A function can have its signature from another thread, which left its body.
+fn check_own_parameters(p: Program&, c: Checker&, first: i64) {
+    var param = first;
+    while param >= 0 {
+        let symbol: i64 = p.nodes[param].symbol; param = p.nodes[param].next;
+        if symbol < 0 || check_variable_index(c, symbol) >= 0 { continue; }
+        if c.variable_lookup.len <= symbol { c.variable_lookup.resize(symbol + 256, -1); }
+        c.variable_lookup[symbol] = c.variables.len as i32; c.flow_clock += 1;
+        c.variables.push(CheckVariable { symbol: symbol, born: c.flow_clock, assigned: true, maybeassigned: true });
+    }
 }
 fn check_lookup_global_name(p: Program&, c: Checker&, node: i64) -> i64 {
     let saved = c.scope;
@@ -1656,7 +1670,10 @@ inline fn check_literal_parameter(p: Program&, node: i64) -> bool {
 }
 fn check_note_literal_use(c: Checker&, symbol: i64, type_id: i64) {
     for entry in c.literal_uses { if entry.symbol == symbol && entry.type_id == type_id { return; } }
+    // Callers in other threads look here once the function is checked.
+    if c.share != null { gp_pool_lock(0); }
     c.literal_uses.push(CheckLiteralUse { symbol: symbol, type_id: type_id });
+    if c.share != null { gp_pool_unlock(0); }
 }
 fn check_binding_same(p: Program&, a: i64, b: i64) -> bool {
     if a >= 0 && b >= 0 && p.types[a].kind == TY_FN && p.types[b].kind == TY_FN && p.types[a].declaration != p.types[b].declaration { return false; }
@@ -2445,7 +2462,9 @@ recursive fn check_resolve_type_slow(p: Program&, c: Checker&, syntax: i64) -> i
                         diagnose(p, n_tok, "integer generic parameter is a value, not a type"); return -1;
                     }
                     if declaration >= 0 && p.nodes[declaration].kind == N_ALIAS {
-                        if (p.nodes[declaration].flags & F_CHECKED) != 0 { diagnose(p, n_tok, "cyclic type alias"); }
+                        // Threads leave the node of an alias alone: the main thread has resolved those of the program.
+                        if c.share != null && symbol < c.declarations_count && p.symbols[symbol].type_id >= 0 { result = p.symbols[symbol].type_id; }
+                        else if (p.nodes[declaration].flags & F_CHECKED) != 0 { diagnose(p, n_tok, "cyclic type alias"); }
                         else {
                             p.nodes[declaration].flags |= F_CHECKED;
                             let saved = c.scope; c.scope = p.symbols[symbol].scope;
@@ -6622,8 +6641,8 @@ recursive fn check_need_on_path(p: Program&, c: Checker&, function_node: i64, ta
 }
 recursive fn check_add_need(p: Program&, c: Checker&, function_node: i64, target: i64) {
     if function_node < 0 || function_node == target { return; }
-    for need in c.needs { if need.function_node == function_node && need.target == target { return; } }
-    c.needs.push(CheckNeed { function_node: function_node, target: target });
+    if !check_note_need(c, function_node, target) { return; }
+    check_event(c, c.function_node, CHECK_NEED, function_node, target);
     let end = c.need_edges.len;
     for index in 0..end {
         let edge = c.need_edges[index];
@@ -11515,9 +11534,11 @@ struct CheckBatchCtx {
 fn check_validate_range(ctx: const CheckBatchCtx&, out: CheckBatchOut&) {
     var diagnostics: Diagnostic[>..] = [];
     var messages: u8[>..] = [];
+    var diag_index = DiagnosticIndex {};
     var local = ctx.program;
     local.diagnostics .= diagnostics;
     local.messages .= messages;
+    local.diag_index .= diag_index;
     local.has_checked_checkfree = false;
     var has_export = false;
     if !check_validate_nodes_range(local, out.first, out.end, ctx.elem_bad, ctx.has_optional, true, has_export) {
@@ -15458,6 +15479,7 @@ recursive fn check_function_slow(p: Program&, c: Checker&, function_node: i64) {
         });
     }
     check_function_syntax(p, c, function_node);
+    if c.share != null || c.replay != null { check_own_parameters(p, c, p.nodes[function_node].first); }
     let fn_list_sym = check_fn_list_idx(p, function_node);
     let mark = check_flow_mark(c); let exit_start = c.exit_work.len; let previous_effect = if fn_list_sym >= 0 && fn_list_sym < c.fn_lists.len { c.fn_lists[fn_list_sym].eff_last as i64 } else { -1 };
     let saved_scope = c.scope; let saved_function = c.function_node; let saved_result = c.result_type;
@@ -15771,7 +15793,7 @@ recursive fn check_defer(p: Program&, c: Checker&, node: i64) {
     if c.function_node < 0 || c.default_body {
         diagnose(p, n.token, "defer outside of a function: a global initializer has no scope exit (§6.6)"); return;
     }
-    var defers = c.defers; check_list_push(c, defers, node); check_list_push(c, defers, c.function_node); c.defers = defers;
+    check_event(c, c.function_node, CHECK_DEFER, node); check_note_defer(c, node, c.function_node);
     let mark = check_flow_mark(c);
     for index in 0..c.narrowed_count {
         let vi = c.narrowed_variables[index];
@@ -15882,12 +15904,23 @@ fn check_defer_mention(p: Program&, c: Checker&, symbol: i64) {
     while li >= 0 {
         let entry = c.loop_stack[li]; li -= 1;
         if p.nodes[entry.node].kind != N_DEFER || entry.function_node != s.owner { continue; }
-        var mentions = c.defer_mentions; var seen = false;
-        for index in 0..mentions.count / 2 {
-            if check_list_at(c, mentions, 2 * index) == entry.node && check_list_at(c, mentions, 2 * index + 1) == symbol { seen = true; break; }
-        }
-        if !seen { check_list_push(c, mentions, entry.node); check_list_push(c, mentions, symbol); c.defer_mentions = mentions; }
+        check_event(c, c.function_node, CHECK_MENTION, entry.node, symbol); check_note_mention(c, entry.node, symbol);
     }
+}
+// check_defers looks at these once every function is checked.
+fn check_note_defer(c: Checker&, node: i64, function_node: i64) {
+    var defers = c.defers; check_list_push(c, defers, node); check_list_push(c, defers, function_node); c.defers = defers;
+}
+fn check_note_mention(c: Checker&, node: i64, symbol: i64) {
+    var mentions = c.defer_mentions;
+    for index in 0..mentions.count / 2 {
+        if check_list_at(c, mentions, 2 * index) == node && check_list_at(c, mentions, 2 * index + 1) == symbol { return; }
+    }
+    check_list_push(c, mentions, node); check_list_push(c, mentions, symbol); c.defer_mentions = mentions;
+}
+fn check_note_need(c: Checker&, function_node: i64, target: i64) -> bool {
+    for need in c.needs { if need.function_node == function_node && need.target == target { return false; } }
+    c.needs.push(CheckNeed { function_node: function_node, target: target }); return true;
 }
 // The functions a checked body calls, nested declarations aside: direct
 // calls and dispatch targets.
@@ -18984,7 +19017,7 @@ fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[
         reparse_extra_direct: tables.reparse_extra_direct, reparse_extras: tables.reparse_extras, global_table: tables.global_table,
         format_symbols: tables.format_symbols, namespace_aliases: tables.namespace_aliases,
         parameter_default_contexts: tables.parameter_default_contexts,
-        render_cache: tables.render_cache, render_uses: tables.render_uses, render_hooks: tables.render_hooks,
+        render_cache: tables.render_cache, render_uses: tables.render_uses, render_hooks: tables.render_hooks, literal_uses: tables.literal_uses,
     };
     return check_program_types_into(p, c, declarations_only, scope_parents, scope_depths, scope_functions, pool_references, defer_validation);
 }

@@ -145,6 +145,52 @@ fn main() { choose(); print(second(2), " ", first(1), " ", scan()); }
                 with self.subTest(program=name, jobs=jobs):
                     self.assertEqual(single, self.compile_padded(name, changed + padding(), jobs, '-O2'))
 
+    def test_functions_that_need_others(self):
+        """Programs whose functions depend on more than what they name: a format function of the program, defers,
+        a return from an active function and literals that decide a parameter's type."""
+        text = '''import std;
+struct Point { x: i64, y: i64 }
+fn format(out: u8[>..]&, p: Point) { format(out, "<", p.x, ",", p.y, ">"); }
+fn show(p: Point) { print(p); }
+fn shown(p: Point) -> i64 { let s = str(p, p); return s.len; }
+fn closing(log: i64[>..]&, n: i64) -> i64 { defer log.push(n); if n > 2 { return n; } defer log.push(-n); return log.len; }
+fn outer(run: fn(i64)) -> i64 { run(3); return 1; }
+fn leave(n: i64) { if n > 2 { return n * 2 from outer; } }
+fn widest(a, b) { return if a > b { a } else { b }; }
+fn main() {
+    show(Point { 1, 2 }); var log: i64[>..] = [];
+    print(shown(Point { 3, 4 }), " ", closing(log, 1), " ", closing(log, 5), " ", log[..], " ", outer(leave), " ", widest(1, 2.5));
+}
+'''
+        single = self.compile_padded('needs', text + padding(), 1, '-O2')
+        self.assertEqual(single[0], 0, single[1])
+        for jobs in (2, 4, 4, 4, 8):
+            with self.subTest(jobs=jobs):
+                self.assertEqual(single, self.compile_padded('needs', text + padding(), jobs, '-O2'))
+
+    def test_region_profile(self):
+        """A profile still counts when threads leave the check to one: the function that returns from another makes them."""
+        text = '''import std;
+fn outer(run: fn(i64)) -> i64 { run(3); return 1; }
+fn leave(n: i64) { if n > 2 { return n * 2 from outer; } }
+fn main() {
+    var a: i64[>..] = []; var b: i64[>..] = []; var c: i64[>..] = [];
+    for i in 2500 { b.push(i); a.push(outer(leave)); c.push(a[i] + b[i]); }
+    print(len(a), " ", len(b), " ", c[..3]);
+}
+'''
+        profile = self.dir / 'padded.profile'
+        profile.write_text('0 20000\n1 2000000\n2 20000\n')
+        flags = ['-O2', '--wasm-initial-pages', '1', '--wasm-max-pages', '96']
+        plain = self.compile_padded('profiled', text + padding(), 1, *flags)
+        flags += ['--wasm-region-profile', profile]
+        single = self.compile_padded('profiled', text + padding(), 1, *flags)
+        self.assertEqual(single[0], 0, single[1])
+        self.assertNotEqual(plain, single)
+        for jobs in (2, 4):
+            with self.subTest(jobs=jobs):
+                self.assertEqual(single, self.compile_padded('profiled', text + padding(), jobs, *flags))
+
     @unittest.skipUnless(shutil.which('node'), 'needs Node')
     def test_same_result_without_optimization(self):
         results = []

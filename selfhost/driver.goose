@@ -1584,7 +1584,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
         reparse_extra_direct: tables.reparse_extra_direct, reparse_extras: tables.reparse_extras, global_table: tables.global_table,
         format_symbols: tables.format_symbols, namespace_aliases: tables.namespace_aliases,
         parameter_default_contexts: tables.parameter_default_contexts,
-        render_cache: tables.render_cache, render_uses: tables.render_uses, render_hooks: tables.render_hooks,
+        render_cache: tables.render_cache, render_uses: tables.render_uses, render_hooks: tables.render_hooks, literal_uses: tables.literal_uses,
     };
     var ws = WatchSession {};
     var cg_store = CgWsModuleStore {};
@@ -2552,8 +2552,9 @@ struct NativeOverlapOut {
 // Several threads met an error, or something that they can't check. Start
 // again with the sources: one thread checks them, and reports what is wrong.
 fn driver_restart_check(p: Program&, source: const u8[:], stdlib: const u8[:]) {
+    var profile: i64[>..] = []; profile.append(p.region_profile);
     ws_program_clear(p); initialize_types(p);
-    load_sources(p, source, stdlib, false);
+    p.region_profile.append(profile); load_sources(p, source, stdlib, false);
 }
 
 fn native_overlap_allowed(p: const Program&, o: const DriverOptions&, daemon_serve: bool, session_mode: bool) -> bool {
