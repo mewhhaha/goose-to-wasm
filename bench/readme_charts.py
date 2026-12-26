@@ -261,6 +261,35 @@ def release_runners():
     return sorted(runners, key=lambda r: r[1]["auto"])
 
 
+def release_history():
+    """Each measured release's build time as a share of the oldest one's, with one job and with four. Every
+    runner builds with all of them, so the medians over the runners don't depend on which machines they were."""
+    runners = release_runners()
+    first = runners[0][2]["releases"]
+    tags = [r["tag"] for r in first["earlier"]] + [first["goosew"]["tag"]]
+    shares = {}
+    for _, _, data in runners:
+        walls = {}
+        for row in data["earlier"]:
+            walls.setdefault((row["tag"], row["jobs"]), []).append(row["wall"])
+        if set(walls) != {(tag, jobs) for tag in tags for jobs in (1, 4)} or {len(v) for v in walls.values()} != {12}:
+            raise ValueError("Incomplete comparison of releases")
+        for (tag, jobs), values in walls.items():
+            shares.setdefault((tag, jobs), []).append(median(values) / median(walls[tags[0], jobs]))
+    return tags, {key: median(values) for key, values in shares.items()}
+
+
+def thread_ceiling():
+    """How much more work the runners finish when four separate one-job builds run at the same time."""
+    gains = []
+    for _, _, data in release_runners():
+        fields = {row["field"].rstrip(":"): row["data"] for row in data["topology"]["lscpu"]}
+        if (fields["Core(s) per socket"], fields["Thread(s) per core"], fields["Socket(s)"]) != ("2", "2", "1"):
+            raise ValueError(f"The text says two cores with two threads each: {fields}")
+        gains.append(4 * median(data["at_once"]["1"]) / median(data["at_once"]["4"]))
+    return median(gains)
+
+
 def release_hosts():
     """The fastest runner from each CPU maker."""
     runners = release_runners()
@@ -413,6 +442,16 @@ def release_scaling():
             for (name, times), style in zip(release_hosts(), styles, strict=True)]
     yield "self_build_scaling", scaling(
         f"Compiling goosew · speedup by --jobs · {GOOSEW}", (1, 2, 3, 4), runs, 4, "")
+
+
+def release_comparison():
+    """The same build by earlier releases on the same runners."""
+    tags, shares = release_history()
+    series = [("--jobs 1", (BLUE, True)), ("--jobs 4", (JADE, False))]
+    rows = [(tag, [shares[tag, jobs] * 100 for jobs in (1, 4)]) for tag in tags]
+    yield "self_build_releases", grouped(
+        f"Time to compile goosew by release ({tags[0]} = 100)", rows, series,
+        ticks_for(max(max(values) for _, values in rows)), "{:.0f}")
 
 
 def release_examples():
@@ -820,6 +859,14 @@ def release_text():
     speedup = " to ".join(dict.fromkeys(f"{x:.1f}" for x in (min(speedups), max(speedups))))
     names = " and ".join(name for name, _ in hosts)
     small = runners[0][2]["examples"]
+    tags, shares = release_history()
+
+    def change(jobs):
+        percent = round((shares[tags[-1], jobs] - 1) * 100)
+        return f"{abs(percent)}% {'more' if percent > 0 else 'less'} time" if percent else "the same time"
+
+    def shown(jobs):
+        return ", ".join(f"{shares[tag, jobs] * 100:.0f}" for tag in tags)
 
     def small_ms(path):
         return median(median(median(data["examples"][n][path]) for _, _, data in runners) for n in small)
@@ -828,15 +875,21 @@ def release_text():
 
 ![Time to compile goosew on {names}. Direct Wasm took {pair("auto")}, wtime-aot {pair("aot")}, goosew with Clang {pair("clang", 1, 1, "s")} and upstream Goose {pair("upstream", 0, 1, "s")}.](bench/charts/self_build_release.svg)
 
-- **Direct Wasm** made a portable Wasm64 module ({sizes["auto"] / 1e6:.2f} MB) in {ms_range(every("auto"))}. That is **{ratio_range(runners, "auto")} faster** than upstream Goose built a native executable on the same machine.
+- **Direct Wasm** made a portable Wasm64 module ({sizes["auto"] / 1e6:.2f} MB) in {ms_range(every("auto"))}. That is **{ratio_range(runners, "auto")} faster** than upstream Goose built a native executable on the same machine. How many times depends mostly on the runner's processor.
 - **Native x64 through `wtime-aot`** ({sizes["aot"] / 1e6:.2f} MB) took {ms_range(every("aot"))}, **{ratio_range(runners, "aot")} faster** than upstream.
 - **Native x64 through Clang** took {min(every("clang")):.0f} to {max(every("clang")):.0f} s, {ratio_range(runners, "clang")} faster than upstream.
 
 Each compiler that we built this way made the same Wasm module from the same source. [Measurements of all six runners]({results}/README.md)
 
+### Compared with earlier releases
+
+GitHub gives each run other machines, so times from different runs can't be compared. Each runner therefore builds the same source with earlier releases too. Compared with `{tags[0]}`, `{tags[-1]}` takes {change(4)} with four jobs and {change(1)} with one, the median of the six runners.
+
+![Time to compile goosew by release, {tags[0]} as 100. {", ".join(tags[:-1])} and {tags[-1]} took {shown(1)} with one job and {shown(4)} with four.](bench/charts/self_build_releases.svg)
+
 ### More threads
 
-This large program compiles {speedup} times as fast with `--jobs 4` as with `--jobs 1`. The default, `--jobs auto`, uses all cores.
+This large program compiles {speedup} times as fast with `--jobs 4` as with `--jobs 1`. The runners' four vCPUs are two processor cores with two threads each. Four separate builds at the same time get only {thread_ceiling():.1f} times as much done there as one build alone, so that is about the most that `--jobs 4` can reach. The default, `--jobs auto`, uses all vCPUs.
 
 ![Speedup of compiling goosew with one to four jobs on {names}. With four jobs {" and ".join(f"{times['1'] / times['4']:.2f}" for _, times in hosts)} times as fast as with one.](bench/charts/self_build_scaling.svg)
 
@@ -868,7 +921,16 @@ def release_results():
         f"| {name} | " + " | ".join(f"{median(median(data['examples'][name][p]) for _, _, data in runners):.1f}"
                                     for p in ("wasm", "aot", "clang", "upstream"))
         + f" | {first['examples'][name]['bytes']:,} |" for name in first["examples"])
-    released = "\n".join(f"- `{r['archive']}`, SHA-256 `{r['sha256']}`" for r in first["releases"].values())
+    releases = first["releases"]
+    measured = [releases["goosew"], releases["wtime_aot"], *releases["earlier"]]
+    released = "\n".join(f"- `{r['archive']}`, SHA-256 `{r['sha256']}`" for r in measured)
+    history = "\n".join(
+        f"| `{tag}`, `--jobs {jobs}` | " + " | ".join(
+            f"{median(row['wall'] for row in data['earlier'] if (row['tag'], row['jobs']) == (tag, jobs)) * 1e3:,.0f}"
+            for _, _, data in runners) + " |"
+        for tag in release_history()[0] for jobs in (1, 4))
+    at_once = "\n".join(f"| {n} | " + " | ".join(f"{median(data['at_once'][str(n)]) * 1e3:,.0f}" for _, _, data in runners) + " |"
+                        for n in (1, 2, 3, 4))
     return f"""# Building goosew with `goosew {GOOSEW}` and `wtime-aot {WTIME}`
 
 `python3 bench/readme_charts.py` writes this page and the graphs from the samples beside it. They come from [this run]({run["url"]}) of the workflow [Benchmark a release](../../../../.github/workflows/benchmarks.yml) on six GitHub Actions runners with four vCPUs each. [How to measure a release](../../../README.md#the-graphs-in-the-readme)
@@ -882,6 +944,22 @@ The source is [goosew at `{first["source"][:7]}`](https://github.com/mewhhaha/go
 {rows}
 
 Every build started a new process without the daemon. The other processes on the machine could use at most {first["other_cpus_limit"]} CPUs meanwhile, or the build was repeated. Direct Wasm and `wtime-aot` gave the same bytes in every round, and each compiler built here made the same Wasm module from the source again.
+
+## Earlier releases on the same runners
+
+Milliseconds for the Direct Wasm64 build, medians of 12 builds in turns.
+
+| | {" | ".join(name for name, _, _ in runners)} |
+| --- |{" ---: |" * len(runners)}
+{history}
+
+## Separate builds at the same time
+
+Milliseconds until the last of several one-job builds is done, medians of six. With a full processor core for each, all rows would be the same.
+
+| Builds | {" | ".join(name for name, _, _ in runners)} |
+| --- |{" ---: |" * len(runners)}
+{at_once}
 
 ## Small programs
 
@@ -911,7 +989,7 @@ def main():
     parser.add_argument("--check", action="store_true", help="fail if a chart or text is missing or stale")
     args = parser.parse_args()
     files = [(BENCH / "charts" / (name + ".svg"), svg)
-             for suite in (self_build_release, release_scaling, release_examples, direct_baseline, atomic_training, direct_release, compiler_pages, build_speed, self_builds, cold_builds, examples, hosted, large, threading)
+             for suite in (self_build_release, release_comparison, release_scaling, release_examples, direct_baseline, atomic_training, direct_release, compiler_pages, build_speed, self_builds, cold_builds, examples, hosted, large, threading)
              for name, svg in suite()]
     for path, content in [*files, *pages()]:
         if args.check:
