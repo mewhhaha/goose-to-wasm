@@ -17,7 +17,7 @@ SETUP = """    var s1 = Store {}; var s2 = Store {}; var xs: i64[>..] = [1, 2];
 
 
 class CallShrinks(goose_stats.Compile, unittest.TestCase):
-    def check(self, program, status):
+    def check(self, program, status, message="array shrink invalidates"):
         source = self.work / "shrink.goose"
         source.write_text(TYPES + program)
         for jobs in ("1", "4"):
@@ -26,7 +26,7 @@ class CallShrinks(goose_stats.Compile, unittest.TestCase):
                                         capture_output=True, text=True)
                 self.assertEqual(result.returncode, status, result.stderr)
                 if status:
-                    self.assertIn("array shrink invalidates", result.stderr)
+                    self.assertIn(message, result.stderr)
 
     def calls(self, functions, body, status):
         self.check(f"{functions}\nfn main() {{\n{SETUP}    {body}\n}}\n", status)
@@ -66,6 +66,32 @@ fn deep(o: Outer&) { more(o, o.s.c); }"""
 recursive fn second(o: Outer&, n: i64) { if n > 5 { o.s.c.clear(); } first(o, n - 1); }"""
         self.calls(functions, "let v = s1.c[..]; first(outer, 3); print(v[0]);", 1)
         self.calls(functions, "let v = s2.c[..]; first(outer, 3); print(v.len);", 0)
+
+    def test_reference_evaluated_before_a_shrinking_argument(self):
+        functions = """fn both(r: i64&, unused: i64) { print(r); }
+fn invoke<F>(f: F) { var a: i64[>..<] = [42, 1]; ARGUMENTS; }
+fn direct() { var a: i64[>..<] = [42, 1]; CALL; }"""
+        for first, second, status in (("a[0]", "a.pop()", 1), ("a[0]", "if a.len > 0 { a.pop() } else { 0 }", 1),
+                                      ("a[0]", "a.len", 0)):
+            body = functions.replace("ARGUMENTS", f"f({first}, {second})").replace("CALL", f"both({first}, {second})")
+            self.check(f"{body}\nfn main() {{ direct(); }}\n", status)
+            self.check(f"{body}\nfn main() {{ invoke(both); }}\n", status)
+
+    def test_reference_stored_by_a_callee(self):
+        # Only the caller knows what kind of array the parameter leads into.
+        functions = """struct Box { view: const i64[:], n: i64 = 0 }
+struct Cell { at: const i64& }
+var other: i64[2] = [1, 2];
+fn build(s: const i64[:]) -> i64 { var b = Box { view: s }; return b.view.len; }
+fn assign(s: const i64[:]) -> i64 { var b = Box { view: other[..] }; b.view = s; return b.view.len; }
+fn element(s: const i64[:]) -> i64 { var c = Cell { at: s[0] }; return c.at; }
+fn passed(s: const i64[:]) -> i64 { return build(s[1..]) + 1; }
+recursive fn descend(s: const i64[:], n: i64) -> i64 { if n <= 0 { return passed(s); } return descend(s, n - 1); }"""
+        for name in ("build", "assign", "element", "passed", "descend"):
+            for kind, status in ((">..", 0), (">..<", 1)):
+                call = f"{name}(a[..]" + (", 3)" if name == "descend" else ")")
+                self.check(f"{functions}\nfn run() {{ var a: i64[{kind}] = [1, 2]; print({call}); }}\nfn main() {{ run(); }}\n",
+                           status, "grow-shrink elements cannot be stored")
 
 
 if __name__ == "__main__":
