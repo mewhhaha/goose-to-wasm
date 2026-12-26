@@ -171,7 +171,23 @@ static GCompilerPool *g_cpool_spmd_pool(void) {
 
 static void g_cpool_lock(int64_t which) {
     GCompilerPool *pool = g_cpool_spmd_pool();
-    if (pool) g_cp_mutex_lock(&pool->shared_lock[which & 1]);
+    if (!pool) return;
+    GPoolMutex *lock = &pool->shared_lock[which & 1];
+#ifndef _WIN32
+    /* Held for less than a microsecond as a rule, and to sleep and wake up
+       takes longer. Windows' locks do this themselves. */
+    for (int tries = 0; tries < 100; tries++) {
+        if (pthread_mutex_trylock(lock) == 0) return;
+        for (int i = 0; i < 8; i++) {
+#if defined(__x86_64__) || defined(__i386__)
+            __builtin_ia32_pause();
+#elif defined(__aarch64__)
+            __asm__ volatile("yield");
+#endif
+        }
+    }
+#endif
+    g_cp_mutex_lock(lock);
 }
 
 static void g_cpool_unlock(int64_t which) {

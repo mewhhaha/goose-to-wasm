@@ -53,6 +53,8 @@ root struct CheckPlan {
     // The units with the most work after them go first: a bit for each rank that is ready.
     rank: i32[>..] = [], by_rank: i32[>..] = [], ready: u64[>..] = [],
     left: i64 = 0, failed: bool = false,
+    // By the number of names: the work of all units, and of the longest row that has to go one by one.
+    work: i64 = 0, longest: i64 = 0,
 }
 struct CheckShare {
     worker: i64, workers: i64,
@@ -663,8 +665,9 @@ fn check_plan_units(p: Program&, c: Checker&, plan: CheckPlan&, ctx: const Check
         unit--; var longest = 0; var own = 1;
         for at in plan.user_first[unit] as i64..plan.user_first[unit + 1] as i64 { longest = max(longest, after[plan.users[at]]); }
         for m in plan.first[unit] as i64..plan.first[unit + 1] as i64 { own += weight[plan.members[m]]; }
-        after[unit] = own + longest; most = max(most, after[unit]);
+        after[unit] = own + longest; most = max(most, after[unit]); plan.work += own;
     }
+    plan.longest = most;
     // Sort by it, the most first.
     var counts: i32[>..] = []; counts.resize(most + 2, 0);
     for a in after { counts[most - a + 1] += 1; }
@@ -728,6 +731,8 @@ fn check_functions_shared(p: Program&, c: Checker&, declarations: i64, roots: co
     gp_body_spmd_dispatch(workers, ctx, out[..]);
     check_plan_units(p, c, plan, ctx, roots);
     if p.diagnostics.len > 0 { return false; }
+    // Then the checks of this thread give the functions their places.
+    if plan.longest * CHECK_WORTH_PARTS > plan.work * CHECK_WORTH { return true; }
     check_has_format_hooks(p, c);
     while c.format_symbol_scan < p.symbols.len {
         if token_is(p, p.symbols[c.format_symbol_scan].name_token, "format") { c.format_symbols.push(c.format_symbol_scan); }
@@ -854,6 +859,8 @@ fn check_functions_shared(p: Program&, c: Checker&, declarations: i64, roots: co
 }
 
 let CHECK_SHARE_NODES: i64 = 32768;
+// One function that needs most of the work, or a circle of them, leaves too little for other threads.
+let CHECK_WORTH: i64 = 35; let CHECK_WORTH_PARTS: i64 = 100;
 fn check_threads_allowed(p: Program&, c: Checker&) -> bool {
     if p.check_restart || p.jobs < 2 || p.nodes.len < CHECK_SHARE_NODES || p.share != null || p.diagnostics.len > 0 { return false; }
     if watch_active || watch_chk_rec_active || c.watch_inplace_target >= 0 { return false; }

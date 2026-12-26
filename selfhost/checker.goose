@@ -6655,11 +6655,6 @@ fn check_mark_literal_binding(c: Checker&, bindings: CheckList&, parameter: i64,
     }
 }
 recursive fn check_specialize_function(p: Program&, c: Checker&, original: i64, bindings: CheckList&, token: i64) -> i64 {
-    check_lock(c);
-    let result = check_specialize_function_locked(p, c, original, bindings, token);
-    check_unlock(c); return result;
-}
-recursive fn check_specialize_function_locked(p: Program&, c: Checker&, original: i64, bindings: CheckList&, token: i64) -> i64 {
     if !check_function_reached(p, c, original, token) { return -1; }
     let want_layout = c.layout_depth > 0;
     let is_coro_resume = (p.nodes[original].flags & F_CORO_RESUME_FN) != 0;
@@ -6667,6 +6662,11 @@ recursive fn check_specialize_function_locked(p: Program&, c: Checker&, original
         if (p.nodes[original].flags & F_CHECKED) == 0 && !check_need_active(c, original) { return p.nodes[original].symbol; }
         if check_reuse_needs(p, c, original, token) { return p.nodes[original].symbol; }
     }
+    check_lock(c);
+    let result = check_specialize_function_locked(p, c, original, bindings, token, want_layout, is_coro_resume);
+    check_unlock(c); return result;
+}
+recursive fn check_specialize_function_locked(p: Program&, c: Checker&, original: i64, bindings: CheckList&, token: i64, want_layout: bool, is_coro_resume: bool) -> i64 {
     let bh = check_spec_bindings_hash(p, c, original, bindings, true);
     var spec_id = check_spec_hash_head(c, bh);
     while spec_id >= 0 {

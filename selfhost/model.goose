@@ -1070,7 +1070,9 @@ fn record_diagnostic(p: Program&, dest: Diagnostic[>..]&, source: i64, start: i6
     } else {
         if diagnostic_duplicate(p, dest, p.diag_index.errors, p.diag_index.error_count, source, start, message) { return; }
     }
-    let line, column = diagnostic_location(p, source, start);
+    // A thread's warnings get their lines when they are given again (check_replay).
+    var line = 0; var column = 0;
+    if !types_shared(p) { let at_line, at_column = diagnostic_location(p, source, start); line = at_line; column = at_column; }
     let at = p.messages.len;
     p.messages.append(message);
     dest.push(Diagnostic { source: source, start: start, end: end,
