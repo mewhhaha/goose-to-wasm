@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -478,6 +479,37 @@ fn main() {
         self.assertEqual(code.count(b"\xfc\x0b\x00"), 1, "memory.fill")
         self.assertNotIn(b"\x41\x80\x20\xfc\x0a", code, "i32.const 4096, memory.copy")
         self.check_matches_native(source, "9 10 8\n")
+
+    def test_offsets_of_elements_are_in_the_access(self):
+        source = """struct S { a: u32, v: u64[4], b: u8[6], f: f32[3], n: i16[2][3] }
+fn work(s: S&, w: const u64[4]&, rest: u64[:], k: i64) -> u64 {
+    s.v[1] = w[3] + w[2];
+    s.v[2] += w[1] ^ s.v[1];
+    s.v[3] -= s.v[2];
+    s.b[5] = s.b[4] + 1;
+    s.b[3] *= 3;
+    s.f[2] = s.f[1] * 2.0;
+    s.n[2][1] = s.n[1][1] - 7;
+    s.n[1][0] += 2;
+    rest[2] = rest[1] + rest[0];
+    var total: u64 = 0;
+    for i in k { total = total * 3 + s.v[i] + s.v[2] + rest[2]; }
+    return total + (s.b[5] as u64) + (s.n[2][1] as! u64);
+}
+fn main() {
+    var s = S { a: 7, v: [1, 2, 3, 4], b: [1, 2, 3, 4, 5, 6], f: [0.5, 1.5, 2.5], n: [[1, 2]; 3] };
+    var w: u64[4] = [9, 8, 7, 6];
+    var rest: u64[>..] = [5, 6, 7];
+    for i in 3 { print(work(s, w, rest[..], i + 2)); w[i] = s.v[3]; }
+    print(s.a, " ", s.v, " ", s.b, " ", s.f, " ", s.n, " ", rest);
+}
+"""
+        native = subprocess.run([self.build_native(source)], capture_output=True, text=True, timeout=30)
+        self.assertEqual(native.returncode, 0, native.stderr)
+        self.check_matches_native(source, native.stdout)
+        # i32.const c, i32.add and a load or a store of the element there.
+        added = re.compile(rb"\x41[\x01-\x3f]\x6a[\x28-\x2b\x2d-\x2f][\x00-\x03]\x00")
+        self.assertEqual(added.findall(self.emit_wasm(source).read_bytes()), [])
 
     def test_filled_arrays_of_all_sizes(self):
         source = """struct P { x: i32, y: f64 }

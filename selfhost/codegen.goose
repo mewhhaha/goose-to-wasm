@@ -1088,10 +1088,29 @@ fn cg_frame(f: CgBody&, bytes: i64, align: i64) -> i64 {
     f.frame_bytes += bytes;
     return offset;
 }
+// Adds a constant to the reference on the stack, together with one that was
+// just added to it.
+fn cg_ref_add(f: CgBody&, offset: i64) {
+    if offset == 0 { return; }
+    let sum = offset + wb_take_add(f.code);
+    // The addition stays in the buffer as one piece, wherever the function
+    // starts in it, or the output would depend on the number of jobs.
+    if f.code.pos + 16 > WB_CODE_CAP { wb_code_flush(f.code); }
+    let start = wb_code_len(f.code);
+    wa_add(f.code, sum);
+    f.code.last_add_off = start; f.code.last_add_end = wb_code_len(f.code); f.code.last_add = sum;
+}
+// Takes back a constant just added to the reference on the stack, so that the
+// load or store of a plain value there has it as its offset.
+fn cg_take_offset(p: const Program&, m: const CgModule&, f: CgBody&) -> i64 {
+    if p.optimization < 2 || !m.safe_refs || m.resolver >= 0 || m.prefix_helper >= 0 || f.code.last_add < 0 ||
+       !cg_wide && f.code.last_add > 4294967295 - p.maximum_pages * 65536 { return 0; }
+    return wb_take_add(f.code);
+}
 fn cg_frame_address(f: CgBody&, offset: i64) {
     cg_ensure_frame(f);
     cg_get(f, f.frame);
-    wa_add(f.code, offset);
+    cg_ref_add(f, offset);
 }
 fn cg_temporary(p: Program&, f: CgBody&, id: i64) -> i64 {
     var bytes = cg_slot_size(p, id); if bytes < 1 { bytes = 1; }
@@ -1779,20 +1798,24 @@ fn cg_field_place(p: Program&, m: CgModule&, f: CgBody&, object_type: i64, node:
         else { offset += cg_size(p, p.nodes[field].type_id); }
         field = p.nodes[field].next;
         }
-        cg_get(f, image); wa_add(f.code, offset); return;
+        cg_get(f, image); cg_ref_add(f, offset); return;
     }
     let offset = p.nodes[selected].integer;
     if offset < 0 { cg_body_fail(p, f, node, "wasm: variable record field requires an encoded field walker"); return; }
-    wa_add(f.code, offset);
+    cg_ref_add(f, offset);
     return;
  }
 // Wasm adds a load offset without wrapping. For compiler-created references,
 // even the end of the largest permitted memory plus this offset must fit in u32
 // on memory32 (memory64 addresses are u64 and never wrap within 2^48).
 fn cg_member_memory_offset(p: Program&, m: CgModule&, node: i64, id: i64) -> i64 {
-    if p.optimization < 2 || !m.safe_refs || m.resolver >= 0 || m.prefix_helper >= 0 ||
-       id < 0 || cg_aggregate(p, id) || cg_relative_type(p, id) || p.types[id].storage != 0 { return -1; }
+    if !cg_offset_fits(p, m, id) { return -1; }
     return cg_plain_field_offset(p, node);
+}
+// Whether loads and stores of values of the type have room for an offset.
+fn cg_offset_fits(p: Program&, m: CgModule&, id: i64) -> bool {
+    return p.optimization >= 2 && m.safe_refs && m.resolver < 0 && m.prefix_helper < 0 &&
+        id >= 0 && !cg_aggregate(p, id) && !cg_relative_type(p, id) && p.types[id].storage == 0;
 }
 fn cg_plain_field_offset(p: Program&, node: i64) -> i64 {
     let n: const Node& = p.nodes[node];
@@ -1838,7 +1861,7 @@ fn cg_scale_index(f: CgBody&, stride: i64) {
 
 fn cg_add_proven_index(p: Program&, m: CgModule&, f: CgBody&, index_node: i64, stride: i64) {
     if p.nodes[index_node].kind == N_INTEGER && p.nodes[index_node].integer >= 0 {
-        wa_add(f.code, p.nodes[index_node].integer * stride);
+        cg_ref_add(f, p.nodes[index_node].integer * stride);
         return;
     }
     if cg_wide { cg_to(p, m, f, index_node, TYPE_U64); }
@@ -1968,7 +1991,7 @@ recursive fn cg_address(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
         if words >= 0 { cg_word_view_address(p, m, f, node, words); return; }
         if f.access_count > 0 {
             let access = cg_access_find(f, node);
-            if access >= 0 { cg_get(f, f.accesses[access].local); wa_add(f.code, f.accesses[access].offset); return; }
+            if access >= 0 { cg_get(f, f.accesses[access].local); cg_ref_add(f, f.accesses[access].offset); return; }
         }
         var id: i64 = p.nodes[n.left].type_id;
         let is_ref = cg_type_kind(p, id) == TY_REF;
@@ -1992,7 +2015,7 @@ recursive fn cg_address(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
                     if const_idx {
                         let kv = p.nodes[n.right].integer;
                         wb_i64(f.code, kv); cg_get(f, h.len_local); cg_check_bounds(p, m, f, node);
-                        cg_get(f, h.ptr_local); wa_add(f.code, kv * elem_size); return;
+                        cg_get(f, h.ptr_local); cg_ref_add(f, kv * elem_size); return;
                     }
                     let index = cg_index_eval(p, m, f, n.right, simple_local);
                     cg_get(f, h.len_local); cg_check_bounds(p, m, f, node);
@@ -2010,7 +2033,7 @@ recursive fn cg_address(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
             if is_ref { cg_load(p, m, f, id, 0); }
             if owner && m.ordinary_owners { wc_load(f.code, 0); }
             else if kind == TY_SLICE { ws_ptr(f.code); }
-            else { wa_add(f.code, cg_static_prefix(p, id)); }
+            else { cg_ref_add(f, cg_static_prefix(p, id)); }
             cg_add_proven_index(p, m, f, n.right, elem_size); return;
         }
         if cg_wide && owner && m.ordinary_owners && (m.resolver < 0 || const_idx || simple_local >= 0) && !encoded {
@@ -2035,7 +2058,7 @@ recursive fn cg_address(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
                 if const_idx {
                     let kv = p.nodes[n.right].integer;
                     wb_i64(f.code, kv); cg_get(f, hdr); wa_load(f.code, extra + 8); cg_check_bounds(p, m, f, node);
-                    cg_get(f, hdr); wa_load(f.code, extra); wa_add(f.code, kv * elem_size); return;
+                    cg_get(f, hdr); wa_load(f.code, extra); cg_ref_add(f, kv * elem_size); return;
                 }
                 let ix = cg_index_eval(p, m, f, n.right, simple_local); cg_get(f, hdr); wa_load(f.code, extra + 8); cg_check_bounds(p, m, f, node);
                 cg_get(f, hdr); wa_load(f.code, extra); cg_index_add_scaled(f, ix, elem_size); return;
@@ -2054,7 +2077,7 @@ recursive fn cg_address(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
             if const_idx {
                 let kv = p.nodes[n.right].integer;
                 if kv >= count { wb_byte(f.code, 0x1a); cg_abort(p, m, f, node, "array index out of bounds"); return; }
-                wa_add(f.code, kv * elem_size); return;
+                cg_ref_add(f, kv * elem_size); return;
             }
             let base = cg_save(f, wa());
             let index = cg_index_eval(p, m, f, n.right, simple_local);
@@ -2073,7 +2096,7 @@ recursive fn cg_address(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
             if const_idx && !encoded {
                 let kv = p.nodes[n.right].integer;
                 wb_i64(f.code, kv); cg_get(f, view); ws_count(f.code); cg_check_bounds(p, m, f, node);
-                cg_get(f, view); ws_ptr(f.code); wa_add(f.code, kv * elem_size); return;
+                cg_get(f, view); ws_ptr(f.code); cg_ref_add(f, kv * elem_size); return;
             }
             index = cg_index_eval(p, m, f, n.right, simple_local);
             cg_get(f, view); ws_count(f.code); cg_check_bounds(p, m, f, node);
@@ -5595,8 +5618,11 @@ recursive fn cg_assign(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
         } else {
             unforward = cg_unforwarded_address(p, n.left);
             if p.nodes[n.left].kind == N_MEMBER { moff = cg_member_memory_offset(p, m, n.left, lhs_ty); }
-            if moff > 0 { cg_member_object(p, m, f, n.left); }
-            else { cg_address(p, m, f, n.left); }
+            if moff > 0 { cg_member_object(p, m, f, n.left); moff += cg_take_offset(p, m, f); }
+            else {
+                cg_address(p, m, f, n.left);
+                if cg_offset_fits(p, m, lhs_ty) { moff = cg_take_offset(p, m, f); }
+            }
         }
         addr = cg_save(f, wa());
         if (n.integer == T_ASSIGN || n.integer == T_DOTASSIGN) && cg_owner(p, lhs_ty) && p.types[lhs_ty].array_kind == A_LIMITED {
@@ -5664,8 +5690,11 @@ recursive fn cg_assign(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
             if !direct_frame {
                 dest_unforwarded = cg_unforwarded_address(p, n.left);
                 if p.nodes[n.left].kind == N_MEMBER { member_offset = cg_member_memory_offset(p, m, n.left, id); }
-                if member_offset > 0 { cg_member_object(p, m, f, n.left); }
-                else { cg_address(p, m, f, n.left); }
+                if member_offset > 0 { cg_member_object(p, m, f, n.left); member_offset += cg_take_offset(p, m, f); }
+                else {
+                    cg_address(p, m, f, n.left);
+                    if cg_offset_fits(p, m, id) { member_offset = cg_take_offset(p, m, f); }
+                }
                 // A plain scalar assignment uses the address once, so it stays on the stack.
                 if n.integer != T_ASSIGN && n.integer != T_DOTASSIGN || cg_aggregate(p, id) || !cg_lifts(p, m, f, id, n.right) { address = cg_save(f, wa()); }
             }
@@ -11315,7 +11344,7 @@ recursive fn cg_expr_body(p: Program&, m: CgModule&, f: CgBody&, node: i64, type
             let offset = cg_member_memory_offset(p, m, node, id);
             if offset > 0 {
                 cg_member_object(p, m, f, node);
-                cg_load_fixed_body(p, f, id, offset); cg_convert(p, m, f, id, type_id, node); return;
+                cg_load_fixed_body(p, f, id, offset + cg_take_offset(p, m, f)); cg_convert(p, m, f, id, type_id, node); return;
             }
         }
         cg_address(p, m, f, node);
@@ -20118,7 +20147,11 @@ fn cg_read_uleb(p: Program&, m: CgModule&, f: CgBody&, address: i64, node: i64) 
 }
 fn cg_load_ex(p: Program&, m: CgModule&, f: CgBody&, id: i64, offset: i64, resolve: bool) -> bool {
     if id < 0 || id >= p.types.len { return false; }
-    wa_add(f.code, offset);
+    if !cg_aggregate(p, id) && !cg_relative_type(p, id) && p.types[id].storage == 0 {
+        cg_ref_add(f, offset);
+        let folded = cg_take_offset(p, m, f);
+        if folded > 0 { return cg_load_fixed_body(p, f, id, folded); }
+    } else { wa_add(f.code, offset); }
     if resolve { cg_resolve_pointer(m, f); }
     cg_canonical_address(m, f, cg_size(p, id));
     if cg_relative_type(p, id) { cg_read_relative(p, m, f, id, -1); return true; }

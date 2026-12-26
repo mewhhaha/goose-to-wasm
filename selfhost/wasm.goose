@@ -211,11 +211,19 @@ struct WbCode {
     pos: i64 = 0, base: i64 = 0, backing: u8[>..]&,
     last_set_local: i64 = -1, last_set_off: i64 = -1, last_set_end: i64 = -1,
     last_exit_end: i64 = -1, last_get_off: i64 = -1,
+    last_add_off: i64 = -1, last_add_end: i64 = -1, last_add: i64 = 0,
 }
 fn wb_code_flush(out: WbCode&) {
     if out.pos > 0 { out.backing.append(out.buf[..out.pos]); out.base += out.pos; out.pos = 0; }
 }
 inline fn wb_code_len(out: WbCode&) -> i64 { return out.base + out.pos; }
+// Removes the addition of a constant to a reference that ends the code and
+// returns the constant, or returns 0.
+fn wb_take_add(out: WbCode&) -> i64 {
+    if out.last_add_end != wb_code_len(out) || out.last_add_off < out.base { return 0; }
+    out.pos = out.last_add_off - out.base; out.last_add_end = -1;
+    return out.last_add;
+}
 // Removes a `local.set` of the slot that ends the code, which leaves its value
 // on the stack.
 fn wb_take_set(out: WbCode&, slot: i64) -> bool {
