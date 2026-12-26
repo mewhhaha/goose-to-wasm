@@ -678,7 +678,7 @@ fn opt_collect_fn_range(p: Program&, c: OptCollector&, functions: const i64[:], 
 struct OptCollectCtx {
     program: Program&, functions: const i64[:], track_bounds: bool, count_calls: bool,
     track_deps: bool = false, fn_to_idx: const i32[:], sym_owner_idx: const i32[:], type_region: const u8[:],
-    uses: OptUseTable&? = null, copy: OptCopy&? = null,
+    uses: OptUseTable&? = null, copy: OptCopy&? = null, leaves: bool = false,
 }
 struct OptUseTable { symbols: const u8[:] }
 // The arrays that the overlapped back end copies, and their sources.
@@ -776,6 +776,7 @@ fn gp_opt_collect_range(ctx: const OptCollectCtx&, out: OptCollectOut[:], begin:
     if begin >= end { return; }
     let copy = ctx.copy;
     if copy != null { for part in begin..end { opt_copy_parts(ctx.program, copy, part, out.len); } return; }
+    if ctx.leaves { opt_leaves_range(ctx, out, begin, end); return; }
     let uses = ctx.uses;
     if uses != null { opt_use_range(ctx, uses.symbols, out, begin, end); return; }
     let capacity = out[begin].entries.len;
@@ -801,6 +802,128 @@ fn gp_opt_collect_range(ctx: const OptCollectCtx&, out: OptCollectOut[:], begin:
 fn gp_opt_collect_dispatch(jobs: i64, ctx: const OptCollectCtx&, out: OptCollectOut[:]) -> bool {
     gp_opt_collect_range(ctx, out, 0, out.len);
     return true;
+}
+
+let OPT_LEAVES: u8 = 1; // a body that holds a return to another function
+let OPT_CALLS_VALUE: u8 = 2; // one that calls a function-typed value
+// Adds the functions that a body calls to a list, until it finds a return to another function.
+fn opt_walk_leaves(p: const Program&, function: i64, work: i64[>..]&, callees: i32[>..]&) -> u8 {
+    var found: u8 = 0; let root = p.nodes[function].right;
+    work.clear(); if root >= 0 { work.push(root); }
+    while work.len > 0 {
+        let id = work.pop();
+        let n: const Node& = p.nodes[id];
+        if id != root && n.next >= 0 { work.push(n.next); }
+        let kind = n.kind;
+        if kind == N_FUNCTION || kind == N_FUNCTION_VALUE || kind == N_IMPORT || kind == N_STRUCT || kind == N_ENUM || kind == N_ALIAS || kind == N_PATTERN { continue; }
+        if kind == N_RETURN && n.symbol >= 0 && n.symbol < p.symbols.len && p.symbols[n.symbol].node != function { return OPT_LEAVES; }
+        if kind == N_CALL && (n.flags & F_DISPATCH) != 0 {
+            var arm = n.third;
+            while arm >= 0 {
+                let symbol = p.nodes[arm].symbol;
+                if symbol >= 0 && p.symbols[symbol].node >= 0 { callees.push(p.symbols[symbol].node); }
+                arm = p.nodes[arm].next;
+            }
+        } else if kind == N_CALL && n.symbol >= 0 {
+            let callee: const Symbol& = p.symbols[n.symbol];
+            if (callee.flags & (S_FUNCTION | S_BUILTIN)) == S_FUNCTION && callee.node >= 0 { callees.push(callee.node); }
+        } else if kind == N_CALL { found = OPT_CALLS_VALUE; }
+        if n.first >= 0 { work.push(n.first); }
+        if n.left >= 0 { work.push(n.left); }
+        if n.right >= 0 { work.push(n.right); }
+        if n.third >= 0 { work.push(n.third); }
+    }
+    return found;
+}
+// A negative count says that the list did not fit.
+fn opt_leaves_range(ctx: const OptCollectCtx&, out: OptCollectOut[:], begin: i64, end: i64) {
+    var work: i64[>..] = []; var callees: i32[>..] = [];
+    for bucket in begin..end {
+        let b: OptCollectOut& = out[bucket]; var used = 0;
+        let first = bucket * ctx.functions.len / out.len;
+        let stop = (bucket + 1) * ctx.functions.len / out.len;
+        for i in first..stop {
+            callees.clear();
+            b.fn_flags[i - first] = opt_walk_leaves(ctx.program, ctx.functions[i], work, callees);
+            let fits = callees.len <= b.dep_edges.len - used;
+            b.edge_first[i - first] = used as i32; b.edge_count[i - first] = if fits { callees.len as i32 } else { -1 };
+            if fits { copy_from(b.dep_edges[used..used + callees.len], callees[..]); used += callees.len; }
+        }
+    }
+}
+fn opt_collect_leaves(p: Program&, functions: const i64[:], callees: i32[>..]&, starts: i32[>..]&, counts: i32[>..]&, leaves: u8[>..]&) -> bool {
+    let buckets = min(functions.len, p.jobs * 8);
+    let capacity = max(2048, functions.len / buckets * 256);
+    gp_grow_opt_i32(callees, buckets * capacity);
+    var no_entries: OptFactDelta[0] = []; var no_flags: u8[0] = []; var none: i32[0] = [];
+    var out: OptCollectOut[>..] = [];
+    for b in 0..buckets {
+        let first = b * functions.len / buckets; let stop = (b + 1) * functions.len / buckets;
+        out.push(OptCollectOut { entries: no_entries[..], dep_edges: callees[b * capacity..(b + 1) * capacity],
+                                 edge_first: starts[first..stop], edge_count: counts[first..stop], fn_flags: leaves[first..stop] });
+    }
+    let ctx = OptCollectCtx { program: p, functions: functions, track_bounds: false, count_calls: false,
+                              fn_to_idx: none[..], sym_owner_idx: none[..], type_region: no_flags[..], leaves: true };
+    if !gp_opt_collect_dispatch(p.jobs, ctx, out[..]) { return false; }
+    for b in 0..buckets {
+        for i in b * functions.len / buckets..(b + 1) * functions.len / buckets { starts[i] += (b * capacity) as i32; }
+    }
+    return true;
+}
+// Whether a function may be left by a return through it (§7.9): it holds a
+// return to another function, or calls a function that may be, directly,
+// through dispatch or through a function-typed value. Returns whether any
+// emitted function holds a `defer` (§6.6) and any may be left so: only then
+// do defer bodies run on the propagation path of such a return. With
+// `without_defers`, marks the functions even where no `defer` is held and
+// returns whether any may be left.
+fn mark_unwinding_functions(p: Program&, without_defers: bool = false) -> bool {
+    var functions: i64[>..] = [];
+    for id in 0..p.nodes.len {
+        let n: const Node& = p.nodes[id];
+        if n.kind != N_FUNCTION && n.kind != N_FUNCTION_VALUE { continue; }
+        p.nodes[id].flags &= ~F_UNWINDS;
+        if (n.flags & (F_CHECKED | F_GENERIC)) == F_CHECKED && n.right >= 0 { functions.push(id); }
+    }
+    return mark_unwinding_among(p, functions[..], without_defers);
+}
+// The same for a known list of functions, which holds every function that
+// will be emitted and none that is generic.
+fn mark_unwinding_among(p: Program&, functions: const i64[:], without_defers: bool = false) -> bool {
+    var defers = false;
+    for function in functions { p.nodes[function].flags &= ~F_UNWINDS; }
+    for n in p.nodes {
+        if (n.flags & F_CHECKED) != 0 && (n.kind == N_DEFER || n.kind == N_ASSIGN && n.integer == T_ASSIGN) { defers = true; break; }
+    }
+    if !defers && !without_defers { return false; }
+    // One walk of each body notes the functions it calls, on every thread. Marking
+    // then follows those lists until nothing changes, without walking a body again.
+    var callees: i32[>..] = []; var starts: i32[>..] = []; var counts: i32[>..] = []; var leaves: u8[>..] = [];
+    gp_grow_opt_i32(starts, functions.len); gp_grow_opt_i32(counts, functions.len); gp_grow_opt_u8(leaves, functions.len);
+    let walked = p.jobs > 1 && functions.len >= 64 && p.nodes.len >= 32768 && opt_collect_leaves(p, functions, callees, starts, counts, leaves);
+    var work: i64[>..] = []; var sites = false;
+    for function, i in functions {
+        if !walked || counts[i] < 0 {
+            starts[i] = callees.len as i32;
+            leaves[i] = opt_walk_leaves(p, function, work, callees);
+            counts[i] = (callees.len - starts[i]) as i32;
+        }
+        if leaves[i] == OPT_LEAVES { p.nodes[function].flags |= F_UNWINDS; sites = true; }
+    }
+    if !sites { return false; }
+    // A function-typed value may be any function, so one that may be left is enough.
+    for function, i in functions { if leaves[i] == OPT_CALLS_VALUE { p.nodes[function].flags |= F_UNWINDS; } }
+    var changed = true;
+    while changed {
+        changed = false;
+        for function, i in functions {
+            if (p.nodes[function].flags & F_UNWINDS) != 0 { continue; }
+            for callee in callees[starts[i]..starts[i] + counts[i]] {
+                if (p.nodes[callee].flags & F_UNWINDS) != 0 { p.nodes[function].flags |= F_UNWINDS; changed = true; break; }
+            }
+        }
+    }
+    return sites;
 }
 
 // These push rather than resize: a resize can shrink, which would invalidate the tables copied from.

@@ -1186,10 +1186,16 @@ fn cg_indirect_call(m: CgModule&, f: CgBody&, args: u8[:], results: u8[:], node:
     }
     wb_u(f.code, 0);
 }
+// A long text is hashed by its length, start, middle and end.
+fn cg_data_hash(bytes: u8[:]) -> i64 {
+    if bytes.len <= 96 { return bytes_hash(bytes); }
+    let middle = bytes.len / 2; let hash = bytes_hash(bytes[..32]) * 31 + bytes_hash(bytes[middle..middle + 32]);
+    return (hash * 31 + bytes_hash(bytes[bytes.len - 32..])) * 31 + bytes.len;
+}
 // Slots hold segment index + 1. The segments themselves stay in emission order.
 fn cg_data_slot(m: CgModule&, bytes: u8[:]) -> i64 {
     let mask = m.segment_slots.len - 1;
-    var slot = bytes_hash(bytes) & mask;
+    var slot = cg_data_hash(bytes) & mask;
     while m.segment_slots[slot] > 0 {
         let segment: const CgSegment& = m.segments[m.segment_slots[slot] - 1];
         if bytes.len == segment.count && same_bytes(bytes, m.data[segment.start..segment.start + segment.count]) { break; }
@@ -16014,11 +16020,12 @@ fn gp_grow_cg_scan_patches(arr: CgScanPatch[>..]&, new_len: i64) {
 fn cg_prescan_batch(p: Program&, m: CgModule&, ps: CgPrescan&, checked: const i64[:], indices: const i32[:], regions: bool, require_pool: bool) -> bool {
     let length = checked.len;
     let count = min(length, p.jobs * 2);
-    var effect_divisor = 8; if cg_wide { effect_divisor = 4; }
-    let effect_cap = 1024 + p.nodes.len / count / effect_divisor;
+    // A bucket that runs out of room is scanned again on this thread, so there is
+    // plenty: only what is written takes memory.
+    let effect_cap = 1024 + p.nodes.len / count;
     var capacity = effect_cap;
     let reg_prefill = ps.region_prefilled && regions;
-    if regions { capacity += 512 + (if reg_prefill { p.nodes.len / 2 } else { p.nodes.len * 2 }) / count; }
+    if regions { capacity += 512 + p.nodes.len * 2 / count; }
     var results: CgScanResult[>..] = []; gp_grow_cg_scan_results(results, length);
     var patches: CgScanPatch[>..] = []; gp_grow_cg_scan_patches(patches, count * capacity);
     var buckets: CgScanBucket[>..] = [];
@@ -17325,7 +17332,7 @@ fn cg_ordinary_owner_module(p: Program&, m: CgModule&) -> bool {
 let WASM_FALLBACK: u8 = 0;
 let WASM_OK: u8 = 1;
 struct WasmBodyResult {
-    status: u8 = WASM_FALLBACK, from_cache: bool = false, publishes: bool = false, region_own: i64 = 0,
+    status: u8 = WASM_FALLBACK, from_cache: bool = false, spilled: bool = false, publishes: bool = false, region_own: i64 = 0,
     ext_line_toks: i32[8] = [-1, -1, -1, -1, -1, -1, -1, -1],
     ext_line_cnt: i32 = 0,
     ext_ovf_sids: i32[4] = [-1, -1, -1, -1],
@@ -17649,7 +17656,12 @@ fn cg_save_wasm_body(batch: CgBatchScratch&, bucket: WasmBatchOut&, index: i64, 
        batch.reqs_len > bucket.reqs.len - cursor.reqs ||
        batch.payload_len > bucket.payload.len - cursor.payload ||
        batch.fixups_len > bucket.fixups.len - cursor.fixups {
-        bucket.results[index] = WasmBodyResult { publishes: batch.publishes };
+        // The lengths say how much room it needs (cg_give_room).
+        if batch.failed { bucket.results[index] = WasmBodyResult { publishes: batch.publishes }; }
+        else {
+            bucket.results[index] = WasmBodyResult { spilled: true, publishes: batch.publishes, body_len: body.len, calls_len: batch.calls_len,
+                reqs_len: batch.reqs_len, payload_len: batch.payload_len, fixups_len: batch.fixups_len };
+        }
         return;
     }
     copy_from(bucket.body[cursor.body..cursor.body + body.len], body);
@@ -18035,6 +18047,8 @@ fn cg_plan_wasm_batches(p: Program&, m: CgModule&, plan: WasmBatchPlan[>..]&, to
     var count = if p.jobs >= 4 || m.regions_enabled { p.jobs * 2 } else { p.jobs };
     if weight >= 100000 && p.jobs > 1 { count = p.jobs * 4; }
     count = min(functions, count);
+    // Texts aren't counted in a function's nodes. Room that isn't used costs nothing in a native build.
+    let texts = if gp_native_available() { min(p.text.len, 268435456 / max(1, count)) } else { 0 };
     let complex = cg_wide || m.regions_enabled || m.resolver >= 0 || m.pool_global >= 0 || m.nonlocal_returns;
     var first = 0;
     for b in 0..count {
@@ -18070,6 +18084,7 @@ fn cg_plan_wasm_batches(p: Program&, m: CgModule&, plan: WasmBatchPlan[>..]&, to
                 payload_cap = 2048 + nodes / 2 + length * 48;
             }
         }
+        if length > 0 { payload_cap += texts; }
         if !m.regions_enabled { call_cap = 0; }
         let fixup_cap = if length == 0 { 0 } else if watch_active { req_cap * 2 + nodes / 4 + length * 8 } else { req_cap };
         plan.push(WasmBatchPlan { first: first, end: end, body: body_cap, calls: call_cap, reqs: req_cap, payload: payload_cap, fixups: fixup_cap });
@@ -18088,6 +18103,36 @@ fn gp_grow_cg_reqs(arr: CgDeferredReq[>..]&, new_len: i64) {
 }
 fn gp_grow_cg_fixups(arr: CgFixup[>..]&, new_len: i64) {
     while arr.len < new_len { arr.push(CgFixup { raw_off: 0, dummy_len: 0, req_idx: 0, enc_kind: 0 }); }
+}
+inline fn cg_advance(cursor: WasmBatchCursor&, r: const WasmBodyResult&) {
+    cursor.body += r.body_len; cursor.calls += r.calls_len;
+    cursor.reqs += r.reqs_len; cursor.payload += r.payload_len; cursor.fixups += r.fixups_len;
+}
+fn cg_part(from: WasmBatchOut&, first: i64, end: i64, at: WasmBatchCursor) -> WasmBatchOut {
+    return WasmBatchOut { first: from.first + first, results: from.results[first..end], body: from.body[at.body..], region_calls: from.region_calls[at.calls..],
+        reqs: from.reqs[at.reqs..], payload: from.payload[at.payload..], fixups: from.fixups[at.fixups..] };
+}
+// Splits each bucket around the functions that didn't fit, as one with a large
+// text may, and gives those a bucket of their own to be emitted into again.
+fn cg_give_room(buckets: WasmBatchOut[>..]&, again: WasmBatchOut[>..]&, room: WasmBatchOut&) {
+    var parts: WasmBatchOut[>..] = []; var at = WasmBatchCursor {};
+    for b in 0..buckets.len {
+        let bucket: WasmBatchOut& = buckets[b];
+        var from = 0; var start = WasmBatchCursor {}; var cursor = WasmBatchCursor {};
+        for i in 0..bucket.results.len {
+            let r = bucket.results[i];
+            if !r.spilled { if !r.from_cache { cg_advance(cursor, r); } continue; }
+            if i > from { parts.push(cg_part(bucket, from, i, start)); }
+            let own = WasmBatchOut { first: bucket.first + i, results: bucket.results[i..i + 1],
+                body: room.body[at.body..at.body + r.body_len], region_calls: room.region_calls[at.calls..at.calls + r.calls_len],
+                reqs: room.reqs[at.reqs..at.reqs + r.reqs_len], payload: room.payload[at.payload..at.payload + r.payload_len],
+                fixups: room.fixups[at.fixups..at.fixups + r.fixups_len] };
+            parts.push(own); again.push(own); cg_advance(at, r);
+            from = i + 1; start = cursor;
+        }
+        if from < bucket.results.len { parts.push(cg_part(bucket, from, bucket.results.len, start)); }
+    }
+    buckets.clear(); buckets.append(parts);
 }
 fn cg_emit_parallel(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, ws_store: CgWsModuleStore&? = null) -> bool {
     var bodies: u8[>..] = []; var offsets: i64[>..] = [];
@@ -18124,6 +18169,8 @@ fn cg_emit_parallel(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, w
         cursor.body += part.body; cursor.calls += part.calls; cursor.reqs += part.reqs; cursor.payload += part.payload; cursor.fixups += part.fixups;
     }
     var dispatched = false;
+    var more_body: u8[>..] = []; var more_calls: RegionCall[>..] = []; var more_reqs: CgDeferredReq[>..] = [];
+    var more_payload: u8[>..] = []; var more_fixups: CgFixup[>..] = [];
     {
         var wc = CgWatchWasmView {
             active: use_watch_cache,
@@ -18134,6 +18181,17 @@ fn cg_emit_parallel(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, w
         cg_warm_wasm_memos(p);
         cg_type_memos_frozen = true;
         dispatched = gp_wasm_dispatch(p.jobs, ctx, buckets);
+        var spilled = false; var more = WasmBatchCursor {};
+        for bucket in buckets { for r in bucket.results { if r.spilled { spilled = true; cg_advance(more, r); } } }
+        if dispatched && spilled {
+            gp_grow_u8(more_body, more.body); gp_grow_cg_calls(more_calls, more.calls); gp_grow_cg_reqs(more_reqs, more.reqs);
+            gp_grow_u8(more_payload, more.payload); gp_grow_cg_fixups(more_fixups, more.fixups);
+            var again: WasmBatchOut[>..] = [];
+            var room = WasmBatchOut { first: 0, results: records[..0], body: more_body[..], region_calls: more_calls[..],
+                reqs: more_reqs[..], payload: more_payload[..], fixups: more_fixups[..] };
+            cg_give_room(buckets, again, room);
+            gp_wasm_dispatch(p.jobs, ctx, again);
+        }
         cg_type_memos_frozen = false;
     }
     var cache_fixup_vals: i64[>..] = [];
