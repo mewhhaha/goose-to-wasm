@@ -1,0 +1,2431 @@
+{
+ "releases": {
+  "goosew": {
+   "tag": "v2026.6-34",
+   "archive": "goose-to-wasm-v2026.6-34-linux-x64.tar.gz",
+   "sha256": "9abc61139cf2efe3eeb2a1800fade9225e68623037ec4792c837dda31b7f15a9"
+  },
+  "wtime_aot": {
+   "tag": "v0.18.58",
+   "archive": "wtime-aot-v0.18.58-x86_64-unknown-linux-gnu.tar.gz",
+   "sha256": "71a7e16b3b56f48be626870247d0a4ecaf9cfe71d38976313beba6fc23e976ac"
+  },
+  "earlier": [
+   {
+    "tag": "v2026.6-18",
+    "archive": "goose-to-wasm-v2026.6-18-linux-x64.tar.gz",
+    "sha256": "39083d4f19847448574878d76729a34098663450b2c7aaeeaa92371bdce6963c"
+   },
+   {
+    "tag": "v2026.6-31",
+    "archive": "goose-to-wasm-v2026.6-31-linux-x64.tar.gz",
+    "sha256": "c47fd8016d42e4443798e53033db76393629d2f49b11899dc2b4075ab6f96e17"
+   },
+   {
+    "tag": "v2026.6-32",
+    "archive": "goose-to-wasm-v2026.6-32-linux-x64.tar.gz",
+    "sha256": "feccf2966264d485a01edcac1c527f298c23b4b5db79a38368a431308ef24279"
+   },
+   {
+    "tag": "v2026.6-33",
+    "archive": "goose-to-wasm-v2026.6-33-linux-x64.tar.gz",
+    "sha256": "8bcda537278794b9d133512889b7272eed0ae649f2f3053108d88e77cc606919"
+   }
+  ]
+ },
+ "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+ "flags": [
+  "selfhost/main.goose",
+  "--stdlib",
+  "stdlib",
+  "-O2",
+  "--wasm-memory64",
+  "--wasm-max-pages",
+  "4194304",
+  "--target",
+  "wasm-direct",
+  "--jobs",
+  "auto"
+ ],
+ "aot_extra_flags": [
+  "--wasm-stack-reserve",
+  "256M"
+ ],
+ "cpu": "Intel(R) Xeon(R) 6975P-C",
+ "host": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+ "affinity": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "other_cpus_limit": 0.5,
+ "compiler": "7ad8d503c3e6fd70c788a64e3b50a2d72db1e18545717cb2f965b6da251653e3",
+ "wtime_aot": "68c5f3fdcb01477c87a5e1bacd6bdd59c0909bebd94201a5b20abf205a0f14b5",
+ "clang": "54e51b11126d501989ae7af676af5100795161aba2d75d8c7517efe8158ba81b",
+ "lld": "843959e62ef5a572422e6bcaa078f8647146c5b877a5d683cfa3b8c4a92a4dcd",
+ "topology": {
+  "lscpu": [
+   {
+    "field": "Architecture:",
+    "data": "x86_64"
+   },
+   {
+    "field": "CPU op-mode(s):",
+    "data": "32-bit, 64-bit"
+   },
+   {
+    "field": "Address sizes:",
+    "data": "48 bits physical, 48 bits virtual"
+   },
+   {
+    "field": "Byte Order:",
+    "data": "Little Endian"
+   },
+   {
+    "field": "CPU(s):",
+    "data": "4"
+   },
+   {
+    "field": "On-line CPU(s) list:",
+    "data": "0-3"
+   },
+   {
+    "field": "Vendor ID:",
+    "data": "GenuineIntel"
+   },
+   {
+    "field": "Model name:",
+    "data": "Intel(R) Xeon(R) 6975P-C"
+   },
+   {
+    "field": "CPU family:",
+    "data": "6"
+   },
+   {
+    "field": "Model:",
+    "data": "173"
+   },
+   {
+    "field": "Thread(s) per core:",
+    "data": "2"
+   },
+   {
+    "field": "Core(s) per socket:",
+    "data": "2"
+   },
+   {
+    "field": "Socket(s):",
+    "data": "1"
+   },
+   {
+    "field": "Stepping:",
+    "data": "1"
+   },
+   {
+    "field": "BogoMIPS:",
+    "data": "5400.00"
+   },
+   {
+    "field": "Flags:",
+    "data": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq monitor vmx ssse3 fma cx16 pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch cpuid_fault ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 wbnoinvd ida arat vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq rdpid bus_lock_detect cldemote movdiri movdir64b md_clear serialize amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities"
+   },
+   {
+    "field": "Virtualization:",
+    "data": "VT-x"
+   },
+   {
+    "field": "Hypervisor vendor:",
+    "data": "KVM"
+   },
+   {
+    "field": "Virtualization type:",
+    "data": "full"
+   },
+   {
+    "field": "L1d cache:",
+    "data": "96 KiB (2 instances)"
+   },
+   {
+    "field": "L1i cache:",
+    "data": "128 KiB (2 instances)"
+   },
+   {
+    "field": "L2 cache:",
+    "data": "4 MiB (2 instances)"
+   },
+   {
+    "field": "L3 cache:",
+    "data": "480 MiB (1 instance)"
+   },
+   {
+    "field": "NUMA node(s):",
+    "data": "1"
+   },
+   {
+    "field": "NUMA node0 CPU(s):",
+    "data": "0-3"
+   },
+   {
+    "field": "Vulnerability Gather data sampling:",
+    "data": "Not affected"
+   },
+   {
+    "field": "Vulnerability Ghostwrite:",
+    "data": "Not affected"
+   },
+   {
+    "field": "Vulnerability Indirect target selection:",
+    "data": "Not affected"
+   },
+   {
+    "field": "Vulnerability Itlb multihit:",
+    "data": "Not affected"
+   },
+   {
+    "field": "Vulnerability L1tf:",
+    "data": "Not affected"
+   },
+   {
+    "field": "Vulnerability Mds:",
+    "data": "Not affected"
+   },
+   {
+    "field": "Vulnerability Meltdown:",
+    "data": "Not affected"
+   },
+   {
+    "field": "Vulnerability Mmio stale data:",
+    "data": "Not affected"
+   },
+   {
+    "field": "Vulnerability Old microcode:",
+    "data": "Not affected"
+   },
+   {
+    "field": "Vulnerability Reg file data sampling:",
+    "data": "Not affected"
+   },
+   {
+    "field": "Vulnerability Retbleed:",
+    "data": "Not affected"
+   },
+   {
+    "field": "Vulnerability Spec rstack overflow:",
+    "data": "Not affected"
+   },
+   {
+    "field": "Vulnerability Spec store bypass:",
+    "data": "Mitigation; Speculative Store Bypass disabled via prctl"
+   },
+   {
+    "field": "Vulnerability Spectre v1:",
+    "data": "Mitigation; usercopy/swapgs barriers and __user pointer sanitization"
+   },
+   {
+    "field": "Vulnerability Spectre v2:",
+    "data": "Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS Not affected; BHI BHI_DIS_S"
+   },
+   {
+    "field": "Vulnerability Srbds:",
+    "data": "Not affected"
+   },
+   {
+    "field": "Vulnerability Tsa:",
+    "data": "Not affected"
+   },
+   {
+    "field": "Vulnerability Tsx async abort:",
+    "data": "Not affected"
+   },
+   {
+    "field": "Vulnerability Vmscape:",
+    "data": "Not affected"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "accepted": true,
+   "builds": [
+    {
+     "kind": "auto",
+     "wall": 0.2981285089999801,
+     "other_cpus": 0.03825196066708287,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": "aot",
+     "wall": 0.6157164410000178,
+     "other_cpus": 0.006166799759038846,
+     "sha256": "2bbc78b28309560f8266cad3635899397805973dda9c0027025a1bce0bc3d645",
+     "size": 11257066
+    },
+    {
+     "kind": 1,
+     "wall": 0.5680871399999887,
+     "other_cpus": 0.004210621631053903,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 2,
+     "wall": 0.35684180700002344,
+     "other_cpus": 0.017184085159619517,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 3,
+     "wall": 0.30279044600001725,
+     "other_cpus": -0.008147549014803426,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 4,
+     "wall": 0.3019246919999432,
+     "other_cpus": -0.04813120749993309,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    }
+   ]
+  },
+  {
+   "accepted": true,
+   "builds": [
+    {
+     "kind": "aot",
+     "wall": 0.6276716539999825,
+     "other_cpus": 0.058154609607395054,
+     "sha256": "2bbc78b28309560f8266cad3635899397805973dda9c0027025a1bce0bc3d645",
+     "size": 11257066
+    },
+    {
+     "kind": 1,
+     "wall": 0.5951130920000196,
+     "other_cpus": 0.008637013819876669,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 2,
+     "wall": 0.34549424600004386,
+     "other_cpus": -0.00013314259364277482,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 3,
+     "wall": 0.3022796279999511,
+     "other_cpus": 0.005885279176018198,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 4,
+     "wall": 0.31147871699999996,
+     "other_cpus": 0.22462529919822555,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": "auto",
+     "wall": 0.299429884999995,
+     "other_cpus": -0.01013926849686912,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    }
+   ]
+  },
+  {
+   "accepted": true,
+   "builds": [
+    {
+     "kind": 1,
+     "wall": 0.5766453729999057,
+     "other_cpus": 0.02355000254203593,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 2,
+     "wall": 0.35038287700001547,
+     "other_cpus": 0.014238709501802492,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 3,
+     "wall": 0.2971878130000505,
+     "other_cpus": 0.03548597734725989,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 4,
+     "wall": 0.3004406759999938,
+     "other_cpus": 0.005681654104651649,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": "auto",
+     "wall": 0.2905702159999919,
+     "other_cpus": -0.008060013969230598,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": "aot",
+     "wall": 0.615182247000007,
+     "other_cpus": 0.013943835411101967,
+     "sha256": "2bbc78b28309560f8266cad3635899397805973dda9c0027025a1bce0bc3d645",
+     "size": 11257066
+    }
+   ]
+  },
+  {
+   "accepted": true,
+   "builds": [
+    {
+     "kind": 2,
+     "wall": 0.34786981800004924,
+     "other_cpus": -0.0180757273975419,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 3,
+     "wall": 0.3036402589999625,
+     "other_cpus": 0.00889868823356408,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 4,
+     "wall": 0.2960311229999206,
+     "other_cpus": -0.00543186129790083,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": "auto",
+     "wall": 0.29856334799990236,
+     "other_cpus": -0.023124070808599385,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": "aot",
+     "wall": 0.6127499089999446,
+     "other_cpus": 0.006718891246719536,
+     "sha256": "2bbc78b28309560f8266cad3635899397805973dda9c0027025a1bce0bc3d645",
+     "size": 11257066
+    },
+    {
+     "kind": 1,
+     "wall": 0.5730939469999612,
+     "other_cpus": -0.00464845251627821,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    }
+   ]
+  },
+  {
+   "accepted": true,
+   "builds": [
+    {
+     "kind": 3,
+     "wall": 0.3073884499999622,
+     "other_cpus": 0.010699816470027665,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 4,
+     "wall": 0.3008251159999418,
+     "other_cpus": -0.0021441028879654487,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": "auto",
+     "wall": 0.2934770800000024,
+     "other_cpus": -0.01750392228244088,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": "aot",
+     "wall": 0.6154775380000501,
+     "other_cpus": 0.003030167446979956,
+     "sha256": "2bbc78b28309560f8266cad3635899397805973dda9c0027025a1bce0bc3d645",
+     "size": 11257066
+    },
+    {
+     "kind": 1,
+     "wall": 0.5460619059999772,
+     "other_cpus": 0.008260968125459942,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 2,
+     "wall": 0.34642413799997485,
+     "other_cpus": 0.02836407433021225,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    }
+   ]
+  },
+  {
+   "accepted": true,
+   "builds": [
+    {
+     "kind": 4,
+     "wall": 0.2941818689999991,
+     "other_cpus": 0.035199314067822216,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": "auto",
+     "wall": 0.2903000809999412,
+     "other_cpus": 0.017754042583286733,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": "aot",
+     "wall": 0.6171968020000804,
+     "other_cpus": 0.012978032248440897,
+     "sha256": "2bbc78b28309560f8266cad3635899397805973dda9c0027025a1bce0bc3d645",
+     "size": 11257066
+    },
+    {
+     "kind": 1,
+     "wall": 0.5678073549998999,
+     "other_cpus": 0.07480882314390871,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 2,
+     "wall": 0.34668996899995363,
+     "other_cpus": 0.046860311669408274,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 3,
+     "wall": 0.3062894749999714,
+     "other_cpus": -0.0187992094733049,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    }
+   ]
+  },
+  {
+   "accepted": true,
+   "builds": [
+    {
+     "kind": "auto",
+     "wall": 0.31780130200002077,
+     "other_cpus": 0.07651636367428973,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": "aot",
+     "wall": 0.625710421000008,
+     "other_cpus": 0.03244951549241135,
+     "sha256": "2bbc78b28309560f8266cad3635899397805973dda9c0027025a1bce0bc3d645",
+     "size": 11257066
+    },
+    {
+     "kind": 1,
+     "wall": 0.5658917899999096,
+     "other_cpus": -0.009680295944914515,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 2,
+     "wall": 0.3596844899999496,
+     "other_cpus": 0.019208501317386106,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 3,
+     "wall": 0.2968388109999296,
+     "other_cpus": 0.010369264011061727,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 4,
+     "wall": 0.29834266299997125,
+     "other_cpus": -0.027659470211246675,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    }
+   ]
+  },
+  {
+   "accepted": true,
+   "builds": [
+    {
+     "kind": "aot",
+     "wall": 0.6198407140000199,
+     "other_cpus": 0.027392521363155637,
+     "sha256": "2bbc78b28309560f8266cad3635899397805973dda9c0027025a1bce0bc3d645",
+     "size": 11257066
+    },
+    {
+     "kind": 1,
+     "wall": 0.5700681650000661,
+     "other_cpus": 0.000598174079771461,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 2,
+     "wall": 0.3469331889999694,
+     "other_cpus": 0.018582828637963195,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 3,
+     "wall": 0.299205031999918,
+     "other_cpus": -0.005207131676860508,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 4,
+     "wall": 0.302441540000018,
+     "other_cpus": -0.030739824959240422,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": "auto",
+     "wall": 0.2958773130000054,
+     "other_cpus": 0.002443580390388997,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    }
+   ]
+  },
+  {
+   "accepted": true,
+   "builds": [
+    {
+     "kind": 1,
+     "wall": 0.5784519600000522,
+     "other_cpus": 0.0031394136861389106,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 2,
+     "wall": 0.35602566399995794,
+     "other_cpus": 0.021610801630285167,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 3,
+     "wall": 0.3023796800000582,
+     "other_cpus": -0.00458033423407191,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 4,
+     "wall": 0.29427326899997297,
+     "other_cpus": 0.011343198148248062,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": "auto",
+     "wall": 0.29990964299997813,
+     "other_cpus": -0.037431273925422094,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": "aot",
+     "wall": 0.6252209760000369,
+     "other_cpus": 0.002370361931036167,
+     "sha256": "2bbc78b28309560f8266cad3635899397805973dda9c0027025a1bce0bc3d645",
+     "size": 11257066
+    }
+   ]
+  },
+  {
+   "accepted": true,
+   "builds": [
+    {
+     "kind": 2,
+     "wall": 0.36443536900003437,
+     "other_cpus": 0.09555055014429174,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 3,
+     "wall": 0.3080756690000044,
+     "other_cpus": 0.008676439813214643,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 4,
+     "wall": 0.30326284000000214,
+     "other_cpus": -0.011584010754516384,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": "auto",
+     "wall": 0.3090464179999799,
+     "other_cpus": 0.004698323343801554,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": "aot",
+     "wall": 0.62089654600004,
+     "other_cpus": 0.004633622168649694,
+     "sha256": "2bbc78b28309560f8266cad3635899397805973dda9c0027025a1bce0bc3d645",
+     "size": 11257066
+    },
+    {
+     "kind": 1,
+     "wall": 0.5836140149999665,
+     "other_cpus": -0.005435099086838008,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    }
+   ]
+  },
+  {
+   "accepted": true,
+   "builds": [
+    {
+     "kind": 3,
+     "wall": 0.3076657829999476,
+     "other_cpus": 0.0062145357255748825,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 4,
+     "wall": 0.29814398500002426,
+     "other_cpus": -0.005906542102473597,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": "auto",
+     "wall": 0.3066084929999988,
+     "other_cpus": -0.02287934013624923,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": "aot",
+     "wall": 0.6303805759999932,
+     "other_cpus": 0.0174878484834632,
+     "sha256": "2bbc78b28309560f8266cad3635899397805973dda9c0027025a1bce0bc3d645",
+     "size": 11257066
+    },
+    {
+     "kind": 1,
+     "wall": 0.5844515909999473,
+     "other_cpus": -0.006975770214002228,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 2,
+     "wall": 0.35320395199994437,
+     "other_cpus": 0.011163521749063873,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    }
+   ]
+  },
+  {
+   "accepted": true,
+   "builds": [
+    {
+     "kind": 4,
+     "wall": 0.3020610990000705,
+     "other_cpus": 0.02171746054602062,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": "auto",
+     "wall": 0.30265332900000885,
+     "other_cpus": -0.017488656138305712,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": "aot",
+     "wall": 0.6210950570000477,
+     "other_cpus": 0.00595722016830452,
+     "sha256": "2bbc78b28309560f8266cad3635899397805973dda9c0027025a1bce0bc3d645",
+     "size": 11257066
+    },
+    {
+     "kind": 1,
+     "wall": 0.5798101120000183,
+     "other_cpus": 0.01803349024724249,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 2,
+     "wall": 0.3571109870000555,
+     "other_cpus": -0.018170821498698267,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    },
+    {
+     "kind": 3,
+     "wall": 0.30832785200004764,
+     "other_cpus": 0.0009697469692502432,
+     "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+     "size": 7117368
+    }
+   ]
+  }
+ ],
+ "earlier": [
+  {
+   "tag": "v2026.6-18",
+   "jobs": 1,
+   "wall": 0.5206017839999504,
+   "other_cpus": -0.0002573944310351133,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 4,
+   "wall": 0.3315393100000392,
+   "other_cpus": 0.03433378684418418,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 1,
+   "wall": 0.5784926239999777,
+   "other_cpus": -0.013865345325474192,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 4,
+   "wall": 0.30550291299994115,
+   "other_cpus": 0.021629908321088354,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 1,
+   "wall": 0.5861468800000011,
+   "other_cpus": 0.007230269655303897,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 4,
+   "wall": 0.31021527400002924,
+   "other_cpus": -2.9012111091239146e-05,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 1,
+   "wall": 0.5935364680000248,
+   "other_cpus": -0.005253257665037846,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 4,
+   "wall": 0.30436079300000074,
+   "other_cpus": -0.03446238885315639,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 1,
+   "wall": 0.5868150740000146,
+   "other_cpus": 0.006025748411519159,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 4,
+   "wall": 0.3055966400000898,
+   "other_cpus": 0.029588021648423005,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 4,
+   "wall": 0.3298688110000967,
+   "other_cpus": -0.0021826858921050406,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 1,
+   "wall": 0.5853068330000042,
+   "other_cpus": 0.04283394381623863,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 4,
+   "wall": 0.3040201100000104,
+   "other_cpus": 0.02695545370342294,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 1,
+   "wall": 0.5865567769999416,
+   "other_cpus": 0.0062960656918860745,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 4,
+   "wall": 0.3058434429999579,
+   "other_cpus": -0.025689614016025892,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 1,
+   "wall": 0.5878466259999868,
+   "other_cpus": 0.004485863970907531,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 4,
+   "wall": 0.30683390199999394,
+   "other_cpus": 0.007652348663863886,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 1,
+   "wall": 0.5859614460000557,
+   "other_cpus": 0.007348606345021376,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 4,
+   "wall": 0.30777692799995293,
+   "other_cpus": -0.007957061680721453,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 1,
+   "wall": 0.5152639859999226,
+   "other_cpus": -0.00934666526446807,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 1,
+   "wall": 0.5832436489999964,
+   "other_cpus": -0.004756159805207759,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 4,
+   "wall": 0.3022766660000116,
+   "other_cpus": 0.010920459206142073,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 1,
+   "wall": 0.5899523089999548,
+   "other_cpus": 0.0007983696186807627,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 4,
+   "wall": 0.30913884299991423,
+   "other_cpus": 0.019851921358233555,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 1,
+   "wall": 0.5906355089999806,
+   "other_cpus": 0.016714199958475166,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 4,
+   "wall": 0.30564549299992905,
+   "other_cpus": 0.023360396811113668,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 1,
+   "wall": 0.5848935740000343,
+   "other_cpus": 0.009482066903353042,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 4,
+   "wall": 0.30597972299995035,
+   "other_cpus": 0.01234068703305092,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 1,
+   "wall": 0.517223180999963,
+   "other_cpus": 0.006227485770837904,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 4,
+   "wall": 0.32393387900003745,
+   "other_cpus": 0.03856651251964494,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 4,
+   "wall": 0.3033194170000115,
+   "other_cpus": -0.02208892548415059,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 1,
+   "wall": 0.5928680899999108,
+   "other_cpus": 0.012803859961554979,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 4,
+   "wall": 0.30866140600005565,
+   "other_cpus": -0.030100944981819776,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 1,
+   "wall": 0.5898203090000607,
+   "other_cpus": 0.0007120812789872463,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 4,
+   "wall": 0.30684293399997387,
+   "other_cpus": 0.007163273963503474,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 1,
+   "wall": 0.5877327849999574,
+   "other_cpus": 0.00443739070980949,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 4,
+   "wall": 0.3061065020000342,
+   "other_cpus": 0.012570788189330063,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 1,
+   "wall": 0.5252416299999823,
+   "other_cpus": -0.009237653154088758,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 4,
+   "wall": 0.3159951689999616,
+   "other_cpus": 0.01921864824454702,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 1,
+   "wall": 0.5752252769999586,
+   "other_cpus": 0.02645572197271727,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 1,
+   "wall": 0.5780121100000315,
+   "other_cpus": 0.021501279618492762,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 4,
+   "wall": 0.3042302380000592,
+   "other_cpus": -0.04466354195857989,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 1,
+   "wall": 0.5688847249999753,
+   "other_cpus": 0.0024134942277267823,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 4,
+   "wall": 0.2968846040000699,
+   "other_cpus": -0.02366239240890809,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 1,
+   "wall": 0.5801101339999377,
+   "other_cpus": 0.01783626831107384,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 4,
+   "wall": 0.30094658799998797,
+   "other_cpus": 0.02283793960142546,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 1,
+   "wall": 0.4926829999999427,
+   "other_cpus": -0.004601335950332819,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 4,
+   "wall": 0.3089392489999909,
+   "other_cpus": 0.005842572628128315,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 1,
+   "wall": 0.5628759659999787,
+   "other_cpus": -0.004388178123043714,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 4,
+   "wall": 0.3014451160000817,
+   "other_cpus": 0.0784885829764124,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 4,
+   "wall": 0.31230575200004296,
+   "other_cpus": 0.03540120516254495,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 1,
+   "wall": 0.5803486120000798,
+   "other_cpus": 0.00020504916790212743,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 4,
+   "wall": 0.30659264500002337,
+   "other_cpus": -0.026419420466009227,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 1,
+   "wall": 0.5673474349999879,
+   "other_cpus": 0.0053600312832171055,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 4,
+   "wall": 0.2928446170000143,
+   "other_cpus": 0.026444057873782314,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 1,
+   "wall": 0.5138577970000142,
+   "other_cpus": 0.03212951150376424,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 4,
+   "wall": 0.3090297969999938,
+   "other_cpus": -0.014218693610374386,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 1,
+   "wall": 0.5783581219999405,
+   "other_cpus": 0.020879796687596867,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 4,
+   "wall": 0.2999805470000183,
+   "other_cpus": -0.002166807169690664,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 1,
+   "wall": 0.5700557310000249,
+   "other_cpus": 0.0006332714161003027,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 1,
+   "wall": 0.5752485399999614,
+   "other_cpus": 0.008992634731439325,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 4,
+   "wall": 0.29861632699999063,
+   "other_cpus": -0.019687470069221193,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 1,
+   "wall": 0.5680627589999858,
+   "other_cpus": 0.021717670811091792,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 4,
+   "wall": 0.29228108899997096,
+   "other_cpus": 0.028335736767455252,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 1,
+   "wall": 0.48642235099998743,
+   "other_cpus": -0.012287675489710442,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 4,
+   "wall": 0.3009278220000624,
+   "other_cpus": 0.030568792007612405,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 1,
+   "wall": 0.5443861730000208,
+   "other_cpus": -0.02567295183673451,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 4,
+   "wall": 0.2916262479999432,
+   "other_cpus": -0.008473174198004915,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 1,
+   "wall": 0.5626688390000254,
+   "other_cpus": 0.03156208193712158,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 4,
+   "wall": 0.29482708699993054,
+   "other_cpus": -0.01216645334882077,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 4,
+   "wall": 0.2942060670000046,
+   "other_cpus": 0.020489040424902946,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 1,
+   "wall": 0.575734988000022,
+   "other_cpus": 0.008003682416350522,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 4,
+   "wall": 0.2920173839999052,
+   "other_cpus": 0.003698409955040617,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 1,
+   "wall": 0.4587456140000086,
+   "other_cpus": 0.025249287723921512,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 4,
+   "wall": 0.3087742889999845,
+   "other_cpus": 0.11174181668993358,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 1,
+   "wall": 0.5523085490000312,
+   "other_cpus": 0.014414044494527833,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 4,
+   "wall": 0.2882751649999591,
+   "other_cpus": -0.0359136035876771,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 1,
+   "wall": 0.5400286459999961,
+   "other_cpus": 0.019147132428203102,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 4,
+   "wall": 0.2883731549999311,
+   "other_cpus": -0.0012137052077454697,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 1,
+   "wall": 0.5420338029999812,
+   "other_cpus": 0.015083930106831418,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 1,
+   "wall": 0.5499711909999405,
+   "other_cpus": 0.0008091332915170815,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 4,
+   "wall": 0.29285727500007397,
+   "other_cpus": 0.0021819502349960614,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 1,
+   "wall": 0.46111303099996803,
+   "other_cpus": -0.0019214377829630666,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 4,
+   "wall": 0.29684781399998883,
+   "other_cpus": 0.02482753671206288,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 1,
+   "wall": 0.5391469969999889,
+   "other_cpus": 0.020786538851824257,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 4,
+   "wall": 0.28616349300000365,
+   "other_cpus": -0.016252946702628623,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 1,
+   "wall": 0.5495133780000288,
+   "other_cpus": 0.0016396325113134217,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 4,
+   "wall": 0.29023341900006017,
+   "other_cpus": 0.010277934258148899,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 1,
+   "wall": 0.568033258000014,
+   "other_cpus": 0.021778654375905187,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 4,
+   "wall": 0.29547664699998677,
+   "other_cpus": -0.016278782262006054,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 4,
+   "wall": 0.3000756840000349,
+   "other_cpus": 0.03964333211352723,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 1,
+   "wall": 0.4902430769999455,
+   "other_cpus": 0.02077132850570203,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 4,
+   "wall": 0.31430851899995105,
+   "other_cpus": 0.020848941736667657,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 1,
+   "wall": 0.5812418949999483,
+   "other_cpus": -0.0013970087273153847,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 4,
+   "wall": 0.29818177699996795,
+   "other_cpus": -0.02424695456832676,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 1,
+   "wall": 0.5742374259999679,
+   "other_cpus": -0.0069169995199447835,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 4,
+   "wall": 0.2898430740000322,
+   "other_cpus": -0.05551279793558045,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 1,
+   "wall": 0.5455800299999964,
+   "other_cpus": -0.009688771049798818,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 4,
+   "wall": 0.29473195899993243,
+   "other_cpus": 0.000888943299129203,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 1,
+   "wall": 0.5394797189999281,
+   "other_cpus": 0.0017146149658443068,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 1,
+   "wall": 0.4529359339999246,
+   "other_cpus": 0.016291487263724383,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 4,
+   "wall": 0.30310437700006787,
+   "other_cpus": -0.009422496726293621,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 1,
+   "wall": 0.5422572999999602,
+   "other_cpus": -0.003656935554439183,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 4,
+   "wall": 0.29131354499997997,
+   "other_cpus": 0.0075348367341757615,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 1,
+   "wall": 0.5639497539999638,
+   "other_cpus": 0.011332569887032516,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 4,
+   "wall": 0.2903777450000007,
+   "other_cpus": 0.040908782455051036,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 1,
+   "wall": 0.5663476199999877,
+   "other_cpus": -0.010497086577366619,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 4,
+   "wall": 0.2876496829999269,
+   "other_cpus": -0.015376342340707028,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 1,
+   "wall": 0.5747587189999877,
+   "other_cpus": -0.007530116302571271,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 4,
+   "wall": 0.30352877799998623,
+   "other_cpus": 0.004727723049756479,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 4,
+   "wall": 0.3044200509999655,
+   "other_cpus": -0.02550751822851222,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 1,
+   "wall": 0.5638230099999646,
+   "other_cpus": 0.011627762407195012,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-31",
+   "jobs": 4,
+   "wall": 0.2981510370000251,
+   "other_cpus": 0.08626500266039552,
+   "sha256": "ef2e2d928869df760df287e05f017cfceb9240d3bf56e04f267643ad3aecc15c",
+   "size": 7179704
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 1,
+   "wall": 0.5682600179999326,
+   "other_cpus": 0.003727167023784028,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-32",
+   "jobs": 4,
+   "wall": 0.3031443989999616,
+   "other_cpus": 0.034983328192712354,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 1,
+   "wall": 0.6188675149999199,
+   "other_cpus": 0.018564554967815877,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-33",
+   "jobs": 4,
+   "wall": 0.3045965520000209,
+   "other_cpus": 0.04092626760909602,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 1,
+   "wall": 0.5799777349999431,
+   "other_cpus": 0.000508640215290661,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-34",
+   "jobs": 4,
+   "wall": 0.29789024199999403,
+   "other_cpus": -0.008214434899206603,
+   "sha256": "a232fb9d9afab24c0492a7a88d740416bd13f91686d4f35228ebe40b14bdf698",
+   "size": 7117368
+  },
+  {
+   "tag": "v2026.6-18",
+   "jobs": 1,
+   "wall": 0.5065925099999049,
+   "other_cpus": 0.007242507395150456,
+   "sha256": "c58b3e8d74d113a19e0642390aed8bfe1f5d48bea61deb18afad7afe17dec30d",
+   "size": 8600854
+  }
+ ],
+ "at_once": {
+  "1": [
+   0.5719,
+   0.5787,
+   0.568,
+   0.5618,
+   0.5646,
+   0.5727
+  ],
+  "2": [
+   0.5852,
+   0.5875,
+   0.6007,
+   0.5888,
+   0.5821,
+   0.5834
+  ],
+  "3": [
+   0.7591,
+   0.7852,
+   0.7688,
+   0.7628,
+   0.7647,
+   0.7631
+  ],
+  "4": [
+   0.8379,
+   0.836,
+   0.8355,
+   0.8359,
+   0.8325,
+   0.8319
+  ]
+ },
+ "clang_builds": [
+  {
+   "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+   "optimization": "-O2",
+   "tools": {
+    "clang": "54e51b11126d501989ae7af676af5100795161aba2d75d8c7517efe8158ba81b",
+    "ld.lld": "843959e62ef5a572422e6bcaa078f8647146c5b877a5d683cfa3b8c4a92a4dcd",
+    "after": "7ad8d503c3e6fd70c788a64e3b50a2d72db1e18545717cb2f965b6da251653e3"
+   },
+   "cpus": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "trials": [
+    {
+     "mode": "runtime",
+     "wall": 29.284289,
+     "cpu": 105.81822599999998,
+     "other_cpus": 0.022256780760497405,
+     "load_start": [
+      0.669921875,
+      0.7861328125,
+      0.41357421875
+     ],
+     "bytes": 7090184,
+     "sha256": "56117cf10cd6bc663ecf599b8a011f43dd5b65774a2992d421e5f5f374860468",
+     "wasm": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+     "mode": "repeat",
+     "wall": 0.557306,
+     "cpu": 0.8282720000000268,
+     "other_cpus": 0.0031006305332390454,
+     "load_start": [
+      2.244140625,
+      1.1708984375,
+      0.55517578125
+     ],
+     "bytes": 7090184,
+     "sha256": "56117cf10cd6bc663ecf599b8a011f43dd5b65774a2992d421e5f5f374860468",
+     "wasm": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    }
+   ],
+   "units": [
+    "runtime.c",
+    "unit-00.c",
+    "unit-01.c",
+    "unit-02.c",
+    "unit-03.c",
+    "unit-04.c",
+    "unit-05.c",
+    "unit-06.c",
+    "unit-07.c",
+    "unit-08.c",
+    "unit-09.c",
+    "unit-10.c",
+    "unit-11.c",
+    "unit-12.c",
+    "unit-13.c",
+    "unit-14.c",
+    "unit-15.c",
+    "unit-16.c",
+    "unit-17.c",
+    "unit-18.c",
+    "unit-19.c",
+    "unit-20.c",
+    "unit-21.c",
+    "unit-22.c",
+    "unit-23.c",
+    "unit-24.c",
+    "unit-25.c",
+    "unit-26.c",
+    "unit-27.c",
+    "unit-28.c",
+    "unit-29.c",
+    "unit-30.c",
+    "unit-31.c",
+    "unit-32.c",
+    "unit-33.c",
+    "unit-34.c",
+    "unit-35.c",
+    "unit-36.c",
+    "unit-37.c",
+    "unit-38.c",
+    "unit-39.c",
+    "unit-40.c",
+    "unit-41.c",
+    "unit-42.c",
+    "unit-43.c",
+    "unit-44.c",
+    "unit-45.c",
+    "unit-46.c",
+    "unit-47.c",
+    "unit-48.c",
+    "unit-49.c",
+    "unit-50.c",
+    "unit-51.c",
+    "unit-52.c",
+    "unit-53.c",
+    "unit-54.c",
+    "unit-55.c",
+    "unit-56.c",
+    "unit-57.c",
+    "unit-58.c",
+    "unit-59.c",
+    "unit-60.c",
+    "unit-63.c",
+    "unit-entry.c"
+   ],
+   "accepted": true
+  },
+  {
+   "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+   "optimization": "-O2",
+   "tools": {
+    "clang": "54e51b11126d501989ae7af676af5100795161aba2d75d8c7517efe8158ba81b",
+    "ld.lld": "843959e62ef5a572422e6bcaa078f8647146c5b877a5d683cfa3b8c4a92a4dcd",
+    "after": "7ad8d503c3e6fd70c788a64e3b50a2d72db1e18545717cb2f965b6da251653e3"
+   },
+   "cpus": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "trials": [
+    {
+     "mode": "runtime",
+     "wall": 29.255918,
+     "cpu": 105.19721499999997,
+     "other_cpus": 0.01205858589021533,
+     "load_start": [
+      2.14404296875,
+      1.16796875,
+      0.5576171875
+     ],
+     "bytes": 7090184,
+     "sha256": "56117cf10cd6bc663ecf599b8a011f43dd5b65774a2992d421e5f5f374860468",
+     "wasm": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+     "mode": "repeat",
+     "wall": 0.566074,
+     "cpu": 0.8384729999999649,
+     "other_cpus": 0.002697527178543603,
+     "load_start": [
+      2.9033203125,
+      1.45361328125,
+      0.67333984375
+     ],
+     "bytes": 7090184,
+     "sha256": "56117cf10cd6bc663ecf599b8a011f43dd5b65774a2992d421e5f5f374860468",
+     "wasm": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    }
+   ],
+   "units": [
+    "runtime.c",
+    "unit-00.c",
+    "unit-01.c",
+    "unit-02.c",
+    "unit-03.c",
+    "unit-04.c",
+    "unit-05.c",
+    "unit-06.c",
+    "unit-07.c",
+    "unit-08.c",
+    "unit-09.c",
+    "unit-10.c",
+    "unit-11.c",
+    "unit-12.c",
+    "unit-13.c",
+    "unit-14.c",
+    "unit-15.c",
+    "unit-16.c",
+    "unit-17.c",
+    "unit-18.c",
+    "unit-19.c",
+    "unit-20.c",
+    "unit-21.c",
+    "unit-22.c",
+    "unit-23.c",
+    "unit-24.c",
+    "unit-25.c",
+    "unit-26.c",
+    "unit-27.c",
+    "unit-28.c",
+    "unit-29.c",
+    "unit-30.c",
+    "unit-31.c",
+    "unit-32.c",
+    "unit-33.c",
+    "unit-34.c",
+    "unit-35.c",
+    "unit-36.c",
+    "unit-37.c",
+    "unit-38.c",
+    "unit-39.c",
+    "unit-40.c",
+    "unit-41.c",
+    "unit-42.c",
+    "unit-43.c",
+    "unit-44.c",
+    "unit-45.c",
+    "unit-46.c",
+    "unit-47.c",
+    "unit-48.c",
+    "unit-49.c",
+    "unit-50.c",
+    "unit-51.c",
+    "unit-52.c",
+    "unit-53.c",
+    "unit-54.c",
+    "unit-55.c",
+    "unit-56.c",
+    "unit-57.c",
+    "unit-58.c",
+    "unit-59.c",
+    "unit-60.c",
+    "unit-63.c",
+    "unit-entry.c"
+   ],
+   "accepted": true
+  },
+  {
+   "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+   "optimization": "-O2",
+   "tools": {
+    "clang": "54e51b11126d501989ae7af676af5100795161aba2d75d8c7517efe8158ba81b",
+    "ld.lld": "843959e62ef5a572422e6bcaa078f8647146c5b877a5d683cfa3b8c4a92a4dcd",
+    "after": "7ad8d503c3e6fd70c788a64e3b50a2d72db1e18545717cb2f965b6da251653e3"
+   },
+   "cpus": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "trials": [
+    {
+     "mode": "runtime",
+     "wall": 29.321464,
+     "cpu": 105.74447299999997,
+     "other_cpus": 0.009396768183202744,
+     "load_start": [
+      2.9912109375,
+      1.49609375,
+      0.69140625
+     ],
+     "bytes": 7090184,
+     "sha256": "56117cf10cd6bc663ecf599b8a011f43dd5b65774a2992d421e5f5f374860468",
+     "wasm": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+     "mode": "repeat",
+     "wall": 0.576858,
+     "cpu": 0.8584620000000314,
+     "other_cpus": 0.002666167410319829,
+     "load_start": [
+      3.50732421875,
+      1.8154296875,
+      0.83056640625
+     ],
+     "bytes": 7090184,
+     "sha256": "56117cf10cd6bc663ecf599b8a011f43dd5b65774a2992d421e5f5f374860468",
+     "wasm": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    }
+   ],
+   "units": [
+    "runtime.c",
+    "unit-00.c",
+    "unit-01.c",
+    "unit-02.c",
+    "unit-03.c",
+    "unit-04.c",
+    "unit-05.c",
+    "unit-06.c",
+    "unit-07.c",
+    "unit-08.c",
+    "unit-09.c",
+    "unit-10.c",
+    "unit-11.c",
+    "unit-12.c",
+    "unit-13.c",
+    "unit-14.c",
+    "unit-15.c",
+    "unit-16.c",
+    "unit-17.c",
+    "unit-18.c",
+    "unit-19.c",
+    "unit-20.c",
+    "unit-21.c",
+    "unit-22.c",
+    "unit-23.c",
+    "unit-24.c",
+    "unit-25.c",
+    "unit-26.c",
+    "unit-27.c",
+    "unit-28.c",
+    "unit-29.c",
+    "unit-30.c",
+    "unit-31.c",
+    "unit-32.c",
+    "unit-33.c",
+    "unit-34.c",
+    "unit-35.c",
+    "unit-36.c",
+    "unit-37.c",
+    "unit-38.c",
+    "unit-39.c",
+    "unit-40.c",
+    "unit-41.c",
+    "unit-42.c",
+    "unit-43.c",
+    "unit-44.c",
+    "unit-45.c",
+    "unit-46.c",
+    "unit-47.c",
+    "unit-48.c",
+    "unit-49.c",
+    "unit-50.c",
+    "unit-51.c",
+    "unit-52.c",
+    "unit-53.c",
+    "unit-54.c",
+    "unit-55.c",
+    "unit-56.c",
+    "unit-57.c",
+    "unit-58.c",
+    "unit-59.c",
+    "unit-60.c",
+    "unit-63.c",
+    "unit-entry.c"
+   ],
+   "accepted": true
+  }
+ ],
+ "examples": {
+  "squares": {
+   "wasm": [
+    3.063,
+    2.906,
+    2.912,
+    2.93,
+    3.212,
+    2.982
+   ],
+   "aot": [
+    7.359,
+    7.7,
+    7.423,
+    7.292,
+    7.638,
+    7.491
+   ],
+   "clang": [
+    95.271,
+    97.17,
+    95.775,
+    94.43,
+    95.156,
+    96.525
+   ],
+   "upstream": [
+    76.913,
+    79.351,
+    78.946,
+    79.914,
+    76.139,
+    79.102
+   ],
+   "bytes": 589
+  },
+  "sieve": {
+   "wasm": [
+    5.034,
+    5.113,
+    5.021,
+    4.954,
+    5.014,
+    5.118
+   ],
+   "aot": [
+    11.205,
+    11.431,
+    11.349,
+    11.283,
+    11.481,
+    11.217
+   ],
+   "clang": [
+    134.247,
+    143.181,
+    134.614,
+    134.492,
+    132.609,
+    134.225
+   ],
+   "upstream": [
+    117.868,
+    115.801,
+    113.463,
+    114.464,
+    112.48,
+    114.904
+   ],
+   "bytes": 5093
+  },
+  "sudoku": {
+   "wasm": [
+    5.157,
+    5.041,
+    5.245,
+    5.01,
+    5.26,
+    5.292
+   ],
+   "aot": [
+    11.221,
+    11.198,
+    11.441,
+    11.65,
+    11.169,
+    11.325
+   ],
+   "clang": [
+    160.565,
+    165.63,
+    164.258,
+    160.764,
+    160.031,
+    162.944
+   ],
+   "upstream": [
+    116.314,
+    116.868,
+    118.419,
+    115.615,
+    113.997,
+    116.998
+   ],
+   "bytes": 5201
+  },
+  "vm": {
+   "wasm": [
+    5.141,
+    5.112,
+    5.286,
+    4.939,
+    4.921,
+    5.024
+   ],
+   "aot": [
+    11.622,
+    11.709,
+    11.78,
+    11.625,
+    11.819,
+    11.422
+   ],
+   "clang": [
+    196.516,
+    195.632,
+    197.215,
+    195.28,
+    194.718,
+    195.89
+   ],
+   "upstream": [
+    125.744,
+    124.888,
+    125.205,
+    123.842,
+    123.644,
+    123.669
+   ],
+   "bytes": 11037
+  },
+  "life": {
+   "wasm": [
+    5.409,
+    5.291,
+    5.41,
+    5.202,
+    5.142,
+    5.277
+   ],
+   "aot": [
+    13.179,
+    13.176,
+    13.105,
+    13.296,
+    13.244,
+    13.009
+   ],
+   "clang": [
+    299.264,
+    298.724,
+    299.922,
+    298.564,
+    299.692,
+    298.62
+   ],
+   "upstream": [
+    161.312,
+    162.397,
+    161.191,
+    161.258,
+    161.644,
+    158.891
+   ],
+   "bytes": 8647
+  },
+  "tour": {
+   "wasm": [
+    5.352,
+    5.286,
+    5.474,
+    5.607,
+    5.579,
+    5.447
+   ],
+   "aot": [
+    14.186,
+    14.403,
+    14.022,
+    14.392,
+    13.931,
+    14.308
+   ],
+   "clang": [
+    244.652,
+    244.721,
+    242.847,
+    243.379,
+    243.249,
+    241.448
+   ],
+   "upstream": [
+    129.432,
+    127.647,
+    130.478,
+    129.197,
+    125.474,
+    126.44
+   ],
+   "bytes": 15889
+  },
+  "maze": {
+   "wasm": [
+    5.901,
+    5.668,
+    5.792,
+    5.829,
+    5.815,
+    5.803
+   ],
+   "aot": [
+    13.252,
+    13.244,
+    13.289,
+    13.156,
+    12.893,
+    13.17
+   ],
+   "clang": [
+    267.865,
+    266.067,
+    265.317,
+    265.871,
+    266.377,
+    263.653
+   ],
+   "upstream": [
+    173.527,
+    169.151,
+    169.332,
+    170.245,
+    169.955,
+    168.741
+   ],
+   "bytes": 10013
+  },
+  "sorting": {
+   "wasm": [
+    9.097,
+    9.216,
+    8.915,
+    9.222,
+    8.656,
+    8.778
+   ],
+   "aot": [
+    19.737,
+    18.72,
+    18.784,
+    18.778,
+    19.327,
+    19.273
+   ],
+   "clang": [
+    414.719,
+    408.981,
+    408.626,
+    429.513,
+    406.324,
+    409.657
+   ],
+   "upstream": [
+    298.063,
+    297.463,
+    298.457,
+    297.474,
+    297.329,
+    297.019
+   ],
+   "bytes": 26259
+  }
+ },
+ "direct_rebuilt": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c",
+ "aot_rebuilt": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+}

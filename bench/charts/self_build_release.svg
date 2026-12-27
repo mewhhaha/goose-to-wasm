@@ -33,33 +33,33 @@
 <text x="28.00" y="392.00" text-anchor="start" font-size="16" font-weight="400" fill="#50647a">Clang · Linux x64</text>
 <rect x="592.00" y="78.00" width="22.00" height="17.00" rx="2" fill="#009c7a"/>
 <text x="622.00" y="93.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Xeon 6975P-C</text>
-<rect x="264.00" y="130.00" width="32.12" height="22.00" rx="2" fill="#009c7a"/>
-<text x="674.00" y="147.00" text-anchor="middle" font-size="20" font-weight="700" fill="#11273f">275.4 ms</text>
-<text x="674.00" y="171.00" text-anchor="middle" font-size="17" font-weight="700" fill="#006451">1,255×</text>
-<rect x="264.00" y="204.00" width="56.42" height="22.00" rx="2" fill="#009c7a"/>
-<text x="674.00" y="221.00" text-anchor="middle" font-size="20" font-weight="700" fill="#11273f">592.8 ms</text>
-<text x="674.00" y="245.00" text-anchor="middle" font-size="17" font-weight="700" fill="#006451">583×</text>
-<rect x="264.00" y="278.00" width="178.40" height="22.00" rx="2" fill="#009c7a"/>
-<text x="674.00" y="295.00" text-anchor="middle" font-size="20" font-weight="700" fill="#11273f">27.79 s</text>
-<text x="674.00" y="319.00" text-anchor="middle" font-size="17" font-weight="700" fill="#006451">12.4×</text>
-<rect x="264.00" y="352.00" width="258.31" height="22.00" rx="2" fill="#009c7a"/>
-<text x="674.00" y="369.00" text-anchor="middle" font-size="20" font-weight="700" fill="#11273f">345.58 s</text>
+<rect x="264.00" y="130.00" width="33.14" height="22.00" rx="2" fill="#009c7a"/>
+<text x="674.00" y="147.00" text-anchor="middle" font-size="20" font-weight="700" fill="#11273f">284.4 ms</text>
+<text x="674.00" y="171.00" text-anchor="middle" font-size="17" font-weight="700" fill="#006451">1,236×</text>
+<rect x="264.00" y="204.00" width="56.72" height="22.00" rx="2" fill="#009c7a"/>
+<text x="674.00" y="221.00" text-anchor="middle" font-size="20" font-weight="700" fill="#11273f">598.3 ms</text>
+<text x="674.00" y="245.00" text-anchor="middle" font-size="17" font-weight="700" fill="#006451">587×</text>
+<rect x="264.00" y="278.00" width="180.18" height="22.00" rx="2" fill="#009c7a"/>
+<text x="674.00" y="295.00" text-anchor="middle" font-size="20" font-weight="700" fill="#11273f">29.39 s</text>
+<text x="674.00" y="319.00" text-anchor="middle" font-size="17" font-weight="700" fill="#006451">12.0×</text>
+<rect x="264.00" y="352.00" width="258.85" height="22.00" rx="2" fill="#009c7a"/>
+<text x="674.00" y="369.00" text-anchor="middle" font-size="20" font-weight="700" fill="#11273f">351.42 s</text>
 <text x="674.00" y="393.00" text-anchor="middle" font-size="17" font-weight="700" fill="#006451">baseline</text>
 <rect x="781.00" y="78.00" width="22.00" height="17.00" rx="2" fill="#009c7a"/><rect x="781.00" y="78.00" width="22.00" height="17.00" rx="2" fill="url(#stripe)"/>
 <text x="811.00" y="93.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">EPYC 9V74</text>
-<rect x="264.00" y="152.00" width="29.85" height="22.00" rx="2" fill="#009c7a"/><rect x="264.00" y="152.00" width="29.85" height="22.00" rx="2" fill="url(#stripe)"/>
-<text x="848.00" y="147.00" text-anchor="middle" font-size="20" font-weight="700" fill="#11273f">256.4 ms</text>
-<text x="848.00" y="171.00" text-anchor="middle" font-size="17" font-weight="700" fill="#006451">1,469×</text>
-<rect x="264.00" y="226.00" width="57.20" height="22.00" rx="2" fill="#009c7a"/><rect x="264.00" y="226.00" width="57.20" height="22.00" rx="2" fill="url(#stripe)"/>
-<text x="848.00" y="221.00" text-anchor="middle" font-size="20" font-weight="700" fill="#11273f">607.5 ms</text>
-<text x="848.00" y="245.00" text-anchor="middle" font-size="17" font-weight="700" fill="#006451">620×</text>
-<rect x="264.00" y="300.00" width="183.93" height="22.00" rx="2" fill="#009c7a"/><rect x="264.00" y="300.00" width="183.93" height="22.00" rx="2" fill="url(#stripe)"/>
-<text x="848.00" y="295.00" text-anchor="middle" font-size="20" font-weight="700" fill="#11273f">33.08 s</text>
-<text x="848.00" y="319.00" text-anchor="middle" font-size="17" font-weight="700" fill="#006451">11.4×</text>
-<rect x="264.00" y="374.00" width="261.04" height="22.00" rx="2" fill="#009c7a"/><rect x="264.00" y="374.00" width="261.04" height="22.00" rx="2" fill="url(#stripe)"/>
-<text x="848.00" y="369.00" text-anchor="middle" font-size="20" font-weight="700" fill="#11273f">376.64 s</text>
+<rect x="264.00" y="152.00" width="31.31" height="22.00" rx="2" fill="#009c7a"/><rect x="264.00" y="152.00" width="31.31" height="22.00" rx="2" fill="url(#stripe)"/>
+<text x="848.00" y="147.00" text-anchor="middle" font-size="20" font-weight="700" fill="#11273f">268.5 ms</text>
+<text x="848.00" y="171.00" text-anchor="middle" font-size="17" font-weight="700" fill="#006451">1,490×</text>
+<rect x="264.00" y="226.00" width="57.88" height="22.00" rx="2" fill="#009c7a"/><rect x="264.00" y="226.00" width="57.88" height="22.00" rx="2" fill="url(#stripe)"/>
+<text x="848.00" y="221.00" text-anchor="middle" font-size="20" font-weight="700" fill="#11273f">620.8 ms</text>
+<text x="848.00" y="245.00" text-anchor="middle" font-size="17" font-weight="700" fill="#006451">644×</text>
+<rect x="264.00" y="300.00" width="185.33" height="22.00" rx="2" fill="#009c7a"/><rect x="264.00" y="300.00" width="185.33" height="22.00" rx="2" fill="url(#stripe)"/>
+<text x="848.00" y="295.00" text-anchor="middle" font-size="20" font-weight="700" fill="#11273f">34.57 s</text>
+<text x="848.00" y="319.00" text-anchor="middle" font-size="17" font-weight="700" fill="#006451">11.6×</text>
+<rect x="264.00" y="374.00" width="262.94" height="22.00" rx="2" fill="#009c7a"/><rect x="264.00" y="374.00" width="262.94" height="22.00" rx="2" fill="url(#stripe)"/>
+<text x="848.00" y="369.00" text-anchor="middle" font-size="20" font-weight="700" fill="#11273f">399.90 s</text>
 <text x="848.00" y="393.00" text-anchor="middle" font-size="17" font-weight="700" fill="#006451">baseline</text>
 <path d="M28.00 411.00 L932.00 411.00" stroke="#d9e2ec" stroke-width="1"/>
-<text x="28.00" y="443.00" text-anchor="start" font-size="17" font-weight="400" fill="#50647a">v2026.6-33 · wtime v0.18.58 · GitHub Actions, 4 vCPUs · Log scale, shorter is faster</text>
+<text x="28.00" y="443.00" text-anchor="start" font-size="17" font-weight="400" fill="#50647a">v2026.6-34 · wtime v0.18.58 · GitHub Actions, 4 vCPUs · Log scale, shorter is faster</text>
 </g>
 </svg>
