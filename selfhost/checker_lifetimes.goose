@@ -276,6 +276,7 @@ let MOD_RET_REF: u8 = 2;
 let MOD_RET_STATIC: u8 = 4;
 let MOD_RET_LOADED: u8 = 8;
 let MOD_SAW_GLOB_REF: u8 = 16;
+let MOD_RET_GS: u8 = 32; // may lead into grow-shrink elements
 
 let MOD_PROJ_NONE: u8 = 0;
 let MOD_PROJ_GROW: u8 = 1;
@@ -16723,47 +16724,24 @@ fn check_lifetimes_full(p: Program&, scope_parent: const i64[>..]&, scope_depth:
     var fp_hex: u8[>..] = [];
     var canon_to_sym: i64[>..] = [];
     var sym_to_canon: i32[>..] = [];
-    var res = life_check_attempt(p, scope_parent, scope_depth, scope_functions, pool_references, false, true, true, fp_hex, canon_to_sym, sym_to_canon);
-    if res == 0 {
-        if !cache_watch_active() && watch_isl_dec_recs.len > 0 { life_isl_watch_clear(); }
-        return;
-    }
-    if res == 3 {
+    var full = false; var quick = true; var use_isl = true; var allow_par_val = true;
+    loop {
+        let res = life_check_attempt(p, scope_parent, scope_depth, scope_functions, pool_references, full, quick, use_isl, allow_par_val, fp_hex, canon_to_sym, sym_to_canon);
+        // Errors are reported from a check without the quick proofs. A quick proof names
+        // the call that an error passes through where the full check names its cause, and
+        // which functions have one would show in the messages.
+        if full || res == 0 && (p.diagnostics.len == 0 || !quick) { break; }
         gp_overlap_wait_copied();
+        // Standalone parameters append synthetic nodes and types. Discard them and
+        // any diagnostics from this attempt.
         p.nodes.resize(nodes); p.types.resize(types); p.type_holds.resize(holds);
         p.diagnostics.clear(); p.messages.resize(messages);
         p.life_isl_hits = 0; p.life_isl_total = 0;
-        res = life_check_attempt(p, scope_parent, scope_depth, scope_functions, pool_references, false, false, false, fp_hex, canon_to_sym, sym_to_canon);
-        if res == 0 {
-            if !cache_watch_active() && watch_isl_dec_recs.len > 0 { life_isl_watch_clear(); }
-            return;
-        }
+        if res == 0 { quick = false; use_isl = false; allow_par_val = false; }
+        else if res == 1 && use_isl { use_isl = false; allow_par_val = true; }
+        else if res == 3 && allow_par_val { use_isl = false; allow_par_val = false; }
+        else { full = true; quick = false; use_isl = false; allow_par_val = false; }
     }
-    if res == 1 {
-        gp_overlap_wait_copied();
-        p.nodes.resize(nodes); p.types.resize(types); p.type_holds.resize(holds);
-        p.diagnostics.clear(); p.messages.resize(messages);
-        p.life_isl_hits = 0; p.life_isl_total = 0;
-        res = life_check_attempt(p, scope_parent, scope_depth, scope_functions, pool_references, false, false, true, fp_hex, canon_to_sym, sym_to_canon);
-        if res == 3 {
-            gp_overlap_wait_copied();
-            p.nodes.resize(nodes); p.types.resize(types); p.type_holds.resize(holds);
-            p.diagnostics.clear(); p.messages.resize(messages);
-            p.life_isl_hits = 0; p.life_isl_total = 0;
-            res = life_check_attempt(p, scope_parent, scope_depth, scope_functions, pool_references, false, false, false, fp_hex, canon_to_sym, sym_to_canon);
-        }
-        if res == 0 {
-            if !cache_watch_active() && watch_isl_dec_recs.len > 0 { life_isl_watch_clear(); }
-            return;
-        }
-    }
-    // Standalone parameters append synthetic nodes and types. Discard them and
-    // any diagnostics from this attempt before rebuilding full class summaries.
-    gp_overlap_wait_copied();
-    p.nodes.resize(nodes); p.types.resize(types); p.type_holds.resize(holds);
-    p.diagnostics.clear(); p.messages.resize(messages);
-    p.life_isl_hits = 0; p.life_isl_total = 0;
-    life_check_attempt(p, scope_parent, scope_depth, scope_functions, pool_references, true, false, false, fp_hex, canon_to_sym, sym_to_canon);
     if !cache_watch_active() && watch_isl_dec_recs.len > 0 { life_isl_watch_clear(); }
 }
 struct LifePrepBufs {
@@ -18696,6 +18674,15 @@ let MOD_COPY: i32 = -4;
 // One call to the function with summary callee. For each argument call_args names the
 // parameter of the caller that it passes on unchanged, or is -1.
 struct LifeModCall { callee: i32, args: i32, count: i32 }
+// Where a function reads its locals (life_mod_find_uses). The key names a statement,
+// a local's declaration, or a local and a branch that reads it. at is when the statement
+// starts, the local is declared, or the branch reads it for the last time.
+struct LifeModUse { key: i64, gen: i32 = 0, at: i32 = 0, branch: i32 = 0 }
+struct LifeModLoop { start: i32, scope: i32 }
+struct LifeModRead { symbol: i32, loop_at: i32 = -1 }
+struct LifeModBranch { around: i32 }
+// What a local may refer to when a loop starts its next round.
+struct LifeModRebound { symbol: i64, val: ModVal }
 
 root struct LifeModWorker {
     // Collects LifeModShrink.live for the shrink being recorded.
@@ -18734,6 +18721,18 @@ root struct LifeModWorker {
     for_tys: i32[>..] = [],
     live_slots: i32[>..] = [],
     live_tracking: bool = false,
+    // The locals that loops set again, and whether the last attempt added to them.
+    rebound: LifeModRebound[>..] = [], rebound_more: bool = false,
+    // The statement being checked, how many shrinks were found so far, and where the
+    // function reads its locals (life_mod_find_uses), if the first attempt asked for it.
+    statement: i64 = -1,
+    shrinks_seen: i64 = 0,
+    uses: LifeModUse[>..] = [], use_count: i64 = 0, use_gen: i32 = 0, uses_ready: bool = false, uses_wanted: bool = false, use_clock: i32 = 0,
+    // While these are collected: what the current statement reads, what the loops around
+    // it read of locals from outside, the locals that each open branch reads. Then the
+    // branch around each branch.
+    use_reads: LifeModRead[>..] = [], use_carried: LifeModRead[>..] = [], use_loops: LifeModLoop[>..] = [],
+    use_seen: LifeModRead[>..] = [], use_branch: i32 = 0, use_around: LifeModBranch[>..] = [],
     // The function is recursive.
     cyclic: bool = false,
     stored: u64 = 0, // LifeModSummary.stored_param_mask
@@ -18773,6 +18772,7 @@ fn life_mod_worker_reset(w: LifeModWorker&) {
     if w.for_tys.len > 0 { w.for_tys.clear(); }
     if w.live_slots.len > 0 { w.live_slots.clear(); }
     w.live_tracking = false;
+    w.statement = -1; w.shrinks_seen = 0; w.uses_ready = false; w.uses_wanted = false;
     w.param_count = 0;
     w.for_depth = 0;
     w.max_for_depth = 0;
@@ -19036,11 +19036,156 @@ inline fn life_mod_quiet(v: ModVal) -> bool {
     return (v.flags & MV_LOCAL) == 0 &&
         (v.proj_kind == MOD_PROJ_NONE || v.proj_kind == MOD_PROJ_MEMBER || v.proj_kind == MOD_PROJ_COMP || v.proj_kind == MOD_PROJ_COMP_MEM);
 }
+// Where locals are read, for life_mod_used_later. Time advances from statement to
+// statement. A read counts at the end of its statement, and in a loop also at the end
+// of the outermost loop around it that the local was declared outside of. What the
+// branches of an if or a match read counts, outside of them, before the first one.
+inline fn life_mod_use_hash(key: i64) -> i64 { let h = (key as! u64) * 11400714819323198485; return ((h ^ (h >> 29)) >> 20) as! i64; }
+inline fn life_mod_statement_key(node: i64) -> i64 { return 4 * node; }
+inline fn life_mod_declared_key(symbol: i64) -> i64 { return 4 * symbol + 1; }
+inline fn life_mod_read_key(symbol: i64, branch: i64) -> i64 { return branch << 34 | 4 * symbol + 2; }
+fn life_mod_use_grow(w: LifeModWorker&) {
+    var old: LifeModUse[>..] = []; old.append(w.uses);
+    let size = if old.len == 0 { 256 } else { 2 * old.len }; let mask = size - 1;
+    w.uses.clear(); w.uses.resize(size, LifeModUse { key: -1 });
+    for u in old {
+        if u.gen != w.use_gen { continue; }
+        var slot = life_mod_use_hash(u.key) & mask;
+        while w.uses[slot].gen == w.use_gen { slot = (slot + 1) & mask; }
+        w.uses[slot] = u;
+    }
+}
+// Sets when key's use is, unless a later time is known. Returns whether it is new.
+fn life_mod_use_set(w: LifeModWorker&, key: i64, at: i32) -> bool {
+    if 2 * (w.use_count + 1) > w.uses.len { life_mod_use_grow(w); }
+    let mask = w.uses.len - 1; var slot = life_mod_use_hash(key) & mask;
+    while w.uses[slot].gen == w.use_gen {
+        if w.uses[slot].key == key { if at > w.uses[slot].at { w.uses[slot].at = at; } return false; }
+        slot = (slot + 1) & mask;
+    }
+    w.uses[slot] = LifeModUse { key: key, gen: w.use_gen, at: at, branch: w.use_branch }; w.use_count += 1;
+    return true;
+}
+// The use with this key, or one at time 0.
+fn life_mod_use_get(w: const LifeModWorker&, key: i64) -> LifeModUse {
+    let mask = w.uses.len - 1; var slot = life_mod_use_hash(key) & mask;
+    while w.uses[slot].gen == w.use_gen {
+        if w.uses[slot].key == key { return w.uses[slot]; }
+        slot = (slot + 1) & mask;
+    }
+    return LifeModUse { key: key };
+}
+fn life_mod_note_read(w: LifeModWorker&, symbol: i64, at: i32) {
+    if life_mod_use_set(w, life_mod_read_key(symbol, w.use_branch), at) { w.use_seen.push(LifeModRead { symbol: symbol as i32 }); }
+}
+fn life_mod_flush_reads(ctx: const LifeBatchCtx&, w: LifeModWorker&, first: i64) {
+    w.use_clock += 1;
+    for i in first..w.use_reads.len {
+        let symbol: i64 = w.use_reads[i].symbol;
+        life_mod_note_read(w, symbol, w.use_clock);
+        if w.use_loops.len == 0 { continue; }
+        let declared = life_mod_use_get(w, life_mod_declared_key(symbol)).at;
+        for lp, index in w.use_loops {
+            if declared < lp.start || ctx.symbols[symbol].scope == lp.scope {
+                w.use_carried.push(LifeModRead { symbol: symbol as i32, loop_at: index as i32 }); break;
+            }
+        }
+    }
+    w.use_reads.resize(first);
+}
+recursive fn life_mod_find_reads(ctx: const LifeBatchCtx&, w: LifeModWorker&, first: i64) {
+    var node = first;
+    while node >= 0 { life_mod_find_reads_in(ctx, w, node); node = ctx.nodes[node].next; }
+}
+// One of the branches after time since, of which only one runs.
+recursive fn life_mod_find_branch_reads(ctx: const LifeBatchCtx&, w: LifeModWorker&, node: i64, since: i32) {
+    if node < 0 { return; }
+    let around = w.use_branch; let mark = w.use_reads.len; let seen = w.use_seen.len;
+    w.use_branch = w.use_around.len as i32; w.use_around.push(LifeModBranch { around: around });
+    life_mod_find_reads_in(ctx, w, node); life_mod_flush_reads(ctx, w, mark);
+    w.use_branch = around; var kept = seen;
+    for i in seen..w.use_seen.len {
+        let read = w.use_seen[i];
+        if life_mod_use_set(w, life_mod_read_key(read.symbol, around), since) { w.use_seen[kept] = read; kept += 1; }
+    }
+    w.use_seen.resize(kept);
+}
+recursive fn life_mod_find_reads_in(ctx: const LifeBatchCtx&, w: LifeModWorker&, node: i64) {
+    let n: const Node& = ctx.nodes[node]; let kind = n.kind; let mark = w.use_reads.len;
+    if kind == N_FUNCTION || kind == N_FUNCTION_VALUE || kind == N_IMPORT { return; }
+    if kind == N_NAME {
+        if n.symbol >= 0 && n.symbol < ctx.symbols.len {
+            let s: const Symbol& = ctx.symbols[n.symbol];
+            if (s.flags & (S_GLOBAL | S_FUNCTION | S_TYPE | S_BUILTIN)) == 0 && s.type_id >= 12 { w.use_reads.push(LifeModRead { symbol: n.symbol }); }
+        }
+    } else if kind == N_BLOCK {
+        var child: i64 = n.first;
+        while child >= 0 {
+            w.use_clock += 1; life_mod_use_set(w, life_mod_statement_key(child), w.use_clock);
+            life_mod_find_reads_in(ctx, w, child);
+            life_mod_flush_reads(ctx, w, mark);
+            child = ctx.nodes[child].next;
+        }
+    } else if kind == N_WHILE || kind == N_LOOP || kind == N_FOR {
+        if kind == N_FOR { life_mod_find_reads(ctx, w, n.left); life_mod_flush_reads(ctx, w, mark); }
+        w.use_clock += 1;
+        let depth = w.use_loops.len; let carried = w.use_carried.len;
+        w.use_loops.push(LifeModLoop { start: w.use_clock, scope: n.scope });
+        if kind != N_FOR { life_mod_find_reads(ctx, w, n.left); }
+        life_mod_find_reads(ctx, w, n.first); life_mod_find_reads(ctx, w, n.right); life_mod_find_reads(ctx, w, n.third);
+        life_mod_flush_reads(ctx, w, mark);
+        w.use_loops.resize(depth);
+        w.use_clock += 1; var kept = carried;
+        for i in carried..w.use_carried.len {
+            let read = w.use_carried[i];
+            if read.loop_at < depth { w.use_carried[kept] = read; kept += 1; }
+            else { life_mod_note_read(w, read.symbol, w.use_clock); }
+        }
+        w.use_carried.resize(kept);
+    } else if kind == N_IF || kind == N_MATCH {
+        life_mod_find_reads(ctx, w, n.left); life_mod_flush_reads(ctx, w, mark);
+        let since = w.use_clock;
+        if kind == N_IF { life_mod_find_branch_reads(ctx, w, n.right, since); life_mod_find_branch_reads(ctx, w, n.third, since); }
+        else { var arm: i64 = n.first; while arm >= 0 { life_mod_find_branch_reads(ctx, w, arm, since); arm = ctx.nodes[arm].next; } }
+    } else {
+        // Setting a slice, or a reference with `.=`, reads nothing through it.
+        let target = if kind == N_ASSIGN && n.left >= 0 && ctx.nodes[n.left].kind == N_NAME { ctx.nodes[n.left].symbol as i64 } else { -1 };
+        let sets = target >= 0 && target < ctx.symbols.len && ctx.symbols[target].type_id >= 0 &&
+            (n.integer == T_ASSIGN && ctx.types[ctx.symbols[target].type_id].kind == TY_SLICE || n.integer == T_DOTASSIGN);
+        if !sets { life_mod_find_reads(ctx, w, n.left); }
+        life_mod_find_reads(ctx, w, n.first); life_mod_find_reads(ctx, w, n.right); life_mod_find_reads(ctx, w, n.third);
+        if kind == N_VARIABLE && n.symbol >= 0 { life_mod_use_set(w, life_mod_declared_key(n.symbol), w.use_clock); }
+    }
+}
+fn life_mod_find_uses(ctx: const LifeBatchCtx&, w: LifeModWorker&) {
+    w.uses_ready = true; w.use_gen += 1; w.use_count = 0; w.use_clock = 0;
+    w.use_reads.clear(); w.use_loops.clear(); w.use_carried.clear(); w.use_seen.clear();
+    w.use_branch = 0; w.use_around.clear(); w.use_around.push(LifeModBranch { around: -1 });
+    life_mod_find_reads(ctx, w, ctx.nodes[w.cur_fn_id].right);
+}
+// Whether a local is read after the statement being checked began.
+fn life_mod_used_later(w: LifeModWorker&, symbol: i64) -> bool {
+    if !w.uses_ready { w.uses_wanted = true; return true; }
+    if w.statement < 0 { return true; }
+    let since = life_mod_use_get(w, life_mod_statement_key(w.statement));
+    if since.at == 0 { return true; }
+    var branch: i64 = since.branch;
+    while branch >= 0 {
+        if life_mod_use_get(w, life_mod_read_key(symbol, branch)).at >= since.at { return true; }
+        branch = w.use_around[branch].around;
+    }
+    return false;
+}
+// Whether a live value plainly doesn't matter to the shrink of a local, or of something else.
+inline fn life_mod_live_quiet(v: ModVal, is_local: bool, local_sym: i32) -> bool {
+    if !is_local { return life_mod_quiet(v); }
+    return v.src == -1 && ((v.flags & MV_LOCAL) == 0 || (v.flags & MV_LOADED) == 0 && v.local_sym != local_sym && v.local_sym != -1);
+}
 fn life_mod_find_hot(w: LifeModWorker&, args: i64) {
     w.hot_vals.clear(); w.hot_tys.clear(); w.hot_args = false;
     for slot in w.live_slots {
         let v = w.lmap_vals[slot];
-        if !life_mod_quiet(v) { w.hot_vals.push(v); w.hot_tys.push(w.lmap_tys[slot]); }
+        if !life_mod_quiet(v) && life_mod_used_later(w, w.lmap_syms[slot]) { w.hot_vals.push(v); w.hot_tys.push(w.lmap_tys[slot]); }
     }
     for i in 0..w.for_vals.len {
         let v = w.for_vals[i];
@@ -19060,12 +19205,13 @@ recursive fn life_mod_check_live_locals_for_shrink(ctx: const LifeBatchCtx&, w: 
     let hot = w.hot && !is_local; let live = if hot { 0 } else { w.live_slots.len };
     let count = if hot { w.hot_vals.len } else { live + w.for_vals.len };
     for i in 0..count {
-        var lv: ModVal; var lty: i64;
+        var lv: ModVal; var lty: i64; var symbol: i64 = -1;
         if hot { lv = w.hot_vals[i]; lty = w.hot_tys[i]; }
-        else if i < live { let li = w.live_slots[i] as i64; lv = w.lmap_vals[li]; lty = w.lmap_tys[li]; }
+        else if i < live { let li = w.live_slots[i] as i64; lv = w.lmap_vals[li]; lty = w.lmap_tys[li]; symbol = w.lmap_syms[li]; }
         else { lv = w.for_vals[i - live]; lty = w.for_tys[i - live]; }
         if life_mod_ref_disjoint_from_array(w, ctx.nodes, types, tflags, lty, lv, array_ty, ctx.has_grow_byteview) ||
            life_mod_origin_disjoint(ctx, w, lty, lv, array_ty) { continue; }
+        if symbol >= 0 && !life_mod_live_quiet(lv, is_local, local_sym) && !life_mod_used_later(w, symbol) { continue; }
         if lv.src != -1 { if life_mod_held_clear(w, lv, is_local, local_sym, pbit, mode, comp_sym, field) { continue; } return false; }
         if is_local {
             if (lv.flags & MV_LOCAL) != 0 && ((lv.flags & MV_LOADED) != 0 || lv.local_sym == local_sym || lv.local_sym == -1) { return false; }
@@ -19312,8 +19458,8 @@ recursive fn life_mod_check_shrink_target(ctx: const LifeBatchCtx&, w: LifeModWo
     if types[rty].pool >= 0 { return false; }
     if sym.node >= 0 && (nodes[sym.node].flags & F_REUSABLE) != 0 { return false; }
     for lsi in 0..w.live_slots.len {
-        let lv = w.lmap_vals[w.live_slots[lsi] as i64];
-        if (lv.flags & MV_LOCAL) != 0 && (lv.local_sym == (s) || lv.local_sym == -1) { return false; }
+        let slot = w.live_slots[lsi] as i64; let lv = w.lmap_vals[slot];
+        if (lv.flags & MV_LOCAL) != 0 && (lv.local_sym == (s) || lv.local_sym == -1) && life_mod_used_later(w, w.lmap_syms[slot]) { return false; }
     }
     // Arguments and operands that were evaluated earlier in the statement.
     for v in w.for_vals { if (v.flags & MV_LOCAL) != 0 && (v.local_sym == s || v.local_sym == -1) { return false; } }
@@ -19377,6 +19523,8 @@ inline fn life_mod_apply_proj(pk: u8, comp: i32, step: u8, new_comp: i32) -> u8,
     if step == MOD_PROJ_MEMBER {
         if pk == MOD_PROJ_NONE || pk == MOD_PROJ_MEMBER { return MOD_PROJ_MEMBER, -1; }
         if pk == MOD_PROJ_COMP || pk == MOD_PROJ_COMP_MEM { return MOD_PROJ_COMP_MEM, comp; }
+        // A field of an element is inside the array as much as the element is.
+        if pk == MOD_PROJ_GROW || pk == MOD_PROJ_INTERIOR || pk == MOD_PROJ_COMP_GROW || pk == MOD_PROJ_COMP_INT { return pk, comp; }
         return MOD_PROJ_COMPLEX, -1;
     }
     if step == MOD_PROJ_GROW {
@@ -19477,6 +19625,17 @@ recursive fn life_mod_coerce(types: const Type[:], v: ModVal, src_ty: i64, dst_t
         }
     }
     return out;
+}
+
+// What came before in the loop was checked with the old value. The next attempt starts with all of them.
+fn life_mod_note_rebound(w: LifeModWorker&, symbol: i64, val: ModVal) -> bool {
+    if val.src != -1 { return false; }
+    w.rebound_more = true;
+    for i in 0..w.rebound.len {
+        if w.rebound[i].symbol == symbol { w.rebound[i].val = life_mod_merge(w.rebound[i].val, val); return true; }
+    }
+    w.rebound.push(LifeModRebound { symbol: symbol, val: val });
+    return true;
 }
 
 recursive fn life_mod_record_prov(w: LifeModWorker&, sym: i64, v: ModVal) {
@@ -19625,6 +19784,20 @@ fn life_mod_only_copy(w: const LifeModWorker&, v: ModVal) -> bool {
     while at >= 0 { if w.held[at].field != MOD_COPY { return false; } at = w.held[at].next; }
     return true;
 }
+inline fn life_mod_scalar_capture(symbols: const Symbol[:], tflags: const u8[:], symbol: i64) -> bool {
+    let ty = symbols[symbol].type_id;
+    return ty >= 0 && ty < tflags.len && (tflags[ty] & TF_L_SCALAR) != 0;
+}
+// Whether a function value captures nothing but numbers.
+fn life_mod_scalar_captures(p: const Program&, tflags: const u8[:], id: i64) -> bool {
+    var capture: i64 = node_captures(p, id);
+    if capture < 0 && (p.nodes[id].flags & F_CAPTURE) != 0 { return false; }
+    while capture >= 0 {
+        if p.nodes[capture].symbol < 0 || !life_mod_scalar_capture(p.symbols[..], tflags, p.nodes[capture].symbol) { return false; }
+        capture = p.nodes[capture].next;
+    }
+    return true;
+}
 recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_node: i64, cur_depth: i64) -> ModVal {
     if !w.ok || start_node < 0 { return ModVal {}; }
     let fn_id = w.cur_fn_id; let ret_ty = w.cur_ret_ty; let is_tier2b = w.cur_is_tier2b;
@@ -19647,7 +19820,11 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
         if n.symbol < 0 || n.symbol >= symbols.len { return ModVal {}; }
         let sym: const Symbol& = symbols[n.symbol];
         if (sym.flags & (S_FUNCTION | S_TYPE | S_BUILTIN)) != 0 { return ModVal {}; }
-        if (sym.flags & S_CAPTURE) != 0 { w.ok = false; return ModVal {}; }
+        if (sym.flags & S_CAPTURE) != 0 {
+            if (sym.flags & S_GLOBAL) != 0 || !life_mod_scalar_capture(symbols, tflags, n.symbol) { w.ok = false; return ModVal {}; }
+            // A block sees the local around it as storage it knows nothing else about.
+            if sym.owner != fn_id { return ModVal { flags: MV_LOCAL, local_sym: -1, local_depth: 1000000, proj_kind: MOD_PROJ_COMPLEX }; }
+        }
         let sty = sym.type_id;
         if sty >= 12 && sty < tf_len && (tflags[sty] & (TF_L_REL | TF_L_REL_POOL)) != 0 { w.ok = false; return ModVal {}; }
         if (sym.flags & S_GLOBAL) != 0 {
@@ -19672,7 +19849,8 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
     }
     if kind == N_STRING { return ModVal { flags: MV_STATIC }; }
     // A function value that captures nothing is checked where it is called.
-    if kind == N_FUNCTION_VALUE && (n.flags & (F_CAPTURE | F_NONLOCAL)) == 0 && ((nflags[node] & NF_FN_INERT) != 0 || node_captures(ctx.program, node) < 0) {
+    // Numbers that it captures can't be invalidated.
+    if kind == N_FUNCTION_VALUE && (n.flags & F_NONLOCAL) == 0 && ((n.flags & F_CAPTURE) == 0 && (nflags[node] & NF_FN_INERT) != 0 || life_mod_scalar_captures(ctx.program, tflags, node)) {
         return ModVal { flags: MV_STATIC };
     }
     if kind == N_FUNCTION || kind == N_FUNCTION_VALUE || kind == N_DEFER { w.ok = false; return ModVal {}; }
@@ -19913,6 +20091,7 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
             if n.right < 0 || sym.scope < 0 || sym.scope >= depths.len { w.ok = false; return ModVal {}; }
             iv = life_mod_coerce(types, iv, nodes[n.right].type_id, sty);
             if (iv.flags & MV_LOCAL) != 0 && (iv.local_depth) > depths[sym.scope] { w.ok = false; return ModVal {}; }
+            for again in w.rebound { if again.symbol == s { iv = life_mod_merge(iv, again.val); } }
             life_mod_map_put(w, s, iv, sty);
             life_mod_record_prov(w, s, iv);
         } else if is_holds {
@@ -19994,7 +20173,7 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
                          merged.elem_arr == old_v.elem_arr && merged.origin == old_v.origin &&
                          merged.loaded_param == old_v.loaded_param && merged.deep_param == old_v.deep_param && merged.loaded_ty == old_v.loaded_ty &&
                          merged.src == old_v.src && merged.src_field == old_v.src_field;
-            if !same_v && depths[sc] < (w.max_loop_depth) && (ctx.node_flags_ro[fn_id] & NF_MAY_SHRINK) != 0 { w.ok = false; return ModVal {}; }
+            if !same_v && depths[sc] < w.max_loop_depth && !life_mod_note_rebound(w, lsym, merged) { w.ok = false; return ModVal {}; }
             w.lmap_vals[slot] = merged;
             if !same_v {
                 var nprov: i64 = -1;
@@ -20099,14 +20278,15 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
                 w.ok = false; return ModVal {};
             }
             var arg0_val = ModVal {};
-            var rest_may_shrink = false;
+            var rest_shrinks = false;
             let b_mut0 = b == 2 || b == 9 || b == 16 || (b >= 24 && b <= 31) || b == 40;
             let track_h = (ctx.node_flags_ro[node] & NF_MAY_SHRINK) != 0;
             let hm = w.for_vals.len;
             var arg = n.first; var ai: i64 = 0;
             while arg >= 0 {
-                if ai > 0 && (ctx.node_flags_ro[arg] & NF_MAY_SHRINK) != 0 { rest_may_shrink = true; }
+                let seen = w.shrinks_seen;
                 let av = life_mod_walk(ctx, w, arg, cur_depth);
+                if ai > 0 && w.shrinks_seen != seen { rest_shrinks = true; }
                 if !w.ok { if track_h { w.for_vals.resize(hm); w.for_tys.resize(hm); } return ModVal {}; }
                 if ai == 0 { arg0_val = av; }
                 if track_h {
@@ -20120,13 +20300,14 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
             }
             if track_h { w.for_vals.resize(hm); w.for_tys.resize(hm); }
             if b == 26 || b == 27 || b == 28 || b == 29 {
-                if n.first < 0 || rest_may_shrink { w.ok = false; return ModVal {}; }
+                w.shrinks_seen += 1;
+                if n.first < 0 || rest_shrinks { w.ok = false; return ModVal {}; }
                 var rty: i64 = nodes[n.first].type_id;
                 if rty >= 0 && types[rty].kind == TY_REF { rty = types[rty].element; }
                 let is_lim = rty >= 0 && types[rty].kind == TY_ARRAY && types[rty].array_kind == A_LIMITED;
                 if !life_mod_check_shrink_target(ctx, w, n.first, rty, is_lim) {
                     var sh_ok = false;
-                    if !is_lim && rty >= 0 && types[rty].kind == TY_ARRAY && types[rty].array_kind == A_GROW && types[rty].pool < 0 {
+                    if !is_lim && rty >= 0 && types[rty].kind == TY_ARRAY && (types[rty].array_kind == A_GROW || types[rty].array_kind == A_GROWSHRINK) && types[rty].pool < 0 {
                         let elem = types[rty].element;
                         if elem >= 0 && elem < tf_len && (tflags[elem] & (TF_L_REF | TF_L_HOLDS | TF_L_REL | TF_L_REL_POOL | TF_L_SC1 | TF_L_SC2)) == 0 {
                             let no_av: ModVal[0] = []; let no_at: i32[0] = [];
@@ -20308,6 +20489,7 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
             }
             let sf = ctx.mod_summaries[midx].shrink_first as i64;
             let se = sf + (ms_sh_cnt);
+            if ms_sh_cnt > 0 { w.shrinks_seen += 1; }
             if ms_sh_cnt > 1 { life_mod_find_hot(w, av_base); }
             let calm = w.hot && w.hot_vals.len == 0 && !w.hot_args;
             for si in sf..se {
@@ -20349,6 +20531,7 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
         }
         if is_ref_ret {
             let ms: const LifeModSummary& = ctx.mod_summaries[midx];
+            let gs: u16 = if (ms_flags & MOD_RET_GS) != 0 { MV_GS } else { 0 };
             if (ms_flags & MOD_RET_LOADED) != 0 {
                 // A loaded slice/ref returned from a non-local parameter outlives the caller frame
                 // (though MV_LOADED still forbids returning it, mutating through it, or shrinking aliasing param/global arrays).
@@ -20359,12 +20542,12 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
                     if sp >= 0 { lp = sp as i8; }
                 }
                 if !any_arg_local {
-                    var lfl: u16 = MV_LOADED;
+                    var lfl: u16 = MV_LOADED | gs;
                     if any_arg_nonparam { lfl |= MV_GLOBAL; }
                     return ModVal { flags: lfl, local_sym: -1, local_depth: 0,
                                     proj_kind: MOD_PROJ_COMPLEX, elem_arr: ms.ret_elem_arr, loaded_param: lp };
                 }
-                return ModVal { flags: MV_LOCAL | MV_LOADED, local_sym: -1, local_depth: 1000000,
+                return ModVal { flags: MV_LOCAL | MV_LOADED | gs, local_sym: -1, local_depth: 1000000,
                                 proj_kind: MOD_PROJ_COMPLEX, elem_arr: ms.ret_elem_arr, loaded_param: -1 };
             }
             let pk = ms.ret_proj_kind;
@@ -20379,6 +20562,7 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
             } else if pk == MOD_PROJ_COMPLEX {
                 ret_acc.proj_kind = MOD_PROJ_COMPLEX; ret_acc.proj_comp = -1;
             }
+            ret_acc.flags |= gs;
             if (ms.flags & MOD_RET_STATIC) != 0 { ret_acc.flags |= MV_STATIC; }
             if ms.ret_elem_arr != -1 {
                 if ret_acc.elem_arr == -1 { ret_acc.elem_arr = ms.ret_elem_arr; }
@@ -20395,19 +20579,20 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
         let b_is_ref = nty >= 0 && nty < tf_len && (tflags[nty] & TF_L_REF) != 0;
         if !b_is_ref && nty >= 0 && nty < tf_len && (tflags[nty] & TF_L_HOLDS) != 0 { w.ok = false; return ModVal {}; }
         let b_depth = if n.scope >= 0 && n.scope < depths.len { depths[n.scope] } else { cur_depth };
-        let live_mark = w.live_slots.len;
+        let live_mark = w.live_slots.len; let around = w.statement;
         var res = ModVal {};
         var child = n.first;
         while child >= 0 {
             if (nodes[child].flags & F_TAIL) == 0 && life_mod_can_skip_stmt(nodes, symbols, tflags, nflags, w.fast_inert, child) {
                 child = nodes[child].next; continue;
             }
+            w.statement = child;
             let cv = life_mod_walk(ctx, w, child, b_depth);
             if !w.ok { return ModVal {}; }
             if (nodes[child].flags & F_TAIL) != 0 { res = cv; }
             child = nodes[child].next;
         }
-        w.live_slots.resize(live_mark);
+        w.live_slots.resize(live_mark); w.statement = around;
         if b_is_ref {
             if n.last >= 0 { res = life_mod_coerce(types, res, nodes[n.last].type_id, nty); }
             if (res.flags & MV_LOCAL) != 0 && (res.local_depth) > cur_depth { w.ok = false; return ModVal {}; }
@@ -20613,6 +20798,17 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
 }
 
 fn life_mod_verify_one(ctx: const LifeBatchCtx&, w: LifeModWorker&, fn_id: i64) -> LifeModSummary {
+    // Few functions depend on when their locals are read for the last time.
+    var find_uses = false; w.rebound.clear();
+    for _ in 8 {
+        w.rebound_more = false;
+        let sum = life_mod_attempt(ctx, w, fn_id, find_uses);
+        if !w.ok && (find_uses || !w.uses_wanted) || w.ok && !w.rebound_more { return sum; }
+        if !w.ok { find_uses = true; }
+    }
+    w.ok = false; return LifeModSummary {};
+}
+fn life_mod_attempt(ctx: const LifeBatchCtx&, w: LifeModWorker&, fn_id: i64, find_uses: bool) -> LifeModSummary {
     life_mod_worker_reset(w);
     let nodes = ctx.nodes; let symbols = ctx.symbols; let types = ctx.types;
     let tflags = ctx.state; let depths = ctx.parents; let tf_len = tflags.len;
@@ -20650,6 +20846,7 @@ fn life_mod_verify_one(ctx: const LifeBatchCtx&, w: LifeModWorker&, fn_id: i64) 
     w.cur_is_tier2b = is_tier2b;
     let fn_depth = if n.scope >= 0 && n.scope < depths.len { depths[n.scope] } else { 0 };
     let body = n.right;
+    if find_uses { life_mod_find_uses(ctx, w); }
     let bv = life_mod_walk(ctx, w, body, fn_depth);
     if !w.ok { return LifeModSummary {}; }
     if is_tier2b && body >= 0 {
@@ -20672,6 +20869,7 @@ fn life_mod_verify_one(ctx: const LifeBatchCtx&, w: LifeModWorker&, fn_id: i64) 
             sum.ret_comp = w.ret_val.proj_comp;
             sum.ret_elem_arr = w.ret_val.elem_arr;
             if (w.ret_val.flags & MV_STATIC) != 0 { sum.flags |= MOD_RET_STATIC; }
+            if (w.ret_val.flags & MV_GS) != 0 { sum.flags |= MOD_RET_GS; }
             if (w.ret_val.flags & MV_LOADED) != 0 {
                 sum.flags |= MOD_RET_LOADED;
                 if w.ret_val.param_mask == 0 && w.ret_val.loaded_param >= 0 && (w.ret_val.flags & MV_GS) == 0 {
@@ -20873,10 +21071,10 @@ fn life_prepare_modular(p: const Program&, l: Lifetimes&, fn_mod_idx_mut: i32[>.
         // A function value without captures is a function of its own.
         let value = n.kind == N_FUNCTION_VALUE;
         if (n.kind != N_FUNCTION && !value) || n.right < 0 { continue; }
-        if (n.flags & (F_GENERIC | F_EXTERN | F_CAPTURE | F_NONLOCAL | F_FORMAT_RAW | F_THREAD | F_EXPORT)) != 0 && value { continue; }
+        if (n.flags & (F_GENERIC | F_EXTERN | F_NONLOCAL | F_FORMAT_RAW | F_THREAD | F_EXPORT)) != 0 && value { continue; }
         if (n.flags & (F_CHECKED | F_GENERIC | F_EXTERN | F_CAPTURE | F_FORMAT_RAW | F_THREAD | F_EXPORT)) != F_CHECKED && !value { continue; }
         if n.symbol < 0 || (p.symbols[n.symbol].owner >= 0 && !value) || (fn_has_nested[id] & 2) != 0 { continue; }
-        if value && node_captures(p, id) >= 0 { continue; }
+        if value && !life_mod_scalar_captures(p, l.ro.type_flags[..], id) { continue; }
         let hf = l.ro.hold_flags[id];
         if (hf & (FH_FORMAT_RAW | FH_SC2_SITE)) != 0 { continue; }
         if !omit_reads && (hf & FH_CONSTRUCT_READ) != 0 { continue; }
@@ -20925,7 +21123,11 @@ fn life_prepare_modular(p: const Program&, l: Lifetimes&, fn_mod_idx_mut: i32[>.
         let bi = if b >= 0 && b < l.node_body.len { l.node_body[b] as i64 } else { -1 };
         if bi < 0 || bi >= nb { cand_bad[u] = 1; continue; }
         let ub: const LifeBody& = l.bodies[bi];
-        if ub.captures { cand_bad[u] = 1; continue; }
+        for k in ub.named..ub.named + ub.named_count {
+            if !life_mod_scalar_capture(p.symbols[..], l.ro.type_flags[..], l.body_captures[k]) { cand_bad[u] = 1; break; }
+        }
+        if ub.captures && ub.named_count == 0 { cand_bad[u] = 1; }
+        if cand_bad[u] != 0 { continue; }
         for k in ub.calls..ub.calls + ub.call_count {
             let target = l.body_calls[k];
             let vb = if target >= 0 && target < l.node_body.len { l.node_body[target] as i64 } else { -1 };
@@ -27331,7 +27533,7 @@ fn life_par_validate(p: const Program&, l: Lifetimes&) -> i64 {
     return total_merged;
 }
 
-fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: const i64[>..]&, scope_functions: const i64[>..]&, pool_references: const i64[:], full: bool, use_isl: bool, allow_par_val: bool,
+fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: const i64[>..]&, scope_functions: const i64[>..]&, pool_references: const i64[:], full: bool, quick: bool, use_isl: bool, allow_par_val: bool,
                       fp_hex: u8[>..]&, canon_to_sym: i64[>..]&, sym_to_canon: i32[>..]&) -> i64 {
     var scope_ranges: LifeScopeRange[>..] = [];
     life_prepare_scope_ranges(scope_parent, scope_ranges);
@@ -27439,7 +27641,7 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
     l.node_roots.resize(2048, -1);
     l.node_body.resize(p.nodes.len, -1);
     let bodies_ok = life_prepare_bodies(p, l, holder_glob_idx, type_canon, global_types, all_fns, full, body_col);
-    life_prepare_modular(p, l, fn_mod_idx, mod_summaries, mod_shrinks, all_fns, fn_has_nested, full, omit_reads, bodies_ok);
+    life_prepare_modular(p, l, fn_mod_idx, mod_summaries, mod_shrinks, all_fns, fn_has_nested, !quick, omit_reads, bodies_ok);
     // Discard proof-only summaries. Full analysis computes the exact result
     // of every remaining call, preserving the original aliasing rules.
     for fid in all_fns {

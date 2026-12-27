@@ -127,6 +127,99 @@ recursive fn again(s: const i64[:], n: i64) -> i64 { var leaf = Leaf { at: s }; 
                 self.check(f"{functions}\nfn run() {{ var a: i64[{kind}] = [1, 2]; print({call}); }}\nfn main() {{ run(); }}\n",
                            status, "grow-shrink elements cannot be stored")
 
+    def test_slice_returned_by_a_callee(self):
+        functions = """struct Box { view: const i64[:], n: i64 = 0 }
+root struct Pile { a: i64[KIND] = [] }
+fn all(s: i64[KIND]&) -> const i64[:] { return s[..]; }
+fn again(s: i64[KIND]&) -> const i64[:] { let r = all(s); return r; }
+recursive fn descend(s: i64[KIND]&) -> const i64[:] { if s.len > 100 { return descend(s); } return s[..]; }
+fn store(p: Pile&) -> i64 { let r: const i64[:] = NAME(p.a); let b = Box { view: r, n: 1 }; return b.view.len; }
+fn main() { var p = Pile {}; p.a.push(1); print(store(p)); }
+"""
+        for name in ("all", "again", "descend"):
+            for kind, status in ((">..", 0), (">..<", 1)):
+                self.check(functions.replace("KIND", kind).replace("NAME", name), status, "grow-shrink elements cannot be stored")
+
+    def test_reference_set_again_in_a_loop(self):
+        # From the second round on, the slice leads into the array that the shrink clears.
+        functions = """fn drop(s: Store&) { s.a.clear(); }
+fn run(s: Store&, n: i64) -> i64 {
+    var r = s.c[..]; var t = 0;
+    for i in n { FIRST; s.a.push(7 + i); SECOND; r = s.a[..]; }
+    return t;
+}"""
+        for shrink in ("s.a.clear()", "drop(s)"):
+            for first, second, status in ((f"{shrink}; t += r[0]", "t += 1", 1), ("t += r[0]", f"{shrink}; t += r[0]", 1),
+                                          (f"t += r[0]; {shrink}", "t += 1", 1)):
+                self.calls(functions.replace("FIRST", first).replace("SECOND", second), "print(run(s1, 3));", status)
+        self.calls(functions.replace("FIRST", "t += r[0]").replace("SECOND", "s.a.clear()").replace("r = s.a[..];", ""), "print(run(s1, 3));", 0)
+
+    def test_copy_of_a_reference_set_again_in_a_loop(self):
+        # q takes what r refers to since the round before.
+        functions = """fn last(s: Store&, n: i64) -> const i64[:] {
+    var q: const i64[:] = s.a[..]; var r: const i64[:] = s.a[..];
+    for i in n { q = r; r = s.c[..]; }
+    return q;
+}
+fn run(s: Store&) -> i64 { let x = last(s, 2); SHRINK; return if x.len > 0 { x[0] } else { 0 }; }
+fn sum(s: Store&, n: i64) -> i64 {
+    var q: const i64[:] = s.a[..]; var r: const i64[:] = s.a[..]; var t = 0;
+    for i in n { q = r; SHRINK; if q.len > 0 { t += q[0]; } s.c.push(i); r = s.c[..]; }
+    return t;
+}"""
+        for use in ("run(s1)", "sum(s1, 3)"):
+            for shrink, status in (("s.c.clear()", 1), ("s.a.clear()", 1), ("s.a.push(1)", 0)):
+                self.calls(functions.replace("SHRINK", shrink), f"print({use});", status)
+
+    def test_reference_set_again_after_a_shrink(self):
+        functions = """fn run(s: Store&, n: i64) -> i64 {
+    var r = s.c[..]; var t = r[0];
+    BODY
+    return t + r[0];
+}"""
+        for body, status in (("s.a.clear(); s.a.push(1); r = s.a[..];", 0), ("r = s.a[..]; s.a.clear();", 1),
+                             ("for i in n { s.a.clear(); s.a.push(i); r = s.a[..]; r = s.c[..]; }", 1)):
+            self.calls(functions.replace("BODY", body), "print(run(s1, 3));", status)
+
+    def test_reference_used_before_a_shrink_only(self):
+        functions = """fn drop(s: Store&) { s.a.clear(); }
+fn run(s: Store&, n: i64) -> i64 {
+    var t = 0; let r = s.a[..];
+    BODY
+    return t;
+}"""
+        for body, status in (("t += r[0]; s.a.clear();", 0), ("t += r[0]; drop(s);", 0), ("drop(s); t += r[0];", 1),
+                             ("if n > 1 { drop(s); } else { t += r[0]; }", 0), ("if n > 1 { drop(s); } t += r[0];", 1),
+                             ("match n { 0 => { drop(s); }, 1 => { t += r[0]; }, _ => { } }", 0),
+                             ("for i in n { t += r.len; drop(s); }", 1), ("for i in n { let q = s.a[..]; t += q.len; drop(s); }", 0),
+                             ("while t < n { if t > 0 { drop(s); } else { t += r[0]; } t += 1; }", 1),
+                             ("if n > 1 { drop(s); t += { r[0] }; }", 1)):
+            self.calls(functions.replace("BODY", body), "print(run(s1, 3));", status)
+
+    def test_block_that_captures_a_number(self):
+        functions = """import std;
+fn run(s: Store&, n: i64) -> i64 {
+    let r = s.a[..]; let t = s.c[..].any() { it == n };
+    BODY
+}"""
+        for body, status in (("s.c.clear(); return if t { r[0] } else { 0 };", 0), ("s.a.clear(); return if t { r[0] } else { 0 };", 1)):
+            self.calls(functions.replace("BODY", body), "print(run(s1, 3));", status)
+
+    def test_errors_name_the_shrink_and_its_callers(self):
+        # A summary of drop or again would name the call instead.
+        source = self.work / "names.goose"
+        source.write_text(TYPES + """fn drop(s: Store&) { s.a.clear(); }
+fn again(s: Store&) { drop(s); }
+fn run(s: Store&) -> i64 { let r = s.a[..]; again(s); return r[0]; }
+fn main() { var s = Store {}; print(run(s)); }
+""")
+        texts = []
+        for jobs in ("1", "2", "4"):
+            texts.append(subprocess.run([goose_stats.GOOSE, source, "--check", "--jobs", jobs], capture_output=True, text=True).stderr)
+        self.assertIn("names.goose:6:26: error: array shrink invalidates", texts[0])
+        self.assertIn("in fn again (called from", texts[0])
+        self.assertEqual(len(set(texts)), 1, texts)
+
 
 if __name__ == "__main__":
     unittest.main()
