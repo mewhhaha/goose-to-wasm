@@ -1890,9 +1890,11 @@ fn cg_sparse_stride(p: Program&) -> i64 {
 fn cg_stack_committed(p: Program&, m: CgModule&) -> bool {
     return cg_sparse_stacks && cg_wide && m.regions_enabled && !m.has_threads && cg_sparse_stride(p) >= CG_FIXED_STRIDE;
 }
-// Where a region starts in that layout. A word array with views has region 0
-// before the others, below 2 GiB, so that base + 4 * index + field is one
-// address of an instruction on most processors.
+// Where a region starts in that layout. With word views, region 0 is before the
+// others, below 2 GiB, so that base + index is one address of an instruction on
+// most processors. The byte array that the program indexes most has that place,
+// because its bases are the most different. A compiler can keep the base of the
+// words in a register instead. Without a byte array, the words have it.
 fn cg_region_base(p: Program&, region: i64) -> i64 {
     if region == 0 && p.wasm_word_views { return p.sparse_words; }
     return (region + p.sparse_start) * cg_sparse_stride(p);
@@ -1956,7 +1958,7 @@ fn cg_word_views(p: Program&, m: CgModule&) {
         }
     }
     if words < 0 { return; }
-    // The array of bytes that the program indexes most.
+    // The byte array that the program indexes most, see cg_region_base.
     var uses: i64[>..] = []; uses.resize(p.symbols.len, 0);
     for n in p.nodes { if n.kind == N_INDEX && n.left >= 0 && p.nodes[n.left].kind == N_NAME && p.nodes[n.left].symbol >= 0 { uses[p.nodes[n.left].symbol] += 1; } }
     var text: i64 = -1;
