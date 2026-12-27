@@ -22,6 +22,7 @@ var f64_in_words: f64[>..] = [];
 var Point_in_words: Point[>..] = [];
 var Line_in_words: Line[>..] = [];
 var names: u8[>..] = [];
+var others: u8[>..] = [];
 var numbers: i64[>..] = [];
 """
 
@@ -65,6 +66,31 @@ fn main() {
 }
 """,
         ["0 17 77 624216"],
+    ),
+    # The byte array that is used most has the low place, and the words have one of their own. Bytes that are read together
+    # become one load.
+    "text": (
+        """
+fn word(at: i64) -> u32 {
+    return (names[at] as u32) | ((names[at + 1] as u32) << 8) | ((names[at + 2] as u32) << 16) | ((names[at + 3] as u32) << 24);
+}
+fn head() -> u32 {
+    return (names[0] as u32) | ((names[1] as u32) << 8) | ((names[2] as u32) << 16) | ((names[3] as u32) << 24);
+}
+fn main() {
+    words.resize(64, 0);
+    for i in 100000 { names.push((i % 251) as! u8); }
+    others.push(9);
+    words.resize(100000, 0);
+    u64_in_words[99990] = 5;
+    names[3] = 77;
+    var sum: i64 = 0;
+    for i in names.len - 3 { sum += word(i); }
+    print(head() as i64, " ", word(2) as i64, " ", word(99996) as i64, " ", sum);
+    print(others[0] as i64, " ", words[99990] as i64, " ", names.len, " ", names[99999] as i64);
+}
+""",
+        ["1291976960 84167938 1701077858 210410811789199", "9 5 100000 101"],
     ),
 }
 
