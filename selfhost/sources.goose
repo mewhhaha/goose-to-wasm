@@ -153,36 +153,40 @@ fn source_embed_file(p: Program&, node: i64, argument: i64) -> i64 {
     }
     path.append(embedded);
     var normalized: u8[>..] = []; source_normalize(path, normalized);
-    var source_id = -1;
-    for source, i in p.sources {
-        if same_bytes(p.text[source.path_start..source.path_start + source.path_len], normalized) { source_id = i; break; }
-    }
+    var source_id = source_embed_find(p, normalized);
     if source_id < 0 {
         var contents: u8[>..] = [];
         if !watch_read(normalized, contents) { diagnose(p, p.nodes[node].token, "cannot open embedded file"); return -1; }
-        let path_start = p.text.len; p.text.append(normalized); let text_start = p.text.len; p.text.append(contents);
-        source_id = p.sources.len;
-        p.sources.push(Source { path_start: path_start, path_len: normalized.len, text_start: text_start, text_len: contents.len });
+        source_id = source_embed_find(p, normalized, contents, true);
     }
     let source = p.sources[source_id]; var token = call; token.kind = T_STRLIT as u8;
     token.text_start = source.text_start as i32; token.text_len = source.text_len as i32;
-    let token_id = p.tokens.len; p.tokens.push(token);
-    return new_node(p, N_STRING, token_id);
+    return new_node(p, N_STRING, add_token(p, token));
+}
+// Threads that check functions add to the text and the sources under a lock.
+// Another one can have added the file since this one looked for it.
+fn source_embed_find(p: Program&, path: const u8[:], contents: const u8[:] = "", add: bool = false) -> i64 {
+    let shared = types_shared(p); if shared { gp_pool_lock(0); }
+    var found = -1;
+    for source, i in p.sources {
+        if same_bytes(p.text[source.path_start..source.path_start + source.path_len], path) { found = i; break; }
+    }
+    if found < 0 && add {
+        let path_start = p.text.len; p.text.append(path); let text_start = p.text.len; p.text.append(contents);
+        found = p.sources.len;
+        p.sources.push(Source { path_start: path_start, path_len: path.len, text_start: text_start, text_len: contents.len });
+    }
+    if shared { gp_pool_unlock(0); }
+    return found;
 }
 fn source_shader_stage(name: const u8[:]) -> bool {
     return same_bytes(name, "vert") || same_bytes(name, "frag") || same_bytes(name, "comp");
 }
 fn source_embed_shader_blob(p: Program&, call_token: i64, stage: const u8[:], source_bytes: const u8[:]) -> i64 {
-    let start = p.text.len;
-    p.text.append("GWEB");
-    p.text.push(0);
-    p.text.append(stage);
-    p.text.push(0);
-    p.text.append(source_bytes);
+    var blob: u8[>..] = [];
+    blob.append("GWEB"); blob.push(0); blob.append(stage); blob.push(0); blob.append(source_bytes);
     var token = p.tokens[call_token]; token.kind = T_STRLIT as u8; token.flags &= TOK_LIB;
-    token.text_start = start as i32; token.text_len = (p.text.len - start) as i32;
-    let token_id = p.tokens.len; p.tokens.push(token);
-    return new_node(p, N_STRING, token_id);
+    return new_node(p, N_STRING, add_text_token(p, token, blob));
 }
 fn source_embed_shader_file(p: Program&, node: i64, argument: i64) -> i64 {
     let literal = source_embed_literal(p, argument);

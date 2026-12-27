@@ -109,6 +109,51 @@ fn main() {{
         for flags in (['-O0'], ['-O2']):
             self.check(source, *flags)
 
+    def check_repeated(self, name, text, *flags):
+        """Threads that write to the same place don't collide every time, so compile more than once."""
+        source = self.dir / f'{name}.goose'
+        source.write_text(text)
+        one = self.compile(source, 1, *flags)
+        for run in range(12):
+            with self.subTest(program=name, run=run):
+                self.assertTrue(one == self.compile(source, 4, *flags), 'the output differs from one job')
+
+    def test_embedded_files(self):
+        """Functions that are checked on different threads each embed files, some of them the same ones."""
+        folder = self.dir / 'parts'
+        folder.mkdir()
+        for i in range(300):
+            (folder / f'{i}.txt').write_text(f'{i:04d}' * (50 + i * 7 % 400))
+        parts = []
+        for i in range(300):
+            steps = '\n'.join(f'    if (sum & 7) == {(i + k) % 8} {{ sum += own[(sum + {k}) & 127]; }} else {{ sum ^= x + {k}; }}'
+                              for k in range(6 + i % 3))
+            parts.append(f'''fn part{i}(x: i64) -> i64 {{
+    let own = embed_file("parts/{i}.txt"); let shared = embed_file("parts/{i % 10}.txt");
+    var sum = own.len * x + own[x & 63] + shared[x & 31];
+{steps}
+    return sum;
+}}''')
+        # A function with most of the calls would leave the check to one thread.
+        for group in range(15):
+            calls = ' '.join(f'sum = (sum * 31 + part{i}(sum & 255)) % 1000003;' for i in range(group * 20, group * 20 + 20))
+            parts.append(f'fn group{group}(x: i64) -> i64 {{ var sum = x; {calls} return sum; }}')
+        calls = ' '.join(f'sum = (sum * 31 + group{i}(sum & 255)) % 1000003;' for i in range(15))
+        self.check_repeated('embedded', 'import std;\n' + '\n'.join(parts) + f'\nfn main() {{ var sum = 1; {calls} print(sum); }}\n', '-O2')
+
+    def test_small_arrays(self):
+        """Functions that are optimized on different threads each have arrays that become single variables."""
+        parts = ['import std;', 'fn mix(a: i64[4]&, k: i64) -> i64 { a[0] += a[3] * k; a[2] ^= a[1]; return a[0] + a[2]; }']
+        for i in range(1500):
+            prior = f'part{i - 300}(x + 1)' if i >= 300 else 'x'
+            parts.append(f'''fn part{i}(x: i64) -> i64 {{
+    var a: i64[4] = [x, x + {i}, x * 3, {i % 9}]; let b: i64[3] = [x ^ {i}, 5, x & 15];
+    a[1] += b[2]; var c: i64[4] = [a[0], b[1], a[2], b[0]];
+    return mix(a, {i % 5}) + mix(c, a[1]) + b[1] * {prior};
+}}''')
+        calls = '\n'.join(f'    sum = (sum * 31 + part{i}(sum & 255)) % 1000003;' for i in range(1200, 1500))
+        self.check_repeated('arrays', '\n'.join(parts) + f'\nfn main() {{\n    var sum = 1;\n{calls}\n    print(sum);\n}}\n', '-O2')
+
     def test_compiler_itself(self):
         self.check(ROOT / 'selfhost/main.goose', '-O2', '--wasm-memory64', '--wasm-max-pages', '4194304')
 

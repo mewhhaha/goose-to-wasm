@@ -143,6 +143,8 @@ struct Optimizer {
     maps_len: i64 = 0, arrays_len: i64 = 0, node_maps_len: i64 = 0, node_maps_base: i64 = 0, proof_len: i64 = 0,
     current_function: i64 = -1, next_slot: i64 = 0, has_index: bool = false, has_break: bool = false,
     loop_depth: i64 = 0, cold_depth: i64 = 0,
+    // The place of the function that opt_scan_body goes through.
+    scanned: i64 = 0,
     // While a library body is copied into the program's code, the call its
     // library nodes report at (opt_note_site); -1 otherwise.
     site: i64 = -1, has_sites: bool = false, first_site: i64 = 0,
@@ -1274,7 +1276,7 @@ fn opt_finish_function(p: Program&, o: Optimizer&, node: i64) {
         if opt_tree_uses_owner(p, o, n.right, node, node) { bits |= OPT_DEP_BAD | OPT_SDEP_BAD; }
         o.function_states[node] |= bits;
     }
-    var meta: u8 = 0; var nodes = 0; opt_scan_body(p, o, n.right, meta, nodes);
+    var meta: u8 = 0; var nodes = 0; o.scanned = fi; opt_scan_body(p, o, n.right, meta, nodes);
     o.fn_meta[fi] |= meta; o.fn_nodes[fi] = nodes as i32;
 }
 // A copy fails where its original does (location_token): a library node an
@@ -1354,7 +1356,9 @@ fn opt_call_may_hot_inline(p: Program&, o: Optimizer&, n: const Node&) -> bool {
     let csym = p.nodes[s.node].symbol as i64;
     if csym >= 0 && csym < o.fn_to_idx.len {
         let gi = o.fn_to_idx[csym] as i64;
-        if gi >= 0 && gi < o.fn_inline_cost.len {
+        // Another thread may be working on a function of the same or a higher level.
+        if gi >= 0 && gi < o.fn_inline_cost.len &&
+           (o.fn_unit[gi] == o.fn_unit[o.scanned] || o.fn_level[gi] < o.fn_level[o.scanned]) {
             let c = o.fn_inline_cost[gi] as i64;
             if c > 0 && c - 1 > hot_b || c < 0 && -c > hot_b { return false; }
         }
@@ -5580,12 +5584,14 @@ fn gp_opt_spmd_range(ctx: const OptSpmdCtx&, out: OptSpmdOut[:], worker_id: i64,
     var o: Optimizer = ctx.base;
     var maps: OptMap[>..] = []; var node_maps: OptNodeMap[>..] = []; var seen: u32[>..] = [];
     var proof_old: i64[>..] = []; var proof_new: i64[>..] = []; var blocks: i64[>..] = [];
-    var sym_remap: i32[>..] = []; var captures: i64[>..] = []; var memo: u8[>..] = [];
+    var sym_remap: i32[>..] = []; var captures: i64[>..] = []; var memo: u8[>..] = []; var arrays: i64[>..] = [];
     var templates: OptTmpl[>..] = []; var tmpl_nodes: Node[>..] = []; var tmpl_relocs: u32[>..] = [];
     var tmpl_fix: OptTmplFix[>..] = []; var tmpl_nfx: u32[>..] = []; var tmpl_extras: NodeExtra[>..] = []; var tmpl_smap: i32[>..] = [];
     memo.resize(ctx.reachable.len, 0); tmpl_smap.resize(32, -1);
+    // The lists are new, so what the first thread left in its own ones doesn't count here.
+    o.arrays_len = 0; o.maps_len = 0; o.node_maps_len = 0; o.node_maps_base = 0; o.proof_len = 0; o.pending_captures_len = 0;
     o.maps .= maps; o.node_maps .= node_maps; o.dependency_seen .= seen; o.proof_old .= proof_old; o.proof_new .= proof_new;
-    o.inlined_blocks .= blocks; o.sym_remap .= sym_remap; o.pending_captures .= captures; o.fn_memo .= memo;
+    o.inlined_blocks .= blocks; o.arrays .= arrays; o.sym_remap .= sym_remap; o.pending_captures .= captures; o.fn_memo .= memo;
     o.fn_tmpl .= templates; o.tmpl_nodes .= tmpl_nodes; o.tmpl_relocs .= tmpl_relocs; o.tmpl_fix .= tmpl_fix;
     o.tmpl_nfx .= tmpl_nfx; o.tmpl_extras .= tmpl_extras; o.tmpl_smap .= tmpl_smap;
     var mine: i32[>..] = [];

@@ -6112,8 +6112,9 @@ recursive fn check_builtin(p: Program&, c: Checker&, node: i64, builtin: i64) ->
         }
         return check_replace_and_recheck(p, c, node, replacement);
     } else if builtin == 19 || builtin == 20 {
-        watch_chk_glob_var_writes += 1;
-        if c.initializing_globals { watch_chk_glob_embeds += 1; }
+        // Only watch mode reads these, and it checks on one thread.
+        if !types_shared(p) { watch_chk_glob_var_writes += 1; }
+        if !types_shared(p) && c.initializing_globals { watch_chk_glob_embeds += 1; }
         for i in 0..args.count { check_value(p, c, check_list_at(c, args, i), TYPE_STRING); }
         let replacement = if builtin == 20 { source_embed_file(p, node, check_list_at(c, args, 0)) } else { source_embed_shader(p, node) };
         return check_replace_and_recheck(p, c, node, replacement);
