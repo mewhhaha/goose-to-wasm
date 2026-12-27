@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="450" viewBox="0 0 960 450" role="img" aria-labelledby="title">
-<title id="title">Compiling goosew · speedup by --jobs · v2026.6-34</title>
+<title id="title">Compiling goosew · speedup by --jobs · v2026.6-35</title>
 <defs><pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse">
 <path d="M-1 1L1 -1M0 10L10 0M9 11L11 9" stroke="white" stroke-opacity=".33" stroke-width="3"/>
 </pattern></defs>
 <rect x="1" y="1" width="958" height="448" rx="12" fill="white" stroke="#d9e2ec"/>
 <g font-family="DejaVu Sans, sans-serif">
-<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Compiling goosew · speedup by --jobs · v2026.6-34</text>
+<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Compiling goosew · speedup by --jobs · v2026.6-35</text>
 <path d="M79.00 397.00 L651.00 397.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="67.00" y="403.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">0×</text>
 <path d="M79.00 316.50 L651.00 316.50" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
@@ -24,25 +24,25 @@
 <text x="460.33" y="428.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">3</text>
 <path d="M651.00 75.00 L651.00 397.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="651.00" y="428.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">4</text>
-<path d="M79.00 316.50 L269.67 270.63" stroke="#009c7a" stroke-width="3.5"/>
-<path d="M269.67 270.63 L460.33 246.28" stroke="#009c7a" stroke-width="3.5"/>
-<path d="M460.33 246.28 L651.00 244.95" stroke="#009c7a" stroke-width="3.5"/>
+<path d="M79.00 316.50 L269.67 268.45" stroke="#009c7a" stroke-width="3.5"/>
+<path d="M269.67 268.45 L460.33 249.63" stroke="#009c7a" stroke-width="3.5"/>
+<path d="M460.33 249.63 L651.00 248.10" stroke="#009c7a" stroke-width="3.5"/>
 <circle cx="79.00" cy="316.50" r="5" fill="#009c7a" stroke="white" stroke-width="1.5"/>
-<circle cx="269.67" cy="270.63" r="5" fill="#009c7a" stroke="white" stroke-width="1.5"/>
-<circle cx="460.33" cy="246.28" r="5" fill="#009c7a" stroke="white" stroke-width="1.5"/>
-<circle cx="651.00" cy="244.95" r="5" fill="#009c7a" stroke="white" stroke-width="1.5"/>
-<path d="M658.00 244.95 L683.00 244.95" stroke="#009c7a" stroke-width="1.6"/>
-<text x="692.00" y="250.95" text-anchor="start" font-size="16" font-weight="700" fill="#006451">Xeon 6975P-C</text>
-<text x="935.00" y="250.95" text-anchor="end" font-size="17" font-weight="700" fill="#006451">1.89×</text>
-<path d="M79.00 316.50 L269.67 260.38" stroke="#4397f5" stroke-width="3.5" stroke-dasharray="8 5"/>
-<path d="M269.67 260.38 L460.33 241.08" stroke="#4397f5" stroke-width="3.5" stroke-dasharray="8 5"/>
-<path d="M460.33 241.08 L651.00 241.61" stroke="#4397f5" stroke-width="3.5" stroke-dasharray="8 5"/>
+<circle cx="269.67" cy="268.45" r="5" fill="#009c7a" stroke="white" stroke-width="1.5"/>
+<circle cx="460.33" cy="249.63" r="5" fill="#009c7a" stroke="white" stroke-width="1.5"/>
+<circle cx="651.00" cy="248.10" r="5" fill="#009c7a" stroke="white" stroke-width="1.5"/>
+<path d="M658.00 248.10 L683.00 248.10" stroke="#009c7a" stroke-width="1.6"/>
+<text x="692.00" y="254.10" text-anchor="start" font-size="16" font-weight="700" fill="#006451">Xeon 6975P-C</text>
+<text x="935.00" y="254.10" text-anchor="end" font-size="17" font-weight="700" fill="#006451">1.85×</text>
+<path d="M79.00 316.50 L269.67 265.91" stroke="#4397f5" stroke-width="3.5" stroke-dasharray="8 5"/>
+<path d="M269.67 265.91 L460.33 245.66" stroke="#4397f5" stroke-width="3.5" stroke-dasharray="8 5"/>
+<path d="M460.33 245.66 L651.00 247.95" stroke="#4397f5" stroke-width="3.5" stroke-dasharray="8 5"/>
 <circle cx="79.00" cy="316.50" r="5" fill="#4397f5" stroke="white" stroke-width="1.5"/>
-<circle cx="269.67" cy="260.38" r="5" fill="#4397f5" stroke="white" stroke-width="1.5"/>
-<circle cx="460.33" cy="241.08" r="5" fill="#4397f5" stroke="white" stroke-width="1.5"/>
-<circle cx="651.00" cy="241.61" r="5" fill="#4397f5" stroke="white" stroke-width="1.5"/>
-<path d="M658.00 241.61 L683.00 213.95" stroke="#4397f5" stroke-width="1.6"/>
-<text x="692.00" y="219.95" text-anchor="start" font-size="16" font-weight="700" fill="#155cae">EPYC 9V74</text>
-<text x="935.00" y="219.95" text-anchor="end" font-size="17" font-weight="700" fill="#155cae">1.93×</text>
+<circle cx="269.67" cy="265.91" r="5" fill="#4397f5" stroke="white" stroke-width="1.5"/>
+<circle cx="460.33" cy="245.66" r="5" fill="#4397f5" stroke="white" stroke-width="1.5"/>
+<circle cx="651.00" cy="247.95" r="5" fill="#4397f5" stroke="white" stroke-width="1.5"/>
+<path d="M658.00 247.95 L683.00 217.10" stroke="#4397f5" stroke-width="1.6"/>
+<text x="692.00" y="223.10" text-anchor="start" font-size="16" font-weight="700" fill="#155cae">EPYC 9V45</text>
+<text x="935.00" y="223.10" text-anchor="end" font-size="17" font-weight="700" fill="#155cae">1.85×</text>
 </g>
 </svg>
