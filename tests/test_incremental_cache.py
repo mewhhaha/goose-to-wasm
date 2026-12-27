@@ -1053,10 +1053,13 @@ class IncrementalCache(unittest.TestCase):
                 "var g_other: i64[>..] = [10, 20];\n"
                 "var g_view: i64[:] = g_other[..];\n"
                 + pad
+                # No summary covers a function with another inside, so that it is
+                # analyzed for each class of arguments, which is what .isl keeps.
                 + "fn leaf_shrink(a: i64[>..<]&, tag: i64) -> i64 {\n"
                 "    let r: i64& = a[0];\n"
+                "    fn tagged(x: i64) -> i64 { return x + tag; }\n"
                 "    g_buf.clear();\n"
-                "    g_buf.push(r + tag);\n"
+                "    g_buf.push(tagged(r));\n"
                 "    return g_buf.len;\n"
                 "}\n"
                 "fn wrap_shrink(a: i64[>..<]&, tag: i64) -> i64 {\n"

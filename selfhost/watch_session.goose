@@ -26,7 +26,7 @@ fn ws_program_clear(p: Program&) {
     p.type_properties.clear(); p.builtin_symbols.clear();
     p.type_buckets.clear(); p.type_links.clear(); p.type_indexed = 0;
     p.type_scan_marks.clear(); p.type_scan_stamp = 0; p.type_holds.clear(); p.enum_fixed_cache.clear();
-    p.inline_sites.clear(); p.instantiation_stack.clear(); p.instantiation_depth = 0;
+    p.inline_sites.clear(); p.function_order.clear(); p.instantiation_stack.clear(); p.instantiation_depth = 0;
     p.region_profile.clear(); ident_pool_reset(p.idents); p.ident_count = 0;
     p.cache_probes.clear(); p.cache_probe_text.clear();
     p.entry = -1; p.first_decl_source = -1;
@@ -610,7 +610,7 @@ fn ws_parse_skeleton(raw: const u8[:], out_tokens: Token[>..]&, out_lazy_idx: i3
     var type_properties: i8[>..] = []; var builtin_symbols: i64[>..] = [];
     var type_buckets: TypeBucket[>..] = []; var type_links: TypeLink[>..] = [];
     var type_scan_marks: i64[>..] = []; var type_holds: i64[>..] = []; var enum_fixed_cache: i8[>..] = [];
-    var inline_sites: InlineSite[>..] = []; var instantiation_stack: InstantiationSite[>..] = [];
+    var inline_sites: InlineSite[>..] = []; var function_order: i64[>..] = []; var instantiation_stack: InstantiationSite[>..] = [];
     var region_profile: i64[>..] = []; var idents = IdentPool {};
     var cache_probes: CacheProbe[>..] = []; var cache_probe_text: u8[>..] = [];
     var coro_data = CoroData {};
@@ -625,7 +625,7 @@ fn ws_parse_skeleton(raw: const u8[:], out_tokens: Token[>..]&, out_lazy_idx: i3
         type_properties: type_properties, builtin_symbols: builtin_symbols,
         type_buckets: type_buckets, type_links: type_links, type_scan_marks: type_scan_marks,
         type_holds: type_holds, enum_fixed_cache: enum_fixed_cache,
-        inline_sites: inline_sites, instantiation_stack: instantiation_stack,
+        inline_sites: inline_sites, function_order: function_order, instantiation_stack: instantiation_stack,
         region_profile: region_profile, idents: idents,
         cache_probes: cache_probes, cache_probe_text: cache_probe_text, coro: coro_data,
     };

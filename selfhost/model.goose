@@ -618,6 +618,38 @@ fn diagnostic_index_reset(index: DiagnosticIndex&) {
     index.errors.clear(); index.warnings.clear();
     index.error_count = 0; index.warning_count = 0;
 }
+// One thread's part of the node, symbol and extra tables, while several threads
+// add to them. The tables are grown beforehand. Behind their first entries they
+// consist of blocks, which the threads own in turns, so none has to wait for
+// another. The entries that a thread leaves unused are blank.
+let SHARE_NODES: i64 = 16384;
+let SHARE_SYMBOLS: i64 = 1024;
+let SHARE_EXTRAS: i64 = 1024;
+struct ShareCursor { start: i64, limit: i64, size: i64, at: i64 = 0, stop: i64 = 0, blocks: i64 = 0 }
+// Each function's effects, return roots and captured environments, indexed by function symbol.
+struct CheckFnLists {
+    eff_first: i32 = -1, eff_last: i32 = -1, eff_count: i32 = 0,
+    ret_first: i32 = -1, ret_last: i32 = -1, env_head: i32 = -1,
+}
+// The checker's tables with an entry for each node or symbol. While several
+// threads check functions, a new block of nodes or symbols gets its entries too.
+struct CheckColumns {
+    root_nodes: i32[>..]&,
+    variable_lookup: i32[>..]&, root_symbols: i32[>..]&, link_scopes: i32[>..]&, name_hashes: i32[>..]&, fn_lists: CheckFnLists[>..]&,
+    reparse_body_tok: i32[>..]&, reparse_body_node: i32[>..]&,
+    // Pairs of a token made for a synthetic name, and the token that it got its place from.
+    token_copies: i32[>..]&,
+    // How many entries node_extra_slots has.
+    extra_neg: i64 = 0,
+}
+struct TableShare {
+    worker: i64, workers: i64,
+    nodes: ShareCursor, symbols: ShareCursor, extras: ShareCursor,
+    check: CheckColumns&? = null,
+    // By node: the call that a copied library node reports at, plus one, and the optimizer's state.
+    sites: i32[>..]&, states: u8[>..]&,
+    full: bool = false,
+}
 struct Program {
     diag_index: DiagnosticIndex&,
     text: u8[>..]&, messages: u8[>..]&, sources: Source[>..]&,
@@ -679,12 +711,18 @@ struct Program {
     leaving_marked: bool = false,
     // Library code inlined into the program's code, in ascending first.
     inline_sites: InlineSite[>..]&,
+    // Empty unless several threads checked the types. Then how many symbols and
+    // nodes there were before, followed by what one thread would have done since,
+    // in that order: each is a function's symbol times 4, plus an ORDER number.
+    function_order: i64[>..]&,
+    // Several threads couldn't check the program: load it and check it again on one.
+    check_restart: bool = false,
     // Active generic/stdlib instantiation call stack for diagnostic notes.
     instantiation_stack: InstantiationSite[>..]&, instantiation_depth: i64 = 0,
     // Direct Wasm data regions: region_profile[i] is the bytes region i was
     // seen to need (--wasm-region-profile), the weight of its share of memory;
     // region_stats makes the module keep each region's high-water mark.
-    region_profile: i64[>..]&, region_stats: bool = false, bundled_host: bool = false, unchecked_indices: bool = false, wasm_names: bool = false, separate_stacks: i64 = 0, wasm_word_views: bool = false, wasm_outline: bool = false, worker_arrays: bool = false,
+    region_profile: i64[>..]&, region_stats: bool = false, bundled_host: bool = false, unchecked_indices: bool = false, wasm_names: bool = false, wasm_debug_map: bool = false, separate_stacks: i64 = 0, wasm_word_views: bool = false, wasm_outline: bool = false, worker_arrays: bool = false,
     wasm_sparse_stacks: bool = false, wasm_stack_reserve: i64 = 0,
     sparse_start: i64 = 1, // where the first of these stacks starts, in strides
     sparse_words: i64 = 134217728, // where the first stack starts with wasm_word_views
@@ -704,6 +742,9 @@ struct Program {
     life_cache_hit: bool = false,
     life_isl_hits: i64 = 0, life_isl_total: i64 = 0,
     coro: CoroData&,
+    // optimize_program may use several threads (native_overlap_allowed).
+    optimize_shared: bool = false,
+    share: TableShare&? = null,
 }
 fn coro_fn_inst_get(p: const Program&, fn_node: i64) -> i64 {
     var i = p.coro.fn_inst_nodes.len;
@@ -1000,9 +1041,19 @@ fn diagnostic_location(p: Program&, source: i64, start: i64) -> i64, i64 {
     if index.sources[source].count == 0 {
         let first = index.lines.len;
         index.lines.push(s.text_start);
-        for i in s.text_start..s.text_start + s.text_len {
-            if p.text[i] == 10 { index.lines.push(i + 1); }
+        let end = s.text_start + s.text_len;
+        var i = s.text_start;
+        // Eight bytes at a time: a zero byte of `other` is a newline, and its top bit survives below.
+        while i + 8 <= end {
+            let other = hash_le64(p.text, i) ^ 0x0A0A0A0A0A0A0A0A;
+            var found = ~(((other & 0x7F7F7F7F7F7F7F7F) + 0x7F7F7F7F7F7F7F7F) | other | 0x7F7F7F7F7F7F7F7F);
+            while found != 0 {
+                index.lines.push(i + (ctz(found) >> 3) + 1);
+                found &= found - 1;
+            }
+            i += 8;
         }
+        while i < end { if p.text[i] == 10 { index.lines.push(i + 1); } i++; }
         index.sources[source] = DiagnosticLines { start: first, count: index.lines.len - first };
     }
     let entry = index.sources[source];
@@ -1019,7 +1070,9 @@ fn record_diagnostic(p: Program&, dest: Diagnostic[>..]&, source: i64, start: i6
     } else {
         if diagnostic_duplicate(p, dest, p.diag_index.errors, p.diag_index.error_count, source, start, message) { return; }
     }
-    let line, column = diagnostic_location(p, source, start);
+    // A thread's warnings get their lines when they are given again (check_replay).
+    var line = 0; var column = 0;
+    if !types_shared(p) { let at_line, at_column = diagnostic_location(p, source, start); line = at_line; column = at_column; }
     let at = p.messages.len;
     p.messages.append(message);
     dest.push(Diagnostic { source: source, start: start, end: end,
@@ -1054,6 +1107,11 @@ inline fn library_token(p: Program&, token: i64) -> bool {
 fn location_token(p: Program&, node: i64) -> i64 {
     if node < 0 || node >= p.nodes.len { return -1; }
     let token = p.nodes[node].token;
+    let share = p.share;
+    if share != null {
+        if node < share.nodes.start || share.sites[node] == 0 { return token; }
+        return share.sites[node] - 1;
+    }
     if p.inline_sites.len == 0 || node < p.inline_sites[0].first || !library_token(p, token) { return token; }
     var low = 0; var high = p.inline_sites.len;
     while low < high {
@@ -1109,73 +1167,6 @@ let F_VALUE_USED: i64 = 1152921504606846976;
 // Code generation scratch on function nodes: a call to the function may
 // leave through a nonlocal return in flight (mark_unwinding_functions).
 let F_UNWINDS: i64 = 576460752303423488;
-// Whether a function may be left by a return through it (§7.9): it holds a
-// return to another function, or calls a function that may be, directly,
-// through dispatch or through a function-typed value. Returns whether any
-// emitted function holds a `defer` (§6.6) and any may be left so: only then
-// do defer bodies run on the propagation path of such a return. With
-// `without_defers`, marks the functions even where no `defer` is held and
-// returns whether any may be left.
-fn mark_unwinding_functions(p: Program&, without_defers: bool = false) -> bool {
-    var functions: i64[>..] = []; var defers = false; var sites = false;
-    for id in 0..p.nodes.len {
-        let n: const Node& = p.nodes[id];
-        if (n.flags & F_CHECKED) != 0 && (n.kind == N_DEFER || n.kind == N_ASSIGN && n.integer == T_ASSIGN) { defers = true; }
-        if n.kind != N_FUNCTION && n.kind != N_FUNCTION_VALUE { continue; }
-        p.nodes[id].flags &= ~F_UNWINDS;
-        if (n.flags & (F_CHECKED | F_GENERIC)) == F_CHECKED && n.right >= 0 { functions.push(id); }
-    }
-    if !defers && !without_defers { return false; }
-    // One walk of each body notes the functions it calls. Marking then follows
-    // those lists until nothing changes, without walking a body again.
-    var callees: i32[>..] = []; var starts: i64[>..] = []; var by_value: i64[>..] = [];
-    var work: i64[>..] = [];
-    for function in functions {
-        starts.push(callees.len);
-        let root = p.nodes[function].right; var unwinds = false; var value_call = false;
-        work.clear(); work.push(root);
-        while work.len > 0 && !unwinds {
-            let id = work.pop();
-            let n: const Node& = p.nodes[id];
-            if id != root && n.next >= 0 { work.push(n.next); }
-            let kind = n.kind;
-            if kind == N_FUNCTION || kind == N_FUNCTION_VALUE || kind == N_IMPORT || kind == N_STRUCT || kind == N_ENUM || kind == N_ALIAS || kind == N_PATTERN { continue; }
-            if kind == N_RETURN && n.symbol >= 0 && n.symbol < p.symbols.len && p.symbols[n.symbol].node != function { unwinds = true; }
-            if kind == N_CALL && (n.flags & F_DISPATCH) != 0 {
-                var arm = n.third;
-                while arm >= 0 {
-                    let symbol = p.nodes[arm].symbol;
-                    if symbol >= 0 && p.symbols[symbol].node >= 0 { callees.push(p.symbols[symbol].node); }
-                    arm = p.nodes[arm].next;
-                }
-            } else if kind == N_CALL && n.symbol >= 0 {
-                let callee: const Symbol& = p.symbols[n.symbol];
-                if (callee.flags & (S_FUNCTION | S_BUILTIN)) == S_FUNCTION && callee.node >= 0 { callees.push(callee.node); }
-            } else if kind == N_CALL { value_call = true; }
-            if n.first >= 0 { work.push(n.first); }
-            if n.left >= 0 { work.push(n.left); }
-            if n.right >= 0 { work.push(n.right); }
-            if n.third >= 0 { work.push(n.third); }
-        }
-        if unwinds { p.nodes[function].flags |= F_UNWINDS; sites = true; }
-        else if value_call { by_value.push(function); }
-    }
-    if !sites { return false; }
-    starts.push(callees.len);
-    // A function-typed value may be any function, so one that may be left is enough.
-    for function in by_value { p.nodes[function].flags |= F_UNWINDS; }
-    var changed = true;
-    while changed {
-        changed = false;
-        for function, i in functions {
-            if (p.nodes[function].flags & F_UNWINDS) != 0 { continue; }
-            for callee in callees[starts[i]..starts[i + 1]] {
-                if (p.nodes[callee].flags & F_UNWINDS) != 0 { p.nodes[function].flags |= F_UNWINDS; changed = true; break; }
-            }
-        }
-    }
-    return sites;
-}
 // A root struct: independently stored fields under one owner, never a
 // fixed-size value (upstream docs/design/root_structs.md, SC_ROOT).
 fn root_struct_type(p: const Program&, ty: i64) -> bool {
@@ -1205,6 +1196,133 @@ fn node_extra_get(p: const Program&, id: i64) -> const NodeExtra& {
     }
     return p.node_extras[p.node_extra_slots[node_extra_slot(p, id)] - 1];
 }
+fn gp_grow_symbols(arr: Symbol[>..]&, new_len: i64) { while arr.len < new_len { arr.push(Symbol {}); } }
+fn gp_grow_extras(arr: NodeExtra[>..]&, new_len: i64) { while arr.len < new_len { arr.push(NodeExtra {}); } }
+fn gp_grow_i32(arr: i32[>..]&, new_len: i64) { while arr.len < new_len { arr.push(0); } }
+fn gp_grow_fn_lists(arr: CheckFnLists[>..]&, new_len: i64) { while arr.len < new_len { arr.push(CheckFnLists {}); } }
+let ORDER_MADE: i64 = 0; // the function was made for a use
+let ORDER_NESTED: i64 = 1; // it was declared inside a function whose nodes existed
+let ORDER_COPIED: i64 = 3; // a const for made it: with its node instead of its symbol
+let ORDER_ENTERED: i64 = 2; // its check began, which parses its body
+// The entry of root_symbols that belongs to a symbol's own number.
+let ROOT_SYMBOL_SHIFT: i64 = 9;
+// While functions are checked, a table grows whenever a thread's next block is
+// beyond its end. It stays in place, so the other threads can go on reading it.
+fn share_grow_nodes(p: Program&, columns: CheckColumns&, stop: i64) {
+    if p.nodes.len >= stop { return; }
+    gp_pool_lock(0);
+    if p.nodes.len < stop {
+        let len = stop + stop / 2;
+        gp_grow_i32(p.node_extra_direct, len); gp_grow_i32(columns.root_nodes, len); gp_grow_nodes(p.nodes, len);
+    }
+    gp_pool_unlock(0);
+}
+fn share_grow_symbols(p: Program&, columns: CheckColumns&, stop: i64) {
+    if p.symbols.len >= stop { return; }
+    gp_pool_lock(0);
+    if p.symbols.len < stop {
+        let len = stop + stop / 2;
+        gp_grow_i32(columns.variable_lookup, len); gp_grow_i32(columns.root_symbols, len + ROOT_SYMBOL_SHIFT);
+        gp_grow_i32(columns.link_scopes, len); gp_grow_i32(columns.name_hashes, len);
+        gp_grow_fn_lists(columns.fn_lists, len); gp_grow_i32(columns.reparse_body_tok, len); gp_grow_i32(columns.reparse_body_node, len);
+        gp_grow_symbols(p.symbols, len);
+    }
+    gp_pool_unlock(0);
+}
+fn share_grow_extras(p: Program&, stop: i64) {
+    if p.node_extras.len >= stop { return; }
+    gp_pool_lock(0);
+    if p.node_extras.len < stop { gp_grow_extras(p.node_extras, stop + stop / 2); }
+    gp_pool_unlock(0);
+}
+fn share_take_symbols(p: Program&, share: TableShare&) {
+    share_take(share.symbols, share.worker, share.workers);
+    let columns = share.check; if columns == null { return; }
+    share_grow_symbols(p, columns, share.symbols.stop);
+    for id in share.symbols.at..share.symbols.stop {
+        columns.variable_lookup[id] = -1; columns.root_symbols[id + ROOT_SYMBOL_SHIFT] = -1; columns.link_scopes[id] = -1;
+        columns.reparse_body_tok[id] = -1; columns.reparse_body_node[id] = -1; columns.fn_lists[id] = CheckFnLists {};
+    }
+}
+fn share_take(c: ShareCursor&, worker: i64, workers: i64) {
+    c.at = c.start + (c.blocks * workers + worker) * c.size;
+    c.stop = c.at + c.size; c.blocks++;
+    assert(c.stop <= c.limit);
+}
+// Whether a thread's part has room for one more inlined body.
+fn share_has_room(c: const ShareCursor&, workers: i64) -> bool {
+    return c.start + (c.blocks + 4) * workers * c.size <= c.limit;
+}
+fn share_blank_nodes(p: Program&, share: const TableShare&, first: i64, stop: i64) {
+    for id in first..stop { p.nodes[id] = Node {}; }
+}
+fn share_clear_nodes(p: Program&, share: TableShare&, first: i64, stop: i64) {
+    let columns = share.check;
+    if columns != null {
+        share_grow_nodes(p, columns, stop);
+        for id in first..stop { columns.root_nodes[id] = -1; }
+        for id in first..stop { p.node_extra_direct[id] = 0; }
+        return;
+    }
+    for id in first..stop { share.sites[id] = 0; }
+    for id in first..stop { share.states[id] = 0; }
+    for id in first..stop { p.node_extra_direct[id] = 0; }
+}
+// Start a new block unless `count` consecutive nodes still fit.
+fn share_reserve_nodes(p: Program&, share: TableShare&, count: i64) {
+    if share.nodes.stop - share.nodes.at >= count { return; }
+    share_blank_nodes(p, share, share.nodes.at, share.nodes.stop);
+    share_take(share.nodes, share.worker, share.workers);
+    share_clear_nodes(p, share, share.nodes.at, share.nodes.stop);
+}
+fn node_end(p: const Program&) -> i64 {
+    let share = p.share;
+    if share != null { return share.nodes.at; }
+    return p.nodes.len;
+}
+fn add_node(p: Program&, node: Node) -> i64 {
+    let share = p.share;
+    if share != null {
+        share_reserve_nodes(p, share, 1);
+        let id = share.nodes.at; share.nodes.at++;
+        p.nodes[id] = node;
+        return id;
+    }
+    let id = p.nodes.len; p.nodes.push(node);
+    return id;
+}
+fn add_symbol(p: Program&, symbol: Symbol) -> i64 {
+    let share = p.share;
+    if share != null {
+        if share.symbols.at == share.symbols.stop { share_take_symbols(p, share); }
+        let id = share.symbols.at; share.symbols.at++;
+        p.symbols[id] = symbol;
+        return id;
+    }
+    let id = p.symbols.len; p.symbols.push(symbol);
+    return id;
+}
+fn add_extra(p: Program&, extra: NodeExtra) -> i64 {
+    let share = p.share;
+    if share != null {
+        if share.extras.at == share.extras.stop {
+            share_take(share.extras, share.worker, share.workers);
+            if share.check != null { share_grow_extras(p, share.extras.stop); }
+        }
+        let id = share.extras.at; share.extras.at++;
+        p.node_extras[id] = extra;
+        return id;
+    }
+    let id = p.node_extras.len; p.node_extras.push(extra);
+    return id;
+}
+fn node_extra_slots_grow(p: Program&, size: i64) {
+    for i in 0..p.node_extra_slots.len { p.node_extra_slots[i] = 0; }
+    while p.node_extra_slots.len < size { p.node_extra_slots.push(0); }
+    for extra, i in p.node_extras {
+        if extra.node < 0 { p.node_extra_slots[node_extra_slot(p, extra.node)] = (i + 1) as i32; }
+    }
+}
 fn node_extra_index(p: Program&, id: i64) -> i64 {
     if id >= 0 {
         if id < p.node_extra_direct.len {
@@ -1222,23 +1340,25 @@ fn node_extra_index(p: Program&, id: i64) -> i64 {
                 p.node_extra_direct.append(zeros[..chunk]);
             }
         }
-        let index = p.node_extras.len;
+        let index = add_extra(p, NodeExtra { node: id as i32 });
         p.node_extra_direct[id] = (index + 1) as i32;
-        p.node_extras.push(NodeExtra { node: id as i32 });
         return index;
     }
     if p.node_extra_slots.len > 0 {
         let entry = p.node_extra_slots[node_extra_slot(p, id)];
         if entry != 0 { return entry - 1; }
     }
-    if p.node_extra_neg * 2 >= p.node_extra_slots.len {
-        let size = if p.node_extra_slots.len == 0 { 32 } else { p.node_extra_slots.len * 2 };
-        for i in 0..p.node_extra_slots.len { p.node_extra_slots[i] = 0; }
-        while p.node_extra_slots.len < size { p.node_extra_slots.push(0); }
-        for extra, i in p.node_extras {
-            if extra.node < 0 { p.node_extra_slots[node_extra_slot(p, extra.node)] = (i + 1) as i32; }
-        }
+    let share = p.share;
+    if share != null {
+        // Only the checker's threads add to this table, under a lock and while it has room.
+        // Otherwise the work is done again without threads.
+        let columns = share.check;
+        if columns == null || columns.extra_neg * 2 >= p.node_extra_slots.len { share.full = true; return add_extra(p, NodeExtra {}); }
+        let index = add_extra(p, NodeExtra { node: id as i32 });
+        p.node_extra_slots[node_extra_slot(p, id)] = (index + 1) as i32;
+        columns.extra_neg++; return index;
     }
+    if p.node_extra_neg * 2 >= p.node_extra_slots.len { node_extra_slots_grow(p, if p.node_extra_slots.len == 0 { 32 } else { p.node_extra_slots.len * 2 }); }
     let index = p.node_extras.len;
     p.node_extra_slots[node_extra_slot(p, id)] = (index + 1) as i32;
     p.node_extras.push(NodeExtra { node: id as i32 });
@@ -1356,9 +1476,7 @@ fn token_column(p: const Program&, token: i64) -> i64 {
 }
 
 fn new_node(p: Program&, kind: i64, token: i64) -> i64 {
-    let id = p.nodes.len;
-    p.nodes.push(Node { kind: kind as i32, token: token as i32 });
-    return id;
+    return add_node(p, Node { kind: kind as i32, token: token as i32 });
 }
 fn append_child(p: Program&, parent: i64, child: i64) {
     if child < 0 { return; }
@@ -1371,8 +1489,58 @@ fn append_child(p: Program&, parent: i64, child: i64) {
     while nxt >= 0 { last = nxt; nxt = p.nodes[last].next; }
     pnode.last = last as i32;
 }
+fn add_token(p: Program&, token: Token) -> i64 {
+    let shared = types_shared(p); if shared { gp_pool_lock(0); }
+    let id = p.tokens.len; p.tokens.push(token);
+    if shared { gp_pool_unlock(0); }
+    return id;
+}
+// Add a string literal's token with its text, which can also be its place in the source.
+fn add_text_token(p: Program&, like: Token, text: const u8[:], own_place: bool = false) -> i64 {
+    var token = like;
+    let shared = types_shared(p); if shared { gp_pool_lock(0); }
+    token.text_start = p.text.len as i32; token.text_len = text.len as i32; p.text.append(text);
+    if own_place { token.start = token.text_start; token.end = p.text.len as i32; }
+    let id = p.tokens.len; p.tokens.push(token);
+    if shared { gp_pool_unlock(0); }
+    return id;
+}
+inline fn types_shared(p: const Program&) -> bool {
+    let share = p.share;
+    return share != null && share.check != null;
+}
+// Types that threads add at the same time are told apart by their fields alone:
+// one that another thread has just added is found again.
+fn add_type_shared(p: Program&, ty: Type) -> i64 {
+    let hash = type_hash(ty.kind, ty.element, ty.count, ty.flags, ty.declaration);
+    let bucket = hash & (p.type_buckets.len - 1);
+    gp_pool_lock(0);
+    if ty.kind != TY_ARRAY || ty.element >= 0 {
+        var at = p.type_buckets[bucket].head;
+        while at >= 0 {
+            if type_identical(p.types[at], ty) { gp_pool_unlock(0); return at; }
+            at = p.type_links[at].next;
+        }
+    }
+    let id = p.types.len; p.types.push(ty); p.type_links.push(TypeLink { next: -1, hash: hash });
+    gp_pool_fence();
+    type_link(p, id);
+    gp_pool_unlock(0);
+    return id;
+}
+fn type_identical(c: const Type&, copy: const Type&) -> bool {
+    return c.kind == copy.kind && c.element == copy.element && c.count == copy.count &&
+        c.declaration == copy.declaration && c.first == copy.first && c.flags == copy.flags &&
+        c.name_token == copy.name_token && c.size == copy.size && c.align == copy.align &&
+        c.array_kind == copy.array_kind && c.storage == copy.storage &&
+        c.length_storage == copy.length_storage &&
+        c.pool == copy.pool && c.index_type == copy.index_type &&
+        c.prefix == copy.prefix && c.tail == copy.tail &&
+        c.arguments == copy.arguments && c.length_explicit == copy.length_explicit;
+}
 fn add_type(p: Program&, ty: Type) -> i64 {
     if (ty.flags & TF_LINEAR) != 0 || ty.holds_linear { p.any_linear_type = true; }
+    if types_shared(p) { return add_type_shared(p, ty); }
     let id = p.types.len; p.types.push(ty); return id;
 }
 // The compile-time length of the fixed-size global array an index or bound
@@ -1471,6 +1639,7 @@ fn type_link(p: Program&, id: i64) {
     if previous < 0 { p.type_buckets[bucket].head = id; } else { p.type_links[previous].next = id; }
 }
 fn type_index_sync(p: Program&) {
+    if types_shared(p) { return; }
     if p.type_indexed == p.types.len { return; }
     // At most one type per bucket on average.
     if p.type_buckets.len < p.types.len {
@@ -1487,26 +1656,32 @@ fn type_index_sync(p: Program&) {
 // The first type that may have these fields; follow type_links[id].next.
 fn type_find(p: Program&, kind: i64, element: i64, count: i64, flags: i64, declaration: i64) -> i64 {
     type_index_sync(p);
-    return p.type_buckets[type_hash(kind, element, count, flags, declaration) & (p.type_buckets.len - 1)].head;
+    let id = p.type_buckets[type_hash(kind, element, count, flags, declaration) & (p.type_buckets.len - 1)].head;
+    if types_shared(p) { gp_pool_read_fence(); }
+    return id;
+}
+// Another thread may have added the next type just now: its fields, and the
+// length of the table, are read after its ID.
+inline fn type_next(p: const Program&, at: i64) -> i64 {
+    let id = p.type_links[at].next;
+    if types_shared(p) { gp_pool_read_fence(); }
+    return id;
 }
 fn intern_type(p: Program&, copy: Type) -> i64 {
     var id = type_find(p, copy.kind, copy.element, copy.count, copy.flags, copy.declaration);
     while id >= 0 {
         let c: const Type& = p.types[id];
-        if c.kind == copy.kind && c.element == copy.element && c.count == copy.count &&
-           c.declaration == copy.declaration && c.first == copy.first && c.flags == copy.flags &&
-           c.name_token == copy.name_token && c.size == copy.size && c.align == copy.align &&
-           c.array_kind == copy.array_kind && c.storage == copy.storage &&
-           c.length_storage == copy.length_storage &&
-           c.pool == copy.pool && c.index_type == copy.index_type &&
-           c.prefix == copy.prefix && c.tail == copy.tail &&
-           c.arguments == copy.arguments && c.length_explicit == copy.length_explicit { return id; }
-        id = p.type_links[id].next;
+        if type_identical(c, copy) { return id; }
+        id = type_next(p, id);
     }
     return add_type(p, copy);
 }
 fn type_reindex(p: Program&, id: i64) {
-    if id < 0 || id >= p.type_indexed { return; }
+    if id < 0 { return; }
+    if types_shared(p) { gp_pool_lock(0); type_move(p, id); gp_pool_unlock(0); }
+    else if id < p.type_indexed { type_move(p, id); }
+}
+fn type_move(p: Program&, id: i64) {
     let hash = type_hash_of(p, id);
     if hash == p.type_links[id].hash { return; }
     let bucket = p.type_links[id].hash & (p.type_buckets.len - 1);

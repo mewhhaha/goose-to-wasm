@@ -23,6 +23,17 @@ fn gp_spmd_claim(total: i64) -> i64 {
 
 fn gp_overlap_wait_copied() {}
 
+// The threads of an SPMD stage take turns at what they share. Lock 1 is for long
+// work and is taken before lock 0. A wait gives up lock 0 until another thread wakes all.
+fn gp_pool_lock(which: i64) {}
+fn gp_pool_unlock(which: i64) {}
+fn gp_pool_wait() {}
+fn gp_pool_wake() {}
+// What this thread wrote is visible to the others before what it writes next.
+fn gp_pool_fence() {}
+// What this thread reads next is at least as new as what it has read.
+fn gp_pool_read_fence() {}
+
 fn gp_file_size(path: const u8[:]) -> i64 {
     return 0;
 }
@@ -38,6 +49,11 @@ fn gp_grow_nodes(arr: Node[>..]&, new_len: i64) {
 fn gp_grow_u8(arr: u8[>..]&, new_len: i64) {
     while arr.len < new_len { arr.push(0); }
 }
+
+// Ask for elements first..stop before they are read. A walk through a large program
+// otherwise waits for memory at almost every node.
+fn gp_ahead_nodes(arr: const Node[>..]&, first: i64, stop: i64) {}
+fn gp_ahead_tokens(arr: const Token[>..]&, first: i64, stop: i64) {}
 
 fn gp_effective_jobs(requested: i64) -> i64 {
     if GP_COMPILER_PARALLEL_MARKER == 0 || !gp_native_available() { return 1; }

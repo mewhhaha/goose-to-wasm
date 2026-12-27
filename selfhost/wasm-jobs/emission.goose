@@ -27,7 +27,7 @@ thread_fn emit_checked(o: DriverOptions, h: EmitHeader,
                        tokens: Token[>..], nodes: Node[>..], types: Type[>..], symbols: Symbol[>..],
                        type_properties: i8[>..], builtin_symbols: i64[>..],
                        type_holds: i64[>..], enum_fixed_cache: i8[>..],
-                       node_extras: NodeExtra[>..], inline_sites: InlineSite[>..]) {
+                       node_extras: NodeExtra[>..], inline_sites: InlineSite[>..], function_order: i64[>..]) {
     var messages: u8[>..] = [];
     var type_buckets: TypeBucket[>..] = []; var type_links: TypeLink[>..] = [];
     var type_scan_marks: i64[>..] = []; var token_columns: TokenColumn[>..] = [];
@@ -46,7 +46,7 @@ thread_fn emit_checked(o: DriverOptions, h: EmitHeader,
         diagnostics: diagnostics, warnings: warnings, type_properties: type_properties, builtin_symbols: builtin_symbols,
         type_buckets: type_buckets, type_links: type_links, type_scan_marks: type_scan_marks,
         type_holds: type_holds, enum_fixed_cache: enum_fixed_cache,
-        inline_sites: inline_sites, instantiation_stack: instantiation_stack, region_profile: region_profile,
+        inline_sites: inline_sites, function_order: function_order, instantiation_stack: instantiation_stack, region_profile: region_profile,
         idents: idents, cache_probes: cache_probes, cache_probe_text: cache_probe_text, coro: coro_data,
     };
     p.entry = h.entry; p.first_decl_source = h.first_source;

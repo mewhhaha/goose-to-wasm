@@ -2,14 +2,19 @@
 
 Usage: fetch.py GOOSEW_TAG WTIME_TAG FOLDER
 
-A tag can be "latest".
+A tag can be "latest". Also gets the goosew releases to compare with: BASE and the
+three before the tag.
 """
 import hashlib
 import json
+import re
 import sys
 import tarfile
 import urllib.request
 from pathlib import Path
+
+# The fastest release for this benchmark before the slower ones after it.
+BASE = "v2026.6-18"
 
 
 def get(url):
@@ -45,11 +50,22 @@ def unpack(data, folder):
 
 goosew, wtime = resolve("goose-to-wasm", sys.argv[1]), resolve("wtime", sys.argv[2])
 folder = Path(sys.argv[3])
-data, first = archive("goose-to-wasm", goosew, f"goose-to-wasm-{goosew}-linux-x64.tar.gz")
-unpack(data, folder / "unpacked")
-(folder / "unpacked" / f"goose-to-wasm-{goosew}-linux-x64").rename(folder / "goosew")
-(folder / "unpacked").rmdir()
+
+
+def compiler(tag, dest):
+    data, entry = archive("goose-to-wasm", tag, f"goose-to-wasm-{tag}-linux-x64.tar.gz")
+    unpack(data, folder / "unpacked")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    (folder / "unpacked" / f"goose-to-wasm-{tag}-linux-x64").rename(dest)
+    (folder / "unpacked").rmdir()
+    return entry
+
+
+first = compiler(goosew, folder / "goosew")
+series, number = re.fullmatch(r"(.*-)(\d+)", goosew).groups()
+tags = [BASE] + [f"{series}{n}" for n in range(int(number) - 3, int(number))]
+earlier = [compiler(tag, folder / "earlier" / tag) for tag in dict.fromkeys(tags) if tag != goosew]
 data, second = archive("wtime", wtime, f"wtime-aot-{wtime}-x86_64-unknown-linux-gnu.tar.gz")
 unpack(data, folder / "wtime")
 (folder / "wtime/wtime-aot").rename(folder / "wtime-aot")
-(folder / "releases.json").write_text(json.dumps(dict(goosew=first, wtime_aot=second), indent=1) + "\n")
+(folder / "releases.json").write_text(json.dumps(dict(goosew=first, wtime_aot=second, earlier=earlier), indent=1) + "\n")

@@ -4,10 +4,17 @@ import model;
 // evaluation order, and the backends share the resulting scalar operations.
 fn operation_name(p: Program&, at: i64, prefix: u8[:], unique: bool = true) -> i64 {
     if p.dump_ir { remember_token_column(p, at); }
+    let share = p.share; if share == null { return operation_new_name(p, at, prefix, unique); }
+    let columns = share.check; if columns == null { return operation_new_name(p, at, prefix, unique); }
+    gp_pool_lock(0);
+    let named = operation_new_name(p, at, prefix, unique); columns.token_copies.push(named as i32); columns.token_copies.push(at as i32);
+    gp_pool_unlock(0); return named;
+}
+fn operation_new_name(p: Program&, at: i64, prefix: u8[:], unique: bool) -> i64 {
     var token = p.tokens[at]; token.kind = T_IDENT as u8; token.start = p.text.len as i32;
     for byte in prefix { p.text.push(byte); }
     if unique {
-        var value = p.nodes.len;
+        var value = node_end(p);
         loop { p.text.push(('a' + value % 26) as u8); value /= 26; if value == 0 { break; } }
     }
     token.end = p.text.len as i32; token.text_start = 0; token.text_len = token.end - token.start;

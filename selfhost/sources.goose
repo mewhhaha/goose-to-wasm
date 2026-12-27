@@ -593,6 +593,54 @@ fn source_spmd_order_round(ctx: const ParseSpmdCtx&, r0: i64, r1: i64) {
     }
 }
 
+// The path of the plain `import a.b;` line that starts at text[at], and the start of
+// the next line; or an empty path for a blank or comment line. -1 after the last one.
+fn source_import_line(text: const u8[:], at: i64, name: u8[>..]&) -> i64 {
+    name.clear();
+    var end = at; while end < text.len && text[end] != '\n' { end++; }
+    if at >= text.len { return -1; }
+    var i = at; while i < end && (text[i] == ' ' || text[i] == '\t' || text[i] == '\r') { i++; }
+    if i == end || i + 1 < end && text[i] == '/' && text[i + 1] == '/' { return end + 1; }
+    if end - i < 8 || !same_bytes(text[i..i + 7], "import ") { return -1; }
+    i += 7;
+    while i < end && text[i] != ';' {
+        let c = text[i];
+        if c == '.' { name.push('/'); }
+        else if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_' { name.push(c); }
+        else { return -1; }
+        i++;
+    }
+    return if i < end && name.len > 0 && name[0] != '/' { end + 1 } else { -1 };
+}
+// Adds what the files import in their first lines, which is nearly always all of
+// it, so that one round can parse everything, the largest files first. This only
+// decides when a file is parsed. source_spmd_midpoint asks for what is missing and
+// takes the files that belong to the program.
+fn source_spmd_look_ahead(ctx: const ParseSpmdCtx&) {
+    var text: u8[>..] = []; var path: u8[>..] = []; var directory: u8[>..] = []; var name: u8[>..] = [];
+    var resolved: u8[>..] = []; var normalized: u8[>..] = []; var absent: u8[>..] = [];
+    var file = 0;
+    while file < ctx.files.len {
+        let f = ctx.files[file]; file++;
+        path.clear(); path.append(ctx.path_pool[f.path_start..f.path_start + f.path_len]);
+        text.clear(); if !read_file(path, text) { return; }
+        directory.clear();
+        var at = source_import_line(text[..], 0, name);
+        while at >= 0 {
+            if name.len > 0 {
+                var library = f.library;
+                if source_spmd_resolve_import(directory, f.library, ctx.root_dir, ctx.stdlib_buf, name, false, resolved, library, absent) {
+                    normalized.clear(); source_normalize(resolved, normalized);
+                    let seen = source_path_find(ctx.seen_index, ctx.p.text, normalized);
+                    if (seen < 0 || ctx.seen[seen].source == -1) && source_path_find(ctx.file_index, ctx.path_pool, normalized) < 0 &&
+                       !source_spmd_add_file(ctx, normalized, library) { return; }
+                }
+            }
+            at = source_import_line(text[..], at, name);
+        }
+    }
+}
+
 fn source_spmd_midpoint(ctx: const ParseSpmdCtx&) {
     let r0 = ctx.round_start;
     let r1 = ctx.round_end;
@@ -746,7 +794,7 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
     var w_type_properties: i8[>..] = []; var w_builtin_symbols: i64[>..] = [];
     var w_type_buckets: TypeBucket[>..] = []; var w_type_links: TypeLink[>..] = [];
     var w_type_scan_marks: i64[>..] = []; var w_type_holds: i64[>..] = []; var w_enum_fixed_cache: i8[>..] = [];
-    var w_inline_sites: InlineSite[>..] = []; var w_instantiation_stack: InstantiationSite[>..] = [];
+    var w_inline_sites: InlineSite[>..] = []; var w_function_order: i64[>..] = []; var w_instantiation_stack: InstantiationSite[>..] = [];
     var w_region_profile: i64[>..] = []; var w_idents = IdentPool {};
     var w_extra_slots: i32[>..] = []; var w_extra_direct: i32[>..] = []; var w_extras: NodeExtra[>..] = [];
     var w_token_columns: TokenColumn[>..] = [];
@@ -761,7 +809,7 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
         type_properties: w_type_properties, builtin_symbols: w_builtin_symbols,
         type_buckets: w_type_buckets, type_links: w_type_links,
         type_scan_marks: w_type_scan_marks, type_holds: w_type_holds, enum_fixed_cache: w_enum_fixed_cache,
-        inline_sites: w_inline_sites, instantiation_stack: w_instantiation_stack,
+        inline_sites: w_inline_sites, function_order: w_function_order, instantiation_stack: w_instantiation_stack,
         dump_ir: ctx.p.dump_ir, region_profile: w_region_profile, idents: w_idents,
         cache_probes: w_cache_probes, cache_probe_text: w_cache_probe_text, coro: w_coro,
     };
@@ -1025,6 +1073,7 @@ fn source_parse_wave_spmd(p: Program&, pending: SourceRequest[>..]&, seen: Sourc
         if !source_spmd_add_file(ctx, path, req.library) { return false; }
     }
     if files.len < 2 { return false; }
+    if participants > 1 { source_spmd_look_ahead(ctx); }
     source_spmd_grow_metadata(ctx);
     source_spmd_order_round(ctx, 0, files.len);
     round_end = files.len;

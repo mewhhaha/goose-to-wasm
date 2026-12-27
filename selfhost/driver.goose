@@ -24,7 +24,7 @@ struct DriverOptions {
     emit_runtime_arg: i64 = -1, header_arg: i64 = -1,
     c_split_dir_arg: i64 = -1, c_units: i64 = 0,
     cache_dir_arg: i64 = -1, cache_dir_eq: bool = false,
-    region_stats: bool = false, bundled_host: bool = false, unchecked_indices: bool = false, wasm_names: bool = false, wasm_word_views: bool = false, wasm_outline: bool = false, worker_arrays: bool = false,
+    region_stats: bool = false, bundled_host: bool = false, unchecked_indices: bool = false, wasm_names: bool = false, wasm_debug_map: bool = false, wasm_word_views: bool = false, wasm_outline: bool = false, worker_arrays: bool = false,
     wasm_sparse_stacks: bool = false, wasm_stack_reserve: i64 = 0,
     wasm_multi_memory: bool = false, wasm_flat_pool: bool = false, wasm_multi_memory_count: i64 = 96, wasm_custom_page_sizes: bool = false,
     wasm_portable_opt: bool = false, wasm_sparse_opt: bool = false, wasm_fixed_regions: bool = false, wasm_mm_count_set: bool = false,
@@ -210,6 +210,7 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
         else if same_bytes(a, "--wasm-custom-page-sizes") { o.wasm_custom_page_sizes = true; }
         else if same_bytes(a, "--wasm-bundled-host") { o.bundled_host = true; }
         else if same_bytes(a, "--unsafe-no-index-checks") { o.unchecked_indices = true; }
+        else if same_bytes(a, "--wasm-debug-map") { o.wasm_debug_map = true; }
         else if same_bytes(a, "--wasm-names") { o.wasm_names = true; }
         else if same_bytes(a, "--wasm-word-views") { o.wasm_word_views = true; }
         else if same_bytes(a, "--wasm-worker-arrays") { o.worker_arrays = true; }
@@ -345,6 +346,9 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
         o.wasm_multi_memory = !o.wasm_sparse_stacks;
         // The default pool lives in one memory when its banks fit there.
         o.wasm_flat_pool = o.wasm_multi_memory && !o.wasm_mm_count_set && !o.wasm_custom_page_sizes;
+    }
+    if o.wasm_debug_map && (o.target != 0 || o.optimization != 0 || o.watch || o.run || o.unchecked_indices) {
+        driver_error("--wasm-debug-map requires a checked -O0 wasm-direct build without --run or --watch"); o.bad = true;
     }
     if o.wasm_sparse_stacks { o.memory64 = true; }
     if o.wasm_stack_reserve > 0 && !o.wasm_sparse_stacks {
@@ -1372,9 +1376,9 @@ fn driver_run_aot(o: const DriverOptions&, output_path: const u8[:], win: bool) 
     }
     return driver_exec(command, win);
 }
-let GOOSE_TO_WASM_VERSION = "v2026.6-29";
+let GOOSE_TO_WASM_VERSION = "v2026.6-33";
 fn driver_help() {
-    write_stdout("goose-to-wasm "); write_stdout(GOOSE_TO_WASM_VERSION); write_stdout(" — fast Goose compiler (direct WebAssembly, wtime-aot & native C)\nUsage: goosew source.goose [--target wasm-direct|aot-x64|aot-aarch64|native|c] -o output [-O0|-O1|-O2]\n       goosew fmt|lsp [arguments...]  Use the upstream formatter or language server.\n       goosew guide [topic|--cheatsheet|--list]\n  --check --parse --tokens --dump --debug --stdlib DIR --wasm-stats FILE --wasm-deps FILE\n  --watch                   Rebuild after a source, import or embedded file changes.\n  --daemon, --no-daemon     Use/auto-start or bypass the local resident daemon (GOOSEW_DAEMON=1|0).\n  --daemon-status           Print status of the local resident daemon.\n  --daemon-stop             Stop the local resident daemon.\n  --cache-dir DIR           Content-addressed incremental build cache directory.\n  --jobs N|auto, -j N       Worker thread count for parallel compilation (default auto).\n  --error-format text|json  Diagnostic output format (default text).\n  --color auto|always|never Colorize text diagnostics (default auto; respects NO_COLOR).\n  --emit-runtime FILE  Write the standalone native C runtime unit and exit.\n  --c-split-dir DIR    Emit content-addressed split C units into DIR (with --c-units N).\n  --header FILE        Emit a C host header (goose_init, goose_exit, exports) and separate-runtime C.\n  --shared             Build or emit a C shared library with exported symbols.\n  --standalone         Embed the native C runtime even when emitting with --header.\n  --wasm-memory64      Target WebAssembly memory64.\n  --portable, --wasm-portable, --wasm-multi-memory\n                       Keep pooled data stacks in separate memories. The default is one\n                       memory. It also needs separate ones, which are slower, when\n                       --wasm-max-pages leaves too little room for every stack.\n  --wasm-multi-memory-count N  Cap pooled data-stack banks (1..4096, default 96).\n  --wasm-custom-page-sizes     Use 1-byte pages (pagesize 1) for data-stack banks (Wasmtime 50).\n  --wasm-sparse-stacks Give each Wasm64 data stack its own sparse stride, static region metadata, and OS trim_memory() (implies --wasm-memory64; default for aot-x64/aot-aarch64 --wasm-memory64).\n  --wasm-stack-reserve SIZE  Virtual stride per sparse Wasm64 data stack (default 64M; requires --wasm-sparse-stacks).\n  --wasm-fixed-regions Use legacy fixed-partition single linear memory.\n  --wasm-outline       Share Wasm helpers for region setup and memory growth.\n  --wasm-bundled-host  Target the bundled host implementations for recognized imports.\n  --wasm-word-views         A global array named X_in_Y, where Y is a global u32[>..] array, holds no data:\n                            X_in_Y[i] is the value that starts at word i of Y. Needs sparse stacks of at\n                            least 256M and -O2.\n  --wasm-names              Name functions in a Wasm name section, for profilers.\n  --unsafe-no-index-checks     Wasm: drop array and slice index checks. A bad index reads or overwrites other data.\n  --reachable-program  Check only functions a root reaches, and the signatures of the rest.\n  --expansion-node-limit N  Total const for expansion size (default 100000).\n  --stack-reserve SIZE  Address space reserved per data stack in a native program, from 64K to 256T\n                        with a K, M, G or T suffix (default 2G).\n  --runner MODE        Wasm runner for --run: auto, wasmtime, winch, wtime-aot, wtime-aot-fast, wtime, node.\n  --run                Build & run native C, run wtime-aot executable, or execute Wasm with --runner.\n  guide [topic]        Print Goose language & goosew CLI cheatsheet (--cheatsheet, --list).\n  --version            Print compiler version.\n");
+    write_stdout("goose-to-wasm "); write_stdout(GOOSE_TO_WASM_VERSION); write_stdout(" — fast Goose compiler (direct WebAssembly, wtime-aot & native C)\nUsage: goosew source.goose [--target wasm-direct|aot-x64|aot-aarch64|native|c] -o output [-O0|-O1|-O2]\n       goosew fmt|lsp [arguments...]  Use the upstream formatter or language server.\n       goosew guide [topic|--cheatsheet|--list]\n  --check --parse --tokens --dump --debug --stdlib DIR --wasm-stats FILE --wasm-deps FILE\n  --watch                   Rebuild after a source, import or embedded file changes.\n  --daemon, --no-daemon     Use/auto-start or bypass the local resident daemon (GOOSEW_DAEMON=1|0).\n  --daemon-status           Print status of the local resident daemon.\n  --daemon-stop             Stop the local resident daemon.\n  --cache-dir DIR           Content-addressed incremental build cache directory.\n  --jobs N|auto, -j N       Worker thread count for parallel compilation (default auto).\n  --error-format text|json  Diagnostic output format (default text).\n  --color auto|always|never Colorize text diagnostics (default auto; respects NO_COLOR).\n  --emit-runtime FILE  Write the standalone native C runtime unit and exit.\n  --c-split-dir DIR    Emit content-addressed split C units into DIR (with --c-units N).\n  --header FILE        Emit a C host header (goose_init, goose_exit, exports) and separate-runtime C.\n  --shared             Build or emit a C shared library with exported symbols.\n  --standalone         Embed the native C runtime even when emitting with --header.\n  --wasm-memory64      Target WebAssembly memory64.\n  --portable, --wasm-portable, --wasm-multi-memory\n                       Keep pooled data stacks in separate memories. The default is one\n                       memory. It also needs separate ones, which are slower, when\n                       --wasm-max-pages leaves too little room for every stack.\n  --wasm-multi-memory-count N  Cap pooled data-stack banks (1..4096, default 96).\n  --wasm-custom-page-sizes     Use 1-byte pages (pagesize 1) for data-stack banks (Wasmtime 50).\n  --wasm-sparse-stacks Give each Wasm64 data stack its own sparse stride, static region metadata, and OS trim_memory() (implies --wasm-memory64; default for aot-x64/aot-aarch64 --wasm-memory64).\n  --wasm-stack-reserve SIZE  Virtual stride per sparse Wasm64 data stack (default 64M; requires --wasm-sparse-stacks).\n  --wasm-fixed-regions Use legacy fixed-partition single linear memory.\n  --wasm-outline       Share Wasm helpers for region setup and memory growth.\n  --wasm-bundled-host  Target the bundled host implementations for recognized imports.\n  --wasm-word-views         A global array named X_in_Y, where Y is a global u32[>..] array, holds no data:\n                            X_in_Y[i] is the value that starts at word i of Y. Needs sparse stacks of at\n                            least 256M and -O2.\n  --wasm-debug-map          Emit wtime debugger probes and a source map (-O0 wasm-direct).\n  --wasm-names              Name functions in a Wasm name section, for profilers.\n  --unsafe-no-index-checks     Wasm: drop array and slice index checks. A bad index reads or overwrites other data.\n  --reachable-program  Check only functions a root reaches, and the signatures of the rest.\n  --expansion-node-limit N  Total const for expansion size (default 100000).\n  --stack-reserve SIZE  Address space reserved per data stack in a native program, from 64K to 256T\n                        with a K, M, G or T suffix (default 2G).\n  --runner MODE        Wasm runner for --run: auto, wasmtime, winch, wtime-aot, wtime-aot-fast, wtime, node.\n  --run                Build & run native C, run wtime-aot executable, or execute Wasm with --runner.\n  guide [topic]        Print Goose language & goosew CLI cheatsheet (--cheatsheet, --list).\n  --version            Print compiler version.\n");
 }
 fn gp_editor_tool() -> i64 { driver_error("editor tools require the native compiler"); return 2; }
 fn driver_daemon_sock(arguments: u8[:][:], o: const DriverOptions&) -> const u8[:] {
@@ -1416,6 +1420,7 @@ fn driver_build_session_sig(out: u8[>..]&, arguments: u8[:][:], o: const DriverO
     out.push(if o.region_stats { '1' } else { '0' });
     out.push(if o.bundled_host { '1' } else { '0' });
     out.push(if o.unchecked_indices { '1' } else { '0' });
+    out.push(if o.wasm_debug_map { '1' } else { '0' });
     out.push(if o.wasm_names { '1' } else { '0' });
     out.push(if o.wasm_word_views { '1' } else { '0' });
     out.push(if o.worker_arrays { '1' } else { '0' });
@@ -1537,7 +1542,7 @@ fn driver_code_options(p: Program&, o: const DriverOptions&) {
     else if o.memory64 { p.pointer_bytes = 8; p.wide = true; p.control_bytes = 48; p.control_align = 8; }
     p.initial_pages = o.initial_pages; p.maximum_pages = o.maximum_pages;
     p.region_stats = o.region_stats; p.bundled_host = o.bundled_host;
-    p.unchecked_indices = o.unchecked_indices; p.wasm_names = o.wasm_names; p.wasm_word_views = o.wasm_word_views;
+    p.unchecked_indices = o.unchecked_indices; p.wasm_names = o.wasm_names; p.wasm_debug_map = o.wasm_debug_map; p.wasm_word_views = o.wasm_word_views;
     p.wasm_outline = o.wasm_outline; p.worker_arrays = o.worker_arrays;
     p.wasm_sparse_stacks = o.wasm_sparse_stacks; p.wasm_stack_reserve = o.wasm_stack_reserve;
     p.wasm_multi_memory = o.wasm_multi_memory; p.wasm_flat_pool = o.wasm_flat_pool;
@@ -1549,7 +1554,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
     var symbols: Symbol[>..] = []; var diagnostics: Diagnostic[>..] = []; var warnings: Diagnostic[>..] = [];
     var type_properties: i8[>..] = []; var builtin_symbols: i64[>..] = [];
     var type_buckets: TypeBucket[>..] = []; var type_links: TypeLink[>..] = []; var type_scan_marks: i64[>..] = []; var type_holds: i64[>..] = []; var enum_fixed_cache: i8[>..] = [];
-    var inline_sites: InlineSite[>..] = []; var instantiation_stack: InstantiationSite[>..] = []; var region_profile: i64[>..] = [];
+    var inline_sites: InlineSite[>..] = []; var function_order: i64[>..] = []; var instantiation_stack: InstantiationSite[>..] = []; var region_profile: i64[>..] = [];
     var idents = IdentPool {};
     var node_extra_slots: i32[>..] = []; var node_extra_direct: i32[>..] = []; var node_extras: NodeExtra[>..] = [];
     var token_columns: TokenColumn[>..] = [];
@@ -1563,10 +1568,24 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
         token_columns: token_columns, symbols: symbols, diagnostics: diagnostics, warnings: warnings,
         type_properties: type_properties, builtin_symbols: builtin_symbols,
         type_buckets: type_buckets, type_links: type_links, type_scan_marks: type_scan_marks, type_holds: type_holds, enum_fixed_cache: enum_fixed_cache,
-        inline_sites: inline_sites, instantiation_stack: instantiation_stack, region_profile: region_profile, idents: idents,
+        inline_sites: inline_sites, function_order: function_order, instantiation_stack: instantiation_stack, region_profile: region_profile, idents: idents,
         cache_probes: cache_probes, cache_probe_text: cache_probe_text, coro: coro_data,
     };
-    var ws_chk = Checker {};
+    var tables = CheckTables {}; var records = CheckReplay {};
+    var ws_chk = Checker {
+        records: records,
+        scopes: tables.scopes, variable_lookup: tables.variable_lookup, roots: tables.roots, root_nodes: tables.root_nodes,
+        root_symbols: tables.root_symbols, link_scopes: tables.link_scopes, name_hashes: tables.name_hashes,
+        effects: tables.effects, fn_lists: tables.fn_lists, return_roots: tables.return_roots,
+        specializations: tables.specializations, spec_originals: tables.spec_originals, spec_hash_table: tables.spec_hash_table,
+        bindings: tables.bindings, operation_functions: tables.operation_functions, syntax_nodes: tables.syntax_nodes,
+        syntax_lookup: tables.syntax_lookup, reparse_body_tok: tables.reparse_body_tok, reparse_body_node: tables.reparse_body_node,
+        reparse_nodes: tables.reparse_nodes, reparse_extra_slots: tables.reparse_extra_slots,
+        reparse_extra_direct: tables.reparse_extra_direct, reparse_extras: tables.reparse_extras, global_table: tables.global_table,
+        format_symbols: tables.format_symbols, namespace_aliases: tables.namespace_aliases,
+        parameter_default_contexts: tables.parameter_default_contexts,
+        render_cache: tables.render_cache, render_uses: tables.render_uses, render_hooks: tables.render_hooks, literal_uses: tables.literal_uses,
+    };
     var ws = WatchSession {};
     var cg_store = CgWsModuleStore {};
     var dirty_probes: i32[>..] = [];
@@ -1608,7 +1627,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
         let o: const DriverOptions& = cur_o;
         let session_mode = o.watch || daemon_serve;
         watch_active = session_mode;
-        let can_ws = session_mode && o.optimization >= 0 && !o.tokens && !o.parse && !o.dump && !o.dump_ir &&
+        let can_ws = !o.wasm_debug_map && session_mode && o.optimization >= 0 && !o.tokens && !o.parse && !o.dump && !o.dump_ir &&
                      o.c_split_dir_arg < 0 && !o.shared && o.header_arg < 0 && o.emit_runtime_arg < 0 &&
                      (o.target == 0 || o.target == 2 || o.target == 3 || o.check);
         if daemon_serve {
@@ -2050,7 +2069,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                 let cache_target: i64 = if is_aot { 0 } else { o.target };
                 var cache_key: u8[>..] = [];
                 var compiler_hex: u8[>..] = [];
-                if cache_end > cache_start && o.target <= 3 && !o.tokens && !o.parse && !o.dump && !o.dump_ir &&
+                if !o.wasm_debug_map && cache_end > cache_start && o.target <= 3 && !o.tokens && !o.parse && !o.dump && !o.dump_ir &&
                    (!o.run || o.target == 0 || is_aot) && o.c_split_dir_arg < 0 &&
                    !o.shared && o.header_arg < 0 && o.emit_runtime_arg < 0 && dependency_end == dependency_start {
                     let argv0: const u8[:] = if arguments.len > 0 { arguments[0] } else { "" };
@@ -2137,7 +2156,12 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                 } else if native_overlap_allowed(p, o, daemon_serve, session_mode) {
                     var sp: i64[>..] = []; var sd: i64[>..] = [];
                     var sf: i64[>..] = []; var pr: i64[>..] = [];
-                    if check_program_types(p, false, sp, sd, sf, pr, true) && p.diagnostics.len == 0 {
+                    var typed = check_program_types(p, false, sp, sd, sf, pr, true);
+                    if p.check_restart {
+                        driver_restart_check(p, paths[source_start..source_end], paths[stdlib_start..stdlib_end]);
+                        typed = check_program_types(p, false, sp, sd, sf, pr, true);
+                    }
+                    if typed && p.diagnostics.len == 0 {
                         let pure = p.coro.decls.len == 0 && life_try_pure_fast_path(p, pr);
                         var ov_started = false;
                         let orig_jobs = p.jobs;
@@ -2172,7 +2196,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                                     nodes: nodes[..], types: types[..], symbols: symbols[..],
                                     type_properties: type_properties[..], builtin_symbols: builtin_symbols[..],
                                     node_extra_slots: node_extra_slots[..], node_extra_direct: node_extra_direct[..],
-                                    node_extras: node_extras[..], inline_sites: inline_sites[..],
+                                    node_extras: node_extras[..], inline_sites: inline_sites[..], function_order: function_order[..],
                                 };
                                 ov_started = gp_overlap_start(ov_ctx, native_ov_out);
                             }
@@ -2219,6 +2243,16 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                         }
                     }
                 } else {
+                    check_program(p);
+                    if p.check_restart {
+                        driver_restart_check(p, paths[source_start..source_end], paths[stdlib_start..stdlib_end]);
+                        check_program(p);
+                    }
+                }
+                if p.diagnostics.len > 0 && p.function_order.len > 0 {
+                    // One thread reports errors in the program's order.
+                    p.check_restart = true;
+                    driver_restart_check(p, paths[source_start..source_end], paths[stdlib_start..stdlib_end]);
                     check_program(p);
                 }
                 let checked = clock_ns();
@@ -2503,7 +2537,7 @@ struct NativeOverlapCtx {
     nodes: const Node[:], types: const Type[:], symbols: const Symbol[:],
     type_properties: const i8[:], builtin_symbols: const i64[:],
     node_extra_slots: const i32[:], node_extra_direct: const i32[:],
-    node_extras: const NodeExtra[:], inline_sites: const InlineSite[:],
+    node_extras: const NodeExtra[:], inline_sites: const InlineSite[:], function_order: const i64[:],
 }
 struct NativeOverlapOut {
     valid: bool = false,
@@ -2514,6 +2548,13 @@ struct NativeOverlapOut {
     backend_ns: i64 = 0,
     wasm_len: i64 = 0,
     separate_stacks: i64 = 0,  // for the main thread to warn about
+}
+// Several threads met an error, or something that they can't check. Start
+// again with the sources: one thread checks them, and reports what is wrong.
+fn driver_restart_check(p: Program&, source: const u8[:], stdlib: const u8[:]) {
+    var profile: i64[>..] = []; profile.append(p.region_profile);
+    ws_program_clear(p); initialize_types(p);
+    p.region_profile.append(profile); load_sources(p, source, stdlib, false);
 }
 
 fn native_overlap_allowed(p: const Program&, o: const DriverOptions&, daemon_serve: bool, session_mode: bool) -> bool {
@@ -2553,6 +2594,7 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
     var node_extra_slots: i32[>..] = [];
     var node_extra_direct: i32[>..] = [];
     var node_extras: NodeExtra[>..] = [];
+    var function_order: i64[>..] = []; if ctx.function_order.len > 0 { function_order.append(ctx.function_order); }
     var inline_sites: InlineSite[>..] = []; if ctx.inline_sites.len > 0 { inline_sites.append(ctx.inline_sites); }
     var messages: u8[>..] = [];
     var type_buckets: TypeBucket[>..] = []; var type_links: TypeLink[>..] = [];
@@ -2572,10 +2614,12 @@ fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
         diagnostics: diagnostics, warnings: warnings, type_properties: type_properties, builtin_symbols: builtin_symbols,
         type_buckets: type_buckets, type_links: type_links, type_scan_marks: type_scan_marks,
         type_holds: type_holds, enum_fixed_cache: enum_fixed_cache,
-        inline_sites: inline_sites, instantiation_stack: instantiation_stack, region_profile: region_profile,
+        inline_sites: inline_sites, function_order: function_order, instantiation_stack: instantiation_stack, region_profile: region_profile,
         idents: idents, cache_probes: cache_probes, cache_probe_text: cache_probe_text, coro: coro_data,
     };
     wp.jobs = jobs;
+    // The C output names symbols by number, and growing tables is slow on Windows.
+    wp.optimize_shared = o.target != 1 && !driver_is_windows();
     var tables = OptCopy { nodes: ctx.nodes, types: ctx.types, symbols: ctx.symbols, extra_slots: ctx.node_extra_slots,
                            extra_direct: ctx.node_extra_direct, extras: ctx.node_extras };
     opt_copy_program(wp, tables);
@@ -2666,6 +2710,7 @@ fn driver_emit_cloned_opt(p: Program&, o: const DriverOptions&, output: u8[>..]&
     var node_extras: NodeExtra[>..] = []; node_extras.append(p.node_extras);
     var token_columns: TokenColumn[>..] = []; token_columns.append(p.token_columns);
     var inline_sites: InlineSite[>..] = []; inline_sites.append(p.inline_sites);
+    var function_order: i64[>..] = []; function_order.append(p.function_order);
     var region_profile: i64[>..] = []; region_profile.append(p.region_profile);
     var diagnostics: Diagnostic[>..] = []; var warnings: Diagnostic[>..] = [];
     var instantiation_stack: InstantiationSite[>..] = [];
@@ -2681,7 +2726,7 @@ fn driver_emit_cloned_opt(p: Program&, o: const DriverOptions&, output: u8[>..]&
         diagnostics: diagnostics, warnings: warnings, type_properties: type_properties, builtin_symbols: builtin_symbols,
         type_buckets: type_buckets, type_links: type_links, type_scan_marks: type_scan_marks,
         type_holds: type_holds, enum_fixed_cache: enum_fixed_cache,
-        inline_sites: inline_sites, instantiation_stack: instantiation_stack, region_profile: region_profile,
+        inline_sites: inline_sites, function_order: function_order, instantiation_stack: instantiation_stack, region_profile: region_profile,
         idents: idents, cache_probes: cache_probes, cache_probe_text: cache_probe_text, coro: coro_data,
     };
     wp.entry = p.entry; wp.first_decl_source = p.first_decl_source;

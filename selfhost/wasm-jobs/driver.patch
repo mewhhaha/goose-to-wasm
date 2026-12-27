@@ -1,6 +1,6 @@
 --- a/selfhost/driver.goose
 +++ b/selfhost/driver.goose
-@@ -3,6 +3,7 @@
+@@ -5,6 +5,7 @@
  import parallel;
  import sources;
  import checker;
@@ -8,7 +8,7 @@
  import optimizer;
  import codegen;
  import codegen_c;
-@@ -604,6 +605,13 @@
+@@ -725,6 +726,13 @@
          out.append(",\"reused_chk_bodies\":"); out.format(watch_reused_chk_bodies);
          out.append(",\"reused_batch_bodies\":0");
          out.append(",\"reused_wasm_bodies\":"); out.format(watch_reused_wasm_bodies); }
@@ -22,7 +22,7 @@
      out.append(",\"parse_ns\":"); out.format(parsing);
      out.append(",\"typecheck_ns\":"); out.format(checking);
      out.append(",\"lifetime_ns\":"); out.format(p.lifetime_ns);
-@@ -1848,6 +1856,7 @@
+@@ -2132,6 +2140,7 @@
                      if p.diagnostics.len > 0 { driver_diagnostics(p, o); code = 1; break; }
                      code = 0; break;
                  }
@@ -30,7 +30,7 @@
                  var native_ov_used = false;
                  var native_ov_aot = false;
                  var native_ov_out = NativeOverlapOut {};
-@@ -1914,6 +1923,31 @@
+@@ -2242,6 +2251,31 @@
                              }
                          }
                      }
@@ -49,7 +49,7 @@
 +                                any_linear_type: p.any_linear_type, has_optional_operand: p.has_optional_operand,
 +                                has_unsafe_ref_cast: p.has_unsafe_ref_cast
 +                            }, text, sources, tokens, nodes, types, symbols, type_properties,
-+                            builtin_symbols, type_holds, enum_fixed_cache, node_extras, inline_sites);
++                            builtin_symbols, type_holds, enum_fixed_cache, node_extras, inline_sites, function_order);
 +                            emission.send = clock_ns() - sent;
 +                            emission.attempted = true;
 +                        }
@@ -61,8 +61,8 @@
 +                    }
                  } else {
                      check_program(p);
-                 }
-@@ -2002,7 +2035,7 @@
+                     if p.check_restart {
+@@ -2289,7 +2323,7 @@
                  let use_cloned_opt = seed_ws && p.optimization > 0 && p.coro.decls.len == 0 && !p.saw_inline_checkfree && !p.has_checked_checkfree;
                  var cloned_opt_ns: i64 = 0;
                  var cloned_gen_ns: i64 = 0;
@@ -71,7 +71,7 @@
                  let optimized = clock_ns();
                  if p.diagnostics.len > 0 { driver_diagnostics(p, o); code = 1; break; }
                  var pre_sym_flags: i64[>..] = [];
-@@ -1995,7 +2028,10 @@
+@@ -2343,7 +2377,10 @@
                      if seed_ws && p.optimization == 0 && !p.saw_inline_checkfree && !p.has_checked_checkfree {
                          cg_ws_want_capture = true;
                      }

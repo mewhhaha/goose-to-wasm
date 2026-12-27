@@ -16,6 +16,8 @@ Earlier runs of the same build: [`v2026.6-18` + `wtime-aot v0.18.38`](results/20
 
 ![Time to compile goosew with four compiler paths on two Linux runners](charts/self_build_release.svg)
 
+![Time for the same build by release, v2026.6-18 as 100](charts/self_build_releases.svg)
+
 ![Speedup of the same build with one to four jobs](charts/self_build_scaling.svg)
 
 ### Direct Wasm64 under low contention

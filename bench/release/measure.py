@@ -47,7 +47,10 @@ data = dict(
     wtime_aot=digest(wtime_aot),
     clang=digest(Path(shutil.which("clang"))),
     lld=digest(Path(shutil.which("ld.lld"))),
+    topology=json.loads(sp.check_output(["lscpu", "--json"])),
     trials=[],
+    earlier=[],
+    at_once={},
     clang_builds=[],
     examples={},
 )
@@ -110,6 +113,34 @@ def self_builds():
         sp.run([*command, "--", *FLAGS[:-3], "wasm-direct", "--jobs", "1", "-o", check], check=True)
         data[mode + "_rebuilt"] = digest(check)
         assert digest(check) == EXPECTED
+
+
+def earlier_releases():
+    """The same build by earlier releases and by this one, in turns on this machine."""
+    compilers = {tag["tag"]: tools / "earlier" / tag["tag"] / "bin/goosew" for tag in data["releases"]["earlier"]}
+    compilers[data["releases"]["goosew"]["tag"]] = compiler
+    kinds = [(tag, jobs) for tag in compilers for jobs in (1, 4)]
+    for i in range(ROUNDS):
+        quiet()
+        for tag, jobs in kinds[i % len(kinds):] + kinds[:i % len(kinds)]:
+            row = timed([compilers[tag], *FLAGS[:-3], "wasm-direct", "--jobs", str(jobs)], "earlier")
+            data["earlier"].append(dict(tag=tag, jobs=jobs, **row))
+    save()
+
+
+def builds_at_once():
+    """Separate one-job builds that run at the same time: what the machine's cores give without any waiting."""
+    for count in JOBS:
+        rounds = []
+        for _ in range(6):
+            quiet()
+            start = time.monotonic()
+            running = [sp.Popen([compiler, *FLAGS[:-3], "wasm-direct", "--jobs", "1", "-o", f"at-once-{i}"],
+                                stdin=sp.DEVNULL, stdout=sp.DEVNULL, stderr=sp.DEVNULL) for i in range(count)]
+            assert not any(p.wait() for p in running)
+            rounds.append(round(time.monotonic() - start, 4))
+        data["at_once"][count] = rounds
+    save()
 
 
 def clang_builds(work):
@@ -175,6 +206,8 @@ def examples(work):
 with tempfile.TemporaryDirectory() as temp:
     prepare(temp)
     self_builds()
+    earlier_releases()
+    builds_at_once()
     os.chdir(ROOT)
     save()
 (ROOT / "build").mkdir(exist_ok=True)
