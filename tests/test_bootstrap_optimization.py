@@ -228,6 +228,18 @@ class BootstrapOptimizationTests(unittest.TestCase):
             self.assertIn('-O2', command)
             self.assertNotIn('-O0', command)
 
+    def test_runtime_prefix_counts_text_and_requires_a_complete_marker_line(self):
+        module = load('selfhost/bootstrap.py')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'seed.c'
+            prefix = '/* π */\n#ifdef G_RUNTIME_UNIT\n'
+            marker = '#else /* program units */'
+            path.write_text(prefix + marker + '\nprogram\n', encoding='utf-8', newline='\r\n')
+            self.assertEqual(module.runtime_prefix_length(path), len(prefix))
+            for suffix in (marker, marker + ' extra\n', ' ' + marker + '\n'):
+                path.write_text(prefix + suffix, encoding='utf-8')
+                self.assertIsNone(module.runtime_prefix_length(path))
+
     def test_jobs_split_only_marked_c_without_profile(self):
         report, _ = self.stage(0, verify=True, converge=True, profile='emitted', jobs=3)
         # The seed's and first generation's C carry no unit marks and compile whole.

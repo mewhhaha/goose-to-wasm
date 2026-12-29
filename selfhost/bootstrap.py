@@ -28,6 +28,18 @@ def digest(path):
         return hashlib.file_digest(source, 'sha256').hexdigest()
 
 
+def runtime_prefix_length(path):
+    # Count decoded characters so the same universal newline handling applies
+    # when reading the prefix. Older seeds have no split point.
+    length = 0
+    with path.open(encoding='utf-8') as source:
+        for line in source:
+            if length and line == '#else /* program units */\n':
+                return length
+            length += len(line)
+    return None
+
+
 def save(path, value):
     temporary = path.with_suffix('.tmp')
     temporary.write_text(json.dumps(value, indent=2) + '\n', encoding='utf-8')
@@ -128,7 +140,8 @@ def main():
         if digest(bundle) != pin['source_bundle_sha256']:
             raise RuntimeError('bootstrap source bundle checksum differs')
         c_source = out / 'seed.c'
-        c_source.write_bytes(gzip.decompress(compressed.read_bytes()))
+        with gzip.open(compressed, 'rb') as source, c_source.open('wb') as output:
+            shutil.copyfileobj(source, output, length=256 * 1024)
         if digest(c_source) != pin['c_sha256']:
             raise RuntimeError('decompressed bootstrap seed checksum differs')
         cc = shutil.which(args.cc)
@@ -265,14 +278,14 @@ def main():
                 recipe.update(regions_sha256=checksum, link=link)
                 row['regions_sha256'] = checksum
 
-            text = staged_c.read_text(encoding='utf-8') if args.jobs > 1 else ''
-            runtime_end = text.find('\n#else /* program units */\n')
-            if runtime_end >= 0:
+            runtime_end = runtime_prefix_length(staged_c) if args.jobs > 1 else None
+            if runtime_end is not None:
                 # Development builds: units compile at once, and the profile,
                 # keyed by one translation unit's functions, does not apply.
                 row.update(units=args.jobs, profile_reason='compiled as ' + str(args.jobs) + ' units without profile')
                 def units():
-                    (stage / 'runtime.c').write_text(text[:runtime_end + 1] + '#endif\n', encoding='utf-8')
+                    with staged_c.open(encoding='utf-8') as source:
+                        (stage / 'runtime.c').write_text(source.read(runtime_end) + '#endif\n', encoding='utf-8')
                     compiles = [([cc, *base_flags[:2], *driver_defines, '-DG_RUNTIME_UNIT', '-c', 'runtime.c', '-o', 'runtime.o'], name + '-runtime')]
                     for unit in range(args.jobs):
                         compiles.append(([cc, *base_flags[:2], *driver_defines, f'-DG_UNITS={args.jobs}', f'-DG_UNIT={unit}', '-c', 'seed.c',
@@ -385,12 +398,11 @@ def main():
                 emit_seed(seed_executable, invocation, generated, inputs)
                 actual_build = build(generated, executable, 'build-goose', args.optimization)
             report['generated_c_sha256'] = digest(generated)
-            report['executable_c_sha256'] = digest(generated)
             if args.verify or args.reuse_toolchain:
                 following = out / 'next-generation.c'
                 command([executable, *invocation, '-o', following], 'verify-selfhost')
                 report['next_generation_c_sha256'] = digest(following)
-                if digest(generated) != digest(following):
+                if digest(generated) != report['next_generation_c_sha256']:
                     # A changed backend can legitimately emit different C from
                     # the older seed. Compare two generations of that backend.
                     second = out / ('next-generation' + exe_suffix)
@@ -398,13 +410,12 @@ def main():
                     third = out / 'third-generation.c'
                     command([second, *invocation, '-o', third], 'verify-next-generation')
                     report['third_generation_c_sha256'] = digest(third)
-                    if digest(following) != digest(third):
+                    if digest(following) != report['third_generation_c_sha256']:
                         raise RuntimeError('self-hosted C output differs between generations')
                     pending = out / ('.verified-goosew' + exe_suffix)
                     shutil.copyfile(second, pending)
                     pending.chmod(0o755)
                     pending.replace(executable)
-                    report['executable_c_sha256'] = digest(following)
                 report['fixed_point'] = True
         report['executable_build'] = actual_build
         report['goose_optimization'] = actual_build['goose_optimization']
