@@ -878,7 +878,7 @@ fn os_read_line(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
             Some(at) => (&rest[..at], at + 1),
             None => (rest, rest.len()),
         };
-        if slice.ends_with(b"\r") {
+        if consumed > slice.len() && slice.ends_with(b"\r") {
             slice = &slice[..slice.len() - 1];
         }
         let owned = slice.to_vec();
