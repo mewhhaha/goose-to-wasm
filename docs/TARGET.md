@@ -431,6 +431,17 @@ gap at the top of each stride when `SIZE >= 128K`, mirroring native
 raised to cover `stack_limit + R * stride` unless `--wasm-max-pages` is already
 larger.
 
+With `--wasm-word-views`, `--wasm-word-reserve SIZE` can give the first
+global `u32[>..]` array with views a larger stride. The size must be at least
+`--wasm-stack-reserve`. Both round up to a 64 KiB page and include the guard.
+Subsequent regions move by the difference, including arrays indexed from
+constant addresses. The declared memory maximum grows by that difference
+when needed. For example, with eight regions and one initial stride for the
+stack, `--wasm-stack-reserve 512M --wasm-word-reserve 10G` needs 14 GiB and
+fits under V8's 16 GiB limit. With no such array the option has no effect.
+Use equal strides with hosts that derive the size of every region from
+the distance between the last two bases, such as wtime's fork lanes.
+
 Instead of placing each region's metadata at `end - 4w` (which forces
 `memory.grow` up to `end` and touches the top page on region open),
 `--wasm-sparse-stacks` allocates a 32-byte-aligned static `region_meta` table

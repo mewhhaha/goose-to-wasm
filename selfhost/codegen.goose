@@ -1885,6 +1885,12 @@ fn cg_sparse_stride(p: Program&) -> i64 {
     let stride = if p.wasm_stack_reserve > 0 { p.wasm_stack_reserve } else { 67108864 };
     return (stride + 65535) & -65536;
 }
+// A program that puts most of its data in one array of words can give just
+// that region more space. Keep the same gap at its end as in the other regions.
+fn cg_extra_word_bytes(p: Program&) -> i64 {
+    if p.wasm_word_reserve == 0 || p.sparse_word_region < 0 { return 0; }
+    return cg_align(p.wasm_word_reserve, 65536) - cg_sparse_stride(p);
+}
 // Such a module also starts with its whole activation stack in memory, so a
 // frame needs only the limit check.
 fn cg_stack_committed(p: Program&, m: CgModule&) -> bool {
@@ -1897,7 +1903,8 @@ fn cg_stack_committed(p: Program&, m: CgModule&) -> bool {
 // words in a register instead. Without a byte array, the words have it.
 fn cg_region_base(p: Program&, region: i64) -> i64 {
     if region == 0 && p.wasm_word_views { return p.sparse_words; }
-    return (region + p.sparse_start) * cg_sparse_stride(p);
+    let extra = if region > p.sparse_word_region { cg_extra_word_bytes(p) } else { 0 };
+    return (region + p.sparse_start) * cg_sparse_stride(p) + extra;
 }
 fn cg_fixed_base(p: Program&, m: CgModule&, node: i64) -> i64 {
     if !cg_sparse_stacks || !cg_wide || !m.regions_enabled || !m.ordinary_owners || m.has_threads || cg_region_stats ||
@@ -1938,6 +1945,7 @@ fn cg_grows_zeroed(p: Program&, m: CgModule&, array: i64, fill: i64) -> bool {
 }
 // Find the arrays that view another one.
 fn cg_word_views(p: Program&, m: CgModule&) {
+    p.sparse_word_region = -1;
     if !p.wasm_word_views { return; }
     if !cg_sparse_stacks || !cg_wide || cg_region_stats || p.optimization < 2 || cg_sparse_stride(p) < CG_FIXED_STRIDE {
         cg_fail(p, -1, "--wasm-word-views needs -O2, --wasm-memory64, --wasm-sparse-stacks and a --wasm-stack-reserve of at least 256M"); return;
@@ -1975,6 +1983,7 @@ fn cg_word_views(p: Program&, m: CgModule&) {
     }
     m.global_regions[words] = 0;
     if text >= 0 { m.global_regions[text] = 0; m.global_regions[words] = 1; }
+    p.sparse_word_region = m.global_regions[words];
 }
 fn cg_index_simple_local(p: Program&, f: CgBody&, expr: i64) -> i64 {
     let r: const Node& = p.nodes[expr];
@@ -16902,10 +16911,11 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
             first = p.sparse_start * stride;
         }
         let max_mem_bytes: i64 = 4294967296 * 65536;
-        if first >= max_mem_bytes || (m.region_count > 0 && stride > (max_mem_bytes - first) / m.region_count) {
+        let extra = cg_extra_word_bytes(p);
+        if first + extra >= max_mem_bytes || (m.region_count > 0 && stride > (max_mem_bytes - first - extra) / m.region_count) {
             cg_fail(p, -1, "sparse data stacks exceed 2^48-byte memory64 limit"); return;
         }
-        let needed_bytes = first + m.region_count * stride;
+        let needed_bytes = first + m.region_count * stride + extra;
         let needed_pages = (needed_bytes + 65535) / 65536;
         if needed_pages > 4294967296 {
             cg_fail(p, -1, "sparse data stacks exceed 2^48-byte memory64 limit"); return;
@@ -16925,8 +16935,8 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
         }
         var meta_enc: u8[>..] = [];
         for index in 0..m.region_count {
-            let base = if index == 0 && p.wasm_word_views { p.sparse_words } else { first + index * stride };
-            let limit = base + stride - gap;
+            let base = if p.wasm_word_views { cg_region_base(p, index) } else { first + index * stride };
+            let limit = base + stride - gap + (if index == p.sparse_word_region { extra } else { 0 });
             for part in 0..8 { wb_byte(meta_enc, base >> (part * 8)); }
             for part in 0..8 { wb_byte(meta_enc, limit >> (part * 8)); }
             for part in 0..8 { wb_byte(meta_enc, base >> (part * 8)); }
@@ -17536,6 +17546,10 @@ fn cg_watch_module_hash(p: Program&, m: const CgModule&) -> u64, u64 {
                      (if p.wasm_multi_memory { 1024 } else { 0 }) | (if p.unchecked_indices { 2048 } else { 0 }) | (if p.wasm_word_views { 4096 } else { 0 }));
     if p.wasm_sparse_stacks {
         cache_sp_i64(sp, p.wasm_stack_reserve);
+        if p.wasm_word_reserve > 0 {
+            cache_sp_i64(sp, p.wasm_word_reserve);
+            cache_sp_i64(sp, p.sparse_word_region);
+        }
         cache_sp_i64(sp, p.sparse_start);
         cache_sp_i64(sp, p.sparse_words);
         cache_sp_i64(sp, m.region_meta_address);
