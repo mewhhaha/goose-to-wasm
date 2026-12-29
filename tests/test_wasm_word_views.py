@@ -160,6 +160,50 @@ fn main() {
                         self.assertNotEqual(ran.returncode, 0)
                         self.assertIn("data stack overflow", ran.stdout + ran.stderr)
 
+    def test_aligned_first_region_does_not_overlap_the_next(self):
+        # 192 MiB of data + a 64 MiB stack fit in 257 MiB. Rounding
+        # region 0 up to 258 MiB puts names[256 MiB] at 514 MiB, where
+        # the words would start if we used the unrounded stack limit.
+        source = """
+var big: u8[201326592];
+var words: u32[>..] = [];
+var u64_in_words: u64[>..] = [];
+var names: u8[>..] = [];
+fn main() {
+    big[201326591] = 7;
+    words.resize(8, 0);
+    u64_in_words[0] = 77;
+    names.resize(268435457, 0);
+    names[268435456] = 11;
+    print(big[201326591] as i64, " ", u64_in_words[0] as i64, " ", names[268435456] as i64);
+}
+"""
+        for extra in [], ["--wasm-word-reserve", "512M"]:
+            done, wasm = self.build(source, FLAGS[:-2] + ["257M", "--wasm-word-views"] + extra, prelude="")
+            self.assertEqual(done.returncode, 0, done.stderr)
+            for engine in engines():
+                with self.subTest(engine=engine, extra=extra):
+                    ran = run_on_engine(engine, wasm)
+                    self.assertEqual((ran.returncode, ran.stdout), (0, "7 77 11\n"), ran.stderr)
+
+    def test_small_stride_with_separate_words(self):
+        source = """
+fn main() {
+    names.push(11);
+    others.push(22);
+    words.resize(33554434, 0);
+    u64_in_words[33554432] = 77;
+    print(words[33554432] as i64, " ", names[0] as i64, " ", others[0] as i64);
+}
+"""
+        flags = FLAGS[:-2] + ["128M", "--wasm-word-views", "--wasm-word-reserve", "3G"]
+        done, wasm = self.build(source, flags)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        for engine in engines():
+            with self.subTest(engine=engine):
+                ran = run_on_engine(engine, wasm)
+                self.assertEqual((ran.returncode, ran.stdout), (0, "77 11 22\n"), ran.stderr)
+
     def test_words_in_region_zero(self):
         source = """
 import std;
@@ -201,6 +245,8 @@ fn main() {
     def test_word_reserve_errors(self):
         source = "fn main() { words.resize(2, 0); u64_in_words[0] = 7; }"
         for flags, message in [
+            (FLAGS[:-2] + ["128M", "--wasm-word-views"], "at least 256M"),
+            (FLAGS[:-2] + ["127M", "--wasm-word-views", "--wasm-word-reserve=3G"], "128M"),
             (FLAGS[:-1] + ["--wasm-word-reserve=1G"], "requires --wasm-word-views"),
             (FLAGS + ["--wasm-stack-reserve", "1G", "--wasm-word-reserve", "512M"], "at least --wasm-stack-reserve"),
             (FLAGS + ["--wasm-word-reserve=8K"], "takes a size"),
