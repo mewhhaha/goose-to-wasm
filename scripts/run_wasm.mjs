@@ -396,7 +396,7 @@ export async function runModule(bytes, input = "", programArguments = ["program"
           line = stdin.subarray(stdinPosition, nl);
           stdinPosition = nl + 1;
         }
-        if (line.length > 0 && line[line.length - 1] === 13) line = line.subarray(0, line.length - 1);
+        if (nl >= 0 && line.length > 0 && line[line.length - 1] === 13) line = line.subarray(0, line.length - 1);
         appendBytes(control, line);
         return 1;
       },

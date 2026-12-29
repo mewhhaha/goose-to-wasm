@@ -1909,6 +1909,34 @@ fn main() {
                     ran = self._run_wasm(host, module, "--", str(sub), stdin=b"first line\r\nrest!")
                     self.assertEqual((ran.returncode, ran.stdout), (0, expected), ran.stderr)
 
+    def test_read_line_strips_cr_only_before_lf(self):
+        source = self.work / "lines.goose"
+        source.write_text("""\
+import os;
+fn main() {
+    var out: u8[>..] = [];
+    while read_line(out) { out.push('|'); }
+    write_stdout(out);
+}
+""")
+        stdin = b"\r\na\r\n\r\r\n\nlast\r"
+        expected = b"|a|\r||last\r|"
+        native = subprocess.run(
+            [COMPILER, source, "--stdlib", SOURCE_STDLIB, "--target", "native", "-O2",
+             "-o", self.work / "lines.c", "--run"],
+            cwd=self.work, input=stdin, capture_output=True, timeout=60,
+        )
+        self.assertEqual((native.returncode, native.stdout), (0, expected), native.stderr)
+        hosts = ["wasmtime", "v8"] + (["rust"] if RUST_HOST.is_file() else [])
+        for tag, flags in (("wasm32", ()), ("wasm64", ("--wasm-memory64",))):
+            module = self.work / f"lines_{tag}.wasm"
+            built = self._compile(source, "wasm-direct", "-O2", module, *flags)
+            self.assertEqual(built.returncode, 0, built.stderr)
+            for host in hosts:
+                with self.subTest(tag=tag, host=host):
+                    ran = self._run_wasm(host, module, stdin=stdin)
+                    self.assertEqual((ran.returncode, ran.stdout), (0, expected), ran.stderr)
+
     def test_stdlib_math_json_format_flt_nul_and_read_line(self):
         source = self.work / "stdlib_host_parity.goose"
         source.write_text("""\

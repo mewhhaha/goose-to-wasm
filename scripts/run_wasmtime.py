@@ -445,7 +445,10 @@ def run_module(data: bytes, stdin: bytes | str | None, *, timing: bool = True,
         if start < 0 and not memory.type(caller).is_64 and memory.data_len(caller) > 0x80000000:
             start &= 0xffffffff
         memory_bytes(caller, start, len(value))
-        memory.write(caller, value, start)
+        # An empty builder can reserve zero bytes at the end of memory.
+        # Wasmtime rejects that start even for an empty write.
+        if value:
+            memory.write(caller, value, start)
 
     def write64(caller, pointer, value):
         write_bytes(caller, pointer, struct.pack("<Q", value))
@@ -569,7 +572,7 @@ def run_module(data: bytes, stdin: bytes | str | None, *, timing: bool = True,
         else:
             line = input_bytes[input_position:nl]
             input_position = nl + 1
-        if line.endswith(b"\r"):
+        if nl >= 0 and line.endswith(b"\r"):
             line = line[:-1]
         append_bytes(caller, control, line)
         return 1
