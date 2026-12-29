@@ -57,6 +57,13 @@ class IncrementalCache(unittest.TestCase):
         stats = self.work / "stats.json"
         output = self.work / "watch.wasm"
         command = [COMPILER, entry, "--stdlib", STDLIB, "--jobs", "4", "-O0"]
+
+        def publish(path, text):
+            # A poll between truncate and write would observe an extra edit.
+            temporary = path.with_name(path.name + ".tmp")
+            temporary.write_text(text)
+            temporary.replace(path)
+
         with subprocess.Popen([*command, "--watch", "-o", output, "--wasm-stats", stats],
                               cwd=self.work, stdin=subprocess.DEVNULL, stderr=subprocess.PIPE) as watcher:
             messages = queue.Queue()
@@ -71,13 +78,13 @@ class IncrementalCache(unittest.TestCase):
             try:
                 for edit in (None, "change", "signature", "delete", "restore"):
                     if edit == "change":
-                        entry.write_text(entry.read_text() + "\n")
+                        publish(entry, entry.read_text() + "\n")
                     elif edit == "signature":
-                        aliases.write_text("namespace aliases; type Num = f64;")
+                        publish(aliases, "namespace aliases; type Num = f64;")
                     elif edit == "delete":
                         helper.unlink()
                     elif edit == "restore":
-                        helper.write_text(functions + "\nfn val(n: i64) -> i64 { return n + 77; }")
+                        publish(helper, functions + "\nfn val(n: i64) -> i64 { return n + 77; }")
                     diagnostics = bytearray()
                     while True:
                         line = messages.get(timeout=30)
