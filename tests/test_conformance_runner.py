@@ -330,6 +330,46 @@ output.write_text('#include <stdio.h>\\nextern int helper(void);\\nint main(void
         self.assertEqual(list(cache.iterdir()), [])
 
 
+class OutputEquivalence(unittest.TestCase):
+    def test_local_filter_reports_only_existing_artifacts_and_still_checks_pin(self):
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            compiler = work / "emit"
+            compiler.write_text("""#!/usr/bin/env python3
+from pathlib import Path
+import sys
+if '-o' in sys.argv:
+    Path(sys.argv[sys.argv.index('-o') + 1]).write_bytes(b'output')
+""")
+            compiler.chmod(0o755)
+            candidate = work / "missing"
+            candidate.write_text("#!/usr/bin/env python3\n")
+            candidate.chmod(0o755)
+            manifest = json.loads((ROOT / "tests/conformance/cases.json").read_text())
+            path = work / "cases.json"
+            path.write_text(json.dumps(manifest))
+            command = [sys.executable, ROOT / "tests/output_equivalence.py", "--manifest", path,
+                       "--baseline", compiler, "--candidate", candidate,
+                       "--filter", "tests/fixtures/enum_equality.goose", "--output-dir"]
+            out = work / "local"
+            run = subprocess.run([*command, out], capture_output=True, text=True, timeout=60)
+            self.assertEqual(run.returncode, 1, run.stderr)
+            self.assertFalse((out / "upstream").exists())
+            report = json.loads((out / "report.json").read_text())
+            self.assertEqual(report["summary"]["compared"], 4)
+            self.assertEqual([row["mode"] for row in report["differing"]], ["native0", "native2", "wasm2"])
+            for row in report["differing"]:
+                self.assertEqual(row["changed"], ["output"])
+                artifact, = row["artifacts"]
+                self.assertIn(artifact, run.stderr)
+                self.assertEqual((out / artifact).read_bytes(), b"output")
+            manifest["upstream"]["sha256"] = "0" * 64
+            path.write_text(json.dumps(manifest))
+            invalid = subprocess.run([*command, work / "invalid"], capture_output=True, text=True, timeout=60)
+            self.assertNotEqual(invalid.returncode, 0)
+            self.assertIn("upstream source bundle changed", invalid.stderr)
+
+
 class KnownGaps(unittest.TestCase):
     def check(self, statuses, gaps):
         report = {"results": [{"case": case, "level": level, "status": status}

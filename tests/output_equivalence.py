@@ -69,8 +69,6 @@ def main():
     archive = ROOT / manifest['upstream']['archive']
     if digest(archive) != manifest['upstream']['sha256']:
         parser.error('upstream source bundle changed')
-    extract_upstream(archive, upstream)
-    shutil.copytree(args.stdlib, upstream / 'stdlib')
     library = args.stdlib.resolve()
 
     # (label, source, cwd, library, modes)
@@ -89,19 +87,27 @@ def main():
         main_source = Path(args.selfhost).resolve() / 'main.goose'
         sources['selfhost/main.goose'] = (main_source, ROOT, library, ['check', 'native0', 'native2'])
 
+    # A local --filter needs neither the upstream tree nor its own stdlib.
+    # Keep the archive pin check above unconditional.
+    if any(name.startswith('upstream:') for name in sources):
+        extract_upstream(archive, upstream)
+        shutil.copytree(args.stdlib, upstream / 'stdlib')
+
     flags = {'check': ['--target', 'native', '--check'], 'native0': ['--target', 'native', '-O0'],
              'native2': ['--target', 'native', '-O2'], 'wasm2': ['--target', 'wasm-direct', '-O2']}
     jobs = [(name, mode) for name, (_, _, _, modes) in sources.items() for mode in modes]
 
-    def run(name, mode, role):
+    def output_name(mode):
+        return 'out.wasm' if mode == 'wasm2' else 'out.c'
+
+    def run(name, mode, role, key):
         path, cwd, lib, _ = sources[name]
-        key = hashlib.sha256(f'{name}\0{mode}'.encode()).hexdigest()[:16]
         directory = out / role / key
         directory.mkdir(parents=True, exist_ok=True)
         command = [str(compilers[role]), str(path), *flags[mode], '--stdlib', str(lib)]
         output = None
         if mode != 'check':
-            output = directory / ('out.wasm' if mode == 'wasm2' else 'out.c')
+            output = directory / output_name(mode)
             command += ['-o', str(output)]
         started = time.monotonic()
         try:
@@ -117,17 +123,24 @@ def main():
 
     def compare(job):
         name, mode = job
-        a = run(name, mode, 'baseline')
-        b = run(name, mode, 'candidate')
-        same = all(a[k] == b[k] for k in ('exit', 'stdout', 'stderr', 'output'))
-        return {'source': name, 'mode': mode, 'same': same, 'baseline': a, 'candidate': b}
+        key = hashlib.sha256(f'{name}\0{mode}'.encode()).hexdigest()[:16]
+        a = run(name, mode, 'baseline', key)
+        b = run(name, mode, 'candidate', key)
+        changed = [k for k in ('exit', 'stdout', 'stderr', 'output') if a[k] != b[k]]
+        row = {'source': name, 'mode': mode, 'same': not changed, 'baseline': a, 'candidate': b}
+        if changed:
+            row['changed'] = changed
+            if 'output' in changed:
+                row['artifacts'] = [f'{role}/{key}/{output_name(mode)}' for role in compilers if row[role]['output']]
+        return row
 
     results = []
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         for index, row in enumerate(pool.map(compare, jobs), 1):
             results.append(row)
             if not row['same']:
-                print('DIFFERS', row['mode'], row['source'], file=sys.stderr, flush=True)
+                print('DIFFERS', row['mode'], row['source'], ','.join(row['changed']),
+                      *row.get('artifacts', []), file=sys.stderr, flush=True)
             if index % 500 == 0:
                 print(f'{index}/{len(jobs)} compared', flush=True)
     differing = [row for row in results if not row['same']]
