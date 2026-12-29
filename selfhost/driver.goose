@@ -25,7 +25,7 @@ struct DriverOptions {
     c_split_dir_arg: i64 = -1, c_units: i64 = 0,
     cache_dir_arg: i64 = -1, cache_dir_eq: bool = false,
     region_stats: bool = false, bundled_host: bool = false, unchecked_indices: bool = false, wasm_names: bool = false, wasm_debug_map: bool = false, wasm_word_views: bool = false, wasm_outline: bool = false, worker_arrays: bool = false,
-    wasm_sparse_stacks: bool = false, wasm_stack_reserve: i64 = 0,
+    wasm_sparse_stacks: bool = false, wasm_stack_reserve: i64 = 0, wasm_word_reserve: i64 = 0,
     wasm_multi_memory: bool = false, wasm_flat_pool: bool = false, wasm_multi_memory_count: i64 = 96, wasm_custom_page_sizes: bool = false,
     wasm_portable_opt: bool = false, wasm_sparse_opt: bool = false, wasm_fixed_regions: bool = false, wasm_mm_count_set: bool = false,
     target: i64 = 0, target_set: bool = false, runner: i64 = 0, optimization: i64 = 0, jobs: i64 = 0, initial_pages: i64 = 16, maximum_pages: i64 = 256, memory64: bool = false,
@@ -148,6 +148,12 @@ fn driver_outputs_distinct(p: Program&, output: const u8[:], stats: const u8[:],
     }
     return true;
 }
+fn driver_word_reserve(o: DriverOptions&, v: const u8[:]) {
+    let size, ok = driver_size(v);
+    if !ok || size < 268435456 || size > 281474976710656 {
+        driver_error("--wasm-word-reserve takes a size from 256 MB to 256 TB, with an optional K, M, G or T suffix"); o.bad = true;
+    } else { o.wasm_word_reserve = size; }
+}
 fn driver_set_error_format(o: DriverOptions&, v: const u8[:]) {
     if same_bytes(v, "text") { o.error_format = 0; }
     else if same_bytes(v, "json") { o.error_format = 1; }
@@ -232,6 +238,7 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
                 else if same_bytes(opt, "--jobs") || same_bytes(opt, "-j") { driver_set_jobs(o, a[eq + 1..]); continue; }
                 else if same_bytes(opt, "--target") { driver_set_target(o, a[eq + 1..]); continue; }
                 else if same_bytes(opt, "--runner") { driver_set_runner(o, a[eq + 1..]); continue; }
+                else if same_bytes(opt, "--wasm-word-reserve") { driver_word_reserve(o, a[eq + 1..]); continue; }
                 else if same_bytes(opt, "--wasm-stack-reserve") {
                     let size, ok = driver_size(a[eq + 1..]);
                     if !ok || size < 65536 || size > 281474976710656 {
@@ -254,14 +261,15 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
                     continue;
                 }
             } else {
-                let val_opts: const u8[:][25] = [
+                let val_opts: const u8[:][26] = [
                     "-o", "--stdlib", "--wasm-stats", "--wasm-region-profile", "--wasm-deps", "--cc",
                     "--emit-runtime", "--header", "--cache-dir", "--error-format", "--color", "--jobs",
                     "-j", "--target", "--runner", "--stack-reserve", "--expansion-node-limit",
                     "--wasm-initial-pages", "--wasm-max-pages", "--c-split-dir", "--c-units",
                     "--daemon-serve", "--daemon-sock", "--wasm-stack-reserve", "--wasm-multi-memory-count",
+                    "--wasm-word-reserve",
                 ];
-                for vi in 0..25 { if same_bytes(a, val_opts[vi]) { kind = vi; break; } }
+                for vi in 0..val_opts.len { if same_bytes(a, val_opts[vi]) { kind = vi; break; } }
             }
             if kind < 0 { driver_error("unknown compiler option"); write_stderr(a); write_stderr("\n"); o.bad = true; continue; }
             if at >= arguments.len { driver_error("missing option value"); o.bad = true; break; }
@@ -294,6 +302,7 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
                 if !ok || number < 1 || number > 4096 { driver_error("--wasm-multi-memory-count must be between 1 and 4096"); o.bad = true; }
                 else { o.wasm_multi_memory_count = number; o.wasm_mm_count_set = true; }
             }
+            else if kind == 25 { driver_word_reserve(o, v); }
             else if kind == 20 {
                 let number, ok = driver_number(v);
                 if !ok || number < 1 || number > 64 { driver_error("--c-units must be between 1 and 64"); o.bad = true; }
@@ -356,6 +365,9 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
     }
     if o.wasm_sparse_stacks && o.wasm_stack_reserve == 0 {
         o.wasm_stack_reserve = 67108864;
+    }
+    if o.wasm_word_reserve > 0 && (!o.wasm_word_views || o.wasm_word_reserve < o.wasm_stack_reserve) {
+        driver_error("--wasm-word-reserve requires --wasm-word-views and a size at least --wasm-stack-reserve"); o.bad = true;
     }
     // A 64-bit memory may declare up to 2^32 pages (2^48 bytes); an engine
     // has its own cap, V8's being 262,144 pages.
@@ -1378,7 +1390,7 @@ fn driver_run_aot(o: const DriverOptions&, output_path: const u8[:], win: bool) 
 }
 let GOOSE_TO_WASM_VERSION = "v2026.6-35";
 fn driver_help() {
-    write_stdout("goose-to-wasm "); write_stdout(GOOSE_TO_WASM_VERSION); write_stdout(" — fast Goose compiler (direct WebAssembly, wtime-aot & native C)\nUsage: goosew source.goose [--target wasm-direct|aot-x64|aot-aarch64|native|c] -o output [-O0|-O1|-O2]\n       goosew fmt|lsp [arguments...]  Use the upstream formatter or language server.\n       goosew guide [topic|--cheatsheet|--list]\n  --check --parse --tokens --dump --debug --stdlib DIR --wasm-stats FILE --wasm-deps FILE\n  --watch                   Rebuild after a source, import or embedded file changes.\n  --daemon, --no-daemon     Use/auto-start or bypass the local resident daemon (GOOSEW_DAEMON=1|0).\n  --daemon-status           Print status of the local resident daemon.\n  --daemon-stop             Stop the local resident daemon.\n  --cache-dir DIR           Content-addressed incremental build cache directory.\n  --jobs N|auto, -j N       Worker thread count for parallel compilation (default auto).\n  --error-format text|json  Diagnostic output format (default text).\n  --color auto|always|never Colorize text diagnostics (default auto; respects NO_COLOR).\n  --emit-runtime FILE  Write the standalone native C runtime unit and exit.\n  --c-split-dir DIR    Emit content-addressed split C units into DIR (with --c-units N).\n  --header FILE        Emit a C host header (goose_init, goose_exit, exports) and separate-runtime C.\n  --shared             Build or emit a C shared library with exported symbols.\n  --standalone         Embed the native C runtime even when emitting with --header.\n  --wasm-memory64      Target WebAssembly memory64.\n  --portable, --wasm-portable, --wasm-multi-memory\n                       Keep pooled data stacks in separate memories. The default is one\n                       memory. It also needs separate ones, which are slower, when\n                       --wasm-max-pages leaves too little room for every stack.\n  --wasm-multi-memory-count N  Cap pooled data-stack banks (1..4096, default 96).\n  --wasm-custom-page-sizes     Use 1-byte pages (pagesize 1) for data-stack banks (Wasmtime 50).\n  --wasm-sparse-stacks Give each Wasm64 data stack its own sparse stride, static region metadata, and OS trim_memory() (implies --wasm-memory64; default for aot-x64/aot-aarch64 --wasm-memory64).\n  --wasm-stack-reserve SIZE  Virtual stride per sparse Wasm64 data stack (default 64M; requires --wasm-sparse-stacks).\n  --wasm-fixed-regions Use legacy fixed-partition single linear memory.\n  --wasm-outline       Share Wasm helpers for region setup and memory growth.\n  --wasm-bundled-host  Target the bundled host implementations for recognized imports.\n  --wasm-word-views         A global array named X_in_Y, where Y is a global u32[>..] array, holds no data:\n                            X_in_Y[i] is the value that starts at word i of Y. Needs sparse stacks of at\n                            least 256M and -O2.\n  --wasm-debug-map          Emit wtime debugger probes and a source map (-O0 wasm-direct).\n  --wasm-names              Name functions in a Wasm name section, for profilers.\n  --unsafe-no-index-checks     Wasm: drop array and slice index checks. A bad index reads or overwrites other data.\n  --reachable-program  Check only functions a root reaches, and the signatures of the rest.\n  --expansion-node-limit N  Total const for expansion size (default 100000).\n  --stack-reserve SIZE  Address space reserved per data stack in a native program, from 64K to 256T\n                        with a K, M, G or T suffix (default 2G).\n  --runner MODE        Wasm runner for --run: auto, wasmtime, winch, wtime-aot, wtime-aot-fast, wtime, node.\n  --run                Build & run native C, run wtime-aot executable, or execute Wasm with --runner.\n  guide [topic]        Print Goose language & goosew CLI cheatsheet (--cheatsheet, --list).\n  --version            Print compiler version.\n");
+    write_stdout("goose-to-wasm "); write_stdout(GOOSE_TO_WASM_VERSION); write_stdout(" — fast Goose compiler (direct WebAssembly, wtime-aot & native C)\nUsage: goosew source.goose [--target wasm-direct|aot-x64|aot-aarch64|native|c] -o output [-O0|-O1|-O2]\n       goosew fmt|lsp [arguments...]  Use the upstream formatter or language server.\n       goosew guide [topic|--cheatsheet|--list]\n  --check --parse --tokens --dump --debug --stdlib DIR --wasm-stats FILE --wasm-deps FILE\n  --watch                   Rebuild after a source, import or embedded file changes.\n  --daemon, --no-daemon     Use/auto-start or bypass the local resident daemon (GOOSEW_DAEMON=1|0).\n  --daemon-status           Print status of the local resident daemon.\n  --daemon-stop             Stop the local resident daemon.\n  --cache-dir DIR           Content-addressed incremental build cache directory.\n  --jobs N|auto, -j N       Worker thread count for parallel compilation (default auto).\n  --error-format text|json  Diagnostic output format (default text).\n  --color auto|always|never Colorize text diagnostics (default auto; respects NO_COLOR).\n  --emit-runtime FILE  Write the standalone native C runtime unit and exit.\n  --c-split-dir DIR    Emit content-addressed split C units into DIR (with --c-units N).\n  --header FILE        Emit a C host header (goose_init, goose_exit, exports) and separate-runtime C.\n  --shared             Build or emit a C shared library with exported symbols.\n  --standalone         Embed the native C runtime even when emitting with --header.\n  --wasm-memory64      Target WebAssembly memory64.\n  --portable, --wasm-portable, --wasm-multi-memory\n                       Keep pooled data stacks in separate memories. The default is one\n                       memory. It also needs separate ones, which are slower, when\n                       --wasm-max-pages leaves too little room for every stack.\n  --wasm-multi-memory-count N  Cap pooled data-stack banks (1..4096, default 96).\n  --wasm-custom-page-sizes     Use 1-byte pages (pagesize 1) for data-stack banks (Wasmtime 50).\n  --wasm-sparse-stacks Give each Wasm64 data stack its own sparse stride, static region metadata, and OS trim_memory() (implies --wasm-memory64; default for aot-x64/aot-aarch64 --wasm-memory64).\n  --wasm-stack-reserve SIZE  Virtual stride per sparse Wasm64 data stack (default 64M; requires --wasm-sparse-stacks).\n  --wasm-word-reserve SIZE   Larger stride for the first array with --wasm-word-views.\n  --wasm-fixed-regions Use legacy fixed-partition single linear memory.\n  --wasm-outline       Share Wasm helpers for region setup and memory growth.\n  --wasm-bundled-host  Target the bundled host implementations for recognized imports.\n  --wasm-word-views         A global array named X_in_Y, where Y is a global u32[>..] array, holds no data:\n                            X_in_Y[i] is the value that starts at word i of Y. Needs sparse stacks of at\n                            least 256M and -O2.\n  --wasm-debug-map          Emit wtime debugger probes and a source map (-O0 wasm-direct).\n  --wasm-names              Name functions in a Wasm name section, for profilers.\n  --unsafe-no-index-checks     Wasm: drop array and slice index checks. A bad index reads or overwrites other data.\n  --reachable-program  Check only functions a root reaches, and the signatures of the rest.\n  --expansion-node-limit N  Total const for expansion size (default 100000).\n  --stack-reserve SIZE  Address space reserved per data stack in a native program, from 64K to 256T\n                        with a K, M, G or T suffix (default 2G).\n  --runner MODE        Wasm runner for --run: auto, wasmtime, winch, wtime-aot, wtime-aot-fast, wtime, node.\n  --run                Build & run native C, run wtime-aot executable, or execute Wasm with --runner.\n  guide [topic]        Print Goose language & goosew CLI cheatsheet (--cheatsheet, --list).\n  --version            Print compiler version.\n");
 }
 fn gp_editor_tool() -> i64 { driver_error("editor tools require the native compiler"); return 2; }
 fn driver_daemon_sock(arguments: u8[:][:], o: const DriverOptions&) -> const u8[:] {
@@ -1426,6 +1438,7 @@ fn driver_build_session_sig(out: u8[>..]&, arguments: u8[:][:], o: const DriverO
     out.push(if o.worker_arrays { '1' } else { '0' });
     out.push(if o.wasm_sparse_stacks { '1' } else { '0' });
     if o.wasm_sparse_stacks { out.push(','); out.format(o.wasm_stack_reserve); }
+    if o.wasm_word_reserve > 0 { out.push(','); out.format(o.wasm_word_reserve); }
     out.push(if o.wasm_multi_memory { '1' } else { '0' });
     out.push(if o.wasm_flat_pool { '1' } else { '0' });
     out.push(if o.wasm_custom_page_sizes { '1' } else { '0' });
@@ -1545,6 +1558,7 @@ fn driver_code_options(p: Program&, o: const DriverOptions&) {
     p.unchecked_indices = o.unchecked_indices; p.wasm_names = o.wasm_names; p.wasm_debug_map = o.wasm_debug_map; p.wasm_word_views = o.wasm_word_views;
     p.wasm_outline = o.wasm_outline; p.worker_arrays = o.worker_arrays;
     p.wasm_sparse_stacks = o.wasm_sparse_stacks; p.wasm_stack_reserve = o.wasm_stack_reserve;
+    p.wasm_word_reserve = o.wasm_word_reserve;
     p.wasm_multi_memory = o.wasm_multi_memory; p.wasm_flat_pool = o.wasm_flat_pool;
     p.wasm_multi_memory_count = o.wasm_multi_memory_count; p.wasm_custom_page_sizes = o.wasm_custom_page_sizes;
 }
@@ -2080,7 +2094,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                                         o.initial_pages, o.maximum_pages, o.expansion_limit, o.stack_reserve,
                                         paths[source_start..source_end], paths[stdlib_start..stdlib_end], prof_slice,
                                         o.error_format, driver_use_color(o), cache_key, o.wasm_sparse_stacks, o.wasm_stack_reserve,
-                                        o.wasm_multi_memory, o.wasm_multi_memory_count, o.wasm_custom_page_sizes, o.wasm_flat_pool, o.unchecked_indices, o.wasm_names, o.wasm_word_views);
+                                        o.wasm_multi_memory, o.wasm_multi_memory_count, o.wasm_custom_page_sizes, o.wasm_flat_pool, o.unchecked_indices, o.wasm_names, o.wasm_word_views, o.wasm_word_reserve);
                         cache_active = true;
                         let hit_out: const u8[:] = if cache_mode == 2 { "" } else if is_aot { aot_wasm_path[..] } else { paths[output_start..output_end] };
                         var hit: i64 = 0;

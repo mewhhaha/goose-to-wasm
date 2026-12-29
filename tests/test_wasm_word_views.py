@@ -107,11 +107,11 @@ def engines() -> list[str]:
 
 
 class WordViews(unittest.TestCase):
-    def build(self, source: str, flags: list[str], opt: str = "-O2"):
+    def build(self, source: str, flags: list[str], opt: str = "-O2", prelude: str = PRELUDE):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         path = Path(folder.name) / "main.goose"
-        path.write_text(PRELUDE + source)
+        path.write_text(prelude + source)
         wasm = path.with_suffix(".wasm")
         return compile_wasm(COMPILER, path, wasm, flags, opt), wasm
 
@@ -132,6 +132,84 @@ class WordViews(unittest.TestCase):
             ran = run_on_engine(engine, wasm)
             self.assertNotEqual(ran.returncode, 0)
             self.assertNotIn("no\n", ran.stdout)
+
+    def test_only_the_word_region_grows(self):
+        # The final store would overlap the following global at its old address.
+        source = """
+fn main() {
+    names.push(11);
+    others.push(22);
+    numbers.push(33);
+    words.resize(67108866, 0);
+    u64_in_words[67108864] = 77;
+    print(words[67108864] as i64, " ", names[0] as i64, " ", others[0] as i64, " ", numbers[0]);
+}
+"""
+        done, wasm = self.build(source, FLAGS)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        cache = ["--cache-dir", str(wasm.parent / "cache")]
+        for extra in [[], ["--wasm-word-reserve", "512M"], ["--wasm-word-reserve=512M"], []]:
+            done = compile_wasm(COMPILER, wasm.with_suffix(".goose"), wasm, FLAGS + cache + extra)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            for engine in engines():
+                with self.subTest(engine=engine, extra=extra):
+                    ran = run_on_engine(engine, wasm)
+                    if extra:
+                        self.assertEqual((ran.returncode, ran.stdout), (0, "77 11 22 33\n"), ran.stderr)
+                    else:
+                        self.assertNotEqual(ran.returncode, 0)
+                        self.assertIn("data stack overflow", ran.stdout + ran.stderr)
+
+    def test_words_in_region_zero(self):
+        source = """
+import std;
+var words: u32[>..] = [];
+var u64_in_words: u64[>..] = [];
+var numbers: i64[>..] = [];
+fn main() {
+    numbers.push(42);
+    words.resize(100663298, 0);
+    u64_in_words[100663296] = 77;
+    print(words[100663296] as i64, " ", numbers[0]);
+}
+"""
+        done, wasm = self.build(source, FLAGS + ["--wasm-word-reserve", "512M"], prelude="")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        for engine in engines():
+            with self.subTest(engine=engine):
+                ran = run_on_engine(engine, wasm)
+                self.assertEqual((ran.returncode, ran.stdout), (0, "77 42\n"), ran.stderr)
+
+    def test_reserve_without_views_and_page_rounding(self):
+        source = "fn main() { words.push(3); print(words[0]); }"
+        done, wasm = self.build(source, FLAGS, prelude="import std; var words: u32[>..] = [];\n")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        default = wasm.read_bytes()
+        done = compile_wasm(COMPILER, wasm.with_suffix(".goose"), wasm, FLAGS + ["--wasm-word-reserve", "512M"])
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(wasm.read_bytes(), default)
+
+        source = "fn main() { words.resize(2, 0); u64_in_words[0] = 7; }"
+        done, wasm = self.build(source, FLAGS + ["--wasm-word-reserve=512M"])
+        self.assertEqual(done.returncode, 0, done.stderr)
+        rounded = wasm.read_bytes()
+        done = compile_wasm(COMPILER, wasm.with_suffix(".goose"), wasm,
+                            FLAGS + ["--wasm-word-reserve", str(512 * 1024**2 - 1)])
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(wasm.read_bytes(), rounded)
+
+    def test_word_reserve_errors(self):
+        source = "fn main() { words.resize(2, 0); u64_in_words[0] = 7; }"
+        for flags, message in [
+            (FLAGS[:-1] + ["--wasm-word-reserve=1G"], "requires --wasm-word-views"),
+            (FLAGS + ["--wasm-stack-reserve", "1G", "--wasm-word-reserve", "512M"], "at least --wasm-stack-reserve"),
+            (FLAGS + ["--wasm-word-reserve=8K"], "takes a size"),
+            (FLAGS + ["--wasm-word-reserve", "256T"], "exceed 2^48"),
+        ]:
+            with self.subTest(flags=flags):
+                done, _ = self.build(source, flags)
+                self.assertNotEqual(done.returncode, 0)
+                self.assertIn(message, done.stdout + done.stderr)
 
     def test_names_mean_nothing_without_the_flag(self):
         done, wasm = self.build("fn main() { u64_in_words.push(3); print(u64_in_words[0] as i64, \" \", words.len); }", FLAGS[:-1])
