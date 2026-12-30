@@ -1876,14 +1876,21 @@ fn cg_add_proven_index(p: Program&, m: CgModule&, f: CgBody&, index_node: i64, s
     wa_op(f.code, 0x6a);
 }
 
-// With --wasm-sparse-stacks and a reserve of at least 256 MiB, region k starts
+// With --wasm-sparse-stacks and a large reserve, region k normally starts
 // at (k + sparse_start) * stride. sparse_start is 1 unless the static data and
 // the activation stack need more, which starts emission again. A global
 // growable array keeps its region for the whole run, so its base is this constant.
 let CG_FIXED_STRIDE: i64 = 268435456;
+let CG_WORD_START: i64 = 134217728;
 fn cg_sparse_stride(p: Program&) -> i64 {
     let stride = if p.wasm_stack_reserve > 0 { p.wasm_stack_reserve } else { 67108864 };
     return (stride + 65535) & -65536;
+}
+// With a separate word reserve, one ordinary stride need only reach
+// the earliest possible base of region 0.
+fn cg_has_fixed_stride(p: Program&) -> bool {
+    let stride = cg_sparse_stride(p);
+    return stride >= CG_FIXED_STRIDE || (p.wasm_word_reserve > 0 && stride >= CG_WORD_START);
 }
 // A program that puts most of its data in one array of words can give just
 // that region more space. Keep the same gap at its end as in the other regions.
@@ -1894,7 +1901,7 @@ fn cg_extra_word_bytes(p: Program&) -> i64 {
 // Such a module also starts with its whole activation stack in memory, so a
 // frame needs only the limit check.
 fn cg_stack_committed(p: Program&, m: CgModule&) -> bool {
-    return cg_sparse_stacks && cg_wide && m.regions_enabled && !m.has_threads && cg_sparse_stride(p) >= CG_FIXED_STRIDE;
+    return cg_sparse_stacks && cg_wide && m.regions_enabled && !m.has_threads && cg_has_fixed_stride(p);
 }
 // Where a region starts in that layout. With word views, region 0 is before the
 // others, below 2 GiB, so that base + index is one address of an instruction on
@@ -1908,7 +1915,7 @@ fn cg_region_base(p: Program&, region: i64) -> i64 {
 }
 fn cg_fixed_base(p: Program&, m: CgModule&, node: i64) -> i64 {
     if !cg_sparse_stacks || !cg_wide || !m.regions_enabled || !m.ordinary_owners || m.has_threads || cg_region_stats ||
-       p.optimization < 2 || cg_sparse_stride(p) < CG_FIXED_STRIDE { return -1; }
+       p.optimization < 2 || !cg_has_fixed_stride(p) { return -1; }
     let n: const Node& = p.nodes[node];
     if n.kind != N_NAME || n.symbol < 0 || n.symbol >= m.global_regions.len || (p.symbols[n.symbol].flags & S_GLOBAL) == 0 { return -1; }
     let id = p.symbols[n.symbol].type_id;
@@ -1947,8 +1954,8 @@ fn cg_grows_zeroed(p: Program&, m: CgModule&, array: i64, fill: i64) -> bool {
 fn cg_word_views(p: Program&, m: CgModule&) {
     p.sparse_word_region = -1;
     if !p.wasm_word_views { return; }
-    if !cg_sparse_stacks || !cg_wide || cg_region_stats || p.optimization < 2 || cg_sparse_stride(p) < CG_FIXED_STRIDE {
-        cg_fail(p, -1, "--wasm-word-views needs -O2, --wasm-memory64, --wasm-sparse-stacks and a --wasm-stack-reserve of at least 256M"); return;
+    if !cg_sparse_stacks || !cg_wide || cg_region_stats || p.optimization < 2 || !cg_has_fixed_stride(p) {
+        cg_fail(p, -1, "--wasm-word-views needs -O2, --wasm-memory64, --wasm-sparse-stacks and a --wasm-stack-reserve of at least 256M (128M with --wasm-word-reserve)"); return;
     }
     var words: i64 = -1;
     for i in m.global_symbols {
@@ -16902,7 +16909,10 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
             if p.sparse_words >= 1073741824 { cg_fail(p, -1, "--wasm-word-views allows 1 GiB of static data"); return; }
             m.mm_reemit = true; return;
         }
-        if stride >= CG_FIXED_STRIDE {
+        if cg_has_fixed_stride(p) {
+            // Region 0 can start after the stack limit, rounded to 2 MiB.
+            // Leave a full stride from its actual base to the next region.
+            if p.wasm_word_views { first = p.sparse_words; }
             // cg_region_base relies on this start.
             if first > p.sparse_start * stride {
                 p.sparse_start = (first + stride - 1) / stride;
@@ -18365,7 +18375,7 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
     var mm_known_overflow: bool = false;
     cg_mm_try_flat = p.wasm_flat_pool;
     p.sparse_start = 1;
-    p.sparse_words = 134217728;
+    p.sparse_words = CG_WORD_START;
     cg_find_live(p);
     loop {
         var functions: CgFunction[>..] = []; var functions_by_symbol: CgFunctionIndex[>..] = []; var captures: CgCapture[>..] = []; var imports: CgImport[>..] = [];

@@ -432,8 +432,9 @@ raised to cover `stack_limit + R * stride` unless `--wasm-max-pages` is already
 larger.
 
 With `--wasm-word-views`, `--wasm-word-reserve SIZE` can give the first
-global `u32[>..]` array with views a larger stride. The size must be at least
-`--wasm-stack-reserve`. Both round up to a 64 KiB page and include the guard.
+global `u32[>..]` array with views a larger stride. The word reserve must be at
+least `256M` and at least `--wasm-stack-reserve`. Both sizes round up to
+a 64 KiB page and include the guard.
 Subsequent regions move by the difference, including arrays indexed from
 constant addresses. The declared memory maximum grows by that difference
 when needed. For example, with eight regions and one initial stride for the
@@ -441,6 +442,13 @@ stack, `--wasm-stack-reserve 512M --wasm-word-reserve 10G` needs 14 GiB and
 fits under V8's 16 GiB limit. With no such array the option has no effect.
 Use equal strides with hosts that derive the size of every region from
 the distance between the last two bases, such as wtime's fork lanes.
+
+With an explicit word reserve the ordinary stride can be as small as
+`128M`. For the same eight regions and one initial stride, setting
+`--wasm-stack-reserve 128M --wasm-word-reserve 3G` keeps the declared
+maximum at 4 GiB. This leaves 32 MiB for the activation stack and just
+under 128 MiB for each ordinary region. Check those limits before reducing
+the stride. Additional static data can raise the declared maximum.
 
 Instead of placing each region's metadata at `end - 4w` (which forces
 `memory.grow` up to `end` and touches the top page on region open),
@@ -464,10 +472,14 @@ words) for nonlocal-return unwinding:
   chunk and 256 KiB chunks thereafter (clamped to `limit`), grows linear memory
   up to `chunk_end` (never `end`), and updates `high_water` (keeping byte-exact
   watermarks when `--wasm-region-stats` is also enabled).
-- With `--wasm-stack-reserve` of at least `256M`, `-O2`, no threads and no
+- With `--wasm-stack-reserve` of at least `256M` (`128M` with
+  `--wasm-word-reserve`), `-O2`, no threads and no
   way for the host to edit array headers (`--wasm-bundled-host` or a closed
-  program), region `k` starts at the constant address `(k + 1) * stride`, or that many
-  strides later when static data and the activation stack need more than one. A
+  program), region `k` normally starts at the constant address
+  `(k + 1) * stride`. With word views, region zero starts at the next
+  2 MiB boundary at or above the stack limit, at least 128 MiB. The
+  compiler reserves as many initial strides as needed to cover the
+  stack and this alignment, then accounts for any extra word space. A
   growable array that owns a known region is then indexed from a constant
   instead of a pointer loaded from its header. At this reserve the module also
   starts with its whole activation stack in memory, so entering a frame needs
