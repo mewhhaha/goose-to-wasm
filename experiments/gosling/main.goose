@@ -10,7 +10,7 @@ fn add_source(given: const u8[:], is_library: bool) -> bool {
     for s in sources { if same(strings[s.path_start..s.path_end], path) { return true; } }
     let start = text.len; if !read_file(path, text) { text.resize(start); return false; }
     let at = strings.len; strings.append(path); let end = strings.len;
-    sources.push(Source { path_start: at, path_end: end, start: start, end: text.len, library: is_library }); text.push(0); return true;
+    sources.push(Source { path_start: at, path_end: end, start: start, end: text.len, library: is_library }); text.append("\0\0\0\0\0\0\0\0"); return true;
 }
 fn find_import(i: Import) {
     let from = sources[i.from]; var path: u8[>..] = [];

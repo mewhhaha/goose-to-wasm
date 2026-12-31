@@ -233,7 +233,7 @@ recursive fn binary_expr(node: i64, want: i32) -> Val {
         let x = target_of(a); let y = target_of(expr(right, -1));
         return value_of(TY_BOOL, binary(if op == T_SAME || op == T_EQ { L_EQ } else { L_NE }, x, y));
     }
-    a = deref(a, node); if types[a.type_id].flat { a = settle(a); }
+    a = hold(deref(a, node), right);
     let b = deref(expr(right, if a.flex { hint } else if op == T_SHL || op == T_SHR { -1 } else { a.type_id }), node);
     if is_plain(a.type_id) && is_plain(b.type_id) && a.type_id != TY_EMPTY && b.type_id != TY_EMPTY && a.kind != V_NONE && b.kind != V_NONE {
         var t = a.type_id;
@@ -248,7 +248,8 @@ recursive fn binary_expr(node: i64, want: i32) -> Val {
         else { t = common_type(a.type_id, b.type_id); }
         if (a.type_id == TY_BOOL) != (b.type_id == TY_BOOL) { mismatch(node, b.type_id, a.type_id); }
         let x = convert_number(leaf(a, 0), a.type_id, t); let y = convert_number(leaf(b, 0), b.type_id, t);
-        if comparison { return value_of(TY_BOOL, compare(op, t, x, y)); }
+        // Next to a u64, a signed number is known not to be negative.
+        if comparison { return value_of(TY_BOOL, compare(op, if a.type_id == TY_U64 || b.type_id == TY_U64 { TY_U64 } else { t }, x, y)); }
         return Val { kind: V_VALUE, flex: flex, type_id: t, a: arithmetic(op, t, x, y, node) };
     }
     if op == T_EQ || op == T_NE { return value_of(TY_BOOL, equal_values(a, b, op == T_NE, node)); }
@@ -761,6 +762,7 @@ recursive fn return_from(node: i64) {
     }
     // `return x from f` leaves the nearest f.
     if n.name >= 0 { while at > 0 && (fns[frames[at].f].name != n.name || !frames[at].expanded) { at = frames[at].parent; } }
+    if n.name >= 0 && fns[frames[at].f].name != n.name { node_error(node, "a return from a function whose calls are not expanded here is not supported"); return; }
     leave_function(at, n.b, node, frames[frame].tail && at == frame);
 }
 recursive fn leave_function(at: i32, first: i64, node: i64, tail: bool) {
@@ -774,7 +776,7 @@ recursive fn leave_function(at: i32, first: i64, node: i64, tail: bool) {
     else if first >= 0 && count > 1 {
         // Several values, in one row of leaves.
         if nodes[first].next < 0 { let r = expr(first, -1); if r.kind == V_MANY { for i in 0..count { open_vals.push(multi[r.a + i]); } } else { node_error(node, "too few results"); return; } }
-        else { var i = 0; while value >= 0 { let want = if i < count { type_lists[f.results + 1 + i] } else { -1 }; let r = expr(value, want); let c = if want >= 0 && types[want].flat { convert(r, want, value) } else { r }; open_vals.push(c); value = nodes[value].next; i++; } }
+        else { var i = 0; while value >= 0 { let want = if i < count { type_lists[f.results + 1 + i] } else { -1 }; let r = expr(value, want); let c = if want >= 0 && types[want].flat { convert(r, want, value) } else { hold(r, nodes[value].next) }; open_vals.push(c); value = nodes[value].next; i++; } }
         v = Val { kind: V_MANY, a: (open_vals.len - count) as i32, offset: count };
     } else if first >= 0 { expr(first, -1); }
     deliver(at, v, node, tail);

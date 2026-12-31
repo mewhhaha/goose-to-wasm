@@ -103,6 +103,30 @@ fn refers(list: i32, i: i64) -> bool {
 
 // ---- calls ---------------------------------------------------------------------------------
 
+// Whether nothing changes while the list of expressions from here on runs.
+recursive fn quiet(first: i64) -> bool {
+    var e = first;
+    while e >= 0 {
+        let n = nodes[e];
+        if n.kind == N_UNARY || n.kind == N_CAST || n.kind == N_MEMBER { if !quiet_one(n.a) { return false; } }
+        else if n.kind == N_BINARY || n.kind == N_INDEX { if !quiet_one(n.a) || !quiet_one(n.b) { return false; } }
+        else if n.kind > N_NAME { return false; }
+        e = n.next;
+    }
+    return true;
+}
+recursive fn quiet_one(e: i64) -> bool {
+    let n = nodes[e];
+    if n.kind == N_UNARY || n.kind == N_CAST || n.kind == N_MEMBER { return quiet_one(n.a); }
+    if n.kind == N_BINARY || n.kind == N_INDEX { return quiet_one(n.a) && quiet_one(n.b); }
+    return n.kind <= N_NAME;
+}
+// The value as it is now, if what follows it in a list can change its place.
+fn hold(v: Val, after: i64) -> Val {
+    if v.kind != V_SLOTS && v.kind != V_MEMORY || quiet(after) { return v; }
+    if types[v.type_id].flat { return settle(v); }
+    let place = room_for(v.type_id); fill(place, v, after, true); return place;
+}
 recursive fn call(node: i64, want: i32, into: Val) -> Val {
     let n = nodes[node]; let callee: i64 = n.a; let name = nodes[callee].name;
     if nodes[callee].kind != N_NAME && nodes[callee].kind != N_MEMBER { return wrong(node, "this cannot be called"); }
@@ -112,7 +136,7 @@ recursive fn call(node: i64, want: i32, into: Val) -> Val {
     let v = if method { -1 } else { find_var(name) };
     var list: i32 = if v >= 0 { -1 } else { find_functions(name) }; var name_of = name;
     if v >= 0 && vars[v].val.kind == V_FUNCTION { list = names[vars[v].val.a].fns; }
-    if method { let receiver = expr(nodes[callee].a, -1); open_vals.push(receiver); }
+    if method { var receiver = expr(nodes[callee].a, -1); if receiver.kind == V_SLOTS && types[receiver.type_id].class == C_REF { receiver = settle(receiver); } open_vals.push(receiver); }
     let built = name >= W_PRINT && name <= W_LAST_BUILTIN && v < 0 && (list < 0 || method && is_array(referred(open_vals[first].type_id)) && name >= W_PUSH);
     if built && (name == W_PUSH || name == W_ASSERT) {
         if !method { let x = expr(n.b, -1); open_vals.push(x); }
@@ -128,9 +152,11 @@ recursive fn call(node: i64, want: i32, into: Val) -> Val {
         let t: i32 = if known_types >= 0 && i < fns[only].param_count { type_lists[instances[known_types].params + 1 + i] } else { -1 };
         let hint: i32 = if t >= 0 { referred(t) } else if built && name == W_RESIZE && i == 2 { types[referred(open_vals[first].type_id)].a } else { -1 };
         var x = expr(a, hint);
+        if t >= 0 && types[t].class == C_REF && types[types[t].a].flat && types[x.type_id].class != C_REF && nodes[a].kind >= N_IF && nodes[a].kind <= N_MATCH { node_error(a, "a reference to what a block gives is not supported"); }
         if t >= 0 { x = argument(x, t, only, i, a); }
         else if !built && !refers(list, i) && x.kind != V_LAMBDA { x = settle(x); }
-        open_vals.push(x); a = nodes[a].next;
+        a = nodes[a].next; if t < 0 && (built && name != W_MOVE_FROM || !refers(list, i)) { x = hold(x, a); }
+        open_vals.push(x);
     }
     var passed = Val {}; if n.c >= 0 { passed = Val { kind: V_LAMBDA, a: n.c, offset: frame }; }
     // Without a parameter that calls it, a block is the last argument.

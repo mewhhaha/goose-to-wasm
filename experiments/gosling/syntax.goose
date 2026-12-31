@@ -135,6 +135,8 @@ let EXPAND_BELOW: i32 = 60;
 var ended: bool = false;        // the statement ended with a block
 
 fn add(kind: u8) -> i64 { nodes.push(Node { kind: kind, line: tok.line, at: tok.start as i32 }); return nodes.len - 1; }
+// Of the type words, in the order bool, varint, i8, i16, i32, i64, u8, u16, u32, u64.
+fn type_bits(kind: u8) -> i64 { let k = kind - K_BOOL; return if k == 2 || k == 6 { 8 } else if k == 3 || k == 7 { 16 } else { 32 }; }
 inline fn is(kind: u8) -> bool { return tok.kind == kind; }
 inline fn accept(kind: u8) -> bool { if tok.kind != kind { return false; } next_token(); return true; }
 fn expect(kind: u8, message: const u8[:]) { if tok.kind != kind { syntax_error(message); return; } next_token(); }
@@ -191,8 +193,8 @@ recursive fn parse_type() -> i64 {
             if accept(T_COLON) { mode = A_SLICE; nodes[array].flags = flags; flags = 0; }
             else if is(T_RBRACK) { mode = A_VAR; }
             else if accept(T_GT) { expect(T_DOTDOT, "expected .."); mode = A_GROW; if accept(T_LT) { mode = A_STACK; } }
-            else if accept(T_DOTDOT) { mode = A_LIMITED; if !is(T_RBRACK) { let size = parse_inner(false); nodes[array].b = size; } }
-            else if tok.kind >= K_BOOL && tok.kind <= K_F64 { mode = A_VAR; next_token(); }
+            else if accept(T_DOTDOT) { mode = A_LIMITED; if is(T_RBRACK) { syntax_error("arrays with a limit from run time are not supported"); } else { let size = parse_inner(false); nodes[array].b = size; } }
+            else if tok.kind >= K_BOOL && tok.kind <= K_F64 { mode = A_VAR; if type_bits(tok.kind) < 32 { syntax_error("arrays with a small type for the length are not supported"); } next_token(); }
             else { let size = parse_inner(false); nodes[array].b = size; }
             nodes[array].a = id as i32; nodes[array].op = mode;
             expect(T_RBRACK, "expected ]"); id = array;
