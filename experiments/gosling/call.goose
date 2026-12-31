@@ -213,7 +213,7 @@ recursive fn call(node: i64, want: i32, into: Val) -> Val {
             result = call_instance(x, first, node, want, into);
         }
     }
-    if lent.len > loans { if types[result.type_id].class == C_REF { node_error(node, "a reference to a variable that has no place in memory"); } result = give_back(loans, result, node); }
+    if lent.len > loans { if types[result.type_id].class == C_REF { for l in lent[loans..] { if holds_type(l.place.type_id, types[result.type_id].a) { node_error(node, "a reference to a variable that has no place in memory"); break; } } } result = give_back(loans, result, node); }
     blocks.resize(given); open_vals.resize(first); here_line = outer_line; return result;
 }
 // Text of values that can change each other: each is written before the next
@@ -469,6 +469,11 @@ recursive fn run_block(v: Val, first: i64, want: i32, node: i64) -> Val {
     leave_scope(mark); frame = outer; here = outer_here; scope = outer_scope; running.pop(); return r;
 }
 // Variables that are in memory as long as a block runs, that needs their address.
+// Whether a value can be, or be inside of, one of type `t`.
+recursive fn holds_type(t: i32, part: i32) -> bool {
+    if t == part { return true; } if types[t].class == C_FIXED { return holds_type(types[t].a, part); } if types[t].class != C_STRUCT { return false; }
+    for f in types[t].fields..types[t].fields + types[t].field_count { if holds_type(fields[f].type_id, part) { return true; } } return false;
+}
 struct Lent { from: Val, place: Val }
 var lent: Lent[>..] = [];
 fn give_back(from: i64, result: Val, node: i64) -> Val {

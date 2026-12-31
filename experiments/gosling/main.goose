@@ -53,7 +53,7 @@ fn give_export(f: i64) {
     for i in 0..fns[f].param_count { let t = type_lists[instances[x].params + 1 + i]; if t <= TY_VOID || t > TY_F64 { return; } }
     let r = instances[x].results; if r >= 0 { for i in 0..type_lists[r] { if type_lists[r + 1 + i] > TY_F64 { return; } } }
     let whole = name_text(fns[f].name); var at = whole.len; while at > 0 && whole[at - 1] != ':' { at--; }
-    request(x); exported.push(Exported { intern(whole[at..]) as i32, x });
+    request(x); exported.push(Exported { if fns[f].symbol >= 0 { fns[f].symbol } else { intern(whole[at..]) as i32 }, x });
 }
 fn number(s: const u8[:]) -> i64 { var n = 0; for c in s { n = n * 10 + (c - '0') as i64; } return n; }
 fn main() {

@@ -611,7 +611,8 @@ fn declare(name: i32, v: Val, mutable: bool, node: i64) {
     if (has_stamp(true, name, mark) || mutable && types[t].root) && types[t].class != C_REF && !(v.flex && !mutable) {
         let place = room_for(t); fill(place, v, node, true); declare_var(name, place, mutable); return;
     }
-    if !mutable || !has_stamp(false, name, mark) { declare_var(name, settle(v), mutable); return; }
+    // Without var, the fields of a record can still change.
+    if !mutable && (is_plain(t) || types[t].class == C_REF) || !has_stamp(false, name, mark) { declare_var(name, settle(v), mutable); return; }
     let first = slots.len; for i in 0..leaf_count(t) { new_slot(leaf_type(t, i)); }
     let place = Val { kind: V_SLOTS, type_id: t, a: first as i32 };
     fill(place, v, node, true); declare_var(name, place, mutable);

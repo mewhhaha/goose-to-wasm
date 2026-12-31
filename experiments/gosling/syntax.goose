@@ -711,7 +711,7 @@ recursive fn parse_function(outer: i32) -> i64 {
         if is_word(W_INLINE) { flags |= FN_INLINE; next_token(); }
         else if is_word(W_CHECKFREE) || is_word(W_TRUSTED) || is(K_SIMD) { next_token(); }
         else if is_word(W_DEPRECATED) { next_token(); if is(T_STRING) { next_token(); } }
-        else if accept(K_EXPORT) { flags |= FN_EXPORT; if is(T_STRING) { next_token(); } }
+        else if accept(K_EXPORT) { flags |= FN_EXPORT; if is(T_STRING) { symbol = intern(strings[tok.value..tok.value + tok.len]) as i32; next_token(); } }
         else if accept(K_EXTERN) { flags |= FN_EXTERN; }
         else if accept(K_RECURSIVE) { flags |= FN_RECURSIVE; }
         else { break; }
@@ -741,7 +741,7 @@ recursive fn parse_function(outer: i32) -> i64 {
             }
         } if nodes[p].b < 0 { required = count; } p = nodes[p].next; }
     var f = Fn { name: if outer == 0 { name } else { qualify(space, name) }, space: space, flags: flags, line: line, params: params, param_count: count, required: required,
-                 results: results, generics: generics, first_event: first_event as i32 };
+                 results: results, generics: generics, first_event: first_event as i32, symbol: symbol };
     if (flags & FN_EXTERN) != 0 {
         f.symbol = name;
         if accept(T_ASSIGN) { f.symbol = intern(strings[tok.value..tok.value + tok.len]) as i32; next_token(); }

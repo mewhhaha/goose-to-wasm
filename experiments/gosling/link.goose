@@ -39,8 +39,12 @@ recursive fn depth_from(x: i64) -> i64 {
 // Shares the memory between all growable arrays there can be.
 fn fit_stacks() {
     deepest.resize(made.len, -1); var most = 0; for x in made.len { most = max(most, depth_from(x)); }
-    let count = static_stacks + queues as i64 + most + (if !circular { 0 } else if max_pages < 1024 { 8 } else { 128 });
-    STACK_STRIDE = min(STACK_STRIDE, ((max_pages << 16) - STACKS_START) / max(count, 1) & -65536);
+    let room = (max_pages << 16) - STACKS_START; let globals_have = static_stacks + queues as i64;
+    var fair = room / max(globals_have + most + (if !circular { 0 } else if max_pages < 1024 { 8 } else { 128 }), 1);
+    // The deepest calls hardly ever happen. Up to 256 MiB for each array, a
+    // quarter of that depth can be missing: the program stops if it gets there.
+    fair = max(fair, min(0x10000000, if max_pages < 0x400000 { 0 } else { room / max(globals_have + most * 3 / 4, 1) }));
+    STACK_STRIDE = min(STACK_STRIDE, fair & -65536);
     for is_place, i in far_places { if is_place { image_write(STATIC_START + i, far_value(image_read(STATIC_START + i)), 8); } }
 }
 
