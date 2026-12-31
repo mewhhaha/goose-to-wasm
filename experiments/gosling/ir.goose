@@ -14,7 +14,7 @@ var max_pages: i64 = 0;                  // or as many as fit into this memory
 // Less room for each array, for hosts with a limit on memory.
 fn limit_memory(pages: i64) {
     let size = pages << 16; max_pages = pages; FRAMES_START = min(FRAMES_START, size / 8); STACKS_START = min(STACKS_START, size / 4);
-    let count = if pages < 1024 { 16 } else { 128 }; STACK_STRIDE = 65536; while STACK_STRIDE * 2 * count <= size - STACKS_START { STACK_STRIDE *= 2; }
+    let count = if pages < 1024 { 16 } else if pages < 0x100000 { 128 } else { 512 }; STACK_STRIDE = 65536; while STACK_STRIDE * 2 * count <= size - STACKS_START { STACK_STRIDE *= 2; }
 }
 var image: u8[>..] = [];                 // from STATIC_START
 var static_stacks: i64 = 0;

@@ -597,7 +597,7 @@ fn declare(name: i32, v: Val, mutable: bool, node: i64) {
     let mark = frames[frame].names; let t = v.type_id;
     if name == W_UNDERSCORE { return; }
     if is_code(v) || v.kind == V_TYPE || !types[t].flat { declare_var(name, v, mutable); return; }
-    if has_stamp(in_memory, name, mark) && types[t].class != C_REF && !(v.flex && !mutable) {
+    if (has_stamp(in_memory, name, mark) || mutable && types[t].root) && types[t].class != C_REF && !(v.flex && !mutable) {
         let place = room_for(t); fill(place, v, node, true); declare_var(name, place, mutable); return;
     }
     if !mutable || !has_stamp(assigned, name, mark) { declare_var(name, settle(v), mutable); return; }

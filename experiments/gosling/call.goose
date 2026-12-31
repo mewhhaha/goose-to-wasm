@@ -171,11 +171,11 @@ recursive fn call(node: i64, want: i32, into: Val) -> Val {
     while a >= 0 {
         let i = open_vals.len - first;
         let t: i32 = if known_types >= 0 && i < fns[only].param_count { type_lists[instances[known_types].params + 1 + i] } else { -1 };
-        let own: i64 = if v >= 0 && vars[v].val.kind == V_LAMBDA { lambda_param(vars[v].val.a, i) } else if v >= 0 && vars[v].val.kind == V_CLOSURE { lambda_param(closures[vars[v].val.alias].lambda, i) } else { -1 }; let kept = own >= 0 && is_reference(own);
+        let own: i64 = if v >= 0 && vars[v].val.kind == V_LAMBDA { lambda_param(vars[v].val.a, i) } else if v >= 0 && vars[v].val.kind == V_CLOSURE { lambda_param(closures[vars[v].val.alias].lambda, i) } else { -1 }; var kept = own >= 0 && is_reference(own);
         let hint: i32 = if t >= 0 { referred(t) } else if own >= 0 && nodes[own].a >= 0 { referred(type_of(nodes[own].a)) } else if built && name == W_RESIZE && i == 2 { types[referred(open_vals[first].type_id)].a }
             else if nodes[a].kind == N_ARRAY && i > 0 && built && name == W_APPEND { let array = referred(open_vals[first].type_id); if is_array(array) { slice_of(types[array].a) } else { -1 } }
             else if (nodes[a].kind == N_ARRAY || nodes[a].kind == N_RECORD) && list >= 0 { array_hint(list, first, i) } else { -1 };
-        var x = first_of(expr(a, hint));
+        var x = first_of(expr(a, hint)); if own >= 0 && nodes[own].a < 0 && x.type_id >= 0 && types[x.type_id].root { kept = true; }
         if t >= 0 && types[t].class == C_REF && types[types[t].a].flat && types[x.type_id].class != C_REF && nodes[a].kind >= N_IF && nodes[a].kind <= N_MATCH { node_error(a, "a reference to what a block gives is not supported"); }
         if t >= 0 { x = argument(x, t, only, i, a); }
         else if !built && !kept && !refers(list, i) && !is_code(x) { x = settle(x); }
@@ -464,18 +464,22 @@ fn give_back(from: i64, result: Val, node: i64) -> Val {
     if lent.len == from { return result; } let r = settle(result);
     if !dead { for l in lent[from..] { fill(l.from, l.place, node, true); } } lent.resize(from); return r;
 }
+fn block_place(name: i32, d: Val, node: i64) {
+    if d.kind == V_SLOTS && has_stamp(in_memory, name, frames[frame].names) { let place = room_for(d.type_id); fill(place, d, node, true); lent.push(Lent { d, place }); declare_var(name, place, true); }
+    else { declare_var(name, d, true); }
+}
 fn block_param(name: i32, start: Val, p: i64, node: i64) {
     var v = start;
     if p >= 0 && is_reference(p) && (nodes[nodes[p].a].flags & F_OPTIONAL) == 0 {
         // The parameter is the place itself.
         let d = deref(v, node); if (d.kind == V_SLOTS || d.kind == V_MEMORY) && d.type_id == referred(type_of(nodes[p].a)) {
-            if d.kind == V_SLOTS && has_stamp(in_memory, name, frames[frame].names) { let place = room_for(d.type_id); fill(place, d, node, true); lent.push(Lent { d, place }); declare_var(name, place, true); }
-            else { declare_var(name, d, true); }
-            return;
+            block_place(name, d, node); return;
         }
     }
     if p >= 0 && nodes[p].a >= 0 { v = convert(v, type_of(nodes[p].a), node); }
-    if p < 0 || nodes[p].a < 0 { if types[v.type_id].flat && !is_code(v) { v = settle(v); } }
+    if (p < 0 || nodes[p].a < 0) && types[v.type_id].flat && !is_code(v) {
+        if types[v.type_id].root && (v.kind == V_SLOTS || v.kind == V_MEMORY) { block_place(name, v, node); return; } v = settle(v);
+    }
     v.flex = false; if v.kind == V_VALUE || v.kind == V_LEAVES { declare(name, v, p >= 0 && (nodes[p].flags & F_VAR) != 0, node); } else { declare_var(name, v, false); }
 }
 
@@ -763,7 +767,7 @@ recursive fn write_value(out: Val, start: Val, outside: bool, node: i64) {
         for i in t.fields..t.fields + t.field_count {
             if dead { break; }
             let next = open_label(O_BLOCK); jump_if(next, binary(I_EQ, tag, const32(variants[i].tag)), false);
-            if variants[i].payload < 0 { write_text(out, name_text(globals[t.def].name), node); write_text(out, ".", node); }
+            if variants[i].payload < 0 { let full = name_text(globals[t.def].name); var short = full.len; while short > 0 && full[short - 1] != ':' { short--; } write_text(out, full[short..], node); write_text(out, ".", node); }
             write_text(out, name_text(variants[i].name), node);
             if variants[i].payload >= 0 { write_fields(out, memory(variants[i].payload, v.a, v.offset, v.alias), node); }
             jump(done); close_label(next);

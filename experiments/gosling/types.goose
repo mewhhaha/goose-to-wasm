@@ -34,6 +34,7 @@ struct Type {
     class: u8, optional: bool = false,
     flat: bool = true,            // a value of it is held in variables, not in memory
     owner: bool = false,          // has growable arrays in it
+    root: bool = false,           // is given to blocks as the place that it is
     links: bool = false,          // has references that are kept as distances
     plain_default: bool = true,   // is zero when nothing is said
     a: i32 = -1,                  // of what
@@ -270,11 +271,11 @@ fn find_list(list: const i32[:]) -> i32 {
 recursive fn lay_out(t: i32, first: i64, start: i64) {
     let from = work.len; var f = first;
     while f >= 0 { let ft = if nodes[f].b >= 0 { type_of(nodes[f].b) } else { TY_VOID }; work.push(ft); f = nodes[f].next; }
-    let base = fields.len as i32; let base_leaf = leaves.len as i32; var offset = start; var flat = true; var owner = false; var links = false; var plain = true; var i = 0; f = first;
+    let base = fields.len as i32; let base_leaf = leaves.len as i32; var offset = start; var flat = true; var owner = false; var root = types[t].def >= 0 && globals[types[t].def].root; var links = false; var plain = true; var i = 0; f = first;
     while f >= 0 {
         let ft = work[from + i]; i++;
         if (nodes[f].flags & F_PADDING) != 0 { offset += nodes[f].value; f = nodes[f].next; continue; }
-        if !types[ft].flat { flat = false; } if types[ft].owner { owner = true; } if types[ft].links || is_link(ft) { links = true; } if nodes[f].a >= 0 || !types[ft].plain_default { plain = false; }
+        if !types[ft].flat { flat = false; } if types[ft].owner { owner = true; } if types[ft].root { root = true; } if types[ft].links || is_link(ft) { links = true; } if nodes[f].a >= 0 || !types[ft].plain_default { plain = false; }
         fields.push(Field { name: nodes[f].name, type_id: ft, offset: offset, leaf: leaves.len as i32 - base_leaf, init: nodes[f].a, alias: alias_count });
         if flat {
             for k in 0..types[ft].leaf_count {
@@ -288,7 +289,7 @@ recursive fn lay_out(t: i32, first: i64, start: i64) {
     work.resize(from);
     if !flat || leaves.len - base_leaf > 40 { flat = false; leaves.resize(base_leaf); }
     types[t].fields = base; types[t].field_count = fields.len as i32 - base; types[t].leaves = base_leaf; types[t].leaf_count = leaves.len as i32 - base_leaf;
-    types[t].flat = flat; types[t].owner = owner; types[t].links = links; types[t].plain_default = plain; types[t].size = offset;
+    types[t].flat = flat; types[t].owner = owner; types[t].root = root; types[t].links = links; types[t].plain_default = plain; types[t].size = offset;
 }
 // An enum without fields is a plain number. Others are held in memory: the
 // number, then the fields of the variant.

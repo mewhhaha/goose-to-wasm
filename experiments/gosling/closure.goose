@@ -208,11 +208,14 @@ fn with_blocks(x: i32, from: i64, node: i64) -> i32 {
 }
 // Calls a block that is a function.
 recursive fn call_closure(v: Val, first: i64, node: i64, want: i32, into: Val) -> Val {
-    let c = closures[v.alias]; let f: i64 = c.f; let from = work.len; let given = type_lists[c.params];
+    let c = closures[v.alias]; let f: i64 = c.f; let from = work.len; let given = type_lists[c.params]; var written: i64 = if nodes[node].kind == N_CALL { nodes[node].b } else { -1 };
     for i in first..open_vals.len {
         let a = open_vals[i]; let t: i32 = if i - first < given { type_lists[c.params + 1 + i - first] } else { -1 };
         if is_code(a) { node_error(node, "a block for a block of a function that calls itself is not supported"); return number(0); }
-        var one = if t >= 0 { convert(a, t, node) } else { settle(deref(a, node)) }; one.flex = false; open_vals[i] = one; work.push(one.type_id);
+        // `&x` stays a reference, and places that blocks get as they are become one.
+        let held = deref(a, node); let refers = t < 0 && (written >= 0 && nodes[written].kind == N_UNARY && nodes[written].op == T_AND || types[held.type_id].root && types[held.type_id].flat && (held.kind == V_SLOTS || held.kind == V_MEMORY));
+        if written >= 0 { written = nodes[written].next; }
+        var one = if t >= 0 { convert(a, t, node) } else if refers { if types[a.type_id].class == C_REF { settle(a) } else { argument(a, reference_to(held.type_id, false), f, i - first, node) } } else { settle(held) }; one.flex = false; open_vals[i] = one; work.push(one.type_id);
     }
     if open_vals.len - first < given { node_error(node, "too few arguments"); }
     let params = find_list(work[from..]); fns[f].param_count = (work.len - from) as i32; work.resize(from);
