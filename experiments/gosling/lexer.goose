@@ -1,0 +1,403 @@
+// Tokens on demand. The parser asks for one token at a time, so a function
+// body is read when the function is compiled, and nothing keeps a token table.
+import std;
+import os;
+
+// Punctuation. An operator's value is also what the syntax tree stores.
+let T_EOF: u8 = 0;
+let T_NAME: u8 = 1;
+let T_INT: u8 = 2;
+let T_FLOAT: u8 = 3;
+let T_STRING: u8 = 4;
+let T_LPAREN: u8 = 5;
+let T_RPAREN: u8 = 6;
+let T_LBRACK: u8 = 7;
+let T_RBRACK: u8 = 8;
+let T_LCURLY: u8 = 9;
+let T_RCURLY: u8 = 10;
+let T_COMMA: u8 = 11;
+let T_SEMI: u8 = 12;
+let T_COLON: u8 = 13;
+let T_QUESTION: u8 = 14;
+let T_SCOPE: u8 = 15;      // ::
+let T_DOT: u8 = 16;
+let T_DOTDOT: u8 = 17;
+let T_BIND: u8 = 18;       // .=
+let T_ARROW: u8 = 19;
+let T_FATARROW: u8 = 20;
+let T_NOT: u8 = 21;
+let T_INV: u8 = 22;
+let T_INC: u8 = 23;
+let T_DEC: u8 = 24;
+let T_ANDAND: u8 = 25;
+let T_OROR: u8 = 26;
+let T_SAME: u8 = 27;       // .==
+let T_NSAME: u8 = 28;      // .!=
+// Comparisons, then arithmetic. `op=` is the operator plus T_SET.
+let T_EQ: u8 = 32;
+let T_NE: u8 = 33;
+let T_LT: u8 = 34;
+let T_GT: u8 = 35;
+let T_LE: u8 = 36;
+let T_GE: u8 = 37;
+let T_ADD: u8 = 40;
+let T_SUB: u8 = 41;
+let T_MUL: u8 = 42;
+let T_DIV: u8 = 43;
+let T_MOD: u8 = 44;
+let T_AND: u8 = 45;
+let T_OR: u8 = 46;
+let T_XOR: u8 = 47;
+let T_SHL: u8 = 48;
+let T_SHR: u8 = 49;
+let T_ASSIGN: u8 = 64;
+let T_SET: u8 = 64;
+
+// Words come after the punctuation, in the order of KEYWORDS. The names of
+// the first ones are interned first, so a name's number says what it is.
+let KW: u8 = 128;
+let KEYWORDS: const u8[:] =
+    "import namespace struct enum type fn thread_fn export simd recursive let var extern const pad reusable if else while for in loop block guard match return break continue as true false null self defer bool varint i8 i16 i32 i64 u8 u16 u32 u64 f32 f64 ";
+let K_IMPORT: u8 = 128;
+let K_NAMESPACE: u8 = 129;
+let K_STRUCT: u8 = 130;
+let K_ENUM: u8 = 131;
+let K_TYPE: u8 = 132;
+let K_FN: u8 = 133;
+let K_THREADFN: u8 = 134;
+let K_EXPORT: u8 = 135;
+let K_SIMD: u8 = 136;
+let K_RECURSIVE: u8 = 137;
+let K_LET: u8 = 138;
+let K_VAR: u8 = 139;
+let K_EXTERN: u8 = 140;
+let K_CONST: u8 = 141;
+let K_PAD: u8 = 142;
+let K_REUSABLE: u8 = 143;
+let K_IF: u8 = 144;
+let K_ELSE: u8 = 145;
+let K_WHILE: u8 = 146;
+let K_FOR: u8 = 147;
+let K_IN: u8 = 148;
+let K_LOOP: u8 = 149;
+let K_BLOCK: u8 = 150;
+let K_GUARD: u8 = 151;
+let K_MATCH: u8 = 152;
+let K_RETURN: u8 = 153;
+let K_BREAK: u8 = 154;
+let K_CONTINUE: u8 = 155;
+let K_AS: u8 = 156;
+let K_TRUE: u8 = 157;
+let K_FALSE: u8 = 158;
+let K_NULL: u8 = 159;
+let K_SELF: u8 = 160;
+let K_DEFER: u8 = 161;
+let K_BOOL: u8 = 162;
+let K_F64: u8 = 173;
+let KEYWORD_COUNT: i64 = 46;
+
+// Names used by the language itself, interned after the keywords.
+let WORDS: const u8[:] =
+    "inline checkfree root from it _ len cap trusted deprecated linear main upto coro print str format assert abort exit push append pop pop_n resize clear copy default bytes_of from_bytes to_bytes index_of hardware_threads embed_file src_line src_file fields variants types has_default same holds_linear move_from trim_memory alloc_index alloc_ref free check_length ";
+let W_INLINE: i64 = 46;
+let W_CHECKFREE: i64 = 47;
+let W_ROOT: i64 = 48;
+let W_FROM: i64 = 49;
+let W_IT: i64 = 50;
+let W_UNDERSCORE: i64 = 51;
+let W_LEN: i64 = 52;
+let W_CAP: i64 = 53;
+let W_TRUSTED: i64 = 54;
+let W_DEPRECATED: i64 = 55;
+let W_LINEAR: i64 = 56;
+let W_MAIN: i64 = 57;
+let W_UPTO: i64 = 58;
+let W_CORO: i64 = 59;
+let W_PRINT: i64 = 60;
+let W_STR: i64 = 61;
+let W_FORMAT: i64 = 62;
+let W_ASSERT: i64 = 63;
+let W_ABORT: i64 = 64;
+let W_EXIT: i64 = 65;
+let W_PUSH: i64 = 66;
+let W_APPEND: i64 = 67;
+let W_POP: i64 = 68;
+let W_POP_N: i64 = 69;
+let W_RESIZE: i64 = 70;
+let W_CLEAR: i64 = 71;
+let W_COPY: i64 = 72;
+let W_DEFAULT: i64 = 73;
+let W_BYTES_OF: i64 = 74;
+let W_FROM_BYTES: i64 = 75;
+let W_TO_BYTES: i64 = 76;
+let W_INDEX_OF: i64 = 77;
+let W_HARDWARE_THREADS: i64 = 78;
+let W_EMBED_FILE: i64 = 79;
+let W_SRC_LINE: i64 = 80;
+let W_SRC_FILE: i64 = 81;
+let W_FIELDS: i64 = 82;
+let W_HAS_DEFAULT: i64 = 85;
+let W_SAME: i64 = 86;
+let W_MOVE_FROM: i64 = 88;
+let W_TRIM_MEMORY: i64 = 89;
+let W_LAST_BUILTIN: i64 = 93;
+
+// Every source, one after another, each with a zero byte behind it.
+var text: u8[>..] = [];
+struct Source { path_start: i64, path_end: i64, start: i64, end: i64, library: bool }
+var sources: Source[>..] = [];
+
+// A name, the first function that has it, and the variable, constant or type
+// that has it.
+struct Name { start: i32, len: i32, hash: u32, next: i32, fns: i32 = -1, global: i32 = -1 }
+var names: Name[>..] = [];
+var name_heads: i32[>..] = [];
+let NAME_BUCKETS: i64 = 65536;
+
+// Strings with their escapes resolved.
+var strings: u8[>..] = [];
+
+struct Token { kind: u8 = 0, line: i32 = 1, start: i64 = 0, end: i64 = 0, value: i64 = 0, len: i64 = 0 }
+var tok: Token = Token {};
+var lex_at: i64 = 0;
+var lex_line: i32 = 1;
+var errors: i64 = 0;
+
+fn source_of(at: i64) -> i64 {
+    for s, i in sources { if at >= s.start && at <= s.end { return i; } }
+    return 0;
+}
+fn error_at(at: i64, line: i64, message: const u8[:]) {
+    errors++;
+    if errors > 20 { return; }
+    var out: u8[>..] = [];
+    if sources.len > 0 { let s = sources[source_of(at)]; out.append(strings[s.path_start..s.path_end]); }
+    out.push(':'); out.format(line); out.append(": error: "); out.append(message); out.push('\n');
+    write_stderr(out);
+}
+// While `tentative`, the parser only tries a reading and takes no error for good.
+var tentative: bool = false;
+var failed: bool = false;
+fn syntax_error(message: const u8[:]) { failed = true; if tentative { tok.kind = T_EOF; return; } error_at(tok.start, tok.line, message); lex_at = text.len - 1; tok.kind = T_EOF; }
+
+fn intern(s: const u8[:]) -> i64 {
+    var h: u32 = 0;
+    for c in s { h = (h ^ c) * 16777619; }
+    return intern_hashed(s, h ^ (h >> 15));
+}
+fn intern_hashed(s: const u8[:], h: u32) -> i64 {
+    let bucket = (h as i64) & (NAME_BUCKETS - 1);
+    var id = name_heads[bucket];
+    while id >= 0 {
+        let n: const Name& = names[id];
+        if n.hash == h && n.len == s.len && same(strings[n.start as i64..n.start + n.len], s) { return id; }
+        id = n.next;
+    }
+    let start = strings.len as i32;
+    strings.append(s);
+    names.push(Name { start: start, len: s.len as i32, hash: h, next: name_heads[bucket] });
+    name_heads[bucket] = (names.len - 1) as i32;
+    return names.len - 1;
+}
+fn same(a: const u8[:], b: const u8[:]) -> bool {
+    if a.len != b.len { return false; }
+    for c, i in a { if c != b[i] { return false; } }
+    return true;
+}
+fn name_text(id: i64) -> const u8[:] {
+    if id < 0 { return "?"; }
+    let n = names[id];
+    return strings[n.start as i64..n.start + n.len];
+}
+fn lexer_start() {
+    name_heads.resize(NAME_BUCKETS, -1);
+    text.push(0);
+    for list in 0..2 {
+        let words = if list == 0 { KEYWORDS } else { WORDS };
+        var from = 0;
+        for c, i in words { if c == ' ' { intern(words[from..i]); from = i + 1; } }
+    }
+}
+
+// What a byte starts: 0 anything else, 1 a name, 2 a digit, 3 space.
+let BYTE_CLASS: u8[128] = [
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0,
+    0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1,
+    0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0,
+];
+inline fn class_of(c: u8) -> i64 { if c >= 128 { return 1; } return BYTE_CLASS[c]; }
+fn hex_digit(c: u8) -> i64 {
+    if c >= '0' && c <= '9' { return c - '0'; }
+    if c >= 'a' && c <= 'f' { return c - 'a' + 10; }
+    if c >= 'A' && c <= 'F' { return c - 'A' + 10; }
+    return -1;
+}
+
+fn next_token() {
+    let bytes: const u8[:] = text;
+    var at = lex_at;
+    // Space and comments.
+    loop {
+        let c = bytes[at];
+        if c == ' ' || c == '\t' || c == '\r' { at++; }
+        else if c == '\n' { at++; lex_line++; }
+        else if c == '/' && bytes[at + 1] == '/' { while bytes[at] != '\n' && bytes[at] != 0 { at++; } }
+        else if c == '/' && bytes[at + 1] == '*' { at = skip_comment(at); }
+        else { break; }
+    }
+    let c = bytes[at];
+    tok.start = at; tok.line = lex_line;
+    if class_of(c) == 1 {
+        var h: u32 = 0; var b = c; var i = at;
+        while class_of(b) == 1 || class_of(b) == 2 { h = (h ^ b) * 16777619; i++; b = bytes[i]; }
+        let id = intern_hashed(bytes[at..i], h ^ (h >> 15));
+        tok.kind = T_NAME; tok.value = id; tok.end = i; lex_at = i;
+        if id < KEYWORD_COUNT { tok.kind = KW + (id as u8); }
+        return;
+    }
+    if class_of(c) == 2 { lex_number(at); return; }
+    if c == '"' || c == '\'' { lex_string(at, c); return; }
+    let d = bytes[at + (if c == 0 { 0 } else { 1 })];
+    var kind = T_EOF; var size = 1;
+    if c == '(' { kind = T_LPAREN; } else if c == ')' { kind = T_RPAREN; }
+    else if c == '[' { kind = T_LBRACK; } else if c == ']' { kind = T_RBRACK; }
+    else if c == '{' { kind = T_LCURLY; } else if c == '}' { kind = T_RCURLY; }
+    else if c == ',' { kind = T_COMMA; } else if c == ';' { kind = T_SEMI; }
+    else if c == '?' { kind = T_QUESTION; } else if c == '~' { kind = T_INV; }
+    else if c == ':' { kind = T_COLON; if d == ':' { kind = T_SCOPE; size = 2; } }
+    else if c == '.' {
+        kind = T_DOT; let e = bytes[at + 2];
+        if d == '.' { kind = T_DOTDOT; size = 2; }
+        else if d == '=' { kind = T_BIND; size = 2; if e == '=' { kind = T_SAME; size = 3; } }
+        else if d == '!' && e == '=' { kind = T_NSAME; size = 3; }
+    }
+    else if c == '=' { kind = T_ASSIGN; if d == '=' { kind = T_EQ; size = 2; } else if d == '>' { kind = T_FATARROW; size = 2; } }
+    else if c == '!' { kind = T_NOT; if d == '=' { kind = T_NE; size = 2; } }
+    else if c == '<' {
+        kind = T_LT;
+        if d == '=' { kind = T_LE; size = 2; }
+        else if d == '<' { kind = T_SHL; size = 2; if bytes[at + 2] == '=' { kind = T_SHL + T_SET; size = 3; } }
+    }
+    else if c == '>' {
+        kind = T_GT;
+        if d == '=' { kind = T_GE; size = 2; }
+        else if d == '>' { kind = T_SHR; size = 2; if bytes[at + 2] == '=' { kind = T_SHR + T_SET; size = 3; } }
+    }
+    else if c == '&' && d == '&' { kind = T_ANDAND; size = 2; }
+    else if c == '|' && d == '|' { kind = T_OROR; size = 2; }
+    else if c == '+' && d == '+' { kind = T_INC; size = 2; }
+    else if c == '-' && d == '-' { kind = T_DEC; size = 2; }
+    else if c == '-' && d == '>' { kind = T_ARROW; size = 2; }
+    else if c != 0 {
+        kind = if c == '+' { T_ADD } else if c == '-' { T_SUB } else if c == '*' { T_MUL } else if c == '/' { T_DIV }
+               else if c == '%' { T_MOD } else if c == '&' { T_AND } else if c == '|' { T_OR } else if c == '^' { T_XOR } else { T_EOF };
+        if kind == T_EOF { tok.end = at + 1; syntax_error("unexpected character"); return; }
+        if d == '=' { kind += T_SET; size = 2; }
+    } else { size = 0; }
+    tok.kind = kind; tok.end = at + size; lex_at = at + size;
+}
+fn skip_comment(start: i64) -> i64 {
+    var depth = 1; var at = start + 2;
+    while depth > 0 && text[at] != 0 {
+        if text[at] == '\n' { lex_line++; }
+        if text[at] == '/' && text[at + 1] == '*' { depth++; at++; }
+        else if text[at] == '*' && text[at + 1] == '/' { depth--; at++; }
+        at++;
+    }
+    return at;
+}
+fn lex_number(start: i64) {
+    var at = start; var radix: u64 = 10; var value: u64 = 0; var float = false;
+    if text[at] == '0' && (text[at + 1] == 'x' || text[at + 1] == 'X') { radix = 16; at += 2; }
+    loop {
+        let d = hex_digit(text[at]);
+        if text[at] != '_' { if d < 0 || d >= (radix as i64) { break; } value = value * radix + (d as u64); }
+        at++;
+    }
+    tok.len = if value > 0x7fffffffffffffff { 1 } else { 0 };   // only a u64 holds it
+    if radix == 10 {
+        if text[at] == '.' && class_of(text[at + 1]) == 2 { float = true; at++; while class_of(text[at]) == 2 || text[at] == '_' { at++; } }
+        if (text[at] == 'e' || text[at] == 'E') && (class_of(text[at + 1]) == 2 || (text[at + 1] == '-' || text[at + 1] == '+') && class_of(text[at + 2]) == 2) {
+            float = true; at += 2; while class_of(text[at]) == 2 { at++; }
+        }
+    }
+    tok.kind = T_INT; tok.value = value as! i64;
+    if float {
+        tok.kind = T_FLOAT;
+        var digits: u8[>..] = [];
+        for c in text[start..at] { if c != '_' { digits.push(c); } }
+        let parsed, _ = parse_flt(digits);
+        tok.value = float_text::bits_of(parsed) as! i64;
+    }
+    tok.end = at; lex_at = at;
+}
+fn lex_string(start: i64, quote: u8) {
+    var at = start + 1;
+    tok.value = strings.len; tok.kind = T_STRING;
+    if quote == '"' && text[at] == '"' && text[at + 1] == '"' { lex_raw_string(at + 2); return; }
+    while text[at] != quote {
+        var c = text[at];
+        if c == 0 || c == '\n' { tok.end = at; syntax_error("unterminated literal"); return; }
+        at++;
+        if c == '\\' {
+            c = text[at]; at++;
+            if c == 'n' { c = '\n'; } else if c == 'r' { c = '\r'; } else if c == 't' { c = '\t'; } else if c == '0' { c = 0; }
+            else if c == 'x' { c = (hex_digit(text[at]) * 16 + hex_digit(text[at + 1])) as! u8; at += 2; }
+        }
+        strings.push(c);
+    }
+    tok.len = strings.len - tok.value; tok.end = at + 1; lex_at = at + 1;
+    if quote == '\'' { tok.kind = T_INT; if tok.len == 1 { tok.value = strings[tok.value]; } tok.len = 0; }
+}
+// """ ... """: the lines lose the space that the closing quotes have before them.
+fn lex_raw_string(start: i64) {
+    var at = start;
+    while text[at] != 0 && !(text[at] == '"' && text[at + 1] == '"' && text[at + 2] == '"') { at++; }
+    let end = at; var indent = 0;
+    while end - indent > start && text[end - indent - 1] == ' ' { indent++; }
+    let multi = text[start] == '\n' || text[start] == '\r';
+    let closes = end - indent > start && text[end - indent - 1] == '\n';
+    at = start;
+    if multi { while text[at] != '\n' { at++; } at++; }
+    let stop = if multi && closes && end - indent - 1 >= at { end - indent - 1 } else { end };
+    var column = 0;
+    while at < stop {
+        let c = text[at];
+        if c == '\n' { strings.push(c); column = 0; }
+        else if c == '\r' && text[at + 1] == '\n' { }
+        else { if !(multi && column < indent && c == ' ') { strings.push(c); } column++; }
+        at++;
+    }
+    for c in text[start..end] { if c == '\n' { lex_line++; } }
+    tok.len = strings.len - tok.value; tok.end = end + 3; lex_at = end + 3;
+}
+
+// From behind an opening brace to its closing one. Only bytes that can hide a
+// brace need a look.
+fn skip_body() {
+    let bytes: const u8[:] = text;
+    var at = lex_at; var depth = 1; var line = lex_line;
+    loop {
+        let c = bytes[at];
+        if c >= 'a' && c != '{' && c != '}' { at++; continue; }
+        if c == '{' { depth++; }
+        else if c == '}' { depth--; if depth == 0 { break; } }
+        else if c == '\n' { line++; }
+        else if c == 0 { break; }
+        else if c == '/' {
+            if bytes[at + 1] == '/' { while bytes[at] != '\n' && bytes[at] != 0 { at++; } continue; }
+            if bytes[at + 1] == '*' { lex_line = line; at = skip_comment(at); line = lex_line; continue; }
+        } else if c == '"' || c == '\'' {
+            if c == '"' && bytes[at + 1] == '"' && bytes[at + 2] == '"' {
+                at += 3;
+                while bytes[at] != 0 && !(bytes[at] == '"' && bytes[at + 1] == '"' && bytes[at + 2] == '"') { if bytes[at] == '\n' { line++; } at++; }
+                at += 3; continue;
+            }
+            at++;
+            while bytes[at] != c && bytes[at] != '\n' && bytes[at] != 0 { if bytes[at] == '\\' { at++; } at++; }
+        }
+        at++;
+    }
+    lex_at = at; lex_line = line; next_token();
+}

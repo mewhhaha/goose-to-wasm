@@ -1,0 +1,428 @@
+// From the syntax tree of a function to its instructions, in one pass that
+// also finds the types. Structs without arrays live in variables, one for each
+// plain field, and only go to memory where a reference needs them there.
+import ir;
+
+struct Text { start: i64, len: i64, address: i64, next: i64 }
+var texts: Text[>..] = [];
+var text_heads: i64[1024] = [-1; 1024];
+fn text_address(start: i64, len: i64) -> i64 {
+    var h: u32 = 0; for c in strings[start..start + len] { h = (h ^ c) * 16777619; }
+    let bucket = h >> 8 & 1023; var t = text_heads[bucket];
+    while t >= 0 { if same(strings[texts[t].start..texts[t].start + texts[t].len], strings[start..start + len]) { return texts[t].address; } t = texts[t].next; }
+    let address = image.len + STATIC_START; image.append(strings[start..start + len]);
+    texts.push(Text { start: start, len: len, address: address, next: text_heads[bucket] }); text_heads[bucket] = texts.len - 1;
+    return address;
+}
+
+// ---- functions to compile -----------------------------------------------------
+
+struct Instance { f: i32, bound: i32, params: i32, results: i32, next: i32, symbol: i32 = -1 }
+var instances: Instance[>..] = [];
+var in_start: bool = false;       // compiling what runs before main
+
+// A function whose text is being compiled: the one that is made, or one that is
+// expanded into it.
+struct Frame {
+    f: i32, here: i32, parent: i32, results: i32 = -1, expanded: bool,
+    out: i32, slots: i32 = -1, value: Val = Val {}, target: Val = Val {}, tail: bool = false, defers: i64 = 0, names: i32 = 0,
+}
+var frames: Frame[>..] = [];
+struct Loop { frame: i32, out: i32, again: i32, join: Join, want: i32, defers: i64, early: bool, function: bool = false }
+var loops: Loop[>..] = [];
+struct Join { type_id: i32 = -1, slots: i32 = -1, target: Val = Val {}, own: bool = false }
+struct Defer { node: i32, frame: i32 }
+var defers: Defer[>..] = [];
+var parts: i32[>..] = [];         // operations of the values with several leaves
+var multi: Val[>..] = [];         // values of calls with several results
+var open_vals: Val[>..] = [];     // while a list of values is made
+var params_at: i32 = 0;           // of the function that is made: where its results go
+var frame_top: i64 = 0;
+var frame_max: i64 = 0;
+var stack_top: i64 = 0;
+var stack_max: i64 = 0;
+var frame_op: i32 = 0;
+var stacks_op: i32 = 0;
+
+// Names that are assigned, and names whose place in memory is needed, in the
+// functions that are open: stamped with the number of the frame.
+var stamp: i32 = 0;
+var assigned: i32[>..] = [];
+var in_memory: i32[>..] = [];
+
+let V_MANY: u8 = 8;       // a: first in `multi`, offset: how many
+let ERROR: Val = Val { kind: V_VALUE, flex: true, type_id: 6, a: 0 };
+
+fn value_of(t: i32, op: i32) -> Val { return Val { kind: V_VALUE, type_id: t, a: op }; }
+fn number(v: i64) -> Val { return Val { kind: V_VALUE, flex: true, type_id: TY_I64, a: const64(v) }; }
+fn memory(t: i32, address: i32, offset: i64, alias: i32) -> Val { return Val { kind: V_MEMORY, type_id: t, a: address, alias: alias, offset: offset }; }
+fn wrong(node: i64, message: const u8[:]) -> Val { node_error(node, message); return number(0); }
+fn mismatch(node: i64, from: i32, to: i32) {
+    var s: u8[>..] = []; s.append("expected "); type_text(to, s); s.append(", got "); type_text(from, s); node_error(node, s);
+}
+
+fn frame_room(size: i64) -> i64 { let at = frame_top; frame_top += size; if frame_top > frame_max { frame_max = frame_top; } return at; }
+fn new_stack() -> i32 {
+    if filling { static_stacks++; return const64(STACKS_START + (static_stacks - 1) * STACK_STRIDE); }
+    let at = stack_top; stack_top++; if stack_top > stack_max { stack_max = stack_top; }
+    return add64(stacks_op, at * STACK_STRIDE);
+}
+
+// ---- values ----------------------------------------------------------------------
+
+fn leaf_type(t: i32, i: i64) -> i32 { return leaves[types[t].leaves + i].type_id; }
+fn leaf_alias(v: Val, i: i64) -> i32 {
+    if types[v.type_id].class == C_STRUCT { return leaves[types[v.type_id].leaves + i].alias; }
+    return v.alias + i as i32;
+}
+fn read(address: i32, offset: i64, t: i32, alias: i32) -> i32 {
+    // What never changes and is laid out already.
+    if alias == ALIAS_FIXED && is_const(address) && const_value(address) + offset < STATIC_START + image.len { return const64(image_read(const_value(address) + offset)); }
+    return load(address, offset, t, alias);
+}
+fn leaf(v: Val, i: i64) -> i32 {
+    if v.kind == V_VALUE { return v.a; }
+    if v.kind == V_LEAVES { return parts[v.a + i]; }
+    if v.kind == V_SLOTS { return get_slot(v.a + i); }
+    if v.kind == V_MEMORY {
+        let l = leaves[types[v.type_id].leaves + i];
+        return read(v.a, v.offset + l.offset, l.type_id, leaf_alias(v, i));
+    }
+    return const64(0);
+}
+fn leaf_count(t: i32) -> i64 { return types[t].leaf_count; }
+fn pair(t: i32, a: i32, b: i32) -> Val { parts.push(a); parts.push(b); return Val { kind: V_LEAVES, type_id: t, a: parts.len as i32 - 2 }; }
+// The value as it is now, whatever happens to its place later.
+fn settle(v: Val) -> Val {
+    if v.kind != V_SLOTS && v.kind != V_MEMORY || !types[v.type_id].flat { return v; }
+    let n = leaf_count(v.type_id);
+    if n == 1 && types[v.type_id].class != C_STRUCT { return value_of(v.type_id, leaf(v, 0)); }
+    let at = parts.len; for i in 0..n { parts.push(0); }
+    for i in 0..n { let l = leaf(v, i); parts[at + i] = l; }
+    return Val { kind: V_LEAVES, type_id: v.type_id, a: at as i32 };
+}
+fn address_of(v: Val) -> i32 { return add64(v.a, v.offset); }
+fn line_of(node: i64) -> i64 { return nodes[node].line; }
+let WHY_BOUNDS: i64 = 0;
+let WHY_NULL: i64 = 1;
+let WHY_DIVISION: i64 = 2;
+let WHY_POP: i64 = 3;
+let WHY_SLICE: i64 = 4;
+let WHY_FULL: i64 = 5;
+let WHY_ASSERT: i64 = 6;
+// Follows references to the place they lead to.
+fn deref(start: Val, node: i64) -> Val {
+    var v = start;
+    while types[v.type_id].class == C_REF {
+        let address = leaf(v, 0); let target = types[v.type_id].a;
+        if types[v.type_id].optional { check(lnot(unary(L_EQZ, address)), line_of(node), WHY_NULL); }
+        v = memory(target, address, 0, ALIAS_REFERENCE + plain_class(target));
+    }
+    return v;
+}
+fn scalar(v: Val, node: i64) -> i32 { let d = deref(v, node); if d.type_id == TY_VOID { node_error(node, "this has no value"); return const64(0); } return leaf(d, 0); }
+
+// ---- numbers -----------------------------------------------------------------------
+
+fn bits_of_type(t: i32) -> i64 { return plain_size(t) * 8; }
+fn normal(op: i32, t: i32) -> i32 {
+    if t == TY_U8 { return binary(I_AND, op, const32(255)); } if t == TY_U16 { return binary(I_AND, op, const32(65535)); }
+    if t == TY_I8 { return unary(I_EXTEND8, op); } if t == TY_I16 { return unary(I_EXTEND16, op); }
+    return op;
+}
+fn convert_number(op: i32, from: i32, to: i32) -> i32 {
+    if from == to { return op; }
+    let wide_from = machine(from) == W64; let wide_to = machine(to) == W64;
+    if is_float(from) {
+        if is_float(to) { return unary(if to == TY_F64 { 0xbb } else { 0xb6 }, op); }
+        // Saturating, in the order that Wasm numbers them.
+        let which = (if wide_to { 4 } else { 0 }) + (if from == TY_F64 { 2 } else { 0 }) + (if is_signed(to) { 0 } else { 1 });
+        return normal(pure(Op { code: O_TRUNCATE, kind: machine(to), a: op, imm: which }), to);
+    }
+    if is_float(to) {
+        let which = (if to == TY_F64 { 0xb7 } else { 0xb2 }) + (if wide_from { 2 } else { 0 }) + (if is_signed(from) { 0 } else { 1 });
+        return unary(which as u8, op);
+    }
+    if wide_from && wide_to { return op; }
+    if wide_to { return unary(if is_signed(from) { L_EXTENDS } else { L_EXTENDU }, op); }
+    let low = if wide_from { unary(I_WRAP, op) } else { op };
+    if bits_of_type(to) >= 32 || !wide_from && (bits_of_type(from) < bits_of_type(to) && (!is_signed(from) || is_signed(to))) { return low; }
+    return normal(low, to);
+}
+fn fits(v: i64, t: i32) -> bool {
+    if t == TY_I64 || t == TY_VARINT || is_float(t) { return true; } if t == TY_U64 { return v >= 0; }
+    let bits = bits_of_type(t);
+    if is_signed(t) { return v >= -(1 << bits - 1) && v < 1 << bits - 1; }
+    return v >= 0 && v < 1 << bits;
+}
+fn common_type(a: i32, b: i32) -> i32 {
+    if a == b { return a; }
+    if is_float(a) || is_float(b) { return if a == TY_F64 || b == TY_F64 || !is_float(a) && bits_of_type(a) > 32 || !is_float(b) && bits_of_type(b) > 32 { TY_F64 } else { TY_F32 }; }
+    let x = bits_of_type(a); let y = bits_of_type(b);
+    if is_signed(a) == is_signed(b) { return if x > y { a } else { b }; }
+    let signed_type = if is_signed(a) { a } else { b }; let other = if is_signed(a) { b } else { a };
+    if bits_of_type(signed_type) > bits_of_type(other) { return signed_type; }
+    if bits_of_type(signed_type) == 8 && bits_of_type(other) == 8 { return TY_I16; }
+    return if bits_of_type(other) >= 32 { TY_I64 } else { TY_I32 };
+}
+fn arithmetic(op: u8, t: i32, a: i32, b: i32, node: i64) -> i32 {
+    if t == TY_F32 || t == TY_F64 {
+        if op == T_MOD { return const64(0); }
+        let base = if t == TY_F32 { S_ADD } else { D_ADD };
+        return binary(base + (op - T_ADD), a, b);
+    }
+    let wide = machine(t) == W64; let base = if wide { L_ADD } else { I_ADD }; let small = bits_of_type(t) < 32;
+    if op == T_DIV || op == T_MOD {
+        let zero = if wide { L_EQZ } else { I_EQZ };
+        if !is_const(b) || const_value(b) == 0 { check(lnot(unary(zero, b)), line_of(node), WHY_DIVISION); }
+        if !is_signed(t) { return binary(base + (if op == T_DIV { 4 } else { 6 }), a, b); }
+        if op == T_DIV {
+            // Rounds toward zero, so a shift is only right above it.
+            if is_const(b) && log2_of(const_value(b)) > 0 && not_negative(a, 2) { return binary(base + 12, a, const_of(if wide { W64 } else { W32 }, log2_of(const_value(b)))); }
+            return normal(binary(base + 3, a, b), t);
+        }
+        if is_const(b) && log2_of(const_value(b)) >= 0 { return binary(base + 7, a, const_of(if wide { W64 } else { W32 }, const_value(b) - 1)); }
+        let r = binary(base + 5, a, b);
+        if not_negative(a, 2) { return r; }
+        // Never negative, whatever the signs are.
+        let sign = binary(base + 11, r, const_of(if wide { W64 } else { W32 }, 63));
+        var size = b;
+        if !not_negative(b, 2) { let s = binary(base + 11, b, const_of(if wide { W64 } else { W32 }, 63)); size = binary(base + 1, binary(base + 9, b, s), s); }
+        return binary(base, r, binary(base + 7, size, sign));
+    }
+    if op == T_SHL || op == T_SHR {
+        let count = if small { binary(I_AND, b, const32(bits_of_type(t) - 1)) } else { b };
+        if op == T_SHL { return normal(binary(base + 10, a, count), t); }
+        return binary(base + (if is_signed(t) { 11 } else { 12 }), a, count);
+    }
+    let offset: u8 = if op == T_ADD { 0 } else if op == T_SUB { 1 } else if op == T_MUL { 2 } else if op == T_AND { 7 } else if op == T_OR { 8 } else { 9 };
+    let result = binary(base + offset, a, b);
+    return if offset <= 2 { normal(result, t) } else { result };
+}
+// == != < > <= >= as numbers from 0.
+fn compare(op: u8, t: i32, a: i32, b: i32) -> i32 {
+    if is_float(t) {
+        let base = if t == TY_F32 { S_EQ } else { D_EQ };
+        return binary(base + (if op == T_EQ { 0 } else if op == T_NE { 1 } else if op == T_LT { 2 } else if op == T_GT { 3 } else if op == T_LE { 4 } else { 5 }), a, b);
+    }
+    let base = if machine(t) == W64 { L_EQ } else { I_EQ };
+    if op == T_EQ { return binary(base, a, b); } if op == T_NE { return binary(base + 1, a, b); }
+    let less = base + (if is_signed(t) { 2 } else { 3 });
+    if op == T_LT { return binary(less, a, b); } if op == T_GT { return binary(less, b, a); }
+    if op == T_LE { return lnot(binary(less, b, a)); }
+    return lnot(binary(less, a, b));
+}
+
+// ---- conversion ----------------------------------------------------------------------
+
+// How well a value fits a parameter: 0 exactly, more for worse, -1 not at all.
+fn fitness(v: Val, to: i32) -> i64 {
+    if v.type_id == to { return if v.flex { 1 } else { 0 }; }
+    let target = types[to];
+    if v.kind == V_LAMBDA || v.kind == V_FUNCTION { return 0; }
+    var t = v.type_id;
+    if target.class == C_REF {
+        if v.type_id == TY_NULL { return if target.optional { 1 } else { -1 }; }
+        if types[t].class == C_REF { t = types[t].a; }
+        if t == target.a { return 1; }
+        return -1;
+    }
+    while types[t].class == C_REF { t = types[t].a; }
+    if t == to { return 1; }
+    if is_plain(t) && is_plain(to) {
+        if t == TY_BOOL || to == TY_BOOL || t >= TY_NULL || to >= TY_NULL { return -1; }
+        if v.flex { if is_float(t) { return if is_float(to) { 2 } else { -1 }; } return if is_float(to) { 6 } else if v.kind == V_VALUE && is_const(v.a) && !fits(const_value(v.a), to) { -1 } else { 2 }; }
+        if is_float(to) { return if is_float(t) { if to == TY_F64 { 3 } else { -1 } } else { 6 }; }
+        if is_float(t) { return -1; }
+        return if common_type(t, to) == to { 3 } else { -1 };
+    }
+    if t == TY_EMPTY && is_array(to) { return 2; }
+    if is_array(to) && is_array(t) && types[t].a == target.a { return if target.class == C_SLICE { 2 } else { 4 }; }
+    return -1;
+}
+struct View { base: i32, len: i32, element: i32, alias: i32 }
+// The elements of an array of any kind.
+fn view_of(v: Val, node: i64) -> View {
+    let t = types[v.type_id]; let alias = ALIAS_ELEMENT + (if t.a >= 0 { plain_class(t.a) } else { 0 });
+    if v.type_id == TY_EMPTY { return View { const64(0), const64(0), TY_U8, ALIAS_ELEMENT + TY_U8 }; }
+    if t.class == C_SLICE { let b = leaf(v, 0); return View { b, leaf(v, 1), t.a, alias }; }
+    if v.kind != V_MEMORY { node_error(node, "this is not an array"); return View { const64(0), const64(0), TY_U8, alias }; }
+    if t.class == C_FIXED { return View { address_of(v), const64(t.count), t.a, alias }; }
+    if t.class == C_LIMITED { return View { add64(v.a, v.offset + 8), load_length(v.a, v.offset, t.fields), t.a, alias }; }
+    if t.class != C_GROW { node_error(node, "this is not an array"); }
+    return View { read(v.a, v.offset, TY_POINTER, ALIAS_FIXED), load_length(v.a, v.offset + 8, t.fields), t.a, alias };
+}
+fn set_length(v: Val, len: i32) {
+    let t = types[v.type_id];
+    if t.class == C_LIMITED { store(v.a, v.offset, TY_I64, t.fields, len); } else if t.class == C_GROW { store(v.a, v.offset + 8, TY_I64, t.fields, len); }
+}
+fn capacity_of(v: Val) -> i64 {
+    let t = types[v.type_id]; if t.class == C_LIMITED || t.class == C_FIXED { return t.count; }
+    let size = types[t.a].size; return STACK_STRIDE / (if size == 0 { 1 } else { size });
+}
+fn element(w: View, index: i32) -> Val {
+    let size = types[w.element].size;
+    if is_const(index) { return memory(w.element, w.base, const_value(index) * size, w.alias); }
+    // An index a constant away from another shares its address.
+    let o = ops[index];
+    if o.code == L_ADD && is_const(o.b) && const_value(o.b) > 0 && const_value(o.b) < 65536 {
+        return memory(w.element, binary(L_ADD, w.base, binary(L_MUL, o.a, const64(size))), const_value(o.b) * size, w.alias);
+    }
+    return memory(w.element, binary(L_ADD, w.base, binary(L_MUL, index, const64(size))), 0, w.alias);
+}
+fn copy_bytes(to: i32, from: i32, size: i32) {
+    if is_const(size) && const_value(size) == 0 { return; }
+    put_effect(Op { code: O_COPY, a: to, b: from, c: size }); forget_memory();
+}
+fn bytes_of_count(count: i32, element_type: i32) -> i32 { return binary(L_MUL, count, const64(types[element_type].size)); }
+
+recursive fn convert(v: Val, to: i32, node: i64) -> Val {
+    if v.type_id == to && !v.flex { return settle(v); }
+    let target = types[to];
+    if to == TY_VOID { return Val {}; }
+    if target.class == C_REF {
+        if v.type_id == TY_NULL { return value_of(to, const64(0)); }
+        if types[v.type_id].class == C_REF && types[v.type_id].a == target.a { return value_of(to, leaf(v, 0)); }
+        if v.type_id == target.a && v.kind == V_MEMORY { return value_of(to, address_of(v)); }
+        if types[v.type_id].class == C_REF { let d = deref(v, node); if d.type_id == target.a { return value_of(to, address_of(d)); } }
+        if v.type_id == target.a && v.kind == V_SLOTS { return wrong(node, "a reference to a variable that has no place in memory"); }
+        // A value gets a place for as long as the reference is used.
+        if fitness(v, target.a) >= 0 { let place = room_for(target.a); fill(place, v, node, true); return value_of(to, address_of(place)); }
+        mismatch(node, v.type_id, to); return value_of(to, const64(0));
+    }
+    let d = deref(v, node);
+    if d.type_id == to && !d.flex { return settle(d); }
+    if target.class == C_SLICE {
+        if d.type_id == TY_EMPTY || is_array(d.type_id) && types[d.type_id].a == target.a { let w = view_of(d, node); return pair(to, w.base, w.len); }
+    }
+    if is_plain(d.type_id) && is_plain(to) && d.type_id < TY_NULL && to < TY_NULL && (d.type_id == TY_BOOL) == (to == TY_BOOL) {
+        if d.flex && is_integer(d.type_id) && is_integer(to) && is_const(d.a) && !fits(const_value(d.a), to) { mismatch(node, d.type_id, to); }
+        else if !d.flex && common_type(d.type_id, to) != to { mismatch(node, d.type_id, to); }
+        return value_of(to, convert_number(leaf(d, 0), d.type_id, to));
+    }
+    if is_array(to) { let place = room_for(to); fill(place, d, node, true); return place; }
+    mismatch(node, v.type_id, to); return Val { kind: V_VALUE, type_id: to, a: const_of(machine(to), 0) };
+}
+
+// A new place in memory, with its growable arrays empty.
+fn room_for(t: i32) -> Val {
+    let place = memory(t, if filling { const64(static_room(types[t].size)) } else { frame_op }, if filling { 0 } else { frame_room(types[t].size) }, ALIAS_ELEMENT + plain_class(t));
+    if types[t].owner { open_arrays(place); } return place;
+}
+// Gives the arrays inside a new place their memory, empty.
+recursive fn open_arrays(place: Val) {
+    let t = types[place.type_id];
+    if t.class == C_GROW {
+        let base = new_stack(); store(place.a, place.offset, TY_POINTER, ALIAS_FIXED, base); set_length(place, const64(0));
+    } else if t.class == C_STRUCT {
+        if t.owner { for i in t.fields..t.fields + t.field_count { if types[fields[i].type_id].owner { open_arrays(memory(fields[i].type_id, place.a, place.offset + fields[i].offset, fields[i].alias)); } } }
+    } else if t.class == C_FIXED && t.owner {
+        for i in 0..t.count { open_arrays(memory(t.a, place.a, place.offset + i * types[t.a].size, 0)); }
+    }
+}
+// Writes a value to a place. `fresh`: nothing was there before.
+recursive fn fill(place: Val, start: Val, node: i64, fresh: bool) {
+    let to = place.type_id; let t = types[to];
+    if t.flat {
+        let v = convert(start, to, node);
+        if place.kind == V_SLOTS { for i in 0..leaf_count(to) { set_slot(place.a + i, leaf(v, i)); } return; }
+        for i in 0..leaf_count(to) {
+            let l = leaves[t.leaves + i]; store(place.a, place.offset + l.offset, l.type_id, leaf_alias(place, i), leaf(v, i));
+        }
+        return;
+    }
+    let v = deref(start, node);
+    if t.class == C_GROW || t.class == C_LIMITED {
+        let w = view_of(v, node);
+        if v.type_id != TY_EMPTY {
+            if w.element != t.a { mismatch(node, v.type_id, to); return; }
+            if t.class == C_LIMITED { check(lnot(binary(L_LTU, const64(t.count), w.len)), line_of(node), WHY_FULL); }
+            let mine = if t.class == C_LIMITED { add64(place.a, place.offset + 8) } else { read(place.a, place.offset, TY_POINTER, ALIAS_FIXED) };
+            copy_bytes(mine, w.base, bytes_of_count(w.len, t.a));
+        }
+        set_length(place, w.len); return;
+    }
+    if v.kind == V_LEAVES || v.kind == V_VALUE || v.type_id != to || t.owner { mismatch(node, v.type_id, to); return; }
+    copy_bytes(address_of(place), address_of(v), const64(t.size));
+}
+
+// ---- names of a function ----------------------------------------------------------------
+
+struct StampChange { memory: bool, name: i32, before: i32 }
+var stamp_log: StampChange[>..] = [];
+fn stamp_name(memory: bool, name: i32) {
+    if assigned.len < names.len { assigned.resize(names.len + 256, 0); in_memory.resize(names.len + 256, 0); }
+    let before = if memory { in_memory[name] } else { assigned[name] };
+    if before == stamp { return; }
+    stamp_log.push(StampChange { memory, name, before });
+    if memory { in_memory[name] = stamp; } else { assigned[name] = stamp; }
+}
+// Back to the names of the function around.
+fn forget_names(mark: i64) { while stamp_log.len > mark { let c = stamp_log.pop(); if c.memory { in_memory[c.name] = c.before; } else { assigned[c.name] = c.before; } } }
+inline fn has_stamp(list: const i32[>..]&, name: i32, mark: i32) -> bool { return name < list.len && list[name] == mark; }
+// Whether calls of the function become a copy of its body. Only its own text
+// decides that, so small functions cost the same wherever they are used.
+let EXPAND_BELOW: i32 = 170;
+fn expands(f: i64) -> bool {
+    if fns[f].body < 0 && (fns[f].flags & FN_EXTERN) == 0 { parse_body(f); }
+    let g: const Fn& = fns[f];
+    return (g.flags & FN_EXTERN) == 0 && (g.flags & FN_RECURSIVE) == 0 && g.body >= 0 && ((g.flags & (FN_INLINE | FN_VALUE | FN_LEAVES)) != 0 || g.body_len < EXPAND_BELOW || g.block_param >= 0 || is_open(g.params));
+}
+// Parameters without a type can be blocks and functions.
+fn is_open(first: i64) -> bool { var p = first; while p >= 0 { if nodes[p].a < 0 || nodes[nodes[p].a].kind == N_TFN { return true; } p = nodes[p].next; } return false; }
+// Which parameters need their argument in memory, one bit each.
+recursive fn memory_params(f: i64) -> i32 {
+    if fns[f].memory_params >= 0 { return fns[f].memory_params; }
+    fns[f].memory_params = 0; let one: i32 = 1; var bits: i32 = 0; var p = fns[f].params; var i: i32 = 0;
+    let copied = expands(f);
+    while p >= 0 {
+        if nodes[p].a >= 0 && nodes[nodes[p].a].kind == N_TREF {
+            var needs = !copied || (nodes[nodes[p].a].flags & F_OPTIONAL) != 0 || (nodes[p].flags & F_VAR) != 0;
+            var e: i64 = fns[f].first_event;
+            while !needs && e < fns[f].last_event { let v = events[e]; if v.name == nodes[p].name && needs_memory(v) { needs = true; } e++; }
+            if needs { bits |= one << i; }
+        }
+        i++; p = nodes[p].next;
+    }
+    fns[f].memory_params = bits; return bits;
+}
+recursive fn needs_memory(e: Event) -> bool {
+    if e.callee == E_ADDRESS { return true; }
+    if e.callee < 0 || e.position > 30 { return false; }
+    var f = find_functions(e.callee);
+    while f >= 0 { if (memory_params(f) >> e.position & 1) != 0 { return true; } f = fns[f].next; }
+    return false;
+}
+fn note_names(f: i64) -> i32 {
+    stamp++;
+    for i in fns[f].first_event as i64..fns[f].last_event {
+        let e = events[i];
+        if e.callee == E_ASSIGN || e.callee >= 0 { stamp_name(false, e.name); }
+        if needs_memory(e) { stamp_name(true, e.name); stamp_name(false, e.name); }
+    }
+    return stamp;
+}
+// Makes a variable. Its value stays an operation when nothing changes it.
+fn declare(name: i32, v: Val, mutable: bool, node: i64) {
+    let mark = frames[frame].names; let t = v.type_id;
+    if name == W_UNDERSCORE { return; }
+    if v.kind == V_LAMBDA || v.kind == V_FUNCTION || v.kind == V_TYPE || !types[t].flat { declare_var(name, v, mutable); return; }
+    if has_stamp(in_memory, name, mark) && types[t].class != C_REF {
+        let place = room_for(t); fill(place, v, node, true); declare_var(name, place, mutable); return;
+    }
+    if !mutable || !has_stamp(assigned, name, mark) { declare_var(name, settle(v), mutable); return; }
+    let first = slots.len; for i in 0..leaf_count(t) { new_slot(leaf_type(t, i)); }
+    let place = Val { kind: V_SLOTS, type_id: t, a: first as i32 };
+    fill(place, v, node, true); declare_var(name, place, mutable);
+}
+// Forgets the variables that a stretch of text can change.
+recursive fn forget_changed(range: i64) {
+    for i in range >> 32..range & 0xffffffff {
+        let e = events[i];
+        if e.name < 0 { continue; }
+        let v = find_var(e.name); if v < 0 { continue; }
+        let held = vars[v].val;
+        if held.kind == V_SLOTS { for k in 0..leaf_count(held.type_id) { if slots[held.a + k].now >= 0 { forget_slot(held.a + k); } } }
+        if held.kind == V_LAMBDA { let outer = frame; frame = held.offset as i32; forget_changed(nodes[held.a].value); frame = outer; }
+    }
+}

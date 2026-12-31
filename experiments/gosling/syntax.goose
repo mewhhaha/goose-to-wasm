@@ -1,0 +1,720 @@
+// The syntax tree and its parser. Top-level declarations are read once. The
+// body of a function is only skipped, unless it is short or generic, and is
+// read again when the function is compiled.
+import lexer;
+
+let N_INT: u8 = 0;       // value; F_WIDE: only a u64 holds it
+let N_FLOAT: u8 = 1;     // value: the bits
+let N_STRING: u8 = 2;    // value: start in `strings`, b: length
+let N_BOOL: u8 = 3;
+let N_NULL: u8 = 4;
+let N_NAME: u8 = 5;      // name; a: type arguments
+let N_UNARY: u8 = 6;     // op a
+let N_BINARY: u8 = 7;    // a op b
+let N_CALL: u8 = 8;      // a: callee, b: arguments, c: block
+let N_MEMBER: u8 = 9;    // a.name; b: type arguments
+let N_INDEX: u8 = 10;    // a[b]
+let N_SLICE: u8 = 11;    // a[b..c]; F_FROM_END, F_TO_END: ^ before b, c
+let N_CAST: u8 = 12;     // a as b; F_BANG
+let N_ARRAY: u8 = 13;    // b: elements; c: how often; a: capacity
+let N_RECORD: u8 = 14;   // a: type, b: N_FIELD list; F_REST: ends in ..
+let N_FIELD: u8 = 15;    // name: a
+let N_IF: u8 = 16;       // if a b else c; op 1: guard
+let N_BLOCK: u8 = 17;    // b: statements; F_TAIL: the last one is the value; F_EARLY: `block`
+let N_WHILE: u8 = 18;    // while a b; value: events
+let N_LOOP: u8 = 19;     // loop b; value: events
+let N_FOR: u8 = 20;      // for name, second (value) in a..c b; F_REF; d: events
+let N_MATCH: u8 = 21;    // match a { b }
+let N_ARM: u8 = 22;      // a: patterns, b: body, name: payload; F_REF; no patterns: _
+let N_RANGE: u8 = 23;    // a..b in a pattern
+let N_RETURN: u8 = 24;   // return b from name
+let N_BREAK: u8 = 25;    // break a
+let N_CONTINUE: u8 = 26;
+let N_VAR: u8 = 27;      // name, or b: names; c: type, a: value; F_VAR, F_REF (.=)
+let N_ASSIGN: u8 = 28;   // a op= b
+let N_MULTI: u8 = 29;    // targets b = a
+let N_DEFER: u8 = 30;    // b
+let N_LAMBDA: u8 = 31;   // b: N_PARAM list, a: body; value: events; op 1: a local function, c: results
+let N_PARAM: u8 = 32;    // name: a = b; F_VAR
+let N_CONSTIF: u8 = 33;  // like N_IF
+let N_LOCALFN: u8 = 34;  // value: function
+// Types.
+let N_TPRIM: u8 = 40;    // op: keyword
+let N_TNAME: u8 = 41;    // name<b>; a: the enum of a variant
+let N_TARRAY: u8 = 42;   // a[...]; op: mode, b: size
+let N_TREF: u8 = 43;     // a&, a?
+let N_TFN: u8 = 44;
+
+let A_FIXED: u8 = 0;     // T[4]
+let A_VAR: u8 = 1;       // T[]
+let A_LIMITED: u8 = 2;   // T[..4]
+let A_GROW: u8 = 3;      // T[>..]
+let A_STACK: u8 = 4;     // T[>..<]
+let A_SLICE: u8 = 5;     // T[:]
+
+let F_VAR: u16 = 1;
+let F_CONST: u16 = 2;
+let F_REF: u16 = 4;
+let F_OPTIONAL: u16 = 8;
+let F_BANG: u16 = 16;
+let F_REST: u16 = 16;
+let F_WIDE: u16 = 16;
+let F_TAIL: u16 = 32;
+let F_EARLY: u16 = 64;
+let F_FROM_END: u16 = 128;
+let F_TO_END: u16 = 256;
+let F_PADDING: u16 = 512;
+
+struct Node {
+    kind: u8, op: u8 = 0, flags: u16 = 0, line: i32 = 0,
+    a: i32 = -1, b: i32 = -1, c: i32 = -1, d: i32 = -1,
+    next: i32 = -1, name: i32 = -1, at: i32 = 0, value: i64 = 0,
+}
+var nodes: Node[>..] = [];
+
+// Places in a body that can change a local variable, in the order of the text:
+// an assignment, `&name`, a name passed to a call, and calls, since a block
+// can assign too. A loop knows its range of them, so its start can forget what
+// was known. An argument says which one it is of which function.
+struct Event { name: i32, callee: i32 = -1, position: i32 = 0 }
+var events: Event[>..] = [];
+let E_ASSIGN: i32 = -1;
+let E_ADDRESS: i32 = -2;
+let E_CALL: i32 = -3;
+
+let FN_INLINE: i32 = 1;
+let FN_EXTERN: i32 = 2;
+let FN_EXPORT: i32 = 4;
+let FN_RECURSIVE: i32 = 8;
+let FN_LIBRARY: i32 = 16;
+let FN_GENERIC: i32 = 32;     // has type parameters or parameters without a type
+let FN_BLOCKS: i32 = 64;      // is used with blocks, so it is always expanded
+let FN_PARSED: i32 = 128;
+let FN_LEAVES: i32 = 512;    // has `return from` another function
+let FN_VALUE: i32 = 256;      // returns a value without saying so
+struct Fn {
+    name: i32, space: i32, flags: i32, line: i32,
+    params: i32 = -1, param_count: i32 = 0, required: i32 = 0, results: i32 = -1, generics: i32 = -1,
+    body: i32 = -1, body_at: i32 = 0, body_len: i32 = 0, body_line: i32 = 0,
+    first_event: i32 = 0, last_event: i32 = 0,
+    next: i32 = -1, symbol: i32 = -1, signature: i32 = -1, memory_params: i32 = -1,
+    block_param: i32 = -1,           // which type parameter stands for a block or function
+}
+var fns: Fn[>..] = [];
+
+let G_VAR: u8 = 0;
+let G_CONST: u8 = 1;
+let G_STRUCT: u8 = 2;
+let G_ENUM: u8 = 3;
+let G_ALIAS: u8 = 4;
+let G_SPACE: u8 = 5;
+struct Global {
+    kind: u8, state: u8 = 0, root: bool = false, flags: u16 = 0, name: i32, space: i32, line: i32, at: i32 = 0,
+    type_node: i32 = -1, value: i32 = -1,    // of a variable
+    first: i32 = -1, generics: i32 = -1,     // fields or variants
+    resolved: i32 = -1, address: i64 = 0,    // once resolved
+    constant: i32 = -1, instances: i32 = -1,
+}
+var globals: Global[>..] = [];
+
+struct Import { start: i64, len: i64, from: i64 }
+var imports: Import[>..] = [];
+
+var space: i32 = -1;            // the namespace of the text being read
+var no_record: bool = false;    // `x {` does not start a record: the head of a loop or if
+var at_statement: bool = false;
+var returns_value: bool = false;
+var returns_from: bool = false;
+var ended: bool = false;        // the statement ended with a block
+
+fn add(kind: u8) -> i64 { nodes.push(Node { kind: kind, line: tok.line, at: tok.start as i32 }); return nodes.len - 1; }
+inline fn is(kind: u8) -> bool { return tok.kind == kind; }
+inline fn accept(kind: u8) -> bool { if tok.kind != kind { return false; } next_token(); return true; }
+fn expect(kind: u8, message: const u8[:]) { if tok.kind != kind { syntax_error(message); return; } next_token(); }
+inline fn is_word(word: i64) -> bool { return tok.kind == T_NAME && tok.value == word; }
+fn expect_name() -> i32 {
+    if tok.kind != T_NAME { syntax_error("expected a name"); return 0; }
+    let id = tok.value as i32; next_token(); return id;
+}
+fn link(first: i32&, last: i32&, node: i64) {
+    if first < 0 { first = node as i32; } else { nodes[last].next = node as i32; }
+    last = node as i32;
+}
+fn qualify(outer: i64, name: i64) -> i32 {
+    if outer < 0 { return name as i32; }
+    var s: u8[>..] = []; s.append(name_text(outer)); s.append("::"); s.append(name_text(name));
+    return intern(s) as i32;
+}
+struct Reading { at: i64, line: i32, token: Token, nodes: i64, events: i64 }
+fn mark() -> Reading { return Reading { at: lex_at, line: lex_line, token: tok, nodes: nodes.len, events: events.len }; }
+fn rewind(m: Reading) { lex_at = m.at; lex_line = m.line; tok = m.token; nodes.resize(m.nodes); events.resize(m.events); }
+
+// name or space::name
+fn parse_path() -> i32 {
+    accept(T_SCOPE);
+    let name = expect_name();
+    if is(T_SCOPE) { next_token(); return qualify(name, expect_name()); }
+    return name;
+}
+fn close_angle() {
+    if tok.kind == T_SHR { tok.kind = T_GT; return; }
+    expect(T_GT, "expected >");
+}
+
+recursive fn parse_type() -> i64 {
+    var flags: u16 = 0;
+    if is_word(W_LINEAR) { next_token(); }
+    if accept(K_CONST) { flags = F_CONST; }
+    var id: i64 = -1;
+    if accept(T_LPAREN) { id = parse_type(); expect(T_RPAREN, "expected )"); }
+    else if tok.kind >= K_BOOL && tok.kind <= K_F64 {
+        id = add(N_TPRIM); nodes[id].op = tok.kind; next_token();
+        if is(K_IN) || is_word(W_UPTO) { next_token(); parse_path(); while accept(T_DOT) { expect_name(); } }
+    } else if accept(K_FN) {
+        id = add(N_TFN);
+        if accept(T_LPAREN) { while !is(T_RPAREN) && !is(T_EOF) { parse_type(); if !accept(T_COMMA) { break; } } expect(T_RPAREN, "expected )"); }
+        if accept(T_ARROW) { parse_type(); }
+    } else {
+        id = add(N_TNAME); let name = parse_path(); nodes[id].name = name;
+        if accept(T_LT) { let arguments = parse_type_list(); nodes[id].b = arguments; close_angle(); }
+    }
+    loop {
+        if is(T_LBRACK) {
+            let array = add(N_TARRAY); next_token(); var mode = A_FIXED;
+            if accept(T_COLON) { mode = A_SLICE; nodes[array].flags = flags; flags = 0; }
+            else if is(T_RBRACK) { mode = A_VAR; }
+            else if accept(T_GT) { expect(T_DOTDOT, "expected .."); mode = A_GROW; if accept(T_LT) { mode = A_STACK; } }
+            else if accept(T_DOTDOT) { mode = A_LIMITED; if !is(T_RBRACK) { let size = parse_inner(false); nodes[array].b = size; } }
+            else if tok.kind >= K_BOOL && tok.kind <= K_F64 { mode = A_VAR; next_token(); }
+            else { let size = parse_inner(false); nodes[array].b = size; }
+            nodes[array].a = id as i32; nodes[array].op = mode;
+            expect(T_RBRACK, "expected ]"); id = array;
+        } else if is(T_AND) || is(T_QUESTION) {
+            if is(T_QUESTION) && nodes[id].kind == N_TREF { nodes[id].flags |= F_OPTIONAL; next_token(); continue; }
+            let reference = add(N_TREF); nodes[reference].a = id as i32;
+            nodes[reference].flags = flags | (if is(T_QUESTION) { F_OPTIONAL } else { 0 }); flags = 0;
+            next_token(); id = reference;
+        } else if is(T_DOTDOT) && nodes[id].kind == N_TNAME { next_token(); }
+        else if is(T_DOT) && nodes[id].kind == N_TNAME {
+            let variant = add(N_TNAME); next_token(); let name = expect_name();
+            nodes[variant].name = name; nodes[variant].a = id as i32; id = variant;
+        } else { break; }
+    }
+    nodes[id].flags |= flags;
+    return id;
+}
+recursive fn parse_type_list() -> i32 {
+    var first: i32 = -1; var last: i32 = -1;
+    while !is(T_GT) && !is(T_SHR) && !is(T_EOF) { link(first, last, parse_type()); if !accept(T_COMMA) { break; } }
+    return first;
+}
+// After a name: `<` types `>` counts as type arguments only before ( { or a dot.
+recursive fn parse_type_arguments(call_only: bool) -> i32 {
+    // Most comparisons end here, without a second reading.
+    let c = text[lex_at];
+    if c == ' ' || c == '=' || c >= '0' && c <= '9' || c == '-' { return -1; }
+    let m = mark(); let outer = tentative; let before = failed;
+    tentative = true; failed = false;
+    next_token();
+    let first = parse_type_list();
+    if !failed { close_angle(); }
+    let good = first >= 0 && !failed && (is(T_LPAREN) || !call_only && (is(T_LCURLY) && !no_record || is(T_DOT)));
+    tentative = outer; failed = before;
+    if !good { rewind(m); return -1; }
+    return first;
+}
+
+fn precedence(kind: u8) -> i64 {
+    if kind < T_ANDAND || kind > T_SHR { return 0; }
+    if kind >= T_ADD {
+        if kind == T_ADD || kind == T_SUB { return 9; }
+        if kind <= T_MOD { return 10; }
+        if kind == T_AND { return 7; } if kind == T_XOR { return 6; } if kind == T_OR { return 5; }
+        return 8;
+    }
+    if kind == T_ANDAND { return 2; } if kind == T_OROR { return 1; }
+    if kind == T_EQ || kind == T_NE || kind == T_SAME || kind == T_NSAME { return 3; }
+    return 4;
+}
+// An expression inside another construct.
+recursive fn parse_inner(restricted: bool) -> i32 {
+    let a = no_record; let b = at_statement; let c = ended;
+    no_record = restricted; at_statement = false; ended = false;
+    let id = parse_expression(0);
+    no_record = a; at_statement = b; ended = c;
+    return id as i32;
+}
+recursive fn parse_expression(minimum: i64) -> i64 {
+    if minimum == 0 && (is(T_LCURLY) || tok.kind >= K_IF && tok.kind <= K_CONTINUE) { return parse_control(); }
+    var left: i64 = -1;
+    if is(T_SUB) || is(T_NOT) || is(T_INV) || is(T_AND) {
+        left = add(N_UNARY); let op = tok.kind; next_token();
+        let outer = at_statement; at_statement = false;
+        let operand = parse_expression(20);
+        at_statement = outer;
+        nodes[left].op = op; nodes[left].a = operand as i32;
+        if op == T_AND { note(operand, E_ADDRESS, 0); }
+    } else { left = parse_postfix(parse_primary()); }
+    loop {
+        if ended { return left; }
+        if is(K_AS) { left = parse_cast(left); continue; }
+        let p = precedence(tok.kind);
+        if p == 0 || p < minimum { return left; }
+        let id = add(N_BINARY); nodes[id].op = tok.kind; next_token();
+        let outer = at_statement; at_statement = false;
+        let right = parse_expression(p + 1);
+        at_statement = outer; ended = false;
+        nodes[id].a = left as i32; nodes[id].b = right as i32; left = id;
+    }
+}
+recursive fn parse_cast(value: i64) -> i64 {
+    let id = add(N_CAST); next_token();
+    if accept(T_NOT) { nodes[id].flags = F_BANG; }
+    let type_node = add(N_TPRIM);
+    if tok.kind >= K_BOOL && tok.kind <= K_F64 {
+        nodes[type_node].op = tok.kind; next_token(); nodes[id].b = type_node as i32;
+        if is(K_IN) || is_word(W_UPTO) { next_token(); parse_path(); while accept(T_DOT) { expect_name(); } }
+    }
+    else { let written = parse_type(); nodes[id].b = written as i32; }
+    nodes[id].a = value as i32;
+    return id;
+}
+// Records that a local variable may change here: the first name of a path.
+fn note(node: i64, what: i32, position: i64) {
+    var id = node;
+    while nodes[id].kind == N_MEMBER || nodes[id].kind == N_INDEX || nodes[id].kind == N_SLICE { id = nodes[id].a; }
+    if nodes[id].kind != N_NAME { return; }
+    events.push(Event { name: nodes[id].name, callee: what, position: position as i32 });
+}
+recursive fn parse_postfix(start: i64) -> i64 {
+    var left = start;
+    loop {
+        if ended { return left; }
+        if is(T_LPAREN) { left = parse_call(left); }
+        else if is(T_DOT) {
+            let id = add(N_MEMBER); next_token();
+            let name = expect_name(); nodes[id].name = name; nodes[id].a = left as i32;
+            if is(T_LT) { let arguments = parse_type_arguments(true); nodes[id].b = arguments; }
+            left = id;
+            if is(T_LCURLY) && !no_record && nodes[nodes[id].a].kind == N_NAME {
+                nodes[id].kind = N_TNAME; nodes[id].b = -1; nodes[nodes[id].a].kind = N_TNAME; nodes[nodes[id].a].b = nodes[nodes[id].a].a; nodes[nodes[id].a].a = -1;
+                left = parse_record(id);
+            }
+        } else if is(T_LBRACK) {
+            var id = add(N_INDEX); next_token(); var low: i32 = -1; var high: i32 = -1; var flags: u16 = 0;
+            if !is(T_DOTDOT) { if accept(T_XOR) { flags |= F_FROM_END; } low = parse_inner(false); }
+            if accept(T_DOTDOT) {
+                nodes[id].kind = N_SLICE;
+                if !is(T_RBRACK) { if accept(T_XOR) { flags |= F_TO_END; } high = parse_inner(false); }
+            }
+            nodes[id].a = left as i32; nodes[id].b = low; nodes[id].c = high; nodes[id].flags = flags;
+            expect(T_RBRACK, "expected ]"); left = id;
+        } else if is(K_AS) { left = parse_cast(left); }
+        else { return left; }
+    }
+}
+recursive fn parse_call(callee: i64) -> i64 {
+    let id = add(N_CALL); nodes[id].line = nodes[callee].line; next_token();
+    nodes[id].a = callee as i32;
+    var first: i32 = -1; var last: i32 = -1; var position = 0; var name: i32 = nodes[callee].name;
+    if nodes[callee].kind == N_MEMBER { note(nodes[callee].a, name, 0); position = 1; }
+    while !is(T_RPAREN) && !is(T_EOF) {
+        let argument = parse_inner(false); link(first, last, argument);
+        note(argument, name, position); position++;
+        if !accept(T_COMMA) { break; }
+    }
+    nodes[id].b = first;
+    if !is(T_RPAREN) { syntax_error("expected )"); return id; }
+    next_token();
+    if is(T_LCURLY) && !no_record { let lambda = parse_lambda(); nodes[id].c = lambda as i32; if at_statement { ended = true; } }
+    if nodes[callee].kind == N_NAME { events.push(Event { name: name, callee: E_CALL }); }
+    return id;
+}
+recursive fn parse_lambda() -> i64 {
+    let id = add(N_LAMBDA); let first_event = events.len; next_token();
+    var params: i32 = -1;
+    if is(T_NAME) || is(K_VAR) {
+        let m = mark(); let outer = tentative; let before = failed; tentative = true; failed = false;
+        params = parse_params(T_FATARROW);
+        let good = !failed && is(T_FATARROW);
+        tentative = outer; failed = before;
+        if good { next_token(); nodes[id].flags = F_VAR; } else { rewind(m); params = -1; }
+    }
+    let body = parse_block_rest();
+    nodes[id].a = body as i32; nodes[id].b = params; nodes[id].value = first_event << 32 | events.len;
+    return id;
+}
+recursive fn parse_params(closing: u8) -> i32 {
+    var first: i32 = -1; var last: i32 = -1;
+    while !is(closing) && !is(T_EOF) {
+        let mutable = accept(K_VAR);
+        let id = add(N_PARAM); let name = expect_name(); nodes[id].name = name;
+        if mutable { nodes[id].flags = F_VAR; }
+        if accept(T_COLON) { let written = parse_type(); nodes[id].a = written as i32; }
+        if closing == T_RPAREN && accept(T_ASSIGN) { let value = parse_inner(false); nodes[id].b = value; }
+        link(first, last, id);
+        if !accept(T_COMMA) { break; }
+    }
+    return first;
+}
+recursive fn parse_record(type_node: i64) -> i64 {
+    let id = add(N_RECORD); next_token();
+    var first: i32 = -1; var last: i32 = -1;
+    while !is(T_RCURLY) && !is(T_EOF) {
+        if accept(T_DOTDOT) { nodes[id].flags |= F_REST; break; }
+        let field = add(N_FIELD);
+        if is(T_NAME) && next_is_colon() { let name = expect_name(); nodes[field].name = name; next_token(); }
+        let value = parse_inner(false); nodes[field].a = value;
+        link(first, last, field);
+        if !accept(T_COMMA) { break; }
+    }
+    expect(T_RCURLY, "expected }");
+    nodes[id].a = type_node as i32; nodes[id].b = first;
+    return id;
+}
+// `from` is only a word of the language when a name follows it.
+fn from_target() -> bool { var at = lex_at; while text[at] == ' ' { at++; } return class_of(text[at]) == 1 && lex_at != at; }
+fn next_is_colon() -> bool {
+    var at = lex_at;
+    while text[at] == ' ' || text[at] == '\n' || text[at] == '\r' || text[at] == '\t' { at++; }
+    return text[at] == ':' && text[at + 1] != ':';
+}
+recursive fn parse_primary() -> i64 {
+    let kind = tok.kind;
+    if kind == T_NAME || kind == T_SCOPE {
+        let id = add(N_NAME); let name = parse_path(); nodes[id].name = name;
+        if is(T_LT) { let arguments = parse_type_arguments(false); nodes[id].a = arguments; }
+        if is(T_LCURLY) && !no_record { nodes[id].kind = N_TNAME; nodes[id].b = nodes[id].a; nodes[id].a = -1; return parse_record(id); }
+        return id;
+    }
+    if kind == T_INT || kind == T_FLOAT || kind == T_STRING {
+        let id = add(if kind == T_INT { N_INT } else if kind == T_FLOAT { N_FLOAT } else { N_STRING });
+        nodes[id].value = tok.value;
+        if kind == T_STRING { nodes[id].b = tok.len as i32; } else if tok.len != 0 { nodes[id].flags = F_WIDE; }
+        next_token(); return id;
+    }
+    if kind == K_TRUE || kind == K_FALSE || kind == K_NULL || kind == K_SELF {
+        let id = add(if kind == K_NULL { N_NULL } else if kind == K_SELF { N_NAME } else { N_BOOL });
+        nodes[id].value = if kind == K_TRUE { 1 } else { 0 };
+        next_token(); return id;
+    }
+    if accept(T_LPAREN) { let id = parse_inner(false); expect(T_RPAREN, "expected )"); return id; }
+    if is(T_LBRACK) {
+        let id = add(N_ARRAY); next_token();
+        if accept(T_DOTDOT) { let capacity = parse_inner(false); nodes[id].a = capacity; }
+        else {
+            var first: i32 = -1; var last: i32 = -1;
+            while !is(T_RBRACK) && !is(T_EOF) {
+                link(first, last, parse_inner(false));
+                if accept(T_SEMI) { let count = parse_inner(false); nodes[id].c = count; break; }
+                if !accept(T_COMMA) { break; }
+            }
+            nodes[id].b = first;
+        }
+        expect(T_RBRACK, "expected ]"); return id;
+    }
+    syntax_error("expected an expression");
+    return add(N_NULL);
+}
+recursive fn parse_control() -> i64 {
+    let kind = tok.kind; let id = add(N_BLOCK);
+    if kind == T_LCURLY || kind == K_BLOCK {
+        if kind == K_BLOCK { next_token(); }
+        let body = parse_block(); if kind == K_BLOCK { nodes[body].flags |= F_EARLY; }
+        if at_statement { ended = true; } return body;
+    }
+    next_token();
+    if kind == K_IF {
+        let condition = parse_inner(true); let yes = parse_block(); var no: i64 = -1;
+        if accept(K_ELSE) { if is(K_IF) { let outer = at_statement; at_statement = false; no = parse_control(); at_statement = outer; } else { no = parse_block(); } }
+        nodes[id].kind = N_IF; nodes[id].a = condition; nodes[id].b = yes as i32; nodes[id].c = no as i32;
+    } else if kind == K_WHILE || kind == K_LOOP || kind == K_FOR {
+        let first = events.len; nodes[id].kind = if kind == K_WHILE { N_WHILE } else if kind == K_LOOP { N_LOOP } else { N_FOR };
+        if kind == K_WHILE { let condition = parse_inner(true); nodes[id].a = condition; }
+        if kind == K_FOR {
+            if accept(T_AND) { nodes[id].flags = F_REF; }
+            let name = expect_name(); nodes[id].name = name;
+            if accept(T_COLON) { let written = parse_type(); nodes[id].d = written as i32; }
+            nodes[id].op = 0;
+            var second: i32 = -1; if accept(T_COMMA) { second = expect_name(); if accept(T_COLON) { parse_type(); } }
+            expect(K_IN, "expected in");
+            let from = parse_inner(true); nodes[id].a = from;
+            if accept(T_DOTDOT) { let to = parse_inner(true); nodes[id].c = to; }
+            // Both names, so that a range has none: the second one, plus one, above the events.
+            nodes[id].at = second;
+        }
+        let body = parse_block(); nodes[id].b = body as i32;
+        nodes[id].value = first << 32 | events.len;
+    } else if kind == K_MATCH {
+        nodes[id].kind = N_MATCH; let value = parse_inner(true); nodes[id].a = value;
+        expect(T_LCURLY, "expected {"); let arms = parse_arms(); nodes[id].b = arms;
+    } else if kind == K_RETURN {
+        nodes[id].kind = N_RETURN; var first: i32 = -1; var last: i32 = -1; if !is(T_SEMI) { returns_value = true; }
+        while !is(T_SEMI) && !is(T_RCURLY) && !is(T_EOF) && !(is_word(W_FROM) && from_target()) { link(first, last, parse_inner(no_record)); if !accept(T_COMMA) { break; } }
+        nodes[id].b = first;
+        if is_word(W_FROM) { returns_from = true; next_token(); let target = parse_path(); nodes[id].name = target; }
+        return id;
+    } else if kind == K_BREAK {
+        nodes[id].kind = N_BREAK;
+        if !is(T_SEMI) && !is(T_RCURLY) && !is(T_EOF) { let value = parse_inner(no_record); nodes[id].a = value; }
+        return id;
+    } else if kind == K_CONTINUE { nodes[id].kind = N_CONTINUE; return id; }
+    else { syntax_error("unexpected word"); }
+    if at_statement { ended = true; }
+    return id;
+}
+recursive fn parse_arms() -> i32 {
+    var first: i32 = -1; var last: i32 = -1;
+    while !is(T_RCURLY) && !is(T_EOF) {
+        let arm = add(N_ARM); link(first, last, arm);
+        if is_word(W_UNDERSCORE) { next_token(); }
+        else {
+            var pattern: i32 = -1; var end: i32 = -1;
+            loop {
+                var item = parse_pattern();
+                if accept(T_DOTDOT) { let range = add(N_RANGE); let high = parse_pattern(); nodes[range].a = item as i32; nodes[range].b = high as i32; item = range; }
+                link(pattern, end, item);
+                if is(T_AND) || is(T_NAME) { if accept(T_AND) { nodes[arm].flags = F_REF; } let name = expect_name(); nodes[arm].name = name; break; }
+                if !accept(T_COMMA) { break; }
+            }
+            nodes[arm].a = pattern;
+        }
+        expect(T_FATARROW, "expected =>");
+        let body = parse_inner(false); nodes[arm].b = body;
+        if !accept(T_COMMA) { break; }
+    }
+    expect(T_RCURLY, "expected }");
+    return first;
+}
+recursive fn parse_pattern() -> i64 {
+    if is(T_SUB) { let id = add(N_UNARY); next_token(); nodes[id].op = T_SUB; let value = parse_primary(); nodes[id].a = value as i32; return id; }
+    if is(T_INT) { return parse_primary(); }
+    let id = add(N_NAME); let name = parse_path(); nodes[id].name = name; return id;
+}
+recursive fn parse_block() -> i64 { expect(T_LCURLY, "expected {"); return parse_block_rest(); }
+recursive fn parse_block_rest() -> i64 {
+    let id = add(N_BLOCK);
+    let a = no_record; let b = at_statement; let c = ended;
+    no_record = false; at_statement = false; ended = false;
+    var first: i32 = -1; var last: i32 = -1;
+    while !is(T_RCURLY) && !is(T_EOF) {
+        if is(K_GUARD) {
+            // The rest of the block is what the condition guards.
+            let split = add(N_IF); nodes[split].op = 1; next_token();
+            let condition = parse_inner(true); var no: i64 = -1;
+            if accept(K_ELSE) { no = parse_block(); accept(T_SEMI); } else { expect(T_SEMI, "expected ;"); }
+            let rest = parse_block_rest();
+            nodes[split].a = condition; nodes[split].b = rest as i32; nodes[split].c = no as i32;
+            if (nodes[rest].flags & F_TAIL) != 0 { nodes[id].flags |= F_TAIL; }
+            link(first, last, split); nodes[id].b = first;
+            no_record = a; at_statement = b; ended = c; return id;
+        }
+        let statement = parse_statement();
+        link(first, last, statement);
+        if nodes[statement].kind < N_VAR || nodes[statement].kind == N_CONSTIF {
+            if is(T_RCURLY) { nodes[id].flags |= F_TAIL; } else if !ended { expect(T_SEMI, "expected ;"); } else if accept(T_SEMI) { }
+        }
+        ended = false;
+    }
+    nodes[id].b = first;
+    if !is(T_RCURLY) { syntax_error("expected }"); } else { next_token(); }
+    no_record = a; at_statement = b; ended = c;
+    return id;
+}
+recursive fn parse_statement() -> i64 {
+    if is(K_LET) || is(K_VAR) || is(K_CONST) {
+        if is(K_CONST) && text[tok.end + 1] == 'i' && text[tok.end + 2] == 'f' && text[tok.end + 3] == ' ' {
+            next_token(); let id = parse_const_if(); ended = true; return id;
+        }
+        let id = parse_variable(); expect(T_SEMI, "expected ;"); return id;
+    }
+    if is(K_DEFER) {
+        let id = add(N_DEFER); next_token(); var body: i64 = -1;
+        if is(T_LCURLY) { body = parse_block(); accept(T_SEMI); }
+        else { body = add(N_BLOCK); let inner = parse_statement(); nodes[body].b = inner as i32; if !accept(T_SEMI) && !ended && nodes[inner].kind < N_VAR { syntax_error("expected ;"); } }
+        nodes[id].b = body as i32; return id;
+    }
+    if is(K_FN) || is(K_RECURSIVE) || is_word(W_INLINE) && text[lex_at + 1] == 'f' && text[lex_at + 2] == 'n' {
+        let id = add(N_LOCALFN); let f = parse_function(0); let lambda = add(N_LAMBDA);
+        // A block that its own `return` leaves.
+        nodes[lambda].a = fns[f].body; nodes[lambda].b = fns[f].params; nodes[lambda].c = fns[f].results; nodes[lambda].op = 1; nodes[lambda].flags = F_VAR;
+        nodes[lambda].value = (fns[f].first_event as i64) << 32 | fns[f].last_event;
+        nodes[id].a = lambda as i32; nodes[id].name = fns[f].name; return id;
+    }
+    at_statement = true; ended = false;
+    let left = parse_expression(0);
+    at_statement = false;
+    if ended { return left; }
+    if tok.kind >= T_ASSIGN && tok.kind < KW || is(T_BIND) || is(T_INC) || is(T_DEC) {
+        let id = add(N_ASSIGN); let op = tok.kind; next_token(); var value: i64 = -1;
+        if op == T_INC || op == T_DEC {
+            value = add(N_INT); nodes[value].value = 1; nodes[id].op = if op == T_INC { T_ADD } else { T_SUB };
+        } else { value = parse_inner(false); nodes[id].op = if op == T_BIND || op == T_ASSIGN { op } else { op - T_SET }; }
+        nodes[id].a = left as i32; nodes[id].b = value as i32;
+        note(left, E_ASSIGN, 0);
+        expect(T_SEMI, "expected ;"); return id;
+    }
+    if is(T_COMMA) {
+        let id = add(N_MULTI); var first: i32 = left as i32; var last: i32 = left as i32; note(left, E_ASSIGN, 0);
+        while accept(T_COMMA) { let target = parse_inner(false); note(target, E_ASSIGN, 0); link(first, last, target); }
+        expect(T_ASSIGN, "expected ="); let value = parse_inner(false);
+        nodes[id].b = first; nodes[id].a = value; expect(T_SEMI, "expected ;"); return id;
+    }
+    return left;
+}
+recursive fn parse_const_if() -> i64 {
+    let id = add(N_CONSTIF); next_token();
+    let condition = parse_inner(true); let yes = parse_block(); var no: i64 = -1;
+    if accept(K_ELSE) { if accept(K_CONST) { no = parse_const_if(); } else { no = parse_block(); } }
+    nodes[id].a = condition; nodes[id].b = yes as i32; nodes[id].c = no as i32; return id;
+}
+recursive fn parse_variable() -> i64 {
+    let id = add(N_VAR); let kind = tok.kind; next_token();
+    let name = expect_name(); nodes[id].name = name;
+    if is(T_COMMA) {
+        var first: i32 = -1; var last: i32 = -1;
+        let one = add(N_NAME); nodes[one].name = name; link(first, last, one);
+        while accept(T_COMMA) { let more = add(N_NAME); let other = expect_name(); nodes[more].name = other; link(first, last, more); }
+        nodes[id].b = first;
+    }
+    var flags: u16 = if kind == K_VAR { F_VAR } else if kind == K_CONST { F_CONST } else { 0 };
+    if accept(T_COLON) { let written = parse_type(); nodes[id].c = written as i32; }
+    if accept(T_BIND) { flags |= F_REF; let value = parse_inner(false); nodes[id].a = value; note(value, E_ADDRESS, 0); }
+    else if accept(T_ASSIGN) {
+        var first: i32 = -1; var last: i32 = -1;
+        loop { link(first, last, parse_inner(false)); if !accept(T_COMMA) { break; } }
+        nodes[id].a = first;
+    }
+    nodes[id].flags = flags;
+    // A written reference type can take the address of what it is given.
+    if nodes[id].c >= 0 && nodes[nodes[id].c].kind == N_TREF && nodes[id].a >= 0 { note(nodes[id].a, E_ADDRESS, 0); }
+    return id;
+}
+
+recursive fn parse_function(outer: i32) -> i64 {
+    var flags = outer; let line = tok.line; var symbol: i32 = -1;
+    loop {
+        if is_word(W_INLINE) { flags |= FN_INLINE; next_token(); }
+        else if is_word(W_CHECKFREE) || is_word(W_TRUSTED) || is(K_SIMD) { next_token(); }
+        else if is_word(W_DEPRECATED) { next_token(); if is(T_STRING) { next_token(); } }
+        else if accept(K_EXPORT) { flags |= FN_EXPORT; if is(T_STRING) { next_token(); } }
+        else if accept(K_EXTERN) { flags |= FN_EXTERN; }
+        else if accept(K_RECURSIVE) { flags |= FN_RECURSIVE; }
+        else { break; }
+    }
+    expect(K_FN, "expected a declaration");
+    accept(T_SCOPE);
+    var name = expect_name(); let within = space;
+    if accept(T_SCOPE) { space = name; name = expect_name(); }
+    var generics: i32 = -1; var last: i32 = -1;
+    if accept(T_LT) {
+        while !is(T_GT) { let g = add(N_PARAM); let id = expect_name(); nodes[g].name = id; if accept(T_COLON) { parse_type(); } link(generics, last, g); if !accept(T_COMMA) { break; } }
+        close_angle(); flags |= FN_GENERIC;
+    }
+    let first_event = events.len; returns_value = false; returns_from = false;
+    expect(T_LPAREN, "expected ("); let params = parse_params(T_RPAREN); expect(T_RPAREN, "expected )");
+    var results: i32 = -1; last = -1;
+    if accept(T_ARROW) { loop { link(results, last, parse_type()); if !accept(T_COMMA) { break; } } }
+    var count: i32 = 0; var required: i32 = 0; var p = params;
+    while p >= 0 { count++; if nodes[p].a < 0 { flags |= FN_GENERIC; } if nodes[p].b < 0 { required = count; } p = nodes[p].next; }
+    var f = Fn { name: qualify(space, name), space: space, flags: flags, line: line, params: params, param_count: count, required: required,
+                 results: results, generics: generics, first_event: first_event as i32 };
+    if (flags & FN_EXTERN) != 0 {
+        f.symbol = name;
+        if accept(T_ASSIGN) { f.symbol = intern(strings[tok.value..tok.value + tok.len]) as i32; next_token(); }
+        expect(T_SEMI, "expected ;");
+    } else {
+        f.body_at = tok.start as i32; f.body_line = tok.line;
+        if !is(T_LCURLY) { syntax_error("expected {"); }
+        else {
+            let m = mark(); skip_body(); f.body_len = (tok.start - m.token.start) as i32;
+            if outer == 0 || (flags & (FN_INLINE | FN_GENERIC)) != 0 || f.body_len < 260 {
+                rewind(m); f.body = parse_block() as i32; f.flags |= FN_PARSED;
+            } else { next_token(); }
+        }
+    }
+    f.last_event = events.len as i32; if returns_from { f.flags |= FN_LEAVES; } if returns_value && results < 0 { f.flags |= FN_VALUE; }
+    p = generics; var position: i32 = 0;
+    while p >= 0 {
+        for e in first_event..events.len { if events[e].callee == E_CALL && events[e].name == nodes[p].name { f.block_param = position; } }
+        position++; p = nodes[p].next;
+    }
+    space = within;
+    if outer == 0 { f.space = within; fns.push(f); return fns.len - 1; }
+    f.next = names[f.name].fns; names[f.name].fns = fns.len as i32;
+    fns.push(f);
+    return fns.len - 1;
+}
+fn declare(g: Global) -> i64 { names[g.name].global = globals.len as i32; globals.push(g); return globals.len - 1; }
+recursive fn parse_fields(first: i32&) {
+    var last: i32 = -1;
+    while !is(T_RCURLY) && !is(T_EOF) {
+        let field = add(N_FIELD); link(first, last, field);
+        if accept(K_PAD) { nodes[field].flags = F_PADDING; if is(T_INT) { nodes[field].value = tok.value; next_token(); } }
+        else {
+            accept(K_CONST); accept(K_LET);
+            let name = expect_name(); nodes[field].name = name; expect(T_COLON, "expected :");
+            let written = parse_type(); nodes[field].b = written as i32;
+            if accept(T_ASSIGN) { let value = parse_inner(false); nodes[field].a = value; }
+        }
+        if !accept(T_COMMA) { break; }
+    }
+}
+fn parse_file(id: i64) {
+    let s = sources[id];
+    lex_at = s.start; lex_line = 1; space = -1; next_token();
+    let library: i32 = if s.library { FN_LIBRARY } else { 0 };
+    // Bit 30 tells a declaration from a function inside another.
+    let outer: i32 = library | (1 << 30);
+    while !is(T_EOF) {
+        let line = tok.line; let at = tok.start as i32;
+        if accept(K_IMPORT) {
+            let start = strings.len;
+            if is(T_STRING) { strings.append(strings[tok.value..tok.value + tok.len]); next_token(); }
+            else { accept(T_DOT); loop { strings.append(name_text(tok.value)); next_token(); if !accept(T_DOT) { break; } strings.push('/'); } }
+            imports.push(Import { start: start, len: strings.len - start, from: id });
+            expect(T_SEMI, "expected ;");
+        } else if accept(K_NAMESPACE) {
+            let name = expect_name();
+            if accept(T_ASSIGN) { expect_name(); } else { space = name; }
+            expect(T_SEMI, "expected ;");
+        } else if is(K_STRUCT) || is(K_ENUM) || is_word(W_ROOT) {
+            let root = is_word(W_ROOT); if root { next_token(); }
+            let kind = if is(K_ENUM) { G_ENUM } else { G_STRUCT }; next_token();
+            var name = expect_name(); let within = space; if accept(T_SCOPE) { space = name; name = expect_name(); }
+            var g = Global { kind: kind, root: root, name: qualify(space, name), space: space, line: line, at: at }; space = within;
+            if accept(T_LT) { var last: i32 = -1; while is(T_NAME) { let p = add(N_PARAM); let n = expect_name(); nodes[p].name = n; link(g.generics, last, p); if !accept(T_COMMA) { break; } } close_angle(); }
+            expect(T_LCURLY, "expected {");
+            if kind == G_STRUCT { parse_fields(g.first); }
+            else {
+                var last: i32 = -1;
+                while !is(T_RCURLY) && !is(T_EOF) {
+                    let variant = add(N_TNAME); let n = expect_name(); nodes[variant].name = n;
+                    if accept(T_LCURLY) { var fields: i32 = -1; parse_fields(fields); nodes[variant].b = fields; expect(T_RCURLY, "expected }"); }
+                    link(g.first, last, variant); if !accept(T_COMMA) { break; }
+                }
+            }
+            expect(T_RCURLY, "expected }"); declare(g);
+        } else if accept(K_TYPE) {
+            let name = expect_name(); expect(T_ASSIGN, "expected ="); let written = parse_type();
+            declare(Global { kind: G_ALIAS, name: qualify(space, name), space: space, line: line, at: at, type_node: written as i32 }); expect(T_SEMI, "expected ;");
+        } else if is(K_LET) || is(K_VAR) || is(K_CONST) || is(K_REUSABLE) {
+            if accept(K_REUSABLE) { if accept(T_LBRACK) { next_token(); } }
+            let mutable = is(K_VAR); next_token();
+            var name = expect_name(); let within = space; if accept(T_SCOPE) { space = name; name = expect_name(); }
+            var g = Global { kind: if mutable { G_VAR } else { G_CONST }, name: qualify(space, name), space: space, line: line, at: at };
+            space = within;
+            if accept(T_COLON) { let written = parse_type(); g.type_node = written as i32; }
+            if accept(T_ASSIGN) { g.value = parse_inner(false); }
+            expect(T_SEMI, "expected ;"); declare(g);
+        } else { parse_function(outer); }
+    }
+}
+// Reads the body of a function that was only skipped so far.
+fn parse_body(f: i64) {
+    lex_at = fns[f].body_at; lex_line = fns[f].body_line; space = fns[f].space;
+    next_token();
+    fns[f].first_event = events.len as i32; returns_from = false;
+    let body = parse_block(); if returns_from { fns[f].flags |= FN_LEAVES; }
+    fns[f].body = body as i32; fns[f].last_event = events.len as i32;
+}
