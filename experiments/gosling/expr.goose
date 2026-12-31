@@ -882,6 +882,35 @@ recursive fn loop_expr(node: i64, given: i32) -> Val {
     close_loop(again); close_label(loops[at].out);
     let v = joined(loops[at].join); loops.pop(); return v;
 }
+// The array in `array[name]`, where the array is a name or a field of one.
+fn indexed_by(node: i64, name: i32) -> i64 {
+    let n = nodes[node]; if n.kind != N_INDEX || nodes[n.b].kind != N_NAME || nodes[n.b].name != name { return -1; }
+    var at = n.a; while nodes[at].kind == N_MEMBER { at = nodes[at].a; }
+    return if nodes[at].kind == N_NAME { n.a } else { -1 };
+}
+// `for i in n { a[i] = b[i]; }` and `{ a[i] = 0; }` move many elements at once
+// where all are within the arrays. The loop does what is left: nothing, or all.
+fn move_all(n: Node, slot: i32, count: i32) {
+    let first = nodes[n.b].b; if first < 0 || nodes[first].next >= 0 || nodes[first].kind != N_ASSIGN || nodes[first].op != T_ASSIGN || is_const(count) && const_value(count) < 32 { return; }
+    let to = indexed_by(nodes[first].a, n.name); let given = nodes[first].b as i64; let from = indexed_by(given, n.name);
+    let zero = nodes[given].kind == N_INT && nodes[given].value == 0; let named = nodes[given].kind == N_NAME && nodes[given].name != n.name;
+    if to < 0 || from < 0 && !zero && !named { return; }
+    let a = view_of(deref(expr(to, -1), to), to); if !is_plain(a.element) { return; }
+    var byte = const32(0);
+    if named { let v = expr(given, a.element); if v.kind != V_VALUE || v.type_id != a.element || types[a.element].size != 1 { return; } byte = leaf(v, 0); }
+    let bytes = binary(L_MUL, count, const64(types[a.element].size)); let done = open_label(O_BLOCK);
+    jump_if(done, binary(L_LTU, count, const64(32)), true); jump_if(done, binary(L_LTU, a.len, count), true);
+    if from < 0 { put_effect(O_FILL, 0, a.base, byte, bytes); forget_memory(); }
+    else {
+        let b = view_of(deref(expr(from, -1), from), from);
+        if b.element != a.element { jump(done); } else {
+            jump_if(done, binary(L_LTU, b.len, count), true); jump_if(done, binary(L_LTU, binary(L_SUB, a.base, b.base), bytes), true);
+            copy_bytes(a.base, b.base, bytes);
+        }
+    }
+    if !dead { set_slot(slot, count); }
+    close_label(done);
+}
 recursive fn for_loop(node: i64) {
     if dead { return; }
     let n = nodes[node]; let mark = vars.len; let room = frame_top; let stacks = stack_top; let names_mark = frames[frame].names; open_rooms();
@@ -896,6 +925,7 @@ recursive fn for_loop(node: i64) {
         } else { to = leaf(a, 0); from = const_of(machine(type_id), 0); }
     }
     let slot = new_slot(type_id); set_slot(slot, from); let from_zero = not_negative(from, 2);
+    if counted && n.c < 0 && type_id == TY_I64 { move_all(n, slot, to); }
     loops.push(Loop { frame: frame, out: open_label(O_BLOCK), again: -1, join: Join { level: level() }, want: -1, defers: defers.len, early: false });
     let at = loops.len - 1;
     forget_changed(n.value); forget_slot(slot); let again = open_loop();
