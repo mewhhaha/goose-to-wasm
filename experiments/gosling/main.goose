@@ -56,8 +56,7 @@ fn main() {
     while i < given.len {
         if given[i] == "-o" { i++; target = given[i]; } else if given[i] == "--stdlib" { i++; library.append(given[i]); } else if given[i] == "--dump" { i++; dumping = given[i]; } else if given[i] == "--stats" { stats = true; } else if given[i] == "--library" { is_library = true; }
         else if given[i] == "--max-pages" {
-            // Less room for each array, for hosts with a limit on memory.
-            i++; var pages = 0; for c in given[i] { pages = pages * 10 + (c - '0') as i64; } STACK_STRIDE = 65536; while ((MOST_STACKS + 256) * STACK_STRIDE * 2 + STACKS_START) >> 16 <= pages { STACK_STRIDE *= 2; }
+            i++; var pages = 0; for c in given[i] { pages = pages * 10 + (c - '0') as i64; } limit_memory(pages);
         } else { source = given[i]; }
         i++;
     }

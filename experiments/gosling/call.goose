@@ -150,7 +150,12 @@ recursive fn call(node: i64, want: i32, into: Val) -> Val {
     let v = if method { -1 } else { find_var(name) };
     var list: i32 = if v >= 0 { -1 } else { find_functions(name) }; var name_of = name;
     if v >= 0 && vars[v].val.kind == V_FUNCTION { list = names[vars[v].val.a].fns; }
-    if method { var receiver = expr(nodes[callee].a, -1); if receiver.kind == V_SLOTS && types[receiver.type_id].class == C_REF { receiver = settle(receiver); } open_vals.push(receiver); }
+    if method {
+        var receiver = expr(nodes[callee].a, -1); if receiver.kind == V_SLOTS && types[receiver.type_id].class == C_REF { receiver = settle(receiver); } open_vals.push(receiver);
+        // The functions next to the type of the receiver come first.
+        let of = if receiver.type_id >= 0 { types[referred(receiver.type_id)].def } else { -1 };
+        if of >= 0 && globals[of].space >= 0 { let near = qualify(globals[of].space, name); if names[near].fns >= 0 { list = names[near].fns; } }
+    }
     let built = name >= W_PRINT && name <= W_LAST_BUILTIN && v < 0 && (list < 0 || method && is_array(referred(open_vals[first].type_id)) && name >= W_PUSH);
     if built && (name == W_PUSH || name == W_ASSERT) {
         if !method { let x = expr(n.b, -1); open_vals.push(x); }
@@ -533,7 +538,7 @@ recursive fn append(array: Val, start: Val, node: i64) {
     grow_check(array, w, s.len, node);
     // A short text of known length is written as numbers.
     let to = element(w, w.len);
-    if t.a == TY_U8 && is_const(s.len) && is_const(s.base) && const_value(s.len) <= 16 && const_value(s.base) < STATIC_START + image.len {
+    if t.a == TY_U8 && is_const(s.len) && is_const(s.base) && const_value(s.len) <= 16 && is_text(const_value(s.base), const_value(s.len)) {
         var at = 0; let n = const_value(s.len); let address = address_of(to); let source = const_value(s.base);
         while at < n {
             let size = if n - at >= 8 { 8 } else if n - at >= 4 { 4 } else if n - at >= 2 { 2 } else { 1 }; var bits = 0;

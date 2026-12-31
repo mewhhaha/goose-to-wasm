@@ -6,10 +6,16 @@ import types;
 // ---- memory laid out before the program runs --------------------------------
 
 let STATIC_START: i64 = 1024;
-let FRAMES_START: i64 = 0x10000000;      // records and small arrays of running functions
-let STACKS_START: i64 = 0x40000000;      // growable arrays, each in its own part
+var FRAMES_START: i64 = 0x10000000;      // records and small arrays of running functions
+var STACKS_START: i64 = 0x40000000;      // growable arrays, each in its own part
 var STACK_STRIDE: i64 = 0x10000000;
 let MOST_STACKS: i64 = 8192;             // at once, besides those of globals
+var max_pages: i64 = 0;                  // or as many as fit into this memory
+// Less room for each array, for hosts with a limit on memory.
+fn limit_memory(pages: i64) {
+    let size = pages << 16; max_pages = pages; FRAMES_START = min(FRAMES_START, size / 8); STACKS_START = min(STACKS_START, size / 4);
+    let count = if pages < 1024 { 16 } else { 128 }; STACK_STRIDE = 65536; while STACK_STRIDE * 2 * count <= size - STACKS_START { STACK_STRIDE *= 2; }
+}
 var image: u8[>..] = [];                 // from STATIC_START
 var static_stacks: i64 = 0;
 // While a global gets its first value outside of all control flow, constants go
@@ -21,7 +27,7 @@ fn static_room(size: i64) -> i64 {
     let at = image.len; image.resize(at + size, 0); return at + STATIC_START;
 }
 fn image_write(address: i64, value: i64, size: i64) { for i in 0..size { image[address - STATIC_START + i] = (value >> i * 8) as! u8; } }
-fn image_read(address: i64) -> i64 { var v = 0; for i in 0..8 { v |= (image[address - STATIC_START + i] as i64) << i * 8; } return v; }
+fn image_read(address: i64) -> i64 { var v = 0; let at = address - STATIC_START; for i in 0..8 { if at + i >= 0 && at + i < image.len { v |= (image[at + i] as i64) << i * 8; } } return v; }
 struct Op { code: u8, kind: u8 = 0, a: i32 = -1, b: i32 = -1, c: i32 = -1, imm: i64 = 0 }
 var ops: Op[>..] = [];
 var op_args: i32[>..] = [];
@@ -396,7 +402,7 @@ fn store(at: i32, start: i64, t: i32, alias: i32, value: i32) {
     if dead { return; }
     var address = at; var offset = start; split_address(address, offset);
     let c = ops[value].code;
-    if filling && depth == 0 && is_const(address) && const_value(address) + offset < STATIC_START + image.len && c >= O_I32 && c <= O_F64 {
+    if filling && depth == 0 && is_const(address) && const_value(address) + offset >= STATIC_START && const_value(address) + offset < STATIC_START + image.len && c >= O_I32 && c <= O_F64 {
         image_write(const_value(address) + offset, ops[value].imm, if t < TY_FIRST { plain_size(t) } else { types[t].size });
     } else { put(store_code(t), 0, address, value, -1, offset); }
     if detached { return; }

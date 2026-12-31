@@ -6,6 +6,11 @@ import ir;
 struct Text { start: i64, len: i64, address: i64, next: i64 }
 var texts: Text[>..] = [];
 var text_heads: i64[1024] = [-1; 1024];
+// If a text is there: what never changes and is written already.
+fn is_text(address: i64, len: i64) -> bool {
+    var low = 0; var high = texts.len; while low < high { let middle = (low + high) / 2; if texts[middle].address <= address { low = middle + 1; } else { high = middle; } }
+    return low > 0 && address + len <= texts[low - 1].address + texts[low - 1].len;
+}
 fn text_address(start: i64, len: i64) -> i64 {
     var h: u32 = 0; for c in strings[start..start + len] { h = (h ^ c) * 16777619; }
     let bucket = h >> 8 & 1023; var t = text_heads[bucket];
@@ -84,7 +89,7 @@ fn leaf_alias(v: Val, i: i64) -> i32 {
 }
 fn read(address: i32, offset: i64, t: i32, alias: i32) -> i32 {
     // What never changes and is laid out already.
-    if alias == ALIAS_FIXED && is_const(address) && const_value(address) + offset < STATIC_START + image.len { return const64(image_read(const_value(address) + offset)); }
+    if alias == ALIAS_FIXED && is_const(address) && const_value(address) + offset >= STATIC_START && const_value(address) + offset < STATIC_START + image.len { return const64(image_read(const_value(address) + offset)); }
     return load(address, offset, t, alias);
 }
 fn constant_of(op: i32, node: i64) -> i64 { if !is_const(op) { node_error(node, "this is not constant"); return 0; } return const_value(op); }
@@ -529,10 +534,13 @@ recursive fn memory_params(f: i64) -> i32 {
 // value then has to be a copy.
 fn changed_params(f: i64) -> i32 {
     if fns[f].changed_params >= 0 { return fns[f].changed_params; } let one: i32 = 1; var bits: i32 = 0; var p = fns[f].params; var i: i32 = 0;
+    // A function that isn't compiled yet is read for this alone.
+    let first_node = nodes.len; let first_events = events.len; let own = fns[f].body < 0; let functions = fns.len; if own { parse_body(f); }
     while p >= 0 && i < 31 {
         var changed = (nodes[p].flags & F_VAR) != 0; for e in fns[f].first_event..fns[f].last_event { if !changed && events[e].name == nodes[p].name && may_change(events[e]) { changed = true; } }
         if changed { bits |= one << i; } i++; p = nodes[p].next;
     }
+    if own && fns.len == functions { nodes.resize(first_node); drop_locals(first_node); events.resize(first_events); fns[f].body = -1; }
     fns[f].changed_params = bits; return bits;
 }
 fn may_change(e: Event) -> bool {

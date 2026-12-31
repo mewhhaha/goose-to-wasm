@@ -31,8 +31,9 @@ fn link() {
     // Which host functions are called, and their numbers.
     var used: i32[HOST_COUNT] = [0; HOST_COUNT]; used[7] = 1; if threads { for i in 11..HOST_COUNT { used[i] = 1; } }
     for h in holes { if h.target < 0 && h.target >= H_BASE && h.target < H_BASE + HOST_COUNT { used[h.target - H_BASE] = 1; } }
-    var count: i32 = 0; for i in 0..HOST_COUNT { if used[i] == 1 { used[i] = count; count++; } else { used[i] = -1; } }
-    let first_import = count; count += host_imports.len as i32;
+    // Those of the program stand in front of those for threads.
+    var count: i32 = 0; var first_import: i32 = 0;
+    for i in 0..HOST_COUNT { if i == 11 { first_import = count; count += host_imports.len as i32; } if used[i] == 1 { used[i] = count; count++; } else { used[i] = -1; } }
     let stop: i64 = count; let reserve = count + 1; let first_function = count + 2;
     // What messages need, before the memory is written.
     var reasons: i64[12] = [0; 12]; for r, i in REASONS { let at = strings.len; strings.append(r); reasons[i] = text_address(at, r.len); }
@@ -44,13 +45,18 @@ fn link() {
     for s in signatures { body.push(0x60); unsigned(body, s.params); body.append(signature_bytes[s.start..s.start + s.params]); unsigned(body, s.results); body.append(signature_bytes[s.start + s.params..s.start + s.params + s.results]); }
     section(1);
     unsigned(body, count);
-    for h, i in HOST { if used[i] >= 0 { name_bytes(body, "goose"); name_bytes(body, h.name); body.push(0); unsigned(body, host_types[i]); } }
-    for h, i in host_imports { name_bytes(body, "env"); name_bytes(body, name_text(h.name)); body.push(0); unsigned(body, import_types[i]); }
+    for h, i in HOST {
+        if i == 11 { for one, k in host_imports { name_bytes(body, "env"); name_bytes(body, name_text(one.name)); body.push(0); unsigned(body, import_types[k]); } }
+        if used[i] >= 0 { name_bytes(body, "goose"); name_bytes(body, h.name); body.push(0); unsigned(body, host_types[i]); }
+    }
     section(2);
     unsigned(body, made.len + 2 + threads as i64); unsigned(body, stop_type); unsigned(body, reserve_type); for m in made { unsigned(body, m.type_index); } if threads { unsigned(body, packet_type); }
     section(3);
     // All the room there can be. Only what is touched takes memory.
-    let pages = (STACKS_START >> 16) + (static_stacks + MOST_STACKS) * (STACK_STRIDE >> 16);
+    let most = (STACKS_START >> 16) + (static_stacks + MOST_STACKS) * (STACK_STRIDE >> 16); let pages = if max_pages > 0 { min(most, max_pages) } else { most };
+    // In a small memory all but growable arrays is close together: wtime gives its own helpers one page.
+    if max_pages > 0 && max_pages < 1024 { FRAMES_START = image.len + STATIC_START + 15 & -16; }
+    if image.len + STATIC_START > FRAMES_START || STACKS_START + static_stacks * STACK_STRIDE > pages << 16 { write_stderr("error: the program doesn't fit into this memory\n"); exit(1); }
     body.push(1); body.push(5); unsigned(body, pages); unsigned(body, pages); section(5);
     body.push(2); body.push(W64); body.push(1); put_i64(FRAMES_START); put_op(0x0b); body.push(W64); body.push(1); put_i64(STACKS_START + static_stacks * STACK_STRIDE); put_op(0x0b); section(6);
     unsigned(body, 3 + exported.len + (if threads { 2 } else { 0 })); name_bytes(body, "memory"); body.push(2); body.push(0); name_bytes(body, "_start"); body.push(0); unsigned(body, first_function); name_bytes(body, "goose.reserve"); body.push(0); unsigned(body, reserve);
