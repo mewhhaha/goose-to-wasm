@@ -127,7 +127,7 @@ recursive fn expr(node: i64, want: i32) -> Val {
     if kind == N_CONSTIF || kind == N_CONSTFOR { return const_statement(node, want, Val {}); }
     if kind == N_RETURN { return_from(node); return Val {}; }
     if kind == N_BREAK || kind == N_CONTINUE { leave_loop(node); return Val {}; }
-    if kind == N_LAMBDA { return Val { kind: V_LAMBDA, a: node as i32, offset: frame }; }
+    if kind == N_LAMBDA { return lambda(node); }
     if kind == N_ARRAY {
         if nodes[node].b < 0 && nodes[node].a < 0 && (want < 0 || types[want].class == C_SLICE) { return value_of(TY_EMPTY, const64(0)); }
         var t = want;
@@ -679,7 +679,7 @@ recursive fn statement(node: i64) {
     }
     if kind == N_DEFER { defers.push(Defer { n.b, frame }); return; }
     if kind == N_CONSTIF || kind == N_CONSTFOR { const_statement(node, -1, Val {}); return; }
-    if kind == N_LOCALFN { declare_var(n.name, Val { kind: V_LAMBDA, a: n.a, offset: frame }, false); return; }
+    if kind == N_LOCALFN { let v = lambda(n.a); written_blocks[written_blocks.len - 1].at++; declare_var(n.name, v, false); return; }
     let room = frame_top; let stacks = stack_top;
     expr(node, TY_VOID);
     reuse_rooms(room, stacks);

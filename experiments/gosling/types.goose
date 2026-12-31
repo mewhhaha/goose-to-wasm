@@ -128,7 +128,7 @@ let V_LEAVES: u8 = 2;     // a: first of the operations in `parts`
 let V_SLOTS: u8 = 3;      // a: first variable
 let V_MEMORY: u8 = 4;     // a: address, plus offset
 let V_TYPE: u8 = 5;
-let V_LAMBDA: u8 = 6;     // a: node, offset: the frame it was written in
+let V_LAMBDA: u8 = 6;     // a: node, offset: the frame it was written in, alias: where there
 let V_FUNCTION: u8 = 7;   // a: name
 let V_ACCESS: u8 = 9;     // of `const for`: a: name of a field
 let V_VARIANT: u8 = 10;   // of `const for`: a: name of a variant of type_id
@@ -145,9 +145,18 @@ var here: i32 = -1;            // the namespace of that text
 fn find_var(name: i32) -> i64 {
     if name >= locals.len { return -1; }
     var v = locals[name];
-    while v >= 0 && vars[v].frame != frame { v = vars[v].previous; }
+    while v >= 0 && (vars[v].frame != frame || scope >= 0 && is_hidden(v)) { v = vars[v].previous; }
     return v;
 }
+// A block does not see what was declared behind it, by the time that it runs.
+struct Scope { from: i32, to: i32, parent: i32 }
+struct Written { at: i32, scope: i32 }
+var scopes: Scope[>..] = [];
+var scope: i32 = -1;               // of the block that runs
+var written_blocks: Written[>..] = [];
+fn is_hidden(v: i32) -> bool { var s = scope; while s >= 0 { if v >= scopes[s].from && v < scopes[s].to { return true; } s = scopes[s].parent; } return false; }
+fn lambda(node: i64) -> Val { written_blocks.push(Written { vars.len as i32, scope }); return Val { kind: V_LAMBDA, a: node as i32, alias: written_blocks.len as i32, offset: frame }; }
+fn scope_of(v: Val) -> i32 { if v.alias == 0 { return -1; } let w = written_blocks[v.alias - 1]; scopes.push(Scope { w.at, vars.len as i32, w.scope }); return (scopes.len - 1) as i32; }
 fn declare_var(name: i32, val: Val, mutable: bool) {
     if name >= locals.len { locals.resize(names.len, -1); }
     vars.push(Var { name: name, previous: locals[name], frame: frame, mutable: mutable, val: val });

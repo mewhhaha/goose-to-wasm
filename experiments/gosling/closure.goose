@@ -4,7 +4,7 @@
 // names live in, and what is held in variables is there during the call.
 import lower;
 
-let V_CLOSURE: u8 = 11;            // type_id: which one, a: the address of its frame
+let V_CLOSURE: u8 = 11;            // alias: which one, a: the address of its frame
 let IN_FRAME: i32 = -2;            // where a captured name is: at an offset in the frame,
 let BEHIND: i32 = -3;              // at the address that is in the frame there, or
 let KNOWN: i32 = -4;               // a number that never changes
@@ -53,7 +53,7 @@ fn capture(v: Var, own: i64) -> Captured {
         else { to.offset = spill(value_of(TY_I64, address_of(to)), false); to.a = BEHIND; }
     } else if to.kind == V_VALUE && is_const(to.a) && !is_float(to.type_id) { to.offset = const_value(to.a); to.a = KNOWN; }
     else if to.kind == V_VALUE || to.kind == V_LEAVES || to.kind == V_SLOTS { let at = spill(to, v.mutable); to = Val { kind: V_MEMORY, type_id: to.type_id, a: IN_FRAME, offset: at }; }
-    else if to.kind == V_LAMBDA { let id = made_for(to); to = Val { kind: V_CLOSURE, type_id: if id == own { -1 } else { id as i32 }, a: IN_FRAME }; }
+    else if to.kind == V_LAMBDA { let id = made_for(to); to = Val { kind: V_CLOSURE, a: IN_FRAME, alias: if id == own { -1 } else { id as i32 } }; }
     else if to.kind == V_CLOSURE { if to.a == frame_op { to.a = IN_FRAME; } else { to.offset = spill(value_of(TY_I64, to.a), false); to.a = BEHIND; } }
     return Captured { name: v.name, mutable: v.mutable, val: to };
 }
@@ -62,9 +62,9 @@ fn made_for(v: Val) -> i64 { for m in makings { if m.lambda == v.a && m.frame ==
 // A block, as a function of its own.
 recursive fn closure_of(v: Val, node: i64) -> Val {
     if v.kind != V_LAMBDA { return v; }
-    let done = made_for(v); if done >= 0 { return Val { kind: V_CLOSURE, type_id: done as i32, a: frame_op }; }
+    let done = made_for(v); if done >= 0 { return Val { kind: V_CLOSURE, a: frame_op, alias: done as i32 }; }
     if closures.len > 5000 { return wrong(node, "blocks inside blocks without end"); }
-    let id = closures.len; let lambda = nodes[v.a]; let outer = frame; let outer_here = here; frame = v.offset as i32; here = frames[frame].space;
+    let id = closures.len; let lambda = nodes[v.a]; let outer = frame; let outer_here = here; let outer_scope = scope; scope = scope_of(v); frame = v.offset as i32; here = frames[frame].space;
     // Its place among the closures is kept, as those inside it come later.
     fns.push(Fn { name: intern(" block") as i32, space: here, flags: FN_RECURSIVE, line: lambda.line, params: lambda.b, results: lambda.c, body: lambda.a, first_event: (lambda.value >> 32) as i32, last_event: (lambda.value & 0xffffffff) as i32, closure: id as i32 });
     closures.push(Closure { lambda: v.a, maker: maker, f: fns.len as i32 - 1, first: 0, last: 0, params: -1, results: -1 }); makings.push(Making { v.a, v.offset, id as i32 });
@@ -81,19 +81,19 @@ recursive fn closure_of(v: Val, node: i64) -> Val {
     while i < last { let inner = vars[work[i]].val; if inner.kind == V_LAMBDA { closure_of(inner, node); } i++; }
     let first = captured.len;
     for k in from..last { let one = capture(vars[work[k]], id); captured.push(one); }
-    work.resize(from); frame = outer; here = outer_here;
+    work.resize(from); frame = outer; here = outer_here; scope = outer_scope;
     var same = -1; let count = captured.len - first; let first_exit = exits.len; find_exits(v, id);
     for c, j in closures { if j < id && c.maker == maker && c.lambda == v.a && c.last - c.first == count as i32 && c.params == params && same_names(c.first as i64, first, count) && same_exits(c.exits as i64, first_exit, c.exits_end as i64) { same = j; break; } }
     if same >= 0 && closures.len == id + 1 {
         captured.resize(first); exits.resize(first_exit); closures.pop(); for m, j in makings { if m.id == id as i32 { makings[j].id = same as i32; } }
-        return Val { kind: V_CLOSURE, type_id: same as i32, a: frame_op };
+        return Val { kind: V_CLOSURE, a: frame_op, alias: same as i32 };
     }
     closures[id].exits = first_exit as i32; closures[id].exits_end = exits.len as i32; if exits.len > first_exit { closures[id].flag = flag_at; }
     closures[id].first = first as i32; closures[id].last = captured.len as i32; closures[id].params = params; closures[id].results = results;
-    return Val { kind: V_CLOSURE, type_id: id as i32, a: frame_op };
+    return Val { kind: V_CLOSURE, a: frame_op, alias: id as i32 };
 }
 fn same_names(a: i64, b: i64, count: i64) -> bool {
-    for i in 0..count { let x = captured[a + i]; let y = captured[b + i]; if x.name != y.name || x.val.kind != y.val.kind || x.val.type_id != y.val.type_id || x.val.a != y.val.a || x.val.offset != y.val.offset { return false; } }
+    for i in 0..count { let x = captured[a + i]; let y = captured[b + i]; if x.name != y.name || x.val.kind != y.val.kind || x.val.type_id != y.val.type_id || x.val.kind == V_CLOSURE && x.val.alias != y.val.alias || x.val.a != y.val.a || x.val.offset != y.val.offset { return false; } }
     return true;
 }
 fn same_exits(a: i64, b: i64, end: i64) -> bool {
@@ -170,7 +170,7 @@ recursive fn check_exits(first_id: i64, node: i64) {
 fn declare_captured(id: i64, frame_at: i32) {
     for i in closures[id].first as i64..closures[id].last {
         let c = captured[i]; var v = c.val;
-        if v.kind == V_CLOSURE { if v.type_id < 0 { v.type_id = id as i32; } v.a = if v.a == IN_FRAME { frame_at } else { load(frame_at, v.offset, TY_I64, ALIAS_ANY) }; }
+        if v.kind == V_CLOSURE { if v.alias < 0 { v.alias = id as i32; } v.a = if v.a == IN_FRAME { frame_at } else { load(frame_at, v.offset, TY_I64, ALIAS_ANY) }; }
         else if v.kind == V_MEMORY || v.kind == V_VALUE {
             if v.a == IN_FRAME { v.a = frame_at; v.alias = ALIAS_ANY; }
             else if v.a == BEHIND { v.a = load(frame_at, v.offset, TY_I64, ALIAS_ANY); v.offset = 0; v.alias = ALIAS_ANY; }
@@ -190,7 +190,7 @@ fn declare_blocks(x: i32, first: i32) {
     while g >= 0 {
         let t = type_lists[bound + i];
         if t <= FUNCTION_CODE { declare_var(nodes[g].name, Val { kind: V_FUNCTION, a: FUNCTION_CODE - t }, false); }
-        else if t <= CLOSURE_CODE { declare_var(nodes[g].name, Val { kind: V_CLOSURE, type_id: CLOSURE_CODE - t, a: at }, false); at++; }
+        else if t <= CLOSURE_CODE { declare_var(nodes[g].name, Val { kind: V_CLOSURE, a: at, alias: CLOSURE_CODE - t }, false); at++; }
         g = nodes[g].next; i++;
     }
 }
@@ -199,7 +199,7 @@ fn with_blocks(x: i32, from: i64, node: i64) -> i32 {
     let f: i64 = instances[x].f; let start = work.len; let bound = instances[x].bound; for i in 0..type_lists[bound] { work.push(type_lists[bound + 1 + i]); }
     for i in from..blocks.len {
         let b = closure_of(blocks[i], node); let k = start + fns[f].block_param + (i - from); if k >= work.len { break; }
-        if b.kind == V_FUNCTION { work[k] = FUNCTION_CODE - b.a; } else { work[k] = CLOSURE_CODE - b.type_id; envs.push(b.a); env_ids.push(b.type_id); }
+        if b.kind == V_FUNCTION { work[k] = FUNCTION_CODE - b.a; } else { work[k] = CLOSURE_CODE - b.alias; envs.push(b.a); env_ids.push(b.alias); }
     }
     let list = find_list(work[start..]); work.resize(start);
     var one = fns[f].signature; while one >= 0 { if instances[one].bound == list { return one; } one = instances[one].next; }
@@ -208,7 +208,7 @@ fn with_blocks(x: i32, from: i64, node: i64) -> i32 {
 }
 // Calls a block that is a function.
 recursive fn call_closure(v: Val, first: i64, node: i64, want: i32, into: Val) -> Val {
-    let c = closures[v.type_id]; let f: i64 = c.f; let from = work.len; let given = type_lists[c.params];
+    let c = closures[v.alias]; let f: i64 = c.f; let from = work.len; let given = type_lists[c.params];
     for i in first..open_vals.len {
         let a = open_vals[i]; let t: i32 = if i - first < given { type_lists[c.params + 1 + i - first] } else { -1 };
         if is_code(a) { node_error(node, "a block for a block of a function that calls itself is not supported"); return number(0); }
@@ -222,5 +222,5 @@ recursive fn call_closure(v: Val, first: i64, node: i64, want: i32, into: Val) -
         x = instances.len as i32 - 1; fns[f].signature = x;
     }
     if instances[x].open { if needed < 0 { needed = x; } put_effect(O_UNREACHABLE); dead = true; return number(0); }
-    envs.push(v.a); env_ids.push(v.type_id); let r = call_made(x, first, node, into); return r;
+    envs.push(v.a); env_ids.push(v.alias); let r = call_made(x, first, node, into); return r;
 }
