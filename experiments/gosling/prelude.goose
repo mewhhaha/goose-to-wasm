@@ -26,6 +26,9 @@ fn wrapped(bits: i64) -> i64 {
     let shift = (bits >> 52 & 2047) - 1075; if shift < 0 || shift > 63 { return 0; }
     let r = (bits & 0xfffffffffffff | 0x10000000000000) << shift; return if bits < 0 { -r } else { r };
 }
+fn write_image(out: u8[>..]&, s: const u8[:]) {
+    var size = s.len; while size > 127 { out.push((size & 127 | 128) as! u8); size >>= 7; } out.push(size as! u8); out.append(s);
+}
 // Where the elements start in the image of an array: behind their size in
 // bytes, seven bits at a time. -1 if the size is not that of the rest.
 recursive fn image_start(s: const u8[:]) -> i64 {

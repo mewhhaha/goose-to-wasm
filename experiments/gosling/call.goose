@@ -579,6 +579,11 @@ recursive fn builtin(name: i32, first: i64, node: i64, written: i64, want: i32, 
     if name == W_COPY && !is_array(array.type_id) { return if types[array.type_id].flat { settle(array) } else { copy_of(array, node) }; }
     if name == W_BYTES_OF { let w = view_of(array, node); return pair(slice_of(TY_U8), w.base, bytes_of_count(w.len, w.element)); }
     if !is_array(array.type_id) { node_error(node, "this needs an array:", name); return number(0); }
+    if name == W_TO_BYTES {
+        let w = view_of(array, node); let t = grow_of(TY_U8); let out = if count > 1 { deref(open_vals[first + 1], node) } else if into.kind == V_MEMORY && into.type_id == t { into } else { room_for(t) };
+        let from = open_vals.len; open_vals.push(out); open_vals.push(pair(slice_of(TY_U8), w.base, bytes_of_count(w.len, w.element)));
+        call_named(intern("rt::write_image") as i32, from, node); open_vals.resize(from); return if count > 1 { nothing } else { out };
+    }
     let w = view_of(array, node); if name >= W_ALLOC_INDEX && name <= W_REALLOC_SLICE { return pool_call(name, array, first, node); }
     if name == W_APPEND { append(array, open_vals[first + 1], node); return nothing; }
     if name == W_CLEAR { set_length(array, const64(0)); return nothing; }
