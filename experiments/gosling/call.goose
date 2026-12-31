@@ -533,10 +533,10 @@ fn intrinsic(f: i64, first: i64, node: i64) -> Val {
     if is_symbol(f, "gs_rotr64") { return value_of(TY_U64, binary(L_ROTR, a, b)); }
     if is_symbol(f, "gs_rotl32") { return value_of(TY_U32, binary(I_ROTR - 1, a, unary(I_WRAP, b))); }
     if is_symbol(f, "gs_rotr32") { return value_of(TY_U32, binary(I_ROTR, a, unary(I_WRAP, b))); }
-    if is_symbol(f, "fabs") { return value_of(TY_F64, unary(D_ABS, a)); } if is_symbol(f, "sqrt") { return value_of(TY_F64, unary(0x9f, a)); }
+    if is_symbol(f, "fabs") { return value_of(TY_F64, unary(D_ABS, a)); } if is_symbol(f, "sqrt") || is_symbol(f, "gs_sqrt") { return value_of(TY_F64, unary(0x9f, a)); }
     if is_symbol(f, "ceil") { return value_of(TY_F64, unary(0x9b, a)); } if is_symbol(f, "floor") { return value_of(TY_F64, unary(0x9c, a)); }
     if is_symbol(f, "trunc") { return value_of(TY_F64, unary(0x9d, a)); }
-    if is_symbol(f, "fabsf") { return value_of(TY_F32, unary(S_ABS, a)); } if is_symbol(f, "sqrtf") { return value_of(TY_F32, unary(0x91, a)); }
+    if is_symbol(f, "fabsf") { return value_of(TY_F32, unary(S_ABS, a)); } if is_symbol(f, "sqrtf") || is_symbol(f, "gs_sqrtf") { return value_of(TY_F32, unary(0x91, a)); }
     if is_symbol(f, "ceilf") { return value_of(TY_F32, unary(0x8d, a)); } if is_symbol(f, "floorf") { return value_of(TY_F32, unary(0x8e, a)); }
     if is_symbol(f, "truncf") { return value_of(TY_F32, unary(0x8f, a)); }
     if is_symbol(f, "gs_mul_hi") { return high_product(a, b); }

@@ -169,7 +169,7 @@ fn source_of(at: i64) -> i64 {
 }
 fn error_at(at: i64, line: i64, message: const u8[:]) {
     errors++;
-    if errors > 60 { return; }
+    if errors > 20 { return; }
     var out: u8[>..] = [];
     if sources.len > 0 { let s = sources[source_of(at)]; out.append(strings[s.path_start..s.path_end]); }
     out.push(':'); out.format(line); out.append(": error: "); out.append(message); out.push('\n');
@@ -186,7 +186,7 @@ fn intern(s: const u8[:]) -> i64 {
     return intern_hashed(s, h ^ (h >> 15));
 }
 fn intern_hashed(s: const u8[:], h: u32) -> i64 {
-    let bucket = (h as i64) & (NAME_BUCKETS - 1);
+    let bucket = h & (NAME_BUCKETS - 1);
     var id = name_heads[bucket];
     while id >= 0 {
         let n: const Name& = names[id];

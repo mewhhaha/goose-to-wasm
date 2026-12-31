@@ -258,7 +258,7 @@ recursive fn lay_out(t: i32, first: i64, start: i64) {
         if flat {
             for k in 0..types[ft].leaf_count {
                 var l = leaves[types[ft].leaves + k]; l.offset += offset as i32;
-                if types[ft].class != C_STRUCT { l.alias = alias_count + k as i32; }
+                if types[ft].class != C_STRUCT { l.alias = alias_count + k; }
                 leaves.push(l);
             }
         }

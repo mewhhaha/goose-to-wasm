@@ -189,8 +189,8 @@ recursive fn unary(code: u8, a: i32) -> i32 {
         if code == L_EXTENDS { return const64(v); } if code == L_EXTENDU { return const64(v & 0xffffffff); }
         if code == I_EXTEND8 { return const32(v << 56 >> 56); } if code == I_EXTEND16 { return const32(v << 48 >> 48); }
         if code == L_EXTEND32 { return const64(v << 32 >> 32); }
-        if code == 0xb7 { return pure(O_F64, WF64, -1, -1, -1, float_text::bits_of(v as f64) as! i64); }
-        if code == 0xb2 { return pure(O_F32, WF32, -1, -1, -1, float_text::bits_of((v as f32) as f64) as! i64); }
+        if code == 0xb7 { return pure(O_F64, WF64, -1, -1, -1, float_text::bits_of(v) as! i64); }
+        if code == 0xb2 { return pure(O_F32, WF32, -1, -1, -1, float_text::bits_of(v as f32) as! i64); }
     }
     if code == I_EQZ {
         if known[x] != 0 { return const32((known[x] == 1) as i64); }
