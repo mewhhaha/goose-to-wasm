@@ -24,7 +24,7 @@ var in_start: bool = false;       // compiling what runs before main
 // A function whose text is being compiled: the one that is made, or one that is
 // expanded into it.
 struct Frame {
-    f: i32, here: i32, parent: i32, results: i32 = -1, expanded: bool,
+    f: i32, space: i32, here: i32, parent: i32, results: i32 = -1, expanded: bool,
     out: i32, slots: i32 = -1, value: Val = Val {}, target: Val = Val {}, tail: bool = false, defers: i64 = 0, names: i32 = 0,
 }
 var frames: Frame[>..] = [];
@@ -339,6 +339,7 @@ recursive fn convert(given: Val, to: i32, node: i64) -> Val {
         else if !d.flex && common_type(d.type_id, to) != to { mismatch(node, d.type_id, to); }
         return value_of(to, convert_number(leaf(d, 0), d.type_id, to));
     }
+    if target.flat && is_variant_of(d.type_id, to) { return value_of(to, const32(types[d.type_id].count - 1)); }
     if is_array(to) || is_variant_of(d.type_id, to) { let place = room_for(to); fill(place, d, node, true); return place; }
     mismatch(node, v.type_id, to); return Val { kind: V_VALUE, type_id: to, a: const_of(machine(to), 0) };
 }
@@ -357,7 +358,7 @@ recursive fn fill_default(place: Val, node: i64) {
         return;
     }
     if t.class == C_ENUM && t.owner {
-        store(place.a, place.offset, TY_U8, ALIAS_ELEMENT + TY_U8, const32(0)); let p = variants[t.fields].payload; if p >= 0 { fill_default(memory(p, place.a, place.offset, place.alias), node); } return;
+        set_tag(place, const32(0)); let p = variants[t.fields].payload; if p >= 0 { fill_default(memory(p, place.a, place.offset, place.alias), node); } return;
     }
     if t.class == C_FIXED && types[t.a].class == C_STRUCT && !types[t.a].plain_default || t.class == C_FIXED && types[t.a].owner { for i in 0..t.count { fill_default(memory(t.a, place.a, place.offset + i * types[t.a].size, ALIAS_ELEMENT + plain_class(t.a)), node); } return; }
     if t.flat && leaf_count(place.type_id) <= 4 { for i in 0..leaf_count(place.type_id) { let l = leaves[t.leaves + i]; store(place.a, place.offset + l.offset, l.type_id, leaf_alias(place, i), zero_of(l.type_id)); } return; }
@@ -380,17 +381,26 @@ recursive fn default_value(t: i32, node: i64) -> Val {
 }
 // The names that the text of a type's declaration can use.
 struct Entered { mark: i64, here: i32, frame: i32 }
+// Text from elsewhere, such as a default: it sees no names of this function,
+// but has a frame like one, so that it can have blocks.
+fn enter_text(space: i32) -> Entered {
+    let was = Entered { mark: vars.len, here: here, frame: frame }; frames.push(Frame { f: 0, space: space, here: here, parent: max(frame, 0), expanded: true, out: -1, defers: defers.len });
+    here = space; frame = (frames.len - 1) as i32; return was;
+}
 fn enter_type(t: i32) -> Entered {
-    let was = Entered { mark: vars.len, here: here, frame: frame }; let g = types[t].def; here = globals[g].space; frame = -3000000 - t;
+    let g = types[t].def; let was = enter_text(globals[g].space);
     if types[t].arguments >= 0 { var p = globals[g].generics; var i = 1; while p >= 0 { declare_var(nodes[p].name, Val { kind: V_TYPE, type_id: type_lists[types[t].arguments + i] }, false); p = nodes[p].next; i++; } }
     return was;
 }
-fn leave_type(was: Entered) { leave_scope(was.mark); here = was.here; frame = was.frame; }
+fn leave_type(was: Entered) { leave_scope(was.mark); frames.pop(); here = was.here; frame = was.frame; }
 // A new place in memory, with its growable arrays empty.
 fn room_for(t: i32) -> Val {
     let place = memory(t, if filling { const64(static_room(types[t].size)) } else { frame_op }, if filling { 0 } else { frame_room(types[t].size) }, ALIAS_ELEMENT + plain_class(t));
     if types[t].owner { open_arrays(place); } return place;
 }
+// The number of the variant that an enum holds.
+fn tag_of(v: Val) -> i32 { return if types[v.type_id].flat { leaf(v, 0) } else { load(v.a, v.offset, tag_type(v.type_id), ALIAS_ELEMENT + TY_U8) }; }
+fn set_tag(place: Val, tag: i32) { store(place.a, place.offset, tag_type(place.type_id), ALIAS_ELEMENT + TY_U8, tag); }
 // Gives the arrays inside a new place their memory, empty.
 recursive fn open_arrays(place: Val) {
     let t = types[place.type_id];
@@ -419,7 +429,7 @@ recursive fn fill(place: Val, start: Val, node: i64, fresh: bool) {
     if t.class == C_REF { write_link(place, leaf(convert(start, to, node), 0), node); return; }
     let v = deref(start, node);
     if is_variant_of(v.type_id, to) {
-        store(place.a, place.offset, TY_U8, ALIAS_ELEMENT + TY_U8, const32(types[v.type_id].count - 1)); if types[v.type_id].field_count == 0 { return; }
+        set_tag(place, const32(types[v.type_id].count - 1)); if types[v.type_id].field_count == 0 { return; }
         for f in types[v.type_id].fields..types[v.type_id].fields + types[v.type_id].field_count { fill(memory(fields[f].type_id, place.a, place.offset + fields[f].offset, fields[f].alias), part(v, f, node), node, fresh); } return;
     }
     if t.class == C_STRUCT && (t.links || t.owner) && v.type_id == to && v.kind == V_MEMORY {
@@ -427,7 +437,7 @@ recursive fn fill(place: Val, start: Val, node: i64, fresh: bool) {
         for f in t.fields..t.fields + t.field_count { fill(part(place, f, node), part(v, f, node), node, fresh); } return;
     }
     if t.class == C_ENUM && (t.links || t.owner) && v.type_id == to && v.kind == V_MEMORY {
-        let tag = load(v.a, v.offset, TY_U8, ALIAS_ELEMENT + TY_U8); store(place.a, place.offset, TY_U8, ALIAS_ELEMENT + TY_U8, tag);
+        let tag = tag_of(v); set_tag(place, tag);
         for i in t.fields..t.fields + t.field_count {
             let p = variants[i].payload; if p < 0 || types[p].field_count == 0 { continue; }
             let next = open_label(O_BLOCK); jump_if(next, binary(I_EQ, tag, const32(variants[i].tag)), false); fill(memory(p, place.a, place.offset, place.alias), memory(p, v.a, v.offset, v.alias), node, fresh); close_label(next);
@@ -500,6 +510,35 @@ recursive fn memory_params(f: i64) -> i32 {
     }
     fns[f].memory_params = bits; return bits;
 }
+// Which parameters the function may change, one bit each: what is given by
+// value then has to be a copy.
+fn changed_params(f: i64) -> i32 {
+    if fns[f].changed_params >= 0 { return fns[f].changed_params; } let one: i32 = 1; var bits: i32 = 0; var p = fns[f].params; var i: i32 = 0;
+    while p >= 0 && i < 31 {
+        var changed = (nodes[p].flags & F_VAR) != 0; for e in fns[f].first_event..fns[f].last_event { if !changed && events[e].name == nodes[p].name && may_change(events[e]) { changed = true; } }
+        if changed { bits |= one << i; } i++; p = nodes[p].next;
+    }
+    fns[f].changed_params = bits; return bits;
+}
+fn may_change(e: Event) -> bool {
+    if e.callee == E_CALL { return false; } if e.callee < 0 || needs_memory(e) { return true; } if e.position >= FIELD_AT { return false; }
+    var f = find_functions(e.callee); if f < 0 { return e.position == 0 && e.callee >= W_PUSH && e.callee <= W_LAST_BUILTIN; }
+    while f >= 0 { var p = fns[f].params; for i in 0..e.position { if p >= 0 { p = nodes[p].next; } } if p >= 0 && nodes[p].a >= 0 && nodes[nodes[p].a].kind == N_TREF { return true; } f = fns[f].next; }
+    return false;
+}
+// Whether a value was made since `room` was the top of the frame, so that
+// nothing else has it.
+fn is_new(v: Val, room: i64) -> bool { return v.kind != V_MEMORY || filling || v.a == frame_op && v.offset >= room; }
+// Whether a place belongs to a variable that nothing else changes.
+fn is_steady(v: Val) -> bool {
+    if v.a != frame_op { return false; }
+    for i in 0..vars.len {
+        let o = vars[i].val; if o.kind != V_MEMORY || o.a != frame_op || o.offset > v.offset || o.offset + types[o.type_id].size <= v.offset { continue; }
+        let mark = frames[max(vars[i].frame, 0)].names; return !vars[i].mutable && !has_stamp(in_memory, vars[i].name, mark) && !has_stamp(assigned, vars[i].name, mark);
+    }
+    return false;
+}
+fn copy_of(v: Val, node: i64) -> Val { let place = room_for(v.type_id); fill(place, v, node, true); return place; }
 recursive fn needs_memory(e: Event) -> bool {
     if e.callee == E_ADDRESS { return true; }
     if e.callee < 0 || e.position > 30 && e.position < FIELD_AT { return false; }

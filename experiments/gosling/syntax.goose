@@ -99,12 +99,13 @@ let FN_PARSED: i32 = 128;
 let FN_LEAVES: i32 = 512;    // has `return from` another function
 let FN_VALUE: i32 = 256;      // returns a value without saying so
 let FN_LATE: i32 = 1024;      // made by the compiler, after all others
+let FN_PRINTER: i32 = 2048;   // prints a value of its second parameter's type
 struct Fn {
     name: i32, space: i32, flags: i32, line: i32,
     params: i32 = -1, param_count: i32 = 0, required: i32 = 0, results: i32 = -1, generics: i32 = -1,
     body: i32 = -1, body_at: i32 = 0, body_len: i32 = 0, body_line: i32 = 0,
     first_event: i32 = 0, last_event: i32 = 0,
-    next: i32 = -1, symbol: i32 = -1, signature: i32 = -1, memory_params: i32 = -1,
+    next: i32 = -1, symbol: i32 = -1, signature: i32 = -1, memory_params: i32 = -1, changed_params: i32 = -1,
     block_param: i32 = -1,           // which type parameter stands for a block or function
     loose_param: i32 = -1,           // from which one on no parameter mentions them
 }
@@ -130,7 +131,7 @@ var globals: Global[>..] = [];
 
 // `import a.b;` is a/b.goose. how 1: `import .a;`, next to the file; 2: with
 // the folder of a package, whose name is what comes before the first dot.
-struct Import { start: i64, len: i64, from: i64, how: i32 = 0, folder: i64 = 0, folder_len: i64 = 0, at: i64 = 0, line: i32 = 0 }
+struct Import { start: i64, len: i64, from: i64, to: i64 = -1, how: i32 = 0, folder: i64 = 0, folder_len: i64 = 0, at: i64 = 0, line: i32 = 0 }
 var imports: Import[>..] = [];
 
 var space: i32 = -1;            // the namespace of the text being read
@@ -295,6 +296,7 @@ recursive fn parse_expression(minimum: i64) -> i64 {
         if is(K_AS) { left = parse_cast(left); continue; }
         let p = precedence(tok.kind);
         if p == 0 || p < minimum { return left; }
+        let same_place = tok.kind == T_SAME || tok.kind == T_NSAME; if same_place { note(left, E_ADDRESS, 0); }
         let id = add(N_BINARY); nodes[id].op = tok.kind; next_token();
         let outer = at_statement; at_statement = false;
         let right = parse_expression(p + 1);
@@ -444,7 +446,7 @@ recursive fn parse_primary() -> i64 {
         next_token(); return id;
     }
     if kind == K_TRUE || kind == K_FALSE || kind == K_NULL || kind == K_SELF {
-        let id = add(if kind == K_NULL { N_NULL } else if kind == K_SELF { N_NAME } else { N_BOOL });
+        let id = add(if kind == K_NULL { N_NULL } else if kind == K_SELF { N_NAME } else { N_BOOL }); if kind == K_SELF { nodes[id].name = K_SELF as i32 - 128; }
         nodes[id].value = if kind == K_TRUE { 1 } else { 0 };
         next_token(); return id;
     }
@@ -466,11 +468,12 @@ recursive fn parse_primary() -> i64 {
     syntax_error("expected an expression");
     return add(N_NULL);
 }
+var breaks: i32 = -1;         // those with a value of the innermost loop or block, linked
 recursive fn parse_control() -> i64 {
     let kind = tok.kind; let id = add(N_BLOCK);
     if kind == T_LCURLY || kind == K_BLOCK {
-        if kind == K_BLOCK { next_token(); }
-        let body = parse_block(); if kind == K_BLOCK { nodes[body].flags |= F_EARLY; }
+        let outer = breaks; if kind == K_BLOCK { next_token(); breaks = -1; }
+        let body = parse_block(); if kind == K_BLOCK { nodes[body].flags |= F_EARLY; nodes[body].c = breaks; } breaks = outer;
         if at_statement { ended = true; } return body;
     }
     next_token();
@@ -493,8 +496,8 @@ recursive fn parse_control() -> i64 {
             // Both names, so that a range has none: the second one, plus one, above the events.
             nodes[id].at = second;
         }
-        let body = parse_block(); nodes[id].b = body as i32;
-        nodes[id].value = first << 32 | events.len;
+        let outer = breaks; breaks = -1; let body = parse_block(); nodes[id].b = body as i32;
+        nodes[id].value = first << 32 | events.len; if kind == K_LOOP { nodes[id].c = breaks; } breaks = outer;
     } else if kind == K_MATCH {
         nodes[id].kind = N_MATCH; let value = parse_inner(true); nodes[id].a = value;
         expect(T_LCURLY, "expected {"); let arms = parse_arms(); nodes[id].b = arms;
@@ -506,7 +509,7 @@ recursive fn parse_control() -> i64 {
         return id;
     } else if kind == K_BREAK {
         nodes[id].kind = N_BREAK;
-        if !is(T_SEMI) && !is(T_RCURLY) && !is(T_EOF) { let value = parse_inner(no_record); nodes[id].a = value; }
+        if !is(T_SEMI) && !is(T_RCURLY) && !is(T_EOF) { let value = parse_inner(no_record); nodes[id].a = value; nodes[id].b = breaks; breaks = id as i32; }
         return id;
     } else if kind == K_CONTINUE { nodes[id].kind = N_CONTINUE; return id; }
     else { syntax_error("unexpected word"); }

@@ -28,7 +28,7 @@ recursive fn write_wire(out: Val, start: Val, node: i64) {
     if t.class == C_STRUCT { for f in t.fields..t.fields + t.field_count { write_wire(out, part(v, f, node), node); } return; }
     if t.class == C_FIXED { for i in 0..t.count { write_wire(out, memory(t.a, v.a, v.offset + i * types[t.a].size, v.alias), node); } return; }
     if t.class == C_ENUM {
-        append_raw(out, address_of(v), const64(1), node); let tag = load(v.a, v.offset, TY_U8, ALIAS_ELEMENT + TY_U8);
+        append_raw(out, address_of(v), const64(types[tag_type(v.type_id)].size), node); let tag = tag_of(v);
         for i in t.fields..t.fields + t.field_count { if variants[i].payload >= 0 {
             let next = open_label(O_BLOCK); jump_if(next, binary(I_EQ, tag, const32(variants[i].tag)), false); write_wire(out, memory(variants[i].payload, v.a, v.offset, v.alias), node); close_label(next);
         } } return;
@@ -42,7 +42,7 @@ recursive fn read_wire(place: Val, cursor: i32, node: i64) {
     if t.class == C_STRUCT { for f in t.fields..t.fields + t.field_count { read_wire(part(place, f, node), cursor, node); } return; }
     if t.class == C_FIXED { for i in 0..t.count { read_wire(memory(t.a, place.a, place.offset + i * types[t.a].size, place.alias), cursor, node); } return; }
     if t.class == C_ENUM {
-        let from = get_slot(cursor); let tag = load(from, 0, TY_U8, ALIAS_ANY); set_slot(cursor, add64(from, 1)); store(place.a, place.offset, TY_U8, ALIAS_ELEMENT + TY_U8, tag);
+        let from = get_slot(cursor); let kind = tag_type(place.type_id); let tag = load(from, 0, kind, ALIAS_ANY); set_slot(cursor, add64(from, types[kind].size)); set_tag(place, tag);
         for i in t.fields..t.fields + t.field_count { if variants[i].payload >= 0 {
             let next = open_label(O_BLOCK); jump_if(next, binary(I_EQ, tag, const32(variants[i].tag)), false); read_wire(memory(variants[i].payload, place.a, place.offset, place.alias), cursor, node); close_label(next);
         } } return;
@@ -73,7 +73,7 @@ recursive fn thread_call(name: i32, first: i64, node: i64, written: i64) -> Val 
         for i in 0..fns[f].param_count {
             let t = type_lists[instances[x].params + 1 + i]; var v = Val {};
             if i + 1 < count { v = open_vals[first + 1 + i]; }
-            else { let outer = here; let outer_frame = frame; here = fns[f].space; frame = -1000000; v = expr(nodes[param_node(f, i)].b, t); here = outer; frame = outer_frame; }
+            else { let at = enter_text(fns[f].space); v = expr(nodes[param_node(f, i)].b, t); leave_type(at); }
             let place = room_for(t); fill(place, v, node, true); write_wire(out, place, node);
         }
         let top = open_vals.len; open_vals.push(out); call_instance(workers[id].packer, top, node, -1, Val {}); open_vals.resize(top);

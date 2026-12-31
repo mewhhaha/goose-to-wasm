@@ -5,10 +5,14 @@ import link;
 import os;
 import std;
 
-var library: u8[>..] = [];
+var library: u8[>..] = []; var found_source: i64 = -1;
+// The order in which files give their globals values: imports come first.
+recursive fn rank_source(s: i64) {
+    if ranks[s] >= 0 { return; } ranks[s] = 1 << 30; for k in 0..imports.len { if imports[k].from == s && imports[k].to >= 0 { rank_source(imports[k].to); } } ranks[s] = ranked; ranked++;
+}
 fn add_source(given: const u8[:], is_library: bool, root: const u8[:]) -> bool {
     var path: u8[>..] = []; path.append(given); normal_path(path);
-    for s in sources { if same(strings[s.path_start..s.path_end], path) { return true; } }
+    for s, i in sources { if same(strings[s.path_start..s.path_end], path) { found_source = i; return true; } } found_source = sources.len;
     let start = text.len; if !read_file(path, text) { text.resize(start); return false; }
     let at = strings.len; strings.append(path); let end = strings.len; strings.append(root);
     sources.push(Source { path_start: at, path_end: end, start: start, end: text.len, library: is_library, root_start: end, root_end: strings.len }); text.append("\0\0\0\0\0\0\0\0"); return true;
@@ -63,9 +67,9 @@ fn main() {
     sources.push(Source { path_start: strings.len, path_end: strings.len + 7, start: at_prelude, end: text.len, library: true }); strings.append("prelude"); text.append("\0\0\0\0\0\0\0\0");
     var next = 0; var next_import = 0;
     while next < sources.len || next_import < imports.len {
-        if next < sources.len { parse_file(next); next++; } else { let one = imports[next_import]; find_import(one); next_import++; }
+        if next < sources.len { parse_file(next); next++; } else { let one = imports[next_import]; found_source = -1; find_import(one); imports[next_import].to = found_source; next_import++; }
     }
-    undeclared_types(); let declared = clock_ns();
+    ranks.resize(sources.len, -1); for s in ranks.len { rank_source(ranks.len - 1 - s); } undeclared_types(); let declared = clock_ns();
     R_SAME = intern("rt::same_items") as i32; R_INTEGER = intern("rt::integer") as i32; R_UNSIGNED = intern("rt::unsigned") as i32; R_QUOTED = intern("rt::quoted") as i32; R_IMAGE = intern("rt::image_start") as i32; bits_name = intern("float_text::bits_of") as i32;
     // Function 0 runs first: it gives globals their values and calls main.
     fns.push(Fn { name: intern(" start") as i32, space: -1, flags: 0, line: 0 });

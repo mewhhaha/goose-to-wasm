@@ -39,7 +39,7 @@ struct Type {
     a: i32 = -1,                  // of what
     count: i64 = 0, def: i32 = -1, arguments: i32 = -1,
     size: i64 = 0, fields: i32 = 0, field_count: i32 = 0, leaves: i32 = 0, leaf_count: i32 = 0,
-    next: i32 = -1,
+    next: i32 = -1, printer: i32 = -2,       // printer: the function that prints it, if it can hold itself; -2: not known
 }
 var types: Type[>..] = [];
 struct Field { name: i32, type_id: i32, offset: i64, leaf: i32, init: i32, alias: i32 }
@@ -204,7 +204,8 @@ recursive fn type_of(node: i64) -> i32 {
         let a = type_of(n.a);
         if n.op == A_SLICE { return slice_of(a); }
         if n.op == A_FIXED { return array_of(a, C_FIXED, size_value(n.b)); }
-        if n.op == A_LIMITED && n.b >= 0 { return array_of(a, C_LIMITED, size_value(n.b)); }
+        if n.op == A_LIMITED && n.b >= 0 && !types[a].owner { return array_of(a, C_LIMITED, size_value(n.b)); }
+        if types[a].owner { node_error(node, "an array of arrays with their own memory is not supported"); return grow_of(TY_U8); }
         return grow_of(a);
     }
     if n.kind == N_TNAME || n.kind == N_NAME {
@@ -281,11 +282,13 @@ recursive fn lay_out(t: i32, first: i64, start: i64) {
 }
 // An enum without fields is a plain number. Others are held in memory: the
 // number, then the fields of the variant.
+fn count_nodes(first: i64) -> i64 { var n = 0; var v = first; while v >= 0 { n++; v = nodes[v].next; } return n; }
+fn tag_type(t: i32) -> i32 { return if types[t].class == C_ENUM && types[t].field_count > 256 { TY_U16 } else { TY_U8 }; }
 struct Variant { name: i32, tag: i32, payload: i32 }     // payload: a struct type, or -1
 var variants: Variant[>..] = [];
 var open_variants: Variant[>..] = [];
 recursive fn lay_out_enum(t: i32, first: i64) {
-    var v = first; var count: i32 = 0; var size = 1; var plain = true; let from = open_variants.len; var start = 1; var owner = false; var links = false;
+    var v = first; var count: i32 = 0; var size = 1; var plain = true; let from = open_variants.len; let kind = if count_nodes(first) > 256 { TY_U16 } else { TY_U8 }; size = types[kind].size; var start = size; var owner = false; var links = false;
     while v >= 0 {
         var one = Variant { name: nodes[v].name, tag: count, payload: -1 };
         if nodes[v].b >= 0 {
@@ -301,11 +304,23 @@ recursive fn lay_out_enum(t: i32, first: i64) {
     types[t].fields = variants.len as i32; types[t].field_count = count; variants.append(open_variants[from..]); open_variants.resize(from);
     types[t].owner = owner; types[t].links = links; if owner { types[t].plain_default = false; }
     types[t].size = size; types[t].flat = plain; types[t].leaves = leaves.len as i32; types[t].leaf_count = 0;
-    if plain { leaves.push(Leaf { TY_U8, 0, alias_count }); types[t].leaf_count = 1; alias_count++; }
+    if plain { leaves.push(Leaf { kind, 0, alias_count }); types[t].leaf_count = 1; alias_count++; }
 }
 fn find_field(t: i32, name: i32) -> i64 {
     for i in types[t].fields..types[t].fields + types[t].field_count { if fields[i].name == name { return i; } }
     return -1;
+}
+// Whether a value of type t leads to others of type `to`.
+fn leads_to(t: i32, to: i32) -> bool {
+    var seen: i32[>..] = [t]; var at = 0;
+    while at < seen.len {
+        let y = types[seen[at]]; at++; let next = seen.len;
+        if y.class == C_STRUCT { for f in y.fields..y.fields + y.field_count { seen.push(fields[f].type_id); } }
+        else if y.class == C_ENUM { for i in y.fields..y.fields + y.field_count { if variants[i].payload >= 0 { seen.push(variants[i].payload); } } }
+        else if y.a >= 0 { seen.push(y.a); }
+        var k = next; for i in next..seen.len { let one = seen[i]; if one == to { return true; } var known = one < TY_FIRST; for j in 0..k { if seen[j] == one { known = true; } } if !known { seen[k] = one; k++; } } seen.resize(k);
+    }
+    return false;
 }
 // The fields of a variant alone.
 fn variant_type(t: i32, v: i64) -> i32 {
