@@ -143,6 +143,8 @@ let WHY_ASSERT: i64 = 6;
 let WHY_FAR: i64 = 7;
 let WHY_LENGTH: i64 = 8;
 let WHY_RANGE: i64 = 9;
+let WHY_THREAD: i64 = 10;
+let WHY_LIMIT: i64 = 11;
 // Follows references to the place they lead to.
 fn deref(start: Val, node: i64) -> Val {
     var v = first_of(start);
@@ -354,6 +356,9 @@ recursive fn fill_default(place: Val, node: i64) {
         }
         return;
     }
+    if t.class == C_ENUM && t.owner {
+        store(place.a, place.offset, TY_U8, ALIAS_ELEMENT + TY_U8, const32(0)); let p = variants[t.fields].payload; if p >= 0 { fill_default(memory(p, place.a, place.offset, place.alias), node); } return;
+    }
     if t.class == C_FIXED && types[t.a].class == C_STRUCT && !types[t.a].plain_default || t.class == C_FIXED && types[t.a].owner { for i in 0..t.count { fill_default(memory(t.a, place.a, place.offset + i * types[t.a].size, ALIAS_ELEMENT + plain_class(t.a)), node); } return; }
     if t.flat && leaf_count(place.type_id) <= 4 { for i in 0..leaf_count(place.type_id) { let l = leaves[t.leaves + i]; store(place.a, place.offset + l.offset, l.type_id, leaf_alias(place, i), zero_of(l.type_id)); } return; }
     if t.size == 0 || filling && depth == 0 && is_const(place.a) { return; }
@@ -393,6 +398,8 @@ recursive fn open_arrays(place: Val) {
         let base = new_stack(); store(place.a, place.offset, TY_POINTER, ALIAS_FIXED, base); set_length(place, const64(0));
     } else if t.class == C_STRUCT {
         if t.owner { for i in t.fields..t.fields + t.field_count { if types[fields[i].type_id].owner { open_arrays(memory(fields[i].type_id, place.a, place.offset + fields[i].offset, fields[i].alias)); } } }
+    } else if t.class == C_ENUM && t.owner {
+        for i in t.fields..t.fields + t.field_count { if variants[i].payload >= 0 && types[variants[i].payload].owner { open_arrays(memory(variants[i].payload, place.a, place.offset, place.alias)); } }
     } else if t.class == C_FIXED && t.owner {
         for i in 0..t.count { open_arrays(memory(t.a, place.a, place.offset + i * types[t.a].size, 0)); }
     }
@@ -418,6 +425,14 @@ recursive fn fill(place: Val, start: Val, node: i64, fresh: bool) {
     if t.class == C_STRUCT && (t.links || t.owner) && v.type_id == to && v.kind == V_MEMORY {
         // Distances are different at the new place, and arrays have their own memory.
         for f in t.fields..t.fields + t.field_count { fill(part(place, f, node), part(v, f, node), node, fresh); } return;
+    }
+    if t.class == C_ENUM && (t.links || t.owner) && v.type_id == to && v.kind == V_MEMORY {
+        let tag = load(v.a, v.offset, TY_U8, ALIAS_ELEMENT + TY_U8); store(place.a, place.offset, TY_U8, ALIAS_ELEMENT + TY_U8, tag);
+        for i in t.fields..t.fields + t.field_count {
+            let p = variants[i].payload; if p < 0 || types[p].field_count == 0 { continue; }
+            let next = open_label(O_BLOCK); jump_if(next, binary(I_EQ, tag, const32(variants[i].tag)), false); fill(memory(p, place.a, place.offset, place.alias), memory(p, v.a, v.offset, v.alias), node, fresh); close_label(next);
+        }
+        return;
     }
     if t.class == C_GROW || t.class == C_LIMITED {
         let w = view_of(v, node);

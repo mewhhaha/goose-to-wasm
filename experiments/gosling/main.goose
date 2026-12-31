@@ -34,10 +34,27 @@ fn find_import(i: Import) {
     }
     var s: u8[>..] = []; s.append("cannot find the module "); s.append(name); s.append(", looked for "); s.append(path); error_at(i.at, i.line, s);
 }
+// Leaves a place for a function that is made at the end.
+fn is_late(x: i32) -> bool {
+    if (fns[instances[x].f].flags & FN_LATE) == 0 { return false; }
+    made.push(Made { start: 0, end: 0, first_hole: 0, last_hole: 0, type_index: 0, locals: 0, locals_end: 0 }); return true;
+}
+// Functions that the host can call take and return plain numbers.
+fn give_export(f: i64) {
+    if fns[f].generics >= 0 || fns[f].body < 0 && fns[f].body_len == 0 { return; } let x = instance_for(f, 0, -1);
+    for i in 0..fns[f].param_count { let t = type_lists[instances[x].params + 1 + i]; if t <= TY_VOID || t > TY_F64 { return; } }
+    let r = instances[x].results; if r >= 0 { for i in 0..type_lists[r] { if type_lists[r + 1 + i] > TY_F64 { return; } } }
+    let whole = name_text(fns[f].name); var at = whole.len; while at > 0 && whole[at - 1] != ':' { at--; }
+    request(x); exported.push(Exported { intern(whole[at..]) as i32, x });
+}
 fn main() {
-    let begun = clock_ns(); let given = args(); var source: const u8[:] = ""; var target: const u8[:] = "out.wasm"; var stats = false; var dumping: const u8[:] = ""; var i = 1;
+    let begun = clock_ns(); let given = args(); var source: const u8[:] = ""; var target: const u8[:] = "out.wasm"; var stats = false; var is_library = false; var dumping: const u8[:] = ""; var i = 1;
     while i < given.len {
-        if given[i] == "-o" { i++; target = given[i]; } else if given[i] == "--stdlib" { i++; library.append(given[i]); } else if given[i] == "--dump" { i++; dumping = given[i]; } else if given[i] == "--stats" { stats = true; } else { source = given[i]; }
+        if given[i] == "-o" { i++; target = given[i]; } else if given[i] == "--stdlib" { i++; library.append(given[i]); } else if given[i] == "--dump" { i++; dumping = given[i]; } else if given[i] == "--stats" { stats = true; } else if given[i] == "--library" { is_library = true; }
+        else if given[i] == "--max-pages" {
+            // Less room for each array, for hosts with a limit on memory.
+            i++; var pages = 0; for c in given[i] { pages = pages * 10 + (c - '0') as i64; } STACK_STRIDE = 65536; while ((MOST_STACKS + 256) * STACK_STRIDE * 2 + STACKS_START) >> 16 <= pages { STACK_STRIDE *= 2; }
+        } else { source = given[i]; }
         i++;
     }
     lexer_start(); types_start();
@@ -53,13 +70,14 @@ fn main() {
     // Function 0 runs first: it gives globals their values and calls main.
     fns.push(Fn { name: intern(" start") as i32, space: -1, flags: 0, line: 0 });
     instances.push(Instance { f: fns.len as i32 - 1, bound: -1, params: find_list([]), results: -1, next: -1, symbol: 0 }); queue.push(0);
-    let first = names[W_MAIN].fns; if first < 0 { write_stderr("no main\n"); exit(1); }
-    let main_instance = instance_for(first, 0, -1); request(main_instance);
+    var main_instance: i32 = -1;
+    if !is_library { let first = names[W_MAIN].fns; if first < 0 { write_stderr("no main\n"); exit(1); } main_instance = instance_for(first, 0, -1); request(main_instance); }
+    for f in fns.len { if (fns[f].flags & FN_EXPORT) != 0 { give_export(f); } }
     var at = 1; var op_count = 0; let void_type = signature_of("", 0);
     made.push(Made { start: 0, end: 0, first_hole: 0, last_hole: 0, type_index: 0, locals: 0, locals_end: 0 });
     var emitting = 0;
     while at < queue.len {
-        let x = queue[at]; lower_function(x); op_count += ops.len;
+        let x = queue[at]; if is_late(x) { at++; continue; } lower_function(x); op_count += ops.len;
         let t = if stats { clock_ns() } else { 0 }; if errors == 0 { emit_function(signature_of_instance(x)); } if stats { emitting += clock_ns() - t; } if dumping.len > 0 && same(dumping, name_text(fns[instances[x].f].name)) { dump(); }
         at++;
     }
@@ -67,12 +85,18 @@ fn main() {
     lower_start(main_instance);
     // Globals can bring functions, and those more globals.
     while at < queue.len {
-        while at < queue.len { let x = queue[at]; lower_function(x); op_count += ops.len; if errors == 0 { emit_function(signature_of_instance(x)); } at++; }
+        while at < queue.len { let x = queue[at]; if is_late(x) { at++; continue; } lower_function(x); op_count += ops.len; if errors == 0 { emit_function(signature_of_instance(x)); } at++; }
         for g in started { if globals[g].kind <= G_CONST { globals[g].root = false; } }
         lower_start(main_instance);
     }
     if errors > 0 { exit(1); }
     emit_function(void_type); made[0] = made[made.len - 1]; made.resize(made.len - 1);
+    if queues {
+        fns.push(Fn { name: intern(" worker") as i32, space: -1, flags: FN_LATE, line: 0, param_count: 3 }); let list: i32[3] = [TY_I32, TY_I64, TY_I32];
+        instances.push(Instance { f: fns.len as i32 - 1, bound: -1, params: find_list(list), results: -1, next: -1 }); worker_entry = instances.len as i32 - 1; request(worker_entry); is_late(worker_entry);
+        for x, i in queue { if (fns[instances[x].f].flags & FN_LATE) != 0 { lower_late(x); emit_function(signature_of_instance(x)); made[i] = made[made.len - 1]; made.resize(made.len - 1); } }
+        if errors > 0 { exit(1); }
+    }
     link(); let linked = clock_ns();
     if !write_file(target, out) { write_stderr("cannot write the module\n"); exit(2); }
     if stats {

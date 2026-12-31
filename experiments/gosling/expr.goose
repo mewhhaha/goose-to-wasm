@@ -57,10 +57,10 @@ recursive fn global_value(g: i64, node: i64) -> Val {
         globals[g].resolved = t; globals[g].address = static_room(types[t].size); started.push(g as i32);
         // Its growable arrays have their place before any function runs.
         let was = in_start; let now = filling; let deep = depth; in_start = true; filling = true; detached = true; depth = 0;
-        open_arrays(memory(t, const64(globals[g].address), 0, ALIAS_ELEMENT + plain_class(t)));
+        open_arrays(memory(t, const64(globals[g].address), 0, ALIAS_ELEMENT + plain_class(t))); if globals[g].pool > 0 { new_stack(); }
         in_start = was; filling = now; depth = deep; detached = false;
     }
-    if in_start { start_global(g); }
+    if in_start { start_global(g); } if threaded && globals[g].user != maker { globals[g].user = maker; note_reach(g as i32); }
     let t = globals[g].resolved;
     return memory(t, const64(globals[g].address), 0, ALIAS_REFERENCE + plain_class(t));
 }
@@ -69,8 +69,9 @@ recursive fn start_global(g: i64) {
     if globals[g].root || globals[g].value < 0 { return; }
     globals[g].root = true;
     let outer = here; let outer_frame = frame; here = globals[g].space; let now = filling; filling = frames.len == 1; frame = 0;
-    let t = globals[g].resolved;
+    let t = globals[g].resolved; let from = ops.len;
     construct(memory(t, const64(globals[g].address), 0, ALIAS_REFERENCE + plain_class(t)), globals[g].value, false);
+    if threaded && globals[g].kind == G_CONST { globals[g].fixed = true; for i in from..ops.len { if is_effect(ops[i].code) { globals[g].fixed = false; } } }
     here = outer; frame = outer_frame; filling = now;
 }
 
@@ -172,7 +173,7 @@ recursive fn name_value(node: i64) -> Val {
     let g = find_global(name);
     if g >= 0 && globals[g].kind <= G_CONST { return global_value(g, node); }
     if g >= 0 && globals[g].kind != G_SPACE { return Val { kind: V_TYPE, type_id: type_of(node) }; }
-    if find_functions(name) >= 0 { return Val { kind: V_FUNCTION, a: name }; }
+    let functions = find_functions(name); if functions >= 0 { return Val { kind: V_FUNCTION, a: fns[functions].name }; }
     node_error(node, "unknown name", name); return number(0);
 }
 fn enum_value(t: i32, name: i32, node: i64) -> Val {
@@ -706,7 +707,7 @@ recursive fn variable(node: i64) {
         node_error(node, "a reference needs a place"); return;
     }
     if want >= 0 && !types[want].flat {
-        let place = room_for(want); construct(place, n.a, true); declare(n.name, place, mutable, node); return;
+        let place = room_for(want); if (n.flags & F_POOL) != 0 { new_stack(); open_pool(place); } construct(place, n.a, true); declare(n.name, place, mutable, node); return;
     }
     var v = first_of(expr(n.a, want));
     if want >= 0 { declare(n.name, convert(v, want, node), mutable, node); return; }

@@ -98,7 +98,7 @@ let KEYWORD_COUNT: i64 = 46;
 
 // Names used by the language itself, interned after the keywords.
 let WORDS: const u8[:] =
-    "inline checkfree root from it _ len cap trusted deprecated linear main upto coro print str format assert abort exit push append pop pop_n resize clear copy default bytes_of from_bytes to_bytes index_of hardware_threads embed_file src_line src_file fields variants types has_default same holds_linear move_from trim_memory alloc_index alloc_ref alloc_slice free free_slice realloc_slice check_length range_index take replace ";
+    "inline checkfree root from it _ len cap trusted deprecated linear main upto coro print str format assert abort exit push append pop pop_n resize clear copy default bytes_of from_bytes to_bytes index_of hardware_threads embed_file src_line src_file fields variants types has_default same holds_linear move_from trim_memory alloc_index alloc_ref alloc_slice free free_slice realloc_slice check_length range_index take replace thread_spawn thread_spawn_contained thread_wait qput qget qpoll qlimit ";
 let W_INLINE: i64 = 46;
 let W_CHECKFREE: i64 = 47;
 let W_ROOT: i64 = 48;
@@ -151,7 +151,12 @@ let W_CHECK_LENGTH: i64 = 96;
 let W_RANGE_INDEX: i64 = 97;
 let W_TAKE: i64 = 98;
 let W_REPLACE: i64 = 99;
-let W_LAST_BUILTIN: i64 = 99;
+let W_SPAWN: i64 = 100;
+let W_WAIT: i64 = 102;
+let W_QPUT: i64 = 103;
+let W_QGET: i64 = 104;
+let W_QLIMIT: i64 = 106;
+let W_LAST_BUILTIN: i64 = 106;
 
 // Every source, one after another, each with a zero byte behind it.
 var text: u8[>..] = [];

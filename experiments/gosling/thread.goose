@@ -1,0 +1,144 @@
+// Threads and queues. Every thread is an instance of the module with a memory
+// of its own, so whatever goes from one to another is written to an array of
+// bytes and read from it on the other side: messages, and for a new thread its
+// arguments and then the globals that it can reach.
+import call;
+
+struct Worker { instance: i32, packer: i32 }
+var workers: Worker[>..] = [];
+// Which function uses a global (from 0 on) or calls a function (-1 - it).
+struct Reach { from: i32, to: i32 }
+var reaches: Reach[>..] = [];
+var maker: i32 = 0;             // the function that is being made
+var worker_entry: i32 = -1;
+var queues: bool = false;        // whether anything here is used, which the host has to know
+fn note_reach(to: i32) { if threaded { reaches.push(Reach { maker, to }); } }
+
+fn append_raw(out: Val, address: i32, size: i32, node: i64) {
+    let w = view_of(out, node); grow_check(out, w, size, node); copy_bytes(binary(L_ADD, w.base, w.len), address, size); set_length(out, binary(L_ADD, w.len, size));
+}
+// Whether the bytes of a value say all of it.
+fn is_raw(t: i32) -> bool { return !types[t].owner; }
+recursive fn write_wire(out: Val, start: Val, node: i64) {
+    var v = start; let t = types[v.type_id]; if t.size == 0 { return; }
+    if is_raw(v.type_id) {
+        if v.kind != V_MEMORY { v = room_for(start.type_id); fill(v, start, node, true); }
+        append_raw(out, address_of(v), const64(t.size), node); return;
+    }
+    if t.class == C_STRUCT { for f in t.fields..t.fields + t.field_count { write_wire(out, part(v, f, node), node); } return; }
+    if t.class == C_FIXED { for i in 0..t.count { write_wire(out, memory(t.a, v.a, v.offset + i * types[t.a].size, v.alias), node); } return; }
+    if t.class == C_ENUM {
+        append_raw(out, address_of(v), const64(1), node); let tag = load(v.a, v.offset, TY_U8, ALIAS_ELEMENT + TY_U8);
+        for i in t.fields..t.fields + t.field_count { if variants[i].payload >= 0 {
+            let next = open_label(O_BLOCK); jump_if(next, binary(I_EQ, tag, const32(variants[i].tag)), false); write_wire(out, memory(variants[i].payload, v.a, v.offset, v.alias), node); close_label(next);
+        } } return;
+    }
+    let w = view_of(v, node); write_wire(out, value_of(TY_I64, w.len), node); append_raw(out, w.base, bytes_of_count(w.len, t.a), node);
+}
+// Reads what write_wire wrote. `cursor` is a variable with the address.
+recursive fn read_wire(place: Val, cursor: i32, node: i64) {
+    let t = types[place.type_id]; if t.size == 0 { return; }
+    if is_raw(place.type_id) { let at = get_slot(cursor); copy_bytes(address_of(place), at, const64(t.size)); set_slot(cursor, add64(at, t.size)); return; }
+    if t.class == C_STRUCT { for f in t.fields..t.fields + t.field_count { read_wire(part(place, f, node), cursor, node); } return; }
+    if t.class == C_FIXED { for i in 0..t.count { read_wire(memory(t.a, place.a, place.offset + i * types[t.a].size, place.alias), cursor, node); } return; }
+    if t.class == C_ENUM {
+        let from = get_slot(cursor); let tag = load(from, 0, TY_U8, ALIAS_ANY); set_slot(cursor, add64(from, 1)); store(place.a, place.offset, TY_U8, ALIAS_ELEMENT + TY_U8, tag);
+        for i in t.fields..t.fields + t.field_count { if variants[i].payload >= 0 {
+            let next = open_label(O_BLOCK); jump_if(next, binary(I_EQ, tag, const32(variants[i].tag)), false); read_wire(memory(variants[i].payload, place.a, place.offset, place.alias), cursor, node); close_label(next);
+        } } return;
+    }
+    let at = get_slot(cursor); let count = load(at, 0, TY_I64, ALIAS_ANY); let bytes = bytes_of_count(count, t.a);
+    copy_bytes(view_of(place, node).base, add64(at, 8), bytes); set_length(place, count); set_slot(cursor, binary(L_ADD, add64(at, 8), bytes));
+}
+fn host_call(which: i64, kind: u8, a: i32, b: i32 = -1, c: i32 = -1, d: i32 = -1) -> i32 {
+    let from = op_args.len; op_args.push(a); if b >= 0 { op_args.push(b); } if c >= 0 { op_args.push(c); } if d >= 0 { op_args.push(d); }
+    let count = op_args.len - from; let r = put_effect(O_CALL, kind, from as i32, count as i32, 1, H_BASE + which); forget_memory(); return r;
+}
+fn truth(op: i32) -> Val { return value_of(TY_BOOL, binary(I_NE, op, const32(0))); }
+
+recursive fn thread_call(name: i32, first: i64, node: i64, written: i64) -> Val {
+    let count = open_vals.len - first; queues = true;
+    if name == W_SPAWN || name == W_SPAWN + 1 {
+        if count < 1 || open_vals[first].kind != V_FUNCTION { return wrong(node, "a thread needs a function"); }
+        let x = choose_function(names[open_vals[first].a].fns, first + 1, -1); if x < 0 { no_match(node, open_vals[first].a, first + 1); return number(0); }
+        request(x); note_reach(-1 - x); var id = -1; for w, i in workers { if w.instance == x { id = i; } }
+        let bytes = grow_of(TY_U8);
+        if id < 0 {
+            // A function that writes the globals of the thread, made once they are known.
+            fns.push(Fn { name: intern(" globals") as i32, space: -1, flags: FN_RECURSIVE | FN_LATE, line: 0, param_count: 1, required: 1 });
+            let list: i32[1] = [reference_to(bytes, false)]; instances.push(Instance { f: fns.len as i32 - 1, bound: -1, params: find_list(list), results: -1, next: -1 });
+            id = workers.len; workers.push(Worker { instance: x, packer: instances.len as i32 - 1 });
+        }
+        let out = room_for(bytes); let f: i64 = instances[x].f;
+        for i in 0..fns[f].param_count {
+            let t = type_lists[instances[x].params + 1 + i]; var v = Val {};
+            if i + 1 < count { v = open_vals[first + 1 + i]; }
+            else { let outer = here; let outer_frame = frame; here = fns[f].space; frame = -1000000; v = expr(nodes[param_node(f, i)].b, t); here = outer; frame = outer_frame; }
+            let place = room_for(t); fill(place, v, node, true); write_wire(out, place, node);
+        }
+        let top = open_vals.len; open_vals.push(out); call_instance(workers[id].packer, top, node, -1, Val {}); open_vals.resize(top);
+        let w = view_of(out, node); return value_of(TY_I64, host_call(12, W64, const32(id), w.base, unary(I_WRAP, w.len), const32(name - W_SPAWN)));
+    }
+    let meta = memory(TY_I64, frame_op, frame_room(16), ALIAS_ANY); let slot = add64(meta.a, meta.offset);
+    if name == W_WAIT {
+        let r = host_call(13, W32, scalar(open_vals[first], node), const32((count > 1) as i64), slot);
+        check(lnot(binary(I_LTS, r, const32(0))), line_of(node), WHY_THREAD);
+        if count > 1 { let at = load(slot, 0, TY_I64, ALIAS_ANY); let size = unary(L_EXTENDU, load(slot, 8, TY_U32, ALIAS_ANY)); append(deref(open_vals[first + 1], node), pair(slice_of(TY_U8), at, size), node); }
+        return truth(r);
+    }
+    if name == W_QPUT {
+        let v = deref(open_vals[first], node); let out = room_for(grow_of(TY_U8)); write_wire(out, v, node); let w = view_of(out, node);
+        return truth(host_call(14, W32, const32(v.type_id), w.base, unary(I_WRAP, w.len)));
+    }
+    if written < 0 { return wrong(node, "a queue needs a type"); }
+    let t = type_of(written);
+    if name == W_QLIMIT { check(host_call(17, W32, const32(t), convert(open_vals[first], TY_I64, node).a), line_of(node), WHY_LIMIT); return Val { type_id: TY_VOID }; }
+    let timed = name == W_QGET && count > 0;
+    let r = if name == W_QGET { host_call(15, W32, const32(t), const32(timed as i64), if timed { convert(open_vals[first], TY_I64, node).a } else { const64(0) }, slot) } else { host_call(16, W32, const32(t), slot) };
+    // Without a message, its type's zero.
+    let place = room_for(t); let some = binary(I_NE, r, const32(0)); let done = open_label(O_BLOCK); let none = open_label(O_BLOCK); jump_if(none, some, false);
+    let cursor = new_slot(TY_I64); set_slot(cursor, load(slot, 0, TY_I64, ALIAS_ANY)); read_wire(place, cursor, node); jump(done); close_label(none); fill_default(place, node); close_label(done);
+    let v = settle(place); if name == W_QGET && !timed { return v; }
+    multi.push(v); multi.push(value_of(TY_BOOL, some)); return Val { kind: V_MANY, a: multi.len as i32 - 2, offset: 2 };
+}
+
+// The globals that a thread gets, in the order they were first used. What the
+// module's own memory holds from the start is there already.
+fn globals_of(x: i32, list: i32[>..]&) {
+    var seen: bool[>..] = []; seen.resize(instances.len, false); var todo: i32[>..] = [x]; seen[x] = true; var needs: bool[>..] = []; needs.resize(globals.len, false);
+    while todo.len > 0 {
+        let one = todo.pop();
+        for r in reaches { if r.from != one { continue; } if r.to >= 0 { needs[r.to] = true; } else if !seen[-1 - r.to] { seen[-1 - r.to] = true; todo.push(-1 - r.to); } }
+        for w in workers { if seen[w.instance] && !seen[w.packer] { seen[w.packer] = true; } }
+    }
+    for g in started { if needs[g] && !globals[g].fixed { list.push(g); } }
+}
+// What is free in a pool goes along with it.
+fn write_side(out: Val, g: i64) {
+    if globals[g].pool == 0 { return; } let side = side_of(global_place(g), grow_of(if globals[g].pool == 1 { TY_I64 } else { leaf_of_runs() }), 0);
+    append_raw(out, side.a, const64(SIDE_ARRAY), 0); write_wire(out, side, 0);
+}
+fn read_side(g: i64, cursor: i32) {
+    if globals[g].pool == 0 { return; } let side = side_of(global_place(g), grow_of(if globals[g].pool == 1 { TY_I64 } else { leaf_of_runs() }), 0);
+    let at = get_slot(cursor); copy_bytes(side.a, at, const64(SIDE_ARRAY)); set_slot(cursor, add64(at, SIDE_ARRAY)); read_wire(side, cursor, 0);
+}
+fn leaf_of_runs() -> i32 { return global_type(names[intern("rt::Leaf")].global, -1); }
+fn global_place(g: i64) -> Val { return memory(globals[g].resolved, const64(globals[g].address), 0, ALIAS_REFERENCE + plain_class(globals[g].resolved)); }
+// The functions that need to know all others: those that write globals, and
+// the one that a new thread starts with.
+fn lower_late(x: i32) {
+    begin_made(instances[x].f); let address = put(O_PARAM, W64, -1, -1, -1, 0); var list: i32[>..] = [];
+    if x != worker_entry {
+        for w in workers { if w.packer == x { globals_of(w.instance, list); } }
+        let out = memory(grow_of(TY_U8), address, 0, ALIAS_REFERENCE); for g in list { write_wire(out, global_place(g), 0); write_side(out, g); }
+    } else {
+        ops[address].kind = W32; let id = address; let start = put(O_PARAM, W64, -1, -1, -1, 1); let cursor = new_slot(TY_I64); set_slot(cursor, start);
+        for w, i in workers {
+            let next = open_label(O_BLOCK); jump_if(next, binary(I_EQ, id, const32(i)), false); let first = open_vals.len; let f: i64 = instances[w.instance].f;
+            for k in 0..fns[f].param_count { let place = room_for(type_lists[instances[w.instance].params + 1 + k]); read_wire(place, cursor, 0); open_vals.push(place); }
+            list.clear(); globals_of(w.instance, list); for g in list { read_wire(global_place(g), cursor, 0); read_side(g, cursor); }
+            call_instance(w.instance, first, 0, -1, Val {}); open_vals.resize(first); finish(frames[0], Val {}, 0); close_label(next);
+        }
+    }
+    finish(frames[0], Val {}, 0); ir_end();
+}

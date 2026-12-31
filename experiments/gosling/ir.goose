@@ -8,7 +8,8 @@ import types;
 let STATIC_START: i64 = 1024;
 let FRAMES_START: i64 = 0x10000000;      // records and small arrays of running functions
 let STACKS_START: i64 = 0x40000000;      // growable arrays, each in its own part
-let STACK_STRIDE: i64 = 0x10000000;
+var STACK_STRIDE: i64 = 0x10000000;
+let MOST_STACKS: i64 = 2048;             // at once, besides those of globals
 var image: u8[>..] = [];                 // from STATIC_START
 var static_stacks: i64 = 0;
 // While a global gets its first value outside of all control flow, constants go

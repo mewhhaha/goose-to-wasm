@@ -67,6 +67,7 @@ let F_FROM_END: u16 = 128;
 let F_TO_END: u16 = 256;
 let F_PADDING: u16 = 512;
 let F_FUNCTIONS: u16 = 1024;   // a block with functions of its own
+let F_POOL: u16 = 2048;        // `reusable`
 
 struct Node {
     kind: u8, op: u8 = 0, flags: u16 = 0, line: i32 = 0,
@@ -97,6 +98,7 @@ let FN_BLOCKS: i32 = 64;      // is used with blocks, so it is always expanded
 let FN_PARSED: i32 = 128;
 let FN_LEAVES: i32 = 512;    // has `return from` another function
 let FN_VALUE: i32 = 256;      // returns a value without saying so
+let FN_LATE: i32 = 1024;      // made by the compiler, after all others
 struct Fn {
     name: i32, space: i32, flags: i32, line: i32,
     params: i32 = -1, param_count: i32 = 0, required: i32 = 0, results: i32 = -1, generics: i32 = -1,
@@ -104,7 +106,7 @@ struct Fn {
     first_event: i32 = 0, last_event: i32 = 0,
     next: i32 = -1, symbol: i32 = -1, signature: i32 = -1, memory_params: i32 = -1,
     block_param: i32 = -1,           // which type parameter stands for a block or function
-    loose_param: i32 = -1,           // the last one, if no parameter mentions it
+    loose_param: i32 = -1,           // from which one on no parameter mentions them
 }
 var fns: Fn[>..] = [];
 
@@ -119,8 +121,11 @@ struct Global {
     type_node: i32 = -1, value: i32 = -1,    // of a variable
     first: i32 = -1, generics: i32 = -1,     // fields or variants
     resolved: i32 = -1, address: i64 = 0,    // once resolved
-    constant: i32 = -1, instances: i32 = -1,
+    constant: i32 = -1, user: i32 = -1,      // user: the function that was last seen to use it
+    pool: u8 = 0,                            // 1: `reusable`, 2: `reusable[]`
+    fixed: bool = false,                     // the module's memory holds its only value from the start
 }
+var threaded: bool = false;                  // whether the program can start threads
 var globals: Global[>..] = [];
 
 // `import a.b;` is a/b.goose. how 1: `import .a;`, next to the file; 2: with
@@ -568,6 +573,7 @@ recursive fn parse_block_rest() -> i64 {
     return id;
 }
 recursive fn parse_statement() -> i64 {
+    if accept(K_REUSABLE) { if accept(T_LBRACK) { next_token(); } let id = parse_variable(); nodes[id].flags |= F_POOL; expect(T_SEMI, "expected ;"); return id; }
     if is(K_LET) || is(K_VAR) || is(K_CONST) {
         if is(K_CONST) && const_word() != 0 {
             if const_word() == 2 { parse_const_assert(); let id = add(N_BLOCK); ended = true; return id; }
@@ -609,6 +615,7 @@ recursive fn parse_statement() -> i64 {
     }
     return left;
 }
+fn next_is_text() -> bool { var at = tok.end; while text[at] == ' ' { at++; } return text[at] == '"'; }
 // What follows `const`: 1 `if` or `for`, 2 `assert`.
 fn const_word() -> i64 {
     var at = tok.end; while text[at] == ' ' { at++; } var end = at; while class_of(text[end]) == 1 { end++; }
@@ -682,7 +689,7 @@ recursive fn parse_function(outer: i32) -> i64 {
         else if accept(K_RECURSIVE) { flags |= FN_RECURSIVE; }
         else { break; }
     }
-    expect(K_FN, "expected a declaration");
+    if is(K_THREADFN) { threaded = true; next_token(); } else { expect(K_FN, "expected a declaration"); }
     accept(T_SCOPE);
     var name = expect_name(); let within = space;
     if accept(T_SCOPE) { space = name; name = expect_name(); }
@@ -717,8 +724,9 @@ recursive fn parse_function(outer: i32) -> i64 {
     f.last_event = events.len as i32; if returns_from { f.flags |= FN_LEAVES; } if returns_value && results < 0 { f.flags |= FN_VALUE; }
     p = generics; var position: i32 = 0;
     while p >= 0 {
-        for e in first_event..events.len { if events[e].callee == E_CALL && events[e].name == nodes[p].name { f.block_param = position; } }
-        position++; p = nodes[p].next; if p < 0 { f.loose_param = position - 1; var q = params; let name = nodes[generics_last].name; while q >= 0 { if nodes[q].a >= 0 && mentions(nodes[q].a, name) { f.loose_param = -1; } q = nodes[q].next; } }
+        for e in first_event..events.len { if events[e].callee == E_CALL && events[e].name == nodes[p].name && f.block_param < 0 { f.block_param = position; } }
+        var q = params; if f.loose_param < 0 { f.loose_param = position; } while q >= 0 { if nodes[q].a >= 0 && mentions(nodes[q].a, nodes[p].name) { f.loose_param = -1; } q = nodes[q].next; }
+        position++; p = nodes[p].next;
     }
     space = within;
     if outer == 0 { f.space = within; fns.push(f); return fns.len - 1; }
@@ -781,15 +789,18 @@ fn parse_file(id: i64) {
             let name = expect_name(); expect(T_ASSIGN, "expected ="); let written = parse_type();
             declare(Global { kind: G_ALIAS, name: qualify(space, name), space: space, line: line, at: at, type_node: written as i32 }); expect(T_SEMI, "expected ;");
         } else if is(K_CONST) && const_word() == 2 { parse_const_assert();
+        } else if is(K_EXTERN) && next_is_text() {
+            // Functions of a library.
+            next_token(); next_token(); expect(T_LCURLY, "expected {"); while !is(T_RCURLY) && !is(T_EOF) { parse_function(outer | FN_EXTERN); } expect(T_RCURLY, "expected }");
         } else if is(K_LET) || is(K_VAR) || is(K_CONST) || is(K_REUSABLE) {
-            if accept(K_REUSABLE) { if accept(T_LBRACK) { next_token(); } }
+            var pool: u8 = 0; if accept(K_REUSABLE) { pool = 1; if accept(T_LBRACK) { next_token(); pool = 2; } }
             let mutable = is(K_VAR); next_token();
             var name = expect_name(); let within = space; if accept(T_SCOPE) { space = name; name = expect_name(); }
             var g = Global { kind: if mutable { G_VAR } else { G_CONST }, name: qualify(space, name), space: space, line: line, at: at };
             space = within;
             if accept(T_COLON) { let written = parse_type(); g.type_node = written as i32; }
             if accept(T_ASSIGN) { g.value = parse_inner(false); }
-            expect(T_SEMI, "expected ;"); declare(g);
+            g.pool = pool; expect(T_SEMI, "expected ;"); declare(g);
         } else { parse_function(outer); }
     }
 }

@@ -285,17 +285,21 @@ struct Variant { name: i32, tag: i32, payload: i32 }     // payload: a struct ty
 var variants: Variant[>..] = [];
 var open_variants: Variant[>..] = [];
 recursive fn lay_out_enum(t: i32, first: i64) {
-    var v = first; var count: i32 = 0; var size = 1; var plain = true; let from = open_variants.len;
+    var v = first; var count: i32 = 0; var size = 1; var plain = true; let from = open_variants.len; var start = 1; var owner = false; var links = false;
     while v >= 0 {
         var one = Variant { name: nodes[v].name, tag: count, payload: -1 };
         if nodes[v].b >= 0 {
             plain = false;
             one.payload = -1 - find_type(Type { class: C_STRUCT, count: count + 1, def: types[t].def, arguments: types[t].arguments });
-            lay_out(one.payload, nodes[v].b, 1); if types[one.payload].size > size { size = types[one.payload].size; }
+            lay_out(one.payload, nodes[v].b, start);
+            // The arrays of a variant stay where they are, so nothing else uses its place.
+            if types[one.payload].owner { if size > start { lay_out(one.payload, nodes[v].b, size); } start = types[one.payload].size; owner = true; }
+            if types[one.payload].links { links = true; } if types[one.payload].size > size { size = types[one.payload].size; }
         }
         open_variants.push(one); count++; v = nodes[v].next;
     }
     types[t].fields = variants.len as i32; types[t].field_count = count; variants.append(open_variants[from..]); open_variants.resize(from);
+    types[t].owner = owner; types[t].links = links; if owner { types[t].plain_default = false; }
     types[t].size = size; types[t].flat = plain; types[t].leaves = leaves.len as i32; types[t].leaf_count = 0;
     if plain { leaves.push(Leaf { TY_U8, 0, alias_count }); types[t].leaf_count = 1; alias_count++; }
 }
@@ -331,7 +335,7 @@ recursive fn type_text(t: i32, out: u8[>..]&) {
         if t == TY_VOID { out.append("nothing"); } else if t <= TY_F64 { out.append(name_text(K_BOOL as i64 - 128 + t - 1)); } else if t == TY_NULL { out.append("null"); } else { out.append("[]"); }
         return;
     }
-    if y.class == C_STRUCT || y.class == C_ENUM { out.append(name_text(globals[y.def].name)); if y.class == C_STRUCT && y.count > 0 { out.append(" (variant)"); } return; }
+    if y.class == C_STRUCT || y.class == C_ENUM { out.append(name_text(globals[y.def].name)); if y.arguments >= 0 { for i in 0..type_lists[y.arguments] { out.append(if i == 0 { "<" } else { ", " }); type_text(type_lists[y.arguments + 1 + i], out); } out.push('>'); } if y.class == C_STRUCT && y.count > 0 { out.append(" (variant)"); } return; }
     type_text(y.a, out);
     if y.class == C_REF { out.append(if y.optional { "?" } else { "&" }); } else if y.class == C_SLICE { out.append("[:]"); } else if y.class == C_GROW { out.append("[>..]"); }
     else { out.append("["); if y.class == C_LIMITED { out.append(".."); } out.format(y.count); out.append("]"); }
