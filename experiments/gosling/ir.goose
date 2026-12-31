@@ -27,7 +27,7 @@ fn far(strides: i64, of_global: bool, size: i64) -> i32 {
 fn far_bits(strides: i64, of_global: bool, size: i64) -> i64 { return strides << 34 | (if of_global { 1 << 33 } else { 0 }) | size; }
 fn far_value(imm: i64) -> i64 { return (if (imm >> 33 & 1) == 1 { STACKS_START } else { 0 }) + (imm >> 34) * STACK_STRIDE / (imm & 0x1ffffffff); }
 fn is_far(id: i32) -> bool { return ops[id].code == O_F64 && ops[id].kind == W64; }
-var far_places: bool[>..] = [];           // for each 8 bytes of the image: whether that is such a number
+var far_places: bool[>..] = [];           // for each place in the image: whether such a number starts there
 var image: u8[>..] = [];                 // from STATIC_START
 var static_stacks: i64 = 0;
 // While a global gets its first value outside of all control flow, constants go
@@ -415,7 +415,7 @@ fn store(at: i32, start: i64, t: i32, alias: i32, value: i32) {
     var address = at; var offset = start; split_address(address, offset);
     let c = ops[value].code;
     if filling && depth == 0 && is_const(address) && const_value(address) + offset >= STATIC_START && const_value(address) + offset < STATIC_START + image.len && c >= O_I32 && c <= O_F64 {
-        if fitted { let at = (const_value(address) + offset - STATIC_START) / 8; if at >= far_places.len { far_places.resize(at + 1, false); } far_places[at] = is_far(value); }
+        if fitted { let at = const_value(address) + offset - STATIC_START; if at >= far_places.len { far_places.resize(at + 1, false); } far_places[at] = is_far(value); }
         image_write(const_value(address) + offset, ops[value].imm, if t < TY_FIRST { plain_size(t) } else { types[t].size });
     } else { put(store_code(t), 0, address, value, -1, offset); }
     if detached { return; }

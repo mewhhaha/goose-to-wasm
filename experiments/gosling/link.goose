@@ -41,7 +41,7 @@ fn fit_stacks() {
     deepest.resize(made.len, -1); var most = 0; for x in made.len { most = max(most, depth_from(x)); }
     let count = static_stacks + queues as i64 + most + (if !circular { 0 } else if max_pages < 1024 { 8 } else { 128 });
     STACK_STRIDE = min(STACK_STRIDE, ((max_pages << 16) - STACKS_START) / max(count, 1) & -65536);
-    for is_place, i in far_places { if is_place { image_write(STATIC_START + i * 8, far_value(image_read(STATIC_START + i * 8)), 8); } }
+    for is_place, i in far_places { if is_place { image_write(STATIC_START + i, far_value(image_read(STATIC_START + i)), 8); } }
 }
 
 fn link() {

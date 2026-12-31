@@ -94,7 +94,7 @@ fn leaf_alias(v: Val, i: i64) -> i32 {
 }
 fn read(address: i32, offset: i64, t: i32, alias: i32) -> i32 {
     // What never changes and is laid out already.
-    if alias == ALIAS_FIXED && is_const(address) && const_value(address) + offset >= STATIC_START && const_value(address) + offset < STATIC_START + image.len { let at = (const_value(address) + offset - STATIC_START) / 8; let v = image_read(const_value(address) + offset); return if at < far_places.len && far_places[at] { pure(O_F64, W64, -1, -1, -1, v) } else { const64(v) }; }
+    if alias == ALIAS_FIXED && is_const(address) && const_value(address) + offset >= STATIC_START && const_value(address) + offset < STATIC_START + image.len { let at = const_value(address) + offset - STATIC_START; let v = image_read(const_value(address) + offset); return if at < far_places.len && far_places[at] { pure(O_F64, W64, -1, -1, -1, v) } else { const64(v) }; }
     return load(address, offset, t, alias);
 }
 fn constant_of(op: i32, node: i64) -> i64 { if !is_const(op) { node_error(node, "this is not constant"); return 0; } return const_value(op); }
