@@ -107,6 +107,7 @@ fn main() {
         for x, i in queue { if (fns[instances[x].f].flags & FN_LATE) != 0 { lower_late(x); emit_function(signature_of_instance(x)); made[i] = made[made.len - 1]; made.resize(made.len - 1); } }
         if errors > 0 { exit(1); }
     }
+    if fitted { fit_stacks(); }
     link(); let linked = clock_ns();
     if !write_file(target, out) { write_stderr("cannot write the module\n"); exit(2); }
     if stats {

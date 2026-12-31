@@ -26,6 +26,24 @@ fn put_op(b: u8) { body.push(b); }
 fn put_i64(v: i64) { body.push(0x42); signed(body, v); }
 fn put_i32(v: i64) { body.push(0x41); signed(body, v); }
 
+// Most arrays that `x` and what it calls have at once. `circular` if a function
+// that calls itself has some.
+var deepest: i64[>..] = [];
+var circular: bool = false;
+recursive fn depth_from(x: i64) -> i64 {
+    if deepest[x] == -2 { circular = true; return 0; } if deepest[x] >= 0 { return deepest[x]; }
+    deepest[x] = -2; var most = 0;
+    for k in made[x].first_hole..made[x].last_hole { if holes[k].far < 0 && holes[k].target >= 0 { most = max(most, depth_from(instances[holes[k].target].symbol)); } }
+    deepest[x] = most + made[x].stacks; return deepest[x];
+}
+// Shares the memory between all growable arrays there can be.
+fn fit_stacks() {
+    deepest.resize(made.len, -1); var most = 0; for x in made.len { most = max(most, depth_from(x)); }
+    let count = static_stacks + queues as i64 + most + (if !circular { 0 } else if max_pages < 1024 { 8 } else { 128 });
+    STACK_STRIDE = min(STACK_STRIDE, ((max_pages << 16) - STACKS_START) / max(count, 1) & -65536);
+    for is_place, i in far_places { if is_place { image_write(STATIC_START + i * 8, far_value(image_read(STATIC_START + i * 8)), 8); } }
+}
+
 fn link() {
     out.append("\0asm\x01\0\0\0");
     let threads = queues; let packet_type = if threads { signature_of("\x7f\x7e", 1) } else { 0 }; let packet_at = (STACKS_START + static_stacks * STACK_STRIDE); if threads { static_stacks++; }
@@ -80,7 +98,7 @@ fn link() {
     for m in made {
         body.append(heads_code[m.locals..m.locals_end]); var at: i64 = m.start;
         for k in m.first_hole..m.last_hole {
-            let h = holes[k]; body.append(code[at..h.at]); at = h.at;
+            let h = holes[k]; body.append(code[at..h.at]); at = h.at; if h.far >= 0 { signed(body, far_value(h.far)); continue; }
             let target: i64 = if h.target >= 0 { first_function + instances[h.target].symbol } else if h.target == STOP_CALL { stop } else if h.target < H_BASE + HOST_COUNT { used[h.target - H_BASE] } else { first_import + import_place[-1 - h.target] };
             unsigned(body, target);
         }

@@ -216,7 +216,7 @@ recursive fn member(node: i64, want: i32) -> Val {
     }
     if is_array(v.type_id) || v.type_id == TY_EMPTY {
         if name == W_LEN { return value_of(TY_I64, view_of(v, node).len); }
-        if name == W_CAP { return number(capacity_of(v)); }
+        if name == W_CAP { return Val { kind: V_VALUE, flex: true, type_id: TY_I64, a: capacity_of(v) }; }
     }
     node_error(node, "no such member:", name); return number(0);
 }

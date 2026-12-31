@@ -372,6 +372,7 @@ recursive fn parse_call(callee: i64) -> i64 {
     next_token();
     if is(T_LCURLY) && !no_record { let lambda = parse_lambda(); nodes[id].c = lambda as i32; if at_statement { ended = true; } }
     if name == W_EMBED_FILE && first >= 0 && nodes[first].kind == N_STRING { embed(id, first); return id; }
+    if name == W_EMBED_SHADER && first >= 0 && nodes[first].kind == N_STRING { embed_shader_text(id, first); return id; }
     if nodes[callee].kind == N_NAME { events.push(Event { name: name, callee: E_CALL }); }
     return id;
 }
@@ -381,6 +382,21 @@ fn embed(node: i64, argument: i64) {
     path.append(strings[s.path_start..folder]); path.append(strings[nodes[argument].value..nodes[argument].value + nodes[argument].b]);
     normal_path(path); let start = strings.len; if !read_file(path, strings) { error_at(nodes[node].at, nodes[node].line, "cannot read this file"); return; }
     nodes[node].kind = N_STRING; nodes[node].value = start; nodes[node].b = (strings.len - start) as i32;
+}
+// embed_shader("name.vert"), or with the stage and then its parts, is a shader
+// with its stage in front.
+fn embed_shader_text(node: i64, first: i64) {
+    var whole: u8[>..] = []; whole.append("GWEB\0"); var part: i64 = nodes[first].next;
+    let stage = nodes[first].value; var count: i64 = nodes[first].b;
+    if part < 0 {
+        embed(node, first); var at = stage + count; while at > stage && strings[at - 1] != '.' && strings[at - 1] != '/' { at--; }
+        whole.append(strings[at..stage + count]); whole.push(0); if nodes[node].kind == N_STRING { whole.append(strings[nodes[node].value..nodes[node].value + nodes[node].b]); }
+    } else { whole.append(strings[stage..stage + count]); whole.push(0); }
+    while part >= 0 {
+        if nodes[part].kind != N_STRING { error_at(nodes[node].at, nodes[node].line, "the parts of a shader have to be texts"); return; }
+        whole.append(strings[nodes[part].value..nodes[part].value + nodes[part].b]); part = nodes[part].next; if part >= 0 { whole.push('\n'); }
+    }
+    nodes[node].kind = N_STRING; nodes[node].value = strings.len; nodes[node].b = whole.len as i32; strings.append(whole);
 }
 recursive fn parse_lambda() -> i64 {
     let id = add(N_LAMBDA); let first_event = events.len; next_token();

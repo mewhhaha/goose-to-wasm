@@ -297,7 +297,7 @@ fn expect_block(list: i32, written: i64) {
 fn takes_block(list: i32) -> bool { var f = list; while f >= 0 { if fns[f].block_param >= 0 { return true; } f = fns[f].next; } return false; }
 fn passed_function(written: i64, position: i64) -> Val {
     var a = written; for i in 0..position { if a >= 0 { a = nodes[a].next; } }
-    if a < 0 { return Val {}; } let v = find_var(nodes[a].name); if v >= 0 { return vars[v].val; }
+    if a < 0 || nodes[a].kind != N_TNAME { return Val {}; } let v = find_var(nodes[a].name); if v >= 0 { return vars[v].val; }
     let list = if find_global(nodes[a].name) < 0 { find_functions(nodes[a].name) } else { -1 }; return if list >= 0 { Val { kind: V_FUNCTION, a: fns[list].name } } else { Val {} };
 }
 fn no_match(node: i64, name: i32, first: i64) {
@@ -476,7 +476,7 @@ fn give_back(from: i64, result: Val, node: i64) -> Val {
     if !dead { for l in lent[from..] { fill(l.from, l.place, node, true); } } lent.resize(from); return r;
 }
 fn block_place(name: i32, d: Val, node: i64) {
-    if d.kind == V_SLOTS && has_stamp(in_memory, name, frames[frame].names) { let place = room_for(d.type_id); fill(place, d, node, true); lent.push(Lent { d, place }); declare_var(name, place, true); }
+    if d.kind == V_SLOTS && has_stamp(true, name, frames[frame].names) { let place = room_for(d.type_id); fill(place, d, node, true); lent.push(Lent { d, place }); declare_var(name, place, true); }
     else { declare_var(name, d, true); }
 }
 fn block_param(name: i32, start: Val, p: i64, node: i64) {
@@ -497,7 +497,7 @@ fn block_param(name: i32, start: Val, p: i64, node: i64) {
 // ---- built in ---------------------------------------------------------------------------------
 
 fn push_value(array: Val, v: Val, node: i64) {
-    let w = view_of(array, node); check(binary(L_LTU, w.len, const64(capacity_of(array))), line_of(node), WHY_FULL);
+    let w = view_of(array, node); check(binary(L_LTU, w.len, capacity_of(array)), line_of(node), WHY_FULL);
     fill(element(w, w.len), v, node, true); set_length(array, add64(w.len, 1));
 }
 recursive fn push(start: Val, value: i64, node: i64) -> Val {
@@ -514,7 +514,7 @@ recursive fn push(start: Val, value: i64, node: i64) -> Val {
     let flat = types[t.a].flat;
     let v = if flat { convert(expr(value, t.a), t.a, node) } else { Val {} };
     let w = view_of(array, node);
-    check(binary(L_LTU, w.len, const64(capacity_of(array))), line_of(node), WHY_FULL);
+    check(binary(L_LTU, w.len, capacity_of(array)), line_of(node), WHY_FULL);
     let e = element(w, w.len);
     if flat { fill(e, v, node, true); } else { construct(e, value, true); }
     set_length(array, add64(if flat { w.len } else { view_of(array, node).len }, 1));
@@ -545,7 +545,7 @@ fn host(which: i64, a: i32, b: i32) -> i32 {
     return put_effect(O_CALL, 0, from as i32, if b >= 0 { 2 } else { 1 }, 0, H_BASE + which);
 }
 fn grow_check(array: Val, w: View, more: i32, node: i64) {
-    check(lnot(binary(L_LTU, const64(capacity_of(array)), binary(L_ADD, w.len, more))), line_of(node), WHY_FULL);
+    check(lnot(binary(L_LTU, capacity_of(array), binary(L_ADD, w.len, more))), line_of(node), WHY_FULL);
 }
 recursive fn append(array: Val, start: Val, node: i64) {
     let v = deref(start, node); let w = view_of(array, node); let s = view_of(v, node); let t = types[array.type_id];
@@ -613,7 +613,7 @@ recursive fn builtin(name: i32, first: i64, node: i64, written: i64, want: i32, 
     if name == W_POP_N { let k = convert(open_vals[first + 1], TY_I64, node).a; check(lnot(binary(L_LTU, w.len, k)), line_of(node), WHY_POP); set_length(array, binary(L_SUB, w.len, k)); return nothing; }
     if name == W_RESIZE {
         let k = convert(open_vals[first + 1], TY_I64, node).a;
-        check(lnot(binary(L_LTU, const64(capacity_of(array)), k)), line_of(node), WHY_FULL);
+        check(lnot(binary(L_LTU, capacity_of(array), k)), line_of(node), WHY_FULL);
         if count > 2 {
             let v = convert(open_vals[first + 2], t.a, node); let past = open_label(O_BLOCK); jump_if(past, binary(L_LTS, w.len, k), false);
             fill_with(w, w.len, k, v, node); close_label(past);
@@ -625,7 +625,7 @@ recursive fn builtin(name: i32, first: i64, node: i64, written: i64, want: i32, 
         if count > 2 { require(binary(I_AND, binary(L_LTU, offset, bytes_of_count(w.len, t.a)), unary(L_EQZ, arithmetic(T_MOD, TY_U64, offset, size, node))), first + 2, WHY_BOUNDS, node); }
         return value_of(TY_I64, binary(L_DIVS, offset, size));
     }
-    if name == W_CHECK_LENGTH { let k = leaf(deref(open_vals[first + 1], node), 0); let n = convert_number(k, deref(open_vals[first + 1], node).type_id, TY_I64); require(lnot(binary(L_LTU, const64(capacity_of(array)), n)), first + 2, WHY_LENGTH, node); return value_of(TY_I64, n); }
+    if name == W_CHECK_LENGTH { let k = leaf(deref(open_vals[first + 1], node), 0); let n = convert_number(k, deref(open_vals[first + 1], node).type_id, TY_I64); require(lnot(binary(L_LTU, capacity_of(array), n)), first + 2, WHY_LENGTH, node); return value_of(TY_I64, n); }
     if name == W_RANGE_INDEX {
         let s = view_of(deref(open_vals[first + 1], node), node); let offset = binary(L_SUB, s.base, w.base); let bytes = bytes_of_count(s.len, s.element); let all = bytes_of_count(w.len, t.a); let size = const64(types[t.a].size); let empty = unary(L_EQZ, s.len);
         let inside = binary(I_AND, lnot(binary(L_LTU, all, offset)), lnot(binary(L_LTU, binary(L_SUB, all, offset), bytes)));
@@ -645,11 +645,11 @@ recursive fn builtin(name: i32, first: i64, node: i64, written: i64, want: i32, 
 let SIDE_ARRAY: i64 = 24;
 let SIDE_START: i64 = 64;
 fn open_pool(array: Val) {
-    let side = add64(read(array.a, array.offset, TY_POINTER, ALIAS_FIXED), STACK_STRIDE);
+    let side = binary(L_ADD, read(array.a, array.offset, TY_POINTER, ALIAS_FIXED), far(1, false, 1));
     for i in 0..5 { store(side, i * 8, TY_I64, ALIAS_ANY, const64(0)); }
 }
 fn side_of(array: Val, t: i32, node: i64) -> Val {
-    let side = add64(view_of(array, node).base, STACK_STRIDE); let start = add64(side, SIDE_START);
+    let side = binary(L_ADD, view_of(array, node).base, far(1, false, 1)); let start = add64(side, SIDE_START);
     let past = open_label(O_BLOCK); jump_if(past, binary(L_EQ, load(side, SIDE_ARRAY, TY_I64, ALIAS_ANY), start), true); store(side, SIDE_ARRAY, TY_I64, ALIAS_ANY, start); close_label(past); forget_memory();
     return memory(t, side, if types[t].class == C_GROW { SIDE_ARRAY } else { 0 }, ALIAS_REFERENCE);
 }
@@ -659,7 +659,7 @@ recursive fn run_call(name: const u8[:], array: Val, a: i32, b: i32, c: i32, d: 
     let r = call_named(intern(name) as i32, first, node); open_vals.resize(first); return if r.kind == V_VALUE { r.a } else { -1 };
 }
 recursive fn pool_call(name: i32, array: Val, first: i64, node: i64) -> Val {
-    let count = open_vals.len - first; let w = view_of(array, node); let t = types[array.type_id]; let most = const64(capacity_of(array));
+    let count = open_vals.len - first; let w = view_of(array, node); let t = types[array.type_id]; let most = capacity_of(array);
     if name == W_FREE {
         let i = convert(open_vals[first + 1], TY_I64, node); check(binary(L_LTU, i.a, w.len), line_of(node), WHY_BOUNDS);
         push_value(side_of(array, grow_of(TY_I64), node), i, node); return Val { type_id: TY_VOID };

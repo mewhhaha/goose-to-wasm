@@ -80,9 +80,9 @@ fn outlives(owner: i32) { for l in owner as i64..floors.len { floors[l] = Floor 
 // Numbers in the frame that are needed in all of the function.
 fn frame_stays() { for l in 0..floors.len { floors[l].frame = frame_top; } }
 fn new_stack() -> i32 {
-    if filling { static_stacks++; return const64(STACKS_START + (static_stacks - 1) * STACK_STRIDE); }
+    if filling { static_stacks++; return far(static_stacks - 1, true, 1); }
     let at = stack_top; stack_top++; if stack_top > stack_max { stack_max = stack_top; }
-    return add64(stacks_op, at * STACK_STRIDE);
+    return if at == 0 { stacks_op } else { binary(L_ADD, stacks_op, far(at, false, 1)) };
 }
 
 // ---- values ----------------------------------------------------------------------
@@ -94,7 +94,7 @@ fn leaf_alias(v: Val, i: i64) -> i32 {
 }
 fn read(address: i32, offset: i64, t: i32, alias: i32) -> i32 {
     // What never changes and is laid out already.
-    if alias == ALIAS_FIXED && is_const(address) && const_value(address) + offset >= STATIC_START && const_value(address) + offset < STATIC_START + image.len { return const64(image_read(const_value(address) + offset)); }
+    if alias == ALIAS_FIXED && is_const(address) && const_value(address) + offset >= STATIC_START && const_value(address) + offset < STATIC_START + image.len { let at = (const_value(address) + offset - STATIC_START) / 8; let v = image_read(const_value(address) + offset); return if at < far_places.len && far_places[at] { pure(O_F64, W64, -1, -1, -1, v) } else { const64(v) }; }
     return load(address, offset, t, alias);
 }
 fn constant_of(op: i32, node: i64) -> i64 { if !is_const(op) { node_error(node, "this is not constant"); return 0; } return const_value(op); }
@@ -316,9 +316,9 @@ fn set_length(v: Val, len: i32) {
     let t = types[v.type_id];
     if t.class == C_LIMITED { store(v.a, v.offset, TY_I64, t.fields, len); } else if t.class == C_GROW { store(v.a, v.offset + 8, TY_I64, t.fields, len); }
 }
-fn capacity_of(v: Val) -> i64 {
-    let t = types[v.type_id]; if t.class == C_LIMITED || t.class == C_FIXED { return t.count; }
-    let size = types[t.a].size; return STACK_STRIDE / (if size == 0 { 1 } else { size });
+fn capacity_of(v: Val) -> i32 {
+    let t = types[v.type_id]; if t.class == C_LIMITED || t.class == C_FIXED { return const64(t.count); }
+    return far(1, false, max(types[t.a].size, 1));
 }
 fn element(w: View, index: i32) -> Val {
     let size = types[w.element].size;
@@ -501,7 +501,13 @@ fn stamp_name(memory: bool, name: i32) {
 }
 // Back to the names of the function around.
 fn forget_names(mark: i64) { while stamp_log.len > mark { let c = stamp_log.pop(); if c.memory { in_memory[c.name] = c.before; } else { assigned[c.name] = c.before; } } }
-inline fn has_stamp(list: const i32[>..]&, name: i32, mark: i32) -> bool { return name < list.len && list[name] == mark; }
+// Whether the frame with this stamp has the name in the list. A function that is
+// open inside of it can have put its own stamp on the name.
+fn has_stamp(memory: bool, name: i32, mark: i32) -> bool {
+    var now: i32 = if memory { if name < in_memory.len { in_memory[name] } else { 0 } } else if name < assigned.len { assigned[name] } else { 0 };
+    var i = stamp_log.len - 1; while now > mark && i >= 0 { let c .= stamp_log[i]; if c.name == name && c.memory == memory { now = c.before; } i--; }
+    return now == mark;
+}
 // Whether calls of the function become a copy of its body.
 fn expands(f: i64) -> bool {
     let g: const Fn& = fns[f];
@@ -563,7 +569,7 @@ fn is_steady(v: Val) -> bool {
     if v.a != frame_op { return false; }
     for i in 0..vars.len {
         let o = vars[i].val; if o.kind != V_MEMORY || o.a != frame_op || o.offset > v.offset || o.offset + types[o.type_id].size <= v.offset { continue; }
-        let mark = frames[max(vars[i].frame, 0)].names; return !vars[i].mutable && !has_stamp(in_memory, vars[i].name, mark) && !has_stamp(assigned, vars[i].name, mark);
+        let mark = frames[max(vars[i].frame, 0)].names; return !vars[i].mutable && !has_stamp(true, vars[i].name, mark) && !has_stamp(false, vars[i].name, mark);
     }
     return false;
 }
@@ -602,10 +608,10 @@ fn declare(name: i32, v: Val, mutable: bool, node: i64) {
     let mark = frames[frame].names; let t = v.type_id;
     if name == W_UNDERSCORE { return; }
     if is_code(v) || v.kind == V_TYPE || !types[t].flat { declare_var(name, v, mutable); return; }
-    if (has_stamp(in_memory, name, mark) || mutable && types[t].root) && types[t].class != C_REF && !(v.flex && !mutable) {
+    if (has_stamp(true, name, mark) || mutable && types[t].root) && types[t].class != C_REF && !(v.flex && !mutable) {
         let place = room_for(t); fill(place, v, node, true); declare_var(name, place, mutable); return;
     }
-    if !mutable || !has_stamp(assigned, name, mark) { declare_var(name, settle(v), mutable); return; }
+    if !mutable || !has_stamp(false, name, mark) { declare_var(name, settle(v), mutable); return; }
     let first = slots.len; for i in 0..leaf_count(t) { new_slot(leaf_type(t, i)); }
     let place = Val { kind: V_SLOTS, type_id: t, a: first as i32 };
     fill(place, v, node, true); declare_var(name, place, mutable);

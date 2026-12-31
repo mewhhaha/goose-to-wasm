@@ -5,9 +5,9 @@ import call;
 // ---- bytes ---------------------------------------------------------------------------
 
 var code: u8[>..] = [];             // of all functions, without the numbers of the functions they call
-struct Hole { at: i32, target: i32 }
+struct Hole { at: i32, target: i32, far: i64 = -1 }
 var holes: Hole[>..] = [];          // where those go
-struct Made { start: i32, end: i32, first_hole: i32, last_hole: i32, type_index: i32, locals: i32, locals_end: i32 }
+struct Made { stacks: i64 = 0, start: i32, end: i32, first_hole: i32, last_hole: i32, type_index: i32, locals: i32, locals_end: i32 }
 var made: Made[>..] = [];
 var heads_code: u8[>..] = [];       // declarations of local variables
 
@@ -196,6 +196,7 @@ fn slot_local(slot: i64) -> i32 {
 }
 fn write_constant(o: Op) {
     if o.code == O_I32 { byte(0x41); signed(code, o.imm); } else if o.code == O_I64 { byte(0x42); signed(code, o.imm); }
+    else if o.code == O_F64 && o.kind == W64 { byte(0x42); holes.push(Hole { code.len as i32, 0, o.imm }); }
     else if o.code == O_F64 { byte(0x44); for i in 0..8 { byte((o.imm >> i * 8) as! u8); } }
     else { byte(0x43); let bits = f32_bits(o.imm); for i in 0..4 { byte((bits >> i * 8) as! u8); } }
 }
@@ -234,7 +235,7 @@ fn emit_function(type_index: i64) {
     param_count = signatures[type_index].params as i32; local_count = param_count; local_kinds.clear(); free_locals.clear(); free_locals.resize(param_count, -1);
     for i in 0..4 { free_heads[i] = -1; } releases.clear(); releases.resize(n + 1, -1); release_list.clear(); open_ends.clear(); last_set = -1; frame_local = -1; stacks_local = -1;
     if uses[frame_op].count > 0 { frame_local = new_local(W64); byte(0x23); byte(0); byte(0x22); unsigned(code, frame_local); byte(0x42); signed(code, frame_max); byte(0x7c); byte(0x24); byte(0); }
-    if uses[stacks_op].count > 0 { stacks_local = new_local(W64); byte(0x23); byte(1); byte(0x22); unsigned(code, stacks_local); byte(0x42); signed(code, stack_max * STACK_STRIDE); byte(0x7c); byte(0x24); byte(1); }
+    if uses[stacks_op].count > 0 { stacks_local = new_local(W64); byte(0x23); byte(1); byte(0x22); unsigned(code, stacks_local); write_constant(Op { code: if fitted { O_F64 } else { O_I64 }, kind: W64, imm: if fitted { far_bits(stack_max, false, 1) } else { stack_max * STACK_STRIDE } }); byte(0x7c); byte(0x24); byte(1); }
     // Failed checks leave for one place at the end, with a number that says why and where.
     var checks = false; for i in 0..n { if ops[i].code == O_CHECK { checks = true; break; } }
     if checks { byte(0x02); byte(W32); open_ends.push(-1); }
@@ -271,7 +272,7 @@ fn emit_function(type_index: i64) {
     if checks { byte(0x0b); byte(0x10); holes.push(Hole { code.len as i32, STOP_CALL }); byte(0x00); }
     byte(0x0b);
     let head = heads_code.len; write_locals();
-    made.push(Made { start: start as i32, end: code.len as i32, first_hole: first_hole as i32, last_hole: holes.len as i32, type_index: type_index as i32, locals: head as i32, locals_end: heads_code.len as i32 });
+    made.push(Made { stacks: if uses[stacks_op].count > 0 { stack_max } else { 0 }, start: start as i32, end: code.len as i32, first_hole: first_hole as i32, last_hole: holes.len as i32, type_index: type_index as i32, locals: head as i32, locals_end: heads_code.len as i32 });
 }
 let STOP_CALL: i32 = -2000000;
 fn write_condition_negated(id: i32) {

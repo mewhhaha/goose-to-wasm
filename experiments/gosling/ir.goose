@@ -11,11 +11,23 @@ var STACKS_START: i64 = 0x40000000;      // growable arrays, each in its own par
 var STACK_STRIDE: i64 = 0x40000000;
 let STACKS_ROOM: i64 = 0x80000000000;    // for all of them, besides those of globals
 var max_pages: i64 = 0;                  // or as many as fit into this memory
-// Less room for each array, for hosts with a limit on memory.
+// With a limit, how much room an array gets is known at the end, when all of them
+// are. Until then an operation stands for that number: O_F64 with the kind W64
+// and `imm`, see far_value.
+var fitted: bool = false;
 fn limit_memory(pages: i64) {
-    let size = pages << 16; max_pages = pages; FRAMES_START = min(FRAMES_START, size / 8); STACKS_START = min(STACKS_START, size / 4);
-    let count = if pages < 1024 { 16 } else if pages < 0x400000 { 512 } else { 1024 }; STACK_STRIDE = 65536; while STACK_STRIDE * 2 * count <= size - STACKS_START { STACK_STRIDE *= 2; }
+    let size = pages << 16; max_pages = pages; FRAMES_START = min(FRAMES_START, size / 8); STACKS_START = min(STACKS_START, size / 4); fitted = true;
 }
+// The place of an array of a global, as many strides from an address, or how
+// many elements fit into a stride.
+fn far(strides: i64, of_global: bool, size: i64) -> i32 {
+    let imm = far_bits(strides, of_global, size);
+    return if fitted { pure(O_F64, W64, -1, -1, -1, imm) } else { const64(far_value(imm)) };
+}
+fn far_bits(strides: i64, of_global: bool, size: i64) -> i64 { return strides << 34 | (if of_global { 1 << 33 } else { 0 }) | size; }
+fn far_value(imm: i64) -> i64 { return (if (imm >> 33 & 1) == 1 { STACKS_START } else { 0 }) + (imm >> 34) * STACK_STRIDE / (imm & 0x1ffffffff); }
+fn is_far(id: i32) -> bool { return ops[id].code == O_F64 && ops[id].kind == W64; }
+var far_places: bool[>..] = [];           // for each 8 bytes of the image: whether that is such a number
 var image: u8[>..] = [];                 // from STATIC_START
 var static_stacks: i64 = 0;
 // While a global gets its first value outside of all control flow, constants go
@@ -403,6 +415,7 @@ fn store(at: i32, start: i64, t: i32, alias: i32, value: i32) {
     var address = at; var offset = start; split_address(address, offset);
     let c = ops[value].code;
     if filling && depth == 0 && is_const(address) && const_value(address) + offset >= STATIC_START && const_value(address) + offset < STATIC_START + image.len && c >= O_I32 && c <= O_F64 {
+        if fitted { let at = (const_value(address) + offset - STATIC_START) / 8; if at >= far_places.len { far_places.resize(at + 1, false); } far_places[at] = is_far(value); }
         image_write(const_value(address) + offset, ops[value].imm, if t < TY_FIRST { plain_size(t) } else { types[t].size });
     } else { put(store_code(t), 0, address, value, -1, offset); }
     if detached { return; }
