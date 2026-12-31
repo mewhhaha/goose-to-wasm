@@ -399,6 +399,9 @@ fn by_leaves(t: i32) -> bool { return types[t].flat && (types[t].class != C_STRU
 
 var queue: i32[>..] = [];
 fn request(x: i32) { if instances[x].symbol < 0 { instances[x].symbol = queue.len as i32; queue.push(x); } }
+struct Visit { first_fn: i64, order: i64 = -1 }    // of a file
+var visits: Visit[>..] = []; var visited: i64 = 0;
+fn listing(f: i64) -> i64 { var s = 0; for v, i in visits { if v.first_fn <= f { s = i; } } return visits[s].order << 32 | f; }
 struct HostImport { name: i32, instance: i32 }
 var host_imports: HostImport[>..] = [];
 fn import_of(f: i64, x: i32) -> i64 {

@@ -39,6 +39,9 @@ fn link() {
     var reasons: i64[12] = [0; 12]; for r, i in REASONS { let at = strings.len; strings.append(r); reasons[i] = text_address(at, r.len); }
     let stop_type = signature_of("\x7f", 1); let reserve_type = signature_of("\x7e\x7e\x7e", 2); let start_type = signature_of("", 0);
     var host_types: i64[HOST_COUNT] = [0; HOST_COUNT]; for h, i in HOST { host_types[i] = signature_of(h.params, h.params.len - h.results); }
+    // Functions of the host in the order of their declarations.
+    var import_place: i64[>..] = []; for h in host_imports { var before = 0; for other in host_imports { if listing(instances[other.instance].f) < listing(instances[h.instance].f) { before++; } } import_place.push(before); }
+    var listed: i64[>..] = []; listed.resize(host_imports.len, 0); for place, k in import_place { listed[place] = k; }
     var import_types: i64[>..] = []; for h in host_imports { import_types.push(signature_of_instance(h.instance)); }
 
     unsigned(body, signatures.len);
@@ -46,7 +49,7 @@ fn link() {
     section(1);
     unsigned(body, count);
     for h, i in HOST {
-        if i == 11 { for one, k in host_imports { name_bytes(body, "env"); name_bytes(body, name_text(one.name)); body.push(0); unsigned(body, import_types[k]); } }
+        if i == 11 { for k in listed { name_bytes(body, "env"); name_bytes(body, name_text(host_imports[k].name)); body.push(0); unsigned(body, import_types[k]); } }
         if used[i] >= 0 { name_bytes(body, "goose"); name_bytes(body, h.name); body.push(0); unsigned(body, host_types[i]); }
     }
     section(2);
@@ -77,7 +80,7 @@ fn link() {
         body.append(heads_code[m.locals..m.locals_end]); var at: i64 = m.start;
         for k in m.first_hole..m.last_hole {
             let h = holes[k]; body.append(code[at..h.at]); at = h.at;
-            let target: i64 = if h.target >= 0 { first_function + instances[h.target].symbol } else if h.target == STOP_CALL { stop } else if h.target < H_BASE + HOST_COUNT { used[h.target - H_BASE] } else { first_import - 1 - h.target };
+            let target: i64 = if h.target >= 0 { first_function + instances[h.target].symbol } else if h.target == STOP_CALL { stop } else if h.target < H_BASE + HOST_COUNT { used[h.target - H_BASE] } else { first_import + import_place[-1 - h.target] };
             unsigned(body, target);
         }
         body.append(code[at..m.end]); unsigned(functions, body.len); functions.append(body); body.clear();
