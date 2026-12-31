@@ -149,6 +149,7 @@ fn convert_number(op: i32, from: i32, to: i32) -> i32 {
     if bits_of_type(to) >= 32 || !wide_from && (bits_of_type(from) < bits_of_type(to) && (!is_signed(from) || is_signed(to))) { return low; }
     return normal(low, to);
 }
+fn adapts(v: Val, t: i32) -> bool { return !is_const(v.a) || fits(const_value(v.a), t); }
 fn fits(v: i64, t: i32) -> bool {
     if t == TY_I64 || t == TY_VARINT || is_float(t) { return true; } if t == TY_U64 { return v >= 0; }
     let bits = bits_of_type(t);
@@ -388,7 +389,13 @@ recursive fn memory_params(f: i64) -> i32 {
 }
 recursive fn needs_memory(e: Event) -> bool {
     if e.callee == E_ADDRESS { return true; }
-    if e.callee < 0 || e.position > 30 { return false; }
+    if e.callee < 0 || e.position > 30 && e.position < FIELD_AT { return false; }
+    if e.position >= FIELD_AT {
+        let g = find_global(e.callee); if g < 0 || globals[g].kind != G_STRUCT { return false; }
+        var f = globals[g].first; var i = FIELD_AT;
+        while f >= 0 { if nodes[f].name + FIELD_NAMED == e.position || i == e.position { return nodes[f].b >= 0 && nodes[nodes[f].b].kind == N_TREF; } f = nodes[f].next; i++; }
+        return false;
+    }
     var f = find_functions(e.callee);
     while f >= 0 { if (memory_params(f) >> e.position & 1) != 0 { return true; } f = fns[f].next; }
     return false;
@@ -397,7 +404,7 @@ fn note_names(f: i64) -> i32 {
     stamp++;
     for i in fns[f].first_event as i64..fns[f].last_event {
         let e = events[i];
-        if e.callee == E_ASSIGN || e.callee >= 0 { stamp_name(false, e.name); }
+        if e.callee == E_ASSIGN || e.callee >= 0 && e.position < FIELD_AT { stamp_name(false, e.name); }
         if needs_memory(e) { stamp_name(true, e.name); stamp_name(false, e.name); }
     }
     return stamp;
@@ -419,7 +426,7 @@ fn declare(name: i32, v: Val, mutable: bool, node: i64) {
 recursive fn forget_changed(range: i64) {
     for i in range >> 32..range & 0xffffffff {
         let e = events[i];
-        if e.name < 0 { continue; }
+        if e.name < 0 || e.position >= FIELD_AT { continue; }
         let v = find_var(e.name); if v < 0 { continue; }
         let held = vars[v].val;
         if held.kind == V_SLOTS { for k in 0..leaf_count(held.type_id) { if slots[held.a + k].now >= 0 { forget_slot(held.a + k); } } }

@@ -22,3 +22,13 @@ fn quoted(out: u8[>..]&, s: const u8[:]) {
     }
     out.push('"');
 }
+// Where the elements start in the image of an array: behind their size in
+// bytes, seven bits at a time. -1 if the size is not that of the rest.
+recursive fn image_start(s: const u8[:]) -> i64 {
+    var size = 0; var at = 0;
+    while at < s.len && at < 9 {
+        size |= ((s[at] & 127) as i64) << at * 7; at++;
+        if s[at - 1] < 128 { return if s.len - at == size { at } else { -1 }; }
+    }
+    return -1;
+}

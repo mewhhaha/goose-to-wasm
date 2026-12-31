@@ -7,6 +7,7 @@ var R_SAME: i32 = 0;           // functions of prelude.goose
 var R_INTEGER: i32 = 0;
 var R_UNSIGNED: i32 = 0;
 var R_QUOTED: i32 = 0;
+var R_IMAGE: i32 = 0;
 
 // ---- choosing ------------------------------------------------------------------------
 
@@ -125,7 +126,8 @@ recursive fn call(node: i64, want: i32, into: Val) -> Val {
     while a >= 0 {
         let i = open_vals.len - first;
         let t: i32 = if known_types >= 0 && i < fns[only].param_count { type_lists[instances[known_types].params + 1 + i] } else { -1 };
-        var x = expr(a, if t >= 0 { referred(t) } else { -1 });
+        let hint: i32 = if t >= 0 { referred(t) } else if built && name == W_RESIZE && i == 2 { types[referred(open_vals[first].type_id)].a } else { -1 };
+        var x = expr(a, hint);
         if t >= 0 { x = argument(x, t, only, i, a); }
         else if !built && !refers(list, i) && x.kind != V_LAMBDA { x = settle(x); }
         open_vals.push(x); a = nodes[a].next;
@@ -385,8 +387,11 @@ recursive fn builtin(name: i32, first: i64, node: i64, written: i64, want: i32, 
     if name == W_DEFAULT && written >= 0 { let t = type_of(written); let r = room_for(t); fill_with(View { address_of(r), const64(0), TY_U8, ALIAS_ELEMENT + TY_U8 }, const64(0), const64(types[t].size), value_of(TY_U8, const32(0)), node); return settle(r); }
     if name == W_FROM_BYTES && written >= 0 {
         // A new array with these bytes.
-        let t = type_of(written); let s = view_of(deref(open_vals[first], node), node); let out = room_for(t);
-        copy_bytes(view_of(out, node).base, s.base, s.len); set_length(out, binary(L_DIVS, s.len, const64(types[types[t].a].size))); return out;
+        let t = type_of(written); open_vals[first] = convert(open_vals[first], slice_of(TY_U8), node); let s = view_of(open_vals[first], node); let out = room_for(t);
+        let start = leaf(call_named(R_IMAGE, first, node), 0); let size = const64(types[types[t].a].size); let count = binary(L_SUB, s.len, start);
+        let ok = binary(I_AND, lnot(binary(L_LTS, start, const64(0))), unary(L_EQZ, arithmetic(T_MOD, TY_I64, count, size, node)));
+        let used = choose(ok, count, const64(0)); copy_bytes(view_of(out, node).base, binary(L_ADD, s.base, start), used); set_length(out, binary(L_DIVS, used, size));
+        multi.push(out); multi.push(value_of(TY_BOOL, ok)); return Val { kind: V_MANY, a: multi.len as i32 - 2, offset: 2 };
     }
     if count < 1 { return wrong(node, "this needs an argument"); }
     let array = deref(open_vals[first], node); let t = types[array.type_id];
@@ -493,6 +498,7 @@ fn intrinsic(f: i64, first: i64, node: i64) -> Val {
         if fns[f].name == bits_name { return value_of(TY_U64, unary(0xbd, leaf(open_vals[first], 0))); }
         return Val {};
     }
+    if open_vals.len == first || !types[open_vals[first].type_id].flat { return Val {}; }
     let a = leaf(open_vals[first], 0); let b = if open_vals.len > first + 1 { leaf(open_vals[first + 1], 0) } else { -1 };
     if is_symbol(f, "gs_popcount") { return value_of(TY_I64, unary(L_POPCOUNT, a)); }
     if is_symbol(f, "gs_clz") { return value_of(TY_I64, unary(L_CLZ, a)); }

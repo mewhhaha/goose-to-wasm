@@ -2,6 +2,7 @@
 // body of a function is only skipped, unless it is short or generic, and is
 // read again when the function is compiled.
 import lexer;
+import os;
 
 let N_INT: u8 = 0;       // value; F_WIDE: only a u64 holds it
 let N_FLOAT: u8 = 1;     // value: the bits
@@ -81,6 +82,8 @@ var events: Event[>..] = [];
 let E_ASSIGN: i32 = -1;
 let E_ADDRESS: i32 = -2;
 let E_CALL: i32 = -3;
+let FIELD_AT: i64 = 1000;        // positions from here on are fields of a record
+let FIELD_NAMED: i64 = 100000;
 
 let FN_INLINE: i32 = 1;
 let FN_EXTERN: i32 = 2;
@@ -327,8 +330,16 @@ recursive fn parse_call(callee: i64) -> i64 {
     if !is(T_RPAREN) { syntax_error("expected )"); return id; }
     next_token();
     if is(T_LCURLY) && !no_record { let lambda = parse_lambda(); nodes[id].c = lambda as i32; if at_statement { ended = true; } }
+    if name == W_EMBED_FILE && first >= 0 && nodes[first].kind == N_STRING { embed(id, first); return id; }
     if nodes[callee].kind == N_NAME { events.push(Event { name: name, callee: E_CALL }); }
     return id;
+}
+// embed_file("name") is the text of that file.
+fn embed(node: i64, argument: i64) {
+    let s = sources[source_of(nodes[node].at)]; var path: u8[>..] = []; var folder = s.path_end; while folder > s.path_start && strings[folder - 1] != '/' { folder--; }
+    path.append(strings[s.path_start..folder]); path.append(strings[nodes[argument].value..nodes[argument].value + nodes[argument].b]);
+    normal_path(path); let start = strings.len; if !read_file(path, strings) { error_at(nodes[node].at, nodes[node].line, "cannot read this file"); return; }
+    nodes[node].kind = N_STRING; nodes[node].value = start; nodes[node].b = (strings.len - start) as i32;
 }
 recursive fn parse_lambda() -> i64 {
     let id = add(N_LAMBDA); let first_event = events.len; next_token();
@@ -358,13 +369,15 @@ recursive fn parse_params(closing: u8) -> i32 {
     return first;
 }
 recursive fn parse_record(type_node: i64) -> i64 {
-    let id = add(N_RECORD); next_token();
+    let id = add(N_RECORD); next_token(); var index = 0;
     var first: i32 = -1; var last: i32 = -1;
     while !is(T_RCURLY) && !is(T_EOF) {
         if accept(T_DOTDOT) { nodes[id].flags |= F_REST; break; }
         let field = add(N_FIELD);
         if is(T_NAME) && next_is_colon() { let name = expect_name(); nodes[field].name = name; next_token(); }
         let value = parse_inner(false); nodes[field].a = value;
+        // A field that is a reference needs the place of its value.
+        if nodes[type_node].a < 0 { note(value, nodes[type_node].name, if nodes[field].name >= 0 { FIELD_NAMED + nodes[field].name } else { FIELD_AT + index }); } index++;
         link(first, last, field);
         if !accept(T_COMMA) { break; }
     }
@@ -549,7 +562,7 @@ recursive fn parse_statement() -> i64 {
         let id = add(N_ASSIGN); let op = tok.kind; next_token(); var value: i64 = -1;
         if op == T_INC || op == T_DEC {
             value = add(N_INT); nodes[value].value = 1; nodes[id].op = if op == T_INC { T_ADD } else { T_SUB };
-        } else { value = parse_inner(false); nodes[id].op = if op == T_BIND || op == T_ASSIGN { op } else { op - T_SET }; }
+        } else { value = parse_inner(false); nodes[id].op = if op == T_BIND || op == T_ASSIGN { op } else { op - T_SET }; if op == T_BIND { note(value, E_ADDRESS, 0); } }
         nodes[id].a = left as i32; nodes[id].b = value as i32;
         note(left, E_ASSIGN, 0);
         expect(T_SEMI, "expected ;"); return id;

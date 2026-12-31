@@ -169,7 +169,7 @@ fn source_of(at: i64) -> i64 {
 }
 fn error_at(at: i64, line: i64, message: const u8[:]) {
     errors++;
-    if errors > 20 { return; }
+    if errors > 60 { return; }
     var out: u8[>..] = [];
     if sources.len > 0 { let s = sources[source_of(at)]; out.append(strings[s.path_start..s.path_end]); }
     out.push(':'); out.format(line); out.append(": error: "); out.append(message); out.push('\n');
@@ -400,4 +400,16 @@ fn skip_body() {
         at++;
     }
     lex_at = at; lex_line = line; next_token();
+}
+
+// Takes `folder/..` out of a path.
+fn normal_path(path: u8[>..]&) {
+    var i = 0;
+    while i + 3 < path.len {
+        if path[i] == '/' && path[i + 1] == '.' && path[i + 2] == '.' && path[i + 3] == '/' && i > 0 {
+            var from = i - 1; while from > 0 && path[from] != '/' { from--; }
+            if path[from] != '/' || path[from + 1] == '.' { i++; continue; }
+            let cut = i + 3 - from; for k in from..path.len - cut { path[k] = path[k + cut]; } path.resize(path.len - cut); i = from;
+        } else { i++; }
+    }
 }

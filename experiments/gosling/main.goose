@@ -5,7 +5,8 @@ import link;
 import os;
 
 var library: u8[>..] = [];
-fn add_source(path: const u8[:], is_library: bool) -> bool {
+fn add_source(given: const u8[:], is_library: bool) -> bool {
+    var path: u8[>..] = []; path.append(given); normal_path(path);
     for s in sources { if same(strings[s.path_start..s.path_end], path) { return true; } }
     let start = text.len; if !read_file(path, text) { text.resize(start); return false; }
     let at = strings.len; strings.append(path); let end = strings.len;
@@ -34,7 +35,7 @@ fn main() {
         if next < sources.len { parse_file(next); next++; } else { let one = imports[next_import]; find_import(one); next_import++; }
     }
     let declared = clock_ns();
-    R_SAME = intern("rt::same_items") as i32; R_INTEGER = intern("rt::integer") as i32; R_UNSIGNED = intern("rt::unsigned") as i32; R_QUOTED = intern("rt::quoted") as i32; bits_name = intern("float_text::bits_of") as i32;
+    R_SAME = intern("rt::same_items") as i32; R_INTEGER = intern("rt::integer") as i32; R_UNSIGNED = intern("rt::unsigned") as i32; R_QUOTED = intern("rt::quoted") as i32; R_IMAGE = intern("rt::image_start") as i32; bits_name = intern("float_text::bits_of") as i32;
     // Function 0 runs first: it gives globals their values and calls main.
     fns.push(Fn { name: intern(" start") as i32, space: -1, flags: 0, line: 0 });
     instances.push(Instance { f: fns.len as i32 - 1, bound: -1, params: find_list([]), results: -1, next: -1, symbol: 0 }); queue.push(0);
