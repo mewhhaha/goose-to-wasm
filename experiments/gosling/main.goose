@@ -74,7 +74,7 @@ fn main() {
     // Function 0 runs first: it gives globals their values and calls main.
     fns.push(Fn { name: intern(" start") as i32, space: -1, flags: 0, line: 0 });
     instances.push(Instance { f: fns.len as i32 - 1, bound: -1, params: find_list([]), results: -1, next: -1, symbol: 0 }); queue.push(0);
-    var main_instance: i32 = -1;
+    var main_instance: i32 = -1; wrapped = instance_for(names[intern("rt::wrapped")].fns, 0, -1);
     if !is_library { let first = names[W_MAIN].fns; if first < 0 { write_stderr("no main\n"); exit(1); } main_instance = instance_for(first, 0, -1); request(main_instance); }
     for f in fns.len { if (fns[f].flags & FN_EXPORT) != 0 { give_export(f); } }
     var at = 1; var op_count = 0; let void_type = signature_of("", 0);

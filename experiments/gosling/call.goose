@@ -564,7 +564,10 @@ recursive fn builtin(name: i32, first: i64, node: i64, written: i64, want: i32, 
         require(binary(I_OR, empty, binary(I_AND, inside, unary(L_EQZ, arithmetic(T_MOD, TY_U64, offset, size, node)))), first + 2, WHY_RANGE, node);
         return value_of(TY_I64, choose(empty, const64(0), binary(L_DIVU, offset, size)));
     }
-    if name == W_MOVE_FROM { append(array, open_vals[first + 1], node); let other = deref(open_vals[first + 1], node); set_length(other, const64(0)); return nothing; }
+    if name == W_MOVE_FROM {
+        let s = view_of(deref(open_vals[first + 1], node), node); if s.element != t.a { mismatch(node, s.element, t.a); }
+        check(binary(L_EQ, w.len, s.len), line_of(node), WHY_SLICE); copy_bytes(w.base, s.base, bytes_of_count(w.len, t.a)); return nothing;
+    }
     if name == W_COPY { let to = grow_of(t.a); let r = if into.kind == V_MEMORY && into.type_id == to { into } else { room_for(to) }; fill(r, array, node, true); return r; }
     node_error(node, "not supported:", name); return number(0);
 }
@@ -719,7 +722,7 @@ recursive fn write_value(out: Val, start: Val, outside: bool, node: i64) {
 }
 fn const_text(s: const u8[:]) -> Val { let start = strings.len; strings.append(s); return pair(slice_of(TY_U8), const64(text_address(start, s.len)), const64(s.len)); }
 recursive fn write_fields(out: Val, v: Val, node: i64) {
-    let t = types[v.type_id]; if t.field_count == 0 { write_text(out, " {}", node); return; }
+    let t = types[v.type_id]; if t.field_count == 0 { write_text(out, " {  }", node); return; }
     for i in 0..t.field_count { write_text(out, if i == 0 { " { " } else { ", " }, node); write_value(out, part(v, t.fields + i, node), false, node); }
     write_text(out, " }", node);
 }

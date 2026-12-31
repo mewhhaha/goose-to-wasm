@@ -17,9 +17,14 @@ fn unsigned(out: u8[>..]&, v: u64) {
 fn quoted(out: u8[>..]&, s: const u8[:]) {
     out.push('"');
     for c in s {
-        if c == '"' || c == '\\' { out.push('\\'); out.push(c); } else if c == '\n' { out.append("\\n"); } else if c == '\t' { out.append("\\t"); } else { out.push(c); }
+        if c == '"' || c == '\\' { out.push('\\'); out.push(c); } else if c == '\n' { out.append("\\n"); } else if c == '\t' { out.append("\\t"); } else if c == '\r' { out.append("\\r"); } else { out.push(c); }
     }
     out.push('"');
+}
+// The low bits of a number with these bits, which is 2^63 or more.
+fn wrapped(bits: i64) -> i64 {
+    let shift = (bits >> 52 & 2047) - 1075; if shift < 0 || shift > 63 { return 0; }
+    let r = (bits & 0xfffffffffffff | 0x10000000000000) << shift; return if bits < 0 { -r } else { r };
 }
 // Where the elements start in the image of an array: behind their size in
 // bytes, seven bits at a time. -1 if the size is not that of the rest.

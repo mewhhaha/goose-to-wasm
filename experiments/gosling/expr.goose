@@ -230,6 +230,7 @@ recursive fn unary_expr(node: i64, want: i32) -> Val {
     if op == T_NOT { return value_of(TY_BOOL, lnot(condition(a))); }
     var v = deref(expr(a, want), node); if op != T_SUB && v.flex && want >= TY_U8 && want <= TY_U64 && is_integer(v.type_id) && adapts(v, want) { v = value_of(want, convert_number(leaf(v, 0), v.type_id, want)); } let x = leaf(v, 0); let t = v.type_id;
     if op == T_SUB {
+        if t == TY_U64 && is_const(x) && const_value(x) == -9223372036854775807 - 1 { return number(const_value(x)); }
         if is_float(t) {
             if ops[x].code == O_F64 { return Val { kind: V_VALUE, flex: v.flex, type_id: t, a: pure(O_F64, WF64, -1, -1, -1, ops[x].imm ^ (-9223372036854775807 - 1)) }; }
             return value_of(t, unary(if t == TY_F32 { 0x8c } else { 0x9a }, x));
@@ -312,8 +313,13 @@ recursive fn equal_values(a: Val, b: Val, negate: bool, node: i64) -> i32 {
     if t.class == C_ENUM {
         // The number of the variant, then its fields.
         let x = tag_of(a);
-        if is_variant_of(b.type_id, a.type_id) { result = binary(I_EQ, x, const32(types[b.type_id].count - 1)); }
-        else {
+        if is_variant_of(b.type_id, a.type_id) {
+            result = binary(I_EQ, x, const32(types[b.type_id].count - 1));
+            if types[b.type_id].field_count > 0 && a.kind == V_MEMORY {
+                let slot = new_slot(TY_BOOL); set_slot(slot, const32(0)); let out = open_label(O_BLOCK); jump_if(out, result, false);
+                set_slot(slot, equal_values(memory(b.type_id, a.a, a.offset, a.alias), b, false, node)); close_label(out); result = get_slot(slot);
+            }
+        } else {
             let y = tag_of(b);
             result = binary(I_EQ, x, y);
             if !t.flat && !is_const(x) && !is_const(y) {
@@ -842,11 +848,11 @@ recursive fn leave_loop(node: i64) {
     run_defers(loops[at].defers);
     if n.kind == N_BREAK { jump(loops[at].out); } else { jump(loops[at].again); }
 }
-struct Matching { v: Val, tag: i32, plain: i32, chosen: bool, join: Join, out: i32, left: i64, want: i32, target: Val, node: i64 }
+struct Matching { v: Val, fresh: bool, tag: i32, plain: i32, chosen: bool, join: Join, out: i32, left: i64, want: i32, target: Val, node: i64 }
 recursive fn match_expr(node: i64, want: i32, target: Val) -> Val {
-    let n = nodes[node]; let v = settle(deref(expr(n.a, -1), node)); let t = types[v.type_id]; let chosen = t.class == C_ENUM;
+    let n = nodes[node]; let room = frame_top; let v = settle(deref(expr(n.a, -1), node)); let t = types[v.type_id]; let chosen = t.class == C_ENUM;
     let tag = if chosen { tag_of(v) } else { leaf(v, 0) };
-    var m = Matching { v: v, tag: tag, plain: if chosen { TY_I32 } else { v.type_id }, chosen: chosen, join: Join { target: target }, out: open_label(O_BLOCK), left: if chosen { t.field_count as i64 } else { -1 }, want: want, target: target, node: node };
+    var m = Matching { v: v, fresh: is_new(v, room), tag: tag, plain: if chosen { TY_I32 } else { v.type_id }, chosen: chosen, join: Join { target: target }, out: open_label(O_BLOCK), left: if chosen { t.field_count as i64 } else { -1 }, want: want, target: target, node: node };
     match_arms(m, n.b);
     if !dead && chosen { put(O_UNREACHABLE); dead = true; }
     close_label(m.out); return joined(m.join);
@@ -878,7 +884,12 @@ recursive fn match_arms(m: Matching&, first: i64) {
         }
         if a.name >= 0 {
             if payload < 0 { node_error(arm, "this pattern has no fields"); }
-            else if v.kind == V_MEMORY { declare(a.name, memory(payload, v.a, v.offset, v.alias), true, arm); }
+            else if v.kind == V_MEMORY {
+                // A name without `&` has the fields as they are now.
+                var p = memory(payload, v.a, v.offset, v.alias); let t = types[payload];
+                if (a.flags & F_REF) == 0 && t.field_count > 0 { if t.flat { p = settle(p); } else if !t.owner && !m.fresh && !is_steady(v) { p = copy_of(p, arm); } }
+                declare(a.name, p, true, arm);
+            }
             else { declare(a.name, Val { kind: V_LEAVES, type_id: payload, a: 0 }, true, arm); }
         }
         if !dead {

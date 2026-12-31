@@ -97,14 +97,14 @@ fn link_origin(v: Val, node: i64) -> i32 {
 }
 fn read_link(v: Val, node: i64) -> i32 {
     let t = types[v.type_id]; let kind = if t.def >= 0 { if t.count == 1 { TY_U8 } else if t.count == 2 { TY_U16 } else if t.count == 4 { TY_U32 } else { TY_I64 } } else if t.count == 1 { TY_I8 } else if t.count == 2 { TY_I16 } else if t.count == 4 { TY_I32 } else { TY_I64 };
-    let far = convert_number(load(v.a, v.offset, kind, v.alias), kind, TY_I64); let target = binary(L_ADD, link_origin(v, node), far);
+    let far = widened(load(v.a, v.offset, kind, v.alias), kind, TY_I64); let target = binary(L_ADD, link_origin(v, node), far);
     return if t.optional { choose(unary(L_EQZ, far), const64(0), target) } else { target };
 }
 fn write_link(v: Val, target: i32, node: i64) {
     let t = types[v.type_id]; var far = binary(L_SUB, target, link_origin(v, node)); if t.optional { far = choose(unary(L_EQZ, target), const64(0), far); }
     let kind = if t.count == 1 { TY_U8 } else if t.count == 2 { TY_U16 } else if t.count == 4 { TY_U32 } else { TY_I64 };
     if t.count < 8 { let bits = const64(64 - t.count * 8); let near = binary(if t.def >= 0 { L_SHRU } else { L_SHRS }, binary(L_SHL, far, bits), bits); check(binary(L_EQ, near, far), line_of(node), WHY_FAR); }
-    store(v.a, v.offset, kind, v.alias, convert_number(far, TY_I64, kind));
+    store(v.a, v.offset, kind, v.alias, widened(far, TY_I64, kind));
 }
 fn leaf(v: Val, i: i64) -> i32 {
     if v.kind == V_VALUE { return v.a; }
@@ -167,17 +167,30 @@ fn normal(op: i32, t: i32) -> i32 {
 }
 fn convert_number(op: i32, from: i32, to: i32) -> i32 {
     if from == to { return op; }
+    if is_float(from) || is_float(to) { return convert_float(op, from, to); }
+    return widened(op, from, to);
+}
+var wrapped: i32 = 0;   // the function of that name
+fn convert_float(op: i32, from: i32, to: i32) -> i32 {
     let wide_from = machine(from) == W64; let wide_to = machine(to) == W64;
     if is_float(from) {
         if is_float(to) { return unary(if to == TY_F64 { 0xbb } else { 0xb6 }, op); }
-        // Saturating, in the order that Wasm numbers them.
-        let which = (if wide_to { 4 } else { 0 }) + (if from == TY_F64 { 2 } else { 0 }) + (if is_signed(to) { 0 } else { 1 });
-        return normal(pure(O_TRUNCATE, machine(to), op, -1, -1, which), to);
+        // Rounds toward zero and keeps the low bits. What an i64 can't hold is rare.
+        let v = if from == TY_F64 { op } else { unary(0xbb, op) }; var whole = pure(O_TRUNCATE, W64, v, -1, -1, 6);
+        if !is_const(op) {
+            let slot = new_slot(TY_I64); set_slot(slot, whole); let out = open_label(O_BLOCK);
+            jump_if(out, binary(L_LTU, const64(1), binary(L_SUB, whole, const64(9223372036854775807))), true); whole = unary(0xbd, v);
+            request(wrapped); note_reach(-1 - wrapped); op_args.push(whole);
+            set_slot(slot, put_effect(O_CALL, W64, (op_args.len - 1) as i32, 1, 1, wrapped as i64)); close_label(out); whole = get_slot(slot);
+        }
+        return normal(if wide_to { whole } else { unary(I_WRAP, whole) }, to);
     }
-    if is_float(to) {
-        let which = (if to == TY_F64 { 0xb7 } else { 0xb2 }) + (if wide_from { 2 } else { 0 }) + (if is_signed(from) { 0 } else { 1 });
-        return unary(which as u8, op);
-    }
+    let which = (if to == TY_F64 { 0xb7 } else { 0xb2 }) + (if wide_from { 2 } else { 0 }) + (if is_signed(from) { 0 } else { 1 });
+    return unary(which as u8, op);
+}
+// Integers of other sizes. Smaller ones keep the low bits.
+fn widened(op: i32, from: i32, to: i32) -> i32 {
+    let wide_from = machine(from) == W64; let wide_to = machine(to) == W64;
     if wide_from && wide_to { return op; }
     if wide_to { return unary(if is_signed(from) { L_EXTENDS } else { L_EXTENDU }, op); }
     let low = if wide_from { unary(I_WRAP, op) } else { op };
@@ -213,6 +226,8 @@ fn arithmetic(op: u8, t: i32, a: i32, b: i32, node: i64) -> i32 {
         if !is_const(b) || const_value(b) == 0 { check(lnot(unary(zero, b)), line_of(node), WHY_DIVISION); }
         if !is_signed(t) { return binary(base + (if op == T_DIV { 4 } else { 6 }), a, b); }
         if op == T_DIV {
+            // The least number divided by -1 stays what it is.
+            if t == TY_I32 && !is_const(b) { return unary(I_WRAP, binary(L_ADD + 3, unary(L_EXTENDS, a), unary(L_EXTENDS, b))); }
             // Rounds toward zero, so a shift is only right above it.
             if is_const(b) && log2_of(const_value(b)) > 0 && not_negative(a, 2) { return binary(base + 12, a, const_of(if wide { W64 } else { W32 }, log2_of(const_value(b)))); }
             return normal(binary(base + 3, a, b), t);
