@@ -1,0 +1,269 @@
+// Blocks that cannot be copied into the function that calls them, because it
+// calls itself, and functions inside functions that call themselves. Both
+// become functions of the module. They get the address of the frame that their
+// names live in, and what is held in variables is there during the call.
+import lower;
+
+let V_CLOSURE: u8 = 11;            // alias: which one, a: the address of its frame
+let IN_FRAME: i32 = -2;            // where a captured name is: at an offset in the frame,
+let BEHIND: i32 = -3;              // at the address that is in the frame there, or
+let KNOWN: i32 = -4;               // a number that never changes
+let CLOSURE_CODE: i32 = -10;       // in the types that a function is made for: a closure,
+let FUNCTION_CODE: i32 = -10000000;    // or a function of the program
+
+struct Captured { name: i32, mutable: bool, val: Val }
+struct Closure { lambda: i32, maker: i32, f: i32, first: i32, last: i32, params: i32, results: i32, exits: i32 = 0, exits_end: i32 = 0, leaves: bool = true }
+// Where a `return` in its text leads: to a function that is made together with
+// the one that it was written in, or through the closure that made this one.
+struct Exit { name: i32, closure: i32, outer: i32, behind: i64, frame: i32, results: i32, offset: i64, inner: i64 = -1 }
+struct ExitRoom { frame: i32, offset: i64 }
+var exits: Exit[>..] = [];
+var exit_rooms: ExitRoom[>..] = [];    // of the function that is made
+// While a return leaves functions on its way: which exit it takes and the frame
+// of the function that returns. Every call that can end like that is followed by
+// a look at it.
+var leaves_through: bool = false;     // the call that is made can end by a return to a function further out
+var leaving_at: i64 = 0;
+fn leaving(offset: i64) -> i32 { return load(const64(leaving_at), offset, TY_I64, ALIAS_ANY); }
+fn set_leaving(exit: i32, base: i32) {
+    if leaving_at == 0 { leaving_at = static_room(16); } store(const64(leaving_at), 0, TY_I64, ALIAS_ANY, exit); store(const64(leaving_at), 8, TY_I64, ALIAS_ANY, base);
+}
+var maker_env: i32 = -1;
+struct Spill { kind: u8, a: i32, offset: i64, type_id: i32, back: bool, fresh: bool }
+struct Making { lambda: i32, frame: i64, id: i32 }
+var closures: Closure[>..] = [];
+var captured: Captured[>..] = [];
+var spills: Spill[>..] = [];       // of the function that is made: where its variables go for a call
+var makings: Making[>..] = [];     // for the call that is made
+var envs: i32[>..] = [];           // of the call: addresses of frames
+var env_ids: i32[>..] = [];        // and whose they are
+var learning: bool = false;
+
+fn is_code(v: Val) -> bool { return v.kind == V_LAMBDA || v.kind == V_FUNCTION || v.kind == V_CLOSURE; }
+fn is_kept(v: Val) -> bool { return v.kind == V_LAMBDA && nodes[v.a].op == 2; }
+
+// Puts a value in the frame and says where. The same one always gets the same place.
+fn spill(v: Val, mutable: bool) -> i64 {
+    for s, i in spills { if s.kind == v.kind && s.a == v.a && s.type_id == v.type_id { spills[i].fresh = true; fill(memory(s.type_id, frame_op, s.offset, ALIAS_ANY), v, 0, true); return s.offset; } }
+    let place = room_for(v.type_id); frame_stays(); fill(place, v, 0, true);
+    spills.push(Spill { kind: v.kind, a: v.a, offset: place.offset, type_id: v.type_id, back: mutable && v.kind == V_SLOTS, fresh: true }); return place.offset;
+}
+// What the call may have changed.
+fn after_call() {
+    for s, i in spills { if !s.fresh { continue; } spills[i].fresh = false; if s.back { fill(Val { kind: V_SLOTS, type_id: s.type_id, a: s.a }, memory(s.type_id, frame_op, s.offset, ALIAS_ANY), 0, true); } }
+}
+fn capture(v: Var, own: i64) -> Captured {
+    var to = v.val;
+    if to.kind == V_MEMORY {
+        if to.a == frame_op { to.a = IN_FRAME; }
+        else if is_const(to.a) { to.offset += const_value(to.a); to.a = KNOWN; }
+        else { to.offset = spill(value_of(TY_I64, address_of(to)), false); to.a = BEHIND; }
+    } else if to.kind == V_VALUE && is_const(to.a) && !is_float(to.type_id) { to.offset = const_value(to.a); to.a = KNOWN; }
+    else if to.kind == V_VALUE || to.kind == V_LEAVES || to.kind == V_SLOTS { let at = spill(to, v.mutable); to = Val { kind: V_MEMORY, type_id: to.type_id, a: IN_FRAME, offset: at }; }
+    else if to.kind == V_LAMBDA { let id = made_for(to); to = Val { kind: V_CLOSURE, a: IN_FRAME, alias: if id == own { -1 } else { id as i32 } }; }
+    else if to.kind == V_CLOSURE { if to.a == frame_op { to.a = IN_FRAME; } else { to.offset = spill(value_of(TY_I64, to.a), false); to.a = BEHIND; } }
+    return Captured { name: v.name, mutable: v.mutable, val: to };
+}
+fn made_for(v: Val) -> i64 { for m in makings { if m.lambda == v.a && m.frame == v.offset { return m.id as i64; } } return -1; }
+
+// A block, as a function of its own.
+recursive fn closure_of(v: Val, node: i64) -> Val {
+    if v.kind != V_LAMBDA { return v; }
+    let done = made_for(v); if done >= 0 { return Val { kind: V_CLOSURE, a: frame_op, alias: done as i32 }; }
+    if closures.len > 5000 { return wrong(node, "blocks inside blocks without end"); }
+    let id = closures.len; let lambda = nodes[v.a]; let outer = frame; let outer_here = here; let outer_scope = scope; scope = scope_of(v); frame = v.offset as i32; here = frames[frame].space;
+    // Its place among the closures is kept, as those inside it come later.
+    fns.push(Fn { name: intern(" block") as i32, space: here, flags: FN_RECURSIVE, line: lambda.line, params: lambda.b, results: lambda.c, body: lambda.a, first_event: (lambda.value >> 32) as i32, last_event: (lambda.value & 0xffffffff) as i32, closure: id as i32 });
+    closures.push(Closure { lambda: v.a, maker: maker, f: fns.len as i32 - 1, first: 0, last: 0, params: -1, results: -1 }); makings.push(Making { v.a, v.offset, id as i32 });
+    let from = work.len;
+    var p: i64 = lambda.b; while p >= 0 && (lambda.flags & F_VAR) != 0 { let t: i32 = if nodes[p].a >= 0 && nodes[nodes[p].a].kind != N_TFN { type_of(nodes[p].a) } else { -1 }; work.push(t); p = nodes[p].next; }
+    let params = find_list(work[from..]); work.resize(from);
+    p = lambda.c; while p >= 0 { let t = type_of(p); work.push(t); p = nodes[p].next; } let results = if lambda.op != 0 && work.len > from { find_list(work[from..]) } else { -1 }; work.resize(from);
+    // Every name in its text that is a variable here.
+    for i in lambda.name as i64..lambda.d as i64 {
+        let n = nodes[i]; if n.name < 0 || n.kind == N_LAMBDA { continue; } let x = find_var(n.name); if x < 0 { continue; }
+        var has = false; for w in from..work.len { if work[w] == x as i32 { has = true; } } if !has { work.push(x as i32); }
+    }
+    let last = work.len; var i = from;
+    while i < last { let inner = vars[work[i]].val; if inner.kind == V_LAMBDA { closure_of(inner, node); } i++; }
+    let first = captured.len;
+    for k in from..last { let one = capture(vars[work[k]], id); captured.push(one); }
+    work.resize(from); frame = outer; here = outer_here; scope = outer_scope;
+    var same = -1; let count = captured.len - first; let first_exit = exits.len; find_exits(v, id);
+    for c, j in closures { if j < id && c.maker == maker && c.lambda == v.a && c.last - c.first == count as i32 && c.params == params && same_names(c.first as i64, first, count) && same_exits(c.exits as i64, first_exit, c.exits_end as i64) { same = j; break; } }
+    if same >= 0 && closures.len == id + 1 {
+        captured.resize(first); exits.resize(first_exit); closures.pop(); for m, j in makings { if m.id == id as i32 { makings[j].id = same as i32; } }
+        return Val { kind: V_CLOSURE, a: frame_op, alias: same as i32 };
+    }
+    closures[id].exits = first_exit as i32; closures[id].exits_end = exits.len as i32;
+    closures[id].first = first as i32; closures[id].last = captured.len as i32; closures[id].params = params; closures[id].results = results;
+    var leaves = exits.len > first_exit; for c in captured[first..] { if c.val.kind == V_CLOSURE && c.val.alias >= 0 && closures[c.val.alias].leaves { leaves = true; } } closures[id].leaves = leaves;
+    return Val { kind: V_CLOSURE, a: frame_op, alias: id as i32 };
+}
+fn same_names(a: i64, b: i64, count: i64) -> bool {
+    for i in 0..count { let x = captured[a + i]; let y = captured[b + i]; if x.name != y.name || x.val.kind != y.val.kind || x.val.type_id != y.val.type_id || x.val.kind == V_CLOSURE && x.val.alias != y.val.alias || x.val.a != y.val.a || x.val.offset != y.val.offset { return false; } }
+    return true;
+}
+fn same_exits(a: i64, b: i64, end: i64) -> bool {
+    if end - a != exits.len - b { return false; }
+    for i in 0..end - a { let x = exits[a + i]; let y = exits[b + i]; if x.name != y.name || x.outer != y.outer || x.behind != y.behind || x.frame != y.frame || x.inner != y.inner || x.offset != y.offset { return false; } }
+    return true;
+}
+fn find_exits(v: Val, id: i64) {
+    let lambda = nodes[v.a]; let first = exits.len; let plain = lambda.op == 0;
+    for i in lambda.name as i64..lambda.d as i64 {
+        let n = nodes[i]; if n.kind != N_RETURN || n.name < 0 && !plain { continue; }
+        var has = false; for e in exits[first..] { if e.name == n.name { has = true; } } if has { continue; }
+        var at = v.offset as i32; if n.name >= 0 { while at > 0 && (!is_named(frames[at].f, n.name) || !frames[at].expanded) { at = frames[at].parent; } }
+        let c: i64 = if frames[at].expanded { -1 } else { fns[frames[at].f].closure }; var one = Exit { name: n.name, closure: id as i32, outer: -1, behind: 0, frame: at, results: frames[at].results, offset: 0 };
+        let l: i64 = if n.name < 0 { inner_function(at) } else { -1 };
+        if l >= 0 { one.inner = l; one.results = if loops[l].kinds < 0 { -1 } else { types_in(loops[l].kinds) }; one.offset = frame_room(room_of(one.results)); frame_stays(); }
+        else if c >= 0 && (if n.name < 0 { nodes[closures[c].lambda].op == 0 } else { !is_named(frames[at].f, n.name) }) {
+            for k in closures[c].exits as i64..closures[c].exits_end { if exits[k].name == n.name { one.outer = k as i32; } } if one.outer < 0 { continue; }
+            one.behind = spill(value_of(TY_I64, maker_env), false);
+        } else if n.name >= 0 && !is_named(frames[at].f, n.name) { continue; }
+        else { one.offset = exit_room(at); }
+        exits.push(one);
+    }
+}
+fn room_of(results: i32) -> i64 { var size = 0; if results >= 0 { for i in 0..type_lists[results] { size += types[type_lists[results + 1 + i]].size + 15 & -16; } } return size; }
+fn types_in(kinds: i64) -> i32 { var list: i32[>..] = []; var k = kinds; while k >= 0 { list.push(type_of(k)); k = nodes[k].next; } return find_list(list); }
+// Where the values wait that a function returns this way.
+fn exit_room(at: i32) -> i64 {
+    for r in exit_rooms { if r.frame == at { return r.offset; } }
+    let room = frame_room(room_of(frames[at].results)); frame_stays(); exit_rooms.push(ExitRoom { at, room }); return room;
+}
+// `return` out of a closure: leaves the values with the function that returns,
+// and tells every function on the way.
+fn exit_of(name: i32) -> i64 { let c: i64 = fns[frames[0].f].closure; if c >= 0 { for k in closures[c].exits as i64..closures[c].exits_end { if exits[k].name == name { return k; } } } return -1; }
+recursive fn take_exit(k: i64, first: i64, node: i64) {
+    var last = k; while exits[last].outer >= 0 { last = exits[last].outer as i64; } let e = exits[last]; let count: i64 = if e.results >= 0 { type_lists[e.results] } else { 0 };
+    let from = open_vals.len;
+    if first >= 0 && count == 0 { expr(first, -1); if e.results < 0 { node_error(node, "write the type of the result"); } }
+    else if first >= 0 && nodes[first].next < 0 && count > 1 { let v = expr(first, -1); if v.kind == V_MANY { for i in 0..v.offset { open_vals.push(multi[v.a + i]); } } }
+    else { var a = first; var i = 0; while a >= 0 && i < count { let t = type_lists[e.results + 1 + i]; let v = expr(a, t); open_vals.push(if types[t].flat { convert(v, t, a) } else { hold(v, nodes[a].next) }); a = nodes[a].next; i++; } }
+    if dead { open_vals.resize(from); return; }
+    var at = k; var base = maker_env;
+    while exits[at].outer >= 0 { base = load(base, exits[at].behind, TY_I64, ALIAS_ANY); at = exits[at].outer as i64; }
+    set_leaving(const64(at + 1), base);
+    var offset = e.offset; for i in 0..min(count, open_vals.len - from) { let t = type_lists[e.results + 1 + i]; let place = memory(t, base, offset, ALIAS_ANY); if types[t].owner { open_arrays(place); } fill(place, open_vals[from + i], node, true); offset += types[t].size + 15 & -16; }
+    open_vals.resize(from); run_defers(0); return_nothing();
+}
+// `return` from a function that only called this one: its results wait in a
+// place of their own, and every call looks whether somebody left.
+struct FarRoom { name: i32, results: i32, address: i64 }
+var far_rooms: FarRoom[>..] = [];
+fn far_room(name: i32, known: i32) -> i64 {
+    let f = find_functions(name); if f < 0 { return -1; } for r, i in far_rooms { if r.name == fns[f].name { return if known != -2 && known != r.results { -1 } else { i }; } }
+    let at = enter_text(fns[f].space); let results = if known != -2 { known } else if fns[f].results < 0 { -1 } else { types_in(fns[f].results) }; leave_type(at);
+    let one = FarRoom { fns[f].name, results, static_room(room_of(results)) }; far_rooms.push(one); var offset = 0;
+    if results >= 0 { for i in 0..type_lists[results] { let t = type_lists[results + 1 + i]; open_static(memory(t, const64(one.address), offset, ALIAS_ANY), false); offset += types[t].size + 15 & -16; } }
+    return far_rooms.len - 1;
+}
+recursive fn return_far(name: i32, first: i64, node: i64) {
+    let r = far_room(name, -2); if r < 0 { node_error(node, "unknown function", name); return; } let room = far_rooms[r]; var a = first; var offset = 0; let from = open_vals.len;
+    if a >= 0 && nodes[a].next < 0 && room.results >= 0 && type_lists[room.results] > 1 { let v = expr(a, -1); if v.kind == V_MANY { for i in 0..v.offset { open_vals.push(multi[v.a + i]); } } }
+    else if room.results >= 0 { for i in 0..type_lists[room.results] { if a < 0 { break; } let t = type_lists[room.results + 1 + i]; let v = expr(a, t); open_vals.push(if types[t].flat { convert(v, t, a) } else { hold(v, nodes[a].next) }); a = nodes[a].next; } }
+    else if a >= 0 { expr(a, -1); }
+    for i in 0..open_vals.len - from { let t = type_lists[room.results + 1 + i]; if dead { break; } fill(memory(t, const64(room.address), offset, ALIAS_ANY), open_vals[from + i], node, true); offset += types[t].size + 15 & -16; }
+    open_vals.resize(from); if dead { return; } set_leaving(const64(-1 - r), frame_op); run_defers(0); return_nothing();
+}
+// Goes back when somebody else returns: the values of this function don't matter.
+fn return_nothing() {
+    if dead { return; } let from = op_args.len; let results = frames[0].results;
+    if results >= 0 { for i in 0..type_lists[results] { let t = type_lists[results + 1 + i]; if types[t].flat { for k in 0..leaf_count(t) { op_args.push(zero_of(leaf_type(t, k))); } } } }
+    put_effect(O_RETURN, 0, from as i32, (op_args.len - from) as i32); dead = true;
+}
+// After a call: whether one of its blocks returned from further out.
+recursive fn check_exits(first_id: i64, node: i64) {
+    var own = false;
+    for i in first_id..env_ids.len {
+        if closures[env_ids[i]].leaves { own = true; }
+    }
+    if !own && !leaves_through || dead { return; }
+    if leaving_at == 0 { leaving_at = static_room(16); } let which = leaving(0); let past = open_label(O_BLOCK); jump_if(past, unary(L_EQZ, which), true);
+    for m in makings { for k in closures[m.id].exits as i64..closures[m.id].exits_end {
+        let e = exits[k]; if e.outer >= 0 || dead { continue; } let next = open_label(O_BLOCK); jump_if(next, binary(I_AND, binary(L_EQ, which, const64(k + 1)), binary(L_EQ, leaving(8), frame_op)), false); set_leaving(const64(0), frame_op);
+        let count: i64 = if e.results >= 0 { type_lists[e.results] } else { 0 }; let from = open_vals.len; var offset = e.offset;
+        for i in 0..count { let t = type_lists[e.results + 1 + i]; open_vals.push(settle(memory(t, frame_op, offset, ALIAS_ANY))); offset += types[t].size + 15 & -16; }
+        if e.inner >= 0 {
+            let want = loops[e.inner].want; if count > 1 { let many = multi.len; for i in 0..count { multi.push(open_vals[from + i]); } arrive(loops[e.inner].join, Val { kind: V_MANY, a: many as i32, offset: count }, want, node); }
+            else if count == 1 { arrive(loops[e.inner].join, open_vals[from], want, node); } run_defers(loops[e.inner].defers); jump(loops[e.inner].out);
+        } else if count > 1 { deliver(e.frame, Val { kind: V_MANY, a: from as i32, offset: count }, node, false); }
+        else if count == 1 && frames[e.frame].target.kind != V_NONE { fill(frames[e.frame].target, open_vals[from], node, true); deliver(e.frame, Val {}, node, false); }
+        else { deliver(e.frame, if count == 1 { open_vals[from] } else { Val {} }, node, false); }
+        open_vals.resize(from); close_label(next);
+    } }
+    if leaves_through { for name in far_names {
+        var at = frames.len as i32 - 1; while at >= 0 && !(is_named(frames[at].f, name) && fns[frames[at].f].closure < 0) { at--; } if at < 0 || dead { continue; }
+        let r = far_room(name, if fns[frames[at].f].generics >= 0 { frames[at].results } else { -2 }); if r < 0 { continue; } let next = open_label(O_BLOCK); jump_if(next, binary(L_EQ, which, const64(-1 - r)), false); set_leaving(const64(0), frame_op);
+        let e = far_rooms[r]; let count: i64 = if e.results >= 0 { type_lists[e.results] } else { 0 }; let from = open_vals.len; var offset = 0;
+        for i in 0..count { let t = type_lists[e.results + 1 + i]; open_vals.push(settle(memory(t, const64(e.address), offset, ALIAS_ANY))); offset += types[t].size + 15 & -16; }
+        if count > 1 { deliver(at, Val { kind: V_MANY, a: from as i32, offset: count }, node, false); }
+        else if count == 1 && frames[at].target.kind != V_NONE { fill(frames[at].target, open_vals[from], node, true); deliver(at, Val {}, node, false); }
+        else { deliver(at, if count == 1 { open_vals[from] } else { Val {} }, node, false); }
+        open_vals.resize(from); close_label(next);
+    } }
+    if !dead { run_defers(0); return_nothing(); } close_label(past);
+}
+// The names of a closure, in its own function.
+fn declare_captured(id: i64, frame_at: i32) {
+    for i in closures[id].first as i64..closures[id].last {
+        let c = captured[i]; var v = c.val;
+        if v.kind == V_CLOSURE { if v.alias < 0 { v.alias = id as i32; } v.a = if v.a == IN_FRAME { frame_at } else { load(frame_at, v.offset, TY_I64, ALIAS_ANY) }; }
+        else if v.kind == V_MEMORY || v.kind == V_VALUE {
+            if v.a == IN_FRAME { v.a = frame_at; v.alias = ALIAS_ANY; }
+            else if v.a == BEHIND { v.a = load(frame_at, v.offset, TY_I64, ALIAS_ANY); v.offset = 0; v.alias = ALIAS_ANY; }
+            else if v.kind == V_MEMORY { v.a = const64(v.offset); v.offset = 0; }
+            else { v.a = const_of(machine(v.type_id), v.offset); }
+        }
+        declare_var(c.name, v, c.mutable);
+    }
+}
+fn env_count(x: i32) -> i64 {
+    if fns[instances[x].f].closure >= 0 { return 1; } let bound = instances[x].bound; if bound < 0 { return 0; }
+    var count = 0; for i in 0..type_lists[bound] { let t = type_lists[bound + 1 + i]; if t <= CLOSURE_CODE && t > FUNCTION_CODE { count++; } } return count;
+}
+// The blocks of a function that calls itself, by their type parameters.
+fn declare_blocks(x: i32, first: i32) {
+    let bound = instances[x].bound; if bound < 0 { return; } var g: i64 = fns[instances[x].f].generics; var i = 1; var at = first;
+    while g >= 0 {
+        let t = type_lists[bound + i];
+        if t <= FUNCTION_CODE { declare_var(nodes[g].name, Val { kind: V_FUNCTION, a: FUNCTION_CODE - t }, false); }
+        else if t <= CLOSURE_CODE { declare_var(nodes[g].name, Val { kind: V_CLOSURE, a: at, alias: CLOSURE_CODE - t }, false); at++; }
+        g = nodes[g].next; i++;
+    }
+}
+// The same function for these blocks.
+fn with_blocks(x: i32, from: i64, node: i64) -> i32 {
+    let f: i64 = instances[x].f; let start = work.len; let bound = instances[x].bound; for i in 0..type_lists[bound] { work.push(type_lists[bound + 1 + i]); }
+    for i in from..blocks.len {
+        let b = closure_of(blocks[i], node); let k = start + fns[f].block_param + (i - from); if k >= work.len { break; }
+        if b.kind == V_FUNCTION { work[k] = FUNCTION_CODE - b.a; } else { work[k] = CLOSURE_CODE - b.alias; envs.push(b.a); env_ids.push(b.alias); }
+    }
+    let list = find_list(work[start..]); work.resize(start);
+    var one = fns[f].signature; while one >= 0 { if instances[one].bound == list { return one; } one = instances[one].next; }
+    instances.push(Instance { f: f as i32, bound: list, params: instances[x].params, results: instances[x].results, next: fns[f].signature });
+    fns[f].signature = instances.len as i32 - 1; return fns[f].signature;
+}
+// Calls a block that is a function.
+recursive fn call_closure(v: Val, first: i64, node: i64, want: i32, into: Val) -> Val {
+    let c = closures[v.alias]; let f: i64 = c.f; let from = work.len; let given = type_lists[c.params]; var written: i64 = if nodes[node].kind == N_CALL { nodes[node].b } else { -1 };
+    for i in first..open_vals.len {
+        let a = open_vals[i]; let t: i32 = if i - first < given { type_lists[c.params + 1 + i - first] } else { -1 };
+        if is_code(a) { node_error(node, "a block for a block of a function that calls itself is not supported"); return number(0); }
+        // `&x` stays a reference, and places that blocks get as they are become one.
+        let held = deref(a, node); let refers = t < 0 && (written >= 0 && nodes[written].kind == N_UNARY && nodes[written].op == T_AND || types[held.type_id].root && types[held.type_id].flat && (held.kind == V_SLOTS || held.kind == V_MEMORY));
+        if written >= 0 { written = nodes[written].next; }
+        var one = if t >= 0 { argument(a, t, f, i - first, node) } else if refers { if types[a.type_id].class == C_REF { settle(a) } else { argument(a, reference_to(held.type_id, false), f, i - first, node) } } else { settle(held) }; one.flex = false; open_vals[i] = one; work.push(one.type_id);
+    }
+    if open_vals.len - first < given { node_error(node, "too few arguments"); }
+    let params = find_list(work[from..]); fns[f].param_count = (work.len - from) as i32; work.resize(from);
+    var x = fns[f].signature; while x >= 0 && instances[x].params != params { x = instances[x].next; }
+    if x < 0 {
+        instances.push(Instance { f: f as i32, bound: -1, params: params, results: c.results, next: fns[f].signature, open: nodes[c.lambda].op == 0, hint: want });
+        x = instances.len as i32 - 1; fns[f].signature = x;
+    }
+    if instances[x].open { if needed < 0 { needed = x; } put_effect(O_UNREACHABLE); dead = true; return number(0); }
+    envs.push(v.a); env_ids.push(v.alias); let r = call_made(x, first, node, into); return r;
+}
