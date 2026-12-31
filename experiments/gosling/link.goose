@@ -48,6 +48,7 @@ fn fit_stacks() {
     for is_place, i in far_places { if is_place { image_write(STATIC_START + i, far_value(image_read(STATIC_START + i)), 8); } }
 }
 
+let GROW_PAGES: i64 = 65537;
 fn link() {
     out.append("\0asm\x01\0\0\0");
     let threads = queues; let packet_type = if threads { signature_of("\x7f\x7e", 1) } else { 0 }; let packet_at = (STACKS_START + static_stacks * STACK_STRIDE); if threads { static_stacks++; }
@@ -57,7 +58,7 @@ fn link() {
     // Those of the program stand in front of those for threads.
     var count: i32 = 0; var first_import: i32 = 0;
     for i in 0..HOST_COUNT { if i == 11 { first_import = count; count += host_imports.len as i32; } if used[i] == 1 { used[i] = count; count++; } else { used[i] = -1; } }
-    let stop: i64 = count; let reserve = count + 1; let first_function = count + 2;
+    let stop: i64 = count; let reserve = count + 1; let own = 2 + growing as i64; let first_function = count + own;
     // What messages need, before the memory is written.
     var reasons: i64[12] = [0; 12]; for r, i in REASONS { let at = strings.len; strings.append(r); reasons[i] = text_address(at, r.len); }
     let stop_type = signature_of("\x7f", 1); let reserve_type = signature_of("\x7e\x7e\x7e", 2); let start_type = signature_of("", 0);
@@ -76,14 +77,15 @@ fn link() {
         if used[i] >= 0 { name_bytes(body, "goose"); name_bytes(body, h.name); body.push(0); unsigned(body, host_types[i]); }
     }
     section(2);
-    unsigned(body, made.len + 2 + threads as i64); unsigned(body, stop_type); unsigned(body, reserve_type); for m in made { unsigned(body, m.type_index); } if threads { unsigned(body, packet_type); }
+    unsigned(body, made.len + own + threads as i64); unsigned(body, stop_type); unsigned(body, reserve_type); if growing { unsigned(body, start_type); } for m in made { unsigned(body, m.type_index); } if threads { unsigned(body, packet_type); }
     section(3);
     // All the room there can be. Only what is touched takes memory.
     let most = (STACKS_START >> 16) + static_stacks * (STACK_STRIDE >> 16) + (STACKS_ROOM >> 16); let pages = if max_pages > 0 { min(most, max_pages) } else { most };
     // In a small memory all but growable arrays is close together: wtime gives its own helpers one page.
     if max_pages > 0 && max_pages < 1024 { FRAMES_START = image.len + STATIC_START + 15 & -16; }
     if image.len + STATIC_START > FRAMES_START || STACKS_START + static_stacks * STACK_STRIDE > pages << 16 { write_stderr("error: the program doesn't fit into this memory\n"); exit(1); }
-    body.push(1); body.push(5); unsigned(body, pages); unsigned(body, pages); section(5);
+    let first_pages = if growing && !threads { min((STACKS_START + static_stacks * STACK_STRIDE >> 16) + GROW_PAGES, pages) } else { pages };
+    body.push(1); body.push(5); unsigned(body, first_pages); unsigned(body, pages); section(5);
     body.push(2); body.push(W64); body.push(1); put_i64(FRAMES_START); put_op(0x0b); body.push(W64); body.push(1); put_i64(STACKS_START + static_stacks * STACK_STRIDE); put_op(0x0b); section(6);
     unsigned(body, 3 + exported.len + (if threads { 2 } else { 0 })); name_bytes(body, "memory"); body.push(2); body.push(0); name_bytes(body, "_start"); body.push(0); unsigned(body, first_function); name_bytes(body, "goose.reserve"); body.push(0); unsigned(body, reserve);
     for e in exported { name_bytes(body, name_text(e.name)); body.push(0); unsigned(body, first_function + instances[e.instance].symbol); }
@@ -91,7 +93,7 @@ fn link() {
     section(7);
 
     // Functions.
-    var functions: u8[>..] = []; unsigned(functions, made.len + 2 + threads as i64);
+    var functions: u8[>..] = []; unsigned(functions, made.len + own + threads as i64);
     body.push(0);
     for r, i in REASONS { put_op(0x20); put_op(0); put_i32(255); put_op(I_AND); put_i32(i); put_op(I_EQ); put_op(4); put_op(0x40); put_i64(reasons[i]); put_i32(r.len); put_op(0x20); put_op(0); put_i32(8); put_op(I_SHRU); put_op(0x10); unsigned(body, used[7]); put_op(0x0b); }
     put_op(0); put_op(0x0b); unsigned(functions, body.len); functions.append(body); body.clear();
@@ -99,11 +101,17 @@ fn link() {
     body.push(1); body.push(1); body.push(W64); put_op(0x20); put_op(0); put_op(0x29); put_op(0); put_op(8); put_op(0x22); put_op(2); put_op(0x20); put_op(1); put_op(L_ADD); put_i64(STACK_STRIDE); put_op(0x56); put_op(4); put_op(0x40); put_i32(WHY_FULL); put_op(0x10); unsigned(body, stop); put_op(0x0b);
     put_op(0x20); put_op(0); put_op(0x20); put_op(2); put_op(0x20); put_op(1); put_op(L_ADD); put_op(0x37); put_op(0); put_op(8);
     put_op(0x20); put_op(0); put_op(0x29); put_op(0); put_op(0); put_op(0x20); put_op(2); put_op(L_ADD); put_op(0x0b); unsigned(functions, body.len); functions.append(body); body.clear();
+    if growing {
+        // Room for the arrays of the function that starts, and some more.
+        body.push(1); body.push(2); body.push(W64); put_op(0x23); put_op(1); put_i64(16); put_op(0x88); put_i64(GROW_PAGES); put_op(L_ADD); put_op(0x3f); put_op(0); put_op(L_SUB); put_op(0x22); put_op(0);
+        put_i64(pages); put_op(0x3f); put_op(0); put_op(L_SUB); put_op(0x22); put_op(1); put_op(0x20); put_op(0); put_op(0x20); put_op(1); put_op(0x54); put_op(0x1b);
+        put_op(0x40); put_op(0); put_i64(-1); put_op(0x51); put_op(4); put_op(0x40); put_op(0); put_op(0x0b); put_op(0x0b); unsigned(functions, body.len); functions.append(body); body.clear();
+    }
     for m in made {
         body.append(heads_code[m.locals..m.locals_end]); var at: i64 = m.start;
         for k in m.first_hole..m.last_hole {
             let h = holes[k]; body.append(code[at..h.at]); at = h.at; if h.far >= 0 { signed(body, far_value(h.far)); continue; }
-            let target: i64 = if h.target >= 0 { first_function + instances[h.target].symbol } else if h.target == STOP_CALL { stop } else if h.target < H_BASE + HOST_COUNT { used[h.target - H_BASE] } else { first_import + import_place[-1 - h.target] };
+            let target: i64 = if h.target >= 0 { first_function + instances[h.target].symbol } else if h.target == STOP_CALL { stop } else if h.target == GROW_CALL { reserve + 1 } else if h.target < H_BASE + HOST_COUNT { used[h.target - H_BASE] } else { first_import + import_place[-1 - h.target] };
             unsigned(body, target);
         }
         body.append(code[at..m.end]); unsigned(functions, body.len); functions.append(body); body.clear();

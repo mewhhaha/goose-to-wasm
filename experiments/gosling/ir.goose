@@ -15,6 +15,9 @@ var max_pages: i64 = 0;                  // or as many as fit into this memory
 // are. Until then an operation stands for that number: O_F64 with the kind W64
 // and `imm`, see far_value.
 var fitted: bool = false;
+// Start with a part of the memory, and let functions with growable arrays ask
+// for more. A browser gives all its pages together only so much.
+var growing: bool = false;
 fn limit_memory(pages: i64) {
     let size = pages << 16; max_pages = pages; FRAMES_START = min(FRAMES_START, size / 8); STACKS_START = min(STACKS_START, size / 4); fitted = true;
 }
@@ -36,7 +39,7 @@ var filling: bool = false;
 var detached: bool = false;      // for a place that code runs before this will have changed
 var depth: i64 = 0;
 fn static_room(size: i64) -> i64 {
-    let at = image.len; image.resize(at + size, 0); return at + STATIC_START;
+    let at = image.len + 7 & ~7; image.resize(at + size, 0); return at + STATIC_START;
 }
 fn image_write(address: i64, value: i64, size: i64) { for i in 0..size { image[address - STATIC_START + i] = (value >> i * 8) as! u8; } }
 fn image_read(address: i64) -> i64 { var v = 0; let at = address - STATIC_START; for i in 0..8 { if at + i >= 0 && at + i < image.len { v |= (image[at + i] as i64) << i * 8; } } return v; }

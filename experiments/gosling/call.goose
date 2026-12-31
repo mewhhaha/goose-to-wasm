@@ -316,7 +316,7 @@ fn argument(v: Val, t: i32, f: i64, i: i64, node: i64) -> Val {
         return d;
     }
     if types[t].class == C_REF && !is_link(t) {
-        let d = if types[v.type_id].class == C_REF { v } else { deref(v, node) }; if d.kind == V_SLOTS && d.type_id == types[t].a { let place = room_for(d.type_id); fill(place, d, node, true); if (nodes[nodes[param_node(f, i)].a].flags & F_CONST) == 0 { lent.push(Lent { d, place }); } return value_of(t, address_of(place)); }
+        let d = if types[v.type_id].class == C_REF { v } else { deref(v, node) }; if d.kind == V_SLOTS && d.type_id == types[t].a { let place = room_for(d.type_id); fill(place, d, node, true); let p = param_node(f, i); if p < 0 || nodes[p].a < 0 || (nodes[nodes[p].a].flags & F_CONST) == 0 { lent.push(Lent { d, place }); } return value_of(t, address_of(place)); }
     }
     if !types[t].flat && (v.kind == V_MEMORY && v.type_id == t) { return v; }
     return convert(v, t, node);
@@ -346,7 +346,8 @@ recursive fn call_instance(x: i32, first: i64, node: i64, want: i32, into: Val) 
 recursive fn call_made(x: i32, first: i64, node: i64, into: Val) -> Val {
     if envs.len == 0 { return call_function(x, first, node, into); }
     var own = false; for id, i in env_ids { if envs[i] == frame_op && closures[id].flag >= 0 { own = true; } } if own { store(frame_op, flag_at, TY_I64, ALIAS_ANY, const64(0)); }
-    let r = call_function(x, first, node, into); after_call(); check_exits(0, node); envs.clear(); env_ids.clear(); makings.clear(); return r;
+    let r = call_function(x, first, node, into); after_call(); check_exits(0, node); envs.clear(); env_ids.clear(); makings.clear();
+    if instances[x].never && !dead { put_effect(O_UNREACHABLE); dead = true; return Val {}; } return r;
 }
 recursive fn call_function(x: i32, first: i64, node: i64, into: Val) -> Val {
     let f: i64 = instances[x].f; let params = instances[x].params;
@@ -505,13 +506,14 @@ fn push_value(array: Val, v: Val, node: i64) {
     let w = view_of(array, node); check(binary(L_LTU, w.len, capacity_of(array)), line_of(node), WHY_FULL);
     fill(element(w, w.len), v, node, true); set_length(array, add64(w.len, 1));
 }
+// `var xs = [];` takes the type of what is pushed first.
+fn found_type(array: Val, element: i32) -> i32 {
+    let found = grow_of(referred(element)); for i in 0..vars.len { if vars[i].val.kind == V_MEMORY && vars[i].val.a == array.a && vars[i].val.offset == array.offset && vars[i].val.type_id == TY_EMPTY { vars[i].val.type_id = found; } } return found;
+}
 recursive fn push(start: Val, value: i64, node: i64) -> Val {
     var array = deref(start, node);
     if array.type_id == TY_EMPTY && array.kind == V_MEMORY && value >= 0 {
-        // `var xs = [];` takes the type of what is pushed first.
-        let first = settle(expr(value, -1)); let found = grow_of(referred(first.type_id));
-        for i in 0..vars.len { if vars[i].val.kind == V_MEMORY && vars[i].val.a == array.a && vars[i].val.offset == array.offset && vars[i].val.type_id == TY_EMPTY { vars[i].val.type_id = found; } }
-        array.type_id = found; push_value(array, first, node); return element(view_of(array, node), const64(0));
+        let first = settle(expr(value, -1)); array.type_id = found_type(array, first.type_id); push_value(array, first, node); return element(view_of(array, node), const64(0));
     }
     let t = types[array.type_id];
     if t.class != C_GROW && t.class != C_LIMITED { return wrong(node, "only arrays that grow can be pushed to"); }
@@ -528,8 +530,9 @@ recursive fn push(start: Val, value: i64, node: i64) -> Val {
 // Writes a value right into a free place of a pool. A new place counts when the
 // value is complete.
 recursive fn allocate(start: Val, value: i64, name: i32, node: i64) -> Val {
-    let array = deref(start, node); let t = types[array.type_id]; let flat = types[t.a].flat;
-    let v = if flat { convert(expr(value, t.a), t.a, node) } else { Val {} }; let e = free_place(array, node);
+    var array = deref(start, node); var first = Val {}; if array.type_id == TY_EMPTY { first = settle(expr(value, -1)); array.type_id = found_type(array, first.type_id); }
+    let t = types[array.type_id]; let flat = types[t.a].flat || first.kind != V_NONE;
+    let v = if first.kind != V_NONE { if types[t.a].flat { convert(first, t.a, node) } else { first } } else if flat { convert(expr(value, t.a), t.a, node) } else { Val {} }; let e = free_place(array, node);
     if flat { fill(e.place, v, node, true); } else { construct(e.place, value, true); }
     return allocated(array, e, name, node);
 }
@@ -617,7 +620,9 @@ recursive fn builtin(name: i32, first: i64, node: i64, written: i64, want: i32, 
         let place = open_vals[first]; var old = settle(place); if old.kind == V_MEMORY { let copy = room_for(old.type_id); fill(copy, place, node, true); old = copy; }
         if name == W_REPLACE { fill(place, open_vals[first + 1], node, false); } else { let rest = default_value(place.type_id, node); fill(place, rest, node, false); } return old;
     }
-    let array = deref(open_vals[first], node); let t = types[array.type_id];
+    var array = deref(open_vals[first], node);
+    if array.type_id == TY_EMPTY && name == W_APPEND && count > 1 { let more = deref(open_vals[first + 1], node); if is_array(more.type_id) { array.type_id = found_type(array, types[more.type_id].a); } }
+    let t = types[array.type_id];
     if name == W_COPY && !is_array(array.type_id) { return if types[array.type_id].flat { settle(array) } else { copy_of(array, node) }; }
     if name == W_BYTES_OF { let w = view_of(array, node); return pair(slice_of(TY_U8), w.base, bytes_of_count(w.len, w.element)); }
     if !is_array(array.type_id) { node_error(node, "this needs an array:", name); return number(0); }
@@ -658,7 +663,7 @@ recursive fn builtin(name: i32, first: i64, node: i64, written: i64, want: i32, 
         let s = view_of(deref(open_vals[first + 1], node), node); if s.element != t.a { mismatch(node, s.element, t.a); }
         check(binary(L_EQ, w.len, s.len), line_of(node), WHY_SLICE); copy_bytes(w.base, s.base, bytes_of_count(w.len, t.a)); return nothing;
     }
-    if name == W_COPY { let to = grow_of(t.a); let r = if into.kind == V_MEMORY && into.type_id == to { into } else { room_for(to) }; fill(r, array, node, true); return r; }
+    if name == W_COPY { let to = if t.class == C_GROW { array.type_id } else { grow_of(t.a) }; let r = if into.kind == V_MEMORY && into.type_id == to { into } else { room_for(to) }; fill(r, array, node, true); return r; }
     node_error(node, "not supported:", name); return number(0);
 }
 // An array whose elements or slices are used again keeps what is free in the
@@ -920,7 +925,7 @@ fn learn(x: i32, start: Val) {
     else if start.kind != V_NONE && start.type_id != TY_VOID && !dead {
         let v = settle(start); let hint = instances[x].hint; work.push(if v.flex && hint >= 0 && is_plain(hint) { hint } else { v.type_id });
     }
-    if needed < 0 { instances[x].results = if work.len > from { find_list(work[from..]) } else { -1 }; instances[x].open = false; }
+    if needed < 0 { instances[x].results = if work.len > from { find_list(work[from..]) } else { -1 }; instances[x].open = false; instances[x].never = dead; }
     work.resize(from);
 }
 // Makes a function, and first what has to be known for it.

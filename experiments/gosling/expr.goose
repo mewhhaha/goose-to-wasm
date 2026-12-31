@@ -536,9 +536,10 @@ recursive fn construct_array(place: Val, node: i64, fresh: bool) {
     let w = View { base, const64(0), t.a, ALIAS_ELEMENT + plain_class(t.a) };
     if n.c >= 0 {
         let count = convert(expr(n.c, TY_I64), TY_I64, node).a;
-        fill_elements(w, const64(0), count, n.b, node); if t.class != C_FIXED { set_length(empty, count); } return;
+        check_room(place, count, fresh, node); fill_elements(w, const64(0), count, n.b, node); if t.class != C_FIXED { set_length(empty, count); } return;
     }
-    var e: i64 = n.b; var i = 0; if e < 0 && fresh && t.class == C_GROW { return; }
+    var e: i64 = n.b; var i = 0; if e < 0 && t.count < 0 && n.a >= 0 { let most = convert(expr(n.a, TY_I64), TY_I64, node).a; check(binary(L_LTU, most, const64(1 << 32)), line_of(node), WHY_FULL); set_capacity(place, most); set_length(empty, const64(0)); return; }
+    if e < 0 && fresh && t.class == C_GROW { return; } if t.count != 0 && t.class == C_GROW { var count = 0; var k = e; while k >= 0 { count++; k = nodes[k].next; } check_room(place, const64(count), fresh, node); }
     if !fresh && t.class != C_FIXED && !quiet(e) { set_length(empty, const64(0)); }
     while e >= 0 { construct(element(w, const64(i)), e, true); i++; e = nodes[e].next; }
     if t.class == C_FIXED { if i != t.count { node_error(node, "a different number of elements"); } } else { set_length(empty, const64(i)); }
@@ -688,7 +689,7 @@ recursive fn block_expr(node: i64, given: i32, target: Val) -> Val {
         statement(s); s = next;
     }
     frames[frame].tail = false;
-    run_defers(first_defer); defers.resize(first_defer);
+    run_defers(first_defer); if defers.len > first_defer { defers.resize(first_defer); }
     if target.kind != V_NONE && result.kind != V_NONE { if !dead { fill(target, result, node, true); } result = Val {}; }
     if early {
         let at = loops.len - 1;
@@ -975,11 +976,12 @@ recursive fn values_of(first: i64, kinds: i64) -> Val {
 // The same values as the last open ones, where `deliver` wants them.
 fn on_top(v: Val) -> Val { let from = open_vals.len; for i in 0..v.offset { open_vals.push(multi[v.a + i]); } return Val { kind: V_MANY, a: from as i32, offset: v.offset }; }
 fn is_named(f: i64, name: i32) -> bool { return fns[f].name == name || fns[f].space >= 0 && fns[f].name == qualify(fns[f].space, name); }
+// The function inside this one whose text is open.
+fn inner_function(at: i32) -> i64 { var l = loops.len - 1; while l >= 0 && (loops[l].frame != at || !loops[l].function) { l--; } return l; }
 recursive fn return_from(node: i64) {
     let n = nodes[node]; var at = frame;
-    if n.name < 0 && loops.len > 0 {
-        var l = loops.len - 1; while l >= 0 && (loops[l].frame != frame || !loops[l].function) { l--; }
-        if l >= 0 {
+    if n.name < 0 {
+        let l = inner_function(frame); if l >= 0 {
             if n.b >= 0 { let want = loops[l].want; let v = if nodes[n.b].next < 0 { expr(n.b, want) } else { values_of(n.b, loops[l].kinds) }; arrive(loops[l].join, v, want, node); }
             run_defers(loops[l].defers); jump(loops[l].out); return;
         }
@@ -1009,7 +1011,8 @@ recursive fn leave_function(at: i32, first: i64, node: i64, tail: bool) {
 // The result of a function: where its caller, or the text around it, goes on.
 recursive fn deliver(at: i32, start: Val, node: i64, tail: bool) {
     var v = start; let f = frames[at]; let count: i64 = if f.results >= 0 { type_lists[f.results] } else { -1 };
-    if f.defers < defers.len { if v.kind != V_MANY { v = settle(v); } run_defers(f.defers); }
+    // At the end of the text the blocks around it have nothing left to do.
+    if f.defers < defers.len { if v.kind != V_MANY { v = settle(v); } run_defers(f.defers); if tail { defers.resize(f.defers); } }
     if dead { if v.kind == V_MANY { open_vals.resize(v.a); } return; }
     if !f.expanded { finish(f, v, node); }
     else if v.kind == V_MANY {

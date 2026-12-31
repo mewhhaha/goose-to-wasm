@@ -1,6 +1,6 @@
 // gosling: an experimental Goose compiler that turns one function at a time
 // from text into Wasm. See README.md.
-//   gosling source.goose --stdlib DIR -o out.wasm [--library] [--max-pages N] [--stack-reserve BYTES] [--names] [--stats]
+//   gosling source.goose --stdlib DIR -o out.wasm [--library] [--max-pages N [--grow]] [--stack-reserve BYTES] [--names] [--stats]
 import link;
 import os;
 import std;
@@ -60,6 +60,7 @@ fn main() {
     let begun = clock_ns(); let given = args(); var source: const u8[:] = ""; var target: const u8[:] = "out.wasm"; var stats = false; var is_library = false; var dumping: const u8[:] = ""; var i = 1;
     while i < given.len {
         if given[i] == "-o" { i++; target = given[i]; } else if given[i] == "--stdlib" { i++; library.append(given[i]); } else if given[i] == "--dump" { i++; dumping = given[i]; } else if given[i] == "--stats" { stats = true; } else if given[i] == "--library" { is_library = true; } else if given[i] == "--names" { with_names = true; }
+        else if given[i] == "--grow" { growing = true; }
         else if given[i] == "--max-pages" {
             i++; limit_memory(number(given[i]));
         } else if given[i] == "--stack-reserve" {

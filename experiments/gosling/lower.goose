@@ -22,7 +22,7 @@ fn text_address(start: i64, len: i64) -> i64 {
 
 // ---- functions to compile -----------------------------------------------------
 
-struct Instance { f: i32, bound: i32, params: i32, results: i32, next: i32, symbol: i32 = -1, open: bool = false, hint: i32 = -1 }
+struct Instance { f: i32, bound: i32, params: i32, results: i32, next: i32, symbol: i32 = -1, open: bool = false, hint: i32 = -1, never: bool = false }
 var instances: Instance[>..] = [];
 var in_start: bool = false;       // compiling what runs before main
 
@@ -67,7 +67,8 @@ fn mismatch(node: i64, from: i32, to: i32) {
     var s: u8[>..] = []; s.append("expected "); type_text(to, s); s.append(", got "); type_text(from, s); node_error(node, s);
 }
 
-fn frame_room(size: i64) -> i64 { let at = frame_top; frame_top += size; if frame_top > frame_max { frame_max = frame_top; } return at; }
+// What is outside can want numbers at places that fit their size.
+fn frame_room(size: i64) -> i64 { let at = if size >= 8 { frame_top + 7 & ~7 } else { frame_top + 3 & ~3 }; frame_top = at + size; if frame_top > frame_max { frame_max = frame_top; } return at; }
 // Places that a statement or block makes are free again behind it, except those
 // that hold what comes out of it. `floors` has what stays, for each open one.
 struct Floor { frame: i64 = 0, stack: i64 = 0 }
@@ -318,8 +319,15 @@ fn set_length(v: Val, len: i32) {
 }
 fn capacity_of(v: Val) -> i32 {
     let t = types[v.type_id]; if t.class == C_LIMITED || t.class == C_FIXED { return const64(t.count); }
+    if t.class == C_GROW && t.count != 0 { return if t.count < 0 { load(v.a, v.offset + 16, TY_I64, t.fields) } else { const64(t.count) }; }
     return far(1, false, max(types[t.a].size, 1));
 }
+// An array gets its first `count` elements, or new ones.
+fn check_room(place: Val, count: i32, fresh: bool, node: i64) {
+    let t = types[place.type_id]; if t.count == 0 || t.class == C_FIXED { return; }
+    if fresh && t.count < 0 { set_capacity(place, count); } else { check(lnot(binary(L_LTU, capacity_of(place), count)), line_of(node), WHY_FULL); }
+}
+fn set_capacity(place: Val, count: i32) { store(place.a, place.offset + 16, TY_I64, types[place.type_id].fields, count); }
 fn element(w: View, index: i32) -> Val {
     let size = types[w.element].size;
     if is_const(index) { return memory(w.element, w.base, const_value(index) * size, w.alias); }
@@ -431,7 +439,7 @@ fn set_tag(place: Val, tag: i32) { store(place.a, place.offset, tag_type(place.t
 recursive fn open_arrays(place: Val) {
     let t = types[place.type_id];
     if t.class == C_GROW {
-        let base = new_stack(); store(place.a, place.offset, TY_POINTER, ALIAS_FIXED, base); set_length(place, const64(0));
+        let base = new_stack(); store(place.a, place.offset, TY_POINTER, ALIAS_FIXED, base); set_length(place, const64(0)); if t.count < 0 { set_capacity(place, const64(0)); }
     } else if t.class == C_STRUCT {
         if t.owner { for i in t.fields..t.fields + t.field_count { if types[fields[i].type_id].owner { open_arrays(memory(fields[i].type_id, place.a, place.offset + fields[i].offset, fields[i].alias)); } } }
     } else if t.class == C_ENUM && t.owner {
@@ -474,7 +482,7 @@ recursive fn fill(place: Val, start: Val, node: i64, fresh: bool) {
         let w = view_of(v, node);
         if v.type_id != TY_EMPTY {
             if w.element != t.a { mismatch(node, v.type_id, to); return; }
-            if t.class == C_LIMITED { check(lnot(binary(L_LTU, const64(t.count), w.len)), line_of(node), WHY_FULL); }
+            check_room(place, if t.count < 0 && fresh && v.type_id == to { capacity_of(v) } else { w.len }, fresh, node);
             let mine = if t.class == C_LIMITED { add64(place.a, place.offset + 8) } else { read(place.a, place.offset, TY_POINTER, ALIAS_FIXED) };
             copy_bytes(mine, w.base, bytes_of_count(w.len, t.a));
         }
@@ -511,7 +519,7 @@ fn has_stamp(memory: bool, name: i32, mark: i32) -> bool {
 // Whether calls of the function become a copy of its body.
 fn expands(f: i64) -> bool {
     let g: const Fn& = fns[f];
-    return (g.flags & FN_EXTERN) == 0 && (g.flags & FN_RECURSIVE) == 0 && ((g.flags & (FN_INLINE | FN_VALUE | FN_LEAVES)) != 0 || g.body_len < EXPAND_BELOW || g.block_param >= 0 || is_open(g.params));
+    return (g.flags & FN_EXTERN) == 0 && (g.flags & FN_RECURSIVE) == 0 && ((g.flags & (FN_INLINE | FN_VALUE | FN_LEAVES)) != 0 || g.body_len < EXPAND_BELOW || g.block_param >= 0 && g.body_len < COPY_BELOW || is_open(g.params));
 }
 // Parameters without a type can be blocks and functions.
 fn is_open(first: i64) -> bool { var p = first; while p >= 0 { if nodes[p].a < 0 || nodes[nodes[p].a].kind == N_TFN { return true; } p = nodes[p].next; } return false; }
@@ -612,9 +620,9 @@ fn declare(name: i32, v: Val, mutable: bool, node: i64) {
         let place = room_for(t); fill(place, v, node, true); declare_var(name, place, mutable); return;
     }
     // Without var, fields and what a function gets by reference can still change.
-    if !mutable && types[t].class == C_REF || !has_stamp(false, name, mark) { declare_var(name, settle(v), mutable); return; }
+    if !mutable && (types[t].class == C_REF || v.flex) || !has_stamp(false, name, mark) { declare_var(name, settle(v), mutable); return; }
     let first = slots.len; for i in 0..leaf_count(t) { new_slot(leaf_type(t, i)); }
-    let place = Val { kind: V_SLOTS, flex: v.flex && !mutable, type_id: t, a: first as i32 };
+    let place = Val { kind: V_SLOTS, type_id: t, a: first as i32 };
     fill(place, v, node, true); declare_var(name, place, mutable);
 }
 // Forgets the variables that a stretch of text can change.

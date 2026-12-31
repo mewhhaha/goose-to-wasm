@@ -108,8 +108,11 @@ fn slice_of(a: i32) -> i32 {
     let n = -1 - id; types[n].leaves = leaves.len as i32; types[n].leaf_count = 2;
     leaves.push(Leaf { TY_POINTER, 0, ALIAS_ELEMENT + TY_POINTER }); leaves.push(Leaf { TY_I64, 8, ALIAS_ELEMENT + TY_I64 }); return n;
 }
-fn grow_of(a: i32) -> i32 {
-    let id = find_type(Type { class: C_GROW, flat: false, owner: true, a: a, size: 16 });
+fn grow_of(a: i32) -> i32 { return grow_to(a, 0); }
+// `limit`: the longest that the type of the length allows, 0 for as long as
+// there is room, -1 if a third number in the array says it.
+fn grow_to(a: i32, limit: i64) -> i32 {
+    let id = find_type(Type { class: C_GROW, flat: false, owner: true, a: a, count: limit, size: if limit < 0 { 24 } else { 16 } });
     if id >= 0 { return id; }
     // The alias class of the length.
     types[-1 - id].def = -1; types[-1 - id].fields = alias_count; alias_count++; return -1 - id;
@@ -219,7 +222,7 @@ recursive fn type_of(node: i64) -> i32 {
         if n.op == A_FIXED { return array_of(a, C_FIXED, size_value(n.b)); }
         if n.op == A_LIMITED && n.b >= 0 && !types[a].owner { return array_of(a, C_LIMITED, size_value(n.b)); }
         if types[a].owner { node_error(node, "an array of arrays with their own memory is not supported"); return grow_of(TY_U8); }
-        return grow_of(a);
+        return grow_to(a, n.value);
     }
     if n.kind == N_TNAME || n.kind == N_NAME {
         if n.kind == N_TNAME && n.a >= 0 { let t = type_of(n.a); let v = if types[t].class == C_ENUM { find_variant(t, n.name) } else { -1 }; if v < 0 { node_error(node, "no such variant:", n.name); return TY_I64; } return variant_type(t, v); }
@@ -367,6 +370,6 @@ recursive fn type_text(t: i32, out: u8[>..]&) {
     }
     if y.class == C_STRUCT || y.class == C_ENUM { out.append(name_text(globals[y.def].name)); if y.arguments >= 0 { for i in 0..type_lists[y.arguments] { out.append(if i == 0 { "<" } else { ", " }); type_text(type_lists[y.arguments + 1 + i], out); } out.push('>'); } if y.class == C_STRUCT && y.count > 0 { out.append(" (variant)"); } return; }
     type_text(y.a, out);
-    if y.class == C_REF { out.append(if y.optional { "?" } else { "&" }); } else if y.class == C_SLICE { out.append("[:]"); } else if y.class == C_GROW { out.append("[>..]"); }
+    if y.class == C_REF { out.append(if y.optional { "?" } else { "&" }); } else if y.class == C_SLICE { out.append("[:]"); } else if y.class == C_GROW { out.append(if y.count == 0 { "[>..]" } else if y.count < 0 { "[..]" } else if y.count < 256 { "[u8]" } else { "[u16]" }); }
     else { out.append("["); if y.class == C_LIMITED { out.append(".."); } out.format(y.count); out.append("]"); }
 }
