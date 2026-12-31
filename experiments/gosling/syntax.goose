@@ -35,7 +35,7 @@ let N_VAR: u8 = 27;      // name, or b: names; c: type, a: value; F_VAR, F_REF (
 let N_ASSIGN: u8 = 28;   // a op= b
 let N_MULTI: u8 = 29;    // targets b = a
 let N_DEFER: u8 = 30;    // b
-let N_LAMBDA: u8 = 31;   // b: N_PARAM list, a: body; value: events; op 1: a local function, c: results
+let N_LAMBDA: u8 = 31;   // b: N_PARAM list, a: body; value: events; op 1: a local function, 2: that calls itself, c: results; name..d: its nodes
 let N_PARAM: u8 = 32;    // name: a = b; F_VAR
 let N_CONSTIF: u8 = 33;  // like N_IF
 let N_LOCALFN: u8 = 34;  // value: function
@@ -108,6 +108,7 @@ struct Fn {
     next: i32 = -1, symbol: i32 = -1, signature: i32 = -1, memory_params: i32 = -1, changed_params: i32 = -1,
     block_param: i32 = -1,           // which type parameter stands for a block or function
     loose_param: i32 = -1,           // from which one on no parameter mentions them
+    closure: i32 = -1,               // of a block that is a function: which one
 }
 var fns: Fn[>..] = [];
 
@@ -390,7 +391,7 @@ recursive fn parse_lambda() -> i64 {
         if good { next_token(); nodes[id].flags = F_VAR; } else { rewind(m); params = -1; }
     }
     let body = parse_block_rest();
-    nodes[id].a = body as i32; nodes[id].b = params; nodes[id].value = first_event << 32 | events.len;
+    nodes[id].a = body as i32; nodes[id].b = params; nodes[id].value = first_event << 32 | events.len; nodes[id].name = id as i32; nodes[id].d = nodes.len as i32;
     return id;
 }
 recursive fn parse_params(closing: u8) -> i32 {
@@ -599,6 +600,7 @@ recursive fn parse_statement() -> i64 {
         // A block that its own `return` leaves.
         nodes[lambda].a = fns[f].body; nodes[lambda].b = fns[f].params; nodes[lambda].c = fns[f].results; nodes[lambda].op = 1; nodes[lambda].flags = F_VAR;
         nodes[lambda].value = (fns[f].first_event as i64) << 32 | fns[f].last_event;
+        if (fns[f].flags & FN_RECURSIVE) != 0 { nodes[lambda].op = 2; } nodes[lambda].name = id as i32; nodes[lambda].d = nodes.len as i32;
         nodes[id].a = lambda as i32; nodes[id].name = fns[f].name; inner_functions.push(Local { fns[f].name, lambda as i32 }); return id;
     }
     at_statement = true; ended = false;

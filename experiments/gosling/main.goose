@@ -81,7 +81,7 @@ fn main() {
     made.push(Made { start: 0, end: 0, first_hole: 0, last_hole: 0, type_index: 0, locals: 0, locals_end: 0 });
     var emitting = 0;
     while at < queue.len {
-        let x = queue[at]; if is_late(x) { at++; continue; } lower_function(x); op_count += ops.len;
+        let x = queue[at]; if is_late(x) { at++; continue; } lower_ready(x); op_count += ops.len;
         let t = if stats { clock_ns() } else { 0 }; if errors == 0 { emit_function(signature_of_instance(x)); } if stats { emitting += clock_ns() - t; } if dumping.len > 0 && same(dumping, name_text(fns[instances[x].f].name)) { dump(); }
         at++;
     }
@@ -89,7 +89,7 @@ fn main() {
     lower_start(main_instance);
     // Globals can bring functions, and those more globals.
     while at < queue.len {
-        while at < queue.len { let x = queue[at]; if is_late(x) { at++; continue; } lower_function(x); op_count += ops.len; if errors == 0 { emit_function(signature_of_instance(x)); } at++; }
+        while at < queue.len { let x = queue[at]; if is_late(x) { at++; continue; } lower_ready(x); op_count += ops.len; if errors == 0 { emit_function(signature_of_instance(x)); } at++; }
         for g in started { if globals[g].kind <= G_CONST { globals[g].root = false; } }
         lower_start(main_instance);
     }

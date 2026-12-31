@@ -728,7 +728,7 @@ recursive fn variable(node: i64) {
     }
     let room = frame_top; var v = first_of(expr(n.a, want));
     if want >= 0 { declare(n.name, convert(v, want, node), mutable, node); return; }
-    if v.kind == V_LAMBDA || v.kind == V_FUNCTION { declare(n.name, v, mutable, node); return; }
+    if is_code(v) { declare(n.name, v, mutable, node); return; }
     if v.kind == V_NONE { if !dead { node_error(node, "this has no value"); } return; }
     // A copy of what a reference leads to, if that has a fixed size.
     if types[v.type_id].class == C_REF && !types[v.type_id].optional && nodes[n.a].kind != N_UNARY { if types[types[v.type_id].a].owner { declare(n.name, settle(v), mutable, node); return; } v = deref(v, node); }
@@ -935,6 +935,7 @@ recursive fn return_from(node: i64) {
     }
     // `return x from f` leaves the nearest f.
     if n.name >= 0 { while at > 0 && (!is_named(frames[at].f, n.name) || !frames[at].expanded) { at = frames[at].parent; } }
+    if !frames[at].expanded { let c = fns[frames[at].f].closure; if c >= 0 && (if n.name < 0 { nodes[closures[c].lambda].op == 0 } else { !is_named(frames[at].f, n.name) }) { let k = exit_of(n.name); if k >= 0 { take_exit(k, n.b, node); return; } } }
     if n.name >= 0 && !is_named(frames[at].f, n.name) { node_error(node, "a return from a function whose calls are not expanded here is not supported"); return; }
     leave_function(at, n.b, node, frames[frame].tail && at == frame);
 }
@@ -945,7 +946,7 @@ recursive fn leave_function(at: i32, first: i64, node: i64, tail: bool) {
         let want = type_lists[f.results + 1];
         if f.target.kind != V_NONE { construct(f.target, first, true); }
         else { v = expr(first, want); if v.kind != V_NONE { v = if types[want].flat { convert(v, want, first) } else { v }; } }
-    } else if first >= 0 && count < 0 { v = expr(first, -1); if v.kind != V_NONE && v.kind != V_LAMBDA { v = settle(v); if !v.flex && types[v.type_id].flat { v = settle(deref(v, node)); } } }
+    } else if first >= 0 && count < 0 { v = expr(first, -1); if v.kind != V_NONE && !is_code(v) { v = settle(v); if !v.flex && types[v.type_id].flat { v = settle(deref(v, node)); } } }
     else if first >= 0 && count > 1 {
         // Several values, in one row of leaves.
         if nodes[first].next < 0 { let r = expr(first, -1); if r.kind == V_MANY { for i in 0..count { open_vals.push(multi[r.a + i]); } } else { node_error(node, "too few results"); return; } }
@@ -967,7 +968,7 @@ recursive fn deliver(at: i32, start: Val, node: i64, tail: bool) {
         if !tail { jump(frames[at].out); }
     } else if tail && labels[frames[at].out].jumps == 0 { frames[at].value = v; if v.kind == V_MEMORY { outlives(); } }
     else {
-        if v.kind != V_NONE && v.kind != V_LAMBDA {
+        if v.kind != V_NONE && !is_code(v) {
             if frames[at].value.kind == V_NONE { frames[at].value = new_place(if count == 1 { type_lists[f.results + 1] } else { v.type_id }); }
             else if types[v.type_id].owner { open_arrays(frames[at].value); }
             let place = frames[at].value; fill(place, v, node, true);

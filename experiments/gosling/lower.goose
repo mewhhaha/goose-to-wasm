@@ -17,7 +17,7 @@ fn text_address(start: i64, len: i64) -> i64 {
 
 // ---- functions to compile -----------------------------------------------------
 
-struct Instance { f: i32, bound: i32, params: i32, results: i32, next: i32, symbol: i32 = -1 }
+struct Instance { f: i32, bound: i32, params: i32, results: i32, next: i32, symbol: i32 = -1, open: bool = false, hint: i32 = -1 }
 var instances: Instance[>..] = [];
 var in_start: bool = false;       // compiling what runs before main
 
@@ -270,7 +270,7 @@ fn compare(op: u8, t: i32, a: i32, b: i32) -> i32 {
 fn fitness(v: Val, to: i32) -> i64 {
     if v.type_id == to { return if v.flex { 1 } else { 0 }; }
     let target = types[to];
-    if v.kind == V_LAMBDA || v.kind == V_FUNCTION { return 0; }
+    if is_code(v) { return 0; }
     var t = v.type_id;
     if target.class == C_REF {
         if v.type_id == TY_NULL { return if target.optional { 1 } else { -1 }; }
@@ -587,7 +587,7 @@ fn note_names(f: i64) -> i32 {
 fn declare(name: i32, v: Val, mutable: bool, node: i64) {
     let mark = frames[frame].names; let t = v.type_id;
     if name == W_UNDERSCORE { return; }
-    if v.kind == V_LAMBDA || v.kind == V_FUNCTION || v.kind == V_TYPE || !types[t].flat { declare_var(name, v, mutable); return; }
+    if is_code(v) || v.kind == V_TYPE || !types[t].flat { declare_var(name, v, mutable); return; }
     if has_stamp(in_memory, name, mark) && types[t].class != C_REF && !(v.flex && !mutable) {
         let place = room_for(t); fill(place, v, node, true); declare_var(name, place, mutable); return;
     }

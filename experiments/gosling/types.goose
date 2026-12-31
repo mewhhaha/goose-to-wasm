@@ -166,7 +166,7 @@ fn find_functions(name: i32) -> i32 {
     return names[name].fns;
 }
 // Text that is never reached can have parts without a value.
-fn node_error(node: i64, message: const u8[:]) { if !dead { error_at(nodes[node].at, nodes[node].line, message); } }
+fn node_error(node: i64, message: const u8[:]) { if !dead && needed < 0 { error_at(nodes[node].at, nodes[node].line, message); } }
 fn node_error(node: i64, message: const u8[:], name: i64) {
     var s: u8[>..] = []; s.append(message); s.append(" `"); s.append(name_text(name)); s.append("`"); node_error(node, s);
 }

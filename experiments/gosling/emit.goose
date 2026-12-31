@@ -37,6 +37,7 @@ fn signature_of_instance(x: i32) -> i64 {
         let t = type_lists[instances[x].params + 1 + i];
         if by_leaves(t) { for k in 0..leaf_count(t) { list.push(machine(leaf_type(t, k))); } } else { list.push(W64); }
     }
+    for i in 0..env_count(x) { list.push(W64); }
     let r = instances[x].results; let count: i64 = if r >= 0 { type_lists[r] } else { 0 };
     for i in 0..count { if !types[type_lists[r + 1 + i]].flat { list.push(W64); } }
     let params = list.len;
