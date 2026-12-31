@@ -319,9 +319,10 @@ fn capacity_of(v: Val) -> i64 {
 fn element(w: View, index: i32) -> Val {
     let size = types[w.element].size;
     if is_const(index) { return memory(w.element, w.base, const_value(index) * size, w.alias); }
-    // An index a constant away from another shares its address.
+    // An index a constant away from another shares its address. That one can be
+    // negative, so not without a base that isn't constant.
     let o = ops[index];
-    if o.code == L_ADD && is_const(o.b) && const_value(o.b) > 0 && const_value(o.b) < 65536 {
+    if o.code == L_ADD && !is_const(w.base) && is_const(o.b) && const_value(o.b) > 0 && const_value(o.b) < 65536 {
         return memory(w.element, binary(L_ADD, w.base, binary(L_MUL, o.a, const64(size))), const_value(o.b) * size, w.alias);
     }
     return memory(w.element, binary(L_ADD, w.base, binary(L_MUL, index, const64(size))), 0, w.alias);
