@@ -526,6 +526,7 @@ fn ws_rollback(p: Program&, c: Checker&, ws: WatchSession&, cg_store: CgWsModule
     }
     while c.scopes.len > ws.w0_scopes { c.scopes.pop(); }
     while c.variables.len > ws.w0_vars { c.variables.pop(); }
+    while c.linear_variables.len > 0 && c.linear_variables[c.linear_variables.len - 1] >= ws.w0_vars { c.linear_variables.pop(); }
     if c.variable_lookup.len > ws.w0_var_lookup { c.variable_lookup.resize(ws.w0_var_lookup, -1); }
     while c.roots.len > ws.w0_roots { c.roots.pop(); }
     if c.root_nodes.len > ws.w0_root_nodes { c.root_nodes.resize(ws.w0_root_nodes, -1); }

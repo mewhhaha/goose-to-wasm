@@ -67,6 +67,21 @@ fn deep(o: Outer&) { more(o, o.s.c); }"""
             self.calls(functions, f"for x in xs[..] {{ {name}(outer); }}", 1)
             self.calls(functions, f"let v = s2.a[..]; {name}(outer); print(v.len);", 0)
 
+    def test_array_inside_one_field_of_the_argument(self):
+        # The callee shrinks an array that one field owns, which leaves the other fields alone.
+        functions = """struct Table { count: i64 = 0, slots: Item[>..<] = [] }
+root struct Host { one: Table = Table {}, two: Table = Table {}, stack: i64[>..] = [] }
+fn drop(t: Table&) { t.slots.clear(); }
+fn at(h: Host&) -> i64 { drop(h.one); return h.stack.len; }
+fn pass(h: Host&) -> i64 { return at(h); }
+fn direct(h: Host&) -> i64 { h.one.slots.clear(); return 0; }
+recursive fn again(h: Host&, n: i64) -> i64 { if n > 0 { return again(h, n - 1); } return pass(h); }"""
+        for call in ("at(h)", "pass(h)", "direct(h)", "again(h, 2)"):
+            for body, status in ((f"h.stack[0] = {call};", 0), (f"h.stack[{call}] = 1;", 0),
+                                 (f"let r: const Item& = h.two.slots[0]; {call}; print(r.v);", 0),
+                                 (f"let r: const Item& = h.one.slots[0]; {call}; print(r.v);", 1)):
+                self.check(f"{functions}\nfn run(h: Host&) {{ {body} }}\nfn main() {{ var h = Host {{}}; run(h); }}\n", status)
+
     def test_two_arguments_in_one_global(self):
         # Each argument points into another array of the same global.
         function = "fn use(view: const i64[:], items: Item[>..]&) { shared.SHRUNK.clear(); print(view.len); }"

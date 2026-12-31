@@ -248,6 +248,7 @@ root struct Checker {
     // §5.5 linear tracking state.
     linear_used: bool = false, skip_linear_consume: bool = false, scope_serial: i64 = 0,
     linear_fresh: i64[>..] = [],
+    linear_variables: i64[>..] = [],    // that are linear or borrow a linear value, ascending
     linear_effects: CheckLinearEffect[>..] = [], linear_effect_heads: i32[>..] = [],
     lin_alias_stack: i64[>..] = [], lin_weak_stack: CheckLinearEffect[>..] = [],
     lin_defer_states: i8[>..] = [], lin_defer_ops: i64[>..] = [], lin_defer_claimed: i64[>..] = [],
@@ -326,7 +327,7 @@ fn check_reset(c: Checker&) {
     c.defer_kills.clear(); c.defer_unnarrowed.clear();
     c.in_const_assert = false;
     c.linear_used = false; c.scope_serial = 0;
-    c.linear_fresh.clear(); c.linear_effects.clear(); c.linear_effect_heads.clear();
+    c.linear_fresh.clear(); c.linear_variables.clear(); c.linear_effects.clear(); c.linear_effect_heads.clear();
     c.lin_alias_stack.clear(); c.lin_weak_stack.clear();
     c.lin_defer_states.clear(); c.lin_defer_ops.clear(); c.lin_defer_claimed.clear();
     c.in_defer_scope_depth = -1;
@@ -8558,6 +8559,14 @@ fn lin_lit_empty_leaves(p: Program&, node: i64, ty: i64) -> u32 {
     lin_lit_empty_walk(p, node, st, bit, mask);
     return mask;
 }
+// Variables of finished functions stay in the table, so whatever happens at each
+// block looks at the linear ones only.
+fn lin_list_variable(c: Checker&, vi: i64) {
+    if c.variables[vi].linear || c.variables[vi].linear_borrow { return; }
+    var at = c.linear_variables.len; c.linear_variables.push(vi);
+    while at > 0 && c.linear_variables[at - 1] > vi { c.linear_variables[at] = c.linear_variables[at - 1]; at -= 1; }
+    c.linear_variables[at] = vi;
+}
 fn lin_track(p: Program&, c: Checker&, vi: i64) {
     if !p.any_linear_type || vi < 0 { return; }
     let sym = c.variables[vi].symbol;
@@ -8569,14 +8578,14 @@ fn lin_track(p: Program&, c: Checker&, vi: i64) {
     let ty = s.type_id;
     if !type_linear_tracked(p, ty) {
         if p.types[ty].kind == TY_REF && type_linear_pointee(p, ty) >= 0 {
-            c.linear_used = true;
+            c.linear_used = true; lin_list_variable(c, vi);
             c.variables[vi].linear_borrow = true;
             c.variables[vi].lin_state = LS_HELD; c.variables[vi].lin_empty = 0;
             c.variables[vi].lin_claim = 0; c.variables[vi].lin_at = -1;
         }
         return;
     }
-    c.linear_used = true;
+    c.linear_used = true; lin_list_variable(c, vi);
     c.variables[vi].linear = true;
     let st = if !c.variables[vi].assigned { LS_CONSUMED } else { LS_HELD };
     c.variables[vi].lin_state = st; c.variables[vi].lin_empty = 0;
@@ -8731,9 +8740,9 @@ fn lin_no_dropped(p: Program&, c: Checker&, base: i64) {
 fn lin_require_consumed_scope(p: Program&, c: Checker&, scope_idx: i64, tok: i64, exit_desc: const u8[:], ending_fn: i64) {
     if !c.linear_used || !c.reachable || scope_idx < 0 { return; }
     let from_var = c.scopes[scope_idx].var_base;
-    var i = c.variables.len - 1;
-    while i >= from_var {
-        let v: const CheckVariable& = c.variables[i];
+    var i = c.linear_variables.len - 1;
+    while i >= 0 && c.linear_variables[i] >= from_var {
+        let v: const CheckVariable& = c.variables[c.linear_variables[i]];
         i -= 1;
         if !v.linear || !v.assigned || v.lin_scope != scope_idx { continue; }
         if v.lin_state == LS_CONSUMED || v.lin_state == LS_CLAIMED || v.lin_state == LS_EMPTY { continue; }
@@ -8789,7 +8798,7 @@ fn lin_require_consumed_scope(p: Program&, c: Checker&, scope_idx: i64, tok: i64
     }
 }
 fn lin_release_scope_claims(c: Checker&, serial: i64) {
-    for vi in 0..c.variables.len {
+    for vi in c.linear_variables {
         let v: const CheckVariable& = c.variables[vi];
         if v.linear && v.lin_state == LS_CLAIMED && v.lin_claim == serial {
             lin_set(c, vi, LS_CONSUMED, 0, 0, v.lin_at);
@@ -8816,7 +8825,7 @@ fn lin_exit_scopes(p: Program&, c: Checker&, from_scope: i64, stop_scope: i64, t
 }
 fn lin_agree(p: Program&, c: Checker&, tok: i64, construct: const u8[:]) {
     if !c.linear_used || !c.reachable { return; }
-    for vi in 0..c.variables.len {
+    for vi in c.linear_variables {
         let v: const CheckVariable& = c.variables[vi];
         if !v.linear || v.lin_state != LS_MIXED || v.lin_claim < 0 { continue; }
         if !lin_scope_is_inside(c, c.scope, v.lin_scope) { continue; }
@@ -8829,7 +8838,7 @@ fn lin_agree(p: Program&, c: Checker&, tok: i64, construct: const u8[:]) {
 }
 fn lin_clear_empties(c: Checker&) {
     if !c.linear_used { return; }
-    for vi in 0..c.variables.len {
+    for vi in c.linear_variables {
         let v: const CheckVariable& = c.variables[vi];
         if (v.linear || v.linear_borrow) && v.lin_empty != 0 {
             lin_set(c, vi, v.lin_state, 0, v.lin_claim, v.lin_at);
