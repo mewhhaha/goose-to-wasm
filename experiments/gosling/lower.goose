@@ -28,7 +28,7 @@ struct Frame {
     out: i32, slots: i32 = -1, value: Val = Val {}, target: Val = Val {}, tail: bool = false, defers: i64 = 0, names: i32 = 0,
 }
 var frames: Frame[>..] = [];
-struct Loop { frame: i32, out: i32, again: i32, join: Join, want: i32, defers: i64, early: bool, function: bool = false }
+struct Loop { frame: i32, out: i32, again: i32, join: Join, want: i32, defers: i64, early: bool, function: bool = false, kinds: i64 = -1 }
 var loops: Loop[>..] = [];
 struct Join { type_id: i32 = -1, slots: i32 = -1, target: Val = Val {}, own: bool = false, flex: bool = true, many: i64 = -1, count: i64 = 0 }
 var joins: Join[>..] = [];
@@ -345,7 +345,7 @@ recursive fn convert(given: Val, to: i32, node: i64) -> Val {
         mismatch(node, v.type_id, to); return value_of(to, const64(0));
     }
     let d = deref(v, node);
-    if d.type_id == to && !d.flex { return settle(d); }
+    if d.type_id == to && !(d.flex && is_plain(to)) { return settle(d); }
     if target.class == C_SLICE {
         if d.type_id == TY_EMPTY || is_array(d.type_id) && types[d.type_id].a == target.a { let w = view_of(d, node); return pair(to, w.base, w.len); }
     }

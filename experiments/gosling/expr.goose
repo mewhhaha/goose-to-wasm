@@ -24,6 +24,7 @@ recursive fn literal_type(node: i64) -> i32 {
     }
     if n.kind == N_BINARY { if n.op >= T_ANDAND && n.op < T_ADD { return TY_BOOL; } return common_type(literal_type(n.a), literal_type(n.b)); }
     if n.kind == N_NAME { let g = find_global(n.name); if g >= 0 && globals[g].value >= 0 { return if globals[g].type_node >= 0 { type_of(globals[g].type_node) } else { literal_type(globals[g].value) }; } }
+    if n.kind == N_MEMBER && nodes[n.a].kind == N_NAME { let g = find_global(nodes[n.a].name); if g >= 0 && (globals[g].kind == G_ENUM || globals[g].kind == G_ALIAS) { return enum_value(type_of(n.a), n.name, node).type_id; } }
     if n.kind == N_CALL { let f = find_functions(nodes[n.a].name); if f >= 0 && fns[f].results >= 0 { return result_of(f); } }
     node_error(node, "write the type of this variable"); return TY_I64;
 }
@@ -911,13 +912,24 @@ recursive fn match_arms(m: Matching&, first: i64) {
         jump(m.out); leave_scope(mark); close_label(next); arm = nodes[arm].next;
     }
 }
+// Several values, as a call with several results has them.
+recursive fn values_of(first: i64, kinds: i64) -> Val {
+    let from = open_vals.len; var e = first; var k = kinds;
+    while e >= 0 {
+        let want: i32 = if k >= 0 { type_of(k) } else { -1 }; let r = expr(e, want); let one = if want >= 0 && types[want].flat { convert(r, want, e) } else { hold(r, nodes[e].next) };
+        open_vals.push(settle(one)); e = nodes[e].next; if k >= 0 { k = nodes[k].next; }
+    }
+    let at = multi.len; let count = open_vals.len - from; for i in from..open_vals.len { multi.push(open_vals[i]); } open_vals.resize(from); return Val { kind: V_MANY, a: at as i32, offset: count };
+}
+// The same values as the last open ones, where `deliver` wants them.
+fn on_top(v: Val) -> Val { let from = open_vals.len; for i in 0..v.offset { open_vals.push(multi[v.a + i]); } return Val { kind: V_MANY, a: from as i32, offset: v.offset }; }
 fn is_named(f: i64, name: i32) -> bool { return fns[f].name == name || fns[f].space >= 0 && fns[f].name == qualify(fns[f].space, name); }
 recursive fn return_from(node: i64) {
     let n = nodes[node]; var at = frame;
     if n.name < 0 && loops.len > 0 {
         var l = loops.len - 1; while l >= 0 && (loops[l].frame != frame || !loops[l].function) { l--; }
         if l >= 0 {
-            if n.b >= 0 { let want = loops[l].want; let v = expr(n.b, want); arrive(loops[l].join, v, want, node); }
+            if n.b >= 0 { let want = loops[l].want; let v = if nodes[n.b].next < 0 { expr(n.b, want) } else { values_of(n.b, loops[l].kinds) }; arrive(loops[l].join, v, want, node); }
             run_defers(loops[l].defers); jump(loops[l].out); return;
         }
     }

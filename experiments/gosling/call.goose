@@ -258,7 +258,7 @@ var given_blocks: i64 = 0;         // where those of the call that is being made
 fn expect_functions(list: i32, from: i64, count: i64) -> i64 {
     var f = list; var left = count;
     while f >= 0 {
-        let many = count_list(fns[f].generics); let start = max(from, fns[f].param_count as i64); let extra = count - start;
+        let many = count_list(fns[f].generics); let start = max(from, fns[f].required as i64); let extra = count - start;
         if extra > 0 && fns[f].loose_param >= 0 && extra <= many - fns[f].loose_param { if fns[f].block_param < 0 || fns[f].block_param > many - extra { fns[f].block_param = (many - extra) as i32; } left = min(left, start); }
         else if fns[f].block_param >= 0 && count > from { left = min(left, count - 1); }
         f = fns[f].next;
@@ -400,8 +400,9 @@ recursive fn run_body(f: i64, into: Val, node: i64) -> Val {
         frames[me].target = place;
     }
     frames[me].out = open_label(O_BLOCK); frames[me].tail = true;
-    let target = frames[me].target; let has_tail = (nodes[fns[f].body].flags & F_TAIL) != 0 && (single_result >= 0 || results < 0);
-    let v = block_expr(fns[f].body, if has_tail { single_result } else { TY_VOID }, if has_tail { target } else { Val {} });
+    let target = frames[me].target; let has_tail = (nodes[fns[f].body].flags & F_TAIL) != 0 && (single_result >= 0 || results < 0); let many = results >= 0 && type_lists[results] > 1;
+    let v = block_expr(fns[f].body, if has_tail { single_result } else if many { -1 } else { TY_VOID }, if has_tail { target } else { Val {} });
+    if many && !dead && v.kind == V_MANY { deliver(me, on_top(v), node, true); }
     if has_tail && !dead && target.kind == V_NONE && v.kind != V_NONE { deliver(me, if single_result >= 0 { convert(v, single_result, node) } else { settle(v) }, node, true); }
     close_label(frames[me].out);
     if target.kind != V_NONE { return target; }
@@ -423,8 +424,8 @@ recursive fn run_block(v: Val, first: i64, want: i32, node: i64) -> Val {
     } else if open_vals.len > first { block_param(W_IT as i32, open_vals[first], -1, node); }
     var r = Val {};
     if nodes[lambda].op == 1 {
-        let result: i32 = if nodes[lambda].c >= 0 { type_of(nodes[lambda].c) } else { TY_VOID };
-        loops.push(Loop { frame: frame, out: open_label(O_BLOCK), again: -1, join: Join {}, want: result, defers: defers.len, early: true, function: true }); let at = loops.len - 1;
+        let kinds: i64 = nodes[lambda].c; let result: i32 = if kinds < 0 { TY_VOID } else if nodes[kinds].next >= 0 { -1 } else { type_of(kinds) };
+        loops.push(Loop { frame: frame, out: open_label(O_BLOCK), again: -1, join: Join {}, want: result, defers: defers.len, early: true, function: true, kinds: kinds }); let at = loops.len - 1;
         let v = block_expr(nodes[lambda].a, result, Val {}); arrive(loops[at].join, v, result, node); close_label(loops[at].out); r = joined(loops[at].join); loops.pop();
     } else { r = block_expr(nodes[lambda].a, want, Val {}); }
     leave_scope(mark); frame = outer; here = outer_here; running.pop(); return r;
@@ -638,7 +639,7 @@ fn find_hook(v: Val, node: i64) -> i32 {
     let t = types[v.type_id]; var spaces: i32[>..] = [here, -1]; if t.class != C_FIXED && !is_array(v.type_id) && t.def >= 0 { spaces.push(globals[t.def].space as i32); }
     let first = open_vals.len; open_vals.push(memory(grow_of(TY_U8), frame_op, 0, ALIAS_ANY)); open_vals.push(v); var found: i32 = -1;
     for s in spaces {
-        var f = names[if s < 0 { W_FORMAT as i32 } else { qualify(s, W_FORMAT) }].fns;
+        let name = if s < 0 { W_FORMAT as i32 } else { qualify(s, W_FORMAT) }; var f = names[name].fns;
         while f >= 0 && found < 0 {
             var p: i64 = if fns[f].param_count == 2 { nodes[param_node(f, 1)].a } else { -1 }; if p >= 0 && nodes[p].kind == N_TREF { p = nodes[p].a; }
             var e = p; while e >= 0 && nodes[e].kind == N_TARRAY { e = nodes[e].a; } var g: i64 = fns[f].generics; var bare = p < 0; while g >= 0 { if e >= 0 && nodes[e].name == nodes[g].name { bare = true; } g = nodes[g].next; }
@@ -818,10 +819,11 @@ fn lower_function(x: i32) {
     }
     let one: i32 = if results >= 0 && type_lists[results] == 1 { type_lists[results + 1] } else { -1 };
     if one >= 0 && !types[one].flat { frames[0].target = memory(one, params_at, 0, ALIAS_ELEMENT + plain_class(one)); }
-    let target = frames[0].target; let has_tail = (nodes[fns[f].body].flags & F_TAIL) != 0 && one >= 0;
-    let v = block_expr(fns[f].body, if has_tail { one } else { TY_VOID }, if has_tail { target } else { Val {} });
+    let target = frames[0].target; let has_tail = (nodes[fns[f].body].flags & F_TAIL) != 0 && one >= 0; let many = results >= 0 && type_lists[results] > 1;
+    let v = block_expr(fns[f].body, if has_tail { one } else if many { -1 } else { TY_VOID }, if has_tail { target } else { Val {} });
     if !dead {
-        if has_tail { deliver(0, if target.kind != V_NONE { Val {} } else { convert(v, one, fns[f].body) }, fns[f].body, false); }
+        if many && v.kind == V_MANY { deliver(0, on_top(v), fns[f].body, false); }
+        else if has_tail { deliver(0, if target.kind != V_NONE { Val {} } else { convert(v, one, fns[f].body) }, fns[f].body, false); }
         else if results < 0 { finish(frames[0], Val {}, fns[f].body); }
         else { finish_unreachable(); }
     }
