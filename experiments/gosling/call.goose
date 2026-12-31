@@ -747,22 +747,30 @@ fn intrinsic(f: i64, first: i64, node: i64) -> Val {
     if is_symbol(f, "gs_slice_pool_regrow") { return call_named(intern("rt::grow_run") as i32, first, node); } if is_symbol(f, "gs_slice_pool_trim") { return value_of(TY_BOOL, const32(1)); }
     if !types[open_vals[first].type_id].flat { return Val {}; }
     let a = leaf(open_vals[first], 0); let b = if open_vals.len > first + 1 { leaf(open_vals[first + 1], 0) } else { -1 };
-    if is_symbol(f, "gs_popcount") { return value_of(TY_I64, unary(L_POPCOUNT, a)); }
-    if is_symbol(f, "gs_clz") { return value_of(TY_I64, unary(L_CLZ, a)); }
-    if is_symbol(f, "gs_ctz") { return value_of(TY_I64, unary(L_CLZ + 1, a)); }
-    if is_symbol(f, "gs_rotl64") { return value_of(TY_U64, binary(L_ROTR - 1, a, b)); }
-    if is_symbol(f, "gs_rotr64") { return value_of(TY_U64, binary(L_ROTR, a, b)); }
-    if is_symbol(f, "gs_rotl32") { return value_of(TY_U32, binary(I_ROTR - 1, a, unary(I_WRAP, b))); }
-    if is_symbol(f, "gs_rotr32") { return value_of(TY_U32, binary(I_ROTR, a, unary(I_WRAP, b))); }
-    if is_symbol(f, "fabs") { return value_of(TY_F64, unary(D_ABS, a)); } if is_symbol(f, "sqrt") || is_symbol(f, "gs_sqrt") { return value_of(TY_F64, unary(0x9f, a)); }
-    if is_symbol(f, "ceil") { return value_of(TY_F64, unary(0x9b, a)); } if is_symbol(f, "floor") { return value_of(TY_F64, unary(0x9c, a)); }
-    if is_symbol(f, "trunc") { return value_of(TY_F64, unary(0x9d, a)); }
-    if is_symbol(f, "fabsf") { return value_of(TY_F32, unary(S_ABS, a)); } if is_symbol(f, "sqrtf") || is_symbol(f, "gs_sqrtf") { return value_of(TY_F32, unary(0x91, a)); }
-    if is_symbol(f, "ceilf") { return value_of(TY_F32, unary(0x8d, a)); } if is_symbol(f, "floorf") { return value_of(TY_F32, unary(0x8e, a)); }
-    if is_symbol(f, "truncf") { return value_of(TY_F32, unary(0x8f, a)); }
+    for d in directs { if is_symbol(f, d.name) { return value_of(d.type_id, if b < 0 { unary(d.code, a) } else { binary(d.code, a, if machine(d.type_id) == W32 { unary(I_WRAP, b) } else { b }) }); } }
+    if is_symbol(f, "gs_byte_swap16") { return value_of(TY_U16, binary(I_OR, binary(I_SHRU, a, const32(8)), binary(I_AND, binary(I_SHL, a, const32(8)), const32(0xff00)))); }
+    if is_symbol(f, "gs_byte_swap32") { return value_of(TY_U32, binary(I_OR, binary(I_ROTR, binary(I_AND, a, const32(0xff00ff)), const32(8)), binary(I_ROTR - 1, binary(I_AND, a, const32(-16711936)), const32(8)))); }
+    if is_symbol(f, "gs_byte_swap64") { return value_of(TY_U64, binary(L_ROTR, swap_parts(swap_parts(a, 0xff00ff00ff00ff, 8), 0xffff0000ffff, 16), const64(32))); }
+    if is_symbol(f, "gs_mul_wide") { fill(deref(open_vals[first + 2], node), value_of(TY_U64, binary(L_MUL, a, b)), node, false); return high_product(a, b); }
+    if is_symbol(f, "gs_add_carry") || is_symbol(f, "gs_sub_borrow") {
+        let c = unary(L_EXTENDU, binary(L_NE, leaf(open_vals[first + 2], 0), const64(0))); let add = is_symbol(f, "gs_add_carry"); let code: u8 = if add { L_ADD } else { L_SUB }; let x = binary(code, a, b); let r = binary(code, x, c);
+        let over = if add { binary(I_OR, binary(L_LTU, x, a), binary(L_LTU, r, x)) } else { binary(I_OR, binary(L_LTU, a, b), binary(L_LTU, x, c)) };
+        fill(deref(open_vals[first + 3], node), value_of(TY_U64, unary(L_EXTENDU, over)), node, false); return value_of(TY_U64, r);
+    }
+    if is_symbol(f, "copysign") { return value_of(TY_F64, binary(0xa6, a, b)); } if is_symbol(f, "copysignf") { return value_of(TY_F32, binary(0x98, a, b)); }
     if is_symbol(f, "gs_mul_hi") { return high_product(a, b); }
     return Val {};
 }
+// Bytes or words change places with their neighbours.
+fn swap_parts(x: i32, mask: i64, by: i64) -> i32 { return binary(L_OR, binary(L_SHL, binary(L_AND, x, const64(mask)), const64(by)), binary(L_AND, binary(L_SHRU, x, const64(by)), const64(mask))); }
+struct Direct { name: const u8[:], code: u8, type_id: i32 }
+let directs: Direct[23] = [
+    Direct { "gs_popcount", L_POPCOUNT, TY_I64 }, Direct { "gs_clz", L_CLZ, TY_I64 }, Direct { "gs_ctz", L_CLZ + 1, TY_I64 },
+    Direct { "gs_rotl64", L_ROTR - 1, TY_U64 }, Direct { "gs_rotr64", L_ROTR, TY_U64 }, Direct { "gs_rotl32", I_ROTR - 1, TY_U32 }, Direct { "gs_rotr32", I_ROTR, TY_U32 },
+    Direct { "fabs", D_ABS, TY_F64 }, Direct { "ceil", 0x9b, TY_F64 }, Direct { "floor", 0x9c, TY_F64 }, Direct { "trunc", 0x9d, TY_F64 }, Direct { "sqrt", 0x9f, TY_F64 }, Direct { "gs_sqrt", 0x9f, TY_F64 },
+    Direct { "fabsf", S_ABS, TY_F32 }, Direct { "ceilf", 0x8d, TY_F32 }, Direct { "floorf", 0x8e, TY_F32 }, Direct { "truncf", 0x8f, TY_F32 }, Direct { "sqrtf", 0x91, TY_F32 }, Direct { "gs_sqrtf", 0x91, TY_F32 },
+    Direct { "gs_f32_from_bits", 0xbe, TY_F32 }, Direct { "gs_f64_from_bits", 0xbf, TY_F64 }, Direct { "gs_f32_to_bits", 0xbc, TY_U32 }, Direct { "gs_f64_to_bits", 0xbd, TY_U64 },
+];
 var bits_name: i32 = -1;
 fn high_product(a: i32, b: i32) -> Val {
     let m = const64(0xffffffff); let s = const64(32);
