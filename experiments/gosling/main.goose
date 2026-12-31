@@ -75,7 +75,7 @@ fn main() {
     while next < sources.len || next_import < imports.len {
         if next < sources.len { visits.push(Visit { fns.len }); parse_file(next); next++; } else { let one = imports[next_import]; found_source = -1; find_import(one); imports[next_import].to = found_source; next_import++; }
     }
-    visit_source(0); ranks.resize(sources.len, -1); for s in ranks.len { rank_source(ranks.len - 1 - s); } undeclared_types(); let declared = clock_ns();
+    visit_source(0); ranks.resize(sources.len, -1); for s in ranks.len { rank_source(s); } undeclared_types(); let declared = clock_ns();
     R_SAME = intern("rt::same_items") as i32; R_INTEGER = intern("rt::integer") as i32; R_UNSIGNED = intern("rt::unsigned") as i32; R_QUOTED = intern("rt::quoted") as i32; R_IMAGE = intern("rt::image_start") as i32; bits_name = intern("float_text::bits_of") as i32;
     // Function 0 runs first: it gives globals their values and calls main.
     fns.push(Fn { name: intern(" start") as i32, space: -1, flags: 0, line: 0 });

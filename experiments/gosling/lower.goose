@@ -136,7 +136,7 @@ fn settle(v: Val) -> Val {
     if v.kind == V_MEMORY && is_link(v.type_id) { return value_of(reference_to(types[v.type_id].a, types[v.type_id].optional), read_link(v, 0)); }
     if v.kind != V_SLOTS && v.kind != V_MEMORY || !types[v.type_id].flat { return v; }
     let n = leaf_count(v.type_id);
-    if n == 1 && types[v.type_id].class != C_STRUCT { return value_of(v.type_id, leaf(v, 0)); }
+    if n == 1 && types[v.type_id].class != C_STRUCT { return Val { kind: V_VALUE, flex: v.flex, type_id: v.type_id, a: leaf(v, 0) }; }
     let at = parts.len; for i in 0..n { parts.push(0); }
     for i in 0..n { let l = leaf(v, i); parts[at + i] = l; }
     return Val { kind: V_LEAVES, type_id: v.type_id, a: at as i32 };
@@ -284,7 +284,7 @@ fn fitness(v: Val, to: i32) -> i64 {
     if target.class == C_REF {
         if v.type_id == TY_NULL { return if target.optional { 1 } else { -1 }; }
         if types[t].class == C_REF { t = types[t].a; }
-        if t == target.a { return 1; }
+        if t == target.a { return if v.flex { 7 } else { 1 }; }
         return -1;
     }
     while types[t].class == C_REF { t = types[t].a; }
@@ -361,7 +361,7 @@ recursive fn convert(given: Val, to: i32, node: i64) -> Val {
     }
     if is_plain(d.type_id) && is_plain(to) && d.type_id < TY_NULL && to < TY_NULL && (d.type_id == TY_BOOL) == (to == TY_BOOL) {
         if d.flex && is_integer(d.type_id) && is_integer(to) && is_const(d.a) && !fits(const_value(d.a), to) { mismatch(node, d.type_id, to); }
-        else if !d.flex && common_type(d.type_id, to) != to { mismatch(node, d.type_id, to); }
+        else if !d.flex && common_type(d.type_id, to) != to && !(is_float(to) && is_integer(d.type_id)) { mismatch(node, d.type_id, to); }
         return value_of(to, convert_number(leaf(d, 0), d.type_id, to));
     }
     if target.flat && is_variant_of(d.type_id, to) { return value_of(to, const32(types[d.type_id].count - 1)); }
@@ -611,10 +611,10 @@ fn declare(name: i32, v: Val, mutable: bool, node: i64) {
     if (has_stamp(true, name, mark) || mutable && types[t].root) && types[t].class != C_REF && !(v.flex && !mutable) {
         let place = room_for(t); fill(place, v, node, true); declare_var(name, place, mutable); return;
     }
-    // Without var, the fields of a record can still change.
-    if !mutable && (is_plain(t) || types[t].class == C_REF) || !has_stamp(false, name, mark) { declare_var(name, settle(v), mutable); return; }
+    // Without var, fields and what a function gets by reference can still change.
+    if !mutable && types[t].class == C_REF || !has_stamp(false, name, mark) { declare_var(name, settle(v), mutable); return; }
     let first = slots.len; for i in 0..leaf_count(t) { new_slot(leaf_type(t, i)); }
-    let place = Val { kind: V_SLOTS, type_id: t, a: first as i32 };
+    let place = Val { kind: V_SLOTS, flex: v.flex && !mutable, type_id: t, a: first as i32 };
     fill(place, v, node, true); declare_var(name, place, mutable);
 }
 // Forgets the variables that a stretch of text can change.
