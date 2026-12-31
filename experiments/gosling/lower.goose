@@ -137,7 +137,7 @@ fn convert_number(op: i32, from: i32, to: i32) -> i32 {
         if is_float(to) { return unary(if to == TY_F64 { 0xbb } else { 0xb6 }, op); }
         // Saturating, in the order that Wasm numbers them.
         let which = (if wide_to { 4 } else { 0 }) + (if from == TY_F64 { 2 } else { 0 }) + (if is_signed(to) { 0 } else { 1 });
-        return normal(pure(Op { code: O_TRUNCATE, kind: machine(to), a: op, imm: which }), to);
+        return normal(pure(O_TRUNCATE, machine(to), op, -1, -1, which), to);
     }
     if is_float(to) {
         let which = (if to == TY_F64 { 0xb7 } else { 0xb2 }) + (if wide_from { 2 } else { 0 }) + (if is_signed(from) { 0 } else { 1 });
@@ -273,7 +273,7 @@ fn element(w: View, index: i32) -> Val {
 }
 fn copy_bytes(to: i32, from: i32, size: i32) {
     if is_const(size) && const_value(size) == 0 { return; }
-    put_effect(Op { code: O_COPY, a: to, b: from, c: size }); forget_memory();
+    put_effect(O_COPY, 0, to, from, size); forget_memory();
 }
 fn bytes_of_count(count: i32, element_type: i32) -> i32 { return binary(L_MUL, count, const64(types[element_type].size)); }
 
@@ -361,13 +361,10 @@ fn stamp_name(memory: bool, name: i32) {
 // Back to the names of the function around.
 fn forget_names(mark: i64) { while stamp_log.len > mark { let c = stamp_log.pop(); if c.memory { in_memory[c.name] = c.before; } else { assigned[c.name] = c.before; } } }
 inline fn has_stamp(list: const i32[>..]&, name: i32, mark: i32) -> bool { return name < list.len && list[name] == mark; }
-// Whether calls of the function become a copy of its body. Only its own text
-// decides that, so small functions cost the same wherever they are used.
-let EXPAND_BELOW: i32 = 170;
+// Whether calls of the function become a copy of its body.
 fn expands(f: i64) -> bool {
-    if fns[f].body < 0 && (fns[f].flags & FN_EXTERN) == 0 { parse_body(f); }
     let g: const Fn& = fns[f];
-    return (g.flags & FN_EXTERN) == 0 && (g.flags & FN_RECURSIVE) == 0 && g.body >= 0 && ((g.flags & (FN_INLINE | FN_VALUE | FN_LEAVES)) != 0 || g.body_len < EXPAND_BELOW || g.block_param >= 0 || is_open(g.params));
+    return (g.flags & FN_EXTERN) == 0 && (g.flags & FN_RECURSIVE) == 0 && ((g.flags & (FN_INLINE | FN_VALUE | FN_LEAVES)) != 0 || g.body_len < EXPAND_BELOW || g.block_param >= 0 || is_open(g.params));
 }
 // Parameters without a type can be blocks and functions.
 fn is_open(first: i64) -> bool { var p = first; while p >= 0 { if nodes[p].a < 0 || nodes[nodes[p].a].kind == N_TFN { return true; } p = nodes[p].next; } return false; }

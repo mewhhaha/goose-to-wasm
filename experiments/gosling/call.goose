@@ -214,7 +214,7 @@ recursive fn call_instance(x: i32, first: i64, node: i64, want: i32, into: Val) 
     let arguments = op_args.len; op_args.append(work[from..]); let total = work.len - from; work.resize(from);
     let code: i64 = if (fns[f].flags & FN_EXTERN) != 0 { -1 - import_of(f, x) } else { x };
     let kind = if made == 1 { machine(result_type(results)) } else { 0 };
-    let id = put_effect(Op { code: O_CALL, kind: kind, a: arguments as i32, b: total as i32, c: made as i32, imm: code });
+    let id = put_effect(O_CALL, kind, arguments as i32, total as i32, made as i32, code);
     forget_memory();
     if result_count == 0 { return Val { type_id: TY_VOID }; }
     var at = 0;
@@ -229,7 +229,7 @@ recursive fn call_instance(x: i32, first: i64, node: i64, want: i32, into: Val) 
 fn result_type(results: i32) -> i32 { for i in 0..type_lists[results] { let t = type_lists[results + 1 + i]; if types[t].flat && leaf_count(t) > 0 { return leaf_type(t, 0); } } return TY_VOID; }
 fn results_from(id: i32, t: i32, at: i64, made: i64) -> Val {
     let start = parts.len;
-    for k in 0..leaf_count(t) { let l = if made == 1 || dead { id } else { put(Op { code: O_RESULT, kind: machine(leaf_type(t, k)), a: id, imm: at + k }) }; parts.push(l); }
+    for k in 0..leaf_count(t) { let l = if made == 1 || dead { id } else { put(O_RESULT, machine(leaf_type(t, k)), id, -1, -1, at + k) }; parts.push(l); }
     if leaf_count(t) == 1 && types[t].class != C_STRUCT { return value_of(t, parts[start]); }
     return Val { kind: V_LEAVES, type_id: t, a: start as i32 };
 }
@@ -339,7 +339,7 @@ recursive fn assertion(condition_node: i64, v: Val, node: i64) -> Val {
 }
 fn stop_with(m: View, node: i64) {
     let from = op_args.len; op_args.push(m.base); op_args.push(unary(I_WRAP, m.len)); op_args.push(const32(line_of(node)));
-    put_effect(Op { code: O_CALL, a: from as i32, b: 3, c: 0, imm: H_ABORT }); put_effect(Op { code: O_UNREACHABLE }); dead = true;
+    put_effect(O_CALL, 0, from as i32, 3, 0, H_ABORT); put_effect(O_UNREACHABLE); dead = true;
 }
 // The functions every host has, before the others that a program imports.
 let H_BASE: i64 = -1000000;
@@ -347,7 +347,7 @@ let H_WRITE: i64 = H_BASE;
 let H_ABORT: i64 = H_BASE + 7;
 fn host(which: i64, a: i32, b: i32) -> i32 {
     let from = op_args.len; op_args.push(a); if b >= 0 { op_args.push(b); }
-    return put_effect(Op { code: O_CALL, a: from as i32, b: if b >= 0 { 2 } else { 1 }, c: 0, imm: H_BASE + which });
+    return put_effect(O_CALL, 0, from as i32, if b >= 0 { 2 } else { 1 }, 0, H_BASE + which);
 }
 fn grow_check(array: Val, w: View, more: i32, node: i64) {
     check(lnot(binary(L_LTU, const64(capacity_of(array)), binary(L_ADD, w.len, more))), line_of(node), WHY_FULL);
@@ -376,11 +376,11 @@ recursive fn builtin(name: i32, first: i64, node: i64, written: i64, want: i32, 
         if name == W_FORMAT { out = deref(open_vals[first], node); i++; }
         if name == W_STR { let t = grow_of(TY_U8); out = if into.kind == V_MEMORY && into.type_id == t { into } else { room_for(t) }; }
         while i < open_vals.len { write_value(out, open_vals[i], true, node); i++; }
-        if name == W_PRINT { put_effect(Op { code: O_CALL, a: 0, b: 0, c: 0, imm: H_BASE + 6 }); return nothing; }
+        if name == W_PRINT { put_effect(O_CALL, 0, 0, 0, 0, H_BASE + 6); return nothing; }
         return if name == W_STR { out } else { nothing };
     }
     if name == W_ABORT { stop_with(view_of(deref(open_vals[first], node), node), node); return nothing; }
-    if name == W_EXIT { let d = deref(open_vals[first], node); host(8, convert_number(leaf(d, 0), d.type_id, TY_I32), -1); put_effect(Op { code: O_UNREACHABLE }); dead = true; return nothing; }
+    if name == W_EXIT { let d = deref(open_vals[first], node); host(8, convert_number(leaf(d, 0), d.type_id, TY_I32), -1); put_effect(O_UNREACHABLE); dead = true; return nothing; }
     if name == W_SRC_LINE { return number(line_of(node)); }
     if name == W_HARDWARE_THREADS { return number(1); }
     if name == W_TRIM_MEMORY { return nothing; }
@@ -452,7 +452,7 @@ recursive fn write_value(out: Val, start: Val, outside: bool, node: i64) {
         if out.kind == V_NONE { host(if v.type_id == TY_F64 { 3 } else { 4 }, leaf(v, 0), -1); return; }
         let w = view_of(out, node); grow_check(out, w, const64(32), node); let from = op_args.len; let to = element(w, w.len);
         op_args.push(address_of(to)); op_args.push(leaf(v, 0));
-        let n = put_effect(Op { code: O_CALL, kind: W32, a: from as i32, b: 2, c: 1, imm: H_BASE + (if v.type_id == TY_F64 { 9 } else { 10 }) }); forget_memory();
+        let n = put_effect(O_CALL, W32, from as i32, 2, 1, H_BASE + (if v.type_id == TY_F64 { 9 } else { 10 })); forget_memory();
         set_length(out, binary(L_ADD, w.len, unary(L_EXTENDU, n))); return;
     }
     if is_array(v.type_id) {
@@ -528,22 +528,23 @@ fn high_product(a: i32, b: i32) -> Val {
 // ---- a function of the module -------------------------------------------------------------------
 
 fn begin() { ir_start(); parts.clear(); multi.clear(); open_vals.clear(); frames.clear(); loops.clear(); defers.clear(); work.clear(); frame_top = 0; frame_max = 0; stack_top = 0; stack_max = 0; frame = -1; }
-fn finish_unreachable() { if !dead { put(Op { code: O_UNREACHABLE }); dead = true; } }
+fn finish_unreachable() { if !dead { put(O_UNREACHABLE); dead = true; } }
 fn lower_function(x: i32) {
     let f: i64 = instances[x].f;
-    if fns[f].body < 0 { parse_body(f); }
+    let first_node = nodes.len; let first_events = events.len; let own = fns[f].body < 0; let functions = fns.len;
+    if own { parse_body(f); }
     begin(); let mark = vars.len; let log = stamp_log.len;
-    frame_op = put(Op { code: O_FRAME, kind: W64 }); stacks_op = put(Op { code: O_STACKS, kind: W64 });
+    frame_op = put(O_FRAME, W64); stacks_op = put(O_STACKS, W64);
     enter(f, false); frame = 0; frames[0].parent = 0; frames[0].results = instances[x].results; frames[0].names = note_names(f); declare_bound(f, instances[x].bound);
     var at = 0; var p: i64 = fns[f].params;
     // Every parameter first, so that nothing is put between them.
     let params = instances[x].params; let first = ops.len as i32;
     for i in 0..fns[f].param_count {
         let t = type_lists[params + 1 + i];
-        if by_leaves(t) { for k in 0..leaf_count(t) { put(Op { code: O_PARAM, kind: machine(leaf_type(t, k)), imm: at }); at++; } } else { put(Op { code: O_PARAM, kind: W64, imm: at }); at++; }
+        if by_leaves(t) { for k in 0..leaf_count(t) { put(O_PARAM, machine(leaf_type(t, k)), -1, -1, -1, at); at++; } } else { put(O_PARAM, W64, -1, -1, -1, at); at++; }
     }
     params_at = ops.len as i32; let results = instances[x].results;
-    if results >= 0 { for i in 0..type_lists[results] { if !types[type_lists[results + 1 + i]].flat { put(Op { code: O_PARAM, kind: W64, imm: at }); at++; } } }
+    if results >= 0 { for i in 0..type_lists[results] { if !types[type_lists[results + 1 + i]].flat { put(O_PARAM, W64, -1, -1, -1, at); at++; } } }
     var next = first;
     for i in 0..fns[f].param_count {
         let t = type_lists[params + 1 + i]; let mutable = (nodes[p].flags & F_VAR) != 0;
@@ -568,12 +569,14 @@ fn lower_function(x: i32) {
         else { finish_unreachable(); }
     }
     leave_scope(mark); forget_names(log); ir_end();
+    // Nothing else refers to the text of this function.
+    if own && fns.len == functions { nodes.resize(first_node); events.resize(first_events); fns[f].body = -1; }
 }
 // What runs before main: first values of globals. Asking for one can bring
 // more of them.
 fn lower_start(entry: i32) {
     begin(); in_start = true;
-    frame_op = put(Op { code: O_FRAME, kind: W64 }); stacks_op = put(Op { code: O_STACKS, kind: W64 });
+    frame_op = put(O_FRAME, W64); stacks_op = put(O_STACKS, W64);
     fns.push(Fn { name: 0, space: -1, flags: 0, line: 0 }); enter(fns.len - 1, false); frame = 0; frames[0].parent = 0;
     // In the order they were declared.
     loop {
@@ -581,6 +584,6 @@ fn lower_start(entry: i32) {
         if next < 0 { break; }
         start_global(next); if dead { break; }
     }
-    put_effect(Op { code: O_CALL, a: 0, b: 0, c: 0, imm: entry });
+    put_effect(O_CALL, 0, 0, 0, 0, entry);
     finish(frames[0], Val {}, 0); ir_end(); in_start = false;
 }

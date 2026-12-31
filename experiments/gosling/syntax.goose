@@ -128,6 +128,10 @@ var no_record: bool = false;    // `x {` does not start a record: the head of a 
 var at_statement: bool = false;
 var returns_value: bool = false;
 var returns_from: bool = false;
+// Calls of functions with less text than this become a copy of the body. Only
+// the function's own text decides that, so it costs the same wherever it is
+// used.
+let EXPAND_BELOW: i32 = 60;
 var ended: bool = false;        // the statement ended with a block
 
 fn add(kind: u8) -> i64 { nodes.push(Node { kind: kind, line: tok.line, at: tok.start as i32 }); return nodes.len - 1; }
@@ -641,7 +645,7 @@ recursive fn parse_function(outer: i32) -> i64 {
         if !is(T_LCURLY) { syntax_error("expected {"); }
         else {
             let m = mark(); skip_body(); f.body_len = (tok.start - m.token.start) as i32;
-            if outer == 0 || (flags & (FN_INLINE | FN_GENERIC)) != 0 || f.body_len < 260 {
+            if outer == 0 || (flags & (FN_INLINE | FN_GENERIC)) != 0 || f.body_len < EXPAND_BELOW || body_leaves || body_returns && results < 0 {
                 rewind(m); f.body = parse_block() as i32; f.flags |= FN_PARSED;
             } else { next_token(); }
         }
@@ -728,6 +732,6 @@ fn parse_body(f: i64) {
     lex_at = fns[f].body_at; lex_line = fns[f].body_line; space = fns[f].space;
     next_token();
     fns[f].first_event = events.len as i32; returns_from = false;
-    let body = parse_block(); if returns_from { fns[f].flags |= FN_LEAVES; }
+    let body = parse_block();
     fns[f].body = body as i32; fns[f].last_event = events.len as i32;
 }

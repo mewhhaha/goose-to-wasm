@@ -54,7 +54,6 @@ let O_STACKS: u8 = 0xd3;      // address of this call's first growable array
 let O_CHECK: u8 = 0xd4;       // stops the program unless a holds; imm: line << 8 | why
 let O_COPY: u8 = 0xd5;        // memory: a: to, b: from, c: size
 let O_FILL: u8 = 0xd6;        // memory: a: to, b: byte, c: size
-let O_KNOWN: u8 = 0xd7;       // a load like this from a, imm at the time b gives c
 let O_TRUNCATE: u8 = 0xd8;    // 0xfc imm
 let O_STOP: u8 = 0xd9;        // stops the program; imm like O_CHECK
 
@@ -73,7 +72,7 @@ let I_EXTEND8: u8 = 0xc0; let I_EXTEND16: u8 = 0xc1; let L_EXTEND32: u8 = 0xc4;
 
 // Variables of the function: a plain one is one of these, a struct one each
 // for its leaves. `now` is the operation that has its value, if one is known.
-struct Slot { kind: u8, now: i32 = -1, type_id: i32, gets: i32 = 0, born: i32 = 0 }
+struct Slot { kind: u8, now: i32 = -1, type_id: i32, gets: i32 = 0, born: i32 = 0, met: i32 = 0 }
 var slots: Slot[>..] = [];
 
 var dead: bool = false;            // what comes now is never reached
@@ -81,7 +80,8 @@ var dead: bool = false;            // what comes now is never reached
 // The table of operations by what they compute.
 let BUCKETS: i64 = 8192;
 var heads: i32[>..] = [];
-var chain: i32[>..] = [];          // by operation: next in the bucket; -2: not in the table
+struct Entry { op: i32, next: i32, bucket: i32 }
+var entries: Entry[>..] = [];      // what the table holds, oldest first
 var known: u8[>..] = [];           // by operation: 1 false, 2 true, 0 not known
 var known_log: i32[>..] = [];
 var slot_log: SlotChange[>..] = [];
@@ -94,44 +94,43 @@ var clock: i32 = 0;
 var time_log: SlotChange[>..] = [];
 
 fn ir_start() {
-    ops.clear(); op_args.clear(); slots.clear(); chain.clear(); known.clear(); known_log.clear(); slot_log.clear(); time_log.clear();
+    ops.clear(); op_args.clear(); slots.clear(); entries.clear(); known.clear(); known_log.clear(); slot_log.clear(); time_log.clear();
     if times.len == 0 { times.resize(ALIAS_FIELDS, 0); }
     if heads.len == 0 { heads.resize(BUCKETS, -1); }
     dead = false; labels.clear(); open_labels.clear(); set_history.clear(); write_history.clear(); depth = 0; clock++; times[0] = clock;
 }
 // Empties the table again.
-fn ir_end() { forget_from(0); }
+fn ir_end() { forget_from(0); forget_held(0); }
+fn forget_held(mark: i64) { while held.len > mark { let h: const Held& = held[held.len - 1]; held_heads[h.bucket] = h.next; held.pop(); } }
 
-// Leaves out c, which O_KNOWN has its value in.
-inline fn hash_of(o: const Op&) -> i64 {
-    let h = (o.code as i64) * 0x9E3779B1 + (o.a as i64) * 0x85EBCA77 + (o.b as i64) * 0xC2B2AE3D + o.imm * 0x165667B1;
+inline fn hash_of(code: u8, a: i32, b: i32, imm: i64) -> i64 {
+    let h = (code as i64) * 0x9E3779B1 + (a as i64) * 0x85EBCA77 + (b as i64) * 0xC2B2AE3D + imm * 0x165667B1;
     return (h ^ h >> 17 ^ h >> 31) & (BUCKETS - 1);
 }
-fn forget_from(mark: i64) {
-    var i = chain.len - 1;
-    while i >= mark {
-        if chain[i] != -2 { heads[hash_of(ops[i])] = chain[i]; chain[i] = -2; }
-        i--;
-    }
+fn forget_from(mark: i64) { while entries.len > mark { let e = entries.pop(); heads[e.bucket] = e.next; } }
+fn put(code: u8, kind: u8 = 0, a: i32 = -1, b: i32 = -1, c: i32 = -1, imm: i64 = 0) -> i32 {
+    ops.push(Op { code: code, kind: kind, a: a, b: b, c: c, imm: imm }); known.push(0); return (ops.len - 1) as i32;
 }
-fn put(o: Op) -> i32 {
-    ops.push(o); chain.push(-2); known.push(0); return (ops.len - 1) as i32;
-}
-fn put_effect(o: Op) -> i32 { if dead { return 0; } return put(o); }
+fn put_effect(code: u8, kind: u8 = 0, a: i32 = -1, b: i32 = -1, c: i32 = -1, imm: i64 = 0) -> i32 { if dead { return 0; } return put(code, kind, a, b, c, imm); }
 // The operation itself, or an earlier one like it.
-fn pure(o: Op) -> i32 {
-    let bucket = hash_of(o); var i = heads[bucket];
+fn pure(code: u8, kind: u8 = 0, a: i32 = -1, b: i32 = -1, c: i32 = -1, imm: i64 = 0) -> i32 {
+    let bucket = hash_of(code, a, b, imm); let before = same_op(heads[bucket], code, a, b, c, imm);
+    if before >= 0 { return before; }
+    let id = put(code, kind, a, b, c, imm); entries.push(Entry { id, heads[bucket], bucket as i32 }); heads[bucket] = entries.len as i32 - 1; return id;
+}
+fn same_op(first: i32, code: u8, a: i32, b: i32, c: i32, imm: i64) -> i32 {
+    var i = first;
     while i >= 0 {
-        let e: const Op& = ops[i];
-        if e.code == o.code && e.a == o.a && e.b == o.b && e.c == o.c && e.imm == o.imm { return i; }
-        i = chain[i];
+        let found = entries[i].op; let e: const Op& = ops[found];
+        if e.code == code && e.a == a && e.b == b && e.c == c && e.imm == imm { return found; }
+        i = entries[i].next;
     }
-    let id = put(o); chain[id] = heads[bucket]; heads[bucket] = id; return id;
+    return -1;
 }
 inline fn is_const(id: i32) -> bool { let c = ops[id].code; return c == O_I32 || c == O_I64; }
 inline fn const_value(id: i32) -> i64 { return ops[id].imm; }
-fn const32(v: i64) -> i32 { return pure(Op { code: O_I32, kind: W32, imm: v << 32 >> 32 }); }
-fn const64(v: i64) -> i32 { return pure(Op { code: O_I64, kind: W64, imm: v }); }
+fn const32(v: i64) -> i32 { return pure(O_I32, W32, -1, -1, -1, v << 32 >> 32); }
+fn const64(v: i64) -> i32 { return pure(O_I64, W64, -1, -1, -1, v); }
 fn const_of(kind: u8, v: i64) -> i32 { return if kind == W32 { const32(v) } else { const64(v) }; }
 fn is_value(id: i32, v: i64) -> bool { return is_const(id) && const_value(id) == v; }
 
@@ -178,14 +177,7 @@ recursive fn not_negative(id: i32, depth: i64) -> bool {
 }
 // What is known of a comparison, without making it.
 fn find_known(code: u8, a: i32, b: i32) -> i64 {
-    let o = Op { code: code, a: a, b: b };
-    let bucket = hash_of(o); var i = heads[bucket];
-    while i >= 0 {
-        let e: const Op& = ops[i];
-        if e.code == o.code && e.a == o.a && e.b == o.b && e.c == o.c && e.imm == o.imm { return known[i]; }
-        i = chain[i];
-    }
-    return 0;
+    let i = same_op(heads[hash_of(code, a, b, 0)], code, a, b, -1, 0); return if i >= 0 { known[i] } else { 0 };
 }
 
 recursive fn unary(code: u8, a: i32) -> i32 {
@@ -197,8 +189,8 @@ recursive fn unary(code: u8, a: i32) -> i32 {
         if code == L_EXTENDS { return const64(v); } if code == L_EXTENDU { return const64(v & 0xffffffff); }
         if code == I_EXTEND8 { return const32(v << 56 >> 56); } if code == I_EXTEND16 { return const32(v << 48 >> 48); }
         if code == L_EXTEND32 { return const64(v << 32 >> 32); }
-        if code == 0xb7 { return pure(Op { code: O_F64, kind: WF64, imm: float_text::bits_of(v as f64) as! i64 }); }
-        if code == 0xb2 { return pure(Op { code: O_F32, kind: WF32, imm: float_text::bits_of((v as f32) as f64) as! i64 }); }
+        if code == 0xb7 { return pure(O_F64, WF64, -1, -1, -1, float_text::bits_of(v as f64) as! i64); }
+        if code == 0xb2 { return pure(O_F32, WF32, -1, -1, -1, float_text::bits_of((v as f32) as f64) as! i64); }
     }
     if code == I_EQZ {
         if known[x] != 0 { return const32((known[x] == 1) as i64); }
@@ -209,12 +201,12 @@ recursive fn unary(code: u8, a: i32) -> i32 {
     // Back to 32 bits: what was widened, and sums whose upper half nobody needs.
     if code == I_WRAP && (o.code == L_EXTENDS || o.code == L_EXTENDU) { return o.a; }
     if (code == I_EXTEND8 && o.code == 0x2c) || (code == I_EXTEND16 && o.code == 0x2e) { return a; }
-    return pure(Op { code: code, kind: result_kind(code), a: a });
+    return pure(code, result_kind(code), a);
 }
 fn is_truth(id: i32) -> bool { let c = ops[id].code; return c >= I_EQZ && c <= 0x66 || c == O_I32 && (const_value(id) == 0 || const_value(id) == 1); }
 recursive fn binary(code: u8, a: i32, b: i32) -> i32 {
     let kind = result_kind(code);
-    if code >= S_EQ && code <= 0x66 || kind == WF32 || kind == WF64 { return pure(Op { code: code, kind: kind, a: a, b: b }); }
+    if code >= S_EQ && code <= 0x66 || kind == WF32 || kind == WF64 { return pure(code, kind, a, b); }
     let wide = code >= L_EQZ && code <= 0x5a || kind == W64;
     if is_const(a) {
         if is_const(b) {
@@ -273,9 +265,9 @@ recursive fn binary(code: u8, a: i32, b: i32) -> i32 {
         let opposite = if code == I_EQ || code == L_EQ { code + 1 } else if code == I_NE || code == L_NE { code - 1 } else { 0 };
         if opposite != 0 { let other = find_known(opposite, a, b); if other != 0 { return const32((other == 1) as i64); } }
         if (code == L_LTU || code == I_LTU) && find_known(code - 1, a, b) == 2 && not_negative(a, 2) { return const32(1); }
-        return pure(Op { code: code, kind: W32, a: a, b: b });
+        return pure(code, W32, a, b);
     }
-    return pure(Op { code: code, kind: kind, a: a, b: b });
+    return pure(code, kind, a, b);
 }
 fn lnot(a: i32) -> i32 { return unary(I_EQZ, a); }
 fn add64(a: i32, v: i64) -> i32 { return if v == 0 { a } else { binary(L_ADD, a, const64(v)) }; }
@@ -287,7 +279,7 @@ fn choose(c: i32, a: i32, b: i32) -> i32 {
     }
     if is_value(a, 1) && is_value(b, 0) && is_truth(c) && ops[a].kind == W32 { return c; }
     if is_value(a, 0) && is_value(b, 1) && ops[a].kind == W32 { return lnot(c); }
-    return pure(Op { code: O_SELECT, kind: ops[a].kind, a: a, b: b, c: c });
+    return pure(O_SELECT, ops[a].kind, a, b, c);
 }
 
 // ---- what is known here ----------------------------------------------------
@@ -300,21 +292,26 @@ recursive fn learn(id: i32, truth: bool) {
     if o.code == I_AND && truth && is_truth(o.a) && is_truth(o.b) { learn(o.a, true); learn(o.b, true); }
     if o.code == I_OR && !truth { if is_truth(o.a) && is_truth(o.b) { learn(o.a, false); learn(o.b, false); } }
 }
-struct Mark { ops: i64, known: i64, slots: i64, times: i64, sets: i64, writes: i64 }
-fn state() -> Mark { return Mark { ops: ops.len, known: known_log.len, slots: slot_log.len, times: time_log.len, sets: set_history.len, writes: write_history.len }; }
+struct Mark { ops: i64, entries: i64, held: i64, known: i64, slots: i64, times: i64, sets: i64, writes: i64 }
+fn state() -> Mark { return Mark { ops: ops.len, entries: entries.len, held: held.len, known: known_log.len, slots: slot_log.len, times: time_log.len, sets: set_history.len, writes: write_history.len }; }
 // Every assignment and every write to memory so far, also on ways that are done.
 var set_history: i32[>..] = [];
 var write_history: i32[>..] = [];
 // Back to what was known at the mark. Where ways meet, what any of them
 // changed since then is not known.
 fn restore(m: Mark, meets: bool) {
-    forget_from(m.ops);
+    forget_from(m.entries); forget_held(m.held);
     while known_log.len > m.known { let k = known_log.pop(); known[k] = 0; }
     while slot_log.len > m.slots { let s = slot_log.pop(); slots[s.slot].now = s.before; }
     while time_log.len > m.times { let t = time_log.pop(); times[t.slot] = t.before; }
     if meets {
-        for i in m.sets..set_history.len { let s = set_history[i]; if slots[s].now >= 0 { slot_now(s, -1); } }
-        clock++; for i in m.writes..write_history.len { let w = write_history[i]; if times[w] != clock { time_log.push(SlotChange { w, times[w] }); times[w] = clock; } }
+        // Each history keeps what it names only once, so that the next meeting
+        // around this one does not go through all of it again.
+        clock++; var kept = m.sets;
+        for i in m.sets..set_history.len { let s = set_history[i]; if slots[s].met != clock { slots[s].met = clock; if slots[s].now >= 0 { slot_now(s, -1); } set_history[kept] = s; kept++; } }
+        set_history.resize(kept); kept = m.writes;
+        for i in m.writes..write_history.len { let w = write_history[i]; if times[w] != clock { time_log.push(SlotChange { w, times[w] }); times[w] = clock; write_history[kept] = w; kept++; } }
+        write_history.resize(kept);
     }
     // Labels that were left for from a way that is over now.
     for l in open_labels { if labels[l].jumps > 0 && labels[l].mark.ops > m.ops { labels[l].mark = m; labels[l].exact = false; } }
@@ -327,12 +324,12 @@ fn slot_now(slot: i64, value: i32) {
 }
 fn set_slot(slot: i64, value: i32) {
     if dead { return; }
-    put(Op { code: O_SET, a: value, imm: slot });
+    put(O_SET, 0, value, -1, -1, slot);
     set_history.push(slot as i32); slot_now(slot, value);
 }
 fn get_slot(slot: i64) -> i32 {
     let s = slots[slot]; if s.now >= 0 { return s.now; }
-    let id = put(Op { code: O_GET, kind: s.kind, imm: slot }); slots[slot].gets++;
+    let id = put(O_GET, s.kind, -1, -1, -1, slot); slots[slot].gets++;
     slot_now(slot, id); return id;
 }
 fn forget_slot(slot: i64) { slot_now(slot, -1); }
@@ -363,29 +360,36 @@ fn split_address(address: i32&, offset: i64&) {
     let o = ops[address];
     if o.code == L_ADD && is_const(o.b) && const_value(o.b) >= 0 && const_value(o.b) + offset < 0x40000000 { offset += const_value(o.b); address = o.a; }
 }
+// What memory holds, as far as earlier loads and stores tell: a load like
+// this from `address` at this time gives `value`.
+struct Held { address: i32, time: i32, offset: i64, value: i32, next: i32, bucket: i32, code: u8 }
+let HELD_BUCKETS: i64 = 1024;
+var held: Held[>..] = [];
+var held_heads: i32[HELD_BUCKETS] = [-1; HELD_BUCKETS];
+inline fn held_bucket(address: i32, offset: i64, time: i32) -> i64 {
+    let h = (address as i64) * 0x9E3779B1 + offset * 0x85EBCA77 + (time as i64) * 0xC2B2AE3D; return h >> 16 & HELD_BUCKETS - 1;
+}
 fn load(at: i32, start: i64, t: i32, alias: i32) -> i32 {
     var address = at; var offset = start; split_address(address, offset);
     let code = load_code(t); let time = memory_time(alias, t);
     // An earlier store or load of the same place.
-    let a = address; let o = Op { code: O_KNOWN, kind: code, a: a, b: time, imm: offset };
-    let bucket = hash_of(o); var i = heads[bucket];
+    var i = held_heads[held_bucket(address, offset, time)];
     while i >= 0 {
-        let e: const Op& = ops[i];
-        if e.code == O_KNOWN && e.kind == code && e.a == a && e.b == time && e.imm == offset { return e.c; }
-        i = chain[i];
+        let h: const Held& = held[i];
+        if h.address == address && h.time == time && h.offset == offset && h.code == code { return h.value; }
+        i = h.next;
     }
-    let id = put(Op { code: code, kind: machine(t), a: address, b: -1, c: time, imm: offset });
-    remember(a, offset, time, code, id);
+    let id = put(code, machine(t), address, -1, time, offset);
+    remember(address, offset, time, code, id);
     return id;
 }
 fn load_length(address: i32, offset: i64, alias: i32) -> i32 {
     let id = load(address, offset, TY_I64, alias); if ops[id].code == 0x29 { ops[id].b = 1; } return id;
 }
 fn remember(address: i32, offset: i64, time: i32, code: u8, value: i32) {
-    let k = Op { code: O_KNOWN, kind: code, a: address, b: time, imm: offset };
-    let bucket = hash_of(k);
-    let id = put(Op { code: O_KNOWN, kind: code, a: address, b: time, c: value, imm: offset });
-    chain[id] = heads[bucket]; heads[bucket] = id;
+    let bucket = held_bucket(address, offset, time);
+    held.push(Held { address: address, time: time, offset: offset, value: value, next: held_heads[bucket], bucket: bucket as i32, code: code });
+    held_heads[bucket] = held.len as i32 - 1;
 }
 fn store(at: i32, start: i64, t: i32, alias: i32, value: i32) {
     if dead { return; }
@@ -393,7 +397,7 @@ fn store(at: i32, start: i64, t: i32, alias: i32, value: i32) {
     let c = ops[value].code;
     if filling && depth == 0 && is_const(address) && const_value(address) + offset < STATIC_START + image.len && c >= O_I32 && c <= O_F64 {
         image_write(const_value(address) + offset, ops[value].imm, if t < TY_FIRST { plain_size(t) } else { types[t].size });
-    } else { put(Op { code: store_code(t), a: address, b: value, imm: offset }); }
+    } else { put(store_code(t), 0, address, value, -1, offset); }
     if detached { return; }
     if alias == ALIAS_FIXED { remember(address, offset, 0, load_code(t), value); return; }
     if alias >= times.len { times.resize(alias + 64, 0); }
@@ -409,18 +413,18 @@ struct Label { op: i32, jumps: i64 = 0, exact: bool = true, condition: i32 = -1,
 var labels: Label[>..] = [];
 fn open_label(code: u8) -> i32 {
     depth++; let id = labels.len as i32;
-    let op = put_effect(Op { code: code, imm: id }); labels.push(Label { op: if dead { -1 } else { op }, mark: state() }); open_labels.push(id);
+    let op = put_effect(code, 0, -1, -1, -1, id); labels.push(Label { op: if dead { -1 } else { op }, mark: state() }); open_labels.push(id);
     return id;
 }
 fn note_jump(l: i32) { labels[l].jumps++; if labels[l].jumps == 1 { labels[l].mark = state(); labels[l].condition = -1; } }
-fn jump(l: i32) { if dead { return; } note_jump(l); put(Op { code: O_BR, imm: l }); dead = true; }
+fn jump(l: i32) { if dead { return; } note_jump(l); put(O_BR, 0, -1, -1, -1, l); dead = true; }
 // Leaves for the label if the condition is `when`. Behind it, it is not.
 fn jump_if(l: i32, condition: i32, when: bool) {
     if dead { return; }
     if is_const(condition) { if (const_value(condition) != 0) == when { jump(l); } return; }
     let c = if when { condition } else { lnot(condition) };
     note_jump(l); if labels[l].jumps == 1 { labels[l].condition = condition; labels[l].when = when; }
-    put(Op { code: O_BR_IF, a: c, imm: l });
+    put(O_BR_IF, 0, c, -1, -1, l);
     learn(condition, !when);
 }
 // The end of a block, where the ways to it meet.
@@ -433,14 +437,14 @@ fn close_label(l: i32) {
         let c = ops[last - 1].a; ops[last - 1] = Op { code: I_EQZ, kind: W32, a: c }; ops[last] = Op { code: O_BR_IF, a: last as i32 - 1, imm: ops[last].imm };
         if ops[c].code == I_EQZ { ops[last - 1] = Op { code: O_NOP }; ops[last].a = ops[c].a; }
         ops[at].code = O_NOP;
-    } else { put(Op { code: O_END, imm: l }); }
+    } else { put(O_END, 0, -1, -1, -1, l); }
     restore(labels[l].mark, !(one && labels[l].exact)); dead = false;
     if one && labels[l].condition >= 0 { learn(labels[l].condition, labels[l].when); }
 }
 fn check(condition: i32, line: i64, why: i64) {
     if dead { return; }
-    if is_const(condition) { if const_value(condition) == 0 { put(Op { code: O_STOP, imm: line << 8 | why }); dead = true; } return; }
-    put(Op { code: O_CHECK, a: condition, imm: line << 8 | why });
+    if is_const(condition) { if const_value(condition) == 0 { put(O_STOP, 0, -1, -1, -1, line << 8 | why); dead = true; } return; }
+    put(O_CHECK, 0, condition, -1, -1, line << 8 | why);
     learn(condition, true);
 }
 fn is_effect(code: u8) -> bool { return code <= O_CALL && code != O_NOP || code == O_SET || code >= O_STORE && code <= 0x3e || code == O_CHECK || code == O_COPY || code == O_FILL || code == O_STOP; }

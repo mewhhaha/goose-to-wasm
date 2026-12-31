@@ -232,14 +232,17 @@ recursive fn global_type(g: i64, written: i64) -> i32 {
     leave_scope(mark); here = outer; frame = outer_frame;
     return t;
 }
+var list_heads: i32[256] = [-1; 256];
+var list_next: i32[>..] = [];        // by where a list starts
 fn find_list(list: const i32[:]) -> i32 {
-    var at = 0;
-    while at < type_lists.len {
-        let n = type_lists[at];
-        if n == list.len { var equal = true; for t, i in list { if type_lists[at + 1 + i] != t { equal = false; } } if equal { return at as i32; } }
-        at += n + 1;
+    var h = list.len; for t in list { h = h * 31 + t; }
+    let bucket = h & 255; var at = list_heads[bucket];
+    while at >= 0 {
+        if type_lists[at] == list.len && type_lists[at + 1..at + 1 + list.len] == list { return at; }
+        at = list_next[at];
     }
-    at = type_lists.len; type_lists.push(list.len as i32); type_lists.append(list); return at as i32;
+    let made = type_lists.len as i32; type_lists.push(list.len as i32); type_lists.append(list);
+    list_next.resize(type_lists.len, -1); list_next[made] = list_heads[bucket]; list_heads[bucket] = made; return made;
 }
 // Fields follow each other without gaps. Types of fields come first, since
 // they can add fields and leaves of their own.

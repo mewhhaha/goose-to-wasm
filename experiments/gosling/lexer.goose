@@ -375,12 +375,24 @@ fn lex_raw_string(start: i64) {
 
 // From behind an opening brace to its closing one. Only bytes that can hide a
 // brace need a look.
+// What a skipped body has: `return` with a value, and `return from`.
+var body_returns: bool = false;
+var body_leaves: bool = false;
 fn skip_body() {
+    body_returns = false; body_leaves = false;
     let bytes: const u8[:] = text;
     var at = lex_at; var depth = 1; var line = lex_line;
     loop {
         let c = bytes[at];
-        if c >= 'a' && c != '{' && c != '}' { at++; continue; }
+        if c >= 'a' && c != '{' && c != '}' {
+            if c == 'r' && bytes[at - 1] <= ' ' && same(bytes[at..at + 6], "return") && bytes[at + 6] <= ' ' {
+                at += 6; var end = at; while bytes[end] == ' ' { end++; }
+                if bytes[end] != ';' && bytes[end] != '}' { body_returns = true; }
+                while bytes[end] >= ' ' && bytes[end] != ';' && !same(bytes[end..end + 6], " from ") { end++; }
+                if bytes[end] == ' ' { body_leaves = true; } continue;
+            }
+            at++; continue;
+        }
         if c == '{' { depth++; }
         else if c == '}' { depth--; if depth == 0 { break; } }
         else if c == '\n' { line++; }

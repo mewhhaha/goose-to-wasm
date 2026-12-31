@@ -29,7 +29,7 @@ fn main() {
     lexer_start(); types_start();
     if !add_source(source, false) { write_stderr("cannot read the source\n"); exit(2); }
     let at_prelude = text.len; text.append(embed_file("prelude.goose"));
-    sources.push(Source { path_start: strings.len, path_end: strings.len + 7, start: at_prelude, end: text.len, library: true }); strings.append("prelude"); text.push(0);
+    sources.push(Source { path_start: strings.len, path_end: strings.len + 7, start: at_prelude, end: text.len, library: true }); strings.append("prelude"); text.append("\0\0\0\0\0\0\0\0");
     var next = 0; var next_import = 0;
     while next < sources.len || next_import < imports.len {
         if next < sources.len { parse_file(next); next++; } else { let one = imports[next_import]; find_import(one); next_import++; }
@@ -46,7 +46,7 @@ fn main() {
     var emitting = 0;
     while at < queue.len {
         let x = queue[at]; lower_function(x); op_count += ops.len;
-        let t = clock_ns(); if errors == 0 { emit_function(signature_of_instance(x)); } emitting += clock_ns() - t; if dumping.len > 0 && same(dumping, name_text(fns[instances[x].f].name)) { dump(); }
+        let t = if stats { clock_ns() } else { 0 }; if errors == 0 { emit_function(signature_of_instance(x)); } if stats { emitting += clock_ns() - t; } if dumping.len > 0 && same(dumping, name_text(fns[instances[x].f].name)) { dump(); }
         at++;
     }
     let compiled = clock_ns();

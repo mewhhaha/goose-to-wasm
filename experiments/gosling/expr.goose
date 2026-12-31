@@ -44,7 +44,7 @@ recursive fn global_value(g: i64, node: i64) -> Val {
         }
         if globals[g].state == 1 {
             let kind = machine(globals[g].resolved);
-            let op = pure(Op { code: if kind == W32 { O_I32 } else if kind == W64 { O_I64 } else if kind == WF32 { O_F32 } else { O_F64 }, kind: kind, imm: globals[g].address });
+            let op = pure(if kind == W32 { O_I32 } else if kind == W64 { O_I64 } else if kind == WF32 { O_F32 } else { O_F64 }, kind, -1, -1, -1, globals[g].address);
             return Val { kind: V_VALUE, flex: globals[g].constant == 1, type_id: globals[g].resolved, a: op };
         }
         if globals[g].value >= 0 && nodes[globals[g].value].kind == N_STRING && (globals[g].type_node < 0 || nodes[globals[g].type_node].op == A_SLICE) { return expr(globals[g].value, -1); }
@@ -100,7 +100,7 @@ recursive fn expr(node: i64, want: i32) -> Val {
     if kind == N_BOOL { return value_of(TY_BOOL, const32(nodes[node].value)); }
     if kind == N_STRING { return string_value(node); }
     if kind == N_NULL { return value_of(TY_NULL, const64(0)); }
-    if kind == N_FLOAT { return Val { kind: V_VALUE, flex: true, type_id: TY_F64, a: pure(Op { code: O_F64, kind: WF64, imm: nodes[node].value }) }; }
+    if kind == N_FLOAT { return Val { kind: V_VALUE, flex: true, type_id: TY_F64, a: pure(O_F64, WF64, -1, -1, -1, nodes[node].value) }; }
     if kind == N_CAST { return cast(node); }
     if kind == N_SLICE { return slice_expr(node); }
     if kind == N_RECORD { return record(node, want); }
@@ -193,7 +193,7 @@ recursive fn unary_expr(node: i64, want: i32) -> Val {
     let v = deref(expr(a, want), node); let x = leaf(v, 0); let t = v.type_id;
     if op == T_SUB {
         if is_float(t) {
-            if ops[x].code == O_F64 { return Val { kind: V_VALUE, flex: v.flex, type_id: t, a: pure(Op { code: O_F64, kind: WF64, imm: ops[x].imm ^ (-9223372036854775807 - 1) }) }; }
+            if ops[x].code == O_F64 { return Val { kind: V_VALUE, flex: v.flex, type_id: t, a: pure(O_F64, WF64, -1, -1, -1, ops[x].imm ^ (-9223372036854775807 - 1)) }; }
             return value_of(t, unary(if t == TY_F32 { 0x8c } else { 0x9a }, x));
         }
         return Val { kind: V_VALUE, flex: v.flex, type_id: t, a: arithmetic(T_SUB, t, const_of(machine(t), 0), x, node) };
@@ -400,7 +400,7 @@ fn fill_with(w: View, from: i32, to: i32, v: Val, node: i64) {
     if zero { for i in 0..leaf_count(w.element) { let o = ops[leaf(v, i)]; if o.code < O_I32 || o.code > O_F64 || o.imm != 0 { zero = false; } } }
     let start = address_of(element(w, from));
     if zero && filling && depth == 0 && is_const(start) && is_const(count) { return; }
-    if zero || size == 1 { put_effect(Op { code: O_FILL, a: start, b: if zero { const32(0) } else { leaf(v, 0) }, c: binary(L_MUL, count, const64(size)) }); forget_memory(); return; }
+    if zero || size == 1 { put_effect(O_FILL, 0, start, if zero { const32(0) } else { leaf(v, 0) }, binary(L_MUL, count, const64(size))); forget_memory(); return; }
     if is_const(count) && const_value(count) <= 8 { for i in 0..const_value(count) { fill(element(w, binary(L_ADD, from, const64(i))), v, node, true); } return; }
     let i = new_slot(TY_I64); set_slot(i, from);
     let out = open_label(O_BLOCK); forget_slot(i); let again = open_loop();
@@ -409,7 +409,7 @@ fn fill_with(w: View, from: i32, to: i32, v: Val, node: i64) {
 }
 fn open_loop() -> i32 { forget_memory(); return open_label(O_LOOP); }
 fn close_loop(id: i32) {
-    depth--; open_labels.pop(); if !dead { put(Op { code: O_BR, imm: id }); } if labels[id].op >= 0 { put(Op { code: O_END, kind: 1, b: labels[id].op, imm: id }); } dead = true;
+    depth--; open_labels.pop(); if !dead { put(O_BR, 0, -1, -1, -1, id); } if labels[id].op >= 0 { put(O_END, 1, -1, labels[id].op, -1, id); } dead = true;
 }
 
 // ---- statements that can have a value ----------------------------------------------------------
@@ -576,7 +576,7 @@ recursive fn variable(node: i64) {
     if n.a < 0 {
         if want < 0 { node_error(node, "a variable needs a type or a value"); return; }
         if !types[want].flat { declare_var(n.name, room_for(want), mutable); return; }
-        let at = parts.len; for i in 0..leaf_count(want) { let k = machine(leaf_type(want, i)); parts.push(if k == W32 || k == W64 { const_of(k, 0) } else { pure(Op { code: if k == WF32 { O_F32 } else { O_F64 }, kind: k }) }); }
+        let at = parts.len; for i in 0..leaf_count(want) { let k = machine(leaf_type(want, i)); parts.push(if k == W32 || k == W64 { const_of(k, 0) } else { pure(if k == WF32 { O_F32 } else { O_F64 }, k) }); }
         declare(n.name, if leaf_count(want) == 1 && types[want].class != C_STRUCT { value_of(want, parts[at]) } else { Val { kind: V_LEAVES, type_id: want, a: at as i32 } }, mutable, node); return;
     }
     if (n.flags & F_REF) != 0 {
@@ -747,7 +747,7 @@ recursive fn match_expr(node: i64, want: i32, target: Val) -> Val {
         }
         jump(out); leave_scope(mark); close_label(next); arm = nodes[arm].next;
     }
-    if !dead && chosen { put(Op { code: O_UNREACHABLE }); dead = true; }
+    if !dead && chosen { put(O_UNREACHABLE); dead = true; }
     close_label(out); return joined(j);
 }
 recursive fn return_from(node: i64) {
@@ -819,5 +819,5 @@ fn finish(f: Frame, v: Val, node: i64) {
             else { fill(memory(t, hidden, 0, ALIAS_ELEMENT + plain_class(t)), r, node, true); hidden++; }
         }
     }
-    put_effect(Op { code: O_RETURN, a: from as i32, b: (op_args.len - from) as i32 }); dead = true;
+    put_effect(O_RETURN, 0, from as i32, (op_args.len - from) as i32); dead = true;
 }
