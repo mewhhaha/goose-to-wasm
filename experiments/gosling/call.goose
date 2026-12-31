@@ -17,21 +17,21 @@ fn enter(f: i64, expanded: bool) {
     frame = (frames.len - 1) as i32; here = fns[f].space;
 }
 // Finds the types that a written type with names in it stands for.
-recursive fn unify(node: i64, t: i32, f: i64, from: i64) -> bool {
+recursive fn unify(node: i64, t: i32, generics: i64, from: i64) -> bool {
     let n = nodes[node];
     if n.kind == N_TNAME && n.a < 0 && n.b < 0 {
-        var g: i64 = fns[f].generics; var i = 0;
+        var g = generics; var i = 0;
         while g >= 0 { if nodes[g].name == n.name { if work[from + i] < 0 { work[from + i] = if (nodes[g].flags & F_REF) != 0 && types[t].root { reference_to(t, false) } else { t }; } return true; } g = nodes[g].next; i++; }
         return true;
     }
-    if n.kind == N_TREF { return unify(n.a, if types[t].class == C_REF { types[t].a } else { t }, f, from); }
+    if n.kind == N_TREF { return unify(n.a, if types[t].class == C_REF { types[t].a } else { t }, generics, from); }
     let s = if types[t].class == C_REF { types[t].a } else { t };
     if n.kind == N_TARRAY {
         if !is_array(s) { return s == TY_EMPTY; }
-        return unify(n.a, types[s].a, f, from);
+        return unify(n.a, types[s].a, generics, from);
     }
     if n.kind == N_TNAME && n.b >= 0 && (types[s].class == C_STRUCT || types[s].class == C_ENUM) && types[s].arguments >= 0 {
-        var a: i64 = n.b; var i = 1; while a >= 0 { if !unify(a, type_lists[types[s].arguments + i], f, from) { return false; } a = nodes[a].next; i++; }
+        var a: i64 = n.b; var i = 1; while a >= 0 { if !unify(a, type_lists[types[s].arguments + i], generics, from) { return false; } a = nodes[a].next; i++; }
     }
     return true;
 }
@@ -53,7 +53,7 @@ recursive fn instance_for(f: i64, first: i64, written: i64) -> i32 {
                     if !flex && open_vals[i].flex && i - first < 31 && nodes[nodes[p].a].kind == N_TNAME { loose |= one << (i - first) as i32; }
                     else if !flex || open_vals[i].flex {
                         if flex && nodes[nodes[p].a].kind == N_TNAME { var g: i64 = fns[f].generics; var k = from; while g >= 0 { if nodes[g].name == nodes[nodes[p].a].name && work[k] != -1 { loose &= ~(one << (i - first) as i32); } g = nodes[g].next; k++; } }
-                        unify(nodes[p].a, open_vals[i].type_id, f, from);
+                        unify(nodes[p].a, open_vals[i].type_id, fns[f].generics, from);
                     }
                 }
                 p = nodes[p].next; i++;
@@ -265,7 +265,7 @@ fn bound_type(f: i64, first: i64, i: i64) -> i32 {
     let whole: i64 = nodes[param_node(f, i)].a; var g: i64 = fns[f].generics; var own = whole >= 0; while g >= 0 && own { own = !mentions(whole, nodes[g].name); g = nodes[g].next; }
     if own { let outer = here; here = fns[f].space; let t = type_of(whole); here = outer; return t; }
     let from = work.len; g = fns[f].generics; while g >= 0 { work.push(-1); g = nodes[g].next; }
-    var p: i64 = fns[f].params; for k in first..open_vals.len { if nodes[p].a >= 0 && !is_code(open_vals[k]) && open_vals[k].type_id != TY_NULL && !open_vals[k].flex { unify(nodes[p].a, open_vals[k].type_id, f, from); } p = nodes[p].next; }
+    var p: i64 = fns[f].params; for k in first..open_vals.len { if nodes[p].a >= 0 && !is_code(open_vals[k]) && open_vals[k].type_id != TY_NULL && !open_vals[k].flex { unify(nodes[p].a, open_vals[k].type_id, fns[f].generics, from); } p = nodes[p].next; }
     var t = nodes[p].a; var array = false; if t >= 0 && nodes[t].kind == N_TREF { t = nodes[t].a; } if t >= 0 && nodes[t].kind == N_TARRAY { t = nodes[t].a; array = true; }
     var found: i32 = -1; if t >= 0 && nodes[t].kind == N_TNAME { var k = from; g = fns[f].generics; while g >= 0 { if nodes[g].name == nodes[t].name { found = work[k]; } g = nodes[g].next; k++; } }
     work.resize(from); return if array && found >= 0 { slice_of(found) } else { found };

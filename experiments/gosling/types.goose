@@ -245,7 +245,9 @@ recursive fn global_type(g: i64, written: i64) -> i32 {
         var a = written; while a >= 0 { let t = type_of(a); work.push(t); a = nodes[a].next; }
         arguments = find_list(work[from..]);
     }
-    let given = work.len - from; work.resize(from);
+    let given = work.len - from; work.resize(from); return type_with(g, arguments, given);
+}
+recursive fn type_with(g: i64, arguments: i32, given: i64) -> i32 {
     let id = find_type(Type { class: if globals[g].kind == G_ENUM { C_ENUM } else { C_STRUCT }, def: g as i32, arguments: arguments });
     if id >= 0 { return id; }
     let t = -1 - id; if arguments < 0 { globals[g].resolved = t; }

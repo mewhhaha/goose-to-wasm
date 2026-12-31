@@ -407,7 +407,24 @@ recursive fn record_type(node: i64, want: i32) -> i32 {
     if v >= 0 && vars[v].val.kind == V_TYPE { let t = vars[v].val.type_id; return if want >= 0 && is_variant_of(t, want) { want } else { t }; }
     let g = find_global(nodes[a].name);
     if g >= 0 && globals[g].generics >= 0 && nodes[a].b < 0 && want >= 0 && types[want].def == g { return want; }
+    if g >= 0 && globals[g].generics >= 0 && nodes[a].b < 0 && globals[g].kind == G_STRUCT { return record_type_from_values(g, node); }
     return type_of(a);
+}
+recursive fn record_type_from_values(g: i64, node: i64) -> i32 {
+    let from = work.len; var p: i64 = globals[g].generics; while p >= 0 { work.push(-1); p = nodes[p].next; } let count = work.len - from;
+    for pass in 0..2 {
+        var b = nodes[node].b; var position = 0;
+        while b >= 0 {
+            var f: i64 = globals[g].first; var i = 0; while f >= 0 && (if nodes[b].name >= 0 { nodes[f].name != nodes[b].name } else { i != position }) { f = nodes[f].next; i++; }
+            if f >= 0 && nodes[f].b >= 0 {
+                let v: i64 = nodes[b].a; let kind = nodes[v].kind; var t: i32 = if kind == N_RECORD { record_type(v, -1) } else if kind == N_STRING { slice_of(TY_U8) } else if kind == N_BOOL { TY_BOOL } else { foreseen(v) };
+                if t < -1 && pass == 1 { t = if t == -4 { TY_F64 } else { TY_I64 }; } if t >= 0 { unify(nodes[f].b, referred(t), globals[g].generics, from); }
+            }
+            b = nodes[b].next; position++;
+        }
+    }
+    for i in 0..count { if work[from + i] < 0 { node_error(node, "write the type arguments of", globals[g].name); work[from + i] = TY_I64; } }
+    let arguments = find_list(work[from..]); work.resize(from); return type_with(g, arguments, count);
 }
 recursive fn record(node: i64, want: i32) -> Val {
     let t = record_type(node, want); if types[t].class == C_ENUM && types[t].flat { return enum_value(t, nodes[nodes[node].a].name, node); }
