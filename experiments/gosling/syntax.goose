@@ -533,7 +533,7 @@ recursive fn parse_control() -> i64 {
         nodes[id].kind = N_RETURN; var first: i32 = -1; var last: i32 = -1; if !is(T_SEMI) { returns_value = true; }
         while !is(T_SEMI) && !is(T_RCURLY) && !is(T_EOF) && !(is_word(W_FROM) && from_target()) { link(first, last, parse_inner(no_record)); if !accept(T_COMMA) { break; } }
         nodes[id].b = first;
-        if is_word(W_FROM) { returns_from = true; next_token(); let target = parse_path(); nodes[id].name = target; var inside = false; for f in open_names { if f == target { inside = true; } } if !inside { leaves_far(target); } }
+        if is_word(W_FROM) { returns_from = true; next_token(); let target = parse_path(); nodes[id].name = target; var inside = false; for f in open_names { if f == target { inside = true; } } if !inside { leaves_far(target, tok.start); } }
         return id;
     } else if kind == K_BREAK {
         nodes[id].kind = N_BREAK;
@@ -713,7 +713,10 @@ recursive fn mentions(type_node: i64, name: i32) -> bool {
 // Functions that others return from, which are not inside of them, and the
 // functions around the text that is read.
 var far_names: i32[>..] = [];
-fn leaves_far(name: i32) { for n in far_names { if n == name { return; } } far_names.push(name); }
+// Only the library does that so far: nothing else is in the way then, except
+// blocks, because the library does not know the program's functions.
+var far_everywhere: bool = false;
+fn leaves_far(name: i32, at: i64) { if !sources[source_of(at)].library { far_everywhere = true; } for n in far_names { if n == name { return; } } far_names.push(name); }
 var open_names: i32[>..] = [];
 recursive fn parse_function(outer: i32) -> i64 {
     var flags = outer; let line = tok.line; var symbol: i32 = -1;
@@ -760,7 +763,7 @@ recursive fn parse_function(outer: i32) -> i64 {
         f.body_at = tok.start as i32; f.body_line = tok.line;
         if !is(T_LCURLY) { syntax_error("expected {"); }
         else {
-            let m = mark(); skip_body(); for at in leaves_to { let to = word_at(at); if to >= 0 && to != name { leaves_far(to); } } f.body_len = (tok.start - m.token.start) as i32;
+            let m = mark(); skip_body(); for at in leaves_to { let to = word_at(at); if to >= 0 && to != name { leaves_far(to, at); } } f.body_len = (tok.start - m.token.start) as i32;
             if outer == 0 || (flags & (FN_INLINE | FN_GENERIC)) != 0 || f.body_len < EXPAND_BELOW || body_leaves || body_returns && results < 0 {
                 rewind(m); open_names.push(name); f.body = parse_block() as i32; open_names.pop(); f.flags |= FN_PARSED;
             } else { next_token(); }

@@ -113,6 +113,6 @@ fn main() {
     if !write_file(target, out) { write_stderr("cannot write the module\n"); exit(2); }
     if stats {
         print("declarations ", (declared - begun) / 1000, " us, functions ", (compiled - declared) / 1000, " us (writing ", emitting / 1000, "), start and link ", (linked - compiled) / 1000, " us, file ", (clock_ns() - linked) / 1000, " us");
-        print(text.len, " bytes read, ", nodes.len, " nodes, ", made.len, " functions, ", op_count, " operations, ", out.len, " bytes written");
+        print(text.len, " bytes read, ", nodes.len, " nodes, ", made.len, " functions, ", op_count, " operations, ", out.len, " bytes written, room for ", STACK_STRIDE / 1048576, " MiB in each array that grows");
     }
 }

@@ -399,7 +399,7 @@ var body_returns: bool = false;
 var body_leaves: bool = false;
 fn word_at(at: i64) -> i32 {
     var end = at; loop { let c = text[end]; if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c == '_' || c >= '0' && c <= '9' { end++; } else { break; } }
-    return if text[end] == ':' || end == at { -1 } else { intern(text[at..end]) as i32 };
+    return if text[end] != ';' && text[end] != ' ' || end == at { -1 } else { intern(text[at..end]) as i32 };
 }
 var leaves_to: i64[>..] = [];      // the places of the names that are returned from
 fn skip_body() {
@@ -412,7 +412,9 @@ fn skip_body() {
             if c == 'r' && bytes[at - 1] <= ' ' && same(bytes[at..at + 6], "return") && bytes[at + 6] <= ' ' {
                 at += 6; var end = at; while bytes[end] == ' ' { end++; }
                 if bytes[end] != ';' && bytes[end] != '}' { body_returns = true; }
-                while bytes[end] >= ' ' && bytes[end] != ';' && !same(bytes[end..end + 6], " from ") { end++; }
+                while bytes[end] >= ' ' && bytes[end] != ';' && !same(bytes[end..end + 6], " from ") {
+                    let quote = bytes[end]; end++; if quote == '"' { while bytes[end] >= ' ' && bytes[end] != quote { if bytes[end] == '\\' { end++; } end++; } end++; }
+                }
                 if bytes[end] == ' ' { body_leaves = true; leaves_to.push(end + 6); } continue;
             }
             at++; continue;

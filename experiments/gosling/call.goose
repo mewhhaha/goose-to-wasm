@@ -354,7 +354,8 @@ recursive fn call_instance(x: i32, first: i64, node: i64, want: i32, into: Val) 
     return call_made(x, first, node, into);
 }
 recursive fn call_made(x: i32, first: i64, node: i64, into: Val) -> Val {
-    if envs.len == 0 && (far_names.len == 0 || (fns[instances[x].f].flags & FN_EXTERN) != 0) { return call_function(x, first, node, into); }
+    let f: i64 = instances[x].f; leaves_through = far_names.len > 0 && (fns[f].flags & FN_EXTERN) == 0 && (far_everywhere || envs.len > 0 || fns[f].closure >= 0 || sources[source_of(fns[f].body_at)].library);
+    if envs.len == 0 && !leaves_through { return call_function(x, first, node, into); }
     let r = call_function(x, first, node, into); after_call(); check_exits(0, node); envs.clear(); env_ids.clear(); makings.clear();
     if instances[x].never && !dead { put_effect(O_UNREACHABLE); dead = true; return Val {}; } return r;
 }

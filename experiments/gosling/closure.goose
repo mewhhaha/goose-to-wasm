@@ -22,6 +22,7 @@ var exit_rooms: ExitRoom[>..] = [];    // of the function that is made
 // While a return leaves functions on its way: which exit it takes and the frame
 // of the function that returns. Every call that can end like that is followed by
 // a look at it.
+var leaves_through: bool = false;     // the call that is made can end by a return to a function further out
 var leaving_at: i64 = 0;
 fn leaving(offset: i64) -> i32 { return load(const64(leaving_at), offset, TY_I64, ALIAS_ANY); }
 fn set_leaving(exit: i32, base: i32) {
@@ -179,7 +180,7 @@ recursive fn check_exits(first_id: i64, node: i64) {
     for i in first_id..env_ids.len {
         if closures[env_ids[i]].leaves { own = true; }
     }
-    if !own && far_names.len == 0 || dead { return; }
+    if !own && !leaves_through || dead { return; }
     if leaving_at == 0 { leaving_at = static_room(16); } let which = leaving(0); let past = open_label(O_BLOCK); jump_if(past, unary(L_EQZ, which), true);
     for m in makings { for k in closures[m.id].exits as i64..closures[m.id].exits_end {
         let e = exits[k]; if e.outer >= 0 || dead { continue; } let next = open_label(O_BLOCK); jump_if(next, binary(I_AND, binary(L_EQ, which, const64(k + 1)), binary(L_EQ, leaving(8), frame_op)), false); set_leaving(const64(0), frame_op);
@@ -193,7 +194,7 @@ recursive fn check_exits(first_id: i64, node: i64) {
         else { deliver(e.frame, if count == 1 { open_vals[from] } else { Val {} }, node, false); }
         open_vals.resize(from); close_label(next);
     } }
-    for name in far_names {
+    if leaves_through { for name in far_names {
         var at = frames.len as i32 - 1; while at >= 0 && !(is_named(frames[at].f, name) && fns[frames[at].f].closure < 0) { at--; } if at < 0 || dead { continue; }
         let r = far_room(name, if fns[frames[at].f].generics >= 0 { frames[at].results } else { -2 }); if r < 0 { continue; } let next = open_label(O_BLOCK); jump_if(next, binary(L_EQ, which, const64(-1 - r)), false); set_leaving(const64(0), frame_op);
         let e = far_rooms[r]; let count: i64 = if e.results >= 0 { type_lists[e.results] } else { 0 }; let from = open_vals.len; var offset = 0;
@@ -202,7 +203,7 @@ recursive fn check_exits(first_id: i64, node: i64) {
         else if count == 1 && frames[at].target.kind != V_NONE { fill(frames[at].target, open_vals[from], node, true); deliver(at, Val {}, node, false); }
         else { deliver(at, if count == 1 { open_vals[from] } else { Val {} }, node, false); }
         open_vals.resize(from); close_label(next);
-    }
+    } }
     if !dead { run_defers(0); return_nothing(); } close_label(past);
 }
 // The names of a closure, in its own function.
