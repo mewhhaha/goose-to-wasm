@@ -413,6 +413,7 @@ fn enter_type(t: i32) -> Entered {
     if types[t].arguments >= 0 { var p = globals[g].generics; var i = 1; while p >= 0 { declare_var(nodes[p].name, Val { kind: V_TYPE, type_id: type_lists[types[t].arguments + i] }, false); p = nodes[p].next; i++; } }
     return was;
 }
+fn written_type(g: i64) -> i32 { let was = enter_text(globals[g].space); let t = type_of(globals[g].type_node); leave_type(was); return t; }
 fn leave_type(was: Entered) { leave_scope(was.mark); frames.pop(); here = was.here; frame = was.frame; }
 // A new place in memory, with its growable arrays empty.
 fn room_for(t: i32) -> Val {

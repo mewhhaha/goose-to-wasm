@@ -168,10 +168,12 @@ fn leave_scope(mark: i64) {
 }
 // The declaration that a written name means: in its own namespace first.
 fn find_global(name: i32) -> i64 {
+    if names[name].plain >= 0 { return names[names[name].plain].global; }
     if here >= 0 { let inner = qualify(here, name); if names[inner].global >= 0 { return names[inner].global; } }
     return names[name].global;
 }
 fn find_functions(name: i32) -> i32 {
+    if names[name].plain >= 0 { return names[names[name].plain].fns; }
     if here >= 0 { let inner = qualify(here, name); if names[inner].fns >= 0 { return names[inner].fns; } }
     return names[name].fns;
 }

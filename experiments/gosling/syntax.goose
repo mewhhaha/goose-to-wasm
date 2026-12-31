@@ -183,10 +183,10 @@ fn space_named(name: i32) -> i32 {
 }
 // name or space::name
 fn parse_path() -> i32 {
-    accept(T_SCOPE);
-    let name = expect_name();
+    let outer = accept(T_SCOPE); let name = expect_name();
     if is(T_SCOPE) { next_token(); return qualify(space_named(name), expect_name()); }
-    return name;
+    if !outer { return name; }
+    var s: u8[>..] = []; s.append("::"); s.append(name_text(name)); let full = intern(s) as i32; names[full].plain = name; return full;
 }
 fn close_angle() {
     if tok.kind == T_SHR { tok.kind = T_GT; return; }
@@ -322,8 +322,10 @@ recursive fn parse_cast(value: i64) -> i64 {
     return id;
 }
 // Records that a local variable may change here: the first name of a path.
-fn note(node: i64, what: i32, position: i64) {
-    var id = node;
+recursive fn note(node: i64, what: i32, position: i64) {
+    var id = node; if id < 0 { return; }
+    if nodes[id].kind == N_IF { note(nodes[id].b, what, position); note(nodes[id].c, what, position); return; }
+    if nodes[id].kind == N_BLOCK { if (nodes[id].flags & F_TAIL) != 0 { id = nodes[id].b; while nodes[id].next >= 0 { id = nodes[id].next; } note(id, what, position); } return; }
     while nodes[id].kind == N_MEMBER || nodes[id].kind == N_INDEX || nodes[id].kind == N_SLICE { id = nodes[id].a; }
     if nodes[id].kind != N_NAME { return; }
     events.push(Event { name: nodes[id].name, callee: what, position: position as i32 });
@@ -707,13 +709,21 @@ recursive fn parse_function(outer: i32) -> i64 {
         while !is(T_GT) { let g = add(N_PARAM); let id = expect_name(); nodes[g].name = id; if accept(T_COLON) { parse_type(); } link(generics, last, g); if !accept(T_COMMA) { break; } }
         close_angle(); flags |= FN_GENERIC;
     }
-    let generics_last = last;
+    var generics_last = last;
     let first_event = events.len; returns_value = false; returns_from = false;
     expect(T_LPAREN, "expected ("); let params = parse_params(T_RPAREN); expect(T_RPAREN, "expected )");
     var results: i32 = -1; last = -1;
     if accept(T_ARROW) { loop { link(results, last, parse_type()); if !accept(T_COMMA) { break; } } }
     var count: i32 = 0; var required: i32 = 0; var p = params;
-    while p >= 0 { count++; if nodes[p].a < 0 { flags |= FN_GENERIC; } if nodes[p].b < 0 { required = count; } p = nodes[p].next; }
+    while p >= 0 { count++; if nodes[p].a < 0 {
+            flags |= FN_GENERIC;
+            // Calls to a recursive function are never expanded: such a parameter gets a type parameter of its own.
+            if (flags & FN_RECURSIVE) != 0 {
+                var s: u8[>..] = []; s.append("type of "); s.append(name_text(nodes[p].name)); let id = intern(s) as i32;
+                let g = add(N_PARAM); nodes[g].name = id; nodes[g].flags = F_REF; var end: i64 = generics_last; if end >= 0 { nodes[end].next = g as i32; } else { generics = g as i32; } generics_last = g as i32;
+                let t = add(N_TNAME); nodes[t].name = id; nodes[p].a = t as i32; nodes[p].flags = F_VAR;
+            }
+        } if nodes[p].b < 0 { required = count; } p = nodes[p].next; }
     var f = Fn { name: if outer == 0 { name } else { qualify(space, name) }, space: space, flags: flags, line: line, params: params, param_count: count, required: required,
                  results: results, generics: generics, first_event: first_event as i32 };
     if (flags & FN_EXTERN) != 0 {

@@ -166,7 +166,7 @@ var sources: Source[>..] = [];
 
 // A name, the first function that has it, and the variable, constant or type
 // that has it.
-struct Name { start: i32, len: i32, hash: u32, next: i32, fns: i32 = -1, global: i32 = -1, alias: bool = false }
+struct Name { start: i32, len: i32, hash: u32, next: i32, fns: i32 = -1, global: i32 = -1, plain: i32 = -1, alias: bool = false }   // plain: this is `::plain`
 var names: Name[>..] = [];
 var name_heads: i32[>..] = [];
 let NAME_BUCKETS: i64 = 65536;
