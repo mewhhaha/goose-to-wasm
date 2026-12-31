@@ -62,6 +62,12 @@ fn mismatch(node: i64, from: i32, to: i32) {
 }
 
 fn frame_room(size: i64) -> i64 { let at = frame_top; frame_top += size; if frame_top > frame_max { frame_max = frame_top; } return at; }
+// Places that a block makes are free again behind it, except those that hold
+// what comes out of it.
+var frame_floor: i64 = 0;
+var stack_floor: i64 = 0;
+fn reuse_rooms(room: i64, stacks: i64) { frame_top = if room > frame_floor { room } else { frame_floor }; stack_top = if stacks > stack_floor { stacks } else { stack_floor }; }
+fn outlives() { frame_floor = frame_top; stack_floor = stack_top; }
 fn new_stack() -> i32 {
     if filling { static_stacks++; return const64(STACKS_START + (static_stacks - 1) * STACK_STRIDE); }
     let at = stack_top; stack_top++; if stack_top > stack_max { stack_max = stack_top; }

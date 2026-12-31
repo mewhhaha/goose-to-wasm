@@ -422,7 +422,7 @@ fn arrive(j: Join&, v: Val, want: i32, node: i64) {
     if j.type_id < 0 {
         j.type_id = if want >= 0 && want != TY_VOID { want } else { v.type_id };
         if j.type_id == TY_EMPTY || j.type_id == TY_NULL { node_error(node, "the type of this value is not known"); }
-        if !types[j.type_id].flat { j.target = room_for(j.type_id); j.own = true; fill(j.target, v, node, true); return; }
+        if !types[j.type_id].flat { j.target = room_for(j.type_id); outlives(); j.own = true; fill(j.target, v, node, true); return; }
         j.slots = slots.len as i32; for i in 0..leaf_count(j.type_id) { new_slot(leaf_type(j.type_id, i)); }
     }
     fill(Val { kind: V_SLOTS, type_id: j.type_id, a: j.slots }, v, node, true);
@@ -525,7 +525,7 @@ recursive fn block_expr(node: i64, want: i32, target: Val) -> Val {
         arrive(loops[at].join, result, want, node); close_label(loops[at].out); result = joined(loops[at].join); loops.pop();
     }
     leave_scope(mark);
-    if result.kind != V_MEMORY { frame_top = room; stack_top = stacks; }
+    if result.kind != V_MEMORY { reuse_rooms(room, stacks); }
     return result;
 }
 recursive fn run_defers(first: i64) {
@@ -553,7 +553,7 @@ recursive fn statement(node: i64) {
     if kind == N_LOCALFN { declare_var(n.name, Val { kind: V_LAMBDA, a: n.a, offset: frame }, false); return; }
     let room = frame_top; let stacks = stack_top;
     expr(node, TY_VOID);
-    frame_top = room; stack_top = stacks;
+    reuse_rooms(room, stacks);
 }
 // The values of a call with several results, as they are now.
 recursive fn targets_of(node: i64) -> i64 {
@@ -625,7 +625,7 @@ recursive fn assign(node: i64) {
         }
         let room = frame_top;
         let hint = expr_hint(to);
-        let v = settle(expr(n.b, hint)); let place = deref_target(expr(to, -1), n.b, node); fill(place, v, node, false); frame_top = room;
+        let v = settle(expr(n.b, hint)); let place = deref_target(expr(to, -1), n.b, node); fill(place, v, node, false); reuse_rooms(room, stack_top);
         return;
     }
     let place = deref(expr(to, -1), node); let t = place.type_id;
@@ -706,7 +706,7 @@ recursive fn for_loop(node: i64) {
     close_label(loops[at].again);
     if !dead { set_slot(slot, binary(if machine(type_id) == W64 { L_ADD } else { I_ADD }, i, const_of(machine(type_id), 1))); }
     close_loop(again); close_label(loops[at].out); loops.pop();
-    leave_scope(mark); frame_top = room; stack_top = stacks;
+    leave_scope(mark); reuse_rooms(room, stacks);
 }
 recursive fn leave_loop(node: i64) {
     let n = nodes[node]; var at = loops.len - 1;
@@ -792,7 +792,7 @@ recursive fn deliver(at: i32, start: Val, node: i64, tail: bool) {
         for i in 0..count { let place = multi[frames[at].slots + i]; let r = open_vals[v.a + i]; if !first && types[place.type_id].owner { open_arrays(place); } fill(place, r, node, true); }
         frames[at].value = Val { kind: V_MANY, a: frames[at].slots, offset: count };
         if !tail { jump(frames[at].out); }
-    } else if tail && labels[frames[at].out].jumps == 0 { frames[at].value = v; }
+    } else if tail && labels[frames[at].out].jumps == 0 { frames[at].value = v; if v.kind == V_MEMORY { outlives(); } }
     else {
         if v.kind != V_NONE && v.kind != V_LAMBDA {
             if frames[at].value.kind == V_NONE { frames[at].value = new_place(if count == 1 { type_lists[f.results + 1] } else { v.type_id }); }
@@ -804,7 +804,7 @@ recursive fn deliver(at: i32, start: Val, node: i64, tail: bool) {
     if v.kind == V_MANY { open_vals.resize(v.a); }
 }
 fn new_place(t: i32) -> Val {
-    if !types[t].flat { return room_for(t); }
+    if !types[t].flat { let place = room_for(t); outlives(); return place; }
     let first = slots.len as i32; for i in 0..leaf_count(t) { new_slot(leaf_type(t, i)); }
     return Val { kind: V_SLOTS, type_id: t, a: first };
 }
