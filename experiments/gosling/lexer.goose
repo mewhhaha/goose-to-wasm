@@ -98,7 +98,7 @@ let KEYWORD_COUNT: i64 = 46;
 
 // Names used by the language itself, interned after the keywords.
 let WORDS: const u8[:] =
-    "inline checkfree root from it _ len cap trusted deprecated linear main upto coro print str format assert abort exit push append pop pop_n resize clear copy default bytes_of from_bytes to_bytes index_of hardware_threads embed_file src_line src_file fields variants types has_default same holds_linear move_from trim_memory alloc_index alloc_ref free check_length ";
+    "inline checkfree root from it _ len cap trusted deprecated linear main upto coro print str format assert abort exit push append pop pop_n resize clear copy default bytes_of from_bytes to_bytes index_of hardware_threads embed_file src_line src_file fields variants types has_default same holds_linear move_from trim_memory alloc_index alloc_ref alloc_slice free free_slice realloc_slice check_length range_index take replace ";
 let W_INLINE: i64 = 46;
 let W_CHECKFREE: i64 = 47;
 let W_ROOT: i64 = 48;
@@ -138,18 +138,30 @@ let W_SRC_FILE: i64 = 81;
 let W_FIELDS: i64 = 82;
 let W_HAS_DEFAULT: i64 = 85;
 let W_SAME: i64 = 86;
+let W_HOLDS_LINEAR: i64 = 87;
 let W_MOVE_FROM: i64 = 88;
 let W_TRIM_MEMORY: i64 = 89;
-let W_LAST_BUILTIN: i64 = 93;
+let W_ALLOC_INDEX: i64 = 90;
+let W_ALLOC_REF: i64 = 91;
+let W_ALLOC_SLICE: i64 = 92;
+let W_FREE: i64 = 93;
+let W_FREE_SLICE: i64 = 94;
+let W_REALLOC_SLICE: i64 = 95;
+let W_CHECK_LENGTH: i64 = 96;
+let W_RANGE_INDEX: i64 = 97;
+let W_TAKE: i64 = 98;
+let W_REPLACE: i64 = 99;
+let W_LAST_BUILTIN: i64 = 99;
 
 // Every source, one after another, each with a zero byte behind it.
 var text: u8[>..] = [];
-struct Source { path_start: i64, path_end: i64, start: i64, end: i64, library: bool }
+// `root`: the folder that its imports start from, in `strings`.
+struct Source { path_start: i64, path_end: i64, start: i64, end: i64, library: bool, root_start: i64 = 0, root_end: i64 = 0 }
 var sources: Source[>..] = [];
 
 // A name, the first function that has it, and the variable, constant or type
 // that has it.
-struct Name { start: i32, len: i32, hash: u32, next: i32, fns: i32 = -1, global: i32 = -1 }
+struct Name { start: i32, len: i32, hash: u32, next: i32, fns: i32 = -1, global: i32 = -1, alias: bool = false }
 var names: Name[>..] = [];
 var name_heads: i32[>..] = [];
 let NAME_BUCKETS: i64 = 65536;
@@ -164,8 +176,9 @@ var lex_line: i32 = 1;
 var errors: i64 = 0;
 
 fn source_of(at: i64) -> i64 {
-    for s, i in sources { if at >= s.start && at <= s.end { return i; } }
-    return 0;
+    var low = 0; var high = sources.len - 1;
+    while low < high { let mid = (low + high + 1) / 2; if sources[mid].start <= at { low = mid; } else { high = mid - 1; } }
+    return low;
 }
 fn error_at(at: i64, line: i64, message: const u8[:]) {
     errors++;

@@ -3,22 +3,36 @@
 //   gosling source.goose --stdlib DIR -o out.wasm [--stats]
 import link;
 import os;
+import std;
 
 var library: u8[>..] = [];
-fn add_source(given: const u8[:], is_library: bool) -> bool {
+fn add_source(given: const u8[:], is_library: bool, root: const u8[:]) -> bool {
     var path: u8[>..] = []; path.append(given); normal_path(path);
     for s in sources { if same(strings[s.path_start..s.path_end], path) { return true; } }
     let start = text.len; if !read_file(path, text) { text.resize(start); return false; }
-    let at = strings.len; strings.append(path); let end = strings.len;
-    sources.push(Source { path_start: at, path_end: end, start: start, end: text.len, library: is_library }); text.append("\0\0\0\0\0\0\0\0"); return true;
+    let at = strings.len; strings.append(path); let end = strings.len; strings.append(root);
+    sources.push(Source { path_start: at, path_end: end, start: start, end: text.len, library: is_library, root_start: end, root_end: strings.len }); text.append("\0\0\0\0\0\0\0\0"); return true;
 }
+struct Package { name: i64, folder: i64, folder_len: i64 }
+var packages: Package[>..] = [];
+fn folder_of(path: const u8[:]) -> const u8[:] { var end = path.len; while end > 0 && path[end - 1] != '/' { end--; } return path[..end]; }
 fn find_import(i: Import) {
-    let from = sources[i.from]; var path: u8[>..] = [];
-    var folder = from.path_end; while folder > from.path_start && strings[folder - 1] != '/' { folder--; }
-    path.append(strings[from.path_start..folder]); path.append(strings[i.start..i.start + i.len]); path.append(".goose");
-    if add_source(path, from.library) { return; }
-    path.clear(); path.append(library); path.push('/'); path.append(strings[i.start..i.start + i.len]); path.append(".goose");
-    if !add_source(path, true) { error_at(from.start, 1, "an import was not found: "); write_stderr(path); write_stderr("\n"); }
+    let from = sources[i.from]; let name = strings[i.start..i.start + i.len]; let root = strings[from.root_start..from.root_end]; let folder = folder_of(strings[from.path_start..from.path_end]);
+    var path: u8[>..] = []; var package: u8[>..] = [];
+    if i.how == 2 {
+        package.append(folder); package.append(strings[i.folder..i.folder + i.folder_len]); package.push('/'); normal_path(package);
+        packages.push(Package { name: intern(name), folder: strings.len, folder_len: package.len }); strings.append(package);
+        path.append(package); path.append(name); path.append(".goose"); if add_source(path, from.library, package) { return; }
+    } else {
+        path.append(if i.how == 1 { folder } else { root }); path.append(name); path.append(".goose"); if add_source(path, from.library, root) { return; }
+        var first = 0; while first < name.len && name[first] != '/' { first++; } let id = intern(name[..first]);
+        for p in packages { if p.name == id {
+            package.clear(); package.append(strings[p.folder..p.folder + p.folder_len]); path.clear(); path.append(package); path.append(if first < name.len { name[first + 1..] } else { name }); path.append(".goose");
+            if add_source(path, from.library, package) { return; }
+        } }
+        package.clear(); package.append(library); package.push('/'); path.clear(); path.append(package); path.append(name); path.append(".goose"); if add_source(path, true, package) { return; }
+    }
+    var s: u8[>..] = []; s.append("cannot find the module "); s.append(name); s.append(", looked for "); s.append(path); error_at(i.at, i.line, s);
 }
 fn main() {
     let begun = clock_ns(); let given = args(); var source: const u8[:] = ""; var target: const u8[:] = "out.wasm"; var stats = false; var dumping: const u8[:] = ""; var i = 1;
@@ -27,14 +41,14 @@ fn main() {
         i++;
     }
     lexer_start(); types_start();
-    if !add_source(source, false) { write_stderr("cannot read the source\n"); exit(2); }
+    if !add_source(source, false, folder_of(source)) { write_stderr("cannot read the source\n"); exit(2); }
     let at_prelude = text.len; text.append(embed_file("prelude.goose"));
     sources.push(Source { path_start: strings.len, path_end: strings.len + 7, start: at_prelude, end: text.len, library: true }); strings.append("prelude"); text.append("\0\0\0\0\0\0\0\0");
     var next = 0; var next_import = 0;
     while next < sources.len || next_import < imports.len {
         if next < sources.len { parse_file(next); next++; } else { let one = imports[next_import]; find_import(one); next_import++; }
     }
-    let declared = clock_ns();
+    undeclared_types(); let declared = clock_ns();
     R_SAME = intern("rt::same_items") as i32; R_INTEGER = intern("rt::integer") as i32; R_UNSIGNED = intern("rt::unsigned") as i32; R_QUOTED = intern("rt::quoted") as i32; R_IMAGE = intern("rt::image_start") as i32; bits_name = intern("float_text::bits_of") as i32;
     // Function 0 runs first: it gives globals their values and calls main.
     fns.push(Fn { name: intern(" start") as i32, space: -1, flags: 0, line: 0 });

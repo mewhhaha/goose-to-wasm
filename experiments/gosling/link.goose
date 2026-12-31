@@ -13,7 +13,7 @@ let HOST: Host[11] = [
     Host { "print_f32", "\x7d", 0 }, Host { "print_bool", "\x7f", 0 }, Host { "newline", "", 0 }, Host { "abort", "\x7e\x7f\x7f", 0 },
     Host { "exit", "\x7f", 0 }, Host { "format_f64", "\x7e\x7c\x7f", 1 }, Host { "format_f32", "\x7e\x7d\x7f", 1 },
 ];
-let REASONS: const u8[:][7] = ["array index out of bounds", "null reference", "division by zero", "pop from an empty array", "slice bounds out of range", "array is full", "assertion failed"];
+let REASONS: const u8[:][10] = ["array index out of bounds", "null reference", "division by zero", "pop from an empty array", "slice bounds out of range", "array is full", "assertion failed", "a reference is too far away", "invalid array length", "the slice is not part of this array"];
 
 fn put_op(b: u8) { body.push(b); }
 fn put_i64(v: i64) { body.push(0x42); signed(body, v); }
@@ -28,7 +28,7 @@ fn link() {
     let first_import = count; count += host_imports.len as i32;
     let stop: i64 = count; let reserve = count + 1; let first_function = count + 2;
     // What messages need, before the memory is written.
-    var reasons: i64[7] = [0; 7]; for r, i in REASONS { let at = strings.len; strings.append(r); reasons[i] = text_address(at, r.len); }
+    var reasons: i64[10] = [0; 10]; for r, i in REASONS { let at = strings.len; strings.append(r); reasons[i] = text_address(at, r.len); }
     let stop_type = signature_of("\x7f", 1); let reserve_type = signature_of("\x7e\x7e\x7e", 2); let start_type = signature_of("", 0);
     var host_types: i64[11] = [0; 11]; for h, i in HOST { host_types[i] = signature_of(h.params, h.params.len - h.results); }
     var import_types: i64[>..] = []; for h in host_imports { import_types.push(signature_of_instance(h.instance)); }
