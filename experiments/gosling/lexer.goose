@@ -374,7 +374,7 @@ fn lex_raw_string(start: i64) {
     var at = start;
     while text[at] != 0 && !(text[at] == '"' && text[at + 1] == '"' && text[at + 2] == '"') { at++; }
     let end = at; var indent = 0;
-    while end - indent > start && text[end - indent - 1] == ' ' { indent++; }
+    while end - indent > start && (text[end - indent - 1] == ' ' || text[end - indent - 1] == '\t') { indent++; }
     let multi = text[start] == '\n' || text[start] == '\r';
     let closes = end - indent > start && text[end - indent - 1] == '\n';
     at = start;
@@ -385,7 +385,7 @@ fn lex_raw_string(start: i64) {
         let c = text[at];
         if c == '\n' { strings.push(c); column = 0; }
         else if c == '\r' && text[at + 1] == '\n' { }
-        else { if !(multi && column < indent && c == ' ') { strings.push(c); } column++; }
+        else { if !(multi && column < indent && (c == ' ' || c == '\t')) { strings.push(c); } column++; }
         at++;
     }
     for c in text[start..end] { if c == '\n' { lex_line++; } }
@@ -397,8 +397,13 @@ fn lex_raw_string(start: i64) {
 // What a skipped body has: `return` with a value, and `return from`.
 var body_returns: bool = false;
 var body_leaves: bool = false;
+fn word_at(at: i64) -> i32 {
+    var end = at; loop { let c = text[end]; if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c == '_' || c >= '0' && c <= '9' { end++; } else { break; } }
+    return if text[end] == ':' || end == at { -1 } else { intern(text[at..end]) as i32 };
+}
+var leaves_to: i64[>..] = [];      // the places of the names that are returned from
 fn skip_body() {
-    body_returns = false; body_leaves = false;
+    body_returns = false; body_leaves = false; leaves_to.clear();
     let bytes: const u8[:] = text;
     var at = lex_at; var depth = 1; var line = lex_line;
     loop {
@@ -408,7 +413,7 @@ fn skip_body() {
                 at += 6; var end = at; while bytes[end] == ' ' { end++; }
                 if bytes[end] != ';' && bytes[end] != '}' { body_returns = true; }
                 while bytes[end] >= ' ' && bytes[end] != ';' && !same(bytes[end..end + 6], " from ") { end++; }
-                if bytes[end] == ' ' { body_leaves = true; } continue;
+                if bytes[end] == ' ' { body_leaves = true; leaves_to.push(end + 6); } continue;
             }
             at++; continue;
         }

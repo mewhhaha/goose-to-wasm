@@ -181,6 +181,7 @@ fn find_functions(name: i32) -> i32 {
     return names[name].fns;
 }
 // Text that is never reached can have parts without a value.
+var needed: i32 = -1;              // the closure whose result type has to be known first; no errors until then
 fn node_error(node: i64, message: const u8[:]) { if !dead && needed < 0 { error_at(nodes[node].at, nodes[node].line, message); } }
 fn node_error(node: i64, message: const u8[:], name: i64) {
     var s: u8[>..] = []; s.append(message); s.append(" `"); s.append(name_text(name)); s.append("`"); node_error(node, s);
@@ -211,7 +212,7 @@ recursive fn type_of(node: i64) -> i32 {
     let n = nodes[node];
     if n.kind == N_TPRIM { return if n.op == K_BOOL + 1 { TY_I64 } else { (n.op - K_BOOL + 1) as i32 }; }
     if n.kind == N_TREF {
-        let a = type_of(n.a); let optional = (n.flags & F_OPTIONAL) != 0; if n.op == 0 { return reference_to(a, optional); }
+        let a = type_of(n.a); let optional = (n.flags & F_OPTIONAL) != 0; if n.op == 0 { return if types[a].class == C_REF { reference_to(types[a].a, optional || types[a].optional) } else { reference_to(a, optional) }; }
         var pool: i32 = -1; let width: i64 = if n.op == K_BOOL + 1 { 8 } else { plain_size(n.op - K_BOOL + 1) };
         if n.c >= 0 { let from = work.len; let g = find_global(nodes[n.c].name); if g < 0 { node_error(node, "unknown pool"); } work.push(g as i32); var p: i64 = nodes[n.c].next; while p >= 0 { work.push(nodes[p].name); p = nodes[p].next; } let path = find_list(work[from..]); work.resize(from); for q, i in pools { if q.path == path { pool = i as i32; } } if pool < 0 { pool = pools.len as i32; pools.push(Pool { path: path }); pools_open++; } }
         let id = find_type(Type { class: C_REF, a: a, optional: optional, count: width, def: pool, flat: false, size: width }); return if id >= 0 { id } else { -1 - id };
@@ -225,7 +226,7 @@ recursive fn type_of(node: i64) -> i32 {
         return grow_to(a, n.value);
     }
     if n.kind == N_TNAME || n.kind == N_NAME {
-        if n.kind == N_TNAME && n.a >= 0 { let t = type_of(n.a); let v = if types[t].class == C_ENUM { find_variant(t, n.name) } else { -1 }; if v < 0 { node_error(node, "no such variant:", n.name); return TY_I64; } return variant_type(t, v); }
+        if n.kind == N_TNAME && n.a >= 0 { let t = type_of(n.a); let v = if types[t].class == C_ENUM { find_variant(t, n.name) } else { -1 }; if v < 0 { let early = early_payload(t, n.name); if early >= 0 { return early; } node_error(node, "no such variant:", n.name); return TY_I64; } return variant_type(t, v); }
         let v = find_var(n.name);
         if v >= 0 && vars[v].val.kind == V_TYPE { return vars[v].val.type_id; }
         if v >= 0 && vars[v].val.kind == V_VARIANT { let t = vars[v].val.type_id; return variant_type(t, find_variant(t, vars[v].val.a)); }
@@ -305,14 +306,23 @@ fn tag_type(t: i32) -> i32 { return if types[t].class == C_ENUM && types[t].fiel
 struct Variant { name: i32, tag: i32, payload: i32 }     // payload: a struct type, or -1
 var variants: Variant[>..] = [];
 var open_variants: Variant[>..] = [];
+// A variant can have fields that are other variants of its enum.
+recursive fn payload_type(t: i32, tag: i32, first: i64, start: i64) -> i32 {
+    let id = find_type(Type { class: C_STRUCT, count: tag + 1, def: types[t].def, arguments: types[t].arguments }); if id >= 0 { return id; }
+    lay_out(-1 - id, first, start); return -1 - id;
+}
+fn early_payload(t: i32, name: i32) -> i32 {
+    if types[t].class != C_ENUM || types[t].field_count > 0 { return -1; } var v: i64 = globals[types[t].def].first; var tag: i32 = 0;
+    while v >= 0 && nodes[v].name != name { v = nodes[v].next; tag++; } if v < 0 || nodes[v].b < 0 { return -1; }
+    return payload_type(t, tag, nodes[v].b, if count_nodes(globals[types[t].def].first) > 256 { 2 } else { 1 });
+}
 recursive fn lay_out_enum(t: i32, first: i64) {
     var v = first; var count: i32 = 0; var size = 1; var plain = true; let from = open_variants.len; let kind = if count_nodes(first) > 256 { TY_U16 } else { TY_U8 }; size = types[kind].size; var start = size; var owner = false; var links = false;
     while v >= 0 {
         var one = Variant { name: nodes[v].name, tag: count, payload: -1 };
         if nodes[v].b >= 0 {
             plain = false;
-            one.payload = -1 - find_type(Type { class: C_STRUCT, count: count + 1, def: types[t].def, arguments: types[t].arguments });
-            lay_out(one.payload, nodes[v].b, start);
+            one.payload = payload_type(t, count, nodes[v].b, start); if start > 1 && types[one.payload].size < start { lay_out(one.payload, nodes[v].b, start); }
             // The arrays of a variant stay where they are, so nothing else uses its place.
             if types[one.payload].owner { if size > start { lay_out(one.payload, nodes[v].b, size); } start = types[one.payload].size; owner = true; }
             if types[one.payload].links { links = true; } if types[one.payload].size > size { size = types[one.payload].size; }

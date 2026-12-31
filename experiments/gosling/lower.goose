@@ -357,7 +357,7 @@ recursive fn convert(given: Val, to: i32, node: i64) -> Val {
         if types[v.type_id].class == C_REF && types[v.type_id].a == target.a { return value_of(to, leaf(v, 0)); }
         if v.type_id == target.a && v.kind == V_MEMORY { return value_of(to, address_of(v)); }
         if types[v.type_id].class == C_REF { let d = deref(v, node); if d.type_id == target.a { return value_of(to, address_of(d)); } }
-        if v.type_id == target.a && v.kind == V_SLOTS { return wrong(node, "a reference to a variable that has no place in memory"); }
+        if v.type_id == target.a && v.kind == V_SLOTS { if ask_place(v.a) { return value_of(to, const64(0)); } return wrong(node, "a reference to a variable that has no place in memory"); }
         // A value gets a place for as long as the reference is used.
         if fitness(v, target.a) >= 0 { let place = room_for(target.a); fill(place, v, node, true); return value_of(to, address_of(place)); }
         mismatch(node, v.type_id, to); return value_of(to, const64(0));
@@ -607,8 +607,23 @@ recursive fn needs_memory(e: Event) -> bool {
     while f >= 0 { if (memory_params(f) >> e.position & 1) != 0 { return true; } f = fns[f].next; }
     return false;
 }
+// Variables of the function that is made that turned out to need a place in
+// memory. It starts again then.
+let AGAIN: i32 = 0x7fffffff;
+var asked: i32[>..] = [];
+fn ask_place(slot: i32) -> bool {
+    var found = needed >= 0;
+    for v in vars { if v.val.kind == V_SLOTS && v.val.a <= slot && slot < v.val.a + leaf_count(v.val.type_id) as i32 { var has = false; for a in asked { if a == v.name { has = true; } } if !has { asked.push(v.name); if needed < 0 { needed = AGAIN; } found = true; } } }
+    if found { put_effect(O_UNREACHABLE); dead = true; } return found;
+}
+// The same for a variable that never changes, when a reference to it is stored.
+fn stored(node: i64, t: i32) {
+    if types[t].class != C_REF || nodes[node].kind != N_NAME || dead { return; } let v = find_var(nodes[node].name); if v < 0 { return; }
+    let kind = vars[v].val.kind; if kind != V_VALUE && kind != V_LEAVES || types[vars[v].val.type_id].class == C_REF || vars[v].val.type_id == TY_NULL { return; }
+    for a in asked { if a == vars[v].name { return; } } asked.push(vars[v].name); if needed < 0 { needed = AGAIN; } put_effect(O_UNREACHABLE); dead = true;
+}
 fn note_names(f: i64) -> i32 {
-    stamp++;
+    stamp++; for name in asked { stamp_name(true, name); stamp_name(false, name); }
     for i in fns[f].first_event as i64..fns[f].last_event {
         let e = events[i];
         if e.callee == E_ASSIGN || e.callee >= 0 && e.position < FIELD_AT { stamp_name(false, e.name); }

@@ -36,7 +36,6 @@ var spills: Spill[>..] = [];       // of the function that is made: where its va
 var makings: Making[>..] = [];     // for the call that is made
 var envs: i32[>..] = [];           // of the call: addresses of frames
 var env_ids: i32[>..] = [];        // and whose they are
-var needed: i32 = -1;              // the closure whose result type has to be known first
 var learning: bool = false;
 
 fn is_code(v: Val) -> bool { return v.kind == V_LAMBDA || v.kind == V_FUNCTION || v.kind == V_CLOSURE; }
@@ -153,15 +152,15 @@ recursive fn take_exit(k: i64, first: i64, node: i64) {
 // place of their own, and every call looks whether somebody left.
 struct FarRoom { name: i32, results: i32, address: i64 }
 var far_rooms: FarRoom[>..] = [];
-fn far_room(name: i32) -> i64 {
-    let f = find_functions(name); if f < 0 { return -1; } for r, i in far_rooms { if r.name == fns[f].name { return i; } }
-    let at = enter_text(fns[f].space); let results = if fns[f].results < 0 { -1 } else { types_in(fns[f].results) }; leave_type(at);
+fn far_room(name: i32, known: i32) -> i64 {
+    let f = find_functions(name); if f < 0 { return -1; } for r, i in far_rooms { if r.name == fns[f].name { return if known != -2 && known != r.results { -1 } else { i }; } }
+    let at = enter_text(fns[f].space); let results = if known != -2 { known } else if fns[f].results < 0 { -1 } else { types_in(fns[f].results) }; leave_type(at);
     let one = FarRoom { fns[f].name, results, static_room(room_of(results)) }; far_rooms.push(one); var offset = 0;
     if results >= 0 { for i in 0..type_lists[results] { let t = type_lists[results + 1 + i]; open_static(memory(t, const64(one.address), offset, ALIAS_ANY), false); offset += types[t].size + 15 & -16; } }
     return far_rooms.len - 1;
 }
 recursive fn return_far(name: i32, first: i64, node: i64) {
-    let r = far_room(name); if r < 0 { node_error(node, "unknown function", name); return; } let room = far_rooms[r]; var a = first; var offset = 0; let from = open_vals.len;
+    let r = far_room(name, -2); if r < 0 { node_error(node, "unknown function", name); return; } let room = far_rooms[r]; var a = first; var offset = 0; let from = open_vals.len;
     if a >= 0 && nodes[a].next < 0 && room.results >= 0 && type_lists[room.results] > 1 { let v = expr(a, -1); if v.kind == V_MANY { for i in 0..v.offset { open_vals.push(multi[v.a + i]); } } }
     else if room.results >= 0 { for i in 0..type_lists[room.results] { if a < 0 { break; } let t = type_lists[room.results + 1 + i]; let v = expr(a, t); open_vals.push(if types[t].flat { convert(v, t, a) } else { hold(v, nodes[a].next) }); a = nodes[a].next; } }
     else if a >= 0 { expr(a, -1); }
@@ -195,8 +194,8 @@ recursive fn check_exits(first_id: i64, node: i64) {
         open_vals.resize(from); close_label(next);
     } }
     for name in far_names {
-        var at = frame; loop { if is_named(frames[at].f, name) && fns[frames[at].f].closure < 0 { break; } if at == 0 { at = -1; break; } at = frames[at].parent; } if at < 0 || dead { continue; }
-        let r = far_room(name); if r < 0 { continue; } let next = open_label(O_BLOCK); jump_if(next, binary(L_EQ, which, const64(-1 - r)), false); set_leaving(const64(0), frame_op);
+        var at = frames.len as i32 - 1; while at >= 0 && !(is_named(frames[at].f, name) && fns[frames[at].f].closure < 0) { at--; } if at < 0 || dead { continue; }
+        let r = far_room(name, if fns[frames[at].f].generics >= 0 { frames[at].results } else { -2 }); if r < 0 { continue; } let next = open_label(O_BLOCK); jump_if(next, binary(L_EQ, which, const64(-1 - r)), false); set_leaving(const64(0), frame_op);
         let e = far_rooms[r]; let count: i64 = if e.results >= 0 { type_lists[e.results] } else { 0 }; let from = open_vals.len; var offset = 0;
         for i in 0..count { let t = type_lists[e.results + 1 + i]; open_vals.push(settle(memory(t, const64(e.address), offset, ALIAS_ANY))); offset += types[t].size + 15 & -16; }
         if count > 1 { deliver(at, Val { kind: V_MANY, a: from as i32, offset: count }, node, false); }

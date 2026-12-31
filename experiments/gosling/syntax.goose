@@ -125,6 +125,7 @@ struct Global {
     resolved: i32 = -1, address: i64 = 0,    // once resolved
     constant: i32 = -1, user: i32 = -1,      // user: the function that was last seen to use it
     pool: u8 = 0,                            // 1: `reusable`, 2: `reusable[]`
+    acts: bool = false,                      // its first value calls something
     fixed: bool = false,                     // the module's memory holds its only value from the start
 }
 var threaded: bool = false;                  // whether the program can start threads
@@ -196,6 +197,7 @@ fn close_angle() {
     expect(T_GT, "expected >");
 }
 
+var before_in: bool = false;           // the type of a loop's variable: `in` isn't a part of it
 recursive fn parse_type() -> i64 {
     var flags: u16 = 0;
     if is_word(W_LINEAR) { next_token(); }
@@ -204,7 +206,7 @@ recursive fn parse_type() -> i64 {
     if accept(T_LPAREN) { id = parse_type(); expect(T_RPAREN, "expected )"); }
     else if tok.kind >= K_BOOL && tok.kind <= K_F64 {
         id = add(N_TPRIM); nodes[id].op = tok.kind; next_token();
-        if is(K_IN) || is_word(W_UPTO) { next_token(); parse_path(); while accept(T_DOT) { expect_name(); } }
+        if is(K_IN) && !before_in || is_word(W_UPTO) { next_token(); parse_path(); while accept(T_DOT) { expect_name(); } }
     } else if accept(K_FN) {
         id = add(N_TFN);
         if accept(T_LPAREN) { while !is(T_RPAREN) && !is(T_EOF) { parse_type(); if !accept(T_COMMA) { break; } } expect(T_RPAREN, "expected )"); }
@@ -513,9 +515,9 @@ recursive fn parse_control() -> i64 {
         if kind == K_FOR {
             if accept(T_AND) { nodes[id].flags = F_REF; }
             let name = expect_name(); nodes[id].name = name;
-            if accept(T_COLON) { let written = parse_type(); nodes[id].d = written as i32; }
+            before_in = true; if accept(T_COLON) { let written = parse_type(); nodes[id].d = written as i32; }
             nodes[id].op = 0;
-            var second: i32 = -1; if accept(T_COMMA) { second = expect_name(); if accept(T_COLON) { parse_type(); } }
+            var second: i32 = -1; if accept(T_COMMA) { second = expect_name(); if accept(T_COLON) { parse_type(); } } before_in = false;
             expect(K_IN, "expected in");
             let from = parse_inner(true); nodes[id].a = from;
             if accept(T_DOTDOT) { let to = parse_inner(true); nodes[id].c = to; }
@@ -531,7 +533,7 @@ recursive fn parse_control() -> i64 {
         nodes[id].kind = N_RETURN; var first: i32 = -1; var last: i32 = -1; if !is(T_SEMI) { returns_value = true; }
         while !is(T_SEMI) && !is(T_RCURLY) && !is(T_EOF) && !(is_word(W_FROM) && from_target()) { link(first, last, parse_inner(no_record)); if !accept(T_COMMA) { break; } }
         nodes[id].b = first;
-        if is_word(W_FROM) { returns_from = true; next_token(); let target = parse_path(); nodes[id].name = target; var inside = false; for f in open_names { if f == target { inside = true; } } if !inside { far_names.push(target); } }
+        if is_word(W_FROM) { returns_from = true; next_token(); let target = parse_path(); nodes[id].name = target; var inside = false; for f in open_names { if f == target { inside = true; } } if !inside { leaves_far(target); } }
         return id;
     } else if kind == K_BREAK {
         nodes[id].kind = N_BREAK;
@@ -711,6 +713,7 @@ recursive fn mentions(type_node: i64, name: i32) -> bool {
 // Functions that others return from, which are not inside of them, and the
 // functions around the text that is read.
 var far_names: i32[>..] = [];
+fn leaves_far(name: i32) { for n in far_names { if n == name { return; } } far_names.push(name); }
 var open_names: i32[>..] = [];
 recursive fn parse_function(outer: i32) -> i64 {
     var flags = outer; let line = tok.line; var symbol: i32 = -1;
@@ -757,7 +760,7 @@ recursive fn parse_function(outer: i32) -> i64 {
         f.body_at = tok.start as i32; f.body_line = tok.line;
         if !is(T_LCURLY) { syntax_error("expected {"); }
         else {
-            let m = mark(); skip_body(); f.body_len = (tok.start - m.token.start) as i32;
+            let m = mark(); skip_body(); for at in leaves_to { let to = word_at(at); if to >= 0 && to != name { leaves_far(to); } } f.body_len = (tok.start - m.token.start) as i32;
             if outer == 0 || (flags & (FN_INLINE | FN_GENERIC)) != 0 || f.body_len < EXPAND_BELOW || body_leaves || body_returns && results < 0 {
                 rewind(m); open_names.push(name); f.body = parse_block() as i32; open_names.pop(); f.flags |= FN_PARSED;
             } else { next_token(); }
@@ -841,7 +844,7 @@ fn parse_file(id: i64) {
             var g = Global { kind: if mutable { G_VAR } else { G_CONST }, name: qualify(space, name), space: space, line: line, at: at };
             space = within;
             if accept(T_COLON) { let written = parse_type(); g.type_node = written as i32; }
-            if accept(T_ASSIGN) { g.value = parse_inner(false); }
+            if accept(T_ASSIGN) { let from = events.len; g.value = parse_inner(false); for e in events[from..] { if e.callee >= 0 || e.callee == E_CALL { g.acts = true; } } }
             g.pool = pool; expect(T_SEMI, "expected ;"); declare(g);
         } else { parse_function(outer); }
     }
