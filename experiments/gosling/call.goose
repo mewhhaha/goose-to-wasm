@@ -105,6 +105,8 @@ fn choose_function(list: i32, first: i64, written: i64) -> i32 {
 fn choose_with(list: i32, first: i64, written: i64, block_given: i64) -> i32 { block_wanted = block_given; let x = choose_function(list, first, written); block_wanted = -1; return x; }
 fn count_list(first: i64) -> i64 { var n = 0; var a = first; while a >= 0 { n++; a = nodes[a].next; } return n; }
 fn param_node(f: i64, i: i64) -> i64 { var p: i64 = fns[f].params; var k = i; while k > 0 && p >= 0 { p = nodes[p].next; k--; } return p; }
+fn lambda_param(lambda: i64, i: i64) -> i64 { if (nodes[lambda].flags & F_VAR) == 0 { return -1; } var p: i64 = nodes[lambda].b; var k = i; while k > 0 && p >= 0 { p = nodes[p].next; k--; } return p; }
+fn is_reference(p: i64) -> bool { return nodes[p].a >= 0 && nodes[nodes[p].a].kind == N_TREF; }
 // Whether an argument here has to stay a place.
 fn refers(list: i32, i: i64) -> bool {
     var f = list;
@@ -157,20 +159,21 @@ recursive fn call(node: i64, want: i32, into: Val) -> Val {
     if built && (name == W_PRINT || name == W_STR || name == W_FORMAT) && n.b >= 0 && !quiet(if method { n.b as i64 } else { nodes[n.b].next as i64 }) { let r = write_in_turn(name, first, n.b, node, into); open_vals.resize(first); here_line = outer_line; return r; }
     if list >= 0 && !built { if written >= 0 { expect_block(list, written); } if n.c >= 0 { expect_block(list, -1); } }
     // With one candidate, the arguments know their types.
-    let only: i64 = if list >= 0 && fns[list].next < 0 && !built { list } else { -1 };
+    let only: i64 = if list >= 0 && fns[list].next < 0 && !built && (name != W_FORMAT || count_list(n.b) + (if method { 1 } else { 0 }) == fns[list].param_count) { list } else { -1 };
     let known_types: i32 = if only >= 0 && fns[only].generics < 0 { instance_for(only, first, -1) } else { -1 };
     var a: i64 = n.b;
     while a >= 0 {
         let i = open_vals.len - first;
         let t: i32 = if known_types >= 0 && i < fns[only].param_count { type_lists[instances[known_types].params + 1 + i] } else { -1 };
-        let hint: i32 = if t >= 0 { referred(t) } else if built && name == W_RESIZE && i == 2 { types[referred(open_vals[first].type_id)].a }
+        let own: i64 = if v >= 0 && vars[v].val.kind == V_LAMBDA { lambda_param(vars[v].val.a, i) } else { -1 }; let kept = own >= 0 && is_reference(own);
+        let hint: i32 = if t >= 0 { referred(t) } else if own >= 0 && nodes[own].a >= 0 { referred(type_of(nodes[own].a)) } else if built && name == W_RESIZE && i == 2 { types[referred(open_vals[first].type_id)].a }
             else if nodes[a].kind == N_ARRAY && i > 0 && built && name == W_APPEND { let array = referred(open_vals[first].type_id); if is_array(array) { slice_of(types[array].a) } else { -1 } }
             else if (nodes[a].kind == N_ARRAY || nodes[a].kind == N_RECORD) && list >= 0 { array_hint(list, first, i) } else { -1 };
         var x = first_of(expr(a, hint));
         if t >= 0 && types[t].class == C_REF && types[types[t].a].flat && types[x.type_id].class != C_REF && nodes[a].kind >= N_IF && nodes[a].kind <= N_MATCH { node_error(a, "a reference to what a block gives is not supported"); }
         if t >= 0 { x = argument(x, t, only, i, a); }
-        else if !built && !refers(list, i) && x.kind != V_LAMBDA { x = settle(x); }
-        a = nodes[a].next; if t >= 0 && !types[t].flat && types[t].class != C_REF && !is_new(x, room) { x = hold(x, a); } if t < 0 && (built && name != W_MOVE_FROM || !refers(list, i)) { x = hold(x, a); }
+        else if !built && !kept && !refers(list, i) && x.kind != V_LAMBDA { x = settle(x); }
+        a = nodes[a].next; if t >= 0 && !types[t].flat && types[t].class != C_REF && !is_new(x, room) { x = hold(x, a); } if t < 0 && !kept && (built && name != W_MOVE_FROM || !refers(list, i)) { x = hold(x, a); }
         open_vals.push(x);
     }
     // Without a parameter that calls it, a block is the last argument.
@@ -427,7 +430,12 @@ recursive fn run_block(v: Val, first: i64, want: i32, node: i64) -> Val {
     leave_scope(mark); frame = outer; here = outer_here; running.pop(); return r;
 }
 fn block_param(name: i32, start: Val, p: i64, node: i64) {
-    var v = start; if p >= 0 && nodes[p].a >= 0 { v = convert(v, type_of(nodes[p].a), node); }
+    var v = start;
+    if p >= 0 && is_reference(p) && (nodes[nodes[p].a].flags & F_OPTIONAL) == 0 {
+        // The parameter is the place itself.
+        let d = deref(v, node); if (d.kind == V_SLOTS || d.kind == V_MEMORY) && d.type_id == referred(type_of(nodes[p].a)) { declare_var(name, d, true); return; }
+    }
+    if p >= 0 && nodes[p].a >= 0 { v = convert(v, type_of(nodes[p].a), node); }
     v.flex = false; if v.kind == V_VALUE || v.kind == V_LEAVES { declare(name, v, p >= 0 && (nodes[p].flags & F_VAR) != 0, node); } else { declare_var(name, v, false); }
 }
 
@@ -811,7 +819,7 @@ fn lower_function(x: i32) {
     }
     leave_scope(mark); forget_names(log); ir_end();
     // Nothing else refers to the text of this function.
-    if own && fns.len == functions { nodes.resize(first_node); events.resize(first_events); fns[f].body = -1; }
+    if own && fns.len == functions { nodes.resize(first_node); drop_locals(first_node); events.resize(first_events); fns[f].body = -1; }
 }
 // What runs before main: first values of globals. Asking for one can bring
 // more of them.

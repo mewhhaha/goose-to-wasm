@@ -355,7 +355,7 @@ recursive fn convert(given: Val, to: i32, node: i64) -> Val {
         return value_of(to, convert_number(leaf(d, 0), d.type_id, to));
     }
     if target.flat && is_variant_of(d.type_id, to) { return value_of(to, const32(types[d.type_id].count - 1)); }
-    if is_array(to) || is_variant_of(d.type_id, to) { let place = room_for(to); fill(place, d, node, true); return place; }
+    if is_array(to) && !target.flat || is_variant_of(d.type_id, to) { let place = room_for(to); fill(place, d, node, true); return place; }
     mismatch(node, v.type_id, to); return Val { kind: V_VALUE, type_id: to, a: const_of(machine(to), 0) };
 }
 
@@ -554,6 +554,7 @@ fn is_steady(v: Val) -> bool {
     return false;
 }
 fn copy_of(v: Val, node: i64) -> Val { let place = room_for(v.type_id); fill(place, v, node, true); return place; }
+var looking = 0;
 recursive fn needs_memory(e: Event) -> bool {
     if e.callee == E_ADDRESS { return true; }
     if e.callee < 0 || e.position > 30 && e.position < FIELD_AT { return false; }
@@ -563,6 +564,12 @@ recursive fn needs_memory(e: Event) -> bool {
         while f >= 0 { if nodes[f].name + FIELD_NAMED == e.position || i == e.position { return nodes[f].b >= 0 && nodes[nodes[f].b].kind == N_TREF; } f = nodes[f].next; i++; }
         return false;
     }
+    // Functions inside this one, whose reference parameters are places.
+    for l in inner_functions { if l.name == e.callee && looking < 4 {
+        let p = lambda_param(l.lambda, e.position as i64); if p < 0 || !is_reference(p) { continue; }
+        if (nodes[nodes[p].a].flags & F_OPTIONAL) != 0 { return true; } let range = nodes[l.lambda].value;
+        for i in range >> 32..range & 0xffffffff { let v = events[i]; looking++; let found = v.name == nodes[p].name && needs_memory(v); looking--; if found { return true; } }
+    } }
     var f = find_functions(e.callee);
     while f >= 0 { if (memory_params(f) >> e.position & 1) != 0 { return true; } f = fns[f].next; }
     return false;
@@ -597,6 +604,6 @@ recursive fn forget_changed(range: i64) {
         let v = find_var(e.name); if v < 0 { continue; }
         let held = vars[v].val;
         if held.kind == V_SLOTS { for k in 0..leaf_count(held.type_id) { if slots[held.a + k].now >= 0 { forget_slot(held.a + k); } } }
-        if held.kind == V_LAMBDA { let outer = frame; frame = held.offset as i32; forget_changed(nodes[held.a].value); frame = outer; }
+        if held.kind == V_LAMBDA && looking < 6 { looking++; let outer = frame; frame = held.offset as i32; forget_changed(nodes[held.a].value); frame = outer; looking--; }
     }
 }

@@ -450,7 +450,7 @@ recursive fn const_bind(node: i64, i: i64) {
 // Makes the value of an expression right in its place.
 recursive fn construct(place: Val, node: i64, fresh: bool) {
     let t = types[place.type_id]; let n = nodes[node];
-    if t.flat && n.kind != N_ARRAY { fill(place, expr(node, place.type_id), node, fresh); return; }
+    if t.flat && n.kind != N_ARRAY && !(n.kind == N_RECORD && (n.flags & F_CONST) != 0) { fill(place, expr(node, place.type_id), node, fresh); return; }
     if n.kind == N_RECORD {
         let rt = record_type(node, place.type_id);
         if rt == place.type_id || is_variant_of(place.type_id, rt) {
@@ -499,6 +499,7 @@ recursive fn construct_array(place: Val, node: i64, fresh: bool) {
         fill_elements(w, const64(0), count, n.b, node); if t.class != C_FIXED { set_length(empty, count); } return;
     }
     var e: i64 = n.b; var i = 0; if e < 0 && fresh && t.class == C_GROW { return; }
+    if !fresh && t.class != C_FIXED && !quiet(e) { set_length(empty, const64(0)); }
     while e >= 0 { construct(element(w, const64(i)), e, true); i++; e = nodes[e].next; }
     if t.class == C_FIXED { if i != t.count { node_error(node, "a different number of elements"); } } else { set_length(empty, const64(i)); }
 }
@@ -753,6 +754,7 @@ recursive fn assign(node: i64) {
         if nodes[to].kind == N_NAME || nodes[n.b].kind <= N_NAME {
             let place = deref_target(place_of(to), n.b, node);
             if types[place.type_id].flat { fill(place, expr(n.b, place.type_id), node, false); }
+            else if nodes[n.b].kind == N_ARRAY && !types[place.type_id].owner { assign_array(place, n.b); }
             else if nodes[n.b].kind == N_ARRAY || nodes[n.b].kind == N_RECORD && types[place.type_id].owner { construct(place, n.b, false); }
             else { let v = expr(n.b, place.type_id); fill(place, v, node, false); }
             return;
@@ -767,6 +769,16 @@ recursive fn assign(node: i64) {
     if n.op == T_SHL || n.op == T_SHR { x = convert_number(x, v.type_id, if machine(t) == W64 { TY_I64 } else { TY_I32 }); }
     else { if !v.flex && v.type_id != t && common_type(v.type_id, t) != t { mismatch(node, v.type_id, t); } x = convert_number(x, v.type_id, t); }
     fill(place, value_of(t, arithmetic(n.op, t, old, x, node)), node, false);
+}
+// Every element can still read what the array held before.
+recursive fn assign_array(place: Val, node: i64) {
+    let t = types[place.type_id]; let n = nodes[node]; let count = count_list(n.b);
+    if n.c >= 0 || count < 2 || t.class != C_FIXED && t.class != C_LIMITED { construct(place, node, false); return; }
+    if !types[t.a].flat || count > 16 || count != t.count || t.class != C_FIXED { fill(place, expr(node, place.type_id), node, false); return; }
+    let first = open_vals.len; var e: i64 = n.b; let w = view_of(place, node);
+    while e >= 0 { let v = hold(convert(expr(e, t.a), t.a, e), nodes[e].next); open_vals.push(settle(v)); e = nodes[e].next; }
+    for i in 0..count { fill(element(w, const64(i)), open_vals[first + i], node, false); }
+    open_vals.resize(first);
 }
 // A reference variable is assigned through, except where it is optional and
 // gets another reference.
@@ -812,7 +824,7 @@ recursive fn for_loop(node: i64) {
             if first.flex { type_id = last.type_id; } else if !last.flex { type_id = common_type(first.type_id, last.type_id); }
             to = convert_number(leaf(last, 0), last.type_id, type_id); from = convert_number(leaf(a, 0), a.type_id, type_id);
         } else { to = leaf(a, 0); from = const_of(machine(type_id), 0); }
-    } else if types[first.type_id].flat { array = settle(first); }
+    }
     let slot = new_slot(type_id); set_slot(slot, from); let from_zero = not_negative(from, 2);
     loops.push(Loop { frame: frame, out: open_label(O_BLOCK), again: -1, join: Join {}, want: -1, defers: defers.len, early: false });
     let at = loops.len - 1;

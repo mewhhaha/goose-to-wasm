@@ -167,7 +167,11 @@ fn qualify(outer: i64, name: i64) -> i32 {
 }
 struct Reading { at: i64, line: i32, token: Token, nodes: i64, events: i64 }
 fn mark() -> Reading { return Reading { at: lex_at, line: lex_line, token: tok, nodes: nodes.len, events: events.len }; }
-fn rewind(m: Reading) { lex_at = m.at; lex_line = m.line; tok = m.token; nodes.resize(m.nodes); events.resize(m.events); }
+fn rewind(m: Reading) { lex_at = m.at; lex_line = m.line; tok = m.token; nodes.resize(m.nodes); events.resize(m.events); drop_locals(m.nodes); }
+// The functions inside the function that is being read.
+struct Local { name: i32, lambda: i32 }
+var inner_functions: Local[>..] = [];
+fn drop_locals(from: i64) { while inner_functions.len > 0 && inner_functions[inner_functions.len - 1].lambda >= from { inner_functions.pop(); } }
 
 // `namespace short = long;` holds in one file.
 struct SpaceAlias { source: i32, name: i32, target: i32 }
@@ -595,7 +599,7 @@ recursive fn parse_statement() -> i64 {
         // A block that its own `return` leaves.
         nodes[lambda].a = fns[f].body; nodes[lambda].b = fns[f].params; nodes[lambda].c = fns[f].results; nodes[lambda].op = 1; nodes[lambda].flags = F_VAR;
         nodes[lambda].value = (fns[f].first_event as i64) << 32 | fns[f].last_event;
-        nodes[id].a = lambda as i32; nodes[id].name = fns[f].name; return id;
+        nodes[id].a = lambda as i32; nodes[id].name = fns[f].name; inner_functions.push(Local { fns[f].name, lambda as i32 }); return id;
     }
     at_statement = true; ended = false;
     let left = parse_expression(0);
@@ -669,7 +673,7 @@ recursive fn parse_variable() -> i64 {
     else if accept(T_ASSIGN) {
         var first: i32 = -1; var last: i32 = -1;
         loop { link(first, last, parse_inner(false)); if !accept(T_COMMA) { break; } }
-        nodes[id].a = first;
+        nodes[id].a = first; if first >= 0 && nodes[first].kind == N_LAMBDA { inner_functions.push(Local { name, first }); }
     }
     nodes[id].flags = flags;
     // A written reference type can take the address of what it is given.
