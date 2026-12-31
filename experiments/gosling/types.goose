@@ -320,7 +320,7 @@ recursive fn lay_out_enum(t: i32, first: i64) {
         open_variants.push(one); count++; v = nodes[v].next;
     }
     types[t].fields = variants.len as i32; types[t].field_count = count; variants.append(open_variants[from..]); open_variants.resize(from);
-    types[t].owner = owner; types[t].links = links; if owner { types[t].plain_default = false; }
+    types[t].owner = owner; types[t].links = links; if owner || count > 0 && variants[types[t].fields].payload >= 0 && !types[variants[types[t].fields].payload].plain_default { types[t].plain_default = false; }
     types[t].size = size; types[t].flat = plain; types[t].leaves = leaves.len as i32; types[t].leaf_count = 0;
     if plain { leaves.push(Leaf { kind, 0, alias_count }); types[t].leaf_count = 1; alias_count++; }
 }

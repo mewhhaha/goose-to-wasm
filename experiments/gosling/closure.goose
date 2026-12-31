@@ -12,14 +12,21 @@ let CLOSURE_CODE: i32 = -10;       // in the types that a function is made for: 
 let FUNCTION_CODE: i32 = -10000000;    // or a function of the program
 
 struct Captured { name: i32, mutable: bool, val: Val }
-struct Closure { lambda: i32, maker: i32, f: i32, first: i32, last: i32, params: i32, results: i32, exits: i32 = 0, exits_end: i32 = 0, flag: i64 = -1 }
+struct Closure { lambda: i32, maker: i32, f: i32, first: i32, last: i32, params: i32, results: i32, exits: i32 = 0, exits_end: i32 = 0, leaves: bool = true }
 // Where a `return` in its text leads: to a function that is made together with
 // the one that it was written in, or through the closure that made this one.
 struct Exit { name: i32, closure: i32, outer: i32, behind: i64, frame: i32, results: i32, offset: i64, inner: i64 = -1 }
 struct ExitRoom { frame: i32, offset: i64 }
 var exits: Exit[>..] = [];
 var exit_rooms: ExitRoom[>..] = [];    // of the function that is made
-var flag_at: i64 = -1;             // in its frame: which exit was taken
+// While a return leaves functions on its way: which exit it takes and the frame
+// of the function that returns. Every call that can end like that is followed by
+// a look at it.
+var leaving_at: i64 = 0;
+fn leaving(offset: i64) -> i32 { return load(const64(leaving_at), offset, TY_I64, ALIAS_ANY); }
+fn set_leaving(exit: i32, base: i32) {
+    if leaving_at == 0 { leaving_at = static_room(16); } store(const64(leaving_at), 0, TY_I64, ALIAS_ANY, exit); store(const64(leaving_at), 8, TY_I64, ALIAS_ANY, base);
+}
 var maker_env: i32 = -1;
 struct Spill { kind: u8, a: i32, offset: i64, type_id: i32, back: bool, fresh: bool }
 struct Making { lambda: i32, frame: i64, id: i32 }
@@ -88,8 +95,9 @@ recursive fn closure_of(v: Val, node: i64) -> Val {
         captured.resize(first); exits.resize(first_exit); closures.pop(); for m, j in makings { if m.id == id as i32 { makings[j].id = same as i32; } }
         return Val { kind: V_CLOSURE, a: frame_op, alias: same as i32 };
     }
-    closures[id].exits = first_exit as i32; closures[id].exits_end = exits.len as i32; if exits.len > first_exit { closures[id].flag = flag_at; }
+    closures[id].exits = first_exit as i32; closures[id].exits_end = exits.len as i32;
     closures[id].first = first as i32; closures[id].last = captured.len as i32; closures[id].params = params; closures[id].results = results;
+    var leaves = exits.len > first_exit; for c in captured[first..] { if c.val.kind == V_CLOSURE && c.val.alias >= 0 && closures[c.val.alias].leaves { leaves = true; } } closures[id].leaves = leaves;
     return Val { kind: V_CLOSURE, a: frame_op, alias: id as i32 };
 }
 fn same_names(a: i64, b: i64, count: i64) -> bool {
@@ -115,7 +123,7 @@ fn find_exits(v: Val, id: i64) {
             one.behind = spill(value_of(TY_I64, maker_env), false);
         } else if n.name >= 0 && !is_named(frames[at].f, n.name) { continue; }
         else { one.offset = exit_room(at); }
-        if flag_at < 0 { flag_at = frame_room(8); frame_stays(); } exits.push(one);
+        exits.push(one);
     }
 }
 fn room_of(results: i32) -> i64 { var size = 0; if results >= 0 { for i in 0..type_lists[results] { size += types[type_lists[results + 1 + i]].size + 15 & -16; } } return size; }
@@ -136,12 +144,29 @@ recursive fn take_exit(k: i64, first: i64, node: i64) {
     else { var a = first; var i = 0; while a >= 0 && i < count { let t = type_lists[e.results + 1 + i]; let v = expr(a, t); open_vals.push(if types[t].flat { convert(v, t, a) } else { hold(v, nodes[a].next) }); a = nodes[a].next; i++; } }
     if dead { open_vals.resize(from); return; }
     var at = k; var base = maker_env;
-    loop {
-        let one = exits[at]; store(base, closures[one.closure].flag, TY_I64, ALIAS_ANY, const64(if one.outer < 0 { at + 1 } else { -1 }));
-        if one.outer < 0 { break; } base = load(base, one.behind, TY_I64, ALIAS_ANY); at = one.outer as i64;
-    }
+    while exits[at].outer >= 0 { base = load(base, exits[at].behind, TY_I64, ALIAS_ANY); at = exits[at].outer as i64; }
+    set_leaving(const64(at + 1), base);
     var offset = e.offset; for i in 0..min(count, open_vals.len - from) { let t = type_lists[e.results + 1 + i]; let place = memory(t, base, offset, ALIAS_ANY); if types[t].owner { open_arrays(place); } fill(place, open_vals[from + i], node, true); offset += types[t].size + 15 & -16; }
     open_vals.resize(from); run_defers(0); return_nothing();
+}
+// `return` from a function that only called this one: its results wait in a
+// place of their own, and every call looks whether somebody left.
+struct FarRoom { name: i32, results: i32, address: i64 }
+var far_rooms: FarRoom[>..] = [];
+fn far_room(name: i32) -> i64 {
+    let f = find_functions(name); if f < 0 { return -1; } for r, i in far_rooms { if r.name == fns[f].name { return i; } }
+    let at = enter_text(fns[f].space); let results = if fns[f].results < 0 { -1 } else { types_in(fns[f].results) }; leave_type(at);
+    let one = FarRoom { fns[f].name, results, static_room(room_of(results)) }; far_rooms.push(one); var offset = 0;
+    if results >= 0 { for i in 0..type_lists[results] { let t = type_lists[results + 1 + i]; open_static(memory(t, const64(one.address), offset, ALIAS_ANY), false); offset += types[t].size + 15 & -16; } }
+    return far_rooms.len - 1;
+}
+recursive fn return_far(name: i32, first: i64, node: i64) {
+    let r = far_room(name); if r < 0 { node_error(node, "unknown function", name); return; } let room = far_rooms[r]; var a = first; var offset = 0; let from = open_vals.len;
+    if a >= 0 && nodes[a].next < 0 && room.results >= 0 && type_lists[room.results] > 1 { let v = expr(a, -1); if v.kind == V_MANY { for i in 0..v.offset { open_vals.push(multi[v.a + i]); } } }
+    else if room.results >= 0 { for i in 0..type_lists[room.results] { if a < 0 { break; } let t = type_lists[room.results + 1 + i]; let v = expr(a, t); open_vals.push(if types[t].flat { convert(v, t, a) } else { hold(v, nodes[a].next) }); a = nodes[a].next; } }
+    else if a >= 0 { expr(a, -1); }
+    for i in 0..open_vals.len - from { let t = type_lists[room.results + 1 + i]; if dead { break; } fill(memory(t, const64(room.address), offset, ALIAS_ANY), open_vals[from + i], node, true); offset += types[t].size + 15 & -16; }
+    open_vals.resize(from); if dead { return; } set_leaving(const64(-1 - r), frame_op); run_defers(0); return_nothing();
 }
 // Goes back when somebody else returns: the values of this function don't matter.
 fn return_nothing() {
@@ -153,13 +178,12 @@ fn return_nothing() {
 recursive fn check_exits(first_id: i64, node: i64) {
     var own = false;
     for i in first_id..env_ids.len {
-        let c = closures[env_ids[i]]; if c.flag < 0 || dead { continue; } if envs[i] == frame_op { own = true; continue; }
-        let past = open_label(O_BLOCK); jump_if(past, unary(L_EQZ, load(envs[i], c.flag, TY_I64, ALIAS_ANY)), true); run_defers(0); return_nothing(); close_label(past);
+        if closures[env_ids[i]].leaves { own = true; }
     }
-    if !own || dead { return; }
-    let which = load(frame_op, flag_at, TY_I64, ALIAS_ANY); let past = open_label(O_BLOCK); jump_if(past, unary(L_EQZ, which), true);
+    if !own && far_names.len == 0 || dead { return; }
+    if leaving_at == 0 { leaving_at = static_room(16); } let which = leaving(0); let past = open_label(O_BLOCK); jump_if(past, unary(L_EQZ, which), true);
     for m in makings { for k in closures[m.id].exits as i64..closures[m.id].exits_end {
-        let e = exits[k]; if e.outer >= 0 || dead { continue; } let next = open_label(O_BLOCK); jump_if(next, binary(L_EQ, which, const64(k + 1)), false);
+        let e = exits[k]; if e.outer >= 0 || dead { continue; } let next = open_label(O_BLOCK); jump_if(next, binary(I_AND, binary(L_EQ, which, const64(k + 1)), binary(L_EQ, leaving(8), frame_op)), false); set_leaving(const64(0), frame_op);
         let count: i64 = if e.results >= 0 { type_lists[e.results] } else { 0 }; let from = open_vals.len; var offset = e.offset;
         for i in 0..count { let t = type_lists[e.results + 1 + i]; open_vals.push(settle(memory(t, frame_op, offset, ALIAS_ANY))); offset += types[t].size + 15 & -16; }
         if e.inner >= 0 {
@@ -170,6 +194,16 @@ recursive fn check_exits(first_id: i64, node: i64) {
         else { deliver(e.frame, if count == 1 { open_vals[from] } else { Val {} }, node, false); }
         open_vals.resize(from); close_label(next);
     } }
+    for name in far_names {
+        var at = frame; loop { if is_named(frames[at].f, name) && fns[frames[at].f].closure < 0 { break; } if at == 0 { at = -1; break; } at = frames[at].parent; } if at < 0 || dead { continue; }
+        let r = far_room(name); if r < 0 { continue; } let next = open_label(O_BLOCK); jump_if(next, binary(L_EQ, which, const64(-1 - r)), false); set_leaving(const64(0), frame_op);
+        let e = far_rooms[r]; let count: i64 = if e.results >= 0 { type_lists[e.results] } else { 0 }; let from = open_vals.len; var offset = 0;
+        for i in 0..count { let t = type_lists[e.results + 1 + i]; open_vals.push(settle(memory(t, const64(e.address), offset, ALIAS_ANY))); offset += types[t].size + 15 & -16; }
+        if count > 1 { deliver(at, Val { kind: V_MANY, a: from as i32, offset: count }, node, false); }
+        else if count == 1 && frames[at].target.kind != V_NONE { fill(frames[at].target, open_vals[from], node, true); deliver(at, Val {}, node, false); }
+        else { deliver(at, if count == 1 { open_vals[from] } else { Val {} }, node, false); }
+        open_vals.resize(from); close_label(next);
+    }
     if !dead { run_defers(0); return_nothing(); } close_label(past);
 }
 // The names of a closure, in its own function.

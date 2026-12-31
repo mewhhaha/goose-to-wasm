@@ -531,7 +531,7 @@ recursive fn parse_control() -> i64 {
         nodes[id].kind = N_RETURN; var first: i32 = -1; var last: i32 = -1; if !is(T_SEMI) { returns_value = true; }
         while !is(T_SEMI) && !is(T_RCURLY) && !is(T_EOF) && !(is_word(W_FROM) && from_target()) { link(first, last, parse_inner(no_record)); if !accept(T_COMMA) { break; } }
         nodes[id].b = first;
-        if is_word(W_FROM) { returns_from = true; next_token(); let target = parse_path(); nodes[id].name = target; }
+        if is_word(W_FROM) { returns_from = true; next_token(); let target = parse_path(); nodes[id].name = target; var inside = false; for f in open_names { if f == target { inside = true; } } if !inside { far_names.push(target); } }
         return id;
     } else if kind == K_BREAK {
         nodes[id].kind = N_BREAK;
@@ -708,6 +708,10 @@ recursive fn mentions(type_node: i64, name: i32) -> bool {
     let n = nodes[type_node]; if n.kind == N_TNAME && n.name == name || n.a >= 0 && mentions(n.a, name) { return true; }
     if n.kind == N_TNAME { var b: i64 = n.b; while b >= 0 { if mentions(b, name) { return true; } b = nodes[b].next; } } return false;
 }
+// Functions that others return from, which are not inside of them, and the
+// functions around the text that is read.
+var far_names: i32[>..] = [];
+var open_names: i32[>..] = [];
 recursive fn parse_function(outer: i32) -> i64 {
     var flags = outer; let line = tok.line; var symbol: i32 = -1;
     loop {
@@ -755,7 +759,7 @@ recursive fn parse_function(outer: i32) -> i64 {
         else {
             let m = mark(); skip_body(); f.body_len = (tok.start - m.token.start) as i32;
             if outer == 0 || (flags & (FN_INLINE | FN_GENERIC)) != 0 || f.body_len < EXPAND_BELOW || body_leaves || body_returns && results < 0 {
-                rewind(m); f.body = parse_block() as i32; f.flags |= FN_PARSED;
+                rewind(m); open_names.push(name); f.body = parse_block() as i32; open_names.pop(); f.flags |= FN_PARSED;
             } else { next_token(); }
         }
     }

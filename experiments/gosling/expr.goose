@@ -57,10 +57,7 @@ recursive fn global_value(g: i64, node: i64) -> Val {
         let at = enter_text(globals[g].space);
         let t = if globals[g].type_node >= 0 { type_of(globals[g].type_node) } else { literal_type(globals[g].value) };
         leave_type(at); globals[g].resolved = t; globals[g].address = static_room(types[t].size); started.push(g as i32);
-        // Its growable arrays have their place before any function runs.
-        let was = in_start; let now = filling; let deep = depth; in_start = true; filling = true; detached = true; depth = 0;
-        open_arrays(memory(t, const64(globals[g].address), 0, ALIAS_ELEMENT + plain_class(t))); if globals[g].pool > 0 { new_stack(); }
-        in_start = was; filling = now; depth = deep; detached = false;
+        open_static(memory(t, const64(globals[g].address), 0, ALIAS_ELEMENT + plain_class(t)), globals[g].pool > 0);
     }
     if in_start { start_global(g); } if threaded && globals[g].user != maker { globals[g].user = maker; note_reach(g as i32); }
     let t = globals[g].resolved;
@@ -68,11 +65,11 @@ recursive fn global_value(g: i64, node: i64) -> Val {
 }
 // Gives a global its first value, before anything reads it.
 recursive fn start_global(g: i64) {
-    if globals[g].root || globals[g].value < 0 { return; }
+    if globals[g].root || globals[g].value < 0 && types[globals[g].resolved].plain_default { return; }
     globals[g].root = true;
     let outer = here; let outer_frame = frame; here = globals[g].space; let now = filling; filling = frames.len == 1; frame = 0;
     let t = globals[g].resolved; let from = ops.len;
-    construct(memory(t, const64(globals[g].address), 0, ALIAS_REFERENCE + plain_class(t)), globals[g].value, false);
+    let place = memory(t, const64(globals[g].address), 0, ALIAS_REFERENCE + plain_class(t)); if globals[g].value < 0 { fill_default(place, 0); } else { construct(place, globals[g].value, false); }
     if threaded && globals[g].kind == G_CONST { globals[g].fixed = true; for i in from..ops.len { if is_effect(ops[i].code) { globals[g].fixed = false; } } }
     here = outer; frame = outer_frame; filling = now;
 }
@@ -330,10 +327,10 @@ recursive fn equal_values(a: Val, b: Val, negate: bool, node: i64) -> i32 {
         } else {
             let y = tag_of(b);
             result = binary(I_EQ, x, y);
-            if !t.flat && !is_const(x) && !is_const(y) {
+            if !t.flat && !(is_const(result) && const_value(result) == 0) {
                 let slot = new_slot(TY_BOOL); set_slot(slot, result); let out = open_label(O_BLOCK); jump_if(out, result, false);
                 for i in t.fields..t.fields + t.field_count {
-                    let p = variants[i].payload; if p < 0 || dead { continue; } let next = open_label(O_BLOCK); jump_if(next, binary(I_EQ, x, const32(variants[i].tag)), false);
+                    let p = variants[i].payload; if p < 0 || dead { continue; } let here_too = binary(I_EQ, x, const32(variants[i].tag)); if is_const(here_too) && const_value(here_too) == 0 { continue; } let next = open_label(O_BLOCK); jump_if(next, here_too, false);
                     set_slot(slot, equal_values(memory(p, a.a, a.offset, a.alias), memory(p, b.a, b.offset, b.alias), false, node)); jump(out); close_label(next);
                 }
                 close_label(out); result = get_slot(slot);
@@ -953,7 +950,7 @@ recursive fn match_arms(m: Matching&, first: i64) {
                 // A name without `&` has the fields as they are now.
                 var p = memory(payload, v.a, v.offset, v.alias); let t = types[payload];
                 if (a.flags & F_REF) == 0 && t.field_count > 0 { if t.flat { p = settle(p); } else if !t.owner && !m.fresh && !is_steady(v) { p = copy_of(p, arm); } }
-                declare(a.name, p, true, arm);
+                if (a.flags & F_REF) != 0 { declare_var(a.name, p, true); } else { declare(a.name, p, true, arm); }
             }
             else { declare(a.name, Val { kind: V_LEAVES, type_id: payload, a: 0 }, true, arm); }
         }
@@ -989,7 +986,7 @@ recursive fn return_from(node: i64) {
     // `return x from f` leaves the nearest f.
     if n.name >= 0 { while at > 0 && (!is_named(frames[at].f, n.name) || !frames[at].expanded) { at = frames[at].parent; } }
     if !frames[at].expanded { let c = fns[frames[at].f].closure; if c >= 0 && (if n.name < 0 { nodes[closures[c].lambda].op == 0 } else { !is_named(frames[at].f, n.name) }) { let k = exit_of(n.name); if k >= 0 { take_exit(k, n.b, node); return; } } }
-    if n.name >= 0 && !is_named(frames[at].f, n.name) { node_error(node, "a return from a function whose calls are not expanded here is not supported"); return; }
+    if n.name >= 0 && !is_named(frames[at].f, n.name) { return_far(n.name, n.b, node); return; }
     leave_function(at, n.b, node, frames[frame].tail && at == frame);
 }
 recursive fn leave_function(at: i32, first: i64, node: i64, tail: bool) {

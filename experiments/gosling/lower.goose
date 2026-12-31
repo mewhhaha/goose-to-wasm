@@ -390,7 +390,7 @@ recursive fn fill_default(place: Val, node: i64) {
         }
         return;
     }
-    if t.class == C_ENUM && t.owner {
+    if t.class == C_ENUM && !t.plain_default {
         set_tag(place, const32(0)); let p = variants[t.fields].payload; if p >= 0 { fill_default(memory(p, place.a, place.offset, place.alias), node); } return;
     }
     if t.class == C_FIXED && types[t.a].class == C_STRUCT && !types[t.a].plain_default || t.class == C_FIXED && types[t.a].owner { for i in 0..t.count { fill_default(memory(t.a, place.a, place.offset + i * types[t.a].size, ALIAS_ELEMENT + plain_class(t.a)), node); } return; }
@@ -447,6 +447,11 @@ recursive fn open_arrays(place: Val) {
     } else if t.class == C_FIXED && t.owner {
         for i in 0..t.count { open_arrays(memory(t.a, place.a, place.offset + i * types[t.a].size, 0)); }
     }
+}
+// Growable arrays outside of all functions have their place before any runs.
+fn open_static(place: Val, side: bool) {
+    let was = in_start; let now = filling; let deep = depth; in_start = true; filling = true; detached = true; depth = 0;
+    open_arrays(place); if side { new_stack(); } in_start = was; filling = now; depth = deep; detached = false;
 }
 // Writes a value to a place. `fresh`: nothing was there before.
 recursive fn fill(place: Val, start: Val, node: i64, fresh: bool) {

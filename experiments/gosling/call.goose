@@ -344,8 +344,7 @@ recursive fn call_instance(x: i32, first: i64, node: i64, want: i32, into: Val) 
     return call_made(x, first, node, into);
 }
 recursive fn call_made(x: i32, first: i64, node: i64, into: Val) -> Val {
-    if envs.len == 0 { return call_function(x, first, node, into); }
-    var own = false; for id, i in env_ids { if envs[i] == frame_op && closures[id].flag >= 0 { own = true; } } if own { store(frame_op, flag_at, TY_I64, ALIAS_ANY, const64(0)); }
+    if envs.len == 0 && (far_names.len == 0 || (fns[instances[x].f].flags & FN_EXTERN) != 0) { return call_function(x, first, node, into); }
     let r = call_function(x, first, node, into); after_call(); check_exits(0, node); envs.clear(); env_ids.clear(); makings.clear();
     if instances[x].never && !dead { put_effect(O_UNREACHABLE); dead = true; return Val {}; } return r;
 }
@@ -867,7 +866,7 @@ fn high_product(a: i32, b: i32) -> Val {
 
 // ---- a function of the module -------------------------------------------------------------------
 
-fn begin() { ir_start(); scopes.clear(); scope = -1; written_blocks.clear(); spills.clear(); lent.clear(); makings.clear(); envs.clear(); env_ids.clear(); exit_rooms.clear(); flag_at = -1; maker_env = -1; running.clear(); joins.clear(); accessors = 0; place_node = -1; parts.clear(); multi.clear(); open_vals.clear(); frames.clear(); loops.clear(); defers.clear(); work.clear(); frame_top = 0; frame_max = 0; stack_top = 0; stack_max = 0; floors.clear(); frame = -1; }
+fn begin() { ir_start(); scopes.clear(); scope = -1; written_blocks.clear(); spills.clear(); lent.clear(); makings.clear(); envs.clear(); env_ids.clear(); exit_rooms.clear(); maker_env = -1; running.clear(); joins.clear(); accessors = 0; place_node = -1; parts.clear(); multi.clear(); open_vals.clear(); frames.clear(); loops.clear(); defers.clear(); work.clear(); frame_top = 0; frame_max = 0; stack_top = 0; stack_max = 0; floors.clear(); frame = -1; }
 fn finish_unreachable() { if !dead { put(O_UNREACHABLE); dead = true; } }
 fn lower_function(x: i32) {
     if (fns[instances[x].f].flags & FN_PRINTER) != 0 { maker = x; lower_printer(x); return; }
@@ -939,7 +938,7 @@ fn lower_start(entry: i32) {
     fns.push(Fn { name: 0, space: -1, flags: 0, line: 0 }); begin_made(fns.len - 1); in_start = true; maker = 0;
     // In the order they were declared.
     loop {
-        var next = -1; for g in started { if !globals[g].root && globals[g].value >= 0 && (next < 0 || before(g, next)) { next = g; } }
+        var next = -1; for g in started { if !globals[g].root && (globals[g].value >= 0 || !types[globals[g].resolved].plain_default) && (next < 0 || before(g, next)) { next = g; } }
         if next < 0 { break; }
         start_global(next); if dead { break; }
     }
