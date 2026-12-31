@@ -61,7 +61,7 @@ Compiling `selfhost/main.goose` (102,000 lines):
 About 255 ms of goosew's 1,051 ms are lifetime checks, which gosling does not
 have. The module is 6.84 MB instead of 8.53 MB.
 
-- **Run time**: 12 benchmarks of this repository take 0.94 to 1.17 times as long
+- **Run time** (best of 3 runs): 12 benchmarks of this repository take 0.94 to 1.17 times as long
   as with goosew, 1.04 on average. Fibonacci, merge sort and the sieve are 13 to
   17% slower. gosling itself runs 22% faster when gosling compiles it.
 - **Steady compile time**: made-up programs of 10,000 to 84,000 lines take 2.6
