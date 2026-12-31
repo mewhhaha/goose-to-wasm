@@ -112,3 +112,21 @@ recursive fn resize_run<N, T>(nodes: N[>..]&, tree: T&, length: i64, start: i64,
     return grow_run(nodes, tree, length, start, old, count);
 }
 fn next_slot(free: i64[>..]&, length: i64) -> i64 { if free.len > 0 { return free.pop(); } return length; }
+
+extern fn number_of(bits: u64) -> f64 = "gs_f64_from_bits";
+extern fn bits_of(x: f64) -> u64 = "gs_f64_to_bits";
+// The rest of a division, exactly: x - n * y with n rounded toward zero.
+fn float_rest(a: f64, b: f64) -> f64 {
+    let low = 0xfffffffffffff as u64; let one = 0x10000000000000 as u64;
+    let x = bits_of(a); let size = bits_of(b) & 0x7fffffffffffffff; let sign = x & 0x8000000000000000;
+    var e = (x >> 52 & 2047) as i64; var f = (size >> 52) as i64; if size == 0 || e == 2047 || b != b { return (a * b) / (a * b); }
+    var rest = x & low; var by = size & low;
+    if e == 0 { e = 1; while rest < one && rest != 0 { rest <<= 1; e--; } } else { rest |= one; }
+    if f == 0 { f = 1; while by < one { by <<= 1; f--; } } else { by |= one; }
+    if e < f { return a; }
+    while e > f { if rest >= by { rest -= by; } rest <<= 1; e--; }
+    if rest >= by { rest -= by; } if rest == 0 { return number_of(sign); }
+    while rest < one { rest <<= 1; f--; }
+    if f > 0 { rest = rest & low | (f as u64) << 52; } else { rest >>= 1 - f; }
+    return number_of(sign | rest);
+}

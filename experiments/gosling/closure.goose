@@ -38,7 +38,7 @@ fn is_kept(v: Val) -> bool { return v.kind == V_LAMBDA && nodes[v.a].op == 2; }
 // Puts a value in the frame and says where. The same one always gets the same place.
 fn spill(v: Val, mutable: bool) -> i64 {
     for s, i in spills { if s.kind == v.kind && s.a == v.a && s.type_id == v.type_id { spills[i].fresh = true; fill(memory(s.type_id, frame_op, s.offset, ALIAS_ANY), v, 0, true); return s.offset; } }
-    let place = room_for(v.type_id); outlives(); fill(place, v, 0, true);
+    let place = room_for(v.type_id); frame_stays(); fill(place, v, 0, true);
     spills.push(Spill { kind: v.kind, a: v.a, offset: place.offset, type_id: v.type_id, back: mutable && v.kind == V_SLOTS, fresh: true }); return place.offset;
 }
 // What the call may have changed.
@@ -113,14 +113,14 @@ fn find_exits(v: Val, id: i64) {
             one.behind = spill(value_of(TY_I64, maker_env), false);
         } else if n.name >= 0 && !is_named(frames[at].f, n.name) { continue; }
         else { one.offset = exit_room(at); }
-        if flag_at < 0 { flag_at = frame_room(8); outlives(); } exits.push(one);
+        if flag_at < 0 { flag_at = frame_room(8); frame_stays(); } exits.push(one);
     }
 }
 // Where the values wait that a function returns this way.
 fn exit_room(at: i32) -> i64 {
     for r in exit_rooms { if r.frame == at { return r.offset; } }
     let results = frames[at].results; var size = 0; if results >= 0 { for i in 0..type_lists[results] { size += types[type_lists[results + 1 + i]].size + 15 & -16; } }
-    let room = frame_room(size); outlives(); exit_rooms.push(ExitRoom { at, room }); return room;
+    let room = frame_room(size); frame_stays(); exit_rooms.push(ExitRoom { at, room }); return room;
 }
 // `return` out of a closure: leaves the values with the function that returns,
 // and tells every function on the way.

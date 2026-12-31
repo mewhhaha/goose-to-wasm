@@ -195,7 +195,7 @@ recursive fn call(node: i64, want: i32, into: Val) -> Val {
     let given = blocks.len;
     if list >= 0 && !built {
         var from = open_vals.len; while from > first && is_code(open_vals[from - 1]) { from--; }
-        from = expect_functions(list, from - first, open_vals.len - first) + first; for i in from..open_vals.len { blocks.push(open_vals[i]); } open_vals.resize(from);
+        from = expect_functions(list, from - first, open_vals.len - first) + first; if takes_block(list) { for i in 0..count_list(written) { let one = passed_function(written, i); if is_code(one) { blocks.push(one); } } } for i in from..open_vals.len { blocks.push(open_vals[i]); } open_vals.resize(from);
     }
     var result = Val {};
     if v >= 0 && (vars[v].val.kind == V_CLOSURE || is_kept(vars[v].val)) { let c = closure_of(vars[v].val, node); result = call_closure(c, first, node, want, into); }
@@ -203,15 +203,12 @@ recursive fn call(node: i64, want: i32, into: Val) -> Val {
     else if built { result = builtin(name, first, node, written, want, into); }
     else if list < 0 { node_error(node, "unknown function", name); result = number(0); }
     else {
-        let x = if known_types >= 0 { known_types } else { choose_with(list, first, written, if blocks.len > given { blocks.len - given } else if written >= 0 && takes_block(list) && count_list(written) > 1 { 1 } else { 0 }) };
+        let x = if known_types >= 0 { known_types } else { choose_with(list, first, written, blocks.len - given) };
         if x < 0 && (name == W_FORMAT || name >= W_PUSH && name <= W_LAST_BUILTIN && open_vals.len > first && is_array(referred(open_vals[first].type_id))) { result = builtin(name, first, node, written, want, into); }
         else if x < 0 { result = dispatch(list, first, written, node, want, blocks.len - given); }
         else {
             if known_types >= 0 && (open_vals.len - first > fns[only].param_count || open_vals.len - first < fns[only].required) { node_error(node, "a different number of arguments for", name); open_vals.resize(first); here_line = outer_line; return number(0); }
             if method && known_types >= 0 { let r = open_vals[first]; let t = type_lists[instances[x].params + 1]; if t >= 0 { open_vals[first] = argument(r, t, only, 0, node); } }
-            if written >= 0 && fns[instances[x].f].block_param >= 0 && blocks.len == given {
-                var i: i64 = fns[instances[x].f].block_param; loop { let one = passed_function(written, i); if !is_code(one) { break; } blocks.push(one); i++; }
-            }
             given_blocks = given; argument_room = room;
             result = call_instance(x, first, node, want, into);
         }
@@ -233,7 +230,7 @@ recursive fn write_in_turn(name: i32, first: i64, arguments: i64, node: i64, int
 recursive fn dispatch(list: i32, first: i64, written: i64, node: i64, want: i32, given: i64) -> Val {
     var i = first; while i < open_vals.len && types[referred(open_vals[i].type_id)].class != C_ENUM { i++; }
     if i == open_vals.len { no_match(node, fns[list].name, first); return number(0); }
-    let v = deref(open_vals[i], node); let t = types[v.type_id]; let tag = settle(if t.flat { v } else { memory(tag_type(v.type_id), v.a, v.offset, ALIAS_ELEMENT + TY_U8) }); var join = Join {}; let out = open_label(O_BLOCK);
+    let v = deref(open_vals[i], node); let t = types[v.type_id]; let tag = settle(if t.flat { v } else { memory(tag_type(v.type_id), v.a, v.offset, ALIAS_ELEMENT + TY_U8) }); var join = Join { level: level() }; let out = open_label(O_BLOCK);
     let count = open_vals.len - first; let from = given_blocks; let missing = errors;
     for k in t.fields..t.fields + t.field_count {
         if dead || errors != missing { break; } if is_const(leaf(tag, 0)) && const_value(leaf(tag, 0)) != variants[k].tag as i64 { continue; }
@@ -301,7 +298,7 @@ fn takes_block(list: i32) -> bool { var f = list; while f >= 0 { if fns[f].block
 fn passed_function(written: i64, position: i64) -> Val {
     var a = written; for i in 0..position { if a >= 0 { a = nodes[a].next; } }
     if a < 0 { return Val {}; } let v = find_var(nodes[a].name); if v >= 0 { return vars[v].val; }
-    let list = find_functions(nodes[a].name); return if list >= 0 { Val { kind: V_FUNCTION, a: fns[list].name } } else { Val {} };
+    let list = if find_global(nodes[a].name) < 0 { find_functions(nodes[a].name) } else { -1 }; return if list >= 0 { Val { kind: V_FUNCTION, a: fns[list].name } } else { Val {} };
 }
 fn no_match(node: i64, name: i32, first: i64) {
     var s: u8[>..] = []; s.append("no function takes "); s.append(name_text(name)); s.push('(');
@@ -431,7 +428,7 @@ recursive fn expand(x: i32, first: i64, node: i64, into: Val) -> Val {
     return v;
 }
 recursive fn run_body(f: i64, into: Val, node: i64) -> Val {
-    let me = frame; let results = frames[me].results;
+    let me = frame; let results = frames[me].results; frames[me].level = level();
     let single_result: i32 = if results >= 0 && type_lists[results] == 1 { type_lists[results + 1] } else { -1 };
     if single_result >= 0 && !types[single_result].flat {
         let place = if into.kind == V_MEMORY && into.type_id == single_result { into } else { room_for(single_result) };
@@ -465,7 +462,7 @@ recursive fn run_block(v: Val, first: i64, want: i32, node: i64) -> Val {
     var r = Val {};
     if nodes[lambda].op == 1 {
         let kinds: i64 = nodes[lambda].c; let result: i32 = if kinds < 0 { TY_VOID } else if nodes[kinds].next >= 0 { -1 } else { type_of(kinds) };
-        loops.push(Loop { frame: frame, out: open_label(O_BLOCK), again: -1, join: Join {}, want: result, defers: defers.len, early: true, function: true, kinds: kinds }); let at = loops.len - 1;
+        loops.push(Loop { frame: frame, out: open_label(O_BLOCK), again: -1, join: Join { level: level() }, want: result, defers: defers.len, early: true, function: true, kinds: kinds }); let at = loops.len - 1;
         let v = block_expr(nodes[lambda].a, result, Val {}); arrive(loops[at].join, v, result, node); close_label(loops[at].out); r = joined(loops[at].join); loops.pop();
     } else { r = block_expr(nodes[lambda].a, want, Val {}); }
     r = give_back(from_lent, r, node);
@@ -845,7 +842,7 @@ fn high_product(a: i32, b: i32) -> Val {
 
 // ---- a function of the module -------------------------------------------------------------------
 
-fn begin() { ir_start(); scopes.clear(); scope = -1; written_blocks.clear(); spills.clear(); lent.clear(); makings.clear(); envs.clear(); env_ids.clear(); exit_rooms.clear(); flag_at = -1; maker_env = -1; running.clear(); joins.clear(); accessors = 0; place_node = -1; parts.clear(); multi.clear(); open_vals.clear(); frames.clear(); loops.clear(); defers.clear(); work.clear(); frame_top = 0; frame_max = 0; stack_top = 0; stack_max = 0; frame_floor = 0; stack_floor = 0; frame = -1; }
+fn begin() { ir_start(); scopes.clear(); scope = -1; written_blocks.clear(); spills.clear(); lent.clear(); makings.clear(); envs.clear(); env_ids.clear(); exit_rooms.clear(); flag_at = -1; maker_env = -1; running.clear(); joins.clear(); accessors = 0; place_node = -1; parts.clear(); multi.clear(); open_vals.clear(); frames.clear(); loops.clear(); defers.clear(); work.clear(); frame_top = 0; frame_max = 0; stack_top = 0; stack_max = 0; floors.clear(); frame = -1; }
 fn finish_unreachable() { if !dead { put(O_UNREACHABLE); dead = true; } }
 fn lower_function(x: i32) {
     if (fns[instances[x].f].flags & FN_PRINTER) != 0 { maker = x; lower_printer(x); return; }

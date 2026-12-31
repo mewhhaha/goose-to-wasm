@@ -9,12 +9,12 @@ let STATIC_START: i64 = 1024;
 var FRAMES_START: i64 = 0x10000000;      // records and small arrays of running functions
 var STACKS_START: i64 = 0x40000000;      // growable arrays, each in its own part
 var STACK_STRIDE: i64 = 0x40000000;
-let MOST_STACKS: i64 = 8192;             // at once, besides those of globals
+let STACKS_ROOM: i64 = 0x80000000000;    // for all of them, besides those of globals
 var max_pages: i64 = 0;                  // or as many as fit into this memory
 // Less room for each array, for hosts with a limit on memory.
 fn limit_memory(pages: i64) {
     let size = pages << 16; max_pages = pages; FRAMES_START = min(FRAMES_START, size / 8); STACKS_START = min(STACKS_START, size / 4);
-    let count = if pages < 1024 { 16 } else { 512 }; STACK_STRIDE = 65536; while STACK_STRIDE * 2 * count <= size - STACKS_START { STACK_STRIDE *= 2; }
+    let count = if pages < 1024 { 16 } else if pages < 0x400000 { 512 } else { 1024 }; STACK_STRIDE = 65536; while STACK_STRIDE * 2 * count <= size - STACKS_START { STACK_STRIDE *= 2; }
 }
 var image: u8[>..] = [];                 // from STATIC_START
 var static_stacks: i64 = 0;

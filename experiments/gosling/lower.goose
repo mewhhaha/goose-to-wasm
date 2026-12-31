@@ -30,12 +30,12 @@ var in_start: bool = false;       // compiling what runs before main
 // expanded into it.
 struct Frame {
     f: i32, space: i32, here: i32, parent: i32, results: i32 = -1, expanded: bool,
-    out: i32, slots: i32 = -1, value: Val = Val {}, target: Val = Val {}, tail: bool = false, defers: i64 = 0, names: i32 = 0,
+    out: i32, slots: i32 = -1, value: Val = Val {}, target: Val = Val {}, tail: bool = false, defers: i64 = 0, names: i32 = 0, level: i32 = 0,
 }
 var frames: Frame[>..] = [];
 struct Loop { frame: i32, out: i32, again: i32, join: Join, want: i32, defers: i64, early: bool, function: bool = false, kinds: i64 = -1 }
 var loops: Loop[>..] = [];
-struct Join { type_id: i32 = -1, slots: i32 = -1, target: Val = Val {}, own: bool = false, flex: bool = true, many: i64 = -1, count: i64 = 0 }
+struct Join { type_id: i32 = -1, slots: i32 = -1, target: Val = Val {}, own: bool = false, flex: bool = true, many: i64 = -1, count: i64 = 0, level: i32 = 0 }
 var joins: Join[>..] = [];
 struct Defer { node: i32, frame: i32 }
 var defers: Defer[>..] = [];
@@ -68,12 +68,17 @@ fn mismatch(node: i64, from: i32, to: i32) {
 }
 
 fn frame_room(size: i64) -> i64 { let at = frame_top; frame_top += size; if frame_top > frame_max { frame_max = frame_top; } return at; }
-// Places that a block makes are free again behind it, except those that hold
-// what comes out of it.
-var frame_floor: i64 = 0;
-var stack_floor: i64 = 0;
-fn reuse_rooms(room: i64, stacks: i64) { frame_top = if room > frame_floor { room } else { frame_floor }; stack_top = if stacks > stack_floor { stacks } else { stack_floor }; }
-fn outlives() { frame_floor = frame_top; stack_floor = stack_top; }
+// Places that a statement or block makes are free again behind it, except those
+// that hold what comes out of it. `floors` has what stays, for each open one.
+struct Floor { frame: i64 = 0, stack: i64 = 0 }
+var floors: Floor[>..] = [];
+fn level() -> i32 { return floors.len as i32; }
+fn open_rooms() { floors.push(Floor {}); }
+fn close_rooms(room: i64, stacks: i64) { let f = floors.pop(); frame_top = max(room, f.frame); stack_top = max(stacks, f.stack); }
+// What was made last is needed until the end of what `owner` opened.
+fn outlives(owner: i32) { for l in owner as i64..floors.len { floors[l] = Floor { frame_top, stack_top }; } }
+// Numbers in the frame that are needed in all of the function.
+fn frame_stays() { for l in 0..floors.len { floors[l].frame = frame_top; } }
 fn new_stack() -> i32 {
     if filling { static_stacks++; return const64(STACKS_START + (static_stacks - 1) * STACK_STRIDE); }
     let at = stack_top; stack_top++; if stack_top > stack_max { stack_max = stack_top; }
@@ -221,7 +226,6 @@ fn common_type(a: i32, b: i32) -> i32 {
 }
 fn arithmetic(op: u8, t: i32, a: i32, b: i32, node: i64) -> i32 {
     if t == TY_F32 || t == TY_F64 {
-        if op == T_MOD { return const64(0); }
         let base = if t == TY_F32 { S_ADD } else { D_ADD };
         return binary(base + (op - T_ADD), a, b);
     }

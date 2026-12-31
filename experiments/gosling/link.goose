@@ -5,6 +5,7 @@ import thread;
 
 var out: u8[>..] = [];
 var body: u8[>..] = [];
+var with_names: bool = false;
 fn section(id: u8) { out.push(id); unsigned(out, body.len); out.append(body); body.clear(); }
 fn name_bytes(to: u8[>..]&, s: const u8[:]) { unsigned(to, s.len); to.append(s); }
 
@@ -56,7 +57,7 @@ fn link() {
     unsigned(body, made.len + 2 + threads as i64); unsigned(body, stop_type); unsigned(body, reserve_type); for m in made { unsigned(body, m.type_index); } if threads { unsigned(body, packet_type); }
     section(3);
     // All the room there can be. Only what is touched takes memory.
-    let most = (STACKS_START >> 16) + (static_stacks + MOST_STACKS) * (STACK_STRIDE >> 16); let pages = if max_pages > 0 { min(most, max_pages) } else { most };
+    let most = (STACKS_START >> 16) + static_stacks * (STACK_STRIDE >> 16) + (STACKS_ROOM >> 16); let pages = if max_pages > 0 { min(most, max_pages) } else { most };
     // In a small memory all but growable arrays is close together: wtime gives its own helpers one page.
     if max_pages > 0 && max_pages < 1024 { FRAMES_START = image.len + STATIC_START + 15 & -16; }
     if image.len + STATIC_START > FRAMES_START || STACKS_START + static_stacks * STACK_STRIDE > pages << 16 { write_stderr("error: the program doesn't fit into this memory\n"); exit(1); }
@@ -89,6 +90,9 @@ fn link() {
     if threads { body.push(0); put_i64(packet_at); put_op(0x0b); unsigned(functions, body.len); functions.append(body); body.clear(); }
     out.push(10); unsigned(out, functions.len); out.append(functions);
     data_section();
+    if !with_names { return; }
+    var names_out: u8[>..] = []; unsigned(names_out, queue.len); for x, i in queue { unsigned(names_out, first_function + i); name_bytes(names_out, name_text(fns[instances[x].f].name)); }
+    name_bytes(body, "name"); body.push(1); unsigned(body, names_out.len); body.append(names_out); section(0);
 }
 // The image, without its longer stretches of zeros.
 fn data_section() {
