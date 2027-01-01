@@ -375,7 +375,8 @@ class Gosling(unittest.TestCase):
         return subprocess.run(["node", ROOT / "scripts/run_wasm.mjs", "program.wasm"], cwd=self.work, capture_output=True, text=True, timeout=60)
 
     def test_the_switch(self):
-        self.assertEqual(self.maker(PROGRAM), "goose")
+        self.assertEqual(self.maker(PROGRAM), "gosling")
+        self.assertEqual(self.maker(PROGRAM, GOOSEW_COMPILER="classic"), "goose")
         self.assertEqual(self.maker(PROGRAM, "--compiler", "gosling"), "gosling")
         self.assertEqual(self.maker(PROGRAM, GOOSEW_COMPILER="gosling"), "gosling")
         self.assertEqual(self.maker(PROGRAM, "--compiler=classic", GOOSEW_COMPILER="gosling"), "goose")

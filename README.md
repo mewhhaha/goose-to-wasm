@@ -2,6 +2,8 @@
 
 **`goosew` is a faster compiler for [Goose](https://github.com/aardappel/goose).** It compiles directly to WebAssembly for the browser or command line. For native executables, use wtime-aot or a C compiler.
 
+Wasm comes from [gosling](gosling/README.md), a compiler of about 9,700 lines that goes from the text of a function straight to its instructions. `--compiler classic` chooses the older compiler, which still makes C.
+
 [Upstream Goose defines the language](docs/FEATURES.md). Our release titles name the version we follow. For example, [goosew v2026.6-37 for Goose v2026.6](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-37) is our thirty-seventh release targeting Goose v2026.6.
 
 **[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-37](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-37) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Install](#install) · [Benchmarks](#benchmarks)

@@ -11,6 +11,9 @@ import unittest
 
 import wasmtime
 
+# It looks at what this compiler makes, and gosling makes something else.
+os.environ["GOOSEW_COMPILER"] = "classic"
+
 from tests.test_script_hosts import F32_TEXT
 
 ROOT = Path(__file__).resolve().parents[1]

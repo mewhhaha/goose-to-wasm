@@ -6,6 +6,10 @@ from pathlib import Path
 import re
 import subprocess
 import unittest
+import os
+
+# It looks at what this compiler makes, and gosling makes something else.
+os.environ["GOOSEW_COMPILER"] = "classic"
 
 if __package__:
     from .wasm_codegen_case import WasmCodegenCase, run_wasm
