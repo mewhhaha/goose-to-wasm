@@ -69,6 +69,7 @@ let O_ELSE: u8 = 0x05;
 let O_END: u8 = 0x0b;
 let O_BR: u8 = 0x0c;          // imm: label
 let O_BR_IF: u8 = 0x0d;       // a: condition
+let O_SWITCH: u8 = 0x0e;      // a: which, b: first label in `op_args`, c: how many, imm: label for the others
 let O_RETURN: u8 = 0x0f;      // a, b: arguments
 let O_CALL: u8 = 0x10;        // a, b: arguments, c: results, imm: what
 let O_SELECT: u8 = 0x1b;      // c ? a : b
@@ -128,10 +129,10 @@ var clock: i32 = 0;
 var time_log: SlotChange[>..] = [];
 
 fn ir_start() {
-    ops.clear(); op_args.clear(); slots.clear(); entries.clear(); known.clear(); known_log.clear(); slot_log.clear(); time_log.clear();
+    ops.clear(); op_args.clear(); slots.clear(); entries.clear(); known.clear(); known_log.clear(); limits.clear(); limit_of.clear(); nears.clear(); near_of.clear(); slot_log.clear(); time_log.clear();
     if times.len == 0 { times.resize(ALIAS_FIELDS, 0); }
     if heads.len == 0 { heads.resize(BUCKETS, -1); }
-    dead = false; given_all = -1; given_some = 0; watched.clear(); labels.clear(); open_labels.clear(); set_history.clear(); write_history.clear(); fixed_history.clear(); depth = 0; clock++; times[0] = clock;
+    dead = false; given_all = -1; given_some = 0; watched.clear(); labels.clear(); open_labels.clear(); set_history.clear(); write_history.clear(); fixed_history.clear(); depth = 0; last_write = 0; clock++; times[0] = clock;
 }
 // Empties the table again.
 fn ir_end() { traced[maker].end = trace_len; forget_from(0); forget_held(0); }
@@ -143,9 +144,12 @@ inline fn hash_of(code: u8, a: i32, b: i32, imm: i64) -> i64 {
 }
 fn forget_from(mark: i64) { while entries.len > mark { let e = entries.pop(); heads[e.bucket] = e.next; } }
 fn put(code: u8, kind: u8 = 0, a: i32 = -1, b: i32 = -1, c: i32 = -1, imm: i64 = 0) -> i32 {
-    ops.push(Op { code: code, kind: kind, a: a, b: b, c: c, imm: imm }); known.push(0); return (ops.len - 1) as i32;
+    if code == O_CALL || code >= O_STORE && code <= 0x3e || code == O_COPY || code == O_FILL || code == O_LOOP { last_write = ops.len as i32; }
+    ops.push(Op { code: code, kind: kind, a: a, b: b, c: c, imm: imm }); known.push(0); limit_of.push(-1); near_of.push(-1); return (ops.len - 1) as i32;
 }
 fn put_effect(code: u8, kind: u8 = 0, a: i32 = -1, b: i32 = -1, c: i32 = -1, imm: i64 = 0) -> i32 { if dead { return 0; } return put(code, kind, a, b, c, imm); }
+// The newest operation that may write to memory. Loads behind it can still be made again.
+var last_write: i32 = 0;
 // The operation itself, or an earlier one like it.
 fn pure(code: u8, kind: u8 = 0, a: i32 = -1, b: i32 = -1, c: i32 = -1, imm: i64 = 0) -> i32 {
     let bucket = hash_of(code, a, b, imm); let before = same_op(heads[bucket], code, a, b, c, imm);
@@ -202,21 +206,101 @@ fn fold(code: u8, a: i64, b: i64, wide: bool, ok: bool&) -> i64 {
     ok = false; return 0;
 }
 fn log2_of(v: i64) -> i64 { var n = 0; if v <= 0 || (v & (v - 1)) != 0 { return -1; } while 1 << n < v { n++; } return n; }
-// Whether a value is certainly not negative.
-recursive fn not_negative(id: i32, depth: i64) -> bool {
-    let o = ops[id];
-    if o.code == O_I32 || o.code == O_I64 { return o.imm >= 0; }
-    if o.code == L_EXTENDU || o.code >= 0x2c && o.code <= 0x35 && (o.code & 1) == 1 { return true; }
-    if o.code == 0x29 { return o.b == 1; }                         // the length of an array
-    if (o.code == L_SHRU || o.code == I_SHRU) && is_const(o.b) { return const_value(o.b) > 0; }
-    if o.code >= I_EQZ && o.code <= 0x66 { return true; }
-    if o.code == O_GET && o.c == 1 { return true; }                 // a counter that starts at 0 or above
-    if depth > 0 {
-        if o.code == I_AND || o.code == L_AND { return not_negative(o.a, depth - 1) || not_negative(o.b, depth - 1); }
-        if o.code == L_EXTENDS || o.code == I_SHRS || o.code == L_SHRS { return not_negative(o.a, depth - 1); }
+// What a value can be at most and at least. Comparisons tell more about it on
+// the ways behind them: `limits` has that, the newest first.
+struct Range { low: i64, high: i64 }
+struct Limits { op: i32, before: i32, low: i64, high: i64 }
+var limits: Limits[>..] = [];
+var limit_of: i32[>..] = [];        // by operation: its newest limits, or -1
+fn range(id: i32) -> Range { return range_in(id, 4); }
+recursive fn range_in(id: i32, depth: i64) -> Range {
+    var r = depth_range(id, depth); let f = limit_of[id];
+    if f >= 0 { let k: const Limits& = limits[f]; if k.low > r.low { r.low = k.low; } if k.high < r.high { r.high = k.high; } }
+    return r;
+}
+inline fn sum_fits(a: i64, b: i64) -> bool { let s = a + b; return ((a ^ s) & (b ^ s)) >= 0; }
+recursive fn depth_range(id: i32, depth: i64) -> Range {
+    let o = ops[id]; let c = o.code; let wide = o.kind == W64;
+    let any = if wide { Range { -0x7fffffffffffffff - 1, 0x7fffffffffffffff } } else { Range { -0x80000000, 0x7fffffff } };
+    if c == O_I32 || c == O_I64 { return if is_place(o.imm) { any } else { Range { o.imm, o.imm } }; }
+    if c >= I_EQZ && c <= 0x66 { return Range { 0, 1 }; }
+    if c >= O_LOAD && c < O_STORE {
+        if c == 0x29 { return Range { if o.b == 1 { 0 } else { any.low }, if o.b == 1 { MOST_ELEMENTS } else { any.high } }; }      // b: the length of an array
+        if c == 0x2d || c == 0x31 { return Range { 0, 255 }; } if c == 0x2f || c == 0x33 { return Range { 0, 65535 }; } if c == 0x35 { return Range { 0, 0xffffffff }; }
+        if c == 0x2c || c == 0x30 { return Range { -128, 127 }; } if c == 0x2e || c == 0x32 { return Range { -32768, 32767 }; } return any;
     }
-    let zero = if o.kind == W64 { find_known(L_LTS, id, const64(0)) } else { find_known(I_LTS, id, const32(0)) };
-    return zero == 1;
+    if c == O_GET { return Range { if o.c == 1 { 0 } else { any.low }, any.high }; }       // c: a counter that starts at 0 or above
+    if depth == 0 { return any; }
+    if c == O_SELECT { let a = range_in(o.a, depth - 1); let b = range_in(o.b, depth - 1); return Range { min(a.low, b.low), max(a.high, b.high) }; }
+    if c == L_EXTENDS { return range_in(o.a, depth - 1); }
+    if c == L_EXTENDU { let a = range_in(o.a, depth - 1); return if a.low >= 0 { a } else { Range { 0, 0xffffffff } }; }
+    if c == I_WRAP { let a = range_in(o.a, depth - 1); return if a.low >= any.low && a.high <= any.high { a } else { any }; }
+    if c >= 0x79 && c <= 0x7b || c >= 0x67 && c <= 0x69 { return Range { 0, if wide { 64 } else { 32 } }; }
+    let n = if wide { c - 0x12 } else { c }; if n < I_ADD || n > I_SHRU || n == I_DIVS + 1 { return any; }
+    let b = range_in(o.b, depth - 1); if n >= I_SHL && (b.low != b.high || b.low < 0 || b.low >= (if wide { 64 } else { 32 })) { return any; }
+    let a = range_in(o.a, depth - 1);
+    var r = any;
+    if n == I_ADD { if !sum_fits(a.low, b.low) || !sum_fits(a.high, b.high) { return any; } r = Range { a.low + b.low, a.high + b.high }; }
+    if n == I_SUB { if b.low == any.low || !sum_fits(a.low, -b.high) || !sum_fits(a.high, -b.low) { return any; } r = Range { a.low - b.high, a.high - b.low }; }
+    if n == I_AND { if a.low < 0 && b.low < 0 { return any; } return Range { 0, if a.low < 0 { b.high } else if b.low < 0 { a.high } else { min(a.high, b.high) } }; }
+    if n == I_OR || n == I_XOR { if a.low < 0 || b.low < 0 { return any; } var most = max(a.high, b.high); for s in [1, 2, 4, 8, 16, 32] { most |= most >> s; } return Range { 0, most }; }
+    if n == I_SHRS { return Range { a.low >> b.low, a.high >> b.low }; }
+    if n == I_SHRU { if a.low >= 0 { return Range { a.low >> b.low, a.high >> b.low }; } return if b.low == 0 { any } else if wide { Range { 0, 0x7fffffffffffffff >> b.low - 1 } } else { Range { 0, 0xffffffff >> b.low } }; }
+    if n == I_REMS || n == I_REMS + 1 { if b.low <= 0 || n != I_REMS && a.low < 0 { return any; } return Range { if a.low < 0 { 1 - b.high } else { 0 }, if a.low < 0 { b.high - 1 } else { min(a.high, b.high - 1) } }; }
+    if a.low < 0 { return any; }
+    if n == I_DIVS { return if b.low <= 0 { any } else { Range { a.low / b.high, a.high / b.low } }; }
+    if n == I_SHL { if a.high > any.high >> b.low { return any; } return Range { a.low << b.low, a.high << b.low }; }
+    if n == I_MUL { if b.low < 0 || b.high > 0 && a.high > any.high / b.high { return any; } return Range { a.low * b.low, a.high * b.high }; }
+    return if r.low < any.low || r.high > any.high { any } else { r };
+}
+let MOST_ELEMENTS: i64 = 1 << 48;
+// What comparisons tell about two values: x + c is not above y + k. `near_of`
+// has the newest of these for each x.
+struct Near { x: i32, before: i32, y: i32, c: i64, k: i64 }
+var nears: Near[>..] = [];
+var near_of: i32[>..] = [];
+struct Sum { x: i32, c: i64 }
+fn sum_of(id: i32) -> Sum { let o = ops[id]; if (o.code == L_ADD || o.code == I_ADD) && is_const(o.b) && !is_place(const_value(o.b)) { return Sum { o.a, const_value(o.b) }; } return Sum { id, 0 }; }
+// Whether x + c is that number, without going around at the end.
+fn holds(x: i32, c: i64) -> bool {
+    if c == 0 { return true; } let r = range(x); let most = if ops[x].kind == W64 { 0x7fffffffffffffff } else { 0x7fffffff };
+    return if c > 0 { c <= most && r.high <= most - c } else { c >= -most && r.low >= -most - c };
+}
+// a < b, or a <= b if `or_equal`, is true from here on.
+fn note_order(a: i32, b: i32, or_equal: bool) {
+    if is_const(a) || is_const(b) { return; } let s = sum_of(a); let t = sum_of(b); if s.x == t.x || s.c != s.c << 24 >> 24 || t.c != t.c << 24 >> 24 { return; }
+    nears.push(Near { s.x, near_of[s.x], t.x, if or_equal { s.c } else { s.c + 1 }, t.c }); near_of[s.x] = nears.len as i32 - 1;
+}
+fn in_order(a: i32, b: i32, or_equal: bool) -> bool {
+    let s = sum_of(a); let t = sum_of(b); let more = s.c - t.c + (if or_equal { 0 } else { 1 });
+    if s.x == t.x { return more <= 0 && holds(s.x, s.c) && holds(t.x, t.c); }
+    var i = near_of[s.x]; while i >= 0 { let n: const Near& = nears[i]; if n.y == t.x && n.c - n.k >= more && holds(s.x, n.c) && holds(t.x, n.k) { return holds(s.x, s.c) && holds(t.x, t.c); } i = n.before; }
+    return false;
+}
+fn not_negative(id: i32) -> bool { return range(id).low >= 0; }
+// From here on `id` is not below `low` and not above `high`.
+recursive fn narrow(id: i32, low: i64, high: i64) {
+    if is_const(id) { return; } let r = range(id); if low <= r.low && high >= r.high || max(low, r.low) > min(high, r.high) { return; }
+    let least = max(low, r.low); let most = min(high, r.high); limits.push(Limits { id, limit_of[id], least, most }); limit_of[id] = limits.len as i32 - 1;
+    let s = sum_of(id); if s.x != id && sum_fits(least, -s.c) && sum_fits(most, -s.c) { let any = if ops[id].kind == W64 { 0x7fffffffffffffff } else { 0x7fffffff }; if least - s.c >= -any && most - s.c <= any { narrow(s.x, least - s.c, most - s.c); } }
+}
+fn learn_ranges(code: u8, a: i32, b: i32, truth: bool) {
+    let x = range(a); let y = range(b); let equal = code == I_EQ || code == L_EQ;
+    if equal || code == I_NE || code == L_NE { if equal == truth { narrow(a, y.low, y.high); narrow(b, x.low, x.high); } return; }
+    if code == I_LTU || code == L_LTU {
+        // Without a sign, what is negative is above all the others.
+        if truth { if y.low < 0 { return; } narrow(a, 0, y.high - 1); if x.low >= 0 { narrow(b, x.low + 1, y.high); } note_order(a, b, false); return; }
+        if x.low < 0 { return; } narrow(b, 0, x.high); narrow(a, max(y.low, 0), x.high); note_order(b, a, true); return;
+    }
+    if code != I_LTS && code != L_LTS { return; } if truth { note_order(a, b, false); } else { note_order(b, a, true); }
+    if truth { if y.high > x.low { narrow(a, x.low, y.high - 1); narrow(b, x.low + 1, y.high); } } else { narrow(a, y.low, x.high); narrow(b, y.low, x.high); }
+}
+// What the ranges say about a comparison: 1 false, 2 true, 0 nothing.
+fn decided(code: u8, a: i32, b: i32) -> i64 {
+    if code == I_EQ || code == L_EQ || code == I_NE || code == L_NE { let x = range(a); let y = range(b); if x.high >= y.low && y.high >= x.low { return 0; } return if code == I_EQ || code == L_EQ { 1 } else { 2 }; }
+    let unsigned = code == I_LTU || code == L_LTU; if !unsigned && code != I_LTS && code != L_LTS { return 0; }
+    let x = range(a); let y = range(b); if unsigned { if x.low >= 0 && in_order(a, b, false) { return 2; } if y.low >= 0 && in_order(b, a, true) { return 1; } if x.low < 0 || y.low < 0 { return 0; } }
+    if x.high < y.low { return 2; } if x.low >= y.high { return 1; } return if unsigned { 0 } else if in_order(a, b, false) { 2 } else if in_order(b, a, true) { 1 } else { 0 };
 }
 // What is known of a comparison, without making it.
 fn find_known(code: u8, a: i32, b: i32) -> i64 {
@@ -237,6 +321,7 @@ recursive fn unary(code: u8, a: i32) -> i32 {
         if code == 0xb2 { return pure(O_F32, WF32, -1, -1, -1, float_text::bits_of(v as f32) as! i64); }
     }
     if code == L_EQZ && known[x] == 2 { return const32(0); }
+    if code == L_EQZ || code == I_EQZ && !is_truth(x) { let r = range(x); if r.low > 0 || r.high < 0 { return const32(0); } }
     if code == I_EQZ {
         if known[x] != 0 { return const32((known[x] == 1) as i64); }
         if o.code == I_EQZ && is_truth(o.a) { return o.a; }
@@ -263,6 +348,10 @@ recursive fn binary(code: u8, a: i32, b: i32) -> i32 {
             || code == I_EQ || code == I_NE || code == L_EQ || code == L_NE { if !is_const(b) { return binary(code, b, a); } }
     }
     let same = a == b;
+    if code == L_SUB || code == I_SUB {
+        // (x + y) - x, and the distance of two places that are counted from the same one.
+        let p = ops[a]; let q = ops[b]; if p.code == code - 1 { if p.a == b { return p.b; } if p.b == b { return p.a; } if q.code == code - 1 && p.a == q.a { return binary(code, p.b, q.b); } }
+    }
     if is_const(b) {
         let v = const_value(b); let o = ops[a];
         if v == 0 {
@@ -271,7 +360,6 @@ recursive fn binary(code: u8, a: i32, b: i32) -> i32 {
             if code == L_EQ { return unary(L_EQZ, a); } if code == L_NE { return lnot(unary(L_EQZ, a)); } if code == I_EQ { return unary(I_EQZ, a); }
             if code == I_NE && is_truth(a) { return a; }
             if code == I_LTU || code == L_LTU { return const32(0); }
-            if (code == I_LTS || code == L_LTS) && not_negative(a, 2) { return const32(0); }
         }
         if v == 1 {
             if code == I_MUL || code == L_MUL || code == I_DIVS || code == L_DIVS || code == I_DIVS + 1 || code == L_DIVU { return a; }
@@ -309,18 +397,32 @@ recursive fn binary(code: u8, a: i32, b: i32) -> i32 {
         if k != 0 { return const32((k == 2) as i64); }
         let opposite = if code == I_EQ || code == L_EQ { code + 1 } else if code == I_NE || code == L_NE { code - 1 } else { 0 };
         if opposite != 0 { let other = find_known(opposite, a, b); if other != 0 { return const32((other == 1) as i64); } }
-        if (code == L_LTU || code == I_LTU) && find_known(code - 1, a, b) == 2 && not_negative(a, 2) { return const32(1); }
+        let d = decided(code, a, b); if d != 0 { return const32(d - 1); }
         return pure(code, W32, a, b);
     }
+    if code == I_OR || code == L_OR { let whole = join_loads(code, a, b); if whole >= 0 { return whole; } }
     return pure(code, kind, a, b);
 }
 fn lnot(a: i32) -> i32 { return unary(I_EQZ, a); }
 fn add64(a: i32, v: i64) -> i32 { return if v == 0 { a } else { binary(L_ADD, a, const64(v)) }; }
+// `low <= x && x <= high` with known numbers is one comparison: x - low is not above high - low.
+struct Bound { x: i32 = -1, v: i64 = 0, code: u8 = 0, low: bool = false }
+fn bound_of(c: i32) -> Bound {
+    var o = ops[c]; var right = true; if o.code == I_EQZ { right = false; o = ops[o.a]; } if o.code != I_LTS && o.code != I_LTU && o.code != L_LTS && o.code != L_LTU { return Bound {}; }
+    if is_const(o.b) && !is_const(o.a) { let v = const_value(o.b); return Bound { o.a, if right { v - 1 } else { v }, o.code, !right }; }
+    if is_const(o.a) && !is_const(o.b) { let v = const_value(o.a); return Bound { o.b, if right { v + 1 } else { v }, o.code, right }; } return Bound {};
+}
+fn in_range(c: i32, d: i32) -> i32 {
+    let one = bound_of(c); let two = bound_of(d); if one.x < 0 || one.x != two.x || one.code != two.code || one.low == two.low { return -1; }
+    let low = if one.low { one.v } else { two.v }; let high = if one.low { two.v } else { one.v }; if low < 0 || high < low || high >= 0x7fffffff { return -1; }
+    return if one.code == L_LTS || one.code == L_LTU { binary(L_LTU, binary(L_SUB, one.x, const64(low)), const64(high - low + 1)) } else { binary(I_LTU, binary(I_SUB, one.x, const32(low)), const32(high - low + 1)) };
+}
 fn choose(c: i32, a: i32, b: i32) -> i32 {
     if is_const(c) { return if const_value(c) != 0 { a } else { b }; }
     if a == b { return a; }
     if ops[a].kind == W32 && is_truth(c) && is_truth(a) && is_truth(b) {
-        if is_value(b, 0) { return binary(I_AND, c, a); } if is_value(a, 1) { return binary(I_OR, c, b); }
+        if is_value(b, 0) { let r = in_range(c, a); return if r >= 0 { r } else { binary(I_AND, c, a) }; }
+        if is_value(a, 1) { let r = in_range(lnot(c), lnot(b)); return if r >= 0 { lnot(r) } else { binary(I_OR, c, b) }; }
     }
     if is_value(a, 1) && is_value(b, 0) && is_truth(c) && ops[a].kind == W32 { return c; }
     if is_value(a, 0) && is_value(b, 1) && ops[a].kind == W32 { return lnot(c); }
@@ -340,13 +442,15 @@ recursive fn learn(id: i32, truth: bool) {
     if known[x] == 0 { known[x] = if truth { 2 } else { 1 }; known_log.push(x); }
     if o.code == I_EQZ { learn(o.a, !truth); }
     if o.code == L_EQZ && !truth { there(o.a); }
+    if o.code == L_EQZ { if truth { narrow(o.a, 0, 0); } else if range(o.a).low == 0 { narrow(o.a, 1, 0x7fffffffffffffff); } }
+    if o.code > I_EQZ && o.code <= 0x5a && o.code != L_EQZ { learn_ranges(o.code, o.a, o.b, truth); }
     if o.code == O_SELECT && truth && is_value(o.b, 0) { learn(o.c, true); learn(o.a, true); }
     if o.code == O_SELECT && !truth && is_value(o.a, 1) { learn(o.c, false); learn(o.b, false); }
     if o.code == I_AND && truth && is_truth(o.a) && is_truth(o.b) { learn(o.a, true); learn(o.b, true); }
     if o.code == I_OR && !truth { if is_truth(o.a) && is_truth(o.b) { learn(o.a, false); learn(o.b, false); } }
 }
-struct Mark { ops: i64, entries: i64, held: i64, known: i64, slots: i64, times: i64, sets: i64, writes: i64, fixed: i64 }
-fn state() -> Mark { return Mark { ops: ops.len, entries: entries.len, held: held.len, known: known_log.len, slots: slot_log.len, times: time_log.len, sets: set_history.len, writes: write_history.len, fixed: fixed_history.len }; }
+struct Mark { ops: i64, entries: i64, held: i64, known: i64, limits: i64, nears: i64, slots: i64, times: i64, sets: i64, writes: i64, fixed: i64 }
+fn state() -> Mark { return Mark { ops: ops.len, entries: entries.len, held: held.len, known: known_log.len, limits: limits.len, nears: nears.len, slots: slot_log.len, times: time_log.len, sets: set_history.len, writes: write_history.len, fixed: fixed_history.len }; }
 // Every assignment and every write to memory so far, also on ways that are done.
 var set_history: i32[>..] = [];
 var write_history: i32[>..] = [];
@@ -357,6 +461,8 @@ var fixed_history: Fixed[>..] = [];   // where the places of arrays are, in the 
 fn restore(m: Mark, meets: bool) {
     forget_from(m.entries); forget_held(m.held);
     while known_log.len > m.known { let k = known_log.pop(); known[k] = 0; }
+    while limits.len > m.limits { let f = limits.pop(); limit_of[f.op] = f.before; }
+    while nears.len > m.nears { let n = nears.pop(); near_of[n.x] = n.before; }
     while slot_log.len > m.slots { let s = slot_log.pop(); slots[s.slot].now = s.before; }
     while time_log.len > m.times { let t = time_log.pop(); times[t.slot] = t.before; }
     if meets {
@@ -464,7 +570,7 @@ fn store(at: i32, start: i64, t: i32, alias: i32, value: i32) {
     if filling && depth == 0 && is_const(address) && in_image(const_value(address) + offset) && c >= O_I32 && c <= O_F64 {
         let to = image_at(const_value(address) + offset); if c == O_I64 && is_place(ops[value].imm) { let n = place_number(const_value(address)); inners.push(Inner { to, statics[n].inner }); statics[n].inner = inners.len - 1; }
         write_bytes_at(image[..], to, ops[value].imm, if t < TY_FIRST { plain_size(t) } else { types[t].size });
-    } else { put(store_code(t), 0, address, value, -1, offset); }
+    } else { put(store_code(t), 0, address, value, -1, offset); join_stores(); }
     if detached { return; }
     if alias == ALIAS_FIXED { remember(address, offset, 0, load_code(t), value); fixed_history.push(Fixed { address, offset, load_code(t) }); return; }
     if alias >= times.len { times.resize(alias + 64, 0); }
@@ -474,6 +580,78 @@ fn store(at: i32, start: i64, t: i32, alias: i32, value: i32) {
 fn written(alias: i32) { write_history.push(alias); time_log.push(SlotChange { alias, times[alias] }); times[alias] = clock; }
 fn forget_memory() { clock++; written(0); }
 
+// ---- numbers written and read in pieces ----------------------------------------
+
+// The bytes of a number the other way around. wtime knows these forms.
+fn swapped(x: i32, wide: bool) -> i32 {
+    let before = swap_of(x, wide); if before >= 0 { return before; }
+    if wide { return binary(L_ROTR, swap_parts(swap_parts(x, 0xff00ff00ff00ff, 8), 0xffff0000ffff, 16), const64(32)); }
+    return binary(I_OR, binary(I_ROTR, binary(I_AND, x, const32(0xff00ff)), const32(8)), binary(I_ROTR - 1, binary(I_AND, x, const32(0xff00ff00)), const32(8)));
+}
+fn swap_parts(x: i32, mask: i64, by: i64) -> i32 { return binary(L_OR, binary(L_SHL, binary(L_AND, x, const64(mask)), const64(by)), binary(L_AND, binary(L_SHRU, x, const64(by)), const64(mask))); }
+// What was swapped to get this, or -1.
+fn swap_of(id: i32, wide: bool) -> i32 {
+    var o = ops[id]; if wide { if o.code != L_ROTR || !is_value(o.b, 32) { return -1; } o = ops[o.a]; }
+    if o.code != (if wide { L_OR } else { I_OR }) { return -1; } o = ops[o.a]; if o.code != (if wide { L_SHL } else { I_ROTR }) || !is_value(o.b, if wide { 16 } else { 8 }) { return -1; }
+    o = ops[o.a]; if o.code != (if wide { L_AND } else { I_AND }) || !is_value(o.b, if wide { 0xffff0000ffff } else { 0xff00ff }) { return -1; }
+    if !wide { return o.a; } o = ops[o.a]; if o.code != L_OR { return -1; } o = ops[o.a]; if o.code != L_SHL || !is_value(o.b, 8) { return -1; }
+    o = ops[o.a]; return if o.code == L_AND && is_value(o.b, 0xff00ff00ff00ff) { o.a } else { -1 };
+}
+// Where the bytes of a number come from, the lowest first, if it is put
+// together from loads that are next to each other.
+struct Pieces { address: i32 = -1, time: i32 = 0, offsets: i64[8] = [0; 8], have: i64 = 0 }
+recursive fn collect_pieces(to: Pieces&, id: i32, shift: i64, depth: i64) -> bool {
+    let o = ops[id]; if depth == 0 || shift < 0 || shift > 56 || (shift & 7) != 0 { return false; }
+    if o.code == L_SHL || o.code == I_SHL { return is_const(o.b) && (o.code == L_SHL || ops[o.a].code == 0x2d && const_value(o.b) <= 24 || ops[o.a].code == 0x2f && const_value(o.b) <= 16) && collect_pieces(to, o.a, shift + const_value(o.b), depth - 1); }
+    if o.code == L_EXTENDU { return collect_pieces(to, o.a, shift, depth - 1); }
+    var from = o; var turned = false;
+    if o.code == I_OR { let before = swap_of(id, false); if before >= 0 { from = ops[before]; turned = true; if from.code != 0x28 { return false; } } }
+    if from.code == I_OR || from.code == L_OR { return collect_pieces(to, o.b, shift, depth - 1) && collect_pieces(to, o.a, shift, depth - 1); }
+    let size = if from.code == 0x2d { 1 } else if from.code == 0x2f { 2 } else if from.code == 0x28 { 4 } else { return false; };
+    if (if turned { swap_of(id, false) } else { id }) < last_write || shift / 8 + size > 8 { return false; } if to.address < 0 { to.address = from.a; to.time = from.c; } if to.address != from.a || to.time != from.c { return false; }
+    for i in size { let at = shift / 8 + i; if (to.have >> at & 1) != 0 { return false; } to.have |= 1 << at; to.offsets[at] = from.imm + (if turned { size - 1 - i } else { i }); }
+    return true;
+}
+fn join_loads(code: u8, a: i32, b: i32) -> i32 {
+    var p = Pieces {}; if !collect_pieces(p, b, 0, 12) || !collect_pieces(p, a, 0, 12) { return -1; }
+    let size = if p.have == 3 { 2 } else if p.have == 15 { 4 } else if p.have == 255 && code == L_OR { 8 } else { return -1; };
+    let up = p.offsets[1] == p.offsets[0] + 1; if !up && size == 2 { return -1; }
+    for i in size { if p.offsets[i] != p.offsets[0] + (if up { i } else { -i }) { return -1; } }
+    let load: u8 = if size == 2 { 0x2f } else if size == 4 { 0x28 } else { 0x29 }; let offset = if up { p.offsets[0] } else { p.offsets[size - 1] };
+    var r = held_value(p.address, offset, p.time, load); if r < 0 { r = put(load, if size == 8 { W64 } else { W32 }, p.address, -1, p.time, offset); remember(p.address, offset, p.time, load, r); }
+    if !up { r = swapped(r, size == 8); } return if code == L_OR && size < 8 { unary(L_EXTENDU, r) } else { r };
+}
+// Which bits of which number a stored value is: those from `shift` on.
+struct Cut { x: i32, shift: i64 }
+fn part_of(value: i32, size: i64) -> Cut {
+    var id: i32 = value; var shift: i64 = 0; var o = ops[id];
+    if size == 1 && o.code == I_AND && is_const(o.b) && (const_value(o.b) & 255) == 255 { id = o.a; o = ops[id]; }
+    if o.code == I_SHRU && is_const(o.b) { shift += const_value(o.b); id = o.a; o = ops[id]; }
+    if o.code == I_WRAP && shift + size * 8 <= 32 { id = o.a; o = ops[id]; if o.code == L_SHRU && is_const(o.b) { shift += const_value(o.b); id = o.a; } }
+    return Cut { id, shift };
+}
+// Four bytes of one number that are written one after the other are written at
+// once, and so are its two halves.
+recursive fn join_stores() {
+    let last = ops[ops.len - 1]; if last.code != 0x3a && last.code != 0x36 || is_const(last.b) { return; }
+    let size = if last.code == 0x3a { 1 } else { 4 }; let count = if size == 1 { 4 } else { 2 };
+    let swap = size == 4 && swap_of(last.b, false) >= 0; let end = part_of(if swap { swap_of(last.b, false) } else { last.b }, size); let step = size * 8;
+    if (end.shift & 31) != 0 && (end.shift & 31) != (if size == 1 { 24 } else { 0 }) || size == 4 && ops[end.x].kind != W64 { return; }
+    var at: i64[4] = [ops.len - 1; 4]; var n = 1; var i = ops.len - 2; var up = false;
+    while n < count {
+        if i < 0 || i < ops.len - 40 { return; } let o = ops[i]; if o.code == O_NOP || !is_effect(o.code) && !(o.code >= O_LOAD && o.code < O_STORE) { i--; continue; }
+        if o.code != last.code || o.a != last.a || is_const(o.b) || o.imm != last.imm - n * size { return; }
+        let turned = size == 4 && swap_of(o.b, false) >= 0; if turned != swap { return; } let p = part_of(if turned { swap_of(o.b, false) } else { o.b }, size); if p.x != end.x { return; }
+        if n == 1 { up = p.shift < end.shift; } if p.shift != end.shift + (if up { -n } else { n }) * step { return; }
+        at[n] = i; n++; i--;
+    }
+    if size == 4 && up == swap { return; }
+    let low = if up { end.shift - (count - 1) * step } else { end.shift }; if low < 0 { return; } var x = end.x;
+    if size == 1 { if ops[x].kind == W64 { x = unary(I_WRAP, binary(L_SHRU, x, const64(low))); } else if low != 0 { return; } } else if low != 0 { return; }
+    for k in count { ops[at[k]] = Op { code: O_NOP }; }
+    put(if size == 1 { 0x36 } else { 0x37 }, 0, last.a, if up { x } else { swapped(x, size == 4) }, -1, last.imm - (count - 1) * size); if size == 1 { join_stores(); }
+}
+
 // ---- control -----------------------------------------------------------------
 
 // Variables that get their value later: which have one by now on every way here,
@@ -481,7 +659,7 @@ fn forget_memory() { clock++; written(0); }
 var given_all: i64 = -1; var given_some: i64 = 0;
 struct Given { slot: i32, owner: i32 }
 var watched: Given[>..] = [];        // the slots with a bit, and their variables
-struct Label { all: i64 = -1, some: i64 = 0, op: i32, jumps: i64 = 0, exact: bool = true, condition: i32 = -1, when: bool = false, mark: Mark, first: i32 = 0 }     // first: where it opens in `trace`
+struct Label { all: i64 = -1, some: i64 = 0, op: i32, jumps: i64 = 0, exact: bool = true, condition: i32 = -1, when: bool = false, mark: Mark, first: i32 = 0, times: i32 = 0, around: i32 = -1, shape: u8 = 0 }     // first: where it opens in `trace`; the last three are for writing it
 var labels: Label[>..] = [];
 fn open_label(code: u8) -> i32 {
     depth++; let id = labels.len as i32;
@@ -502,6 +680,12 @@ fn jump_if(l: i32, condition: i32, when: bool) {
     count_jump(l); given_all = before; note_jump(l, l == open_labels[open_labels.len - 1], true); if labels[l].jumps == 1 { labels[l].condition = condition; labels[l].when = when; }
     put(O_BR_IF, 0, c, -1, -1, l);
     learn(condition, !when);
+}
+// Goes to label `op_args[args + x]`, or to `rest` if x is not below `count`.
+fn switch_to(x: i32, args: i64, count: i64, rest: i32, tested: bool) {
+    if dead { return; } let inner = open_labels[open_labels.len - 1];
+    for k in count { let l = op_args[args + k]; if l != rest && labels[l].jumps == 0 { count_jump(l); note_jump(l, l == inner, true); } }
+    if !tested { count_jump(rest); } note_jump(rest, rest == inner, false); put(O_SWITCH, 0, x, args as i32, count as i32, rest); dead = true;
 }
 // The end of a block, where the ways to it meet.
 fn close_label(l: i32) {

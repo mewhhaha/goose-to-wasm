@@ -1,7 +1,7 @@
 # gosling: goose-to-wasm from scratch
 
 Can goose-to-wasm be rebuilt with less code, steadier performance and faster
-compiles? gosling is about 7,500 lines of Goose that compile Goose to Wasm,
+compiles? gosling is about 8,000 lines of Goose that compile Goose to Wasm,
 for memories of 64 and 32 bits. It compiles all programs in `examples/`, itself, the whole of
 `selfhost/`, and all 263 programs of twelve other Goose projects.
 The goosew that it makes compiles its own source to the same bytes as the
@@ -25,8 +25,11 @@ One function is the unit of work, from its text to its bytes.
    - `lower`, `expr` and `call` go over the tree once. They find the types and
      make a flat list of operations at the same time. `ir` folds constants,
      reuses equal values, forwards loads and stores, and drops checks that
-     earlier ones cover, while each operation is made. There is no pass that
-     looks for patterns later.
+     earlier ones cover, while each operation is made. It knows between which
+     numbers a value is, so an index that can't be wrong needs no check. Bytes that
+     are put together to a number are read at once. There is no pass that
+     looks for patterns later. `match`, and `if`s that compare one variable with
+     five numbers or more, jump straight to the right case.
    - `emit` goes over the list three times: what is used (from the back), what
      stays on Wasm's stack (from the back), bytes (from the front).
    - The tree and the list are dropped again. Memory does not grow with the
@@ -114,10 +117,11 @@ functions call each other, so that their lifetimes are gone through several time
   the prover Bend, so only its programs were compiled.
   scriptw was built for 64-bit memory for this. goose-surf's scene for web pages
   works with 32-bit memory, without a change to its JavaScript.
-- **Run time**: 12 benchmarks of this repository take 0.93 to 1.27 times as long
-  as with goosew, 1.05 on average. The slowest two are the sieve (1.27) and merge
-  sort (1.2). The 22 of goose-crypto took 0.92 to 1.24 times as long, 1.05 on
-  average, with the version before this one.
+- **Run time**, compared with goosew's builds: 12 benchmarks of this repository take
+  1.01 times as long on average (0.86 to 1.1, which is also how much they vary),
+  goose-crypto's 23 the same time (only P-256 is slower, 1.08), goose-codecs 0.97.
+  goosew itself compiles in 0.95 of the time, scriptw's compiler takes 0.6 to 0.73
+  for React, and 12 scripts in goose-surf's engine 0.68 to 1.14, 0.94 on average.
 - **Steady compile time**: made-up programs of 10,000 to 84,000 lines take 3.7
   to 4.1 µs a line with one job (goosew: 4.4 to 4.8). A single function of 2,000
   to 32,000 lines takes 6.2 to 10.7 µs a line (goosew: 10.7 to 20.5).
@@ -128,9 +132,10 @@ functions call each other, so that their lifetimes are gone through several time
   The others are 123 programs that print something else or stop with another message.
 - **Wrong programs**: of 2,777 programs that goosew refuses, `--check` refuses
   1,760. About 870 of the other 1,017 need no refusal: they work as written, stop
-  when they run, or break one of the rules under "What it does otherwise". The
-  rest, about 140, need checks that gosling lacks: `linear` (70), index types (35),
-  `checkfree` (4), what C can take (11), and a few others.
+  when they run, or break one of the rules under "What it does otherwise". Of the
+  rest, 110 are about `linear`, index types and `checkfree`, which gosling takes but
+  doesn't check. goosew calls it with `--careful`, and then programs that use one of
+  these go to goosew's own compiler. That leaves 32.
 - **Lifetimes**: of the 485 test programs that goosew refuses because an array
   that gets shorter still has references, gosling refuses 449, and 111 of the 159
   that store a reference where it outlives its target. It wrongly refuses 2 of

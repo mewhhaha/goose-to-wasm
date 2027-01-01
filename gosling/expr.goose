@@ -310,7 +310,9 @@ recursive fn binary_expr(node: i64, want: i32) -> Val {
     if is_plain(a.type_id) && is_plain(b.type_id) && a.type_id != TY_EMPTY && b.type_id != TY_EMPTY && a.kind != V_NONE && b.kind != V_NONE {
         var t = a.type_id;
         if op == T_SHL || op == T_SHR {
-            if a.flex && want >= TY_VARINT && want <= TY_U64 && adapts(a, want) { t = want; }
+            // Numbers without a type are counted with 64 bits, unless that loses some.
+            let number = a.flex && is_const(a.a) && is_const(b.a) && const_value(b.a) >= 0 && const_value(b.a) < 64 && (op == T_SHR || const_value(a.a) << const_value(b.a) >> const_value(b.a) == const_value(a.a));
+            if !number && a.flex && want >= TY_VARINT && want <= TY_U64 && adapts(a, want) { t = want; }
             let x = convert_number(leaf(a, 0), a.type_id, t);
             return Val { kind: V_VALUE, flex: a.flex && t == a.type_id, type_id: t, a: arithmetic(op, t, x, convert_number(leaf(b, 0), b.type_id, if machine(t) == W64 { TY_I64 } else { TY_I32 }), node) };
         }
@@ -349,7 +351,7 @@ fn compare_numbers(op: u8, a: Val, b: Val, node: i64) -> i32 {
     comparing = true; let t = meet(a, b, false, node); comparing = false; let x = convert_number(leaf(a, 0), a.type_id, t); let y = convert_number(leaf(b, 0), b.type_id, t);
     let first = a.type_id == TY_U64; if is_float(t) || !first && b.type_id != TY_U64 { return compare(op, t, x, y); }
     // Next to a u64, a negative number is less than all others.
-    let result = compare(op, TY_U64, x, y); let other = if first { y } else { x }; if !is_signed(if first { b.type_id } else { a.type_id }) || not_negative(other, 2) { return result; }
+    let result = compare(op, TY_U64, x, y); let other = if first { y } else { x }; if !is_signed(if first { b.type_id } else { a.type_id }) || not_negative(other) { return result; }
     let below = if first { op == T_GT || op == T_GE } else { op == T_LT || op == T_LE }; return choose(binary(L_LTS, other, const64(0)), const32(if below || op == T_NE { 1 } else { 0 }), result);
 }
 // Where a reference leads, or where a place is.
@@ -435,8 +437,9 @@ recursive fn narrow(node: i64, holds: bool) {
     p.type_id = reference_to(types[p.type_id].a, false, types[p.type_id].fixed); declare_var(n.name, p, false);
 }
 // If this has parts that are only worked out when they count.
+var apart: bool = false;           // the condition of a loop: two jumps that nearly always go the same way
 recursive fn in_steps(node: i64) -> bool {
-    let n = nodes[node]; return n.kind == N_BINARY && (n.op == T_ANDAND || n.op == T_OROR) && (!cheap(n.b) || in_steps(n.a));
+    let n = nodes[node]; return n.kind == N_BINARY && (n.op == T_ANDAND || n.op == T_OROR) && (apart || !cheap(n.b) || in_steps(n.a));
 }
 // Leaves for the label if the condition is `when`, else goes on.
 recursive fn branch(node: i64, l: i32, when: bool) {
@@ -448,7 +451,7 @@ recursive fn branch(node: i64, l: i32, when: bool) {
         branch(nodes[node].a, past, !when); if !dead { branch(nodes[node].b, l, when); }
         close_label(past); return;
     }
-    jump_if(l, condition(node), when);
+    let was = apart; apart = false; let c = condition(node); apart = was; jump_if(l, c, when);
 }
 
 // ---- records and arrays -------------------------------------------------------------------
@@ -702,12 +705,26 @@ fn meeting(a: i32, b: i32) -> i32 {
 fn joint_type(node: i64) -> i32 { largest = 0; var t = foreseen(node); if t >= TY_BOOL && is_plain(t) && is_integer(t) && !fits(largest, t) { t = TY_I64; } return if t >= TY_BOOL && t <= TY_F64 || t >= 0 && types[t].class == C_SLICE { t } else { -1 }; }
 recursive fn if_expr(node: i64, given: i32, target: Val) -> Val {
     let n = nodes[node]; var want = given;
-    if want < 0 && target.kind == V_NONE && n.c >= 0 && n.op == 0 { want = joint_type(node); } let yes = single(n.b); let no = single(n.c);
+    if want < 0 && target.kind == V_NONE && n.c >= 0 && n.op == 0 { want = joint_type(node); }
+    if n.op == 0 && n.c >= 0 && nodes[n.c].kind == N_IF {
+        var end: i64 = -1; let level = level(); let from = open_arms.len; var out: i32 = -2; let none = open_ifs(node, false, end, out);
+        if none >= 0 {
+            var j = Join { target: target, level: level }; let count = open_arms.len - from;
+            for i in count {
+                let a = open_arms[from + i]; close_label(a.label); if dead { continue; } learn(condition(nodes[a.node].a), true); let mark = vars.len;
+                let v = block_expr(nodes[a.node].b, if j.type_id >= 0 { j.type_id } else { want }, target); leave_scope(mark); if end >= 0 { arrive(j, v, want, node); } jump(out);
+            }
+            close_label(none); open_arms.resize(from);
+            if end >= 0 && !dead { let w = if j.type_id >= 0 { j.type_id } else { want }; let v = if nodes[end].kind == N_IF { if_expr(end, w, target) } else { block_expr(end, w, target) }; arrive(j, v, want, node); }
+            close_label(out); if end < 0 && target.kind != V_NONE { node_error(node, "a value needs an `else`"); } return joined(j);
+        }
+    }
+    let yes = single(n.b); let no = single(n.c);
     if yes >= 0 && no >= 0 && want != TY_VOID && (want < 0 || types[want].class != C_REF) && target.kind == V_NONE && cheap(yes) && cheap(no) {
         let c = condition(n.a); let a = deref(expr(yes, want), yes); let b = deref(expr(no, want), no);
         if is_plain(a.type_id) && is_plain(b.type_id) {
             var t = if want >= TY_BOOL && want <= TY_F64 && fitness(a, want) >= 0 && fitness(b, want) >= 0 { want } else if a.flex && adapts(a, b.type_id) { b.type_id } else if b.flex && adapts(b, a.type_id) { a.type_id } else { joined_type(a.type_id, b.type_id) }; if t < 0 { if !dead { mismatch(no, b.type_id, a.type_id); } t = TY_I64; }
-            return Val { kind: V_VALUE, flex: a.flex && b.flex && t == a.type_id && (is_float(t) || fitness(a, if want >= TY_BOOL && want < TY_F32 { want } else { TY_I8 }) >= 0 && fitness(b, if want >= TY_BOOL && want < TY_F32 { want } else { TY_I8 }) >= 0), type_id: t, a: choose(c, convert_number(leaf(a, 0), a.type_id, t), convert_number(leaf(b, 0), b.type_id, t)) };
+            return Val { kind: V_VALUE, flex: a.flex && b.flex && t == a.type_id, type_id: t, a: choose(c, convert_number(leaf(a, 0), a.type_id, t), convert_number(leaf(b, 0), b.type_id, t)) };
         }
     }
     var j = Join { target: target, level: level() };
@@ -760,6 +777,7 @@ recursive fn block_expr(node: i64, given: i32, target: Val) -> Val {
                 break;
             }
         }
+        if next >= 0 && nodes[s].kind == N_IF { let end = row_of_ifs(s); if end >= 0 { s = end; continue; } }
         statement(s); s = next;
     }
     frames[frame].tail = false;
@@ -1019,7 +1037,7 @@ recursive fn loop_expr(node: i64, given: i32) -> Val {
     loops.push(Loop { frame: frame, out: open_label(O_BLOCK), again: -1, join: Join { level: level() }, want: want, defers: defers.len, early: false, valued: n.kind != N_WHILE });
     let at = loops.len - 1;
     forget_changed(n.value); let again = open_loop();
-    if n.kind == N_WHILE { loops[at].again = again; branch(n.a, loops[at].out, false); }
+    if n.kind == N_WHILE { loops[at].again = again; apart = true; branch(n.a, loops[at].out, false); apart = false; }
     loops[at].again = open_label(O_BLOCK);
     if !dead { let mark = vars.len; if n.kind == N_WHILE { narrow(n.a, true); } block_expr(n.b, -1, Val {}); leave_scope(mark); }
     close_label(loops[at].again);
@@ -1035,7 +1053,7 @@ fn indexed_by(node: i64, name: i32) -> i64 {
 // `for i in n { a[i] = b[i]; }` and `{ a[i] = 0; }` move many elements at once
 // where all are within the arrays. The loop does what is left: nothing, or all.
 fn move_all(n: Node, slot: i32, count: i32) {
-    let first = nodes[n.b].b; if first < 0 || nodes[first].next >= 0 || nodes[first].kind != N_ASSIGN || nodes[first].op != T_ASSIGN || is_const(count) && const_value(count) < 32 { return; }
+    let first = nodes[n.b].b; if first < 0 || nodes[first].next >= 0 || nodes[first].kind != N_ASSIGN || nodes[first].op != T_ASSIGN && nodes[first].op != T_BIND || is_const(count) && const_value(count) < 32 { return; }
     let to = indexed_by(nodes[first].a, n.name); let given = nodes[first].b as i64; let from = indexed_by(given, n.name);
     let zero = nodes[given].kind == N_INT && nodes[given].value == 0; let named = nodes[given].kind == N_NAME && nodes[given].name != n.name;
     if to < 0 || from < 0 && !zero && !named { return; }
@@ -1070,7 +1088,7 @@ recursive fn for_loop(node: i64) {
             to = convert_number(leaf(last, 0), last.type_id, type_id); from = convert_number(leaf(a, 0), a.type_id, type_id);
         } else { to = leaf(a, 0); from = const_of(machine(type_id), 0); }
     }
-    let slot = new_slot(type_id); set_slot(slot, from); let from_zero = not_negative(from, 2);
+    let slot = new_slot(type_id); set_slot(slot, from); let from_zero = not_negative(from);
     if counted && n.c < 0 && type_id == TY_I64 { move_all(n, slot, to); }
     loops.push(Loop { frame: frame, out: open_label(O_BLOCK), again: -1, join: Join { level: level() }, want: -1, defers: defers.len, early: false });
     let at = loops.len - 1;
@@ -1117,7 +1135,7 @@ recursive fn match_expr(node: i64, given: i32, target: Val) -> Val {
     let n = nodes[node]; let want = if given < 0 && target.kind == V_NONE { joint_type(node) } else { given }; let room = frame_top; let v = settle(deref(expr(n.a, -1), node)); let t = types[v.type_id]; let chosen = t.class == C_ENUM;
     let tag = if chosen { tag_of(v) } else { leaf(v, 0) };
     var m = Matching { taken: taken.len, seen: seen_tags.len, v: v, fresh: is_new(v, room), tag: tag, plain: if chosen { TY_I32 } else { v.type_id }, chosen: chosen, join: Join { target: target, level: level() }, out: open_label(O_BLOCK), left: if chosen { t.field_count } else { -1 }, want: want, target: target, node: node };
-    match_arms(m, n.b);
+    if !dead && patterns_of(n.b) >= 5 { switch_arms(m, n.b); } else { match_arms(m, n.b); }
     if !dead && chosen { if m.left > 0 { node_error(node, "this `match` leaves out a variant"); } put(O_UNREACHABLE); dead = true; }
     if !dead && (m.join.type_id >= 0 || target.kind != V_NONE) { node_error(node, "this `match` has no value for some numbers: it needs `_`"); }
     seen_tags.resize(m.seen); taken.resize(m.taken); close_label(m.out); return joined(m.join);
@@ -1145,25 +1163,41 @@ recursive fn match_arms(m: Matching&, first: i64) {
         if a.kind == N_CONSTIF { match_arms(m, if is_value(condition(a.a), 1) { a.b } else { a.c }); arm = a.next; continue; }
         if a.kind == N_CONSTFOR { for i in 0..const_count(arm) { let mark = vars.len; let open = accessors; const_bind(arm, i); match_arms(m, a.b); leave_scope(mark); accessors = open; } arm = a.next; continue; }
         if a.a < 0 && a.next >= 0 { node_error(nodes[arm].next, "`_` takes everything: this arm is never reached"); }
-        let next = open_label(O_BLOCK); let mark = vars.len; var payload: i32 = -1; taken_before = taken.len;
+        let next = open_label(O_BLOCK); let mark = vars.len; var payload: i32 = -1;
         if a.a >= 0 {
-            var c = const32(0); var p: i64 = a.a;
+            let c = arm_condition(m, arm, payload);
+            // The last variant needs no test.
+            if !(m.chosen && m.left == 0) { jump_if(next, c, false); }
+        }
+        arm_body(m, arm, payload); jump(m.out); leave_scope(mark); close_label(next); arm = nodes[arm].next;
+    }
+}
+// Whether the value is one of an arm's patterns. Which numbers those are goes to `picks`.
+struct Pick { low: i64, high: i64, arm: i32 }
+var picks: Pick[>..] = [];
+fn pick(m: Matching&, low: Val, high: Val) {
+    if !is_integer(m.plain) || !is_integer(low.type_id) || !is_integer(high.type_id) || !is_const(low.a) || !is_const(high.a) { picks.push(Pick { 1, 0, 0 }); return; }
+    picks.push(Pick { const_value(convert_number(low.a, low.type_id, TY_I64)), const_value(convert_number(high.a, high.type_id, TY_I64)), 0 });
+}
+recursive fn arm_condition(m: Matching&, arm: i64, payload: i32&) -> i32 {
+    let v = m.v; taken_before = taken.len; var c = const32(0); var p: i64 = nodes[arm].a;
             while p >= 0 {
                 if m.chosen {
                     var name = nodes[p].name; let bound = find_var(name); if bound >= 0 && vars[bound].val.kind == V_VARIANT { name = vars[bound].val.a; if vars[bound].val.type_id != v.type_id { node_error(p, "this is a variant of another enum"); break; } }
                     var which = find_variant(v.type_id, name); let inside = globals[types[v.type_id].def].space;
                     if which < 0 && inside >= 0 { let t = types[v.type_id]; for i in t.fields..t.fields + t.field_count { if qualify(inside, variants[i].name) == name { which = i; } } }
                     if which < 0 { node_error(p, "no such variant:", nodes[p].name); break; }
-                    c = choose(c, const32(1), binary(I_EQ, m.tag, const32(variants[which].tag))); payload = variant_type(v.type_id, which); m.left--; for s in seen_tags[m.seen..] { if s == variants[which].tag { node_error(p, "this variant has an arm already"); } } seen_tags.push(variants[which].tag);
+                    let t: i64 = variants[which].tag; picks.push(Pick { t, t, 0 }); c = choose(c, const32(1), binary(I_EQ, m.tag, const32(t))); payload = variant_type(v.type_id, which); m.left--; for s in seen_tags[m.seen..] { if s == variants[which].tag { node_error(p, "this variant has an arm already"); } } seen_tags.push(variants[which].tag);
                 } else if nodes[p].kind == N_RANGE {
-                    let low = pattern_value(nodes[p].a, m.plain); let high = pattern_value(nodes[p].b, m.plain); note_covered(m, low, high, p);
+                    let low = pattern_value(nodes[p].a, m.plain); let high = pattern_value(nodes[p].b, m.plain); note_covered(m, low, high, p); pick(m, low, high); if picks[picks.len - 1].low <= picks[picks.len - 1].high { picks[picks.len - 1].high--; }
                     c = choose(c, const32(1), binary(I_AND, compare_numbers(T_GE, value_of(m.plain, m.tag), low, p), compare_numbers(T_LT, value_of(m.plain, m.tag), high, p)));
-                } else { let one = pattern_value(p, m.plain); note_covered(m, one, one, p); c = choose(c, const32(1), compare_numbers(T_EQ, value_of(m.plain, m.tag), one, p)); }
+                } else { let one = pattern_value(p, m.plain); note_covered(m, one, one, p); pick(m, one, one); c = choose(c, const32(1), compare_numbers(T_EQ, value_of(m.plain, m.tag), one, p)); }
                 p = nodes[p].next;
             }
-            // The last variant needs no test.
-            if !(m.chosen && m.left == 0) { jump_if(next, c, false); }
-        }
+    return c;
+}
+recursive fn arm_body(m: Matching&, arm: i64, payload: i32) {
+        let a = nodes[arm]; let v = m.v;
         if a.name >= 0 {
             if payload < 0 { node_error(arm, "this pattern has no fields"); }
             else if v.kind == V_MEMORY {
@@ -1181,8 +1215,81 @@ recursive fn match_arms(m: Matching&, first: i64) {
             let hint = if m.join.type_id >= 0 { m.join.type_id } else { m.want };
             if m.target.kind != V_NONE && !types[m.target.type_id].flat { construct(m.target, a.b, true); } else { let r = expr(a.b, hint); arrive(m.join, r, m.want, arm); }
         }
-        jump(m.out); leave_scope(mark); close_label(next); arm = nodes[arm].next;
+}
+// How many patterns there are, or 0 if some arms come from `const if` or `const for`.
+fn patterns_of(first: i64) -> i64 {
+    var count = 0; var arm = first;
+    while arm >= 0 { if nodes[arm].kind == N_CONSTIF || nodes[arm].kind == N_CONSTFOR || nodes[arm].a < 0 && nodes[arm].next >= 0 { return 0; } var p: i64 = nodes[arm].a; while p >= 0 { count++; p = nodes[p].next; } arm = nodes[arm].next; }
+    return count;
+}
+// Goes to the one of the open arms from `from` on that takes the number, and to the last one or
+// behind all of them if none does. Gives the label behind them, in another one if `around` is -2, or -1 if the numbers are too far apart.
+fn open_switch(from: i64, first_pick: i64, tag: i32, last: bool, around: i32&) -> i32 {
+    var low = 0x7fffffffffffffff; var high = -0x7fffffffffffffff; var some = 0; if picks.len == first_pick { return -1; }
+    for p in picks[first_pick..] { if p.low > p.high || p.low < -0x40000000 || p.high > 0x40000000 { return -1; } low = min(low, p.low); high = max(high, p.high); some += p.high - p.low + 1; }
+    if high - low >= 1024 || high - low >= some * 8 { return -1; }
+    if around == -2 { around = open_label(O_BLOCK); } let none = open_label(O_BLOCK); var i = open_arms.len - 1; while i >= from { let l = open_label(O_BLOCK); open_arms[i].label = l; i--; }
+    let rest = if last { open_arms[open_arms.len - 1].label } else { none }; var x = tag; var tested = false;
+    if ops[tag].kind == W64 {
+        let r = range(x); x = binary(L_SUB, x, const64(low));
+        if r.low < low - 0x40000000 || r.high > low + 0x40000000 { jump_if(rest, binary(L_LTU, x, const64(high - low + 1)), false); labels[rest].condition = -1; tested = labels[rest].jumps > 0; }
+        x = unary(I_WRAP, x);
+    } else { x = binary(I_SUB, x, const32(low)); }
+    let args = op_args.len; for k in high - low + 1 { op_args.push(rest); }
+    for p in picks[first_pick..] { for k in p.low..p.high + 1 { if op_args[args + k - low] == rest { op_args[args + k - low] = open_arms[from + p.arm].label; } } }
+    switch_to(x, args, high - low + 1, rest, tested); return none;
+}
+// The same for `if x == 1 { } else if x == 2 || x == 3 { }` and so on, and with `row` for
+// `if x == 1 { return; } if x == 2 { return; }`: which variable it is, and how many numbers.
+recursive fn compared(node: i64, name: i32&) -> i64 {
+    let n = nodes[node]; if n.kind != N_BINARY { return 0; }
+    if n.op == T_OROR { let a = compared(n.a, name); let b = if a > 0 { compared(n.b, name) } else { 0 }; return if b > 0 { a + b } else { 0 }; }
+    if n.op != T_EQ || nodes[n.a].kind != N_NAME || name >= 0 && nodes[n.a].name != name || nodes[n.b].kind != N_INT && nodes[n.b].kind != N_NAME { return 0; }
+    name = nodes[n.a].name; return 1;
+}
+recursive fn pick_compared(node: i64, t: i32) -> bool {
+    let n = nodes[node]; if n.op == T_OROR { return pick_compared(n.a, t) && pick_compared(n.b, t); }
+    let v = deref(expr(n.b, t), n.b); if v.kind != V_VALUE || !is_const(v.a) || !is_integer(v.type_id) { return false; } let x = const_value(convert_number(v.a, v.type_id, TY_I64));
+    picks.push(Pick { x, x, 0 }); return fits(x, t);
+}
+fn leaves_at_end(body: i64) -> bool { var s: i64 = nodes[body].b; while s >= 0 && nodes[s].next >= 0 { s = nodes[s].next; } return s >= 0 && (nodes[s].kind == N_RETURN || nodes[s].kind == N_BREAK || nodes[s].kind == N_CONTINUE); }
+fn after_if(node: i64, row: bool) -> i64 { return if row { nodes[node].next } else { nodes[node].c }; }
+// Opens its arms and gives the label behind them, or -1. `end` is what comes after them.
+fn open_ifs(node: i64, row: bool, end: i64&, around: i32&) -> i32 {
+    var name: i32 = -1; var at = node; var numbers = 0; var steps = 0;
+    while at >= 0 && steps < 256 && nodes[at].kind == N_IF && nodes[at].op == 0 && (!row || nodes[at].next >= 0 && nodes[at].c < 0 && leaves_at_end(nodes[at].b)) { let k = compared(nodes[at].a, name); if k == 0 { break; } numbers += k; steps++; at = after_if(at, row); }
+    if numbers < 5 || steps < 3 || dead { return -1; } var x = nodes[node].a; while nodes[x].op == T_OROR { x = nodes[x].a; } if find_var(name) < 0 { return -1; }
+    let v = settle(deref(expr(nodes[x].a, -1), node)); if v.kind != V_VALUE || !is_integer(v.type_id) || is_const(v.a) || v.type_id == TY_U64 || v.type_id == TY_VARINT { return -1; }
+    let from = open_arms.len; let first_pick = picks.len; end = at; at = node; var fine = true;
+    while at != end && fine { let before = picks.len; fine = pick_compared(nodes[at].a, v.type_id); for i in before..picks.len { picks[i].arm = (open_arms.len - from) as i32; } open_arms.push(Arm { at, -1, -1, -1 }); at = after_if(at, row); }
+    let none = if fine { open_switch(from, first_pick, v.a, false, around) } else { -1 as i32 }; picks.resize(first_pick); if none < 0 { open_arms.resize(from); } return none;
+}
+// The arms of the `if`s in a row. Gives the statement behind them, or -1.
+recursive fn row_of_ifs(node: i64) -> i64 {
+    var end: i64 = -1; let from = open_arms.len; var around: i32 = -1; let none = open_ifs(node, true, end, around); if none < 0 { return -1; } let count = open_arms.len - from;
+    for i in count { let a = open_arms[from + i]; close_label(a.label); if !dead { learn(condition(nodes[a.node].a), true); let mark = vars.len; block_expr(nodes[a.node].b, TY_VOID, Val {}); leave_scope(mark); } jump(none); }
+    close_label(none); open_arms.resize(from); return end;
+}
+// Many arms with numbers close to each other: one jump goes to the right one. All
+// blocks open before it, the one of the first arm last, so that each arm is behind its end.
+struct Arm { node: i64, condition: i32, payload: i32, label: i32 }
+var open_arms: Arm[>..] = [];
+recursive fn switch_arms(m: Matching&, first: i64) {
+    let from = open_arms.len; let first_pick = picks.len; var arm = first;
+    while arm >= 0 {
+        var payload: i32 = -1; var c: i32 = -1; let before = picks.len; if nodes[arm].a >= 0 { c = arm_condition(m, arm, payload); }
+        for i in before..picks.len { picks[i].arm = (open_arms.len - from) as i32; } open_arms.push(Arm { arm, c, payload, -1 }); arm = nodes[arm].next;
     }
+    let count = open_arms.len - from; let whole = m.chosen && m.left == 0;
+    var around: i32 = -1; let none = open_switch(from, first_pick, m.tag, whole || nodes[open_arms[from + count - 1].node].a < 0, around); let fine = none >= 0;
+    picks.resize(first_pick); let mark = vars.len;
+    for i in count {
+        let a = open_arms[from + i]; var next: i32 = -1;
+        if fine { close_label(a.label); if !dead && a.condition >= 0 { learn(a.condition, true); } }
+        else { if dead { break; } next = open_label(O_BLOCK); if a.condition >= 0 && !(whole && i == count - 1) { jump_if(next, a.condition, false); } }
+        if !dead { arm_body(m, a.node, a.payload); } jump(m.out); leave_scope(mark); if !fine { close_label(next); }
+    }
+    if fine { close_label(none); } open_arms.resize(from);
 }
 // Several values, as a call with several results has them.
 recursive fn values_of(first: i64, kinds: i64) -> Val {
