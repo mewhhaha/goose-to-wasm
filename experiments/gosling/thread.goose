@@ -32,6 +32,14 @@ recursive fn write_wire(out: Val, start: Val, node: i64) {
     }
     let w = view_of(v, node); write_wire(out, value_of(TY_I64, w.len), node); append_raw(out, w.base, bytes_of_count(w.len, t.a), node);
 }
+// Whether another thread can use a value of this type: addresses mean nothing there.
+recursive fn can_travel(t: i32) -> bool {
+    let k = types[t]; if k.class == C_REF { return is_link(t); } if k.class == C_SLICE { return false; } if k.class >= C_SLICE && k.class <= C_LIMITED { return can_travel(k.a); }
+    if k.class == C_STRUCT { for f in k.fields..k.fields + k.field_count { if !can_travel(fields[f].type_id) { return false; } } }
+    if k.class == C_ENUM { for i in k.fields..k.fields + k.field_count { if variants[i].payload >= 0 && !can_travel(variants[i].payload) { return false; } } }
+    return !k.root;
+}
+fn travels(t: i32, node: i64) { if !can_travel(t) { node_error(node, "another thread cannot use this, as it has references in it"); } }
 // Reads what write_wire wrote. `cursor` is a variable with the address.
 recursive fn read_wire(place: Val, cursor: i32, node: i64) {
     let t = types[place.type_id]; if t.size == 0 { return; }
@@ -77,7 +85,7 @@ recursive fn make_thread_call(name: i32, first: i64, node: i64, written: i64) ->
             let t = type_lists[instances[x].params + 1 + i]; var v = Val {};
             if i + 1 < count { v = open_vals[first + 1 + i]; }
             else { let at = enter_text(fns[f].space); v = expr(nodes[param_node(f, i)].b, t); leave_type(at); }
-            let place = room_for(t); fill(place, v, node, true); write_wire(out, place, node);
+            travels(t, node); let place = room_for(t); fill(place, v, node, true); write_wire(out, place, node);
         }
         let top = open_vals.len; open_vals.push(out); call_instance(workers[id].packer, top, node, -1, Val {}); open_vals.resize(top);
         let w = view_of(out, node); return value_of(TY_I64, host_call(12, W64, number_op(workers[id].number), w.base, unary(I_WRAP, w.len), const32(name - W_SPAWN)));
@@ -90,7 +98,7 @@ recursive fn make_thread_call(name: i32, first: i64, node: i64, written: i64) ->
         return truth(r);
     }
     if name == W_QPUT {
-        let v = deref(open_vals[first], node); let out = room_for(grow_of(TY_U8)); write_wire(out, v, node); let w = view_of(out, node);
+        let v = deref(open_vals[first], node); travels(v.type_id, node); let out = room_for(grow_of(TY_U8)); write_wire(out, v, node); let w = view_of(out, node);
         return truth(host_call(14, W32, type_number_op(v.type_id), w.base, unary(I_WRAP, w.len)));
     }
     if written < 0 { return wrong(node, "a queue needs a type"); }
@@ -130,7 +138,7 @@ fn global_place(g: i64) -> Val { return memory(globals[g].resolved, const64(glob
 // The functions that need to know all others: those that write globals, and
 // the one that a new thread starts with.
 fn lower_late(x: i32) {
-    begin_made(instances[x].f); let address = put(O_PARAM, W64, -1, -1, -1, 0); var list: i32[>..] = [];
+    maker = x; begin_made(instances[x].f); let address = put(O_PARAM, W64, -1, -1, -1, 0); var list: i32[>..] = [];
     if x != worker_entry {
         for w in workers { if w.packer == x { globals_of(w.instance, list); } }
         let out = memory(grow_of(TY_U8), address, 0, ALIAS_REFERENCE); for g in list { write_wire(out, global_place(g), 0); write_side(out, g); }

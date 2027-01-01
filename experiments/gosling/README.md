@@ -1,7 +1,7 @@
 # gosling: goose-to-wasm from scratch, as an experiment
 
 Can goose-to-wasm be rebuilt with less code, steadier performance and faster
-compiles? gosling is about 7,100 lines of Goose that compile Goose to Wasm
+compiles? gosling is about 7,400 lines of Goose that compile Goose to Wasm
 (memory64). It compiles all programs in `examples/`, itself, the whole of
 `selfhost/`, and all 263 programs of twelve other Goose projects.
 The goosew that it makes compiles its own source to the same bytes as the
@@ -118,8 +118,12 @@ functions call each other, so that their lifetimes are gone through several time
 - **Steady compile time**: made-up programs of 10,000 to 84,000 lines take 3.7
   to 4.1 µs a line with one job (goosew: 4.4 to 4.8). A single function of 2,000
   to 32,000 lines takes 6.2 to 10.7 µs a line (goosew: 10.7 to 20.5).
-- **Conformance**: of 2,520 programs, 2,054 are right, 244 refused, 173 print
-  something wrong and 49 fail in another way (`check.py`).
+- **Conformance**: of 2,520 programs, 2,064 are right, 248 refused, 160 print
+  something else and 48 fail in another way (`check.py`).
+- **Wrong programs**: of 2,777 programs that goosew refuses, `--check` refuses
+  1,579. In the largest groups of the other 1,198, most break a rule that goosew
+  needs and gosling doesn't, or one of those under "What it does otherwise". The
+  rest are checks that it lacks.
 - **Lifetimes**: of the 485 test programs that goosew refuses because an array
   that gets shorter still has references, gosling refuses 449, and 111 of the 159
   that store a reference where it outlives its target. It wrongly refuses 2 of
@@ -129,9 +133,29 @@ functions call each other, so that their lifetimes are gone through several time
 - **The price of more language**: the first version had 4,300 lines, got 1,238
   of these programs right, and compiled `selfhost/` about 15% faster.
 
+## What it does otherwise
+
+On purpose, where goosew's rule would cost a second pass or a copy:
+
+- Text that is never reached isn't checked: after a `return`, in an `if` whose
+  condition is a constant, and in functions that nothing uses. `--check` looks
+  at unused functions too, except generic ones.
+- A list of values is made from left to right, and a value that a later one
+  changes is read late: `return xs, bump(xs), xs`. goosew copies here.
+- An assignment that stops halfway leaves an array empty instead of as it was.
+- `T[u8]` with more elements than its length can count stops the program with
+  "array is full". goosew drops the upper bits of the length.
+- A global `let` with a plain number is a constant. It can't be written through
+  a reference.
+- An optional global that may be null again is found when the program runs, and
+  stops it. For variables the compiler refuses it, as goosew does.
+- It doesn't need what goosew asks for because of its layout: `.copy()` for
+  arrays that are passed on, final resizable fields, `linear` bookkeeping, or
+  unchanged signs of numbers that are compared.
+
 ## What is missing
 
-- Some lifetime checks, and most error messages. Not seen is what a function
+- Some lifetime checks, and the text and place of most error messages. Not seen is what a function
   with a shortened summary keeps or uses behind its parameters. `T[..]` counts as `T[>..]`, so a few correct programs
   are refused.
 - Only memory64. The room of each growable array is fixed when the program is
@@ -162,4 +186,4 @@ functions call each other, so that their lifetimes are gone through several time
     wtime-aot --backend x64 tour.wasm -o tour
     python3 experiments/gosling/check.py ./gosling
 
-`--jobs N` sets the number of processes (default: one for each core, at most 8). `--dump NAME` prints the operations of a function.
+`--jobs N` sets the number of processes (default: one for each core, at most 8). `--check` only looks for errors. `--dump NAME` prints the operations of a function.

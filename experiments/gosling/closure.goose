@@ -95,7 +95,7 @@ recursive fn new_closure(v: Val, node: i64) -> Val {
     let last = work.len; var i = from;
     while i < last { let inner = vars[work[i]].val; if inner.kind == V_LAMBDA { closure_of(inner, node); } i++; }
     let first = captured.len;
-    for k in from..last { let one = capture(vars[work[k]], id); captured.push(one); }
+    for k in from..last { mark_given(work[k]); let one = capture(vars[work[k]], id); captured.push(one); }
     work.resize(from); frame = outer; here = outer_here; scope = outer_scope;
     var same = -1; let count = captured.len - first; let first_exit = exits.len; find_exits(v, id);
     for c, j in closures { if j < id && c.maker == maker && c.lambda == v.a && c.last - c.first == count as i32 && c.params == params && same_names(c.first as i64, first, count) && same_exits(c.exits as i64, first_exit, c.exits_end as i64) { same = j; break; } }

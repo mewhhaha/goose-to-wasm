@@ -11,7 +11,7 @@ var last_local: i32 = 0;        // the last place in the frame that did not end
 var noted: i32 = 0;             // where in the text the compiler is
 var barrier: i32 = 0;           // the last entry that can change what an earlier one means
 var telling: i32 = 0;           // the last one that matters where the ways of a block meet
-struct Traced { first: i32 = 0, end: i32 = 0 }   // of each instance
+struct Traced { first: i32 = 0, end: i32 = 0, writes: i64 = 0, never: i32 = 0 }   // of each instance
 // Places of a function that closures made in it use too. Each call gets what its
 // closures do with them, in the functions that have such a place.
 struct SharedPlace { entry: i32, next: i32 }
@@ -51,7 +51,7 @@ var trace_len: i32 = 1; var args_len: i32 = 0; var trace_end: i64 = 8000000;
 fn too_much() { if together { exit(AGAIN_ALONE); } write_stderr("error: the functions are too large together\n"); stop_here(); }
 fn add_fact(f: Fact) { if trace_len >= trace_end { too_much(); } trace[trace_len] = f; trace_len++; }
 fn fact(kind: u8, a: i32, d: i64 = 0, b: i32 = 0, c: i32 = 0, start: i64 = 0) -> i32 {
-    if dead { return 0; } add_fact(Fact { kind: kind, at: noted, a: a, d: d as! i32, b: b, c: c, start: start as! i32 });
+    if dead { return 0; } add_fact(Fact { kind: kind, at: noted, a: a, d: d as! i32, b: b, c: if c > 0 && kind <= X_CUT { types[c].base } else { c }, start: start as! i32 });
     let id = trace_len - 1; if kind > X_LAST { barrier = id; telling = id; } return id;
 }
 fn note_use(from: i32) { if from == 0 || dead || trace[from].last > barrier { return; } trace[from].last = note_quiet(X_USE, from); }

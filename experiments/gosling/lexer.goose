@@ -186,6 +186,7 @@ fn source_of(at: i64) -> i64 {
     while low < high { let mid = (low + high + 1) / 2; if sources[mid].start <= at { low = mid; } else { high = mid - 1; } }
     return low;
 }
+fn line_at(at: i64) -> i64 { var line = 1; for c in text[sources[source_of(at)].start..at] { if c == '\n' { line++; } } return line; }
 fn error_at(at: i64, line: i64, message: const u8[:]) {
     if together { exit(AGAIN_ALONE); } errors++;
     if errors > 20 { return; }
@@ -324,19 +325,20 @@ fn skip_comment(start: i64) -> i64 {
         else if text[at] == '*' && text[at + 1] == '/' { depth--; at++; }
         at++;
     }
-    return at;
+    if depth > 0 { tok.start = start; tok.line = lex_line; syntax_error("this comment has no end"); } return at;
 }
 fn lex_number(start: i64) {
     var at = start; var radix: u64 = 10; var value: u64 = 0; var float = false;
     if text[at] == '0' && (text[at + 1] == 'x' || text[at + 1] == 'X') { radix = 16; at += 2; }
     loop {
         let d = hex_digit(text[at]);
-        if text[at] != '_' { if d < 0 || d >= (radix as i64) { break; } value = value * radix + (d as u64); }
+        if text[at] == '_' { let next = hex_digit(text[at + 1]); let last = hex_digit(text[at - 1]); if next < 0 || next >= radix as i64 || last < 0 { syntax_error("`_` stands between two digits of a number"); return; } }
+        else { if d < 0 || d >= (radix as i64) { break; } value = value * radix + (d as u64); }
         at++;
     }
     tok.len = if value > 0x7fffffffffffffff { 1 } else { 0 };   // only a u64 holds it
     if radix == 10 {
-        if text[at] == '.' && class_of(text[at + 1]) == 2 { float = true; at++; while class_of(text[at]) == 2 || text[at] == '_' { at++; } }
+        if text[at] == '.' && class_of(text[at + 1]) == 2 { float = true; at++; while class_of(text[at]) == 2 || text[at] == '_' { if text[at] == '_' && (class_of(text[at + 1]) != 2 || class_of(text[at - 1]) != 2) { syntax_error("`_` stands between two digits of a number"); return; } at++; } }
         if (text[at] == 'e' || text[at] == 'E') && (class_of(text[at + 1]) == 2 || (text[at + 1] == '-' || text[at + 1] == '+') && class_of(text[at + 2]) == 2) {
             float = true; at += 2; while class_of(text[at]) == 2 { at++; }
         }
@@ -362,7 +364,8 @@ fn lex_string(start: i64, quote: u8) {
         if c == '\\' {
             c = text[at]; at++;
             if c == 'n' { c = '\n'; } else if c == 'r' { c = '\r'; } else if c == 't' { c = '\t'; } else if c == '0' { c = 0; }
-            else if c == 'x' { c = (hex_digit(text[at]) * 16 + hex_digit(text[at + 1])) as! u8; at += 2; }
+            else if c == 'x' { if hex_digit(text[at]) < 0 || hex_digit(text[at + 1]) < 0 { syntax_error("`\\x` needs two hexadecimal digits"); return; } c = (hex_digit(text[at]) * 16 + hex_digit(text[at + 1])) as! u8; at += 2; }
+            else if c != '\\' && c != '"' && c != '\'' { syntax_error("no such escape in a text"); return; }
         }
         strings.push(c);
     }
@@ -377,6 +380,8 @@ fn lex_raw_string(start: i64) {
     while end - indent > start && (text[end - indent - 1] == ' ' || text[end - indent - 1] == '\t') { indent++; }
     let multi = text[start] == '\n' || text[start] == '\r';
     let closes = end - indent > start && text[end - indent - 1] == '\n';
+    if multi && !closes { syntax_error("only space can stand before the quotes that end this text"); return; }
+    if !multi { for c in text[start..end] { if c == '\n' { syntax_error("this text starts on the line behind its first quotes"); return; } } }
     at = start;
     if multi { while text[at] != '\n' { at++; } at++; }
     let stop = if multi && closes && end - indent - 1 >= at { end - indent - 1 } else { end };
@@ -385,7 +390,7 @@ fn lex_raw_string(start: i64) {
         let c = text[at];
         if c == '\n' { strings.push(c); column = 0; }
         else if c == '\r' && text[at + 1] == '\n' { }
-        else { if !(multi && column < indent && (c == ' ' || c == '\t')) { strings.push(c); } column++; }
+        else { if !(multi && column < indent && (c == ' ' || c == '\t')) { if multi && column < indent { syntax_error("this line of the text has less space than its last quotes"); return; } strings.push(c); } column++; }
         at++;
     }
     for c in text[start..end] { if c == '\n' { lex_line++; } }
