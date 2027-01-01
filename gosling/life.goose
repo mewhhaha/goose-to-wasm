@@ -300,10 +300,23 @@ fn use_loan(l: Loan, at: i32) {
     let from = base_of(l.path); if paths[from].kind == X_LOAD && puts.len > 0 { let a = paths[from].up; for b in puts { if b != a && kept_type(b) == paths[from].type_id && could_be_one(a, b) && has_gone(paths[b].held) { add_same(a, b); } } }
     if paths[from].kind == X_LOAD && !paths[from].used && can_go(paths[from].type_id) { paths[from].used = true; used_paths.push(from); }
 }
-fn link_to(a: i32, b: i32, at: i32) {
-    let x = base_of(a); let y = base_of(b); let k = paths[x].kind; let l = paths[y].kind; if x == y || k == X_LOAD || l == X_LOAD { return; }
-    if k != X_PARAM && l != X_PARAM { tell(at, 0, "a distance can only lead into the array or struct that it belongs to"); return; } if !paths[x].outside || !paths[y].outside { return; }
+fn has_name(p: i32) -> bool { return (trace[paths[p].key].a & 2) != 0; }
+// What the distances in a place of this function lead to. One without a name
+// can lead anywhere, because whoever writes it to its place writes new distances.
+fn links_of(p: i32) -> i32 { var c = paths[p].child; while c > 0 { if paths[c].kind == X_LINK { return c; } c = paths[c].next; } return 0; }
+fn keep_link(place: i32, l: Loan) { start_set(); add_loan(l.path, l.born, l.gone); let set = end_set(); var c = links_of(place); if c == 0 { c = path_to(place, X_LINK, 0, 0); set_held(c, set); } else { add_to(c, set, 0); } }
+// The value comes from place `own` if `moved`: 1 if what leads into that moves with it, 2, or 3 for one that may have a name, if it can't be known whether any does.
+fn link_to(a: i32, to: Loan, at: i32, moved: i32 = 0, own: i32 = 0) {
+    let b = to.path; let x = base_of(a); let y = base_of(b); let k = paths[x].kind; let l = paths[y].kind;
+    if moved > 0 && y == own && (moved == 1 || links_of(y) == 0 && (moved == 2 || l == X_LOCAL && !has_name(y))) { if moved == 1 && k == X_LOCAL && links_of(y) > 0 { keep_link(x, Loan { x, now, 0 }); } return; }
+    if k == X_LOCAL && (x == y || l == X_PARAM || !has_name(x)) { keep_link(x, if x == y { Loan { x, now, 0 } } else { to }); return; } if k == X_LOAD || l == X_LOAD { return; }
+    if x != y && l != X_PARAM && (k != X_PARAM || l == X_LOCAL) { tell(at, 0, "a distance can only lead into the array or struct that it belongs to"); return; } if !paths[x].outside || !paths[y].outside { return; }
     for p in links_kept { if p.a == x && p.b == y { return; } } links_kept.push(Pair { x, y, 0 });
+}
+// What leads into such a place can have been read there.
+fn with_links(s: i32) -> i32 {
+    var some = false; for i in sets[s].first..sets[s].first + sets[s].count { let b = base_of(loans[i].path); if paths[b].kind == X_LOCAL && links_of(b) > 0 { some = true; } } if !some { return s; }
+    start_set(); for i in sets[s].first..sets[s].first + sets[s].count { let l = loans[i]; add_loan(l.path, l.born, l.gone); let b = base_of(l.path); if paths[b].kind == X_LOCAL { let far = links_of(b); if far > 0 { add_kept(far, 0); } } } return end_set();
 }
 fn use_set(s: i32, at: i32) { for i in sets[s].first as i64..sets[s].first + sets[s].count { use_loan(loans[i], at); } }
 
@@ -437,7 +450,7 @@ fn call_summary(x: i64, e: Fact, id: i32, first: i32) {
                 if inside { tell(at, 0, "the call makes an array shorter that another argument leads into"); } else if paths[l].outside && paths[c.path].outside && may_meet(l, c) { add_pair(l, c.path, c.element); }
             } }
         }
-        else if it.kind == I_LINK { let x = subs[it.a]; let y = subs[it.b]; for k in x.first..x.first + x.count { for m in y.first..y.first + y.count { link_to(sub_loans[k].path, sub_loans[m].path, at); } } }
+        else if it.kind == I_LINK { let x = subs[it.a]; let y = subs[it.b]; for k in x.first..x.first + x.count { for m in y.first..y.first + y.count { link_to(sub_loans[k].path, sub_loans[m], at); } } }
         else if it.kind == I_CUT { let x = subs[it.a]; for k in x.first..x.first + x.count { shorten(sub_loans[k].path, it.c, false, false, at, 0); } }
         else if it.kind == I_ROOT { let x = subs[it.a]; for k in x.first..x.first + x.count { shorten_all(sub_loans[k].path, s.cuts, at); } }
         else if it.kind == I_KEEP {
@@ -471,17 +484,17 @@ fn go_through(x: i64) {
         let e = trace[i]; let k = i - first; i++;
         if e.kind <= X_LAST {
             if e.kind == 0 { continue; } let a = sets[if e.kind >= X_PART && e.kind <= X_LOAD { value(first, e.a) } else { 0 }];
-            if e.kind == X_LOCAL { let p = path_to(0, X_LOCAL, i - 1, e.c); if keeps_refs(e.c) { forget_spots(p, e.c); } start_set(); add_loan(p, now, 0); }
+            if e.kind == X_LOCAL { let p = path_to(0, X_LOCAL, i - 1, e.c); if keeps_refs(e.c) { forget_spots(p, e.c); } let far = links_of(p); if far > 0 { set_held(far, 0); } start_set(); add_loan(p, now, 0); }
             else if e.kind == X_PARAM { start_set(); add_loan(path_to(0, X_PARAM, e.a, e.c), 0, 0); }
             else if e.kind == X_GLOBAL { start_set(); add_loan(path_to(0, X_GLOBAL, e.a, e.c), 0, 0); }
             else if e.kind == X_GET { values[k] = if e.a < held_slots.len { max(held_slots[e.a], 0) } else { 0 }; continue; }
-            else if e.kind == X_RESULT { var g = value(first, e.a) as i64; var s: i32 = 0; while g < got.len && got[g].call == e.a { if got[g].leaf == e.b { s = got[g].set; } g++; } values[k] = s; continue; }
+            else if e.kind == X_RESULT { var g = value(first, e.a) as i64; var s: i32 = 0; while g < got.len && got[g].call == e.a { if got[g].leaf == e.b { s = got[g].set; } g++; } values[k] = with_links(s); continue; }
             else {
                 if a.count == 0 { continue; } if e.kind != X_PART && e.kind != X_ITEM { for m in a.first..a.first + a.count { use_loan(loans[m], e.at); } }
                 start_set();
                 for m in a.first..a.first + a.count {
                     let l = loans[m]; let p = path_to(l.path, X_PART, e.d, 0);
-                    if e.kind == X_LOAD && e.b == 1 { var q = p; while paths[q].kind != X_ELEMENT && paths[q].kind != X_LOAD && paths[q].up > 0 { q = paths[q].up; } add_loan(q, now, 0); } else if e.kind == X_LOAD { add_kept(p, e.c); } else if e.kind == X_PART { add_loan(p, l.born, l.gone); } else if e.kind == X_ITEM { add_loan(path_to(p, X_ITEM, 0, e.c), l.born, l.gone); }
+                    if e.kind == X_LOAD && e.b == 1 { var q = p; while paths[q].kind != X_ELEMENT && paths[q].kind != X_LOAD && paths[q].up > 0 { q = paths[q].up; } let b = base_of(q); let far = if paths[b].kind == X_LOCAL { links_of(b) } else { 0 }; if far > 0 { let h = paths[far].held; for i in sets[h].first..sets[h].first + sets[h].count { let o = loans[i]; if o.path == b { add_loan(q, now, 0); } else { add_loan(o.path, o.born, o.gone); } } } else { add_loan(q, now, 0); } } else if e.kind == X_LOAD { add_kept(p, e.c); } else if e.kind == X_PART { add_loan(p, l.born, l.gone); } else if e.kind == X_ITEM { add_loan(path_to(p, X_ITEM, 0, e.c), l.born, l.gone); }
                     else { add_loan(path_to(p, X_ELEMENT, 0, e.c), now, gone_since(l)); }
                 }
             }
@@ -496,7 +509,7 @@ fn go_through(x: i64) {
             let a = sets[value(first, e.a)]; let v = value(first, e.b);
             for m in a.first..a.first + a.count { let l = loans[m]; use_loan(l, e.at); let p = path_to(l.path, X_PART, e.d, 0); paths[p].leads = e.c; if a.count == 1 && !paths[p].many { set_held(p, v); } else { add_to(p, v, e.c); } }
         }
-        else if e.kind == X_LINK { let a = sets[value(first, e.a)]; let b = sets[value(first, e.b)]; for m in a.first..a.first + a.count { for n in b.first..b.first + b.count { link_to(loans[m].path, loans[n].path, e.at); } } }
+        else if e.kind == X_LINK { var own: i32 = 0; if e.c > 0 && trace[e.b].kind == X_LOAD { let s = sets[value(first, trace[e.b].a)]; if s.count > 0 { own = base_of(loans[s.first].path); } } let a = sets[value(first, e.a)]; let b = sets[value(first, e.b)]; for m in a.first..a.first + a.count { for n in b.first..b.first + b.count { let l = loans[n]; if e.c > 0 { use_loan(l, e.at); } link_to(loans[m].path, l, e.at, e.c, own); } } }
         else if e.kind == X_COPY {
             let a = sets[value(first, e.a)]; let b = sets[value(first, e.b)]; use_set(value(first, e.b), e.at); if a.count == 0 { continue; }
             spots.clear(); for m in b.first..b.first + b.count { find_spots(loans[m].path, e.c, 0); } let every = spots.len / max(b.count as i64, 1); if every == 0 { continue; }

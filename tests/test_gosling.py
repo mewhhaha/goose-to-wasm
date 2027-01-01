@@ -211,13 +211,113 @@ fn handles() {
 }
 fn main() { handles(); }
 """
+# What a coroutine keeps, and where it goes on, in blocks, loops and matches.
 COROUTINE = """
+struct P { x: i64, y: i32 }
+enum E { A { a: i64 }, B { p: P, n: i64 }, C }
+struct Shown { n: i64, text: u8[..8] }
+enum Answer { More, Stop { at: i64 } }
 coro fn numbers(n: i64) yield i64 { for i in n { yield i; } }
+coro fn nested(e: E, var k: i64) -> i64, P yield Shown {
+    let all = [3, 1, 2];
+    match e {
+        A a => { for x, i in all { if x == 1 { yield Shown { a.a, "one" }; } else { k += x; yield Shown { k * 10 + i, "more" }; } } },
+        B b => { let mine = P { k, 7 }; var w = 0; while w < 2 { w += 1; yield Shown { b.n + w + mine.x, "b" }; } return w, mine; },
+        C => { let t: u8[..8] = "c"; yield Shown { 0, t }; print(t); },
+    }
+    return k, P { k, 2 };
+}
+coro fn asked(n: i64) -> i64 yield i64 resume Answer {
+    var sum = 0;
+    loop { let a = yield sum; match a { More => { sum += n; }, Stop s => { return sum * 100 + s.at; } } }
+}
+coro fn inner(n: i64) -> i64 yield i64 { for i in n { yield i * i; } n }
+coro fn outer(n: i64) yield i64 { for i in n { let r = inner(i); yield -r; } }
 fn main() {
     var c = numbers { 3 };
     loop { let n, more = resume(c); if !more { break; } print(n); }
+    let es: E[3] = [E.A { 4 }, E.B { P { 1, 2 }, 30 }, E.C]; for e in es {
+        var f = nested { e, 5 };
+        loop { let it, more = resume(f); if !more { break; } print(it.n, " ", it.text); }
+        let k, p = result(f); print(k, p);
+    }
+    var a = asked { 6 }; var sum, more = resume(a, Answer.More);
+    for i in 4 { sum, more = resume(a, if i < 3 { Answer.More } else { Answer.Stop { i } }); print(sum, more); }
+    print(result(a));
+    var o = outer { 4 }; var shown: i64[>..] = []; loop { let n, more = resume(o); if !more { break; } shown.push(n); } print(shown);
+    var many: numbers[>..] = [numbers { 2 }, numbers { 5 }]; for i in 2 { resume(many[i]); } let n, _ = resume(many[1]); print(n);
 }
 """
+# Values with distances that functions, lists and bytes give, and references
+# that stay good: to an array with a limit, and below a length that comes back.
+DISTANCES = """
+struct Node { id: i64, next: Node&<u32>?, links: (Node&<u32>?)[..2] }
+fn make(id: i64, next: Node&?) -> Node { Node { id, next, [next, null] } }
+fn either(id: i64, next: Node&?) -> Node { if id % 2 == 0 { return make(id, next); } Node { id, next, [next] } }
+fn two(id: i64, next: Node&?) -> Node, i64 { return make(id, next), id; }
+fn given<F>(ns: Node[>..]&, i: i64) { ns[i] = F(); }
+fn show(ns: Node[>..]&) { for &n in ns { let next = n.next; print(n.id, " ", if next { index_of(ns, next) } else { -1 }, " ", n.links.len, " ", n.links[0] .== n.next); } }
+fn above(a: i64[>..<]&) -> i64 { let mark = a.len; a.push(7); print(mark); a.resize(mark); a.len }
+fn main() {
+    var ns: Node[>..] = [];
+    ns.push(make(1, null)); ns.push(either(2, ns[0])); ns.push(either(3, ns[1])); ns.push(two(4, ns[2]));
+    given(ns, 1) { make(5, ns[3]) }; ns[0] = make(6, ns[2]);
+    show(ns); print(ns[0].links == ns[1].links);
+    let room: i64[..4] = [1, 2, 3]; var cut = room; let last .= cut[2]; cut.resize(1); print(last, cut.len);
+    var a: i64[>..<] = [1, 2]; let part = a[0..]; print(above(a), part[1]);
+}
+"""
+# goosew copies the bytes of these, so that their distances lead elsewhere.
+COPIED = """
+struct Node { id: i64, next: Node&<u32>? }
+struct Row { nodes: Node[3], first: Node&<u32>? }
+fn row(id: i64) -> Row { var r = Row { [Node { id, null }, Node { id + 1, null }, Node { id + 2, null }], null }; r.nodes[2].next .= r.nodes[0]; r.first .= r.nodes[1]; r }
+fn place(r: Row&, n: Node&?) -> i64 { if n { index_of(r.nodes, n) } else { -1 } }
+fn show(r: Row&) { print(place(r, r.nodes[2].next), " ", place(r, r.first), " ", r.nodes[0].id); }
+// The list's own array moves too, and what leads into that comes after it.
+struct Doc { first: Node&<u32>?, name: u8[], nodes: Node[], last: Node&<u32>? }
+fn doc(n: i64) -> Doc { var ns: Node[>..] = []; for i in n { ns.push(Node { i, null }); } var d = Doc { null, "doc", ns, null }; for i in 1..n { d.nodes[i].next .= d.nodes[i - 1]; } d.first .= d.nodes[0]; d.last .= d.nodes[n - 1]; d }
+fn show_doc(d: Doc&) { var c = d.last; while c { print(d.name, c.id, " ", index_of(d.nodes, c)); c = c.next; } let f = d.first; if f { print(index_of(d.nodes, f)); } }
+fn more(xs: i64[..8]&) -> i64[2] { [xs.len, 9] }
+fn main() {
+    var ns: Node[>..] = [Node { 1, null }]; ns.append([Node { 2, ns[0] }, Node { 3, ns[0] }]); ns.append([Node { 4, ns[2] }; 2]);
+    for &n in ns { let next = n.next; print(n.id, " ", if next { index_of(ns, next) } else { -1 }); }
+    let one = row(10); let two = one; show(two); var rows: Row[>..] = [one, row(20)]; rows.push(rows[1]); rows[0] = rows[2]; for &r in rows { show(r); }
+   
+    let list = doc(3); show_doc(list); let other = list; show_doc(other);
+    var xs: i64[..8] = [1]; append(xs, more(xs)); print(xs);
+}
+"""
+COPIED_OUTPUT = """\
+1 -1
+2 0
+3 0
+4 2
+4 2
+0 1 10
+0 1 20
+0 1 20
+0 1 20
+doc2 2
+doc1 1
+doc0 0
+0
+doc2 2
+doc1 1
+doc0 0
+0
+[1, 1, 9]
+"""
+BYTES = """
+struct Node { id: i32, on: bool, next: Node&<u32>?, xs: i16[2] }
+fn main() {
+    var ns: Node[>..] = []; for i in 3 { ns.push(Node { i as! i32, i == 1, null, [1, 2] }); } ns[0].next .= ns[2]; ns[2].next .= ns[1];
+    let image = to_bytes(ns); let back, ok = from_bytes<Node[>..]>(image); let next = back[0].next; print(ok, back.len, if next { index_of(back, next) } else { -1 });
+    var good = 0; for i in image.len { for bit in 8 { var other = copy(image); other[i] = other[i] ^ ((1 as u8) << bit); let _, fine = from_bytes<Node[>..]>(other); if fine { good += 1; } } } print(good);
+}
+"""
+# It changes a `let`, which gosling counts as the constant that it was.
+CHANGED = "let K: i64 = 3;\nfn change(x: i64&) { x = -1; }\nfn main() { change(K); print(K); }\n"
 class Gosling(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
@@ -253,7 +353,7 @@ class Gosling(unittest.TestCase):
                 self.assertEqual((result.returncode, result.stdout), (0, RESULT), result.stderr)
 
     def test_programs_give_what_goosew_gives(self):
-        for program in (PIECES, CASES, GIVEN, OWNED, INNER, CHOSEN, HANDLES):
+        for program in (PIECES, CASES, GIVEN, OWNED, INNER, CHOSEN, HANDLES, COROUTINE, DISTANCES, BYTES):
             results = []
             for compiler in ("classic", "gosling-only"):
                 self.assertEqual(self.maker(program, "--compiler", compiler), "goose" if compiler == "classic" else "gosling")
@@ -296,10 +396,14 @@ class Gosling(unittest.TestCase):
         self.assertEqual((error["severity"], error["line"]), ("error", 3))
         self.assertRegex(error["notes"][0], r"it got shorter at program\.goose:2:31$")
 
+    def test_copied_distances_lead_to_the_same(self):
+        self.assertEqual(self.maker(COPIED, "--compiler", "gosling-only"), "gosling")
+        self.assertEqual(self.run_module().stdout, COPIED_OUTPUT)
+
     def test_what_gosling_cannot_compile_goes_to_goosew(self):
-        self.assertEqual(self.maker(COROUTINE, "--compiler", "gosling"), "goose")
-        self.assertEqual(self.run_module().stdout, "0\n1\n2\n")
-        result = self.goosew(COROUTINE, "--compiler", "gosling-only")
+        self.assertEqual(self.maker(CHANGED, "--compiler", "gosling"), "goose")
+        self.assertEqual(self.run_module().stdout, "-1\n")
+        result = self.goosew(CHANGED, "--compiler", "gosling-only")
         self.assertEqual(result.returncode, 1)
         self.assertIn("error", result.stderr)
 

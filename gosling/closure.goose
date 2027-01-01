@@ -55,7 +55,7 @@ fn after_call() {
 fn capture(v: Var, own: i64) -> Captured {
     var to = v.val; let old = to; var from: i32 = 0; var kept = false;
     if to.kind == V_MEMORY {
-        from = to.from; if to.a == frame_op { to.a = IN_FRAME; }
+        from = to.from; length_changes(to); if to.a == frame_op { to.a = IN_FRAME; }
         else if is_const(to.a) { to.offset += const_value(to.a); to.a = KNOWN; }
         else { let at = spill(value_of(TY_I64, address_of(to)), false); to.offset = at.offset; to.a = BEHIND; if from != 0 && !is_shared(from) { fact(X_STORE, at.from, 0, whence(old), old.type_id); from = at.from; kept = true; } }
     } else if to.kind == V_VALUE && is_const(to.a) && !is_float(to.type_id) { to.offset = const_value(to.a); to.a = KNOWN; }

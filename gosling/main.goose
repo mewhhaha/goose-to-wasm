@@ -4,6 +4,7 @@
 import link;
 import life;
 import share;
+import coroutine;
 import os;
 import std;
 
@@ -52,7 +53,7 @@ var own_operations: i64 = 0; var prelude_source: i64 = 0; var dumping: const u8[
 // Makes `jobs` processes of this one, each with a part of the trace for itself.
 // Returns which one this is, from 0 on.
 fn divide() -> i64 {
-    var me = 0; if jobs > 1 && text.len < 200000 { jobs = 1; } all.busy = jobs; if jobs > 1 { all.types_ready = types.len as i32; }
+    var me = 0; if jobs > 1 && (text.len < 200000 || coroutines) { jobs = 1; } all.busy = jobs; if jobs > 1 { all.types_ready = types.len as i32; }
     for i in 1..jobs { if me == 0 { let h = wt_fork(); if h < 0 { exit(AGAIN_ALONE); } if h > 0 { helpers.push(h); } else { me = i; helpers.clear(); trace_len = max((i * (TRACE_ROOM / jobs)) as i32 + 1, all.trace_ends[i]); args_len = trace_len; } } }
     trace_end = (me + 1) * (TRACE_ROOM / jobs); together = jobs > 1; if me == 1 { all.far_edge[8191] = 1; } return me;
 }
@@ -72,7 +73,7 @@ fn give_export(f: i64) {
 // rest, and only as far as needed for that.
 var at_rest: bool = false;
 var only_checks: bool = false;
-fn is_checked(f: i64) -> bool { return (fns[f].flags & (FN_EXTERN | FN_LIBRARY | FN_LATE | FN_GENERIC | FN_BLOCKS)) == 0 && fns[f].generics < 0 && !is_open(fns[f].params) && fns[f].name >= W_MAIN && (fns[f].body >= 0 || fns[f].body_len > 0); }
+fn is_checked(f: i64) -> bool { return (fns[f].flags & (FN_EXTERN | FN_CORO | FN_RESUME | FN_LIBRARY | FN_LATE | FN_GENERIC | FN_BLOCKS)) == 0 && fns[f].generics < 0 && !is_open(fns[f].params) && fns[f].name >= W_MAIN && (fns[f].body >= 0 || fns[f].body_len > 0); }
 fn show_warnings(is_library: bool) {
     var list: Warned[>..] = []; list.append(first_warnings); list.append(all.warned); if list.len == 0 { return; } quiet = false; sort(list[..]) { a, b => a.at < b.at || a.at == b.at && a.kind < b.kind }; var last = Warned { -1, 0 };
     for w in list {
@@ -92,7 +93,7 @@ fn show_warnings(is_library: bool) {
 }
 fn compile_rest(declared: i64) {
     let near = all.near; let queues = all.queues; let imported = host_imports.len; at_rest = true; let first = made.len;
-    for g in globals.len { if globals[g].generics < 0 && globals[g].kind >= G_STRUCT && globals[g].kind <= G_ALIAS && !source_library(globals[g].at) { global_type(g, -1); } } for f in declared { if is_checked(f) { request(instance_for(f, 0, -1)); } }
+    for g in globals.len { if globals[g].generics < 0 && globals[g].kind >= G_STRUCT && globals[g].kind <= G_ALIAS && !source_library(globals[g].at) { loop { global_type(g, -1); if !settle_frames() { break; } } } } for f in declared { if is_checked(f) { var x = instance_for(f, 0, -1); while settle_frames() { x = instance_for(f, 0, -1); } request(x); } }
     if all.next_job < queue.len { let me = divide(); make_all(); if errors > 0 { stop_here(); } unite(me); } for i in first..made.len { order.push(i as i32); } host_imports.resize(imported); all.near = near; all.queues = queues;
 }
 fn path_of(s: i64) -> const u8[:] { return strings[sources[s].path_start..sources[s].path_end]; }
@@ -147,6 +148,7 @@ fn main() {
     let written = fns.len; fns.push(Fn { name: intern(" start") as i32, space: -1, flags: 0, line: 0 });
     intern(" block"); intern(" print"); intern(" globals"); instances.push(Instance { f: fns.len as i32 - 1, bound: -1, params: find_list([]), results: -1, next: -1, symbol: 0 }); made.push(Made { instance: 0 });
     prelude_space = fns[names[intern("rt::wrapped")].fns].space; var main_instance: i32 = -1; wrapped = instance_for(names[intern("rt::wrapped")].fns, 0, -1);
+    if coroutines { for g in globals.len { if globals[g].coro >= 0 && globals[g].generics < 0 { loop { global_type(g, -1); if !settle_frames() { break; } } } } if errors > 0 { stop_here(); } }
     if !is_library { let first = names[W_MAIN].fns; if first < 0 { error_at(sources[0].start, "the program has no `main`"); stop_here(); } main_instance = instance_for(first, 0, -1); request(main_instance); }
     for f in fns.len { if (fns[f].flags & FN_EXPORT) != 0 { give_export(f); } }
     let me = divide(); make_all(); if errors > 0 { stop_here(); } lock(); all.operations += own_operations; unlock(); unite(me); let compiled = clock_ns();
