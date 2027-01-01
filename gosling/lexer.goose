@@ -186,19 +186,66 @@ fn source_of(at: i64) -> i64 {
     while low < high { let mid = (low + high + 1) / 2; if sources[mid].start <= at { low = mid; } else { high = mid - 1; } }
     return low;
 }
-fn line_at(at: i64) -> i64 { var line = 1; for c in text[sources[source_of(at)].start..at] { if c == '\n' { line++; } } return line; }
-fn error_at(at: i64, line: i64, message: const u8[:]) {
-    if together { exit(AGAIN_ALONE); } errors++;
-    if errors > 20 { return; }
-    var out: u8[>..] = [];
-    if sources.len > 0 { let s = sources[source_of(at)]; out.append(strings[s.path_start..s.path_end]); }
-    out.push(':'); out.format(line); out.append(": error: "); out.append(message); out.push('\n');
-    write_stderr(out);
+// ---- messages --------------------------------------------------------------
+// The program is shown where the message is about it, with a mark under that word.
+var as_json: bool = false; var in_color: bool = false; var quiet: bool = false;      // no errors
+ var shown: i64 = 0;
+fn json(out: u8[>..]&, s: const u8[:]) {
+    out.push('"');
+    for c in s { if c == '"' || c == '\\' { out.push('\\'); out.push(c); } else if c < 32 { out.append("\\u00"); out.push('0' + c / 16); out.push("0123456789abcdef"[c & 15]); } else { out.push(c); } }
+    out.push('"');
 }
+fn is_word(c: u8) -> bool { return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_' || c >= 128; }
+fn is_sign(c: u8) -> bool { for s in "=<>&|+-*/.!:^%" { if s == c { return true; } } return false; }
+// The end of the word, text or sign at a place.
+fn word_end(at: i64) -> i64 {
+    var end = at + 1; let c = text[at];
+    if is_word(c) { while is_word(text[end]) { end++; } } else if c == '"' || c == '\'' { while text[end] >= 32 && text[end] != c { end += if text[end] == '\\' && text[end + 1] >= 32 { 2 } else { 1 }; } if text[end] == c { end++; } }
+    else if is_sign(c) { while text[end] == c || text[end] == '=' || c == '-' && text[end] == '>' { end++; } }
+    return end;
+}
+// A call is known by its bracket, and a member by its dot: this gives their names.
+fn name_near(at: i64) -> i64 {
+    var i = at; if text[i] == '.' && is_word(text[i + 1]) { return i + 1; } if text[i] != '(' { return at; } while i > 0 && is_word(text[i - 1]) { i--; } return i;
+}
+fn paint(out: u8[>..]&, color: const u8[:]) { if in_color { out.append("\x1b["); out.append(color); out.push('m'); } }
+// The line of the last place asked for, as most are asked for in their order.
+var seen_at: i64 = -1; var seen_line: i64 = 0; var seen_start: i64 = 0;
+fn place_text(out: u8[>..]&, at: i64) -> i64 {
+    let s = sources[source_of(at)]; if seen_at < s.start || seen_at > at { seen_at = s.start; seen_line = 1; seen_start = s.start; }
+    for i in seen_at..at { if text[i] == '\n' { seen_line++; seen_start = i + 1; } } seen_at = at;
+    out.append(strings[s.path_start..s.path_end]); format(out, ":", seen_line, ":", at - seen_start + 1); return seen_line;
+}
+fn source_line(out: u8[>..]&, at: i64, line: i64) {
+    let s = sources[source_of(at)]; var start = at; while start > s.start && text[start - 1] != '\n' { start--; } var stop = at; while stop < s.end && text[stop] != '\n' && text[stop] != '\r' { stop++; }
+    if stop - start > 240 || stop == start || at == s.start { return; } var digits: u8[>..] = []; digits.format(line); paint(out, "1;34"); for _ in digits.len..4 { out.push(' '); } if digits.len > 3 { out.push(' '); } out.append(digits); out.append(" | "); paint(out, "0");
+    var before = 0; var under = 0; let end = min(word_end(at), stop);
+    for i in start..stop { let c = text[i]; let wide = if c == '\t' { out.append("    "); 4 } else { out.push(c); if c >= 128 && c < 192 { 0 } else { 1 } }; if i < at { before += wide; } else if i < end { under += wide; } }
+    out.push('\n'); paint(out, "1;34"); for _ in 0..max(digits.len + 1, 4) { out.push(' '); } out.append(" | "); paint(out, "0"); for _ in 0..before { out.push(' '); } paint(out, "1;31"); out.push('^'); for _ in 1..under { out.push('~'); } paint(out, "0"); out.push('\n');
+}
+// Says something about the program at `at`, and with a `reason` about `by` too.
+fn say(severity: const u8[:], color: const u8[:], place: i64, message: const u8[:], cause: i64 = -1, reason: const u8[:] = "") {
+    if quiet { return; } var out: u8[>..] = []; let at = name_near(place); let by = if cause < 0 { -1 } else { name_near(cause) };
+    if as_json {
+        let s = sources[source_of(at)]; var where: u8[>..] = []; let line = place_text(where, at); var start = at; while start > s.start && text[start - 1] != '\n' { start--; }
+        out.append(if shown == 0 { "[{" } else { ",{" }); out.append("\"severity\":"); json(out, severity); out.append(",\"file\":"); json(out, strings[s.path_start..s.path_end]); format(out, ",\"line\":", line, ",\"column\":", at - start + 1, ",\"start\":", at - s.start, ",\"end\":", word_end(at) - s.start, ",\"message\":"); json(out, message);
+        out.append(",\"notes\":["); if by >= 0 { var note: u8[>..] = []; format(note, "note: ", reason, " at "); place_text(note, by); json(out, note); } out.append("]}");
+    } else {
+        paint(out, "1"); let line = place_text(out, at); paint(out, "0"); out.append(": "); paint(out, color); out.append(severity); out.push(':'); paint(out, "0"); out.push(' '); paint(out, "1"); out.append(message); paint(out, "0"); out.push('\n'); source_line(out, at, line);
+        if by >= 0 { out.append("  "); paint(out, "1;36"); out.append("note:"); paint(out, "0"); format(out, " ", reason, " at "); let other = place_text(out, by); out.push('\n'); source_line(out, by, other); }
+    }
+    shown++; told_text.append(out); if together || errors > 0 { tell_out(""); }
+}
+var told_text: u8[>..] = [];
+// Where goosew calls, it only wants to see warnings, which then go to the other output.
+var to_goosew: bool = false;
+fn tell_out(s: const u8[:]) { told_text.append(s); if to_goosew { write_stdout(told_text); } else { write_stderr(told_text); } told_text.clear(); }
+fn messages_end() { tell_out(if !as_json || quiet { "" } else if shown == 0 { "[]\n" } else { "]\n" }); }
+fn error_at(at: i64, message: const u8[:], by: i64 = -1, reason: const u8[:] = "") { if together { exit(AGAIN_ALONE); } errors++; if errors <= 20 { say("error", "1;31", at, message, by, reason); } }
 // While `tentative`, the parser only tries a reading and takes no error for good.
 var tentative: bool = false;
 var failed: bool = false;
-fn syntax_error(message: const u8[:]) { failed = true; if tentative { tok.kind = T_EOF; return; } error_at(tok.start, tok.line, message); lex_at = text.len - 1; tok.kind = T_EOF; }
+fn syntax_error(message: const u8[:]) { failed = true; if tentative { tok.kind = T_EOF; return; } error_at(tok.start, message); lex_at = text.len - 1; tok.kind = T_EOF; }
 
 fn intern(s: const u8[:]) -> i64 {
     var h: u32 = 0;

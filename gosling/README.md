@@ -125,17 +125,21 @@ functions call each other, so that their lifetimes are gone through several time
 - **Steady compile time**: made-up programs of 10,000 to 84,000 lines take 3.7
   to 4.1 µs a line with one job (goosew: 4.4 to 4.8). A single function of 2,000
   to 32,000 lines takes 6.2 to 10.7 µs a line (goosew: 10.7 to 20.5).
-- **Conformance**: of 2,535 programs, 2,075 are right, 260 refused, 151 print
-  something else and 49 fail in another way (`check.py`).
+- **Conformance**: of 2,535 programs, 2,070 are right, 271 refused, 146 print
+  something else and 48 fail in another way (`check.py`).
 - **The contracts of this repository** (`tests/conformance.py`, 32 bits, V8), with
   goosew behind gosling: 2,053 of 2,330 pass. They hold each program several times.
   The others are 123 programs that print something else or stop with another message.
 - **Wrong programs**: of 2,777 programs that goosew refuses, `--check` refuses
-  1,760. About 870 of the other 1,017 need no refusal: they work as written, stop
+  1,765. About 870 of the other 1,012 need no refusal: they work as written, stop
   when they run, or break one of the rules under "What it does otherwise". Of the
-  rest, 110 are about `linear`, index types and `checkfree`, which gosling takes but
+  rest, 110 are about `linear`, index types, `checkfree` and `varint`, which gosling takes but
   doesn't check. goosew calls it with `--careful`, and then programs that use one of
   these go to goosew's own compiler. That leaves 32.
+- **Random programs**: 8,000 of structs, references, arrays, enums, blocks and
+  overloads (29,000 functions) print the same as with goosew.
+- **Warnings**: for the 331 programs of other projects goosew gives 5,374.
+  gosling gives 5,358 of these, and 591 more about the same kinds of text.
 - **Lifetimes**: of the 485 test programs that goosew refuses because an array
   that gets shorter still has references, gosling refuses 449, and 111 of the 159
   that store a reference where it outlives its target. It wrongly refuses 2 of
@@ -149,9 +153,9 @@ functions call each other, so that their lifetimes are gone through several time
 
 On purpose, where goosew's rule would cost a second pass or a copy:
 
-- Text that is never reached isn't checked: after a `return`, in an `if` whose
-  condition is a constant, and in functions that nothing uses. `--check` looks
-  at unused functions too, except generic ones.
+- Text that is never reached isn't checked: after a `return`, and in an `if`
+  whose condition is a constant. Functions that nothing uses are checked, except
+  generic ones.
 - A list of values is made from left to right, and a value that a later one
   changes is read late: `return xs, bump(xs), xs`. goosew copies here.
 - An assignment that stops halfway leaves an array empty, or as it was when its
@@ -177,7 +181,7 @@ On purpose, where goosew's rule would cost a second pass or a copy:
 
 ## What is missing
 
-- Some lifetime checks, and the text and place of most error messages. Not seen is what a function
+- Some lifetime checks. Not seen is what a function
   with a shortened summary keeps or uses behind its parameters. `T[..]` counts as `T[>..]`, so a few correct programs
   are refused.
 - The room of each growable array is fixed when the program is linked, so a
@@ -185,7 +189,8 @@ On purpose, where goosew's rule would cost a second pass or a copy:
   has its full size from the start.
 - Coroutines, arrays of arrays that own their memory in structs, some forms of
   constructors that name their parts, `return from` a function inside another one.
-- Warnings, and the layouts of goosew with several memories.
+- The warning for a local that is copied when it is returned, and the layouts of
+  goosew with several memories.
 - 97 test programs compile and print something else. The causes:
   - The value of an array is read at another moment than in goosew, when the same
     expression changes it or stops halfway (31).

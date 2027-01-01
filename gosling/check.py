@@ -20,7 +20,7 @@ def outcome(case, work, upstream):
     try:
         made = subprocess.run([goosew, "--gosling", source, "--stdlib", root / "stdlib", "-o", module, *(["--debug"] if case.get("debug") else [])],
                               capture_output=True, text=True, timeout=20)
-        if made.returncode or made.stderr:
+        if made.returncode or made.stderr and "warning:" not in made.stderr:
             return "refused" if ": error" in made.stderr or "import" in made.stderr else "compiler stopped", made.stderr
         built = subprocess.run(["wtime-aot", "--backend", "x64", module, "-o", out], capture_output=True, text=True, timeout=30)
         if built.returncode:

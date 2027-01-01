@@ -102,6 +102,7 @@ let FN_PARSED: i32 = 128;
 let FN_LEAVES: i32 = 512;    // has `return from` another function
 let FN_VALUE: i32 = 256;      // returns a value without saying so
 let FN_LATE: i32 = 1024;      // made by the compiler, after all others
+let FN_DEPRECATED: i32 = 4096;
 let FN_PRINTER: i32 = 2048;   // prints a value of its second parameter's type
 struct Fn {
     name: i32, space: i32, flags: i32, line: i32,
@@ -218,7 +219,7 @@ recursive fn parse_type() -> i64 {
     var id: i64 = -1;
     if accept(T_LPAREN) { id = parse_type(); expect(T_RPAREN, "expected )"); }
     else if tok.kind >= K_BOOL && tok.kind <= K_F64 {
-        id = add(N_TPRIM); nodes[id].op = tok.kind; next_token();
+        if is(K_BOOL + 1) { not_checked("a varint is kept as an i64 here"); } id = add(N_TPRIM); nodes[id].op = tok.kind; next_token();
         if is(K_IN) && !before_in || is_word(W_UPTO) { parse_within(id); if is(T_LBRACK) || is(T_AND) || is(T_QUESTION) { syntax_error("write () around the type of an index"); } }
     } else if accept(K_FN) {
         id = add(N_TFN);
@@ -405,7 +406,7 @@ recursive fn parse_call(callee: i64) -> i64 {
 fn embed(node: i64, argument: i64) {
     let s = sources[source_of(nodes[node].at)]; var path: u8[>..] = []; var folder = s.path_end; while folder > s.path_start && strings[folder - 1] != '/' { folder--; }
     path.append(strings[s.path_start..folder]); path.append(strings[nodes[argument].value..nodes[argument].value + nodes[argument].b]);
-    normal_path(path); let start = strings.len; if !read_file(path, strings) { error_at(nodes[node].at, nodes[node].line, "cannot read this file"); return; }
+    normal_path(path); let start = strings.len; if !read_file(path, strings) { error_at(nodes[node].at, "cannot read this file"); return; }
     nodes[node].kind = N_STRING; nodes[node].value = start; nodes[node].b = (strings.len - start) as i32;
 }
 // embed_shader("name.vert"), or with the stage and then its parts, is a shader
@@ -418,7 +419,7 @@ fn embed_shader_text(node: i64, first: i64) {
         whole.append(strings[at..stage + count]); whole.push(0); if nodes[node].kind == N_STRING { whole.append(strings[nodes[node].value..nodes[node].value + nodes[node].b]); }
     } else { whole.append(strings[stage..stage + count]); whole.push(0); }
     while part >= 0 {
-        if nodes[part].kind != N_STRING { error_at(nodes[node].at, nodes[node].line, "the parts of a shader have to be texts"); return; }
+        if nodes[part].kind != N_STRING { error_at(nodes[node].at, "the parts of a shader have to be texts"); return; }
         whole.append(strings[nodes[part].value..nodes[part].value + nodes[part].b]); part = nodes[part].next; if part >= 0 { whole.push('\n'); }
     }
     nodes[node].kind = N_STRING; nodes[node].value = strings.len; nodes[node].b = whole.len as i32; strings.append(whole);
@@ -747,13 +748,13 @@ var far_everywhere: bool = false;
 fn leaves_far(name: i32, at: i64) { if !sources[source_of(at)].library { far_everywhere = true; } for n in far_names { if n == name { return; } } far_names.push(name); }
 var open_names: i32[>..] = [];
 recursive fn parse_function(outer: i32) -> i64 {
-    var flags = outer; let line = tok.line; var symbol: i32 = -1; var trusted = false; var plain = true; var lanes = false; var said = false;
+    var flags = outer; let line = tok.line; var symbol: i32 = -1; var trusted = false; var plain = true; var lanes = false; var said = false; var reason = Old { -1, 0, 0 };
     loop {
         if is_word(W_INLINE) { flags |= FN_INLINE; next_token(); }
         else if is_word(W_CHECKFREE) || is_word(W_TRUSTED) || is(K_SIMD) { if is_word(W_TRUSTED) { if trusted { syntax_error("`trusted` stands here twice"); } trusted = true; } else { if !is(K_SIMD) { not_checked("`checkfree` isn't checked here"); } plain = false; } if is(K_SIMD) { lanes = true; } next_token(); }
-        else if is_word(W_DEPRECATED) { next_token(); if is(T_STRING) { next_token(); } }
+        else if is_word(W_DEPRECATED) { next_token(); flags |= FN_DEPRECATED; if is(T_STRING) { reason.start = tok.value as i32; reason.len = tok.len as i32; next_token(); } }
         else if accept(K_EXPORT) { flags |= FN_EXPORT; if is(T_STRING) { symbol = intern(strings[tok.value..tok.value + tok.len]) as i32; next_token(); } }
-        else if accept(K_EXTERN) { flags |= FN_EXTERN; said = true; }
+        else if accept(K_EXTERN) { flags |= FN_EXTERN; said = true; if is(T_STRING) { if !tentative && !source_library(tok.start) { first_warnings.push(Warned { tok.start as i32, WARN_SYMBOL }); } symbol = intern(strings[tok.value..tok.value + tok.len]) as i32; next_token(); } }
         else if accept(K_RECURSIVE) { flags |= FN_RECURSIVE; }
         else { break; }
     }
@@ -786,7 +787,7 @@ recursive fn parse_function(outer: i32) -> i64 {
     var f = Fn { name: if outer == 0 { name } else { qualify(space, name) }, space: space, flags: flags, line: line, params: params, param_count: count, required: required,
                  results: results, generics: generics, first_event: first_event as i32, symbol: symbol };
     if (flags & FN_EXTERN) != 0 {
-        f.symbol = name;
+        if symbol < 0 { f.symbol = name; }
         if accept(T_ASSIGN) { if !is(T_STRING) { syntax_error("the name of a symbol is a text"); return -1; } f.symbol = intern(strings[tok.value..tok.value + tok.len]) as i32; next_token(); }
         expect(T_SEMI, "expected ;");
     } else {
@@ -809,14 +810,27 @@ recursive fn parse_function(outer: i32) -> i64 {
     space = within;
     if name == W_FORMAT && count == 2 { hooked = true; if outer != 0 { f.flags |= FN_RECURSIVE; } let second: i64 = nodes[nodes[params].next].a; if second >= 0 && nodes[second].kind == N_TREF && (nodes[second].flags & F_CONST) == 0 { hook_writes = true; } }
     if outer == 0 { f.space = within; inner = f; return -1; }
-    f.next = names[f.name].fns; names[f.name].fns = fns.len as i32;
+    f.next = names[f.name].fns; names[f.name].fns = fns.len as i32; if (flags & FN_DEPRECATED) != 0 { reason.f = fns.len as i32; old_functions.push(reason); }
     fns.push(f);
     return fns.len - 1;
 }
+// What is right, but could be meant otherwise or written better.
+struct Warned { at: i32, kind: u8, a: i32 = 0, b: i32 = 0 }
+let WARN_SYMBOL: u8 = 1;      // the name of an extern function's symbol stands in front
+let WARN_OLD: u8 = 2;         // a deprecated function; its text is at a to b
+let WARN_SAME: u8 = 3;        // `as` a type that it has
+let WARN_WIDER: u8 = 4;       // `as` a type that it becomes anyway
+let WARN_ALWAYS: u8 = 5;      // compares all values of type a with the same result
+let WARN_LINK: u8 = 6;        // `&` for a field that is a reference
+let WARN_QUEUE: u8 = 7;       // type a is received here
+let WARN_SENT: u8 = 8;        // and sent here
+var first_warnings: Warned[>..] = [];
+struct Old { f: i32, start: i32, len: i32 }
+var old_functions: Old[>..] = [];
 fn source_library(at: i64) -> bool { return sources[source_of(at)].library; }
 fn check_space(name: i32) { if names[name].alias && space_named(name) != name { syntax_error("this is another name for a namespace, which a declaration can't use"); } }
 fn declare(g: Global) -> i64 {
-    let before = names[g.name].global; if before >= 0 && source_library(globals[before].at) == source_library(g.at) { error_at(g.at, g.line, "this name is declared twice"); }
+    let before = names[g.name].global; if before >= 0 && source_library(globals[before].at) == source_library(g.at) { error_at(g.at, "this name is declared twice"); }
     names[g.name].global = globals.len as i32; globals.push(g); return globals.len - 1; }
 recursive fn parse_fields(first: i32&) {
     var last: i32 = -1;

@@ -117,7 +117,7 @@ fn link() {
     let most = (STACKS_START >> 16) + static_stacks * (STACK_STRIDE >> 16) + (STACKS_ROOM >> 16); let pages = if max_pages > 0 { min(most, max_pages) } else { most };
     // In a small memory all but growable arrays is close together: wtime gives its own helpers one page.
     if max_pages > 0 && max_pages < 1024 { FRAMES_START = laid.len + STATIC_START + 15 & -16; }
-    if laid.len + STATIC_START > FRAMES_START || STACKS_START + static_stacks * STACK_STRIDE > pages << 16 { write_stderr("error: the program doesn't fit into this memory\n"); stop_here(); }
+    if laid.len + STATIC_START > FRAMES_START || STACKS_START + static_stacks * STACK_STRIDE > pages << 16 { error_at(sources[0].start, "the program doesn't fit into this memory"); stop_here(); }
     let first_pages = if growing && !threads { min((STACKS_START + static_stacks * STACK_STRIDE >> 16) + GROW_PAGES, pages) } else { pages };
     body.push(1); body.push(if small { 1 } else { 5 }); unsigned(body, first_pages); unsigned(body, pages); section(5);
     body.push(2); body.push(W64); body.push(1); put_i64(FRAMES_START); put_op(0x0b); body.push(W64); body.push(1); put_i64(STACKS_START + static_stacks * STACK_STRIDE); put_op(0x0b); section(6);

@@ -98,13 +98,13 @@ recursive fn make_thread_call(name: i32, first: i64, node: i64, written: i64) ->
         return truth(r);
     }
     if name == W_QPUT {
-        let v = deref(open_vals[first], node); travels(v.type_id, node); let out = room_for(grow_of(TY_U8)); write_wire(out, v, node); let w = view_of(out, node);
+        let v = deref(open_vals[first], node); travels(v.type_id, node); let out = room_for(grow_of(TY_U8)); write_wire(out, v, node); let w = view_of(out, node); lock(); all.warned.push(Warned { nodes[node].at, WARN_SENT, v.type_id }); unlock();
         return truth(host_call(14, W32, type_number_op(v.type_id), w.base, unary(I_WRAP, w.len)));
     }
     if written < 0 { return wrong(node, "a queue needs a type"); }
     let t = type_of(written);
     if name == W_QLIMIT { check(host_call(17, W32, type_number_op(t), convert(open_vals[first], TY_I64, node).a), line_of(node), WHY_LIMIT); return Val { type_id: TY_VOID }; }
-    let timed = name == W_QGET && count > 0;
+    warn(WARN_QUEUE, nodes[nodes[node].a].at, t); let timed = name == W_QGET && count > 0;
     let r = if name == W_QGET { host_call(15, W32, type_number_op(t), const32(timed as i64), if timed { convert(open_vals[first], TY_I64, node).a } else { const64(0) }, slot) } else { host_call(16, W32, type_number_op(t), slot) };
     // Without a message, its type's zero.
     let place = room_for(t); let some = binary(I_NE, r, const32(0)); let done = open_label(O_BLOCK); let none = open_label(O_BLOCK); jump_if(none, some, false);

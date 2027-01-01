@@ -282,11 +282,11 @@ fn can_go(t: i32) -> bool {
 fn add_pair(a: i32, b: i32, element: i32) { for p in pairs { if p.a == a && p.b == b && p.element == element { return; } } pairs.push(Pair { a, b, element }); }
 
 var told: i32[>..] = [];
-fn tell(at: i32, by: i32, message: const u8[:]) {
+fn tell(at: i32, by: i32, message: const u8[:], reason: const u8[:] = "") {
     if quiet_round { would_tell = true; return; } for t in told { if t == at { return; } } told.push(at);
-    var s: u8[>..] = []; s.append(message); if by > 0 { format(s, " (line ", line_at(by), ")"); } error_at(at, line_at(at), s);
+    if by > 0 { error_at(at, message, by, reason); } else { error_at(at, message); }
 }
-fn tell_gone(at: i32, gone: i32) { if gone < 0 { tell(at, -gone, "a reference is used after what it leads to has ended"); } else { tell(at, gone, "a reference is used after its array got shorter"); } }
+fn tell_gone(at: i32, gone: i32) { if gone < 0 { tell(at, -gone, "a reference is used after what it leads to has ended", "it ended"); } else { tell(at, gone, "a reference is used after its array got shorter", "it got shorter"); } }
 // Places that the caller can give as one: the types say whether, and two globals are two.
 fn could_be_one(a: i32, b: i32) -> bool { let x = base_of(a); let y = base_of(b); return x != y && (paths[x].kind != X_GLOBAL || paths[y].kind != X_GLOBAL); }
 fn has_gone(s: i32) -> bool { if s > 0 { for i in sets[s].first..sets[s].first + sets[s].count { if gone_since(loans[i]) != 0 { return true; } } } return false; }

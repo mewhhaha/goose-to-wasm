@@ -48,6 +48,41 @@ fn main() {
 """
 # Jumps to one of many cases: `match`, `if` after `if`, and with names, ranges,
 # numbers far away, and cases that can't happen.
+# Arguments of parameters without a type: references stay references, all else of
+# a fixed size is a copy. And `self` in a global, bytes from outside, overloads.
+GIVEN = """
+enum Choice { Red, Green }
+enum Mark { At { x: i64 }, None }
+struct Point { x: i64, y: i32 }
+struct Shape { at: Point, kind: u8, sides: i64[3] }
+struct Pack { shape: Shape, n: i64, list: i64[>..] }
+struct Row { id: i64, me: Row&<u32> }
+struct Flags { a: i64, on: bool, all: bool[3], choice: Choice, mark: Mark }
+var shape = Shape { Point { 1, 1 }, 2, [1, 2, 3] };
+var pack = Pack { Shape { Point { 1, 1 }, 2, [1, 2, 3] }, 5, [1] };
+var row = Row { 7, self };
+fn add(x) { x += 1; }
+fn same(x, y: const i64&) -> bool { x .== y }
+fn move(p) { shape.at.x += 7; p.at.x += 50; print(p.at.x, " ", shape.at.x); }
+fn grow(p) { p.n += 50; p.list.push(4); }
+fn mark(p) { p[0] = 78; print(p[0]); }
+fn str(x: f32) -> u8[:] { "own" }
+fn scale(s: Mark, k: f32) -> u8[:] { "whole" }
+fn scale(s: Mark.At, k: i64) -> u8[:] { "at" }
+fn scale(s: Mark.None, k: i64) -> u8[:] { "none" }
+fn main() {
+    var n = 300; let e = &n; add(e); add(&n); print(n, same(e, n), same(n, n));
+    move(shape); move(&shape); let r = &shape; move(r); print(shape);
+    grow(pack); grow(&pack); print(pack); var four: i64[4] = [1, 2, 3, 4]; mark(four); print(four); mark(&four); print(four);
+    print(row.me.id, row.me == row);
+    let maybe: i64[>..]&? = pack.list; maybe.assert(); maybe.push(9); print(pack.list);
+    print(str(pack.n)); let f: f32 = 1.5; print(str(f)); let m: Mark = Mark.At { 3 }; print(scale(m, 2), scale(Mark.None, 2));
+    let flags: Flags[>..] = [Flags { 1, true, [false, true, false], Choice.Green, Mark.At { 5 } }, Flags { 2, false, [true, true, true], Choice.Red, Mark.None }];
+    var image = to_bytes(flags); let back, fine = from_bytes<Flags[>..]>(image); print(back, fine);
+    for i in image.len { let old = image[i]; image[i] = 2; let bad, ok = from_bytes<Flags[>..]>(image); if !ok { print(i, " ", bad.len); } image[i] = old; }
+    let long: u8[3] = [130, 0, 1]; let few, ok = from_bytes<u8[>..]>(long); print(few.len, ok);
+}
+"""
 CASES = """
 enum Shape { Dot, Line { n: i64 }, Box { w: i64, h: i64 }, Ring, Star, Blob { k: u8 } }
 let FOUR: i64 = 4;
@@ -64,6 +99,18 @@ fn main() {
     let shapes: Shape[6] = [Shape.Dot {}, Shape.Line { 3 }, Shape.Box { 4, 5 }, Shape.Ring {}, Shape.Star {}, Shape.Blob { 9 }]; for &s in shapes { print(size(s)); }
     for x in -4..15 { print(x, " ", pick(x, 2)); } for x in [1 << 32, 1 << 40 | 3, -0x7fffffffffffffff] { print(pick(x, 0)); }
     for c in "abcwxyz0_" { print(letters(c)); } print(letters(255), letters(0));
+}
+"""
+WARNINGS = """
+struct Held { to: i64& }
+fn half(x: f64) -> f64 { return x / 2.0; }
+fn never(small: u8) -> bool { return small > 255; }
+extern "gs_exit" fn leave(code: i32);
+deprecated "use `as`" fn wider(x: u8) -> i64 { return x as i64; }
+fn main() {
+    let a: u8 = 4; var b: i64 = a as i64; let c = a as i64 + wider(a);
+    let held = Held { &b }; print(held.to as i64, half(c as f64), b as i64);
+    if a >= 0 { print(never(a)); } else { leave(1); }
 }
 """
 COROUTINE = """
@@ -108,7 +155,7 @@ class Gosling(unittest.TestCase):
                 self.assertEqual((result.returncode, result.stdout), (0, RESULT), result.stderr)
 
     def test_programs_give_what_goosew_gives(self):
-        for program in (PIECES, CASES):
+        for program in (PIECES, CASES, GIVEN):
             results = []
             for compiler in ("classic", "gosling"):
                 self.assertEqual(self.maker(program, "--compiler", compiler), "goose" if compiler == "classic" else "gosling")
@@ -121,9 +168,32 @@ class Gosling(unittest.TestCase):
     def test_what_gosling_does_not_check_goes_to_goosew(self):
         for text in ("checkfree fn first(a: i64[4]) -> i64 { return a[1]; }\nfn main() { print(first([1, 2, 3, 4])); }\n",
                      "var keys: i64[>..] = [];\nfn use(k: linear i64&) -> linear i64& { return k; }\nfn main() { print(keys.len); }\n",
-                     "var names: i64[>..] = [];\nfn main() { names.push(2); let at: u32 in names = 0 as u32 in names; print(names[at]); }\n"):
+                     "var names: i64[>..] = [];\nfn main() { names.push(2); let at: u32 in names = 0 as u32 in names; print(names[at]); }\n",
+                     "struct Short { n: varint }\nfn main() { let all: Short[>..] = [Short { 300 }]; print(to_bytes(all).len); }\n"):
             with self.subTest(text=text):
                 self.assertEqual(self.maker(text, "--compiler", "gosling"), "goose")
+
+    def test_warnings(self):
+        def told(compiler):
+            result = self.goosew(WARNINGS, "--compiler", compiler, "--error-format", "json")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return sorted((w["severity"], w["line"], w["column"], w["start"], w["end"], w["message"]) for w in json.loads(result.stderr))
+        self.assertEqual(len(told("gosling")), 9)
+        self.assertEqual(told("gosling"), told("classic"))
+        text = self.goosew(WARNINGS, "--compiler", "gosling").stderr
+        self.assertIn("program.goose:8:62: warning: wider is deprecated: use `as`\n   8 | ", text)
+
+    def test_own_errors(self):
+        # Also in functions that nothing uses, and with the reason where it is elsewhere.
+        text = ("fn unused(names: i64[>..]&) -> i64 {\n\tlet first = &names[0]; names.pop();\n\treturn first + 1;\n}\n"
+                "fn main() { print(1); }\n")
+        result = self.goosew(text, "--compiler", "gosling-only", "--color", "never")
+        self.assertEqual(result.returncode, 1)
+        self.assertRegex(result.stderr, r"program\.goose:3:\d+: error: a reference is used after its array got shorter\n   3 \|     return first \+ 1;\n"
+                                        r"     \| +\^~*\n  note: it got shorter at program\.goose:2:31\n   2 \|     let first = &names\[0\]; names\.pop\(\);\n     \| {34}\^~~\n")
+        error, = json.loads(self.goosew(text, "--compiler", "gosling-only", "--error-format", "json").stderr)
+        self.assertEqual((error["severity"], error["line"]), ("error", 3))
+        self.assertRegex(error["notes"][0], r"it got shorter at program\.goose:2:31$")
 
     def test_what_gosling_cannot_compile_goes_to_goosew(self):
         self.assertEqual(self.maker(COROUTINE, "--compiler", "gosling"), "goose")

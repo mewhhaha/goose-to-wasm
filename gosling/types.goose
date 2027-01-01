@@ -195,7 +195,7 @@ fn find_functions(name: i32) -> i32 {
 }
 // Text that is never reached can have parts without a value.
 var needed: i32 = -1;              // the closure whose result type has to be known first; no errors until then
-fn node_error(node: i64, message: const u8[:]) { if !dead && needed < 0 { error_at(nodes[node].at, nodes[node].line, message); } }
+fn node_error(node: i64, message: const u8[:]) { if !dead && needed < 0 { error_at(nodes[node].at, message); } }
 fn node_error(node: i64, message: const u8[:], name: i64) {
     var s: u8[>..] = []; s.append(message); s.append(" `"); s.append(name_text(name)); s.append("`"); node_error(node, s);
 }
@@ -254,10 +254,10 @@ recursive fn type_of(node: i64) -> i32 {
 recursive fn global_type(g: i64, written: i64) -> i32 {
     if globals[g].generics < 0 && globals[g].resolved >= 0 && globals[g].resolved < all.types_ready { return globals[g].resolved; }
     if globals[g].kind == G_ALIAS {
-        if globals[g].state == 2 { error_at(globals[g].at, globals[g].line, "this type is made of itself"); stop_here(); }
+        if globals[g].state == 2 { error_at(globals[g].at, "this type is made of itself"); stop_here(); }
         let outer = here; let outer_frame = frame; here = globals[g].space; frame = -0x40000000 - g as i32; globals[g].state = 2; let t = type_of(globals[g].type_node); globals[g].state = 0; here = outer; frame = outer_frame; globals[g].resolved = t; return t;
     }
-    if globals[g].kind != G_STRUCT && globals[g].kind != G_ENUM { error_at(globals[g].at, globals[g].line, "this is not a type"); return TY_I64; }
+    if globals[g].kind != G_STRUCT && globals[g].kind != G_ENUM { error_at(globals[g].at, "this is not a type"); return TY_I64; }
     // Type arguments: a list, found again if it was used before.
     var arguments: i32 = -1; let from = work.len;
     if globals[g].generics >= 0 {
@@ -270,7 +270,7 @@ var open_types: i64 = 0; var opening: i32[>..] = [];      // types that are bein
 recursive fn type_with(g: i64, arguments: i32, given: i64) -> i32 {
     let id = find_type(Type { class: if globals[g].kind == G_ENUM { C_ENUM } else { C_STRUCT }, def: g as i32, arguments: arguments });
     if id >= 0 { return id; }
-    let t = -1 - id; if arguments < 0 { globals[g].resolved = t; } open_types++; if open_types > 150 { error_at(globals[g].at, globals[g].line, "this type has no end: it needs itself with other types, again and again"); stop_here(); }
+    let t = -1 - id; if arguments < 0 { globals[g].resolved = t; } open_types++; if open_types > 150 { error_at(globals[g].at, "this type has no end: it needs itself with other types, again and again"); stop_here(); }
     let mark = vars.len; let outer = here; let outer_frame = frame; here = globals[g].space; frame = -1 - t;
     var p = globals[g].generics; var i = 0;
     while p >= 0 && i < given { declare_var(nodes[p].name, Val { kind: V_TYPE, type_id: type_lists[arguments + 1 + i] }, false); p = nodes[p].next; i++; }
