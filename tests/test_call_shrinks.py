@@ -82,6 +82,17 @@ recursive fn again(h: Host&, n: i64) -> i64 { if n > 0 { return again(h, n - 1);
                                  (f"let r: const Item& = h.one.slots[0]; {call}; print(r.v);", 1)):
                 self.check(f"{functions}\nfn run(h: Host&) {{ {body} }}\nfn main() {{ var h = Host {{}}; run(h); }}\n", status)
 
+    def test_index_that_shrinks_its_array(self):
+        # The element is found with the length that the array had before.
+        functions = """fn drop(s: Store&) -> i64 { s.c.clear(); return 0; }
+fn read(s: Store&) -> i64 { return s.ARRAY[drop(s)]; }
+fn write(s: Store&) -> i64 { s.ARRAY[drop(s)] = 3; return 0; }
+fn cut(s: Store&) -> i64 { return s.ARRAY[drop(s)..].len; }
+fn own(a: i64[>..]&, s: Store&) -> i64 { return a[drop(s)]; }"""
+        for call in ("read(s1)", "write(s1)", "cut(s1)", "own(s1.ARRAY, s1)"):
+            for array, status in (("a", 0), ("c", 1)):
+                self.calls(functions.replace("ARRAY", array), f"print({call.replace('ARRAY', array)});", status)
+
     def test_two_arguments_in_one_global(self):
         # Each argument points into another array of the same global.
         function = "fn use(view: const i64[:], items: Item[>..]&) { shared.SHRUNK.clear(); print(view.len); }"
