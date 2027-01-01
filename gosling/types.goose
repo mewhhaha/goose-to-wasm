@@ -79,6 +79,10 @@ inline fn is_float(t: i32) -> bool { return t == TY_F32 || t == TY_F64; }
 inline fn is_signed(t: i32) -> bool { return t <= TY_I64; }
 inline fn is_plain(t: i32) -> bool { return t < TY_FIRST; }
 inline fn class_at(t: i32) -> u8 { return types[t].class; }
+// An array whose elements have arrays: their bytes are in a second part of its
+// room, behind the one for the elements. The fourth number says where that is free.
+inline fn is_packed(t: i32) -> bool { return types[t].class == C_GROW && types[types[t].a].owner; }
+let PACKED_END: i64 = 24;
 fn is_array(t: i32) -> bool { let c = types[t].class; return c >= C_SLICE && c <= C_LIMITED; }
 
 fn known_type(t: Type, bucket: i64) -> i32 {
@@ -119,7 +123,7 @@ fn grow_of(a: i32) -> i32 { return grow_to(a, 0); }
 // there is room, -1 if a third number in the array says it.
 recursive fn grow_to(a: i32, limit: i64) -> i32 {
     let base = if types[a].base != a { grow_to(types[a].base, limit) } else { -1 };
-    let id = find_type(Type { class: C_GROW, flat: false, owner: true, base: base, a: a, count: limit, size: if limit < 0 { 24 } else { 16 } });
+    let id = find_type(Type { class: C_GROW, flat: false, owner: true, base: base, a: a, count: limit, size: if types[a].owner { 32 } else if limit < 0 { 24 } else { 16 } });
     if id >= 0 { return id; }
     // The alias class of the length.
     types[-1 - id].def = -1; if base >= 0 { types[-1 - id].fields = types[base].fields; } else { types[-1 - id].fields = all.alias_count; all.alias_count++; } unlock(); return -1 - id;
@@ -182,6 +186,7 @@ fn leave_scope(mark: i64) {
     while vars.len > mark { let v = vars.pop(); locals[v.name] = v.previous; }
     while watched.len > 0 && watched[watched.len - 1].owner >= mark { slots[watched.pop().slot].bit = 0; }
 }
+fn find_type_named(name: i32) -> i64 { let g = find_global(name); return if g >= 0 && names[globals[g].name].type_too >= 0 { names[globals[g].name].type_too as i64 } else { g }; }
 // The declaration that a written name means: in its own namespace first.
 fn find_global(name: i32) -> i64 {
     if names[name].plain >= 0 { return names[names[name].plain].global; }
@@ -195,7 +200,7 @@ fn find_functions(name: i32) -> i32 {
 }
 // Text that is never reached can have parts without a value.
 var needed: i32 = -1;              // the closure whose result type has to be known first; no errors until then
-fn node_error(node: i64, message: const u8[:]) { if !dead && needed < 0 { error_at(nodes[node].at, message); } }
+fn node_error(node: i64, message: const u8[:]) { if !dead && needed < 0 { let at = nodes[node].at; error_at(if at < 0 { max(noted, 0) } else { at }, message); } }
 fn node_error(node: i64, message: const u8[:], name: i64) {
     var s: u8[>..] = []; s.append(message); s.append(" `"); s.append(name_text(name)); s.append("`"); node_error(node, s);
 }
@@ -236,7 +241,6 @@ recursive fn type_of(node: i64) -> i32 {
         if n.op == A_SLICE { return slice_of(a, (n.flags & F_CONST) != 0); }
         if n.op == A_FIXED { return array_of(a, C_FIXED, size_value(n.b)); }
         if n.op == A_LIMITED && n.b >= 0 && !types[a].owner { return array_of(a, C_LIMITED, size_value(n.b)); }
-        if types[a].owner { node_error(node, "an array of arrays with their own memory is not supported"); return grow_of(TY_U8); }
         return grow_to(a, n.value);
     }
     if n.kind == N_TNAME || n.kind == N_NAME {
@@ -244,7 +248,7 @@ recursive fn type_of(node: i64) -> i32 {
         let v = find_var(n.name);
         if v >= 0 && vars[v].val.kind == V_TYPE { return vars[v].val.type_id; }
         if v >= 0 && vars[v].val.kind == V_VARIANT { let t = vars[v].val.type_id; return variant_type(t, find_variant(t, vars[v].val.a)); }
-        let g = find_global(n.name);
+        let g = find_type_named(n.name);
         if g < 0 { node_error(node, "unknown type", n.name); return TY_I64; }
         return global_type(g, if n.kind == N_TNAME { n.b } else { n.a });
     }

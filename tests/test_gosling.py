@@ -113,6 +113,58 @@ fn main() {
     if a >= 0 { print(never(a)); } else { leave(1); }
 }
 """
+# Arrays of texts and of structs with arrays, arithmetic on whole structs, and
+# arrays that are made while a global gets its value.
+OWNED = """
+struct Row { name: u8[], n: i64, tags: i64[] }
+struct V { x: i64, y: i64, z: i64[2] }
+struct F { a: f64, b: f64 }
+enum Word { Text { s: u8[], k: i64 }, Point { at: V }, None }
+var names: u8[][>..] = ["one", "two words"];
+var rows: Row[>..] = [Row { "first", 1, [1, 2] }];
+var words: Word..[>..] = [Word.None];
+var v = V { 1, 2, [3, 4] };
+let found = block { var some: i64[>..] = []; var more: i64[>..] = []; for i in 5 { some.push(i); more.push(i * 10); } some[3] + more[4] };
+let image: u8[varint] = pair("ab");
+let again: u8[varint] = pair("cde");
+fn pair(s: const u8[:]) -> u8[] { return str(s, s); }
+fn letters(first: i64, n: i64) -> u8[] { var out: u8[>..] = []; for i in n { out.push((97 + (first + i & 15)) as u8); } return out; }
+fn add(to: u8[][>..]&, n: i64) { for i in n { to.push(letters(i + n, n)); } }
+fn two(long: bool) -> u8[][>..] { var out: u8[][>..] = []; out.push("x"); if long { out.push(letters(5, 40)); } return out; }
+fn main() {
+    names.push("three"); add(names, 3); print(names); print(names.len);
+    rows.push(Row { letters(2, 4), 7, [5] }); rows.push(Row { name: "last", .. }); for r in rows { print(r.name, r.n, r.tags.len); } print(rows);
+    words.push(Word.Text { "a text", 4 }); words.push(Word.Point { v * 2 }); print(words);
+    names = two(true); names.push("y"); print(names); names.clear(); add(names, 2); print(names);
+    v += V { 1, 1, [1, 1] }; v = -(v * 3 - v); print(v, F { 0.5, 2.0 } * F { 3.0, 0.25 } * 0.5); var three: i64[3] = [1, 2, 3]; three *= 2; print(three + [1, 1, 1]);
+    print(found, image, again); print("done");
+}
+"""
+# Returns to functions further out, and functions inside functions.
+INNER = """
+import exception;
+struct Failed { code: i64 }
+fn risky(n: i64) -> i64 { if n > 2 { exception::throw(Failed { n * 10 }); } return n; }
+fn guarded(n: i64) -> i64 { var out = 0; fn body() { out = risky(n) + 1; } fn caught(e: Failed) { out = -e.code; } exception::try<Failed>(body, caught) { print("finally ", n); }; return out; }
+recursive fn apply(n: i64, f: fn(i64) -> i64) -> i64 { if n > 90 { return apply(n - 90, f); } return f(n) + f(n + 1); }
+fn search(a: i64[:], wanted: i64) -> i64 {
+    fn look(from: i64) { for i in from..a.len { if a[i] == wanted { return i from search; } } }
+    look(1); look(0); return -1;
+}
+fn count(n: i64) -> i64 {
+    var steps = 0;
+    recursive fn even(k: i64) -> bool { steps++; if k == 0 { return true; } return odd(k - 1); }
+    recursive fn odd(k: i64) -> bool { steps++; if k == 0 { return false; } return even(k - 1); }
+    fn larger<T>(a: T, b: T) -> T { if a > b { a } else { b } }
+    return larger(steps, if even(n) { steps } else { -steps });
+}
+fn main() {
+    for i in 5 { print(guarded(i)); }
+    var offset = 3; fn more(x: i64) -> i64 { return x * 2 + offset; } print(apply(4, more));
+    print(search([4, 5, 6], 6), search([4, 5, 6], 4), search([4, 5, 6], 9));
+    print(count(4), count(3)); var late = []; late.push("a"); late.push("bc"); print(late);
+}
+"""
 COROUTINE = """
 coro fn numbers(n: i64) yield i64 { for i in n { yield i; } }
 fn main() {
@@ -155,7 +207,7 @@ class Gosling(unittest.TestCase):
                 self.assertEqual((result.returncode, result.stdout), (0, RESULT), result.stderr)
 
     def test_programs_give_what_goosew_gives(self):
-        for program in (PIECES, CASES, GIVEN):
+        for program in (PIECES, CASES, GIVEN, OWNED, INNER):
             results = []
             for compiler in ("classic", "gosling"):
                 self.assertEqual(self.maker(program, "--compiler", compiler), "goose" if compiler == "classic" else "gosling")
@@ -178,8 +230,10 @@ class Gosling(unittest.TestCase):
             result = self.goosew(WARNINGS, "--compiler", compiler, "--error-format", "json")
             self.assertEqual(result.returncode, 0, result.stderr)
             return sorted((w["severity"], w["line"], w["column"], w["start"], w["end"], w["message"]) for w in json.loads(result.stderr))
-        self.assertEqual(len(told("gosling")), 9)
-        self.assertEqual(told("gosling"), told("classic"))
+        # gosling finds two more, about `held.to as i64` and `a >= 0`.
+        mine, others = told("gosling"), told("classic")
+        self.assertEqual((len(mine), len(others)), (11, 9))
+        self.assertLess(set(others), set(mine))
         text = self.goosew(WARNINGS, "--compiler", "gosling").stderr
         self.assertIn("program.goose:8:62: warning: wider is deprecated: use `as`\n   8 | ", text)
 
@@ -219,6 +273,9 @@ class Gosling(unittest.TestCase):
             "this is not in the array": "fn main() { let a = [1, 2, 3]; print(a[3]); }",
             "elements with references can't be bytes": "struct S { r: i64& }\nfn main() { var n = 1; let s = [S { n }]; print(s.bytes_of().len); }",
             "a reference is used after its array got shorter": "fn main() { var a: i64[>..<] = [1]; let r: i64& = a[0]; a.clear(); print(r); }",
+            "this can run without a call further out of `handler`": "import exception;\nfn main() { exception::throw(1); }",
+            "a reference is used after what it leads to has ended": "import exception;\nfn start() { var t: u8[>..] = \"text\"; exception::throw(t[..]); }\nfn main() { exception::try<u8[:]>(start) { e => print(e); }; }",
+            "the numbers in this are of different kinds": "struct S { a: i64, b: f64 }\nfn main() { let s = S { 1, 2.0 }; print(s + s); }",
             "a distance can only lead into": "struct N { next: N&<u32>? }\nfn main() { var a: N[>..] = [N { null }]; var b: N[>..] = [N { null }]; a[0].next .= b[0]; }",
         }
         for message, source in wrong.items():

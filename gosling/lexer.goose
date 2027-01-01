@@ -167,7 +167,7 @@ var sources: Source[>..] = [];
 
 // A name, the first function that has it, and the variable, constant or type
 // that has it.
-struct Name { start: i32, len: i32, hash: u32, next: i32, fns: i32 = -1, global: i32 = -1, plain: i32 = -1, alias: bool = false }   // plain: this is `::plain`
+struct Name { start: i32, len: i32, hash: u32, next: i32, fns: i32 = -1, global: i32 = -1, plain: i32 = -1, type_too: i32 = -1, alias: bool = false }   // plain: this is `::plain`
 var names: Name[>..] = [];
 var name_heads: i32[>..] = [];
 let NAME_BUCKETS: i64 = 65536;
@@ -384,6 +384,16 @@ fn lex_number(start: i64) {
         at++;
     }
     tok.len = if value > 0x7fffffffffffffff { 1 } else { 0 };   // only a u64 holds it
+    if radix == 16 {
+        // 0x1.8p3: 1.5 * 8.
+        var end = at; if text[end] == '.' { end++; while hex_digit(text[end]) >= 0 || text[end] == '_' { end++; } }
+        if (text[end] == 'p' || text[end] == 'P') && (class_of(text[end + 1]) == 2 || (text[end + 1] == '-' || text[end + 1] == '+') && class_of(text[end + 2]) == 2) {
+            var power: i64 = 0; if text[at] == '.' { at++; while at < end { if text[at] != '_' { value = value * 16 + hex_digit(text[at]) as u64; power -= 4; } at++; } }
+            at++; let minus = text[at] == '-'; if minus || text[at] == '+' { at++; } var e = 0; while class_of(text[at]) == 2 { if e < 5000 { e = e * 10 + text[at] - '0'; } at++; }
+            power += if minus { -e } else { e }; var v = value as f64; while power > 0 { v *= 2.0; power--; } while power < 0 { v *= 0.5; power++; }
+            tok.kind = T_FLOAT; tok.value = float_text::bits_of(v) as! i64; tok.end = at; lex_at = at; return;
+        }
+    }
     if radix == 10 {
         if text[at] == '.' && class_of(text[at + 1]) == 2 { float = true; at++; while class_of(text[at]) == 2 || text[at] == '_' { if text[at] == '_' && (class_of(text[at + 1]) != 2 || class_of(text[at - 1]) != 2) { syntax_error("`_` stands between two digits of a number"); return; } at++; } }
         if (text[at] == 'e' || text[at] == 'E') && (class_of(text[at + 1]) == 2 || (text[at + 1] == '-' || text[at + 1] == '+') && class_of(text[at + 2]) == 2) {

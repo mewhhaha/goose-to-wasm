@@ -26,11 +26,11 @@ struct Frame {
     out: i32, slots: i32 = -1, value: Val = Val {}, target: Val = Val {}, tail: bool = false, defers: i64 = 0, names: i32 = 0, level: i32 = 0, ended: bool = false,      // ended: the text ends with its result
 }
 var frames: Frame[>..] = [];
-struct Loop { frame: i32, out: i32, again: i32, join: Join, want: i32, defers: i64, early: bool, function: bool = false, valued: bool = false, kinds: i64 = -1 }
+struct Loop { frame: i32, out: i32, again: i32, join: Join, want: i32, defers: i64, early: bool, function: bool = false, valued: bool = false, kinds: i64 = -1, name: i32 = -1 }
 var loops: Loop[>..] = [];
 struct Join { fixed: u8 = 0, type_id: i32 = -1, slots: i32 = -1, target: Val = Val {}, own: bool = false, flex: bool = true, many: i64 = -1, count: i64 = 0, level: i32 = 0 }
 var joins: Join[>..] = [];
-struct Defer { node: i32, frame: i32 }
+struct Defer { written: Val }       // a block, run when what is around it is left
 var defers: Defer[>..] = [];
 struct Part { op: i32, from: i32 = 0 }
 var parts: Part[>..] = [];        // the leaves of the values with several
@@ -98,8 +98,10 @@ fn frame_stays() { for l in 0..floors.len { floors[l].frame = frame_top; } }
 // arrays are texts, and those that grow most hold numbers or structs.
 inline fn uneven() -> bool { return max_pages >= 65536 && max_pages <= 1048576; }
 fn strides_of(element: i32) -> i64 { return if uneven() && types[element].size >= 4 { 2 } else { 1 }; }
-fn new_stack(element: i32) -> i32 {
-    let count = strides_of(element); if filling { return const64(new_static(P_ARRAY, count, 0)); }
+fn strides_for(element: i32) -> i64 { return strides_of(element) + (if types[element].owner { 1 } else { 0 }); }
+fn new_stack(element: i32) -> i32 { return new_strides(strides_for(element)); }
+fn new_strides(count: i64) -> i32 {
+    if filling { return const64(new_static(P_ARRAY, count, 0)); }
     let at = stack_top; stack_top += count; if stack_top > stack_max { stack_max = stack_top; }
     return if at == 0 { stacks_op } else { binary(L_ADD, stacks_op, far(at, 1)) };
 }
@@ -445,7 +447,7 @@ fn view_of(v: Val, node: i64) -> View {
     if t.class == C_FIXED { return View { address_of(v), const64(t.count), t.a, alias, v.from, beyond(v), X_ITEM, within(v.fixed) }; }
     if t.class == C_LIMITED { return View { add64(v.a, v.offset + 8), load_length(v.a, v.offset, t.fields), t.a, alias, v.from, beyond(v), X_ELEMENT, within(v.fixed) }; }
     if t.class != C_GROW { node_error(node, "this is not an array"); }
-    return View { read(v.a, v.offset, TY_POINTER, ALIAS_FIXED), load_length(v.a, v.offset + 8, t.fields), t.a, alias, v.from, beyond(v), X_ELEMENT, within(v.fixed) };
+    if is_packed(v.type_id) { has_packed(); } if packed_here { note_place(v.from); } return View { read(v.a, v.offset, TY_POINTER, start_alias()), load_length(v.a, v.offset + 8, t.fields), t.a, alias, v.from, beyond(v), X_ELEMENT, within(v.fixed) };
 }
 fn items_of(v: Val) -> i32 { return items(View { 0, 0, types[v.type_id].a, 0, v.from, beyond(v), if types[v.type_id].class == C_FIXED { X_ITEM } else { X_ELEMENT } }); }
 // The array gets shorter, or is empty if `all`.
@@ -560,7 +562,8 @@ recursive fn fill_default(place: Val, node: i64) {
     if t.class == C_ENUM && !t.plain_default {
         set_tag(place, const32(0)); let p = variants[t.fields].payload; if p >= 0 { fill_default(inside(place, p), node); } return;
     }
-    if t.class == C_FIXED && types[t.a].class == C_STRUCT && !types[t.a].plain_default || t.class == C_FIXED && types[t.a].owner { for i in 0..t.count { fill_default(item_of(place, i), node); } return; }
+    if t.class == C_FIXED && !types[t.a].plain_default && !types[t.a].owner && t.count > 8 { fill_with(view_of(place, node), const64(0), const64(t.count), Val {}, node, true); return; }
+    if t.class == C_FIXED && (!types[t.a].plain_default || types[t.a].owner) { for i in 0..t.count { fill_default(item_of(place, i), node); } return; }
     if t.flat && leaf_count(place.type_id) <= 4 { for i in 0..leaf_count(place.type_id) { let l = leaves[t.leaves + i]; store(place.a, place.offset + l.offset, l.type_id, leaf_alias(place, i), zero_of(l.type_id)); } return; }
     if t.size == 0 || filling && depth == 0 && is_const(place.a) { return; }
     put_effect(O_FILL, 0, address_of(place), const32(0), const64(t.size)); forget_memory();
@@ -622,11 +625,16 @@ fn room_for(t: i32) -> Val {
 // The number of the variant that an enum holds.
 fn tag_of(v: Val) -> i32 { return if types[v.type_id].flat { leaf(v, 0) } else { load(v.a, v.offset, tag_type(v.type_id), ALIAS_ELEMENT + TY_U8) }; }
 fn set_tag(place: Val, tag: i32) { store(place.a, place.offset, tag_type(place.type_id), ALIAS_ELEMENT + TY_U8, tag); }
+// Several branches can fill the same place of the program's start.
+fn held_start(place: Val, element: i32) -> i32 {
+    if filling && is_const(place.a) && in_image(const_value(place.a) + place.offset) { let held = image_read(image_at(const_value(place.a) + place.offset)); if is_place(held) { return const64(held); } }
+    return new_stack(element);
+}
 // Gives the arrays inside a new place their memory, empty.
 recursive fn open_arrays(place: Val) {
     let t = types[place.type_id];
     if t.class == C_GROW {
-        let base = new_stack(t.a); store(place.a, place.offset, TY_POINTER, ALIAS_FIXED, base); set_length(place, const64(0)); if t.count < 0 { set_capacity(place, const64(0)); }
+        let base = held_start(place, t.a); if is_packed(place.type_id) { has_packed(); } store(place.a, place.offset, TY_POINTER, start_alias(), base); if is_packed(place.type_id) { unpack(place); } set_length(place, const64(0)); if t.count < 0 { set_capacity(place, const64(0)); }
     } else if t.class == C_STRUCT {
         if t.owner { for i in t.fields..t.fields + t.field_count { if types[fields[i].type_id].owner { open_arrays(field_of(place, i)); } } }
     } else if t.class == C_ENUM && t.owner {
@@ -640,7 +648,39 @@ fn open_static(place: Val, side: bool) {
     let was = in_start; let now = filling; let deep = depth; in_start = true; filling = true; detached = true; depth = 0;
     open_arrays(place);
     // What is free in a pool comes right after its elements.
-    if side { statics[statics.len - 1].key += strides_of(TY_I64); } in_start = was; filling = now; depth = deep; detached = false;
+    if side { statics[last_static].key += strides_of(TY_I64); } in_start = was; filling = now; depth = deep; detached = false;
+}
+// The start of an array stays the same, except for one in an element of another
+// array. Functions that have such arrays read it again.
+var packed_here: bool = false;
+fn has_packed() { if !packed_here { packed_here = true; forget_memory(); } }
+fn start_alias() -> i32 { return if packed_here { ALIAS_ELEMENT + TY_POINTER } else { ALIAS_FIXED }; }
+fn unpack(rows: Val) { store(rows.a, rows.offset + PACKED_END, TY_I64, types[rows.type_id].fields, const64(0)); }
+// Writes a value to a new element of `rows`, its arrays to where that has room.
+recursive fn pack(rows: Val, place: Val, start: Val, node: i64) {
+    let t = types[place.type_id]; if !t.owner || dead { fill(place, start, node, true); return; } let v = deref(start, node);
+    if t.class == C_GROW {
+        let w = view_of(v, node); if v.type_id != TY_EMPTY && !alike(w.element, t.a) { mismatch(node, v.type_id, place.type_id); return; }
+        let ends = types[rows.type_id].fields; let from = load(rows.a, rows.offset + PACKED_END, TY_I64, ends); let at = binary(L_ADD, binary(L_ADD, view_of(rows, node).base, far(strides_of(types[rows.type_id].a), 1)), from); let size = if v.type_id == TY_EMPTY { const64(0) } else { bytes_of_count(w.len, t.a) };
+        let end = binary(L_ADD, from, binary(L_ADD + 7, add64(size, 7), const64(-8))); check(lnot(binary(L_LTU, far(1, 1), end)), line_of(node), WHY_FULL);
+        store(rows.a, rows.offset + PACKED_END, TY_I64, ends, end); store(place.a, place.offset, TY_POINTER, ALIAS_ELEMENT + TY_POINTER, at); if t.count < 0 { set_capacity(place, w.len); }
+        if v.type_id != TY_EMPTY { if types[t.a].owner { pack_all(rows, const64(0), w, node, place); } else { copy_bytes(at, w.base, size); if keeps_refs(t.a) { note_copy(items_of(place), items(w), t.a); } } } set_length(place, w.len); return;
+    }
+    if is_variant_of(v.type_id, place.type_id) { set_tag(place, const32(types[v.type_id].count - 1)); for f in types[v.type_id].fields..types[v.type_id].fields + types[v.type_id].field_count { pack(rows, field_of(place, f), part(v, f, node), node); } return; }
+    if !alike(v.type_id, place.type_id) || v.kind != V_MEMORY { mismatch(node, v.type_id, place.type_id); return; }
+    if t.class == C_STRUCT { for f in t.fields..t.fields + t.field_count { pack(rows, part(place, f, node), part(v, f, node), node); } return; }
+    if t.class == C_FIXED { for i in 0..t.count { pack(rows, item_of(place, i), item_of(v, i), node); } return; }
+    let tag = tag_of(v); set_tag(place, tag);
+    for i in t.fields..t.fields + t.field_count {
+        let p = variants[i].payload; if p < 0 || types[p].field_count == 0 { continue; }
+        let next = open_label(O_BLOCK); jump_if(next, binary(I_EQ, tag, const32(variants[i].tag)), false); pack(rows, inside(place, p), inside(v, p), node); close_label(next);
+    }
+}
+// Packs all of `w`, as the elements from `first` on of `rows`, or of an array in one.
+recursive fn pack_all(rows: Val, first: i32, w: View, node: i64, part_of: Val = Val {}) {
+    let to = view_of(if part_of.kind == V_NONE { rows } else { part_of }, node); let i = new_slot(TY_I64); set_slot(i, const64(0)); let out = open_label(O_BLOCK); forget_slot(i); let again = open_loop();
+    let at = get_slot(i); jump_if(out, binary(L_LTS, at, w.len), false);
+    pack(rows, element(to, binary(L_ADD, first, at)), element(w, at), node); set_slot(i, add64(at, 1)); close_loop(again); close_label(out);
 }
 // Writes a value to a place. `fresh`: nothing was there before.
 recursive fn fill(place: Val, start: Val, node: i64, fresh: bool) {
@@ -674,11 +714,12 @@ recursive fn fill(place: Val, start: Val, node: i64, fresh: bool) {
         return;
     }
     if t.class == C_GROW || t.class == C_LIMITED {
-        let w = view_of(v, node); let kept = if keeps_refs(t.a) && v.type_id != TY_EMPTY { items(w) } else { 0 }; if !fresh { cut(place, true); }
+        if is_packed(to) { has_packed(); } let w = view_of(v, node); let kept = if keeps_refs(t.a) && v.type_id != TY_EMPTY { items(w) } else { 0 }; if !fresh { cut(place, true); }
         if v.type_id != TY_EMPTY {
             if !alike(w.element, t.a) { mismatch(node, v.type_id, to); return; }
             check_room(place, if t.count < 0 && fresh && alike(v.type_id, to) { capacity_of(v) } else { w.len }, fresh, node);
-            let mine = if t.class == C_LIMITED { add64(place.a, place.offset + 8) } else { read(place.a, place.offset, TY_POINTER, ALIAS_FIXED) };
+            let mine = if t.class == C_LIMITED { add64(place.a, place.offset + 8) } else { read(place.a, place.offset, TY_POINTER, start_alias()) };
+            if is_packed(to) { unpack(place); pack_all(place, const64(0), w, node); set_length(place, w.len); return; }
             copy_bytes(mine, w.base, bytes_of_count(w.len, t.a)); if kept != 0 { note_copy(items_of(place), kept, t.a); }
         }
         set_length(place, w.len); return;

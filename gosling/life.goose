@@ -208,7 +208,7 @@ let I_LINK: u8 = 8;        // a distance leads from node a to node b
 let I_KEEP: u8 = 4;        // the place a now keeps the items behind this one
 let I_OF: u8 = 5;          // node a, gone since c. `before`: from before its arrays got shorter
 let I_RESULT: u8 = 6;      // number a leads to node b, gone since c
-struct Summary { nodes: Span = Span { 0, 0 }, items: Span = Span { 0, 0 }, cuts: i32 = 0, hash: i64 = 0, state: i32 = 0, low: i32 = 0, group: i32 = 0, own: bool = false, stale: bool = false, silent: bool = false, coarse: bool = false }
+struct Summary { nodes: Span = Span { 0, 0 }, items: Span = Span { 0, 0 }, cuts: i32 = 0, hash: i64 = 0, state: i32 = 0, low: i32 = 0, group: i32 = 0, own: bool = false, stale: bool = false, silent: bool = false, coarse: bool = false, carries: u64 = 0 }      // carries: these parameters go with a return from further out
 // Above this many nodes a summary only tells of the parameters themselves and
 // what gets shorter, so that the time of the checks stays within bounds. What
 // else the function keeps or uses then counts as valid.
@@ -374,9 +374,18 @@ var got: Got[>..] = [];
 // What each node of the summary stands for here. These sets are only needed during the call.
 var subs: Span[>..] = []; var sub_loans: Loan[>..] = [];
 var put_here: i32[>..] = [];       // where it stored: two of its places can be one here
-fn call_summary(e: Fact, id: i32, first: i32) {
+// What goes with a return from a function further out has to stay when all between ends.
+fn carry(x: i64, s: i32, at: i32) {
+    for l in loans[sets[s].first..sets[s].first + sets[s].count] {
+        let b = base_of(l.path); let p = paths[b];
+        if p.kind == X_LOCAL { tell(at, 0, "a reference to what ends here goes with a return from a function further out"); return; }
+        if p.kind == X_PARAM && p.key < 64 { summaries[x].carries |= 1 as u64 << p.key as u64; }
+    }
+}
+fn call_summary(x: i64, e: Fact, id: i32, first: i32) {
     let s = summaries[e.a]; let at = e.at;
     for i in e.b..e.b + e.c { use_set(value(first, trace_args[i]), at); }
+    if s.carries != 0 { for i in 0..min(e.c, 64) { if ((s.carries >> (i as u64)) & 1) != 0 { carry(x, value(first, trace_args[e.b + i]), at); } } }
     subs.clear(); sub_loans.clear(); put_here.clear();
     for i in s.nodes.first..s.nodes.first + s.nodes.count {
         let n = sum_nodes[i]; start_set();
@@ -507,8 +516,12 @@ fn go_through(x: i64) {
                 l = trace[l].b;
             }
         }
+        else if e.kind == X_CARRY && far_rooms[e.b].viewed {
+            var s = value(first, e.a); if e.c > 0 { let a = sets[s]; spots.clear(); for m in a.first..a.first + a.count { find_spots(loans[m].path, e.c, 0); } start_set(); for p in spots { add_kept(p.path, p.to); } s = end_set(); }
+            use_set(s, e.at); carry(x, s, e.at);
+        }
         else if e.kind == X_USE { use_set(value(first, e.a), e.at); }
-        else if e.kind == X_CALL { values[k] = got.len as i32; call_summary(e, i - 1, first); }
+        else if e.kind == X_CALL { values[k] = got.len as i32; call_summary(x, e, i - 1, first); }
         else if e.kind == X_RETURN {
             for n in 0..e.c {
                 let s = value(first, trace_args[e.b + n]); use_set(s, e.at);
@@ -565,7 +578,7 @@ recursive fn summarize(x: i64) {
     if !coarse && new_nodes.len > MOST_NODES { summaries[x].coarse = true; for i in 0..paths.len { paths[i].node = -1; } summarize(x); return; }
     var hash = 0; for it in new_items { let a = if it.kind == I_RESULT { it.a as i64 } else { new_nodes[it.a].hash }; let b = if (it.kind == I_PAIR || it.kind == I_SAME || it.kind == I_LINK || it.kind == I_RESULT) && it.b >= 0 { new_nodes[it.b].hash } else { it.b as i64 }; let h = ((a * 31 + b) * 0x9E3779B1 + it.kind) * 0xC2B2AE3D + (if it.c != 0 { 1 } else { 0 }); hash += h ^ h >> 31; } hash = hash * 31 + summaries[x].cuts;
     lock(); let nodes_at = sum_nodes.len; let first = sum_items.len; sum_nodes.append(new_nodes); sum_items.append(new_items); unlock();
-    summaries[x].nodes = Span { nodes_at as i32, new_nodes.len as i32 }; summaries[x].items = Span { first as i32, new_items.len as i32 }; summaries[x].hash = hash;
+    summaries[x].nodes = Span { nodes_at as i32, new_nodes.len as i32 }; summaries[x].items = Span { first as i32, new_items.len as i32 }; summaries[x].hash = hash + summaries[x].carries as! i64;
 }
 
 // ---- all of them ---------------------------------------------------------------------------------
@@ -690,4 +703,18 @@ fn order_checks() {
 }
 fn check_all() {
     loop { lock(); let g = all.next_group; all.next_group++; unlock(); if g >= groups.len { return; } check_group(by_need[g]); }
+}
+// Whether who returns from a function further out always has one there.
+fn check_leaves(first: const i32[:]) {
+    for name, n in far_names {
+        var seen: bool[>..] = []; seen.resize(instances.len, false); var open: i32[>..] = [0]; open.append(first); if n > 30 { return; }
+        while open.len > 0 {
+            let x = open.pop(); if seen[x] { continue; } seen[x] = true; var caught: i32 = 0;
+            for i in traced[x].first..traced[x].end {
+                let e = trace[i];
+                if e.kind == X_CAUGHT { caught = e.a; } else if e.kind == X_CALL { if ((caught >> (n as! i32)) & 1) == 0 && !seen[e.a] { open.push(e.a); } caught = 0; }
+                else if e.kind == X_LEAVE && e.a == n { var s: u8[>..] = "this can run without a call further out of `"; s.append(name_text(name)); s.append("`"); error_at(e.at, s); return; }
+            }
+        }
+    }
 }

@@ -1,7 +1,7 @@
 # gosling: goose-to-wasm from scratch
 
 Can goose-to-wasm be rebuilt with less code, steadier performance and faster
-compiles? gosling is about 8,000 lines of Goose that compile Goose to Wasm,
+compiles? gosling is about 8,500 lines of Goose that compile Goose to Wasm,
 for memories of 64 and 32 bits. It compiles all programs in `examples/`, itself, the whole of
 `selfhost/`, and all 263 programs of twelve other Goose projects.
 The goosew that it makes compiles its own source to the same bytes as the
@@ -70,7 +70,9 @@ Three choices keep the cost predictable:
   that can be alive at once (`--stats` prints the result). With 64-bit
   addresses to spare that is 256 MiB to 1 GiB for each. If a program's memory is
   limited, to between 4 and 64 GiB, arrays of bytes get half as much as the others:
-  most of them hold short texts.
+  most of them hold short texts. An array whose elements have arrays has a second
+  part behind its elements. Their bytes go there in the order they are pushed, and
+  all of it is free again when the array is emptied.
 - **No work repeats per nesting level.** What is known is kept in logs and
   taken back where branches meet.
 
@@ -125,19 +127,20 @@ functions call each other, so that their lifetimes are gone through several time
 - **Steady compile time**: made-up programs of 10,000 to 84,000 lines take 3.7
   to 4.1 µs a line with one job (goosew: 4.4 to 4.8). A single function of 2,000
   to 32,000 lines takes 6.2 to 10.7 µs a line (goosew: 10.7 to 20.5).
-- **Conformance**: of 2,535 programs, 2,070 are right, 271 refused, 146 print
-  something else and 48 fail in another way (`check.py`).
+- **Conformance**: of 2,485 different programs that run, 2,195 are right, 117 are refused, 154
+  print something else and 19 need a host that the test doesn't give them.
 - **The contracts of this repository** (`tests/conformance.py`, 32 bits, V8), with
   goosew behind gosling: 2,053 of 2,330 pass. They hold each program several times.
   The others are 123 programs that print something else or stop with another message.
 - **Wrong programs**: of 2,777 programs that goosew refuses, `--check` refuses
-  1,765. About 870 of the other 1,012 need no refusal: they work as written, stop
+  1,706. About 930 of the other 1,071 need no refusal: they work as written, stop
   when they run, or break one of the rules under "What it does otherwise". Of the
   rest, 110 are about `linear`, index types, `checkfree` and `varint`, which gosling takes but
   doesn't check. goosew calls it with `--careful`, and then programs that use one of
   these go to goosew's own compiler. That leaves 32.
 - **Random programs**: 8,000 of structs, references, arrays, enums, blocks and
-  overloads (29,000 functions) print the same as with goosew.
+  overloads (29,000 functions) print the same as with goosew. So do 2,258 with
+  arrays of texts and of structs with arrays, and arithmetic on whole structs.
 - **Warnings**: for the 331 programs of other projects goosew gives 5,374.
   gosling gives 5,358 of these, and 591 more about the same kinds of text.
 - **Lifetimes**: of the 485 test programs that goosew refuses because an array
@@ -187,8 +190,8 @@ On purpose, where goosew's rule would cost a second pass or a copy:
 - The room of each growable array is fixed when the program is linked, so a
   program with little memory and many arrays has little for each. A 32-bit memory
   has its full size from the start.
-- Coroutines, arrays of arrays that own their memory in structs, some forms of
-  constructors that name their parts, `return from` a function inside another one.
+- Coroutines, several functions of the same name inside a function, distances in
+  elements that are copied, and a number of rare forms.
 - The warning for a local that is copied when it is returned, and the layouts of
   goosew with several memories.
 - 97 test programs compile and print something else. The causes:

@@ -31,7 +31,7 @@ fn signature_of(list: const u8[:], params: i64) -> i64 {
 fn signature_of_instance(x: i32) -> i64 {
     let f: i64 = instances[x].f; var list: u8[>..] = [];
     for i in 0..fns[f].param_count {
-        let t = type_lists[instances[x].params + 1 + i];
+        let t = type_lists[instances[x].params + 1 + i]; if t < 0 { continue; }
         if by_leaves(t) { for k in 0..leaf_count(t) { list.push(machine(leaf_type(t, k))); } } else { list.push(W64); }
     }
     for i in 0..env_count(x) { list.push(W64); }
