@@ -163,11 +163,11 @@ let V_VARIANT: u8 = 10;   // of `const for`: a: name of a variant of type_id
 // 3: no, but what the distance there leads to may be, from BY_PARAM on: if the argument with that number may be, from BY_RESULT on: if
 // what the call in `from_calls` with that number gave may be.
 let BY_PARAM: u8 = 4; let BY_RESULT: u8 = 130;
-struct Val { kind: u8 = 0, flex: bool = false, inverse: bool = false, fixed: u8 = 0, type_id: i32 = 0, a: i32 = -1, alias: i32 = 0, offset: i64 = 0, from: i32 = 0, linear: i32 = 0, index: i32 = 0 }     // index: the array whose index it is, linear: its number in `linears` if it has to be given away, inverse: `~` of a constant that adapts, from: where a reference or place comes from, in `trace`
+struct Val { kind: u8 = 0, flex: bool = false, inverse: bool = false, fixed: u8 = 0, type_id: i32 = 0, a: i32 = -1, alias: i32 = 0, offset: i64 = 0, from: i32 = 0, linear: i32 = 0, index: i32 = 0, lent: bool = false }     // lent: a reference, held as the place that it leads to, index: the array whose index it is, linear: its number in `linears` if it has to be given away, inverse: `~` of a constant that adapts, from: where a reference or place comes from, in `trace`
 
 // A name in a function. `frame` tells an expanded function's own names from
 // those of its caller.
-struct Var { name: i32, previous: i32, frame: i32, mutable: bool, val: Val, sealed: bool = false, bit: u8 = 0, once: bool = false, open: bool = false, guarding: i32 = 0, listed: i32 = -1, stretch: i32 = 0 }     // sealed: gets no other value, bit: 1 + its bit in `given_all` if that comes later, once: only one, open: its type still depends on a call, guarding: what has to be there still when it is used, listed: the `yield` that said which answers it can hold, stretch: it can only be used in that one of a coroutine
+struct Var { name: i32, previous: i32, frame: i32, mutable: bool, val: Val, sealed: bool = false, bit: u8 = 0, once: bool = false, open: bool = false, guarding: i32 = 0, listed: i32 = -1, stretch: i32 = 0, lent: bool = false }     // lent: see Val, sealed: gets no other value, bit: 1 + its bit in `given_all` if that comes later, once: only one, open: its type still depends on a call, guarding: what has to be there still when it is used, listed: the `yield` that said which answers it can hold, stretch: it can only be used in that one of a coroutine
 var vars: Var[>..] = [];
 var locals: i32[>..] = [];     // by name: the last variable with it, or -1
 var frame: i32 = 0;            // of the text being compiled

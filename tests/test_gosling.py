@@ -368,6 +368,56 @@ fn main() {
 }
 """
 # It changes a `let`, which gosling counts as the constant that it was.
+# Equal texts at different places, in structs and enums that are held in variables.
+SAME = """
+struct K { s: const u8[:] }
+struct J { a: i64, k: K, t: const i64[:] }
+struct R { p: i64?, n: i64 }
+enum V { Nil, S { s: const u8[:] }, P { a: i64, b: i64 }, D { j: J } }
+fn main() -> i32 {
+    var x: u8[>..] = []; x.append("ab"); var y: u8[>..] = []; y.append("ab");
+    let n: i64[>..] = [1, 2]; let m: i64[>..] = [1, 2]; let o: i64[>..] = [1, 3];
+    print(K { x } == K { y }, " ", K { x } != K { y }, " ", K { x } == K { y[1..] });
+    print(J { 1, K { x }, n } == J { 1, K { y }, m }, " ", J { 1, K { x }, n } == J { 1, K { y }, o });
+    print(V.S { s: x } == V.S { s: y }, " ", V.S { s: x } == V.Nil, " ", V.P { 1, 2 } == V.P { 1, 2 });
+    print(V.D { J { 1, K { x }, n } } == V.D { J { 1, K { y }, m } }, " ", V.D { J { 1, K { x }, n } } != V.D { J { 1, K { y }, o } });
+    var c = 5; var d = 5; print(R { c, 1 } == R { d, 1 }, " ", R { c, 1 } == R { c, 1 }, " ", R { null, 1 } == R { null, 1 });
+    7
+}
+"""
+# A parameter without a type that is given a reference is that reference, in a
+# block that runs in place and in one that a recursive function calls.
+HANDED = """
+struct S { a: i64, b: i64 }
+fn it1<F>(r: i64&) { F(r); print("it ", r); }
+fn tw<T,F>(r: T&) { F(r); F(r); }
+fn nest<F>(r: i64&) { tw(r) { v => F(v); }; print("nest ", r); }
+fn order<F>(r: i64&) { F(r, r); print("two ", r); }
+fn rest<F>(r: i64&, k: i64) { F(r, r + 1); F(k, r); print("mixed ", r); }
+fn rec<F>(r: i64&, n: i64) { F(r); if n > 0 { rec<F>(r, n - 1); } }
+fn grow<F>(l: i64[>..]&) { var i = 0; while i < l.len { F(l[i]); i += 1; } }
+fn wr<F>(s: S&) { F(s); s.a += 1; F(s); }
+fn main() {
+    var a = 0; it1(a) { it += 5; };
+    nest(a) { v => v += 1; };
+    order(a) { v, w => v += 1; w += 1; print(v, " ", w); };
+    var s = S { 1, 2 }; wr(s) { s => s.b += s.a; }; print(s.b);
+    wr(s) { q: S => print(q.a + q.b); };
+}
+"""
+HANDED_ON = """
+recursive fn rec<F>(r: i64&, n: i64) { F(r); tw(r) { v => F(v); }; if n > 0 { rec<F>(r, n - 1); } }
+recursive fn all<F>(l: i64[>..]&, i: i64) { if i < l.len { F(l[i], i); all<F>(l, i + 1); } }
+fn tw<T,F>(r: T&) { F(r); F(r); }
+fn it1<F>(r: i64&) { rec(r, 2) { v => r += 1; F(v); }; }
+fn main() { var a = 1; rec(a, 4) { v => v += 2; }; print(a); it1(a) { v => v += 100; }; print(a); var l: i64[>..] = [1, 2]; all(l, 0) { v, i => print(v + i); }; rec(l[1], 1) { v => v += 2; }; print(l); rec(a, 1) { it += 2; }; print(a); 
+ tw(a) { var v => v += 1; print(v); }; print(a); }
+"""
+# `main` may return anything, also what is held in memory. Nobody looks at it.
+LEFT = """
+struct B { a: i64[4] }
+fn main() -> u8[>..], B, f64 { var s: u8[>..] = []; s.append("hi"); print(s); return s, B { [1, 2, 3, 4] }, 2.0; }
+"""
 CHANGED = "let K: i64 = 3;\nfn change(x: i64&) { x = -1; }\nfn main() { change(K); print(K); }\n"
 # Casts that say what is clear without them, and others that look like these.
 CASTS = """
@@ -559,7 +609,7 @@ class Gosling(unittest.TestCase):
                 self.assertEqual((result.returncode, result.stdout), (0, RESULT), result.stderr)
 
     def test_programs_give_what_goosew_gives(self):
-        for program in (PIECES, CASES, GIVEN, OWNED, INNER, CHOSEN, HANDLES, COROUTINE, DISTANCES, BYTES, CHECKED, NOTHING):
+        for program in (PIECES, CASES, GIVEN, OWNED, INNER, CHOSEN, HANDLES, COROUTINE, DISTANCES, BYTES, CHECKED, NOTHING, SAME, HANDED, HANDED_ON):
             results = []
             for compiler in ("classic", "gosling-only"):
                 self.assertEqual(self.maker(program, "--compiler", compiler), "goose" if compiler == "classic" else "gosling")
@@ -573,6 +623,19 @@ class Gosling(unittest.TestCase):
         (self.work / "inner.goose").write_text(INNER_FILE)
         self.assertEqual(self.maker(NAMED, "--compiler", "gosling-only"), "gosling")
         self.assertEqual(self.run_module().stdout, "55 54 3\ntrue false\n")
+
+    def test_main_returns_what_it_wants(self):
+        self.assertEqual(self.maker(LEFT, "--compiler", "gosling-only"), "gosling")
+        result = self.run_module()
+        self.assertEqual((result.returncode, result.stdout), (0, "hi\n"), result.stderr)
+
+    def test_a_block_keeps_what_it_was_given(self):
+        result = self.goosew("""
+fn given<F>() { var n = 0; F(n); print(n); }
+fn main() { given() { v => v += 5; }; }
+""", "--compiler", "gosling-only")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("this keeps the value that it was given: `v`", result.stderr)
 
     def test_a_program_with_many_names(self):
         fields = ", ".join(f"m{i}: i64 = 0" for i in range(1500))
