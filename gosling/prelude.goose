@@ -44,10 +44,6 @@ recursive fn image_start(s: const u8[:]) -> i64 {
     }
     return -1;
 }
-// Whether a byte of each element is at most that: a bool or a tag.
-recursive fn bytes_fit(s: const u8[:], start: i64, size: i64, at: i64, most: i64) -> bool {
-    var i = start + at; while i < s.len { if s[i] as i64 > most { return false; } i += size; } return true;
-}
 // The free runs of an array whose slices are used again: leaves of up to 31
 // runs in the order of their places, linked. A leaf has 31 starts, then 31
 // counts. Leaf 0 ends the list; `chain` has the leaves without runs.

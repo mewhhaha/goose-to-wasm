@@ -41,6 +41,7 @@ let N_CONSTIF: u8 = 33;  // like N_IF
 let N_LOCALFN: u8 = 34;  // value: function
 let N_CONSTFOR: u8 = 35; // name, second (d) in a; op: 0 values, 1 fields, 2 variants, 3 types; b
 let N_CHECK: u8 = 36;    // const assert a; value, b: its message
+let N_YIELD: u8 = 37;    // yield a as b: names of variants; F_REF: one without ()
 // Types.
 let N_TPRIM: u8 = 40;    // op: keyword, a: the array whose index it is; F_VAR: upto
 let N_TNAME: u8 = 41;    // name<b>; a: the enum of a variant
@@ -105,6 +106,8 @@ let FN_VALUE: i32 = 256;      // returns a value without saying so
 let FN_LATE: i32 = 1024;      // made by the compiler, after all others
 let FN_DEPRECATED: i32 = 4096;
 let FN_LINEAR: i32 = 8192;       // takes or gives a linear value
+let FN_CORO: i32 = 16384;        // a coroutine: its name and parameters
+let FN_RESUME: i32 = 32768;      // what runs it on to its next `yield`
 let FN_PRINTER: i32 = 2048;   // prints a value of its second parameter's type
 struct Fn {
     name: i32, space: i32, flags: i32, line: i32,
@@ -115,6 +118,7 @@ struct Fn {
     block_param: i32 = -1,           // which type parameter stands for a block or function
     loose_param: i32 = -1,           // from which one on no parameter mentions them
     closure: i32 = -1,               // of a block that is a function: which one
+    frame: i32 = -1, yields: i32 = -1, resumes: i32 = -1,     // of a coroutine: the declaration of its frame, and types
 }
 var hook_writes: bool = false;   // and some can change what they print
 var hooked: bool = false;        // the program has functions that print its own types
@@ -138,6 +142,7 @@ struct Global {
     pool: u8 = 0,                            // 1: `reusable`, 2: `reusable[]`
     acts: bool = false,                      // its first value calls something
     fixed: bool = false,                     // the module's memory holds its only value from the start
+    coro: i32 = -1,                          // of the frame of a coroutine: the function that runs it
 }
 var threaded: bool = false;                  // whether the program can start threads
 
@@ -299,15 +304,32 @@ fn precedence(kind: u8) -> i64 {
     if kind == T_EQ || kind == T_NE || kind == T_SAME || kind == T_NSAME { return 3; }
     return 4;
 }
+// In the body of a coroutine (1), or in a block in one (2).
+var in_coro: i64 = 0;
+var no_cast: bool = false;      // `as` says which answers a `yield` takes
+recursive fn parse_yield() -> i64 {
+    if in_coro == 2 { syntax_error("a block can't yield"); return add(N_NULL); }
+    let id = add(N_YIELD); next_token(); let outer = at_statement; at_statement = false;
+    if !is(T_SEMI) && !is(T_RPAREN) && !is(T_RCURLY) && !is(T_COMMA) && !is(K_AS) { let was = no_cast; no_cast = true; let value = parse_expression(0); nodes[id].a = value as i32; no_cast = was; ended = false; }
+    at_statement = outer;
+    if accept(K_AS) {
+        if tok.kind >= K_BOOL && tok.kind <= K_F64 { syntax_error("behind what a `yield` gives, `as` names the variants that it takes, so write a cast in ()"); }
+        let several = accept(T_LPAREN); var first: i32 = -1; var last: i32 = -1; if !several { nodes[id].flags = F_REF; }
+        loop { let one = add(N_NAME); var name = parse_path(); while accept(T_DOT) { name = expect_name(); } nodes[one].name = name; link(first, last, one); if !several || !accept(T_COMMA) { break; } }
+        if several { expect(T_RPAREN, "expected )"); } nodes[id].b = first;
+    }
+    return id;
+}
 // An expression inside another construct.
 recursive fn parse_inner(restricted: bool) -> i32 {
-    let a = no_record; let b = at_statement; let c = ended;
-    no_record = restricted; at_statement = false; ended = false;
+    let a = no_record; let b = at_statement; let c = ended; let d = no_cast;
+    no_record = restricted; at_statement = false; ended = false; no_cast = false;
     let id = parse_expression(0);
-    no_record = a; at_statement = b; ended = c;
+    no_record = a; at_statement = b; ended = c; no_cast = d;
     return id as i32;
 }
 recursive fn parse_expression(minimum: i64) -> i64 {
+    if minimum == 0 && in_coro > 0 && is_word(W_YIELD) { return parse_yield(); }
     if minimum == 0 && (is(T_LCURLY) || tok.kind >= K_IF && tok.kind <= K_CONTINUE) { return parse_control(); }
     var left: i64 = -1;
     if is(T_SUB) || is(T_NOT) || is(T_INV) || is(T_AND) {
@@ -320,7 +342,7 @@ recursive fn parse_expression(minimum: i64) -> i64 {
     } else { left = parse_postfix(parse_primary()); }
     loop {
         if ended { return left; }
-        if is(K_AS) { left = parse_cast(left); continue; }
+        if is(K_AS) { if no_cast { return left; } left = parse_cast(left); continue; }
         let p = precedence(tok.kind);
         if p == 0 || p < minimum { return left; }
         let same_place = tok.kind == T_SAME || tok.kind == T_NSAME; if same_place { note(left, E_ADDRESS, 0); }
@@ -385,7 +407,7 @@ recursive fn parse_postfix(start: i64) -> i64 {
             if nodes[id].kind == N_INDEX && flags != 0 { syntax_error("only a slice counts from the end with `^`"); }
             nodes[id].a = left as i32; nodes[id].b = low; nodes[id].c = high; nodes[id].flags = flags;
             expect(T_RBRACK, "expected ]"); left = id;
-        } else if is(K_AS) { left = parse_cast(left); }
+        } else if is(K_AS) && !no_cast { left = parse_cast(left); }
         else { return left; }
     }
 }
@@ -440,7 +462,7 @@ recursive fn parse_lambda() -> i64 {
         tentative = outer; failed = before;
         if good { next_token(); nodes[id].flags = F_VAR; } else { rewind(m); params = -1; }
     }
-    let body = parse_block_rest();
+    let outer = in_coro; if in_coro > 0 { in_coro = 2; } let body = parse_block_rest(); in_coro = outer;
     nodes[id].a = body as i32; nodes[id].b = params; nodes[id].value = first_event << 32 | events.len; nodes[id].name = id as i32; nodes[id].d = nodes.len as i32;
     return id;
 }
@@ -487,6 +509,7 @@ fn next_is_colon() -> bool {
 recursive fn parse_primary() -> i64 {
     let kind = tok.kind;
     if kind == T_NAME || kind == T_SCOPE {
+        if in_coro > 0 && is_word(W_YIELD) { syntax_error("inside another expression a `yield` needs () around it"); }
         let id = add(N_NAME); let name = parse_path(); nodes[id].name = name;
         if name >= W_HAS_DEFAULT && name <= W_HOLDS_LINEAR && is(T_LT) && text[lex_at] != ' ' {
             let m = mark(); let outer = tentative; let before = failed; tentative = true; failed = false; next_token(); let types = parse_type_list(); if !failed { close_angle(); }
@@ -622,7 +645,7 @@ recursive fn parse_block_rest() -> i64 {
         }
         let statement = parse_statement(); if nodes[statement].kind == N_LOCALFN { nodes[id].flags |= F_FUNCTIONS; nodes[statement].c = id as i32; }
         link(first, last, statement); if reached == -2 && nodes[statement].kind >= N_RETURN && nodes[statement].kind <= N_CONTINUE { reached = breaks; if !is(T_RCURLY) && !(is(T_SEMI) && text[lex_at] == '}') { nodes[id].flags |= F_PAST; } }
-        if nodes[statement].kind < N_VAR || nodes[statement].kind == N_CONSTIF || nodes[statement].kind == N_CONSTFOR {
+        if nodes[statement].kind < N_VAR || nodes[statement].kind == N_YIELD || nodes[statement].kind == N_CONSTIF || nodes[statement].kind == N_CONSTFOR {
             if is(T_RCURLY) { nodes[id].flags |= F_TAIL; } else if !ended { expect(T_SEMI, "expected ;"); } else if accept(T_SEMI) { }
         }
         ended = false;
@@ -648,6 +671,7 @@ recursive fn parse_statement() -> i64 {
         else { body = add(N_BLOCK); let inner = parse_statement(); nodes[body].b = inner as i32; if !accept(T_SEMI) && !ended && nodes[inner].kind < N_VAR { syntax_error("expected ;"); } }
         nodes[id].b = body as i32; return id;
     }
+    if is_word(W_CORO) && text[lex_at + 1] == 'f' && text[lex_at + 2] == 'n' { syntax_error("a coroutine can't be inside of a function"); }
     if is(K_FN) || is(K_RECURSIVE) || is(K_SIMD) || is_word(W_DEPRECATED) && (text[lex_at + 1] == '"' || text[lex_at + 1] == 'f' && text[lex_at + 2] == 'n') || is_word(W_INLINE) && text[lex_at + 1] == 'f' && text[lex_at + 2] == 'n' {
         let id = add(N_LOCALFN); parse_function(0); let f = inner; let lambda = add(N_LAMBDA);
         // A block that its own `return` leaves.
@@ -775,9 +799,11 @@ recursive fn parse_function(outer: i32) -> i64 {
         else if accept(K_EXPORT) { flags |= FN_EXPORT; if is(T_STRING) { symbol = intern(strings[tok.value..tok.value + tok.len]) as i32; next_token(); } }
         else if accept(K_EXTERN) { flags |= FN_EXTERN; said = true; if is(T_STRING) { if !tentative && !source_library(tok.start) { first_warnings.push(Warned { tok.start as i32, WARN_SYMBOL }); } symbol = intern(strings[tok.value..tok.value + tok.len]) as i32; next_token(); } }
         else if accept(K_RECURSIVE) { flags |= FN_RECURSIVE; }
+        else if is_word(W_CORO) { flags |= FN_CORO; next_token(); }
         else { break; }
     }
     if (flags & FN_EXTERN) != 0 && (said && (outer & FN_EXTERN) != 0 || trusted || !plain || (flags & (FN_INLINE | FN_EXPORT)) != 0) || (flags & FN_INLINE) != 0 && ((flags & (FN_EXPORT | FN_RECURSIVE)) != 0 || lanes || is(K_THREADFN)) { syntax_error("these words can't stand together in front of a function"); }
+    let coro = (flags & FN_CORO) != 0; if coro && (flags & (FN_EXTERN | FN_EXPORT | FN_RECURSIVE | FN_INLINE) != 0 || is(K_THREADFN)) { syntax_error("these words can't stand in front of a coroutine"); }
     let thread = is(K_THREADFN); if thread { threaded = true; next_token(); } else { expect(K_FN, "expected a declaration"); }
     // `fn ::name`: as if written outside of the namespace.
     let bare = accept(T_SCOPE); var name = expect_name(); let within = space; if bare { space = -1; }
@@ -790,11 +816,14 @@ recursive fn parse_function(outer: i32) -> i64 {
     var generics_last = last;
     let first_event = events.len; returns_value = false; returns_from = false;
     expect(T_LPAREN, "expected ("); said_linear = false; let params = parse_params(T_RPAREN); expect(T_RPAREN, "expected )");
-    var results: i32 = -1; last = -1;
-    if accept(T_ARROW) { loop { link(results, last, parse_type()); if !accept(T_COMMA) { break; } } } if said_linear { flags |= FN_LINEAR; }
+    var results: i32 = -1; last = -1; var yields: i32 = -1; var resumes: i32 = -1;
+    if accept(T_ARROW) { loop { link(results, last, parse_type()); if !accept(T_COMMA) { break; } } }
+    if coro { if name == W_MAIN { syntax_error("`main` is a function"); } if is_word(W_YIELD) { next_token(); yields = parse_type() as i32; } if is_word(W_RESUME) { next_token(); resumes = parse_type() as i32; } if said_linear { syntax_error("what a coroutine keeps can't be linear"); } }
+    if said_linear { flags |= FN_LINEAR; }
     var count: i32 = 0; var required: i32 = 0; var p = params;
     if thread { while p >= 0 { if nodes[p].b >= 0 { syntax_error("the parameters of a `thread_fn` have no defaults"); } p = nodes[p].next; } p = params; }
     while p >= 0 { count++; if nodes[p].a < 0 {
+            if coro { syntax_error("the parameters of a coroutine need types"); }
             flags |= FN_GENERIC;
             // Calls to a recursive function are never expanded: such a parameter gets a type parameter of its own.
             if (flags & FN_RECURSIVE) != 0 {
@@ -815,7 +844,7 @@ recursive fn parse_function(outer: i32) -> i64 {
         else {
             let m = mark(); skip_body(); for at in leaves_to { let to = word_at(at); if to >= 0 && to != name { leaves_far(to, at); } } f.body_len = (tok.start - m.token.start) as i32;
             if outer == 0 || (flags & (FN_INLINE | FN_GENERIC)) != 0 || f.body_len < EXPAND_BELOW || body_leaves || body_returns && results < 0 {
-                rewind(m); open_names.push(name); f.body = parse_block() as i32; open_names.pop(); f.flags |= FN_PARSED;
+                rewind(m); open_names.push(name); let around = in_coro; in_coro = if coro { 1 } else { 0 }; f.body = parse_block() as i32; in_coro = around; open_names.pop(); f.flags |= FN_PARSED;
             } else { next_token(); }
         }
     }
@@ -831,9 +860,21 @@ recursive fn parse_function(outer: i32) -> i64 {
     if outer == 0 { f.space = within; inner = f; return -1; }
     // The `main` of an imported file is for running that alone.
     if f.name != W_MAIN || names[W_MAIN].fns < 0 || source_of(tok.start) == 0 { f.next = names[f.name].fns; names[f.name].fns = fns.len as i32; } if (flags & FN_DEPRECATED) != 0 { reason.f = fns.len as i32; old_functions.push(reason); }
+    if coro { return declare_coroutine(f, yields, resumes); }
     fns.push(f);
     return fns.len - 1;
 }
+// A coroutine is two functions: one has its name and parameters, the other runs its text.
+// Its name is also that of a struct, whose fields are the parameters.
+fn declare_coroutine(given: Fn, yields: i32, resumes: i32) -> i64 {
+    var f = given; var first: i32 = -1; var last: i32 = -1; var p = f.params; let at = globals.len as i32;
+    while p >= 0 { let field = add(N_FIELD); nodes[field].line = nodes[p].line; nodes[field].at = nodes[p].at; nodes[field].name = nodes[p].name; nodes[field].a = nodes[p].b; nodes[field].b = nodes[p].a; link(first, last, field); p = nodes[p].next; }
+    f.flags &= ~(FN_VALUE | FN_LEAVES | FN_GENERIC); f.frame = at; f.yields = yields; f.resumes = resumes; let run = fns.len as i32 + 1;
+    declare(Global { kind: G_STRUCT, name: f.name, space: f.space, line: f.line, at: if f.params >= 0 { nodes[f.params].at } else { f.body_at }, first: first, generics: f.generics, coro: run }); coroutines = true;
+    var body = f; body.flags = f.flags & ~(FN_CORO | FN_DEPRECATED) | FN_RESUME; body.params = -1; body.next = -1; body.required = 0; body.param_count = if resumes >= 0 { 2 } else { 1 }; body.results = -1; body.block_param = -1; body.loose_param = -1;
+    f.body = -1; f.body_len = 0; fns.push(f); fns.push(body); return fns.len - 1;
+}
+var coroutines: bool = false;      // the program has some
 // What is right, but could be meant otherwise or written better.
 struct Warned { at: i32, kind: u8, a: i32 = 0, b: i32 = 0 }
 let WARN_SYMBOL: u8 = 1;      // the name of an extern function's symbol stands in front
@@ -933,6 +974,6 @@ fn parse_file(id: i64) {
 fn parse_body(f: i64) {
     lex_at = fns[f].body_at; lex_line = fns[f].body_line; space = fns[f].space; if space_aliases.len > 0 { reading = source_of(lex_at); }
     next_token();
-    let first = events.len as i32; returns_from = false;
-    let body = parse_block(); bodies[f] = Body { body as i32, first, events.len as i32 };
+    let first = events.len as i32; returns_from = false; in_coro = if (fns[f].flags & FN_RESUME) != 0 { 1 } else { 0 };
+    let body = parse_block(); in_coro = 0; bodies[f] = Body { body as i32, first, events.len as i32 };
 }
