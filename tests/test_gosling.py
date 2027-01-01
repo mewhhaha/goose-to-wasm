@@ -612,6 +612,12 @@ class Gosling(unittest.TestCase):
         for text in ("fn main() -> i32 { return 7; }", "type Code = u8;\nfn main() -> Code { return 7; }"):
             result = self.goosew(text, "--compiler", "gosling-only", "--target", "native", "--run", "-o", "program.c")
             self.assertEqual(result.returncode, 7, result.stderr)
+        # What C has to do at the end is done.
+        self.native("extern fn at_the_end();\nfn main() -> i32 { at_the_end(); return 7; }", "--standalone")
+        (self.work / "last.c").write_text('#include <stdio.h>\n#include <stdlib.h>\nstatic void last(void){puts("last");}\nvoid at_the_end(void){atexit(last);}')
+        self.link("last.c", "program.c", "-o", "last.exe")
+        result = subprocess.run([self.work / "last.exe"], capture_output=True, text=True, timeout=60)
+        self.assertEqual((result.returncode, result.stdout), (7, "last\n"), result.stderr)
 
     def test_a_library_runs_its_main(self):
         text = "var k = 5;\nexport fn get() -> i64 { return k; }\nfn main() { k = 100; print(1); }"

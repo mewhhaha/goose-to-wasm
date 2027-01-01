@@ -959,6 +959,7 @@ fn stop_with(m: View, node: i64) {
 let H_BASE: i64 = -1000000;
 let H_WRITE: i64 = H_BASE;
 let H_ABORT: i64 = H_BASE + 7;
+let H_RESULT: i64 = H_BASE - 2;     // only in C: the number that the program ends with
 fn host(which: i64, a: i32, b: i32) -> i32 {
     let from = op_args.len; op_args.push(a); if b >= 0 { op_args.push(b); }
     return put_effect(O_CALL, 0, from as i32, if b >= 0 { 2 } else { 1 }, 0, H_BASE + which);
@@ -1406,7 +1407,7 @@ fn lower_start(entry: i32) {
         for i in 0..count { let t = type_lists[results + 1 + i]; if types[t].flat { made += leaf_count(t); } else { let place = address_of(room_for(t)); work.push(place); given_from.push(0); } }
         let from = op_args.len; op_args.append(work[first..]); work.resize(first);
         note_list(X_CALL, entry); let given = put_effect(O_CALL, if made == 1 { machine(result_type(results)) } else { 0 }, from as i32, (op_args.len - from) as i32, made as i32, entry);
-        if to_c && !for_host && count == 1 { let t = number_type(type_lists[results + 1]); if t >= TY_I8 && t <= TY_U64 { host(8, convert_number(given, t, TY_I32), -1); } }
+        if to_c && !for_host && count == 1 { let t = number_type(type_lists[results + 1]); if t >= TY_I8 && t <= TY_U64 { let from = op_args.len; op_args.push(convert_number(given, t, TY_I32)); put_effect(O_CALL, 0, from as i32, 1, 0, H_RESULT); } }
     }
     finish(frames[0], Val {}, 0); ir_end(); in_start = false; if needed >= 0 { settle_frames(); start_again = true; }
 }

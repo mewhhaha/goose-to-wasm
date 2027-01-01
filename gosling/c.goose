@@ -279,7 +279,7 @@ fn link_c() {
         for k in m.first_hole..m.last_hole {
             let h = holes[k]; out.append(codes[at..m.start + h.at]); at = m.start + h.at;
             if h.far >= 0 { if is_place(h.far) { c_address_of(h.far); } else { format(out, far_value(h.far), "ull"); } }
-            else if h.target >= 0 { format(out, "fn", numbers[instances[h.target].symbol]); } else if h.target < H_BASE + HOST_COUNT { format(out, "h_", HOST[h.target - H_BASE].name); } else { format(out, "x_", import_place[-1 - h.target]); }
+            else if h.target >= 0 { format(out, "fn", numbers[instances[h.target].symbol]); } else if h.target == H_RESULT { out.append("g_ends_with"); } else if h.target < H_BASE + HOST_COUNT { format(out, "h_", HOST[h.target - H_BASE].name); } else { format(out, "x_", import_place[-1 - h.target]); }
         }
         out.append(codes[at..m.end]);
     }

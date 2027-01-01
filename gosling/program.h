@@ -108,6 +108,7 @@ G_FN void h_print_f64(f64 v);
 G_FN void h_print_f32(f32 v);
 G_FN void h_print_bool(u32 v);
 G_FN void h_newline(void);
+G_FN void g_ends_with(u32 code);
 G_NO_RETURN G_FN void h_abort(u64 at, u32 size, u32 place);
 G_NO_RETURN G_FN void h_exit(u32 code);
 G_FN u32 h_format_f64(u64 at, f64 v);
@@ -170,6 +171,7 @@ void h_print_f32(f32 v) { g_line_size += (size_t)gs_fmt_f32(g_more(64), v); }
 void h_print_bool(u32 v) { g_line_size += (size_t)gs_fmt_bool(g_more(8), v); }
 void h_newline(void) { *g_more(1) = '\n'; gs_out_bytes(g_line, (i64)g_line_size + 1); g_line_size = 0; }
 G_NO_RETURN void h_abort(u64 at, u32 size, u32 place) { gs_abort_msg((const u8 *)at, size, g_files[place >> 20], (int)(place & 0xfffff)); }
+static int g_result; G_FN void g_ends_with(u32 code) { g_result = (int)code; }
 G_NO_RETURN void h_exit(u32 code) { gs_exit((i32)code); }
 u32 h_format_f64(u64 at, f64 v) { return (u32)gs_fmt_f64((u8 *)at, v); }
 u32 h_format_f32(u64 at, f32 v) { return (u32)gs_fmt_f32((u8 *)at, v); }
@@ -227,6 +229,6 @@ G_EXPORT void goose_exit(void) {
     g_begun = g_busy = 0;
 }
 #else
-int main(int argc, char **argv) { gs_raise_main_stack(); g_begin(argc, argv); return 0; }
+int main(int argc, char **argv) { gs_raise_main_stack(); g_begin(argc, argv); return g_result; }
 #endif
 #endif
