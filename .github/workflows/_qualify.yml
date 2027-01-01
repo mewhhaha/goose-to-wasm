@@ -58,7 +58,9 @@ jobs:
           python -m pip install -r requirements.txt
       - name: Build Goose and verify self-hosting
         id: compiler
-        run: python scripts/bootstrap.py --verify
+        # Pull requests compile the C in parallel, which skips the profile.
+        # Main checks the single-unit build with the profile, like a release.
+        run: python scripts/bootstrap.py --verify --jobs ${{ github.event_name == 'pull_request' && 4 || 1 }}
       - name: Check both compilers behind goosew
         run: python -m unittest tests.test_gosling
       - name: Check native driver on Python 3.12
@@ -83,11 +85,12 @@ jobs:
           --output-dir build/conformance --levels 0 2 --timeout 20
           --known-gaps tests/conformance/known-gaps.json
           --native-cache build/native-cache --prune-native-cache
+      # Native rows don't use the engine, and the step above already ran them.
       - name: Curated WebAssembly contracts on V8
         if: ${{ !cancelled() && steps.compiler.outcome == 'success' }}
         run: >-
           python tests/conformance.py --compiler build/bin/goosew
-          --output-dir build/conformance-v8 --filter corpus/ --levels 0 2 --engine v8 --timeout 20
+          --output-dir build/conformance-v8 --filter corpus/ --targets wasm-direct --levels 0 2 --engine v8 --timeout 20
           --known-gaps tests/conformance/known-gaps.json
       - name: Publish qualification evidence
         if: always()

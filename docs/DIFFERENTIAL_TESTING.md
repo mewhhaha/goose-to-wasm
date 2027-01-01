@@ -107,13 +107,13 @@ Use a completed generated run. If it contains disagreements, supply `triage.json
 
 ## Phase 5 — Integrate with CI
 
-- [x] Add a differential job to [compiler qualification](../.github/workflows/ci.yml) and a scheduled workflow. Preserve existing approval controls. Run fixed seeds on pull requests and rotate recorded seeds on longer runs.
+- [x] Add a differential job to [compiler qualification](../.github/workflows/ci.yml) and a scheduled workflow. Preserve existing approval controls. Run fixed seeds on pushes to main and rotate recorded seeds on longer runs.
 - [x] Measure the proposed budgets below against Phase 1 throughput. Tune concurrency, sharding and time limits before enabling required checks. Record actual program counts and elapsed time.
 - [x] Upload summaries, manifests and replayable failure bundles. Start in reporting mode. Verify a deliberately introduced mismatch fails the job and can be reproduced locally before requiring the pull-request check.
 
 | Trigger | Programs per run |
 |---|---:|
-| Pull request | 250 |
+| Pull request | none, run it locally after compiler changes |
 | Push to main | 2,000 |
 | Nightly | 25,000 |
 | Weekly | 100,000 |

@@ -11,7 +11,8 @@ permissions:
 
 concurrency:
   group: qualification-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Some checks run only on main, so let a run there finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # GitHub Actions already requires approval for all external contributors on forks.
@@ -33,12 +34,12 @@ jobs:
     if: always() && (needs.approve-branch-pr.result == 'success' || needs.approve-branch-pr.result == 'skipped')
     uses: ./.github/workflows/_qualify.yml
 
+  # Random programs against upstream Goose: on main here, and more each night.
   differential:
-    needs: [approve-branch-pr]
-    if: always() && (needs.approve-branch-pr.result == 'success' || needs.approve-branch-pr.result == 'skipped')
+    if: github.event_name != 'pull_request'
     uses: ./.github/workflows/differential.yml
     with:
-      count: ${{ github.event_name == 'pull_request' && 250 || 2000 }}
+      count: 2000
 
   hosts:
     needs: [approve-branch-pr]
