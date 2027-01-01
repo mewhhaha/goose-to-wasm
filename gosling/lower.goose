@@ -189,13 +189,15 @@ fn settle(v: Val) -> Val {
     return Val { kind: V_LEAVES, fixed: fixed, type_id: v.type_id, a: at as i32, linear: v.linear };
 }
 fn address_of(v: Val) -> i32 { return add64(v.a, v.offset); }
-fn line_of(node: i64) -> i64 { return nodes[node].line; }
+// Where something is for a message: a line, and the file in C.
+fn line_of(node: i64) -> i64 { let line: i64 = nodes[node].line; return if to_c { source_of(nodes[node].at) << 20 | line } else { line }; }
 let WHY_BOUNDS: i64 = 0;
 let WHY_NULL: i64 = 1;
 let WHY_DIVISION: i64 = 2;
 let WHY_POP: i64 = 3;
 let WHY_SLICE: i64 = 4;
 let WHY_FULL: i64 = 5;
+let WHY_ROOM: i64 = 27;
 let WHY_ASSERT: i64 = 6;
 let WHY_FAR: i64 = 7;
 let WHY_LENGTH: i64 = 8;
@@ -502,10 +504,11 @@ fn capacity_of(v: Val) -> i32 {
     if t.class == C_GROW && t.count != 0 { return if t.count < 0 { load(v.a, v.offset + 16, TY_I64, t.fields) } else { const64(t.count) }; }
     return far(strides_of(t.a), max(types[t.a].size, 1));
 }
+fn why_full(array: Val) -> i64 { return if types[array.type_id].class == C_GROW && types[array.type_id].count == 0 { WHY_ROOM } else { WHY_FULL }; }
 // An array gets its first `count` elements, or new ones.
 fn check_room(place: Val, count: i32, fresh: bool, node: i64) {
     let t = types[place.type_id]; if t.count == 0 || t.class == C_FIXED { return; }
-    if fresh && t.count < 0 { set_capacity(place, count); } else { check(lnot(binary(L_LTU, capacity_of(place), count)), line_of(node), WHY_FULL); }
+    if fresh && t.count < 0 { set_capacity(place, count); } else { check(lnot(binary(L_LTU, capacity_of(place), count)), line_of(node), why_full(place)); }
 }
 fn set_capacity(place: Val, count: i32) { store(place.a, place.offset + 16, TY_I64, types[place.type_id].fields, count); }
 fn element(w: View, index: i32) -> Val {
@@ -584,6 +587,7 @@ recursive fn fill_default(place: Val, node: i64) {
     // The arrays of a struct know where their memory is, which has to stay.
     let apart = !t.plain_default || t.owner && !(filling && depth == 0 && is_const(place.a));
     if t.class == C_STRUCT && apart {
+        clear_all(place);
         for f in t.fields..t.fields + t.field_count {
             let to = field_of(place, f);
             if fields[f].init >= 0 { let at = enter_type(place.type_id); construct(to, fields[f].init, true); leave_type(at); } else { fill_default(to, node); }
@@ -591,7 +595,7 @@ recursive fn fill_default(place: Val, node: i64) {
         return;
     }
     if t.class == C_ENUM && apart {
-        set_tag(place, const32(0)); let p = variants[t.fields].payload; if p >= 0 { fill_default(inside(place, p), node); } return;
+        start_variant(place, t.fields); let p = variants[t.fields].payload; if p >= 0 { fill_default(inside(place, p), node); } return;
     }
     if t.class == C_FIXED && !types[t.a].plain_default && !types[t.a].owner && t.count > 8 { fill_with(view_of(place, node), const64(0), const64(t.count), Val {}, node, true); return; }
     if t.class == C_FIXED && (!types[t.a].plain_default || types[t.a].owner) { for i in 0..t.count { fill_default(item_of(place, i), node); } return; }
@@ -682,6 +686,17 @@ fn room_for(t: i32) -> Val {
 }
 // The number of the variant that an enum holds.
 fn tag_of(v: Val) -> i32 { return if types[v.type_id].flat { leaf(v, 0) } else { load(v.a, v.offset, tag_type(v.type_id), ALIAS_ELEMENT + TY_U8) }; }
+// The bytes between the fields, before these are made. A variant has its number in front of them.
+fn clear_all(place: Val) {
+    let t = types[place.type_id]; if !t.padded || t.owner || t.field_count == 0 { return; } var at = 0; if t.count > 0 { at = fields[t.fields].offset; for f in t.fields..t.fields + t.field_count { at = min(at, fields[f].offset); } }
+    put_effect(O_FILL, 0, add64(place.a, place.offset + at), const32(0), const64(t.size - at)); forget_memory();
+}
+// A variant that is shorter than others is followed by zeros, so that the same value is the same bytes.
+fn start_variant(place: Val, v: i64) {
+    let t = types[place.type_id]; let one = variants[v]; set_tag(place, const32(one.tag)); if t.owner { return; }
+    var at = if one.payload < 0 { types[tag_type(place.type_id)].size } else { types[one.payload].size }; if t.size - at > 64 { put_effect(O_FILL, 0, add64(place.a, place.offset + at), const32(0), const64(t.size - at)); forget_memory(); return; }
+    while at < t.size { let left = t.size - at; let w = if left >= 8 { TY_U64 } else if left >= 4 { TY_U32 } else if left >= 2 { TY_U16 } else { TY_U8 }; store(place.a, place.offset + at, w, ALIAS_ELEMENT + TY_U8, if w == TY_U64 { const64(0) } else { const32(0) }); at += types[w].size; }
+}
 fn set_tag(place: Val, tag: i32) { store(place.a, place.offset, tag_type(place.type_id), ALIAS_ELEMENT + TY_U8, tag); }
 // Several branches can fill the same place of the program's start.
 fn held_start(place: Val, element: i32) -> i32 {
@@ -733,7 +748,7 @@ recursive fn pack_parts(rows: Val, place: Val, v: Val, node: i64) {
         store(rows.a, rows.offset + PACKED_END, TY_I64, ends, end); store(place.a, place.offset, TY_POINTER, ALIAS_ELEMENT + TY_POINTER, at); if t.count < 0 { set_capacity(place, w.len); }
         if v.type_id != TY_EMPTY { if types[t.a].owner { pack_all(rows, const64(0), w, node, place); } else if has_distance(t.a) { copy_items(View { at, w.len, t.a, ALIAS_ELEMENT + plain_class(t.a), place.from, beyond(place), X_ELEMENT }, w, place, v, node); } else { copy_bytes(at, w.base, size); cover_array(at, w.base, size); if keeps_refs(t.a) { note_copy(items_of(place), items(w), t.a); } } } set_length(place, w.len); return;
     }
-    if is_variant_of(v.type_id, place.type_id) { set_tag(place, const32(types[v.type_id].count - 1)); for f in types[v.type_id].fields..types[v.type_id].fields + types[v.type_id].field_count { pack(rows, field_of(place, f), part(v, f, node), node); } return; }
+    if is_variant_of(v.type_id, place.type_id) { start_variant(place, t.fields + types[v.type_id].count - 1); for f in types[v.type_id].fields..types[v.type_id].fields + types[v.type_id].field_count { pack(rows, field_of(place, f), part(v, f, node), node); } return; }
     if !alike(v.type_id, place.type_id) || v.kind != V_MEMORY { mismatch(node, v.type_id, place.type_id); return; }
     if t.class == C_STRUCT { pack_fields(rows, place, v, t, node); return; }
     if t.class == C_FIXED { for i in 0..t.count { pack(rows, item_of(place, i), item_of(v, i), node); } return; }
@@ -766,7 +781,7 @@ recursive fn fill(place: Val, start: Val, node: i64, fresh: bool) {
     if t.class == C_REF { let v = convert(start, to, node); if start.kind == V_MEMORY && is_link(start.type_id) { write_moved(place, start, leaf(v, 0), node); } else { write_link(place, leaf(v, 0), node, leaf_from(v, 0)); } return; }
     let v = deref(start, node); note_place(v.from);
     if is_variant_of(v.type_id, to) {
-        set_tag(place, const32(types[v.type_id].count - 1)); if types[v.type_id].field_count == 0 { return; } let held = regions.len; cover(inside(place, v.type_id), v);
+        start_variant(place, t.fields + types[v.type_id].count - 1); if types[v.type_id].field_count == 0 { return; } let held = regions.len; cover(inside(place, v.type_id), v);
         for f in types[v.type_id].fields..types[v.type_id].fields + types[v.type_id].field_count { fill(field_of(place, f), part(v, f, node), node, fresh); } regions.resize(held); return;
     }
     if t.class == C_STRUCT && (t.links || t.owner) && alike(v.type_id, to) && v.kind == V_MEMORY {

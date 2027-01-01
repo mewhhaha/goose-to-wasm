@@ -21,7 +21,7 @@ let HOST: Host[18] = [
 ];
 struct Exported { name: i32, instance: i32 }
 var exported: Exported[>..] = [];
-let REASONS: const u8[:][27] = ["array index out of bounds", "null reference", "division by zero", "pop from an empty array", "slice bounds out of range", "array is full", "assertion failed", "a reference is too far away", "invalid array length", "the slice is not part of this array", "invalid thread handle", "queue limit must be positive", "signed integer overflow", "integer cast out of range", "float-to-integer conversion out of range", "float-to-integer conversion changes the value", "the array got longer while its new element was made", "this is not an element of the array", "this array is not declared with `reusable`", "this array is not declared with `reusable[]`", "the array got shorter than its free elements", "the function to return from is not running", "resume of a coroutine that has finished", "result() of a coroutine that has not finished", "a coroutine was resumed with an answer its yield does not accept", "non-null relative reference encodes as null", "an array still holds linear values where its scope ends"];
+let REASONS: const u8[:][28] = ["array index out of bounds", "null reference", "division by zero", "pop from an empty array", "slice bounds out of range", "array is full", "assertion failed", "a reference is too far away", "invalid array length", "the slice is not part of this array", "invalid thread handle", "queue limit must be positive", "signed integer overflow", "integer cast out of range", "float-to-integer conversion out of range", "float-to-integer conversion changes the value", "the array got longer while its new element was made", "this is not an element of the array", "this array is not declared with `reusable`", "this array is not declared with `reusable[]`", "the array got shorter than its free elements", "the function to return from is not running", "resume of a coroutine that has finished", "result() of a coroutine that has not finished", "a coroutine was resumed with an answer its yield does not accept", "non-null relative reference encodes as null", "an array still holds linear values where its scope ends", "an array reached the end of its memory"];
 
 fn host_signature(h: const Host&) -> i64 { var list: u8[>..] = []; for c in h.params { list.push(if c != 'p' { c } else if small { W32 } else { W64 }); } return signature_of(list, list.len - h.results); }
 fn put_op(b: u8) { body.push(b); }
@@ -32,6 +32,7 @@ fn put_i32(v: i64) { body.push(0x41); signed(body, v); }
 // that it doesn't matter when they were made. What they use gets its place on the way.
 var order: i32[>..] = [];              // places in `made`
 var numbers: i32[>..] = [];            // the other way round
+var shared_texts: u8[>..] = [];        // for C: what no thread can change
 var laid: u8[>..] = [];                // the memory from STATIC_START
 var placed: i64[>..] = [];
 var static_stacks: i64 = 0; var static_numbers: i64 = 0;
@@ -39,6 +40,7 @@ fn arrange(x: i32) { let at = instances[x].symbol; if numbers[at] < 0 { numbers[
 fn give_place(v: i64) {
     let n = place_number(v); let s = statics[n]; if s.address >= 0 { return; } placed.push(n);
     if s.kind == P_ARRAY { statics[n].address = static_stacks; static_stacks += s.key; return; } if s.kind == P_NUMBER { static_numbers++; statics[n].address = static_numbers; return; }
+    if to_c && s.kind == P_TEXT && s.inner < 0 && !all.near { statics[n].kind = P_SHARED; statics[n].address = shared_texts.len; shared_texts.append(image[s.start..s.start + s.size]); return; }
     if s.kind != P_TEXT { laid.resize(laid.len + 7 & ~7, 0); } statics[n].address = laid.len + STATIC_START; laid.append(image[s.start..s.start + s.size]);
 }
 fn address_of_place(v: i64) -> i64 { let s = statics[place_number(v)]; return (if s.kind == P_ARRAY { STACKS_START + distance_of(s.address) } else { s.address }) + place_offset(v); }
@@ -52,12 +54,15 @@ fn arrange_all() {
     var at = 0; while at < placed.len { var i = statics[placed[at]].inner; at++; while i >= 0 { let v = image_read(inners[i].at); if is_place(v) { give_place(v); } i = inners[i].next; } }
 }
 fn fill_places() {
-    for n in placed { let s = statics[n]; var i = s.inner; while i >= 0 { let v = image_read(inners[i].at); if is_place(v) { write_bytes_at(laid[..], s.address - STATIC_START + inners[i].at - s.start, address_of_place(v), 8); } i = inners[i].next; } }
+    for n in placed { let s = statics[n]; var i = s.inner; while i >= 0 { let v = image_read(inners[i].at); if is_place(v) { write_bytes_at(laid[..], s.address - STATIC_START + inners[i].at - s.start, if to_c { 0 } else { address_of_place(v) }, 8); } i = inners[i].next; } }
 }
 // Function types, in the order of their first use.
 var type_order: i64[>..] = []; var type_numbers: i64[>..] = [];
 fn type_number(s: i64) -> i64 { if s >= type_numbers.len { type_numbers.resize(s + 64, -1); } if type_numbers[s] < 0 { type_numbers[s] = type_order.len; type_order.push(s); } return type_numbers[s]; }
 
+// The places of functions of the host, in the order of their declarations.
+var import_place: i64[>..] = [];
+fn find_import_places() { for h in host_imports { var before = 0; for other in host_imports { if listing(instances[other.instance].f) < listing(instances[h.instance].f) { before++; } } import_place.push(before); } }
 // Most strides that `x` and what it calls have at once. What calls itself and
 // has arrays is `circular`: how deep that goes is not known.
 struct Depth { most: i64 = -1, entered: i64 = 0, lowest: i64 = 0, open: bool = false }
@@ -108,11 +113,11 @@ fn link() {
     for i in 0..HOST_COUNT { if i == 11 { first_import = count; count += host_imports.len as i32; } if used[i] == 1 { used[i] = count; count++; } else { used[i] = -1; } }
     let stop: i64 = count; let reserve = count + 1; let own = 2 + growing as i64; let first_function = count + own;
     // What messages need, before the memory is written.
-    var reasons: i64[27] = [0; 27]; for r, i in REASONS { let at = strings.len; strings.append(r); let text = text_address(at, r.len); give_place(text); reasons[i] = address_of_place(text); }
+    var reasons: i64[28] = [0; 28]; for r, i in REASONS { let at = strings.len; strings.append(r); let text = text_address(at, r.len); give_place(text); reasons[i] = address_of_place(text); }
     let stop_type = type_number(signature_of("\x7f", 1)); let reserve_type = type_number(signature_of(if small { "\x7f\x7f\x7f" } else { "\x7e\x7e\x7e" }, 2)); let start_type = type_number(signature_of("", 0));
     var host_types: i64[HOST_COUNT] = [0; HOST_COUNT]; for h, i in HOST { if used[i] >= 0 { host_types[i] = type_number(host_signature(h)); } }
     // Functions of the host in the order of their declarations.
-    var import_place: i64[>..] = []; for h in host_imports { var before = 0; for other in host_imports { if listing(instances[other.instance].f) < listing(instances[h.instance].f) { before++; } } import_place.push(before); }
+    find_import_places();
     var listed: i64[>..] = []; listed.resize(host_imports.len, 0); for place, k in import_place { listed[place] = k; }
     var import_types: i64[>..] = []; for k in listed { import_types.push(type_number(import_signature(host_imports[k].instance))); }
     for x in order { type_number(made[x].type_index); }

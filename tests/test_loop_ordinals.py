@@ -154,8 +154,8 @@ fn main() {
         exe = self.work / "rows"
         for level in (0, 2):
             with self.subTest(level=level):
-                subprocess.run([goose_stats.GOOSE, fixture, "--target", "native", "--standalone",
-                                f"-O{level}", "-o", c], check=True, capture_output=True)
+                subprocess.run([goose_stats.GOOSE, fixture, "--compiler", "classic", "--target",
+                                "native", "--standalone", f"-O{level}", "-o", c], check=True, capture_output=True)
                 # Count calls to the bounded Row decoder, including independent
                 # self-link resolution, the initial span check and slow paths.
                 source, matches = re.subn(

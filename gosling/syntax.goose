@@ -431,11 +431,29 @@ recursive fn parse_call(callee: i64) -> i64 {
 }
 // embed_file("name") is the text of that file.
 struct Embedded { start: i64, end: i64, path_end: i64 }
+// What is written in the end, by this program or with what it makes, and the
+// names of these files in the errors. Nothing that is read may be lost by that.
+struct Output { path: i64, path_end: i64, what: const u8[:] }
+var outputs: Output[>..] = [];
+// A path without `.`, `..` and doubled slashes, as far as that can be said without looking.
+fn plain_path(path: const u8[:], to: u8[>..]&) {
+    let rooted = path.len > 0 && (path[0] == '/' || path[0] == '\\'); if rooted { to.push('/'); } let root = to.len; var at = 0; var fixed = root;
+    while at < path.len {
+        let start = at; while at < path.len && path[at] != '/' && path[at] != '\\' { at++; } let part = path[start..at]; at++;
+        if part.len == 0 || same(part, ".") { continue; }
+        if same(part, "..") { if to.len > fixed { to.pop(); while to.len > fixed && to[to.len - 1] != '/' { to.pop(); } continue; } if rooted { continue; } }
+        to.append(part); to.push('/'); if same(part, "..") { fixed = to.len; }
+    }
+}
+fn replaces(path: const u8[:]) -> i64 { if outputs.len == 0 { return -1; } var own: u8[>..] = []; plain_path(path, own); for o, i in outputs { if same(strings[o.path..o.path_end], own) { return i; } } return -1; }
+fn stop_replacing(what: const u8[:], others: const u8[:]) { write_stderr("goosew: "); write_stderr(what); write_stderr(" would overwrite a source file"); write_stderr(others); write_stderr("\n"); exit(2); }
+fn see_output(path: const u8[:], what: const u8[:]) { if path.len == 0 { return; } if replaces(path) >= 0 { stop_replacing(what, if outputs.len == 1 && same(what, "runtime output") { " or the output" } else { " or another output" }); } let at = strings.len; plain_path(path, strings); outputs.push(Output { at, strings.len, what }); }
+fn keep_input(path: const u8[:]) { let i = replaces(path); if i >= 0 { if jobs > 1 { exit(AGAIN_ALONE); } stop_replacing(outputs[i].what, if i == 0 { "" } else if same(outputs[i].what, "runtime output") { " or the output" } else { " or another output" }); } }
 var embedded: Embedded[>..] = [];      // for the list of files. The path follows the text
 fn embed(node: i64, argument: i64) {
     let s = sources[source_of(nodes[node].at)]; var path: u8[>..] = []; var folder = s.path_end; while folder > s.path_start && strings[folder - 1] != '/' { folder--; }
     path.append(strings[s.path_start..folder]); path.append(strings[nodes[argument].value..nodes[argument].value + nodes[argument].b]);
-    normal_path(path); let start = strings.len; if !read_file(path, strings) { error_at(nodes[node].at, "cannot read this file"); return; }
+    normal_path(path); keep_input(path); let start = strings.len; if !read_file(path, strings) { error_at(nodes[node].at, "cannot read this file"); return; }
     nodes[node].kind = N_STRING; nodes[node].value = start; nodes[node].b = (strings.len - start) as i32;
     for e in embedded { if same(strings[e.end..e.path_end], path) { return; } } embedded.push(Embedded { start, strings.len, strings.len + path.len }); strings.append(path);
 }
@@ -890,6 +908,9 @@ let WARN_QUEUE: u8 = 7;       // type a is received here
 let WARN_SENT: u8 = 8;        // and sent here
 var first_warnings: Warned[>..] = [];
 struct Old { f: i32, start: i32, len: i32 }
+// The functions from `first` to `last` are in a library that a native program opens itself.
+struct OfLibrary { name: i32, first: i32, last: i32 }
+var library_functions: OfLibrary[>..] = [];
 var old_functions: Old[>..] = [];
 fn source_library(at: i64) -> bool { return sources[source_of(at)].library; }
 fn check_space(name: i32) { if names[name].alias && space_named(name) != name { syntax_error("this is another name for a namespace, which a declaration can't use"); } }
@@ -960,7 +981,8 @@ fn parse_file(id: i64) {
         } else if is(K_CONST) && const_word() == 2 { let check = parse_const_assert(); outer_checks.push(OuterCheck { check, space });
         } else if is(K_EXTERN) && next_is_text() {
             // Functions of a library.
-            let m = mark(); next_token(); next_token(); if !is(T_LCURLY) { rewind(m); parse_function(outer); continue; } next_token(); while !is(T_RCURLY) && !is(T_EOF) { parse_function(outer | FN_EXTERN); } expect(T_RCURLY, "expected }");
+            let m = mark(); next_token(); let library = intern(strings[tok.value..tok.value + tok.len]) as i32; next_token(); if !is(T_LCURLY) { rewind(m); parse_function(outer); continue; } next_token();
+            let first = fns.len as i32; while !is(T_RCURLY) && !is(T_EOF) { parse_function(outer | FN_EXTERN); } library_functions.push(OfLibrary { library, first, fns.len as i32 }); expect(T_RCURLY, "expected }");
         } else if is(K_LET) || is(K_VAR) || is(K_CONST) || is(K_REUSABLE) {
             var pool: u8 = 0; if accept(K_REUSABLE) { pool = 1; if accept(T_LBRACK) { next_token(); pool = 2; } }
             let mutable = is(K_VAR); let kept = is(K_CONST); next_token();

@@ -116,7 +116,8 @@ def main():
     def command(argv, name, cwd=out, allow_failure=False):
         argv = list(map(str, argv))
         started = time.monotonic()
-        result = subprocess.run(argv, cwd=cwd, stdin=subprocess.DEVNULL,
+        # The older compiler's threads and its daemon are in C that only it writes.
+        result = subprocess.run(argv, cwd=cwd, stdin=subprocess.DEVNULL, env={**os.environ, 'GOOSEW_COMPILER': 'classic'},
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=args.timeout)
         (out / (name + '.stdout')).write_bytes(result.stdout)
         (out / (name + '.stderr')).write_bytes(result.stderr)
@@ -265,7 +266,7 @@ def main():
             stage.mkdir()
             inputs = {}
             for path in sorted(args.gosling_dir.resolve().iterdir()):
-                if path.suffix in ('.goose', '.c'):
+                if path.suffix in ('.goose', '.c', '.h'):
                     shutil.copyfile(path, stage / path.name)
                     inputs[path.name] = report['input_sha256'][str(path)] = digest(path)
             shutil.copytree(args.stdlib.resolve(), stage / 'stdlib')

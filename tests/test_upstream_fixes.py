@@ -563,7 +563,7 @@ import("./scripts/run_wasm.mjs").then(async ({ runModule }) => {
             self.skipTest("native C compiler required")
         src = self.entropy_source()
         c_file = self.work / "entropy.c"
-        self.compile(src, c_file, "--target", "native", "--standalone")
+        self.compile(src, c_file, "--compiler", "classic", "--target", "native", "--standalone")
         with c_file.open("a") as out:
             out.write("""
 int __wrap_getentropy(void *buf, size_t n) {
