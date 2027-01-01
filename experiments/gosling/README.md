@@ -1,11 +1,11 @@
 # gosling: goose-to-wasm from scratch, as an experiment
 
 Can goose-to-wasm be rebuilt with less code, steadier performance and faster
-compiles? gosling is about 6,900 lines of Goose that compile Goose to Wasm
+compiles? gosling is about 7,100 lines of Goose that compile Goose to Wasm
 (memory64). It compiles all programs in `examples/`, itself, the whole of
 `selfhost/`, and all 263 programs of twelve other Goose projects.
 The goosew that it makes compiles its own source to the same bytes as the
-release does.
+release does. It runs on several cores, and its output is the same for any number.
 
 It is an experiment and is not used by anything.
 
@@ -36,6 +36,19 @@ One function is the unit of work, from its text to its bytes.
    would need more than 64 places only tells of the parameters themselves and of
    arrays that get shorter, so large groups of functions stay cheap.
 4. **Link** (`link`): the bodies are put together and calls get their numbers.
+   A body doesn't know the numbers of other functions or the addresses of texts,
+   globals and arrays. It has a place for each, and `link` fills them in, in the
+   order in which the program reaches them from `main`.
+
+**Several cores** (`share`): the declarations are done once. Then the program
+forks, and each process makes functions and checks lifetimes until nothing is
+left. They share one large record of tables: which functions there are, who makes
+them, their bodies and their lists for the lifetimes. Everything else is a
+process's own, so the rest of the source knows nothing of this. Groups of
+functions are checked in the order of how much work waits for them. Because
+only `link` gives numbers, the output doesn't depend on who did what. Programs
+with less than 200,000 bytes of source stay in one process, and so does a compile
+that a helper couldn't finish: it starts again alone.
 
 Three choices keep the cost predictable:
 
@@ -61,33 +74,35 @@ address makes its function start again, instead of a pass that looks ahead.
 ## Results
 
 Linux x64, 4 cores, 2027-01-01, against goosew v2026.6-36 and wtime v0.18.59.
-Medians of 5 runs (3 for the projects), one job unless stated.
+Medians of 5 runs. gosling is built by itself and wtime-aot.
 
-Compiling `selfhost/main.goose` (102,000 lines):
-
-| Compiler | Built by | Time | Memory |
-|---|---|---:|---:|
-| goosew, released | Clang with profile | 1,069 ms | 382 MB |
-| goosew, released, 4 jobs | Clang with profile | 445 ms | 776 MB |
-| goosew | goosew + wtime-aot | 1,691 ms | 314 MB |
-| goosew | gosling + wtime-aot | 1,610 ms | 319 MB |
-| gosling | goosew + wtime-aot | 1,291 ms | 72 MB |
-| gosling | gosling + wtime-aot | 1,072 ms | 72 MB |
-
-The lifetime checks take 260 ms of the last line, and noting down what they need
-about 40 ms more. Without them it was 774 ms and 37 MB.
-
-Compiling other projects, with gosling built by goosew:
-
-| Program | goosew | goosew, 4 jobs | gosling | Module, goosew | Module, gosling |
+| Program | goosew, 1 job | goosew, 4 jobs | gosling, 1 job | 2 jobs | 4 jobs |
 |---|---:|---:|---:|---:|---:|
-| goose-surf's `ks_engine` | 3,570 ms | 2,774 ms | 1,489 ms | 9.03 MB | 5.89 MB |
-| goose-tools | 976 ms | 625 ms | 688 ms | 7.78 MB | 3.25 MB |
-| pen's player | 975 ms | 683 ms | 473 ms | 4.35 MB | 2.80 MB |
-| scriptw | 884 ms | 398 ms | 658 ms | 11.92 MB | 5.41 MB |
+| goosew (`selfhost/`, 102,000 lines) | 1,012 ms | 425 ms | 945 ms | 537 ms | 387 ms |
+| goose-surf's `ks_engine` | 3,345 ms | 2,483 ms | 1,162 ms | 793 ms | 622 ms |
+| goose-tools | 909 ms | 561 ms | 495 ms | 297 ms | 204 ms |
+| pen's player | 928 ms | 626 ms | 332 ms | 222 ms | 172 ms |
+| scriptw | 856 ms | 426 ms | 567 ms | 389 ms | 281 ms |
+| squid-lang's compiler | not measured | not measured | 3,042 ms | 1,808 ms | 1,179 ms |
 
-squid-lang's compiler takes longest, 4.4 s: 190 of its functions call each other,
-so their lifetimes are gone through several times.
+| Program | Memory, goosew, 1 and 4 jobs | Memory, gosling | Module, goosew | Module, gosling |
+|---|---:|---:|---:|---:|
+| goosew | 382, 782 MB | 72 MB | 8.54 MB | 6.86 MB |
+| goose-surf's `ks_engine` | 761, 1,312 MB | 77 MB | 7.56 MB | 5.91 MB |
+| goose-tools | 297, 647 MB | 37 MB | 7.88 MB | 3.24 MB |
+| pen's player | 317, 542 MB | 35 MB | 4.39 MB | 2.80 MB |
+| scriptw | 358, 766 MB | 57 MB | 12.01 MB | 5.41 MB |
+
+gosling's memory is that of its largest process. Four programs at once each take
+1.7 times as long as one alone on this machine, which limits what four jobs can gain.
+
+The released goosew is built with Clang and a profile, gosling is not. Built the
+same way as gosling, by goosew and wtime-aot, goosew takes 2,133 ms for its own
+source with one job. Built by gosling and wtime-aot it takes 1,771 ms.
+
+Of gosling's 945 ms the lifetime checks are about 160, and noting down what they
+need about 40 more. squid-lang's compiler takes longest, because 190 of its
+functions call each other, so that their lifetimes are gone through several times.
 
 - **Projects**: goose-codecs, goose-crypto, goose-formal, goose-https,
   goose-linux, goose-sqlite, goose-surf, goose-tools, pen, scriptw, squid-lang
@@ -96,29 +111,28 @@ so their lifetimes are gone through several times.
   the prover Bend, so only its programs were compiled.
   scriptw was built for 64-bit memory for this, and goose-surf's Wasm for web
   pages stayed with goosew.
-- **Run time**: 12 benchmarks of this repository take 0.96 to 1.10 times as long
-  as with goosew, 1.03 on average. The 22 of goose-crypto take 0.92 to 1.24
-  times as long, 1.05 on average.
-- **Steady compile time**: made-up programs of 10,000 to 84,000 lines take 4.1
-  to 4.7 µs a line (goosew: 5.0 to 5.4). A single function of 2,000 to 32,000
-  lines takes 6.3 to 9.1 µs a line (goosew: 10.4 to 21.1).
+- **Run time**: 12 benchmarks of this repository take 0.93 to 1.27 times as long
+  as with goosew, 1.05 on average. The slowest two are the sieve (1.27) and merge
+  sort (1.2). The 22 of goose-crypto took 0.92 to 1.24 times as long, 1.05 on
+  average, with the version before this one.
+- **Steady compile time**: made-up programs of 10,000 to 84,000 lines take 3.7
+  to 4.1 µs a line with one job (goosew: 4.4 to 4.8). A single function of 2,000
+  to 32,000 lines takes 6.2 to 10.7 µs a line (goosew: 10.7 to 20.5).
 - **Conformance**: of 2,520 programs, 2,054 are right, 244 refused, 173 print
   something wrong and 49 fail in another way (`check.py`).
 - **Lifetimes**: of the 485 test programs that goosew refuses because an array
-  that gets shorter still has references, gosling refuses 442, and 98 of the 159
+  that gets shorter still has references, gosling refuses 449, and 111 of the 159
   that store a reference where it outlives its target. It wrongly refuses 2 of
-  the 134 that have to be accepted, and none of the 263 programs of other projects.
-  Of 2,941 random programs it refused none that goosew accepts, and about 85% of
-  those that really reach an element that is gone.
+  the 135 that have to be accepted, and none of the 263 programs of other projects.
+  Of 2,727 random programs it refused none that goosew accepts. It accepted 94
+  in which a reference to an element that is gone exists: none of them uses it.
 - **The price of more language**: the first version had 4,300 lines, got 1,238
   of these programs right, and compiled `selfhost/` about 15% faster.
 
 ## What is missing
 
-- Some lifetime checks, and most error messages. Not seen are what a function
-  with a shortened summary keeps or uses behind its parameters, arrays that inner
-  functions capture which call themselves, and two parameters that share what
-  they keep after a store. `T[..]` counts as `T[>..]`, so a few correct programs
+- Some lifetime checks, and most error messages. Not seen is what a function
+  with a shortened summary keeps or uses behind its parameters. `T[..]` counts as `T[>..]`, so a few correct programs
   are refused.
 - Only memory64. The room of each growable array is fixed when the program is
   linked, so a program with little memory and many arrays has little for each.
@@ -138,14 +152,14 @@ so their lifetimes are gone through several times.
 
   76 more print something else on this machine with goosew and wtime-aot too,
   because they need a host that it doesn't have.
-- It runs on one thread. Functions share no results after the declarations, so
-  several should be possible, but that has not been tried.
+- The tables that the processes share have fixed sizes, such as 250,000 functions
+  and 80 MB of code. A larger program stops with "limited array capacity exceeded".
 
 ## Use
 
-    goosew experiments/gosling/main.goose --target aot-x64 --wasm-memory64 --wasm-stack-reserve 256M -O2 -o gosling
-    ./gosling --allow-files / -- $PWD/examples/tour.goose --stdlib $PWD/stdlib -o tour.wasm --stats
+    goosew experiments/gosling/main.goose --target aot-x64 --wasm-memory64 --wasm-stack-reserve 1G --wasm-max-pages 67108864 -O2 -o gosling
+    ./gosling --allow-files / --allow-fork -- $PWD/examples/tour.goose --stdlib $PWD/stdlib -o tour.wasm --stats
     wtime-aot --backend x64 tour.wasm -o tour
     python3 experiments/gosling/check.py ./gosling
 
-`--dump NAME` prints the operations of a function.
+`--jobs N` sets the number of processes (default: one for each core, at most 8). `--dump NAME` prints the operations of a function.

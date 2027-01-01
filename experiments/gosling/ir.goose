@@ -5,7 +5,7 @@ import trace;
 
 // ---- memory laid out before the program runs --------------------------------
 
-let STATIC_START: i64 = 1024;
+let STATIC_START: i64 = 1024;            // texts and globals
 var FRAMES_START: i64 = 0x10000000;      // records and small arrays of running functions
 var STACKS_START: i64 = 0x40000000;      // growable arrays, each in its own part
 var STACK_STRIDE: i64 = 0x40000000;
@@ -21,28 +21,36 @@ var growing: bool = false;
 fn limit_memory(pages: i64) {
     let size = pages << 16; max_pages = pages; FRAMES_START = min(FRAMES_START, size / 8); STACKS_START = min(STACKS_START, size / 4); fitted = true;
 }
-// The place of an array of a global, as many strides from an address, or how
-// many elements fit into a stride.
-fn far(strides: i64, of_global: bool, size: i64) -> i32 {
-    let imm = far_bits(strides, of_global, size);
-    return if fitted { pure(O_F64, W64, -1, -1, -1, imm) } else { const64(far_value(imm)) };
+// As many strides, or how many elements of a size fit into one.
+fn far(strides: i64, size: i64) -> i32 {
+    let imm = strides << 33 | size; return if fitted { pure(O_F64, W64, -1, -1, -1, imm) } else { const64(far_value(imm)) };
 }
-fn far_bits(strides: i64, of_global: bool, size: i64) -> i64 { return strides << 34 | (if of_global { 1 << 33 } else { 0 }) | size; }
-fn far_value(imm: i64) -> i64 { return (if (imm >> 33 & 1) == 1 { STACKS_START } else { 0 }) + (imm >> 34) * STACK_STRIDE / (imm & 0x1ffffffff); }
-fn is_far(id: i32) -> bool { return ops[id].code == O_F64 && ops[id].kind == W64; }
-var far_places: bool[>..] = [];           // for each place in the image: whether such a number starts there
-var image: u8[>..] = [];                 // from STATIC_START
-var static_stacks: i64 = 0;
+fn far_value(imm: i64) -> i64 { return (imm >> 33) * STACK_STRIDE / (imm & 0x1ffffffff); }
+
+// What has its place before the program runs: texts, globals, and the arrays of
+// those that grow. Where that is depends on all functions, so until the end a
+// number with the bits of PLACE, the number of the place, and an offset stands for it.
+struct Static { kind: u8, key: i64, size: i64, start: i64, address: i64 = -1, inner: i64 = -1 }
+let P_TEXT: u8 = 0; let P_GLOBAL: u8 = 1;   // key: which global
+let P_ARRAY: u8 = 2;                        // key: how many strides
+let P_ROOM: u8 = 3; let P_NUMBER: u8 = 4;     // just a number of its own
+let PLACE: i64 = 0x2a5 << 52; let PLACE_MIDDLE: i64 = 1 << 30;
+inline fn is_place(v: i64) -> bool { return v >> 52 == 0x2a5; }
+inline fn place_number(v: i64) -> i64 { return v >> 32 & 0xfffff; }
+inline fn place_offset(v: i64) -> i64 { return (v & 0xffffffff) - PLACE_MIDDLE; }
+fn new_static(kind: u8, key: i64, size: i64) -> i64 {
+    lock(); statics.push(Static { kind, key, size, image.len }); image.resize(image.len + size, 0); let place = PLACE + (statics.len - 1 << 32) + PLACE_MIDDLE; unlock(); return place;
+}
+struct Inner { at: i64, next: i64 }
+fn in_image(v: i64) -> bool { return is_place(v) && statics[place_number(v)].kind <= P_ROOM && statics[place_number(v)].kind != P_ARRAY && place_offset(v) >= 0 && place_offset(v) < statics[place_number(v)].size; }
+fn image_at(v: i64) -> i64 { return statics[place_number(v)].start + place_offset(v); }
 // While a global gets its first value outside of all control flow, constants go
 // to the image instead of a store.
 var filling: bool = false;
 var detached: bool = false;      // for a place that code runs before this will have changed
 var depth: i64 = 0;
-fn static_room(size: i64) -> i64 {
-    let at = image.len + 7 & ~7; image.resize(at + size, 0); return at + STATIC_START;
-}
-fn image_write(address: i64, value: i64, size: i64) { for i in 0..size { image[address - STATIC_START + i] = (value >> i * 8) as! u8; } }
-fn image_read(address: i64) -> i64 { var v = 0; let at = address - STATIC_START; for i in 0..8 { if at + i >= 0 && at + i < image.len { v |= (image[at + i] as i64) << i * 8; } } return v; }
+fn write_bytes_at(to: u8[:], at: i64, value: i64, size: i64) { for i in 0..size { to[at + i] = (value >> i * 8) as! u8; } }
+fn image_read(at: i64) -> i64 { var v = 0; for i in 0..8 { if at + i < image.len { v |= (image[at + i] as i64) << i * 8; } } return v; }
 struct Op { code: u8, kind: u8 = 0, a: i32 = -1, b: i32 = -1, c: i32 = -1, imm: i64 = 0 }
 var ops: Op[>..] = [];
 var op_args: i32[>..] = [];
@@ -122,7 +130,7 @@ fn ir_start() {
     dead = false; labels.clear(); open_labels.clear(); set_history.clear(); write_history.clear(); fixed_history.clear(); depth = 0; clock++; times[0] = clock;
 }
 // Empties the table again.
-fn ir_end() { traced[maker].end = trace.len as i32; forget_from(0); forget_held(0); }
+fn ir_end() { traced[maker].end = trace_len; forget_from(0); forget_held(0); }
 fn forget_held(mark: i64) { while held.len > mark { let h: const Held& = held[held.len - 1]; held_heads[h.bucket] = h.next; held.pop(); } }
 
 inline fn hash_of(code: u8, a: i32, b: i32, imm: i64) -> i64 {
@@ -162,6 +170,15 @@ fn result_kind(code: u8) -> u8 {
     if code <= 0xb1 { return W64; } if code <= 0xb6 { return WF32; } if code <= 0xbb { return WF64; }
     if code == 0xbc { return W32; } if code == 0xbd { return W64; } if code == 0xbe { return WF32; } if code == 0xbf { return WF64; }
     return if code <= 0xc1 { W32 } else { W64 };
+}
+// The same, where a number can stand for a place: that only stays one as the sum
+// with a distance, and no other result may look like one.
+fn fold_numbers(code: u8, a: i64, b: i64, wide: bool, ok: bool&) -> i64 {
+    let v = fold(code, a, b, wide, ok); let x = is_place(a); let y = is_place(b); if !x && !y { if is_place(v) { ok = false; } return v; }
+    if x && y && place_number(a) == place_number(b) { if code != L_SUB && !(code >= L_EQ && code <= 0x5a) { ok = false; } }
+    else if x != y && (code == L_ADD || code == L_SUB && x) { if !is_place(v) || place_number(v) != place_number(if x { a } else { b }) { ok = false; } }
+    else if code != L_EQ && code != L_NE { ok = false; }
+    return v;
 }
 fn low_bits(v: i64, wide: bool) -> u64 { return if wide { v as! u64 } else { (v & 0xffffffff) as! u64 }; }
 fn fold(code: u8, a: i64, b: i64, wide: bool, ok: bool&) -> i64 {
@@ -207,6 +224,7 @@ recursive fn unary(code: u8, a: i32) -> i32 {
     if o.code == O_I32 || o.code == O_I64 {
         let v = o.imm;
         if code == I_EQZ || code == L_EQZ { return const32((v == 0) as i64); }
+        if is_place(v) { return pure(code, result_kind(code), a); }
         if code == I_WRAP { return const32(v); }
         if code == L_EXTENDS { return const64(v); } if code == L_EXTENDU { return const64(v & 0xffffffff); }
         if code == I_EXTEND8 { return const32(v << 56 >> 56); } if code == I_EXTEND16 { return const32(v << 48 >> 48); }
@@ -232,7 +250,7 @@ recursive fn binary(code: u8, a: i32, b: i32) -> i32 {
     let wide = code >= L_EQZ && code <= 0x5a || kind == W64;
     if is_const(a) {
         if is_const(b) {
-            var ok = false; let v = fold(code, const_value(a), const_value(b), wide, ok);
+            var ok = false; let v = fold_numbers(code, const_value(a), const_value(b), wide, ok);
             if ok { return if kind == W64 { const64(v) } else { const32(v) }; }
         }
         // Constants go to the right.
@@ -255,7 +273,7 @@ recursive fn binary(code: u8, a: i32, b: i32) -> i32 {
             if code == I_EQ && is_truth(a) { return a; } if code == I_NE && is_truth(a) { return unary(I_EQZ, a); }
         }
         if v == -1 && (code == I_AND || code == L_AND) { return a; }
-        if (code == I_SUB || code == L_SUB) && v != -v { return binary(code - 1, a, if wide { const64(-v) } else { const32(-v) }); }
+        if (code == I_SUB || code == L_SUB) && v != -v && !is_place(v) { return binary(code - 1, a, if wide { const64(-v) } else { const32(-v) }); }
         if code == I_AND {
             // Bytes and halves are already small.
             if v == 255 && (o.code == 0x2d || o.code == I_AND && is_const(o.b) && const_value(o.b) >= 0 && const_value(o.b) <= 255) { return a; }
@@ -264,8 +282,8 @@ recursive fn binary(code: u8, a: i32, b: i32) -> i32 {
         }
         // (x + 1) + 2
         if o.code == code && (code == I_ADD || code == L_ADD || code == I_AND || code == L_AND || code == I_OR || code == L_OR) && is_const(o.b) {
-            var ok = false; let sum = fold(code, const_value(o.b), v, wide, ok);
-            return binary(code, o.a, if wide { const64(sum) } else { const32(sum) });
+            var ok = false; let sum = fold_numbers(code, const_value(o.b), v, wide, ok);
+            if ok { return binary(code, o.a, if wide { const64(sum) } else { const32(sum) }); }
         }
         let shift = log2_of(v);
         if shift > 0 && (code == L_MUL || code == I_MUL) { return binary(code + 8, a, if wide { const64(shift) } else { const32(shift) }); }
@@ -385,7 +403,8 @@ fn memory_time(alias: i32, t: i32) -> i32 {
 }
 // Moves a constant part of an address into the offset.
 fn split_address(address: i32&, offset: i64&) {
-    let o = ops[address];
+    let o = ops[address]; if o.code != L_ADD || !is_const(o.b) { return; }
+    if is_place(const_value(o.b)) { if !is_place(offset) && statics[place_number(const_value(o.b))].kind != P_ARRAY && offset < PLACE_MIDDLE { offset += const_value(o.b); address = o.a; } return; }
     if o.code == L_ADD && is_const(o.b) && const_value(o.b) >= 0 && const_value(o.b) + offset < 0x40000000 { offset += const_value(o.b); address = o.a; }
 }
 // What memory holds, as far as earlier loads and stores tell: a load like
@@ -428,9 +447,9 @@ fn store(at: i32, start: i64, t: i32, alias: i32, value: i32) {
     if dead { return; }
     var address = at; var offset = start; split_address(address, offset);
     let c = ops[value].code;
-    if filling && depth == 0 && is_const(address) && const_value(address) + offset >= STATIC_START && const_value(address) + offset < STATIC_START + image.len && c >= O_I32 && c <= O_F64 {
-        if fitted { let at = const_value(address) + offset - STATIC_START; if at >= far_places.len { far_places.resize(at + 1, false); } far_places[at] = is_far(value); }
-        image_write(const_value(address) + offset, ops[value].imm, if t < TY_FIRST { plain_size(t) } else { types[t].size });
+    if filling && depth == 0 && is_const(address) && in_image(const_value(address) + offset) && c >= O_I32 && c <= O_F64 {
+        let to = image_at(const_value(address) + offset); if c == O_I64 && is_place(ops[value].imm) { let n = place_number(const_value(address)); inners.push(Inner { to, statics[n].inner }); statics[n].inner = inners.len - 1; }
+        write_bytes_at(image[..], to, ops[value].imm, if t < TY_FIRST { plain_size(t) } else { types[t].size });
     } else { put(store_code(t), 0, address, value, -1, offset); }
     if detached { return; }
     if alias == ALIAS_FIXED { remember(address, offset, 0, load_code(t), value); fixed_history.push(Fixed { address, offset, load_code(t) }); return; }

@@ -3,6 +3,7 @@
 //   gosling source.goose --stdlib DIR -o out.wasm [--library] [--max-pages N [--grow]] [--stack-reserve BYTES] [--names] [--stats]
 import link;
 import life;
+import share;
 import os;
 import std;
 
@@ -43,11 +44,22 @@ fn find_import(i: Import) {
     }
     var s: u8[>..] = []; s.append("cannot find the module "); s.append(name); s.append(", looked for "); s.append(path); error_at(i.at, i.line, s);
 }
-// Leaves a place for a function that is made at the end.
-fn is_late(x: i32) -> bool {
-    if (fns[instances[x].f].flags & FN_LATE) == 0 { return false; }
-    made.push(Made { start: 0, end: 0, first_hole: 0, last_hole: 0, type_index: 0, locals: 0, locals_end: 0 }); return true;
+fn is_late(x: i32) -> bool { return (fns[instances[x].f].flags & FN_LATE) != 0; }
+fn make_all() {
+    loop { let x = next_function(); if x < 0 { return; } if is_late(x) { continue; } lower_ready(x); own_operations += ops.len; if errors == 0 { emit_function(x); } if dumping.len > 0 && same(dumping, name_text(fns[instances[x].f].name)) { dump(); } }
 }
+var own_operations: i64 = 0; var dumping: const u8[:] = "";
+// Makes `jobs` processes of this one, each with a part of the trace for itself.
+// Returns which one this is, from 0 on.
+fn divide() -> i64 {
+    var me = 0; if jobs > 1 && text.len < 200000 { jobs = 1; } all.busy = jobs; if jobs > 1 { all.types_ready = types.len as i32; }
+    for i in 1..jobs { if me == 0 { let h = wt_fork(); if h < 0 { exit(AGAIN_ALONE); } if h > 0 { helpers.push(h); } else { me = i; helpers.clear(); trace_len = (i * (TRACE_ROOM / jobs)) as i32 + 1; args_len = trace_len; } } }
+    trace_end = (me + 1) * (TRACE_ROOM / jobs); together = jobs > 1; if me == 1 { all.far_edge[8191] = 1; } return me;
+}
+fn unite(me: i64) {
+    if me > 0 { exit(0); } while helpers.len > 0 { see_helpers(-1); } if jobs > 1 && all.far_edge[8191] != 1 { exit(AGAIN_ALONE); } together = false; all.types_ready = 0x7fffffff;
+}
+fn processors() -> i64 { var s: u8[>..] = []; if !read_file("/sys/devices/system/cpu/online", s) { return 1; } var n = 0; for c in s { n = if c >= '0' && c <= '9' { n * 10 + (c - '0') as i64 } else if c == '\n' { n } else { 0 }; } return min(n + 1, 8); }
 // Functions that the host can call take and return plain numbers.
 fn give_export(f: i64) {
     if fns[f].generics >= 0 || fns[f].body < 0 && fns[f].body_len == 0 { return; } let x = instance_for(f, 0, -1);
@@ -58,16 +70,23 @@ fn give_export(f: i64) {
 }
 fn number(s: const u8[:]) -> i64 { var n = 0; for c in s { n = n * 10 + (c - '0') as i64; } return n; }
 fn main() {
-    let begun = clock_ns(); let given = args(); var source: const u8[:] = ""; var target: const u8[:] = "out.wasm"; var stats = false; var is_library = false; var dumping: const u8[:] = ""; var i = 1;
+    let begun = clock_ns(); let given = args(); var source: const u8[:] = ""; var target: const u8[:] = "out.wasm"; var stats = false; var is_library = false; var i = 1; jobs = 0;
     while i < given.len {
         if given[i] == "-o" { i++; target = given[i]; } else if given[i] == "--stdlib" { i++; library.append(given[i]); } else if given[i] == "--dump" { i++; dumping = given[i]; } else if given[i] == "--stats" { stats = true; } else if given[i] == "--library" { is_library = true; } else if given[i] == "--names" { with_names = true; }
-        else if given[i] == "--grow" { growing = true; }
+        else if given[i] == "--grow" { growing = true; } else if given[i] == "--jobs" { i++; jobs = number(given[i]); }
         else if given[i] == "--max-pages" {
             i++; limit_memory(number(given[i]));
         } else if given[i] == "--stack-reserve" {
             i++; STACK_STRIDE = number(given[i]) + 65535 & -65536;
         } else { source = given[i]; }
         i++;
+    }
+    // One process watches another, which does the work with its helpers. If that
+    // fails, this one does it alone.
+    if jobs == 0 { jobs = processors(); }
+    if jobs > 1 {
+        let worker = wt_fork(); if worker > 0 { let code = wt_fork_wait(worker); if code == 0 || code == 2 { exit(code as i32); } if code == TOLD { exit(1); } }
+        if worker == 0 { failure = TOLD; if wt_memory_share(all, 1, TABLES_SIZE) != 1 { exit(AGAIN_ALONE); } } else { jobs = 1; }
     }
     lexer_start(); types_start();
     if !add_source(source, false, folder_of(source)) { write_stderr("cannot read the source\n"); exit(2); }
@@ -77,45 +96,37 @@ fn main() {
     while next < sources.len || next_import < imports.len {
         if next < sources.len { visits.push(Visit { fns.len }); parse_file(next); next++; } else { let one = imports[next_import]; found_source = -1; find_import(one); imports[next_import].to = found_source; next_import++; }
     }
-    visit_source(0); ranks.resize(sources.len, -1); for s in ranks.len { rank_source(s); } undeclared_types(); let declared = clock_ns();
+    if errors > 0 { stop_here(); }
+    visit_source(0); ranks.resize(sources.len, -1); for s in ranks.len { rank_source(s); } undeclared_types(); for f in fns { bodies.push(Body { f.body, f.first_event, f.last_event }); } for f in fns.len { here = fns[f].space; memory_params(f); } here = -1; let declared = clock_ns();
     R_SAME = intern("rt::same_items") as i32; R_INTEGER = intern("rt::integer") as i32; R_UNSIGNED = intern("rt::unsigned") as i32; R_QUOTED = intern("rt::quoted") as i32; R_IMAGE = intern("rt::image_start") as i32; bits_name = intern("float_text::bits_of") as i32;
     // Function 0 runs first: it gives globals their values and calls main.
     fns.push(Fn { name: intern(" start") as i32, space: -1, flags: 0, line: 0 });
-    instances.push(Instance { f: fns.len as i32 - 1, bound: -1, params: find_list([]), results: -1, next: -1, symbol: 0 }); queue.push(0);
+    intern(" block"); intern(" print"); intern(" globals"); instances.push(Instance { f: fns.len as i32 - 1, bound: -1, params: find_list([]), results: -1, next: -1, symbol: 0 }); made.push(Made { instance: 0 });
     var main_instance: i32 = -1; wrapped = instance_for(names[intern("rt::wrapped")].fns, 0, -1);
-    if !is_library { let first = names[W_MAIN].fns; if first < 0 { write_stderr("no main\n"); exit(1); } main_instance = instance_for(first, 0, -1); request(main_instance); }
+    if !is_library { let first = names[W_MAIN].fns; if first < 0 { write_stderr("no main\n"); stop_here(); } main_instance = instance_for(first, 0, -1); request(main_instance); }
     for f in fns.len { if (fns[f].flags & FN_EXPORT) != 0 { give_export(f); } }
-    var at = 1; var op_count = 0; let void_type = signature_of("", 0);
-    made.push(Made { start: 0, end: 0, first_hole: 0, last_hole: 0, type_index: 0, locals: 0, locals_end: 0 });
-    var emitting = 0;
-    while at < queue.len {
-        let x = queue[at]; if is_late(x) { at++; continue; } lower_ready(x); op_count += ops.len;
-        let t = if stats { clock_ns() } else { 0 }; if errors == 0 { emit_function(signature_of_instance(x)); } if stats { emitting += clock_ns() - t; } if dumping.len > 0 && same(dumping, name_text(fns[instances[x].f].name)) { dump(); }
-        at++;
-    }
-    let compiled = clock_ns();
+    let me = divide(); make_all(); if errors > 0 { stop_here(); } lock(); all.operations += own_operations; unlock(); unite(me); let compiled = clock_ns();
     lower_start(main_instance);
     // Globals can bring functions, and those more globals.
-    while at < queue.len {
-        while at < queue.len { let x = queue[at]; if is_late(x) { at++; continue; } lower_ready(x); op_count += ops.len; if errors == 0 { emit_function(signature_of_instance(x)); } at++; }
-        for g in started { if globals[g].kind <= G_CONST { globals[g].root = false; } }
-        lower_start(main_instance);
+    while all.next_job < queue.len || own_next < own_queue.len {
+        all.busy = 1; make_all(); for g in started { if globals[g].kind <= G_CONST { globals[g].root = false; } } lower_start(main_instance);
     }
-    if errors > 0 { exit(1); }
-    emit_function(void_type); made[0] = made[made.len - 1]; made.resize(made.len - 1);
-    if queues {
+    if errors > 0 { stop_here(); }
+    emit_function(0);
+    if all.queues {
         fns.push(Fn { name: intern(" worker") as i32, space: -1, flags: FN_LATE, line: 0, param_count: 3 }); let list: i32[3] = [TY_I32, TY_I64, TY_I32];
-        instances.push(Instance { f: fns.len as i32 - 1, bound: -1, params: find_list(list), results: -1, next: -1 }); worker_entry = instances.len as i32 - 1; request(worker_entry); is_late(worker_entry);
-        for x, i in queue { if (fns[instances[x].f].flags & FN_LATE) != 0 { lower_late(x); emit_function(signature_of_instance(x)); made[i] = made[made.len - 1]; made.resize(made.len - 1); } }
-        if errors > 0 { exit(1); }
+        instances.push(Instance { f: fns.len as i32 - 1, bound: -1, params: find_list(list), results: -1, next: -1 }); worker_entry = instances.len as i32 - 1; request(worker_entry);
+        find_order(); sort(workers[..]) { a, b => place_of_worker(a) < place_of_worker(b) };
+        var at = 0; while at < made.len { let x = made[at].instance; if is_late(x) { lower_late(x); emit_function(x); } at++; }
+        if errors > 0 { stop_here(); }
     }
-    let made_all = clock_ns(); check_lifetimes(); if errors > 0 { exit(1); } let checked = clock_ns();
+    let made_all = clock_ns(); arrange_all(); order_checks(); let ordered = clock_ns(); let again = divide(); check_all(); if errors > 0 { stop_here(); } unite(again); let checked = clock_ns();
     if fitted { fit_stacks(); }
     link(); let linked = clock_ns();
     if !write_file(target, out) { write_stderr("cannot write the module\n"); exit(2); }
     if stats {
-        print("declarations ", (declared - begun) / 1000, " us, functions ", (compiled - declared) / 1000, " us (writing ", emitting / 1000, "), start and link ", (linked - compiled) / 1000, " us, file ", (clock_ns() - linked) / 1000, " us");
-        print(text.len, " bytes read, ", nodes.len, " nodes, ", made.len, " functions, ", op_count, " operations, ", out.len, " bytes written, room for ", STACK_STRIDE / 1048576, " MiB in each array that grows");
-        print("lifetimes ", (checked - made_all) / 1000, " us, ", trace.len, " facts");
+        print("declarations ", (declared - begun) / 1000, " us, functions ", (compiled - declared) / 1000, " us by ", jobs, ", start and link ", (linked - compiled) / 1000, " us, file ", (clock_ns() - linked) / 1000, " us");
+        print(text.len, " bytes read, ", nodes.len, " nodes, ", made.len, " functions, ", all.operations, " operations, ", out.len, " bytes written, room for ", STACK_STRIDE / 1048576, " MiB in each array that grows");
+        print("lifetimes ", (ordered - made_all) / 1000, " + ", (checked - ordered) / 1000, " us, ", trace_len, " facts");
     }
 }

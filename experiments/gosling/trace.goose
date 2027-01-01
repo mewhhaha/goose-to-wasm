@@ -7,19 +7,19 @@ import types;
 // a value. The offset of a place counts from `start`, so that a field needs none
 // of its own. `d` is such a distance from the start of number `a`.
 struct Fact { kind: u8, at: i32, a: i32 = 0, d: i32 = 0, b: i32 = 0, c: i32 = 0, start: i32 = 0, last: i32 = 0 }
-var trace: Fact[>..] = [Fact { 0, 0 }];
-var bytes_viewed: bool = false;      // numbers can be seen as bytes
-var trace_args: i32[>..] = [];
 var last_local: i32 = 0;        // the last place in the frame that did not end
 var noted: i32 = 0;             // where in the text the compiler is
 var barrier: i32 = 0;           // the last entry that can change what an earlier one means
 var telling: i32 = 0;           // the last one that matters where the ways of a block meet
-struct Traced { first: i32 = 0, end: i32 = 0 }
-var traced: Traced[>..] = [];   // of each instance
+struct Traced { first: i32 = 0, end: i32 = 0 }   // of each instance
+// Places of a function that closures made in it use too. Each call gets what its
+// closures do with them, in the functions that have such a place.
+struct SharedPlace { entry: i32, next: i32 }
 
 let X_LOCAL: u8 = 1;       // a place in the frame. c: its type, start: where, b: the one before
-                           // that did not end, a: 1 if it never ends
-let X_PARAM: u8 = 2;       // a: which one, c: the type it leads to
+                           // that did not end, a: 1 if it never ends, d: its number if closures share it
+let X_PARAM: u8 = 2;       // a: which one, or SHARED and the number of a shared place from 0. c: the type it leads to
+let SHARED: i32 = 1 << 20;
 let X_GLOBAL: u8 = 3;      // a: which one, c: its type
 let X_PART: u8 = 4;
 let X_ITEM: u8 = 5;        // of an array that keeps its length. c: the type
@@ -31,7 +31,7 @@ let X_RESULT: u8 = 9;      // number b of call a
 let X_LAST: u8 = 9;
 let X_MARK: u8 = 21;       // the length of an array is read
 let X_SET: u8 = 10;        // variable a gets b
-let X_STORE: u8 = 11;      // the place gets b
+let X_STORE: u8 = 11;      // the place gets b, which leads to a c
 let X_COPY: u8 = 12;       // the place gets a c from b
 let X_CUT: u8 = 13;        // the array there gets shorter, or is empty now if b: 1,
                            // or 2 if its places stay. c: of what,
@@ -46,20 +46,24 @@ let X_END: u8 = 20;        // b: nothing comes here from above
 let X_DROP: u8 = 22;       // the local places since entry a, from b backwards, end if they are
                            // at d or after that in the frame
 
+// Each process writes to a part of its own.
+var trace_len: i32 = 1; var args_len: i32 = 0; var trace_end: i64 = 8000000;
+fn too_much() { if together { exit(AGAIN_ALONE); } write_stderr("error: the functions are too large together\n"); stop_here(); }
+fn add_fact(f: Fact) { if trace_len >= trace_end { too_much(); } trace[trace_len] = f; trace_len++; }
 fn fact(kind: u8, a: i32, d: i64 = 0, b: i32 = 0, c: i32 = 0, start: i64 = 0) -> i32 {
-    if dead { return 0; } trace.push(Fact { kind: kind, at: noted, a: a, d: d as! i32, b: b, c: c, start: start as! i32 });
-    let id = trace.len as i32 - 1; if kind > X_LAST { barrier = id; telling = id; } return id;
+    if dead { return 0; } add_fact(Fact { kind: kind, at: noted, a: a, d: d as! i32, b: b, c: c, start: start as! i32 });
+    let id = trace_len - 1; if kind > X_LAST { barrier = id; telling = id; } return id;
 }
 fn note_use(from: i32) { if from == 0 || dead || trace[from].last > barrier { return; } trace[from].last = note_quiet(X_USE, from); }
 // The place is read or written, which matters if an array can have got shorter since it was found.
 fn note_place(from: i32) { if from != 0 && barrier > from { let k = trace[from].kind; if k == X_PARAM || k >= X_PART && k <= X_LAST { note_use(from); } } }
 fn note_quiet(kind: u8, a: i32) -> i32 { let before = barrier; let id = fact(kind, a); barrier = before; return id; }
 // Where the ways to a label meet. What tells nothing leaves no entry.
-fn note_open(kind: u8, label: i32) { trace.push(Fact { kind: kind, at: noted, a: label }); barrier = trace.len as i32 - 1; }
+fn note_open(kind: u8, label: i32) { add_fact(Fact { kind: kind, at: noted, a: label }); barrier = trace_len - 1; }
 fn note_jump(label: i32, inner: bool, goes_on: bool) { let before = telling; fact(X_JUMP, label, 0, if goes_on { 1 } else { 0 }); if inner { telling = before; } }
 fn note_end(label: i32, first: i32) {
-    barrier = trace.len as i32; if first == 0 || telling < first { return; }
-    trace.push(Fact { kind: X_END, at: noted, a: label, b: if dead { 1 } else { 0 } });
+    barrier = trace_len; if first == 0 || telling < first { return; }
+    add_fact(Fact { kind: X_END, at: noted, a: label, b: if dead { 1 } else { 0 } });
 }
 
 fn note_drop(first: i32, top: i64) {
@@ -69,7 +73,7 @@ fn note_drop(first: i32, top: i64) {
 }
 
 var given_from: i32[>..] = [];  // of the arguments of a call, or of results
-fn note_list(kind: u8, a: i32) -> i32 { let first = trace_args.len; trace_args.append(given_from); return fact(kind, a, 0, first as i32, given_from.len as i32); }
+fn note_list(kind: u8, a: i32) -> i32 { let first = args_len; if first + given_from.len > trace_end { too_much(); } for from, i in given_from { trace_args[first + i] = from; } args_len += given_from.len as i32; return fact(kind, a, 0, first, given_from.len as i32); }
 fn note_global(g: i64, t: i32) -> i32 { return fact(X_GLOBAL, g as i32, 0, 0, t); }
 
 // Whether a value of the type keeps references, itself or in its arrays. What is

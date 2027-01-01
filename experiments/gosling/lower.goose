@@ -3,27 +3,20 @@
 // plain field, and only go to memory where a reference needs them there.
 import ir;
 
-struct Text { start: i64, len: i64, address: i64, next: i64 }
-var texts: Text[>..] = [];
-var text_heads: i64[1024] = [-1; 1024];
+struct Text { start: i64, len: i64, address: i64, next: i32 }     // start: in `image`
 // If a text is there: what never changes and is written already.
-fn is_text(address: i64, len: i64) -> bool {
-    var low = 0; var high = texts.len; while low < high { let middle = (low + high) / 2; if texts[middle].address <= address { low = middle + 1; } else { high = middle; } }
-    return low > 0 && address + len <= texts[low - 1].address + texts[low - 1].len;
-}
+fn is_text(address: i64, len: i64) -> bool { return in_image(address) && statics[place_number(address)].kind == P_TEXT && place_offset(address) + len <= statics[place_number(address)].size; }
+fn known_text(start: i64, len: i64, bucket: i64) -> i64 { var t = all.text_heads[bucket]; while t >= 0 { let one = texts[t]; if one.len == len && same(image[one.start..one.start + len], strings[start..start + len]) { return one.address; } t = one.next; } return -1; }
 fn text_address(start: i64, len: i64) -> i64 {
     var h: u32 = 0; for c in strings[start..start + len] { h = (h ^ c) * 16777619; }
-    let bucket = h >> 8 & 1023; var t = text_heads[bucket];
-    while t >= 0 { if same(strings[texts[t].start..texts[t].start + texts[t].len], strings[start..start + len]) { return texts[t].address; } t = texts[t].next; }
-    let address = image.len + STATIC_START; image.append(strings[start..start + len]);
-    texts.push(Text { start: start, len: len, address: address, next: text_heads[bucket] }); text_heads[bucket] = texts.len - 1;
-    return address;
+    let bucket = h >> 8 & 1023; var t = known_text(start, len, bucket); if t >= 0 { return t; } lock(); t = known_text(start, len, bucket); if t >= 0 { unlock(); return t; }
+    let address = new_static(P_TEXT, 0, 0); let at = image.len; statics[place_number(address)].size = len; image.append(strings[start..start + len]);
+    texts.push(Text { start: at, len: len, address: address, next: all.text_heads[bucket] }); all.text_heads[bucket] = texts.len as i32 - 1; unlock(); return address;
 }
 
 // ---- functions to compile -----------------------------------------------------
 
 struct Instance { f: i32, bound: i32, params: i32, results: i32, next: i32, symbol: i32 = -1, open: bool = false, hint: i32 = -1, never: bool = false }
-var instances: Instance[>..] = [];
 var in_start: bool = false;       // compiling what runs before main
 
 // A function whose text is being compiled: the one that is made, or one that is
@@ -61,7 +54,9 @@ let V_MANY: u8 = 8;       // a: first in `multi`, offset: how many
 let ERROR: Val = Val { kind: V_VALUE, flex: true, type_id: 6, a: 0 };
 
 fn value_of(t: i32, op: i32) -> Val { return Val { kind: V_VALUE, type_id: t, a: op }; }
-fn number(v: i64) -> Val { return Val { kind: V_VALUE, flex: true, type_id: TY_I64, a: const64(v) }; }
+fn number(v: i64) -> Val { return Val { kind: V_VALUE, flex: true, type_id: TY_I64, a: written_number(v) }; }
+// One that looks like a place is added up by the program.
+fn written_number(v: i64) -> i32 { return if is_place(v) { pure(L_ADD, W64, const64(v - (1 << 52)), const64(1 << 52)) } else { const64(v) }; }
 fn memory(t: i32, address: i32, offset: i64, alias: i32, from: i32 = 0) -> Val { return Val { kind: V_MEMORY, type_id: t, a: address, alias: alias, offset: offset, from: from }; }
 fn inside(v: Val, t: i32) -> Val { return memory(t, v.a, v.offset, v.alias, v.from); }
 fn field_of(v: Val, f: i64) -> Val { return memory(fields[f].type_id, v.a, v.offset + fields[f].offset, fields[f].alias, v.from); }
@@ -85,7 +80,7 @@ fn note_param(op: i32, t: i32) -> i32 { return fact(X_PARAM, ops[op].imm as i32,
 struct Floor { frame: i64 = 0, stack: i64 = 0, first: i32 = 0 }
 var floors: Floor[>..] = [];
 fn level() -> i32 { return floors.len as i32; }
-fn open_rooms() { floors.push(Floor { first: trace.len as i32 }); }
+fn open_rooms() { floors.push(Floor { first: trace_len }); }
 fn close_rooms(room: i64, stacks: i64) { let f = floors.pop(); frame_top = max(room, f.frame); stack_top = max(stacks, f.stack); note_drop(f.first, frame_top); }
 // What was made last is needed until the end of what `owner` opened.
 fn outlives(owner: i32) { for l in owner as i64..floors.len { floors[l].frame = frame_top; floors[l].stack = stack_top; } }
@@ -96,9 +91,9 @@ fn frame_stays() { for l in 0..floors.len { floors[l].frame = frame_top; } }
 inline fn uneven() -> bool { return max_pages >= 65536 && max_pages <= 1048576; }
 fn strides_of(element: i32) -> i64 { return if uneven() && types[element].size >= 4 { 2 } else { 1 }; }
 fn new_stack(element: i32) -> i32 {
-    let count = strides_of(element); if filling { static_stacks += count; return far(static_stacks - count, true, 1); }
+    let count = strides_of(element); if filling { return const64(new_static(P_ARRAY, count, 0)); }
     let at = stack_top; stack_top += count; if stack_top > stack_max { stack_max = stack_top; }
-    return if at == 0 { stacks_op } else { binary(L_ADD, stacks_op, far(at, false, 1)) };
+    return if at == 0 { stacks_op } else { binary(L_ADD, stacks_op, far(at, 1)) };
 }
 
 // ---- values ----------------------------------------------------------------------
@@ -110,7 +105,7 @@ fn leaf_alias(v: Val, i: i64) -> i32 {
 }
 fn read(address: i32, offset: i64, t: i32, alias: i32) -> i32 {
     // What never changes and is laid out already.
-    if alias == ALIAS_FIXED && is_const(address) && const_value(address) + offset >= STATIC_START && const_value(address) + offset < STATIC_START + image.len { let at = const_value(address) + offset - STATIC_START; let v = image_read(const_value(address) + offset); return if at < far_places.len && far_places[at] { pure(O_F64, W64, -1, -1, -1, v) } else { const64(v) }; }
+    if alias == ALIAS_FIXED && is_const(address) && in_image(const_value(address) + offset) { return const64(image_read(image_at(const_value(address) + offset))); }
     return load(address, offset, t, alias);
 }
 fn constant_of(op: i32, node: i64) -> i64 { if !is_const(op) { node_error(node, "this is not constant"); return 0; } return const_value(op); }
@@ -154,8 +149,13 @@ fn pair(t: i32, a: i32, b: i32, from: i32 = 0) -> Val { parts.push(Part { a, fro
 // Of several values, the first is meant where one is needed.
 fn first_of(v: Val) -> Val { return if v.kind == V_MANY && v.offset > 0 { multi[v.a] } else { v }; }
 // The value as it is now, whatever happens to its place later.
+// One that is a distance leads to where it is itself, or into its pool.
+fn leads_to(link: Val) -> i32 {
+    if link.from == 0 { return 0; } let t = types[link.type_id]; if t.def < 0 { return fact(X_LOAD, link.from, beyond(link), 1, t.a); }
+    return fact(X_ELEMENT, note_global(type_lists[pools[t.def].path + 1] as i64, pools[t.def].global_type), 0, 0, t.a);
+}
 fn settle(v: Val) -> Val {
-    if v.kind == V_MEMORY && is_link(v.type_id) { return leads(reference_to(types[v.type_id].a, types[v.type_id].optional), read_link(v, 0), if v.from == 0 { 0 } else { fact(X_LOAD, v.from, beyond(v), 1, types[v.type_id].a) }); }
+    if v.kind == V_MEMORY && is_link(v.type_id) { return leads(reference_to(types[v.type_id].a, types[v.type_id].optional), read_link(v, 0), leads_to(v)); }
     if v.kind != V_SLOTS && v.kind != V_MEMORY || !types[v.type_id].flat { return v; }
     let n = leaf_count(v.type_id);
     if n == 1 && types[v.type_id].class != C_STRUCT { return Val { kind: V_VALUE, flex: v.flex, type_id: v.type_id, a: leaf(v, 0), from: leaf_from(v, 0) }; }
@@ -349,7 +349,7 @@ var lengths: Length[>..] = [];
 fn note_length(v: Val, len: i32) { if v.from == 0 || dead { return; } let was = barrier; let told = telling; lengths.push(Length { len, v.a, v.offset, fact(X_MARK, 0) }); barrier = was; telling = told; }
 fn cut_to(v: Val, len: i32) {
     var mark: i32 = 0; { for l in lengths { if l.op == len && l.place == v.a && l.offset == v.offset { mark = l.mark; } } }
-    cut(v, false); if mark > 0 && !dead { trace[trace.len - 1].start = mark; }
+    cut(v, false); if mark > 0 && !dead { trace[trace_len - 1].start = mark; }
 }
 fn cut(v: Val, all: bool) {
     let t = types[v.type_id]; if v.from == 0 { return; }
@@ -365,7 +365,7 @@ fn set_length(v: Val, len: i32) {
 fn capacity_of(v: Val) -> i32 {
     let t = types[v.type_id]; if t.class == C_LIMITED || t.class == C_FIXED { return const64(t.count); }
     if t.class == C_GROW && t.count != 0 { return if t.count < 0 { load(v.a, v.offset + 16, TY_I64, t.fields) } else { const64(t.count) }; }
-    return far(strides_of(t.a), false, max(types[t.a].size, 1));
+    return far(strides_of(t.a), max(types[t.a].size, 1));
 }
 // An array gets its first `count` elements, or new ones.
 fn check_room(place: Val, count: i32, fresh: bool, node: i64) {
@@ -478,7 +478,7 @@ fn leave_type(was: Entered) { leave_scope(was.mark); frames.pop(); here = was.he
 fn note_local(t: i32, stays: i32, offset: i64) -> i32 { let id = fact(X_LOCAL, stays, 0, last_local, t, offset); if stays == 0 && id > 0 { last_local = id; } return id; }
 // A new place in memory, with its growable arrays empty.
 fn room_for(t: i32) -> Val {
-    var place = memory(t, if filling { const64(static_room(types[t].size)) } else { frame_op }, if filling { 0 } else { frame_room(types[t].size) }, ALIAS_ELEMENT + plain_class(t));
+    var place = memory(t, if filling { const64(new_static(P_ROOM, 0, types[t].size)) } else { frame_op }, if filling { 0 } else { frame_room(types[t].size) }, ALIAS_ELEMENT + plain_class(t));
     place.from = note_local(t, if filling || types[t].size == 0 { 1 } else { 0 }, place.offset);
     if types[t].owner { open_arrays(place); } return place;
 }
@@ -501,7 +501,9 @@ recursive fn open_arrays(place: Val) {
 // Growable arrays outside of all functions have their place before any runs.
 fn open_static(place: Val, side: bool) {
     let was = in_start; let now = filling; let deep = depth; in_start = true; filling = true; detached = true; depth = 0;
-    open_arrays(place); if side { new_stack(TY_I64); } in_start = was; filling = now; depth = deep; detached = false;
+    open_arrays(place);
+    // What is free in a pool comes right after its elements.
+    if side { statics[statics.len - 1].key += strides_of(TY_I64); } in_start = was; filling = now; depth = deep; detached = false;
 }
 // Writes a value to a place. `fresh`: nothing was there before.
 recursive fn fill(place: Val, start: Val, node: i64, fresh: bool) {
@@ -512,7 +514,7 @@ recursive fn fill(place: Val, start: Val, node: i64, fresh: bool) {
         if place.kind == V_SLOTS { for i in 0..leaf_count(to) { set_slot(place.a + i, leaf(v, i)); if leaves[t.leaves + i].to >= 0 { fact(X_SET, place.a + i as i32, 0, leaf_from(v, i)); } } return; }
         for i in 0..leaf_count(to) {
             let l = leaves[t.leaves + i]; store(place.a, place.offset + l.offset, l.type_id, leaf_alias(place, i), leaf(v, i));
-            if l.to >= 0 && place.from != 0 { fact(X_STORE, place.from, beyond(place) + l.offset, leaf_from(v, i)); }
+            if l.to >= 0 && place.from != 0 { fact(X_STORE, place.from, beyond(place) + l.offset, leaf_from(v, i), l.to); }
         }
         return;
     }
@@ -598,8 +600,8 @@ recursive fn memory_params(f: i64) -> i32 {
     while p >= 0 {
         if nodes[p].a >= 0 && nodes[nodes[p].a].kind == N_TREF {
             var needs = !copied || (nodes[nodes[p].a].flags & F_OPTIONAL) != 0 || (nodes[p].flags & F_VAR) != 0;
-            var e: i64 = fns[f].first_event;
-            while !needs && e < fns[f].last_event { let v = events[e]; if v.name == nodes[p].name && needs_memory(v) { needs = true; } e++; }
+            var e: i64 = bodies[f].first_event;
+            while !needs && e < bodies[f].last_event { let v = events[e]; if v.name == nodes[p].name && needs_memory(v) { needs = true; } e++; }
             if needs { bits |= one << i; }
         }
         i++; p = nodes[p].next;
@@ -611,12 +613,12 @@ recursive fn memory_params(f: i64) -> i32 {
 fn changed_params(f: i64) -> i32 {
     if fns[f].changed_params >= 0 { return fns[f].changed_params; } let one: i32 = 1; var bits: i32 = 0; var p = fns[f].params; var i: i32 = 0;
     // A function that isn't compiled yet is read for this alone.
-    let first_node = nodes.len; let first_events = events.len; let own = fns[f].body < 0; let functions = fns.len; if own { parse_body(f); }
+    let first_node = nodes.len; let first_events = events.len; let own = bodies[f].node < 0; if own { parse_body(f); }
     while p >= 0 && i < 31 {
-        var changed = (nodes[p].flags & F_VAR) != 0; for e in fns[f].first_event..fns[f].last_event { if !changed && events[e].name == nodes[p].name && may_change(events[e]) { changed = true; } }
+        var changed = (nodes[p].flags & F_VAR) != 0; for e in bodies[f].first_event..bodies[f].last_event { if !changed && events[e].name == nodes[p].name && may_change(events[e]) { changed = true; } }
         if changed { bits |= one << i; } i++; p = nodes[p].next;
     }
-    if own && fns.len == functions { nodes.resize(first_node); drop_locals(first_node); events.resize(first_events); fns[f].body = -1; }
+    if own { nodes.resize(first_node); drop_locals(first_node); events.resize(first_events); bodies[f].node = -1; }
     fns[f].changed_params = bits; return bits;
 }
 fn may_change(e: Event) -> bool {
@@ -675,7 +677,7 @@ fn stored(node: i64, t: i32) {
 }
 fn note_names(f: i64) -> i32 {
     stamp++; for name in asked { stamp_name(true, name); stamp_name(false, name); }
-    for i in fns[f].first_event as i64..fns[f].last_event {
+    for i in bodies[f].first_event as i64..bodies[f].last_event {
         let e = events[i];
         if e.callee == E_ASSIGN || e.callee >= 0 && e.position < FIELD_AT { stamp_name(false, e.name); }
         if needs_memory(e) { stamp_name(true, e.name); stamp_name(false, e.name); }
