@@ -202,7 +202,7 @@ recursive fn call(node: i64, want: i32, into: Val) -> Val {
     let outer_line = here_line; let outer_noted = noted; noted = nodes[node].at; here_line = line_of(node); let loans = lent.len;
     let first = open_vals.len; let room = frame_top; let method = nodes[callee].kind == N_MEMBER; let written: i64 = if method { nodes[callee].b } else { nodes[callee].a };
     // A block or function that was passed under this name.
-    let v = if method { -1 } else { find_var(name) };
+    let v = if method { -1 } else { find_var(name) }; if method && (find_var(name) >= 0 && vars[find_var(name)].val.kind != V_ACCESS && vars[find_var(name)].val.kind >= V_TYPE && find_functions(name) >= 0 || in_default(name)) { return wrong(node, "a function that was passed can't be called with a dot"); }
     var list: i32 = if v >= 0 { -1 } else { find_functions(name) }; if names[name].plain >= 0 { name = names[name].plain; } var name_of = name;
     if v >= 0 && vars[v].val.kind == V_FUNCTION { list = names[vars[v].val.a].fns; }
     if method {
@@ -378,11 +378,12 @@ recursive fn call_named(name: i32, first: i64, node: i64) -> Val {
 // parameter just is the place, without an address.
 fn argument(v: Val, t: i32, f: i64, i: i64, node: i64) -> Val {
     if types[t].class == C_REF && !types[t].optional && i < 31 && (memory_params(f) >> i & 1) == 0 && expands(f) {
+        if !types[t].fixed && v.kind == V_VALUE && v.alias > 0 && !dead && alike(v.type_id, types[t].a) { return deref(convert(v, t, node), node); }
         var d = deref(v, node); if !alike(d.type_id, types[t].a) { return deref(convert(v, t, node), node); }
         if types[t].fixed { d.fixed = 1; } return d;
     }
     if types[t].class == C_REF && !is_link(t) {
-        let d = if types[v.type_id].class == C_REF { v } else { deref(v, node) }; if d.kind == V_SLOTS && alike(d.type_id, types[t].a) { if ask_place(d.a) { return value_of(t, const64(0)); } let place = room_for(d.type_id); fill(place, d, node, true); return leads(t, address_of(place), whence(place)); }
+        let d = if types[v.type_id].class == C_REF { v } else { deref(v, node) }; if d.kind == V_SLOTS && alike(d.type_id, types[t].a) { if ask_place(d.a) { return value_of(t, const64(0)); } let place = room_for(d.type_id); fill(place, d, node, true); return leads(if types[d.type_id].class == C_SLICE && reaches(d) == 1 { deepened(t) } else { t }, address_of(place), whence(place)); }
     }
     if !types[t].flat && (v.kind == V_MEMORY && alike(v.type_id, t)) { return v; }
     return convert(v, t, node);
@@ -394,8 +395,8 @@ recursive fn call_instance(x: i32, first: i64, node: i64, want: i32, into: Val) 
     for i in 0..fns[f].param_count {
         let t = type_lists[params + 1 + i];
         if i >= count {
-            let p = param_node(f, i); let at = enter_text(fns[f].space);
-            let d = if t >= 0 { convert(expr(nodes[p].b, t), t, node) } else { settle(expr(nodes[p].b, -1)) }; open_vals.push(d); leave_type(at);
+            let p = param_node(f, i); let at = enter_text(fns[f].space); let outer_default = defaults_of; let outer_frame = default_frame; defaults_of = f; default_frame = frame;
+            let d = if t >= 0 { convert(expr(nodes[p].b, t), t, node) } else { settle(expr(nodes[p].b, -1)) }; open_vals.push(d); defaults_of = outer_default; default_frame = outer_frame; leave_type(at);
         } else if t >= 0 && !(alike(open_vals[first + i].type_id, t) || types[t].class == C_REF && !types[t].fixed && alike(open_vals[first + i].type_id, types[t].a) && expands(f) && is_reference(param_node(f, i)) && (memory_params(f) >> i & 1) == 0) {
             let d = argument(open_vals[first + i], t, f, i, node); open_vals[first + i] = d;
         } else if t >= 0 && types[t].base != t && open_vals[first + i].type_id != t && alike(open_vals[first + i].type_id, t) { open_vals[first + i].type_id = t; }
@@ -418,12 +419,14 @@ recursive fn call_made(x: i32, first: i64, node: i64, into: Val) -> Val {
 }
 // Arguments that may only be read, for parameters that don't say so. Whether
 // the function writes through them is known when it is made.
-struct Asked { instance: i32, leaf: i32, at: i32, line: i32 }
+struct Asked { instance: i32, leaf: i32, at: i32, line: i32, given: i64 = 0 }
+var read_args: i64 = 0;            // leaves of the arguments of that call that lead to what can only be read
 fn ask_writes(x: i32, first: i64, node: i64) {
-    var k = 0;
+    var k = 0; read_args = 0;
     for i in 0..fns[instances[x].f].param_count {
         let t = type_lists[instances[x].params + 1 + i]; let c = types[t].class;
-        if (c == C_REF || c == C_SLICE) && !types[t].fixed && read_only(open_vals[first + i]) && !dead { lock(); asks.push(Asked { x, k as i32, nodes[node].at, nodes[node].line }); unlock(); }
+        if (c == C_REF || c == C_SLICE) && k < 60 && reaches(open_vals[first + i]) == 1 { read_args |= 1 << k; }
+        if (c == C_REF || c == C_SLICE) && !types[t].fixed && (reaches(open_vals[first + i]) == 1 || deep(open_vals[first + i].type_id) && !deep(t)) && !dead { lock(); asks.push(Asked { x, k as i32, nodes[node].at, nodes[node].line }); unlock(); }
         k += if by_leaves(t) { leaf_count(t) } else { 1 };
     }
 }
@@ -438,13 +441,16 @@ recursive fn writes_through(x: i32, k: i32) -> bool {
     return false;
 }
 // The text of a function with a result ends, which is right if its last call never comes back.
+// The bytes of a reference mean nothing elsewhere.
+fn no_references(t: i32, node: i64) { if t >= 0 && (keeps_refs(t) || in_pool(t)) { node_error(node, "elements with references can't be bytes"); } }
+recursive fn in_pool(t: i32) -> bool { let c = types[t]; if is_link(t) { return c.def >= 0; } if !c.links { return false; } if c.class != C_STRUCT { return c.a >= 0 && in_pool(c.a); } for f in c.fields..c.fields + c.field_count { if in_pool(fields[f].type_id) { return true; } } return false; }
 fn no_result(f: i64) {
     if dead || needed >= 0 { return; } var last = ops.len - 1; while last > 0 && !is_effect(ops[last].code) { last--; }
     if ops[last].code != O_CALL || ops[last].imm < 0 || fns[instances[ops[last].imm].f].results >= 0 { node_error(bodies[f].node, "the end of this function gives no result"); return; }
     lock(); asks.push(Asked { ops[last].imm as i32, -1, nodes[bodies[f].node].at, nodes[bodies[f].node].line }); unlock();
 }
 recursive fn never_ends(x: i32, depth: i64) -> bool { return traced[x].never == 1 || traced[x].never > 1 && depth < 30 && never_ends(traced[x].never - 2, depth + 1); }
-fn answer_asks() { for a in asks { seen_asks.clear(); if a.leaf < 0 { if !never_ends(a.instance, 0) { error_at(a.at, a.line, "the end of this function gives no result"); } continue; } if writes_through(a.instance, a.leaf) { error_at(a.at, a.line, "this can only be read, but the function writes to it"); } } }
+fn answer_asks() { for a in asks { seen_asks.clear(); if a.leaf < -1 { if gives_const(a.instance, -2 - a.leaf, a.given, 0) { error_at(a.at, a.line, "this can only be read: the function that gave it says so"); } continue; } if a.leaf < 0 { if !never_ends(a.instance, 0) { error_at(a.at, a.line, "the end of this function gives no result"); } continue; } if writes_through(a.instance, a.leaf) { error_at(a.at, a.line, "this can only be read, but the function writes to it"); } } }
 recursive fn call_function(x: i32, first: i64, node: i64, into: Val) -> Val {
     let f: i64 = instances[x].f; let params = instances[x].params;
     if (fns[f].flags & FN_EXTERN) == 0 { request(x); note_reach(-1 - x); }
@@ -464,7 +470,7 @@ recursive fn call_function(x: i32, first: i64, node: i64, into: Val) -> Val {
         if types[t].flat { made += leaf_count(t); if result_count > 1 { multi.push(Val {}); } }
         else {
             let reuse = result_count == 1 && into.kind == V_MEMORY && alike(into.type_id, t); let place = if reuse { into } else { room_for(t) };
-            work.push(address_of(place)); given_from.push(whence(place)); multi.push(place);
+            work.push(address_of(place)); given_from.push(whence(place)); multi.push(place); if !reuse { note_unnamed(place); }
         }
     }
     let arguments = op_args.len; op_args.append(work[from..]); let total = work.len - from; work.resize(from);
@@ -476,10 +482,14 @@ recursive fn call_function(x: i32, first: i64, node: i64, into: Val) -> Val {
     var at = 0;
     if result_count == 1 {
         let t = type_lists[results + 1]; if !types[t].flat { return multi[out]; }
-        return results_from(id, t, at, made, noted_call);
+        return as_given(results_from(id, t, at, made, noted_call), x, 0);
     }
-    for i in 0..result_count { let t = type_lists[results + 1 + i]; if types[t].flat { multi[out + i] = results_from(id, t, at, made, noted_call); at += leaf_count(t); } }
+    for i in 0..result_count { let t = type_lists[results + 1 + i]; if types[t].flat { multi[out + i] = as_given(results_from(id, t, at, made, noted_call), x, i as i32); at += leaf_count(t); } }
     return Val { kind: V_MANY, a: out as i32, offset: result_count };
+}
+fn as_given(v: Val, x: i32, k: i32) -> Val {
+    let t: const Type& = types[v.type_id]; if t.fixed || t.class != C_REF && t.class != C_SLICE || (fns[instances[x].f].flags & FN_EXTERN) != 0 || from_calls.len > 120 || dead { return v; }
+    var r = v; r.fixed = BY_RESULT + from_calls.len as u8; from_calls.push(FromCall { x, k, read_args }); return r;
 }
 // The type of the only leaf among the results.
 fn result_type(results: i32) -> i32 { for i in 0..type_lists[results] { let t = type_lists[results + 1 + i]; if types[t].flat && leaf_count(t) > 0 { return leaf_type(t, 0); } } return TY_VOID; }
@@ -546,7 +556,7 @@ recursive fn run_body(f: i64, into: Val, node: i64) -> Val {
     let v = block_expr(bodies[f].node, if has_tail { single_result } else if many { -1 } else { TY_VOID }, if has_tail { target } else { Val {} });
     if many && !dead && v.kind == V_MANY { deliver(me, on_top(v), node, true); }
     if has_tail && !dead && target.kind == V_NONE && v.kind != V_NONE { deliver(me, if single_result >= 0 { convert(v, single_result, node) } else { settle(v) }, node, true); }
-    if !dead && !has_tail && !frames[me].ended && single_result >= 0 { no_result(f); }
+    if !dead && (!has_tail || target.kind == V_NONE && v.kind == V_NONE) && !frames[me].ended && single_result >= 0 { no_result(f); }
     close_label(frames[me].out); note_drop(first, frame_top);
     if target.kind != V_NONE { return target; }
     if frames[me].value.kind == V_NONE { return Val { type_id: TY_VOID }; }
@@ -629,12 +639,12 @@ recursive fn push(start: Val, value: i64, node: i64) -> Val {
     if value < 0 { return wrong(node, "push needs a value"); }
     let flat = types[t.a].flat; stored(value, t.a);
     // What is called for a part of the value can push to this array too.
-    let apart = !flat && !types[t.a].owner && !types[t.a].links && calls(value);
+    let busy = !flat && calls(value); let apart = busy && !types[t.a].owner && !types[t.a].links;
     let v = if flat { let one = convert(expr(value, t.a), t.a, node); if nodes[value].kind != N_STRING { keeps_const(t.a, one, node); } one } else if apart { let place = room_for(t.a); construct(place, value, true); place } else { Val {} };
     let w = view_of(array, node);
     check(binary(L_LTU, w.len, capacity_of(array)), line_of(node), WHY_FULL);
     let e = element(w, w.len);
-    if flat || apart { fill(e, v, node, true); } else { construct(e, value, true); }
+    if flat || apart { fill(e, v, node, true); } else { construct(e, value, true); if busy && !dead { check(binary(L_EQ, view_of(array, node).len, w.len), line_of(node), WHY_GREW); } }
     set_length(array, add64(if flat { w.len } else { view_of(array, node).len }, 1));
     return e;
 }
@@ -650,7 +660,7 @@ recursive fn allocate(start: Val, value: i64, name: i32, node: i64) -> Val {
 struct Free { place: Val, at: i32, length: i32 }
 fn free_place(array: Val, node: i64) -> Free {
     let w = view_of(array, node); let at = open_vals.len; open_vals.push(side_of(array, grow_of(TY_I64), node)); open_vals.push(value_of(TY_I64, w.len)); let i = call_named(intern("rt::next_slot") as i32, at, node).a; open_vals.resize(at);
-    check(binary(L_LTU, i, capacity_of(array)), line_of(node), WHY_FULL); return Free { element(w, i), i, w.len };
+    check(lnot(binary(L_LTU, w.len, i)), line_of(node), WHY_FREED); check(binary(L_LTU, i, capacity_of(array)), line_of(node), WHY_FULL); return Free { element(w, i), i, w.len };
 }
 fn allocated(array: Val, e: Free, name: i32, node: i64) -> Val {
     let now = view_of(array, node).len; set_length(array, choose(binary(L_EQ, e.at, e.length), add64(e.length, 1), now));
@@ -697,7 +707,7 @@ recursive fn append(array: Val, start: Val, node: i64) {
             store(address, at, if size == 8 { TY_I64 } else if size == 4 { TY_I32 } else if size == 2 { TY_U16 } else { TY_U8 }, ALIAS_ELEMENT + TY_U8, if size == 8 { const64(bits) } else { const32(bits) });
             at += size;
         }
-    } else { copy_bytes(address_of(to), s.base, bytes_of_count(s.len, t.a)); note_copy(items(w), items(s), t.a); }
+    } else { can_move(t.a, node); copy_bytes(address_of(to), s.base, bytes_of_count(s.len, t.a)); note_copy(items(w), items(s), t.a); }
     set_length(array, binary(L_ADD, w.len, s.len));
 }
 recursive fn builtin(name: i32, first: i64, node: i64, written: i64, want: i32, into: Val) -> Val {
@@ -719,7 +729,7 @@ recursive fn builtin(name: i32, first: i64, node: i64, written: i64, want: i32, 
     if name == W_DEFAULT && written >= 0 { return default_value(type_of(written), node); }
     if name == W_FROM_BYTES && written >= 0 {
         // A new array with these bytes.
-        let t = type_of(written); open_vals[first] = convert(open_vals[first], slice_of(TY_U8), node); let s = view_of(open_vals[first], node); let out = room_for(t);
+        let t = type_of(written); if !is_array(t) { return wrong(node, "only an array can be made from bytes"); } no_references(types[t].a, node); open_vals[first] = convert(open_vals[first], slice_of(TY_U8), node); let s = view_of(open_vals[first], node); let out = room_for(t);
         let start = leaf(call_named(R_IMAGE, first, node), 0); let size = const64(types[types[t].a].size); let count = binary(L_SUB, s.len, start);
         let ok = binary(I_AND, lnot(binary(L_LTS, start, const64(0))), unary(L_EQZ, arithmetic(T_MOD, TY_I64, count, size, node)));
         let used = choose(ok, count, const64(0)); copy_bytes(view_of(out, node).base, binary(L_ADD, s.base, start), used); set_length(out, binary(L_DIVS, used, size));
@@ -735,9 +745,10 @@ recursive fn builtin(name: i32, first: i64, node: i64, written: i64, want: i32, 
     if array.type_id == TY_EMPTY && name == W_APPEND && count > 1 { let more = deref(open_vals[first + 1], node); if is_array(more.type_id) { array.type_id = found_type(array, types[more.type_id].a); } }
     let t = types[array.type_id];
     if name == W_COPY && !is_array(array.type_id) { return if types[array.type_id].flat { settle(array) } else { copy_of(array, node) }; }
-    if name == W_BYTES_OF { all.bytes_viewed = true; let w = view_of(array, node); return pair(slice_of(TY_U8, w.fixed == 1), w.base, bytes_of_count(w.len, w.element), items(w)); }
+    if name == W_BYTES_OF { no_references(t.a, node); all.bytes_viewed = true; let w = view_of(array, node); return pair(slice_of(TY_U8, w.fixed == 1), w.base, bytes_of_count(w.len, w.element), items(w)); }
     if !is_array(array.type_id) { node_error(node, "this needs an array:", name); return number(0); }
     if name == W_TO_BYTES {
+        no_references(t.a, node);
         let w = view_of(array, node); let t = grow_of(TY_U8); let out = if count > 1 { deref(open_vals[first + 1], node) } else if into.kind == V_MEMORY && into.type_id == t { into } else { room_for(t) };
         let from = open_vals.len; open_vals.push(out); open_vals.push(pair(slice_of(TY_U8), w.base, bytes_of_count(w.len, w.element)));
         call_named(intern("rt::write_image") as i32, from, node); open_vals.resize(from); return if count > 1 { nothing } else { out };
@@ -762,6 +773,11 @@ recursive fn builtin(name: i32, first: i64, node: i64, written: i64, want: i32, 
     if name == W_INDEX_OF {
         let item = open_vals[first + 1]; let at = if item.kind == V_MEMORY && types[item.type_id].class != C_REF { address_of(item) } else { leaf(item, 0) }; let offset = binary(L_SUB, at, w.base); let size = const64(types[t.a].size);
         if count > 2 { require(binary(I_AND, binary(L_LTU, offset, bytes_of_count(w.len, t.a)), unary(L_EQZ, arithmetic(T_MOD, TY_U64, offset, size, node))), first + 2, WHY_BOUNDS, node); }
+        else if !dead {
+            // Nothing to look at if it is known to come from there.
+            let from = if item.kind == V_MEMORY && types[item.type_id].class != C_REF { item.from } else { leaf_from(item, 0) }; let f = trace[from];
+            if !(w.from > 0 && from > 0 && (w.how == 0 && from == w.from || w.how > 0 && f.kind == w.how && f.a == w.from && f.d as i64 == w.beyond)) { check(binary(L_LTU, offset, bytes_of_count(w.len, t.a)), line_of(node), WHY_ELEMENT); }
+        }
         return value_of(TY_I64, binary(L_DIVS, offset, size));
     }
     if name == W_CHECK_LENGTH { let k = leaf(deref(open_vals[first + 1], node), 0); let n = convert_number(k, deref(open_vals[first + 1], node).type_id, TY_I64); require(lnot(binary(L_LTU, capacity_of(array), n)), first + 2, WHY_LENGTH, node); return value_of(TY_I64, n); }
@@ -773,7 +789,7 @@ recursive fn builtin(name: i32, first: i64, node: i64, written: i64, want: i32, 
     }
     if name == W_MOVE_FROM {
         let s = view_of(deref(open_vals[first + 1], node), node); if !alike(s.element, t.a) { mismatch(node, s.element, t.a); }
-        check(binary(L_EQ, w.len, s.len), line_of(node), WHY_SLICE); copy_bytes(w.base, s.base, bytes_of_count(w.len, t.a)); note_copy(items(w), items(s), t.a); return nothing;
+        check(binary(L_EQ, w.len, s.len), line_of(node), WHY_SLICE); can_move(t.a, node); copy_bytes(w.base, s.base, bytes_of_count(w.len, t.a)); note_copy(items(w), items(s), t.a); return nothing;
     }
     if name == W_COPY { let to = if t.class == C_GROW { array.type_id } else { grow_of(t.a) }; let r = if into.kind == V_MEMORY && into.type_id == to { into } else { room_for(to) }; fill(r, array, node, true); return r; }
     node_error(node, "not supported:", name); return number(0);
@@ -782,14 +798,15 @@ recursive fn builtin(name: i32, first: i64, node: i64, written: i64, want: i32, 
 // part of memory behind its own: `Runs` of the prelude, or a list of numbers in
 // the place of the leaves.
 let SIDE_ARRAY: i64 = 24;
-let SIDE_START: i64 = 64;
-fn open_pool(array: Val) {
-    let side = binary(L_ADD, read(array.a, array.offset, TY_POINTER, ALIAS_FIXED), far(strides_of(types[array.type_id].a), 1));
-    for i in 0..5 { store(side, i * 8, TY_I64, ALIAS_ANY, const64(0)); }
+let SIDE_START: i64 = 64;          // for each of the two kinds another one, so that the address tells them apart
+fn open_pool(array: Val, kind: u8) { open_side(array, kind, strides_of(types[array.type_id].a)); }
+fn open_side(array: Val, kind: u8, strides: i64) {
+    let side = binary(L_ADD, read(array.a, array.offset, TY_POINTER, ALIAS_FIXED), far(strides, 1));
+    for i in 0..5 { store(side, i * 8, TY_I64, ALIAS_ANY, if i * 8 == SIDE_ARRAY { add64(side, SIDE_START * kind) } else { const64(0) }); }
 }
 fn side_of(array: Val, t: i32, node: i64) -> Val {
-    let side = binary(L_ADD, view_of(array, node).base, far(strides_of(types[array.type_id].a), 1)); let start = add64(side, SIDE_START);
-    let past = open_label(O_BLOCK); jump_if(past, binary(L_EQ, load(side, SIDE_ARRAY, TY_I64, ALIAS_ANY), start), true); store(side, SIDE_ARRAY, TY_I64, ALIAS_ANY, start); close_label(past); forget_memory();
+    let side = binary(L_ADD, view_of(array, node).base, far(strides_of(types[array.type_id].a), 1)); let start = add64(side, if types[t].class == C_GROW { SIDE_START } else { SIDE_START * 2 });
+    check(binary(L_EQ, load(side, SIDE_ARRAY, TY_I64, ALIAS_ANY), start), line_of(node), if types[t].class == C_GROW { WHY_SLOTS } else { WHY_RUNS });
     return memory(t, side, if types[t].class == C_GROW { SIDE_ARRAY } else { 0 }, ALIAS_REFERENCE);
 }
 recursive fn run_call(name: const u8[:], array: Val, a: i32, b: i32, c: i32, d: i32, node: i64) -> i32 {
@@ -800,7 +817,7 @@ recursive fn run_call(name: const u8[:], array: Val, a: i32, b: i32, c: i32, d: 
 recursive fn pool_call(name: i32, array: Val, first: i64, node: i64) -> Val {
     let count = open_vals.len - first; let w = view_of(array, node); let t = types[array.type_id]; let most = capacity_of(array);
     if name == W_FREE {
-        let given = deref(open_vals[first + 1], node); let i = value_of(TY_I64, convert_number(leaf(given, 0), given.type_id, TY_I64)); check(binary(L_LTU, i.a, w.len), line_of(node), WHY_BOUNDS);
+        let given = deref(open_vals[first + 1], node); if !is_integer(given.type_id) { mismatch(node, given.type_id, TY_I64); } let i = value_of(TY_I64, convert_number(leaf(given, 0), given.type_id, TY_I64)); check(binary(L_LTU, i.a, w.len), line_of(node), WHY_BOUNDS);
         push_value(side_of(array, grow_of(TY_I64), node), i, node); return Val { type_id: TY_VOID };
     }
     if name <= W_ALLOC_REF {
@@ -819,7 +836,7 @@ recursive fn pool_call(name: i32, array: Val, first: i64, node: i64) -> Val {
     let end = binary(L_ADD, to, n); check(lnot(binary(L_LTU, most, end)), line_of(node), WHY_FULL); let now = view_of(array, node);
     set_length(array, choose(binary(L_LTS, now.len, end), end, now.len)); let r = pair(slice_of(t.a), address_of(element(w, to)), n, items(w));
     let past = open_label(O_BLOCK); jump_if(past, binary(L_LTS, old.len, n), false);
-    if name != W_ALLOC_SLICE { copy_bytes(address_of(element(w, to)), old.base, bytes_of_count(old.len, t.a)); }
+    if name != W_ALLOC_SLICE { can_move(t.a, node); copy_bytes(address_of(element(w, to)), old.base, bytes_of_count(old.len, t.a)); }
     fill_with(w, binary(L_ADD, to, old.len), end, v, node, each); close_label(past); return r;
 }
 recursive fn write_text(out: Val, s: const u8[:], node: i64) {
@@ -984,7 +1001,7 @@ fn high_product(a: i32, b: i32) -> Val {
 
 // ---- a function of the module -------------------------------------------------------------------
 
-fn begin() { returned = false; last_local = 0; ir_start(); lengths.clear(); note_function(maker); scopes.clear(); scope = -1; written_blocks.clear(); spills.clear(); lent.clear(); makings.clear(); envs.clear(); env_ids.clear(); exit_rooms.clear(); maker_env = -1; running.clear(); joins.clear(); accessors = 0; place_node = -1; parts.clear(); multi.clear(); open_vals.clear(); frames.clear(); loops.clear(); defers.clear(); work.clear(); frame_top = 0; frame_max = 0; stack_top = 0; stack_max = 0; floors.clear(); frame = -1; }
+fn begin() { returned = false; from_calls.clear(); unnamed.clear(); last_local = 0; ir_start(); lengths.clear(); note_function(maker); scopes.clear(); scope = -1; written_blocks.clear(); spills.clear(); lent.clear(); makings.clear(); envs.clear(); env_ids.clear(); exit_rooms.clear(); maker_env = -1; running.clear(); joins.clear(); accessors = 0; place_node = -1; parts.clear(); multi.clear(); open_vals.clear(); frames.clear(); loops.clear(); defers.clear(); work.clear(); frame_top = 0; frame_max = 0; stack_top = 0; stack_max = 0; floors.clear(); frame = -1; }
 // The trace of a function that is made again is the last one, so it starts there.
 fn note_function(x: i64) {
     if traced[x].end == trace_len { trace_len = traced[x].first; }
@@ -1034,6 +1051,7 @@ fn lower_function(x: i32) {
     if dead && !returned { traced[x].never = 1; }
     if !dead {
         if many && v.kind == V_MANY { deliver(0, on_top(v), bodies[f].node, false); }
+        else if has_tail && target.kind == V_NONE && v.kind == V_NONE { no_result(f); finish_unreachable(); }
         else if has_tail { deliver(0, if target.kind != V_NONE { Val {} } else { convert(v, one, bodies[f].node) }, bodies[f].node, false); }
         else if results < 0 { var last = ops.len - 1; while last > 0 && !is_effect(ops[last].code) { last--; } if !returned && ops[last].code == O_CALL && ops[last].imm >= 0 { traced[x].never = 2 + ops[last].imm as i32; } finish(frames[0], Val {}, bodies[f].node); }
         else { no_result(f); finish_unreachable(); }
@@ -1078,7 +1096,7 @@ fn lower_start(entry: i32) {
     for c in outer_checks { here = c.space; const_check(c.node); } here = -1;
     // In the order they were declared.
     loop {
-        var next = -1; for g in started { if !globals[g].root && (globals[g].value >= 0 || !types[globals[g].resolved].plain_default) && (next < 0 || before(g, next)) { next = g; } }
+        var next = -1; for g in started { if !globals[g].root && (globals[g].value >= 0 || globals[g].pool > 0 || !types[globals[g].resolved].plain_default) && (next < 0 || before(g, next)) { next = g; } }
         if next < 0 { break; }
         start_global(next); if dead { break; }
     }

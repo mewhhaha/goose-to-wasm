@@ -214,7 +214,7 @@ recursive fn check_exits(first_id: i64, node: i64) {
         else { deliver(at, if count == 1 { open_vals[from] } else { Val {} }, node, false); }
         open_vals.resize(from); close_label(next);
     } }
-    if !dead { run_defers(0); return_nothing(); } close_label(past);
+    if !dead { if fns[frames[0].f].name == W_MAIN { check(const32(0), line_of(node), WHY_LEFT); } else { run_defers(0); } return_nothing(); } close_label(past);
 }
 // The place gets this number, or a new one.
 fn share(i: i64, number: i32) {

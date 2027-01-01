@@ -19,6 +19,10 @@ int32_t wt_memory_share(void *at, int64_t count, int64_t size) { (void)at; (void
 #include <sys/mman.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#ifdef __linux__
+#include <signal.h>
+#include <sys/prctl.h>
+#endif
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
 #endif
@@ -28,7 +32,20 @@ int32_t wt_memory_share(void *at, int64_t count, int64_t size) { (void)at; (void
 #ifndef MAP_NORESERVE
 #define MAP_NORESERVE 0
 #endif
-int64_t wt_fork(void) { fflush(NULL); return fork(); }
+/* A copy must not go on when the process that it works for is gone. */
+static pid_t starter = 0;
+static void with_starter(void) { if (starter != 0 && getppid() != starter) _exit(1); }
+int64_t wt_fork(void) {
+    fflush(NULL); pid_t self = getpid(), child = fork();
+    if (child == 0) {
+        starter = self;
+#ifdef __linux__
+        prctl(PR_SET_PDEATHSIG, SIGKILL);
+#endif
+        with_starter();
+    }
+    return child;
+}
 int64_t wt_fork_wait(int64_t child) {
     int status; if (waitpid((pid_t)child, &status, 0) < 0) return -1;
     return WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
@@ -36,6 +53,7 @@ int64_t wt_fork_wait(int64_t child) {
 /* A child that has ended, without taking note of it; 0 if there is none in time. */
 int64_t wt_fork_poll(int64_t milliseconds) {
     for (;;) {
+        with_starter();
         siginfo_t info; info.si_pid = 0;
         if (waitid(P_ALL, 0, &info, WEXITED | WNOWAIT | WNOHANG) < 0) return -1;
         if (info.si_pid != 0) return info.si_pid;

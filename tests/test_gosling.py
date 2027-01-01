@@ -74,6 +74,25 @@ class Gosling(unittest.TestCase):
         self.assertEqual((gosling.returncode, gosling.stderr), (classic.returncode, classic.stderr))
         self.assertEqual(classic.returncode, 1)
 
+    def test_wrong_programs_are_refused(self):
+        wrong = {
+            "more elements than the array has room for": "fn main() { var a: u8[..2] = [1, 2, 3]; print(a.len); }",
+            "a different number of results": "fn two() -> i64, i64 { return 1, 2; }\nfn main() { var a = 0; var b = 0; var c = 0; a, b, c = two(); }",
+            "the end of this function gives no result": "var g = 3;\nfn f(n: i64) -> i64 { if n > 0 { return 1; } }\nfn main() { g -= 5; print(f(g)); }",
+            "a default can't use a parameter": "let a = 5;\nfn f(a: i64, b: i64 = a) -> i64 { a + b }\nfn main() { print(f(1)); }",
+            "earlier patterns take this already": "fn f(x: i64) { print(match x { 0..5 => 1, 2..4 => 2, _ => 0 }); }\nfn main() { for i in 9 { f(i); } }",
+            "a pattern needs a constant": "var W = 1;\nfn main() { for i in 9 { print(match i { W => 1, _ => 0 }); } }",
+            "this is not in the array": "fn main() { let a = [1, 2, 3]; print(a[3]); }",
+            "elements with references can't be bytes": "struct S { r: i64& }\nfn main() { var n = 1; let s = [S { n }]; print(s.bytes_of().len); }",
+            "a reference is used after its array got shorter": "fn main() { var a: i64[>..<] = [1]; let r: i64& = a[0]; a.clear(); print(r); }",
+            "a distance can only lead into": "struct N { next: N&<u32>? }\nfn main() { var a: N[>..] = [N { null }]; var b: N[>..] = [N { null }]; a[0].next .= b[0]; }",
+        }
+        for message, source in wrong.items():
+            with self.subTest(message=message):
+                result = self.goosew(source, "--compiler", "gosling-only")
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(message, result.stderr)
+
     def test_debug_stops_at_numbers_that_do_not_fit(self):
         source = "fn add(x: i32) -> i32 { return x + 1; }\nfn main() { var x: i32 = 2147483647; for i in 1 { x = add(x); } print(x); }\n"
         self.assertEqual(self.maker(source, "--compiler", "gosling"), "gosling")

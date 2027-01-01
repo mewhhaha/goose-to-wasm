@@ -11,7 +11,7 @@ var last_local: i32 = 0;        // the last place in the frame that did not end
 var noted: i32 = 0;             // where in the text the compiler is
 var barrier: i32 = 0;           // the last entry that can change what an earlier one means
 var telling: i32 = 0;           // the last one that matters where the ways of a block meet
-struct Traced { first: i32 = 0, end: i32 = 0, writes: i64 = 0, never: i32 = 0 }   // of each instance
+struct Traced { first: i32 = 0, end: i32 = 0, writes: i64 = 0, never: i32 = 0, gives: i32 = 0, relay: i32 = 0, passes: i64[4] = [0; 4] }   // of each instance
 // Places of a function that closures made in it use too. Each call gets what its
 // closures do with them, in the functions that have such a place.
 struct SharedPlace { entry: i32, next: i32 }
@@ -43,6 +43,7 @@ let X_BLOCK: u8 = 17;      // a: label
 let X_LOOP: u8 = 18;
 let X_JUMP: u8 = 19;       // and what follows runs too if b
 let X_END: u8 = 20;        // b: nothing comes here from above
+let X_LINK: u8 = 23;       // a distance to b is kept in a: both are in the same array or struct
 let X_DROP: u8 = 22;       // the local places since entry a, from b backwards, end if they are
                            // at d or after that in the frame
 

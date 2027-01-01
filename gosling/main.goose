@@ -101,7 +101,7 @@ fn main() {
         else if given[i] == "--max-pages" {
             i++; limit_memory(number(given[i]));
         } else if given[i] == "--stack-reserve" {
-            i++; STACK_STRIDE = number(given[i]) + 65535 & -65536;
+            i++; STACK_STRIDE = number(given[i]) + 65535 & -65536; stride_given = true;
         } else { source = given[i]; }
         i++;
     }
@@ -148,7 +148,7 @@ fn main() {
     }
     check_start(); if asks.len > 0 || errors > 0 { answer_asks(); if errors > 0 { stop_here(); } }
     let made_all = clock_ns(); arrange_all(); order_checks(); let ordered = clock_ns(); let again = divide(); check_all(); if errors > 0 { stop_here(); } unite(again); let checked = clock_ns();
-    if only_checks { return; } if fitted { fit_stacks(); }
+    if only_checks { return; } if max_pages > 0 { fit_stacks(); } if all.near && !stride_given { STACK_STRIDE = min(STACK_STRIDE, NEAR_STRIDE); }
     link(); let linked = clock_ns();
     if !write_file(target, out) { write_stderr("cannot write the module\n"); exit(2); }
     if numbers.len > 0 && !write_numbers(numbers, begun, declared, compiled, checked - made_all) || manifest.len > 0 && !write_sources(manifest) { write_stderr("cannot write the numbers\n"); exit(2); }
