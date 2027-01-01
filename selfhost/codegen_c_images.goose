@@ -205,17 +205,26 @@ fn ci_emit_type(p: Program&, out: u8[>..]&, id: i64, static_views: bool = false)
             else { out.append("int64_t value=gs_zig_read(image);g_copy_bytes(g_address(dest),&value,8);return image+gs_uleb_size(image);\n"); }
         } else if t.kind == TY_ARRAY || t.kind == TY_SLICE {
             ci_array_header(p, out, id, operation);
+            // Elements whose image is their own bytes move in one copy. A
+            // checked call for each element costs several times as much.
+            var flat: i64 = 0; if ci_direct(p, t.element, static_views) { flat = cc_frame_size(p, t.element); }
+            var filled: const u8[:] = "slots"; if t.kind == TY_ARRAY && t.array_kind == A_LIMITED { filled = "count"; }
             if operation == 0 {
                 if t.kind == TY_ARRAY && t.array_kind == A_LIMITED { out.format("return g_image_add(size,g_image_product(slots,", p.types[t.element].size, "));\n"); }
+                else if flat > 0 { out.format("return g_image_add(size,g_image_product(slots,", flat, "));\n"); }
                 else { out.format("for(int64_t i=0;i<slots;i++)size=g_image_add(size,g_image_size_", t.element, "("); ci_element(p, out, id, "source"); out.append("));return size;\n"); }
             } else if operation == 1 {
                 if t.kind == TY_ARRAY && t.array_kind == A_LIMITED { out.format("return image+slots*", p.types[t.element].size, ";\n"); }
                 else if cc_image_type(p, id) { out.format("for(int64_t i=0;i<slots;i++)image=g_physical_skip_", t.element, "(image);return image;\n"); }
+                else if flat > 0 { out.format("return image+slots*", flat, ";\n"); }
                 else { out.format("for(int64_t i=0;i<slots;i++)image=g_image_skip_", t.element, "(image);return image;\n"); }
             }
             else if operation == 2 {
-                out.append("for(int64_t i=0;i<"); if t.kind == TY_ARRAY && t.array_kind == A_LIMITED { out.append("count"); } else { out.append("slots"); }
-                out.format(";i++)image=g_image_write_", t.element, "(image,"); ci_element(p, out, id, "source"); out.append(");\n");
+                if flat > 0 {
+                    out.format("if(", filled, ">0){g_copy_bytes(image,g_image_data(source,"); ci_array_args(p, out, id); out.format("),(size_t)", filled, "*", flat, ");image+=", filled, "*", flat, ";}\n");
+                } else {
+                    out.format("for(int64_t i=0;i<", filled, ";i++)image=g_image_write_", t.element, "(image,"); ci_element(p, out, id, "source"); out.append(");\n");
+                }
                 if t.kind == TY_ARRAY && t.array_kind == A_LIMITED {
                     out.append("if(slots>count){g_copy_bytes(image,g_image_data(source,"); ci_array_args(p, out, id); out.format(")+count*", cc_frame_size(p, t.element), ",(size_t)(slots-count)*", p.types[t.element].size, ");image+=(slots-count)*", p.types[t.element].size, ";}\n");
                 }
@@ -229,8 +238,8 @@ fn ci_emit_type(p: Program&, out: u8[>..]&, id: i64, static_views: bool = false)
                 } else {
                     out.format("uint8_t *data=g_alloc((size_t)g_image_product(slots,", cc_frame_size(p, t.element), "));\n");
                 }
-                out.append("for(int64_t i=0;i<"); if t.kind == TY_ARRAY && t.array_kind == A_LIMITED { out.append("count"); } else { out.append("slots"); }
-                out.format(";i++)image=g_image_unpack_", t.element, "(g_ref(data+i*", cc_frame_size(p, t.element), "),image);\n");
+                if flat > 0 { out.format("if(", filled, ">0){g_copy_bytes(data,image,(size_t)", filled, "*", flat, ");image+=", filled, "*", flat, ";}\n"); }
+                else { out.format("for(int64_t i=0;i<", filled, ";i++)image=g_image_unpack_", t.element, "(g_ref(data+i*", cc_frame_size(p, t.element), "),image);\n"); }
                 if t.kind == TY_ARRAY && t.array_kind == A_LIMITED { out.format("if(slots>count){g_copy_bytes(data+count*", cc_frame_size(p, t.element), ",image,(size_t)(slots-count)*", p.types[t.element].size, ");image+=(slots-count)*", p.types[t.element].size, ";}\n"); }
                 if t.kind == TY_SLICE { out.append("GSlice value={g_ref(data),count};g_copy_bytes(g_address(dest),&value,sizeof value);\n"); }
                 else if t.array_kind != A_FIXED { out.append("g_set_len(dest,"); ci_array_args(p, out, id); out.append(",count);\n"); }

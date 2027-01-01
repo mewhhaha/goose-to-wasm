@@ -43,6 +43,55 @@ fn main() {
 }
 """
 
+# Messages whose elements are plain bytes, padded structs and arrays with a
+# variable part: the first kinds are copied whole.
+MESSAGES = """
+import std;
+struct Point { tag: u8, x: f64, flag: bool }
+struct Bytes { id: i32, data: u8[>..] }
+struct Points { id: i32, data: Point[>..] }
+struct Pairs { id: i32, data: i64[2][>..] }
+struct Limited { id: i32, data: i16[..5], after: u8 }
+struct Names { id: i32, data: Small[>..] }
+struct Small { n: i32[..3] }
+
+fn main() {
+    for size in [0, 1, 7, 300, 4099] {
+        var bytes = Bytes { id: 1, data: [] };
+        var points = Points { id: 2, data: [] };
+        var pairs = Pairs { id: 3, data: [] };
+        var names = Names { id: 4, data: [] };
+        for i in size {
+            bytes.data.push((i * 7 & 255) as! u8);
+            points.data.push(Point { tag: (i & 255) as! u8, x: i * 0.5, flag: i % 3 == 0 });
+            pairs.data.push([i & 127, i * -5]);
+            var n: i32[..3] = []; for k in i % 4 { n.push((i + k) as! i32); }
+            names.data.push(Small { copy(n) });
+        }
+        var limited = Limited { id: 5, data: [], after: 9 };
+        for i in size % 6 { limited.data.push((i - 2) as! i16); }
+        for round in 2 {
+            assert(qput(copy(bytes))); assert(qput(copy(points))); assert(qput(copy(pairs)));
+            assert(qput(copy(names))); assert(qput(copy(limited)));
+        }
+        for round in 2 {
+            let b = qget<Bytes>(); let p = qget<Points>(); let q = qget<Pairs>(); let s = qget<Names>(); let l = qget<Limited>();
+            assert(b.id == 1 && p.id == 2 && q.id == 3 && s.id == 4 && l.id == 5 && l.after == 9);
+            assert(b.data.len == size && p.data.len == size && q.data.len == size && s.data.len == size && l.data.len == size % 6);
+            var sum = 0;
+            for i in size {
+                assert(b.data[i] == (i * 7 & 255));
+                assert(p.data[i].tag == (i & 255) && p.data[i].x == i * 0.5 && p.data[i].flag == (i % 3 == 0));
+                assert(q.data[i][0] == (i & 127) && q.data[i][1] == i * -5);
+                assert(s.data[i].n.len == i % 4); for v in s.data[i].n { sum += v; }
+            }
+            for v in l.data { sum += v; }
+            print(size, " ", sum);
+        }
+    }
+}
+"""
+
 
 class NativeUnits(unittest.TestCase):
     def test_package_sidecar_header_and_scoped_c_flags(self):
@@ -84,6 +133,12 @@ class NativeUnits(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         run = subprocess.run([str(self.work / name)], capture_output=True, text=True, timeout=60)
         return json.loads(stats.read_text()), (run.returncode, run.stdout)
+
+    def test_queued_arrays_keep_every_element(self):
+        source = self.work / "messages.goose"
+        source.write_text(MESSAGES)
+        _, result = self.build(source, "messages", "--jobs", "1")
+        self.assertEqual(result, (0, '0 0\n0 0\n1 -2\n1 -2\n7 34\n7 34\n300 67950\n300 67950\n4099 12601348\n4099 12601348\n'))
 
     def test_units_match_one_translation_unit(self):
         for source in (self.work / "threads.goose", ROOT / "examples/functions.goose", ROOT / "examples/vm.goose",
