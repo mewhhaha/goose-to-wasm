@@ -286,7 +286,7 @@ recursive fn dispatch(list: i32, first: i64, written: i64, node: i64, want: i32,
     let v = deref(open_vals[i], node); let t = types[v.type_id]; let tag = settle(if t.flat { v } else { memory(tag_type(v.type_id), v.a, v.offset, ALIAS_ELEMENT + TY_U8) }); var join = Join { level: level() }; let out = open_label(O_BLOCK);
     let count = open_vals.len - first; let from = given_blocks; let missing = errors; let room = argument_room;
     for k in t.fields..t.fields + t.field_count {
-        if dead || errors != missing { break; } if is_const(leaf(tag, 0)) && const_value(leaf(tag, 0)) != variants[k].tag as i64 { continue; }
+        if dead || errors != missing { break; } if is_const(leaf(tag, 0)) && const_value(leaf(tag, 0)) != variants[k].tag { continue; }
         let next = open_label(O_BLOCK); if k + 1 < t.fields + t.field_count { jump_if(next, binary(I_EQ, leaf(tag, 0), const32(variants[k].tag)), false); }
         let top = open_vals.len; for j in 0..count { open_vals.push(open_vals[first + j]); }
         let one = variant_type(v.type_id, k); open_vals[top + i - first] = if v.kind == V_MEMORY { inside(v, one) } else { Val { kind: V_LEAVES, type_id: one, a: 0 } };
@@ -832,7 +832,7 @@ recursive fn write_bytes(out: Val, v: Val, node: i64) {
 // Text of any value, to an array or to the output.
 // The `format` function that a program has for the type of a value.
 fn find_hook(v: Val, node: i64) -> i32 {
-    let t = types[v.type_id]; var spaces: i32[>..] = [here, -1]; if t.class != C_FIXED && !is_array(v.type_id) && t.def >= 0 { spaces.push(globals[t.def].space as i32); }
+    let t = types[v.type_id]; var spaces: i32[>..] = [here, -1]; if t.class != C_FIXED && !is_array(v.type_id) && t.def >= 0 { spaces.push(globals[t.def].space); }
     let first = open_vals.len; open_vals.push(memory(grow_of(TY_U8), frame_op, 0, ALIAS_ANY)); open_vals.push(v); var found: i32 = -1;
     for s in spaces {
         let name = if s < 0 { W_FORMAT as i32 } else { qualify(s, W_FORMAT) }; var f = names[name].fns;
@@ -1015,7 +1015,7 @@ fn lower_function(x: i32) {
         let t = type_lists[params + 1 + i]; let mutable = p >= 0 && (nodes[p].flags & F_VAR) != 0; let own = if p >= 0 { nodes[p].name } else { W_IT as i32 };
         if by_leaves(t) {
             let start = parts.len; for k in 0..leaf_count(t) { let to = leaves[types[t].leaves + k].to; let op = next + k as i32; parts.push(Part { op, if to < 0 { 0 } else { note_param(op, to) } }); }
-            let bound = instances[x].bound; let kinds = count_list(fns[f].generics); let loose = bound >= 0 && type_lists[bound] > kinds && i < 31 && (type_lists[bound + 1 + kinds] >> (i as i32) & 1) != 0;
+            let bound = instances[x].bound; let kinds = count_list(fns[f].generics); let loose = bound >= 0 && type_lists[bound] > kinds && i < 31 && (type_lists[bound + 1 + kinds] >> (i) & 1) != 0;
             var v = if types[t].class != C_STRUCT && leaf_count(t) == 1 { Val { kind: V_VALUE, type_id: t, a: next, flex: loose, from: parts[start].from } } else { Val { kind: V_LEAVES, type_id: t, a: start as i32 } }; if (types[t].class == C_REF || types[t].class == C_SLICE) && !types[t].fixed && next - first < 60 { v.fixed = BY_PARAM + (next - first) as u8; }
             next += leaf_count(t) as i32; declare(own, v, mutable, p);
         } else {
@@ -1067,7 +1067,7 @@ fn check_start() {
         let e = trace[i]; if e.kind != X_CALL { continue; } seen.push(e.a);
         while at < seen.len { let y = seen[at]; at++; for k in traced[y].first..traced[y].end {
             let f = trace[k]; if f.kind == X_CALL { var had = false; for s in seen { if s == f.a { had = true; } } if !had { seen.push(f.a); } }
-            if f.kind == X_GLOBAL && f.a >= 0 && f.a < begun.len as i32 && begun[f.a] > i as i64 { var s: u8[>..] = []; format(s, "this is called before the global `", name_text(globals[f.a].name), "` has its value"); error_at(e.at, line_at(e.at), s); return; }
+            if f.kind == X_GLOBAL && f.a >= 0 && f.a < begun.len as i32 && begun[f.a] > i { var s: u8[>..] = []; format(s, "this is called before the global `", name_text(globals[f.a].name), "` has its value"); error_at(e.at, line_at(e.at), s); return; }
         } }
     }
 }

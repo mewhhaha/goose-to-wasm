@@ -5,7 +5,7 @@ This release targets Goose `v2026.6`. Native threads copy arrays inside messages
 ## Changes since `v2026.6-36`
 
 - **Messages between threads** ([PR 135](https://github.com/mewhhaha/goose-to-wasm/pull/135)). Writing a message into its queue image, and reading it back, called a checked copy for each element. An array or slice whose elements are their own image now moves in one copy. This concerns C output only.
-- [PR 134](https://github.com/mewhhaha/goose-to-wasm/pull/134) and [136](https://github.com/mewhhaha/goose-to-wasm/pull/136) change an [experiment](../../../../experiments/gosling/README.md) that the release doesn't use.
+- [PR 134](https://github.com/mewhhaha/goose-to-wasm/pull/134) and [136](https://github.com/mewhhaha/goose-to-wasm/pull/136) change an [experiment](../../../../gosling/README.md) that the release doesn't use.
 
 ## Bootstrap
 

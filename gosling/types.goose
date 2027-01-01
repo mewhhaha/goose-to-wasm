@@ -71,7 +71,7 @@ fn types_start() {
     for i in 0..TY_FIRST {
         let first = leaves.len as i32;
         if i != TY_VOID { leaves.push(Leaf { i, 0, ALIAS_ELEMENT + i }); }
-        types.push(Type { class: C_PLAIN, base: i as i32, size: plain_size(i), leaves: first, leaf_count: if i == TY_VOID { 0 } else { 1 } });
+        types.push(Type { class: C_PLAIN, base: i, size: plain_size(i), leaves: first, leaf_count: if i == TY_VOID { 0 } else { 1 } });
     }
 }
 inline fn is_integer(t: i32) -> bool { return t >= TY_VARINT && t <= TY_U64; }

@@ -143,7 +143,7 @@ fn lower_late(x: i32) {
         for w in workers { if w.packer == x { globals_of(w.instance, list); } }
         let out = memory(grow_of(TY_U8), address, 0, ALIAS_REFERENCE); for g in list { write_wire(out, global_place(g), 0); write_side(out, g); }
     } else {
-        ops[address].kind = W32; let id = address; let start = put(O_PARAM, W64, -1, -1, -1, 1); let cursor = new_slot(TY_I64); set_slot(cursor, start);
+        ops[address].kind = W32; let id = address; let given = put(O_PARAM, if small { W32 } else { W64 }, -1, -1, -1, 1); let start = if small { unary(L_EXTENDU, given) } else { given }; let cursor = new_slot(TY_I64); set_slot(cursor, start);
         for w in workers {
             let next = open_label(O_BLOCK); jump_if(next, binary(I_EQ, id, number_op(w.number)), false); let first = open_vals.len; let f: i64 = instances[w.instance].f;
             for k in 0..fns[f].param_count { let place = room_for(type_lists[instances[w.instance].params + 1 + k]); read_wire(place, cursor, 0); open_vals.push(place); }

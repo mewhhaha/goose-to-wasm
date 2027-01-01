@@ -1,13 +1,17 @@
-# gosling: goose-to-wasm from scratch, as an experiment
+# gosling: goose-to-wasm from scratch
 
 Can goose-to-wasm be rebuilt with less code, steadier performance and faster
-compiles? gosling is about 7,400 lines of Goose that compile Goose to Wasm
-(memory64). It compiles all programs in `examples/`, itself, the whole of
+compiles? gosling is about 7,500 lines of Goose that compile Goose to Wasm,
+for memories of 64 and 32 bits. It compiles all programs in `examples/`, itself, the whole of
 `selfhost/`, and all 263 programs of twelve other Goose projects.
 The goosew that it makes compiles its own source to the same bytes as the
 release does. It runs on several cores, and its output is the same for any number.
 
-It is an experiment and is not used by anything.
+It comes with goosew, which doesn't use it by default. `goosew --compiler gosling`
+or `GOOSEW_COMPILER=gosling` turns it on for Wasm and the `aot` targets. Errors,
+`--check`, and programs that gosling can't compile yet go to goosew's own compiler,
+so a program that gosling refuses is at worst compiled as before. `COMPILER_DEFAULT`
+in `selfhost/driver.goose` is the default.
 
 ## How it works
 
@@ -73,35 +77,34 @@ address makes its function start again, instead of a pass that looks ahead.
 
 ## Results
 
-Linux x64, 4 cores, 2027-01-01, against goosew v2026.6-36 and wtime v0.18.59.
-Medians of 5 runs. gosling is built by itself and wtime-aot.
+Linux x64, 4 cores, 2027-01-01, against goosew v2026.6-37 and wtime v0.18.61.
+Medians of 3 runs. Both compilers are native programs made by goosew and Clang,
+goosew with a profile, gosling without.
 
 | Program | goosew, 1 job | goosew, 4 jobs | gosling, 1 job | 2 jobs | 4 jobs |
 |---|---:|---:|---:|---:|---:|
-| goosew (`selfhost/`, 102,000 lines) | 1,012 ms | 425 ms | 945 ms | 537 ms | 387 ms |
-| goose-surf's `ks_engine` | 3,345 ms | 2,483 ms | 1,162 ms | 793 ms | 622 ms |
-| goose-tools | 909 ms | 561 ms | 495 ms | 297 ms | 204 ms |
-| pen's player | 928 ms | 626 ms | 332 ms | 222 ms | 172 ms |
-| scriptw | 856 ms | 426 ms | 567 ms | 389 ms | 281 ms |
-| squid-lang's compiler | not measured | not measured | 3,042 ms | 1,808 ms | 1,179 ms |
+| goosew (`selfhost/`, 102,000 lines) | 826 ms | 341 ms | 527 ms | 328 ms | 221 ms |
+| goose-surf's `ks_engine` | 2,858 ms | 2,169 ms | 674 ms | 468 ms | 370 ms |
+| goose-tools | 729 ms | 468 ms | 269 ms | 170 ms | 120 ms |
+| pen's player | 698 ms | 496 ms | 185 ms | 133 ms | 102 ms |
+| scriptw | 653 ms | 303 ms | 299 ms | 190 ms | 137 ms |
+| squid-lang's compiler | not measured | not measured | 1,606 ms | 966 ms | 648 ms |
 
 | Program | Memory, goosew, 1 and 4 jobs | Memory, gosling | Module, goosew | Module, gosling |
 |---|---:|---:|---:|---:|
-| goosew | 382, 782 MB | 72 MB | 8.54 MB | 6.86 MB |
-| goose-surf's `ks_engine` | 761, 1,312 MB | 77 MB | 7.56 MB | 5.91 MB |
-| goose-tools | 297, 647 MB | 37 MB | 7.88 MB | 3.24 MB |
-| pen's player | 317, 542 MB | 35 MB | 4.39 MB | 2.80 MB |
-| scriptw | 358, 766 MB | 57 MB | 12.01 MB | 5.41 MB |
+| goosew | 382, 733 MB | 74 MB | 8.55 MB | 6.82 MB |
+| goose-surf's `ks_engine` | 761, 1,310 MB | 79 MB | 7.56 MB | 5.87 MB |
+| goose-tools | 298, 676 MB | 39 MB | 7.88 MB | 3.21 MB |
+| pen's player | 317, 531 MB | 37 MB | 4.39 MB | 2.79 MB |
+| scriptw | 359, 771 MB | 58 MB | 12.01 MB | 5.40 MB |
 
 gosling's memory is that of its largest process. Four programs at once each take
 1.7 times as long as one alone on this machine, which limits what four jobs can gain.
 
-The released goosew is built with Clang and a profile, gosling is not. Built the
-same way as gosling, by goosew and wtime-aot, goosew takes 2,133 ms for its own
-source with one job. Built by gosling and wtime-aot it takes 1,771 ms.
+gosling can also be built by itself and wtime-aot. It then takes 945 ms for
+`selfhost/` with one job. goosew built that way takes 2,133 ms.
 
-Of gosling's 945 ms the lifetime checks are about 160, and noting down what they
-need about 40 more. squid-lang's compiler takes longest, because 190 of its
+Lifetime checks are about a fifth of gosling's time. squid-lang's compiler takes longest, because 190 of its
 functions call each other, so that their lifetimes are gone through several times.
 
 - **Projects**: goose-codecs, goose-crypto, goose-formal, goose-https,
@@ -109,8 +112,8 @@ functions call each other, so that their lifetimes are gone through several time
   and wtime were built with gosling and ran their own tests, dd its command line
   tests. The results are those of goosew's builds. goose-formal's own tests need
   the prover Bend, so only its programs were compiled.
-  scriptw was built for 64-bit memory for this, and goose-surf's Wasm for web
-  pages stayed with goosew.
+  scriptw was built for 64-bit memory for this. goose-surf's scene for web pages
+  works with 32-bit memory, without a change to its JavaScript.
 - **Run time**: 12 benchmarks of this repository take 0.93 to 1.27 times as long
   as with goosew, 1.05 on average. The slowest two are the sieve (1.27) and merge
   sort (1.2). The 22 of goose-crypto took 0.92 to 1.24 times as long, 1.05 on
@@ -118,8 +121,11 @@ functions call each other, so that their lifetimes are gone through several time
 - **Steady compile time**: made-up programs of 10,000 to 84,000 lines take 3.7
   to 4.1 µs a line with one job (goosew: 4.4 to 4.8). A single function of 2,000
   to 32,000 lines takes 6.2 to 10.7 µs a line (goosew: 10.7 to 20.5).
-- **Conformance**: of 2,520 programs, 2,064 are right, 248 refused, 160 print
-  something else and 48 fail in another way (`check.py`).
+- **Conformance**: of 2,535 programs, 2,074 are right, 252 refused, 160 print
+  something else and 49 fail in another way (`check.py`).
+- **The contracts of this repository** (`tests/conformance.py`, 32 bits, V8), with
+  goosew behind gosling: 2,053 of 2,330 pass. They hold each program several times.
+  The others are 123 programs that print something else or stop with another message.
 - **Wrong programs**: of 2,777 programs that goosew refuses, `--check` refuses
   1,579. In the largest groups of the other 1,198, most break a rule that goosew
   needs and gosling doesn't, or one of those under "What it does otherwise". The
@@ -158,11 +164,12 @@ On purpose, where goosew's rule would cost a second pass or a copy:
 - Some lifetime checks, and the text and place of most error messages. Not seen is what a function
   with a shortened summary keeps or uses behind its parameters. `T[..]` counts as `T[>..]`, so a few correct programs
   are refused.
-- Only memory64. The room of each growable array is fixed when the program is
-  linked, so a program with little memory and many arrays has little for each.
+- The room of each growable array is fixed when the program is linked, so a
+  program with little memory and many arrays has little for each. A 32-bit memory
+  has its full size from the start.
 - Coroutines, arrays of arrays that own their memory in structs, some forms of
-  constructors that name their parts, `return from` a function inside another
-  one, overflow checks of `--debug`.
+  constructors that name their parts, `return from` a function inside another one.
+- Warnings, and the layouts of goosew with several memories.
 - 97 test programs compile and print something else. The causes:
   - The value of an array is read at another moment than in goosew, when the same
     expression changes it or stops halfway (31).
@@ -181,9 +188,17 @@ On purpose, where goosew's rule would cost a second pass or a copy:
 
 ## Use
 
-    goosew experiments/gosling/main.goose --target aot-x64 --wasm-memory64 --wasm-stack-reserve 1G --wasm-max-pages 67108864 -O2 -o gosling
-    ./gosling --allow-files / --allow-fork -- $PWD/examples/tour.goose --stdlib $PWD/stdlib -o tour.wasm --stats
-    wtime-aot --backend x64 tour.wasm -o tour
-    python3 experiments/gosling/check.py ./gosling
+    python3 scripts/build_gosling.py                  # build/bin/gosling, beside goosew
+    goosew examples/tour.goose --compiler gosling --target aot-x64 --wasm-memory64 -O2 -o tour
+    build/bin/gosling examples/tour.goose --stdlib stdlib -o tour.wasm --stats
+    python3 gosling/check.py build/bin/gosling
+    python3 -m unittest tests.test_gosling
 
-`--jobs N` sets the number of processes (default: one for each core, at most 8). `--check` only looks for errors. `--dump NAME` prints the operations of a function.
+Flags of gosling itself: `--memory32`, `--debug` (stops at numbers that don't fit),
+`--jobs N` (processes; default: one for each core, at most 8; on Windows always one),
+`--check` (only looks for errors), `--names`, `--max-pages N`, `--grow` (memory grows
+as it is needed, for engines that don't reserve it), `--wasm-stats`, `--wasm-deps`,
+`--dump NAME` (the operations of a function). `native.c` is what it needs from the
+system. Built with wtime-aot it needs `--allow-files / --allow-fork --` before them:
+
+    goosew gosling/main.goose --target aot-x64 --wasm-memory64 --wasm-stack-reserve 1G --wasm-max-pages 67108864 -O2 -o gosling-aot

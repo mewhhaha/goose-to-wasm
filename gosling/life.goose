@@ -354,7 +354,7 @@ fn reach_of(t: i32) -> i64 {
 // Whether what the caller gives could make place `l` lie in one of the arrays.
 fn may_meet_cuts(l: i32, root: i32, set: i32) -> bool {
     let a = base_of(l); if root == a || root > 0 && !paths[root].outside { return false; } var p = l;
-    loop { let q = paths[p]; if p == a && q.kind == X_GLOBAL { return false; } if q.kind == X_ELEMENT || p == a { let at = reach_of(q.type_id); for k in 0..words { if (reached[at + k] & all_cuts[set as i64 * words + k]) != 0 { return true; } } } if p == a { return false; } p = q.up; }
+    loop { let q = paths[p]; if p == a && q.kind == X_GLOBAL { return false; } if q.kind == X_ELEMENT || p == a { let at = reach_of(q.type_id); for k in 0..words { if (reached[at + k] & all_cuts[set * words + k]) != 0 { return true; } } } if p == a { return false; } p = q.up; }
     return false;
 }
 // The arrays of the set get shorter that belong to `root`.
@@ -507,7 +507,7 @@ fn go_through(x: i64) {
             }
             leave_for(0);
         }
-        else if e.kind == X_BLOCK || e.kind == X_LOOP { opens.push(Open { label: e.a, mark: changes.len, at: i as i64, ways: ways.len, saved: saved.len, mores: mores.len, began: now }); now++; if e.kind == X_LOOP && values[k] > 0 { start_from(memos[values[k] - 1]); } }
+        else if e.kind == X_BLOCK || e.kind == X_LOOP { opens.push(Open { label: e.a, mark: changes.len, at: i, ways: ways.len, saved: saved.len, mores: mores.len, began: now }); now++; if e.kind == X_LOOP && values[k] > 0 { start_from(memos[values[k] - 1]); } }
         else if e.kind == X_JUMP { var o = opens.len - 1; while o > 0 && opens[o].label != e.a { o--; } if o > 0 { leave_for(o); } }
         else if e.kind == X_END {
             var o = opens.len - 1; while o > 0 && opens[o].label != e.a { o--; } if o == 0 { continue; } opens.resize(o + 1);
@@ -524,7 +524,7 @@ fn go_through(x: i64) {
 }
 recursive fn node_of(p: i32) -> i32 {
     if paths[p].node >= 0 { return paths[p].node; } let q = paths[p]; let up: i32 = if q.up > 0 { node_of(q.up) } else { -1 };
-    let h = ((if up >= 0 { new_nodes[up].hash } else { 7 }) * 0x9E3779B1 + q.kind as i64) * 0x85EBCA77 + (q.key as i64) * 0xC2B2AE3D + q.type_id as i64; new_nodes.push(Node2 { up, q.kind, q.key, q.type_id, h ^ h >> 29 });
+    let h = ((if up >= 0 { new_nodes[up].hash } else { 7 }) * 0x9E3779B1 + q.kind) * 0x85EBCA77 + (q.key as i64) * 0xC2B2AE3D + q.type_id; new_nodes.push(Node2 { up, q.kind, q.key, q.type_id, h ^ h >> 29 });
     paths[p].node = new_nodes.len as i32 - 1; return paths[p].node;
 }
 fn cut_id(c: Shorter) -> i32 { var root: i32 = 0; return find_name(c.path, c.element, root); }
@@ -553,7 +553,7 @@ recursive fn summarize(x: i64) {
     var leaf: i32 = 0; var most: i32 = -1; for o in outs { most = max(most, o.leaf); }
     while leaf <= most { for o in outs { if o.leaf == leaf && (!coarse || is_given(o.path)) { let n = node_of(o.path); new_items.push(Item { I_RESULT, leaf, n, o.gone, o.before }); } } leaf++; }
     if !coarse && new_nodes.len > MOST_NODES { summaries[x].coarse = true; for i in 0..paths.len { paths[i].node = -1; } summarize(x); return; }
-    var hash = 0; for it in new_items { let a = if it.kind == I_RESULT { it.a as i64 } else { new_nodes[it.a].hash }; let b = if (it.kind == I_PAIR || it.kind == I_SAME || it.kind == I_RESULT) && it.b >= 0 { new_nodes[it.b].hash } else { it.b as i64 }; let h = ((a * 31 + b) * 0x9E3779B1 + it.kind as i64) * 0xC2B2AE3D + (if it.c != 0 { 1 } else { 0 }); hash += h ^ h >> 31; } hash = hash * 31 + summaries[x].cuts as i64;
+    var hash = 0; for it in new_items { let a = if it.kind == I_RESULT { it.a as i64 } else { new_nodes[it.a].hash }; let b = if (it.kind == I_PAIR || it.kind == I_SAME || it.kind == I_RESULT) && it.b >= 0 { new_nodes[it.b].hash } else { it.b as i64 }; let h = ((a * 31 + b) * 0x9E3779B1 + it.kind) * 0xC2B2AE3D + (if it.c != 0 { 1 } else { 0 }); hash += h ^ h >> 31; } hash = hash * 31 + summaries[x].cuts;
     lock(); let nodes_at = sum_nodes.len; let first = sum_items.len; sum_nodes.append(new_nodes); sum_items.append(new_items); unlock();
     summaries[x].nodes = Span { nodes_at as i32, new_nodes.len as i32 }; summaries[x].items = Span { first as i32, new_items.len as i32 }; summaries[x].hash = hash;
 }
@@ -573,7 +573,7 @@ fn owner_of(entry: i32, d: i32, offset: i32&) -> i32 {
     var e = entry; offset = d; while trace[e].kind == X_PART { offset += trace[e].d; e = trace[e].a; } let t = trace[e];
     if t.kind == 0 || t.kind == X_GET || t.kind > X_LAST || t.c <= 0 { return NOBODY; } return if many_arrays(t.c) { -1 - t.c } else if t.kind == X_GLOBAL { t.a } else { NOBODY };
 }
-fn head_of(owner: i32) -> i64 { return if owner < 0 { globals.len - 1 - owner } else { owner as i64 }; }
+fn head_of(owner: i32) -> i64 { return if owner < 0 { globals.len - 1 - owner } else { owner }; }
 fn is_held(owner: i32, offset: i32, t: i32) -> bool {
     var h = held_by[head_of(owner)]; while h >= 0 { let one = held_arrays[h]; if one.size == 0 && one.offset == offset && one.element == t || held_types[t] >= 2 && offset >= one.offset && offset < one.offset + one.size { return true; } h = one.next; } return false;
 }

@@ -9,19 +9,21 @@ var with_names: bool = false;
 fn section(id: u8) { out.push(id); unsigned(out, body.len); out.append(body); body.clear(); }
 fn name_bytes(to: u8[>..]&, s: const u8[:]) { unsigned(to, s.len); to.append(s); }
 
+// `p` is an address.
 struct Host { name: const u8[:], params: const u8[:], results: i64 }
 let HOST_COUNT: i64 = 18;
 let HOST: Host[18] = [
-    Host { "write", "\x7e\x7f", 0 }, Host { "print_i64", "\x7e", 0 }, Host { "print_u64", "\x7e", 0 }, Host { "print_f64", "\x7c", 0 },
-    Host { "print_f32", "\x7d", 0 }, Host { "print_bool", "\x7f", 0 }, Host { "newline", "", 0 }, Host { "abort", "\x7e\x7f\x7f", 0 },
-    Host { "exit", "\x7f", 0 }, Host { "format_f64", "\x7e\x7c\x7f", 1 }, Host { "format_f32", "\x7e\x7d\x7f", 1 },
-    Host { "hardware_threads", "\x7e", 1 }, Host { "thread_spawn", "\x7f\x7e\x7f\x7f\x7e", 1 }, Host { "thread_wait", "\x7e\x7f\x7e\x7f", 1 }, Host { "qput", "\x7f\x7e\x7f\x7f", 1 },
-    Host { "qget", "\x7f\x7f\x7e\x7e\x7f", 1 }, Host { "qpoll", "\x7f\x7e\x7f", 1 }, Host { "qlimit", "\x7f\x7e\x7f", 1 },
+    Host { "write", "p\x7f", 0 }, Host { "print_i64", "\x7e", 0 }, Host { "print_u64", "\x7e", 0 }, Host { "print_f64", "\x7c", 0 },
+    Host { "print_f32", "\x7d", 0 }, Host { "print_bool", "\x7f", 0 }, Host { "newline", "", 0 }, Host { "abort", "p\x7f\x7f", 0 },
+    Host { "exit", "\x7f", 0 }, Host { "format_f64", "p\x7c\x7f", 1 }, Host { "format_f32", "p\x7d\x7f", 1 },
+    Host { "hardware_threads", "\x7e", 1 }, Host { "thread_spawn", "\x7fp\x7f\x7f\x7e", 1 }, Host { "thread_wait", "\x7e\x7fp\x7f", 1 }, Host { "qput", "\x7fp\x7f\x7f", 1 },
+    Host { "qget", "\x7f\x7f\x7ep\x7f", 1 }, Host { "qpoll", "\x7fp\x7f", 1 }, Host { "qlimit", "\x7f\x7e\x7f", 1 },
 ];
 struct Exported { name: i32, instance: i32 }
 var exported: Exported[>..] = [];
-let REASONS: const u8[:][12] = ["array index out of bounds", "null reference", "division by zero", "pop from an empty array", "slice bounds out of range", "array is full", "assertion failed", "a reference is too far away", "invalid array length", "the slice is not part of this array", "invalid thread handle", "queue limit must be positive"];
+let REASONS: const u8[:][16] = ["array index out of bounds", "null reference", "division by zero", "pop from an empty array", "slice bounds out of range", "array is full", "assertion failed", "a reference is too far away", "invalid array length", "the slice is not part of this array", "invalid thread handle", "queue limit must be positive", "signed integer overflow", "integer cast out of range", "float-to-integer conversion out of range", "float-to-integer conversion changes the value"];
 
+fn host_signature(h: const Host&) -> i64 { var list: u8[>..] = []; for c in h.params { list.push(if c != 'p' { c } else if small { W32 } else { W64 }); } return signature_of(list, list.len - h.results); }
 fn put_op(b: u8) { body.push(b); }
 fn put_i64(v: i64) { body.push(0x42); signed(body, v); }
 fn put_i32(v: i64) { body.push(0x41); signed(body, v); }
@@ -44,7 +46,7 @@ fn find_order() {
     order.clear(); numbers.clear(); numbers.resize(made.len, -1); numbers[0] = 0; order.push(0); for e in exported { arrange(e.instance); } if worker_entry >= 0 { arrange(worker_entry); }
     var at = 0; while at < order.len { let m = made[order[at]]; at++; for k in m.first_hole..m.last_hole { let h = holes[k]; if h.far < 0 && h.target >= 0 { arrange(h.target); } } }
 }
-fn place_of_worker(w: const Worker&) -> i64 { return (numbers[instances[w.packer].symbol] as i64 << 32) + instances[w.instance].f as i64; }
+fn place_of_worker(w: const Worker&) -> i64 { return (numbers[instances[w.packer].symbol] as i64 << 32) + instances[w.instance].f; }
 fn arrange_all() {
     find_order(); for x in order { for h in holes[made[x].first_hole..made[x].last_hole] { if is_place(h.far) { give_place(h.far); } } }
     var at = 0; while at < placed.len { var i = statics[placed[at]].inner; at++; while i >= 0 { let v = image_read(inners[i].at); if is_place(v) { give_place(v); } i = inners[i].next; } }
@@ -82,7 +84,7 @@ fn fit_stacks() {
 let GROW_PAGES: i64 = 65537;
 fn link() {
     out.append("\0asm\x01\0\0\0"); fill_places();
-    let threads = all.queues; let packet_type = if threads { type_number(signature_of("\x7f\x7e", 1)) } else { 0 }; let packet_at = (STACKS_START + static_stacks * STACK_STRIDE); if threads { static_stacks++; }
+    let threads = all.queues; let packet_type = if threads { type_number(signature_of(if small { "\x7f\x7f" } else { "\x7f\x7e" }, 1)) } else { 0 }; let packet_at = (STACKS_START + static_stacks * STACK_STRIDE); if threads { static_stacks++; }
     // Which host functions are called, and their numbers.
     var used: i32[HOST_COUNT] = [0; HOST_COUNT]; used[7] = 1; if threads { for i in 11..HOST_COUNT { used[i] = 1; } }
     for h in holes { if h.target < 0 && h.target >= H_BASE && h.target < H_BASE + HOST_COUNT { used[h.target - H_BASE] = 1; } }
@@ -91,14 +93,14 @@ fn link() {
     for i in 0..HOST_COUNT { if i == 11 { first_import = count; count += host_imports.len as i32; } if used[i] == 1 { used[i] = count; count++; } else { used[i] = -1; } }
     let stop: i64 = count; let reserve = count + 1; let own = 2 + growing as i64; let first_function = count + own;
     // What messages need, before the memory is written.
-    var reasons: i64[12] = [0; 12]; for r, i in REASONS { let at = strings.len; strings.append(r); let text = text_address(at, r.len); give_place(text); reasons[i] = address_of_place(text); }
-    let stop_type = type_number(signature_of("\x7f", 1)); let reserve_type = type_number(signature_of("\x7e\x7e\x7e", 2)); let start_type = type_number(signature_of("", 0));
-    var host_types: i64[HOST_COUNT] = [0; HOST_COUNT]; for h, i in HOST { if used[i] >= 0 { host_types[i] = type_number(signature_of(h.params, h.params.len - h.results)); } }
+    var reasons: i64[16] = [0; 16]; for r, i in REASONS { let at = strings.len; strings.append(r); let text = text_address(at, r.len); give_place(text); reasons[i] = address_of_place(text); }
+    let stop_type = type_number(signature_of("\x7f", 1)); let reserve_type = type_number(signature_of(if small { "\x7f\x7f\x7f" } else { "\x7e\x7e\x7e" }, 2)); let start_type = type_number(signature_of("", 0));
+    var host_types: i64[HOST_COUNT] = [0; HOST_COUNT]; for h, i in HOST { if used[i] >= 0 { host_types[i] = type_number(host_signature(h)); } }
     // Functions of the host in the order of their declarations.
     var import_place: i64[>..] = []; for h in host_imports { var before = 0; for other in host_imports { if listing(instances[other.instance].f) < listing(instances[h.instance].f) { before++; } } import_place.push(before); }
     var listed: i64[>..] = []; listed.resize(host_imports.len, 0); for place, k in import_place { listed[place] = k; }
-    var import_types: i64[>..] = []; for k in listed { import_types.push(type_number(signature_of_instance(host_imports[k].instance))); }
-    for x in order { type_number(made[x].type_index as i64); }
+    var import_types: i64[>..] = []; for k in listed { import_types.push(type_number(import_signature(host_imports[k].instance))); }
+    for x in order { type_number(made[x].type_index); }
 
     unsigned(body, type_order.len);
     for t in type_order { let s = signatures[t]; body.push(0x60); unsigned(body, s.params); body.append(signature_bytes[s.start..s.start + s.params]); unsigned(body, s.results); body.append(signature_bytes[s.start + s.params..s.start + s.params + s.results]); }
@@ -117,7 +119,7 @@ fn link() {
     if max_pages > 0 && max_pages < 1024 { FRAMES_START = laid.len + STATIC_START + 15 & -16; }
     if laid.len + STATIC_START > FRAMES_START || STACKS_START + static_stacks * STACK_STRIDE > pages << 16 { write_stderr("error: the program doesn't fit into this memory\n"); stop_here(); }
     let first_pages = if growing && !threads { min((STACKS_START + static_stacks * STACK_STRIDE >> 16) + GROW_PAGES, pages) } else { pages };
-    body.push(1); body.push(5); unsigned(body, first_pages); unsigned(body, pages); section(5);
+    body.push(1); body.push(if small { 1 } else { 5 }); unsigned(body, first_pages); unsigned(body, pages); section(5);
     body.push(2); body.push(W64); body.push(1); put_i64(FRAMES_START); put_op(0x0b); body.push(W64); body.push(1); put_i64(STACKS_START + static_stacks * STACK_STRIDE); put_op(0x0b); section(6);
     unsigned(body, 3 + exported.len + (if threads { 2 } else { 0 })); name_bytes(body, "memory"); body.push(2); body.push(0); name_bytes(body, "_start"); body.push(0); unsigned(body, first_function); name_bytes(body, "goose.reserve"); body.push(0); unsigned(body, reserve);
     for e in exported { name_bytes(body, name_text(e.name)); body.push(0); unsigned(body, first_function + numbers[instances[e.instance].symbol]); }
@@ -127,12 +129,12 @@ fn link() {
     // Functions.
     var functions: u8[>..] = []; unsigned(functions, order.len + own + threads as i64);
     body.push(0);
-    for r, i in REASONS { put_op(0x20); put_op(0); put_i32(255); put_op(I_AND); put_i32(i); put_op(I_EQ); put_op(4); put_op(0x40); put_i64(reasons[i]); put_i32(r.len); put_op(0x20); put_op(0); put_i32(8); put_op(I_SHRU); put_op(0x10); unsigned(body, used[7]); put_op(0x0b); }
+    for r, i in REASONS { put_op(0x20); put_op(0); put_i32(255); put_op(I_AND); put_i32(i); put_op(I_EQ); put_op(4); put_op(0x40); if small { put_i32(reasons[i]); } else { put_i64(reasons[i]); } put_i32(r.len); put_op(0x20); put_op(0); put_i32(8); put_op(I_SHRU); put_op(0x10); unsigned(body, used[7]); put_op(0x0b); }
     put_op(0); put_op(0x0b); unsigned(functions, body.len); functions.append(body); body.clear();
     // goose.reserve(array of bytes, count): room for more at its end.
-    body.push(1); body.push(1); body.push(W64); put_op(0x20); put_op(0); put_op(0x29); put_op(0); put_op(8); put_op(0x22); put_op(2); put_op(0x20); put_op(1); put_op(L_ADD); put_i64(STACK_STRIDE); put_op(0x56); put_op(4); put_op(0x40); put_i32(WHY_FULL); put_op(0x10); unsigned(body, stop); put_op(0x0b);
-    put_op(0x20); put_op(0); put_op(0x20); put_op(2); put_op(0x20); put_op(1); put_op(L_ADD); put_op(0x37); put_op(0); put_op(8);
-    put_op(0x20); put_op(0); put_op(0x29); put_op(0); put_op(0); put_op(0x20); put_op(2); put_op(L_ADD); put_op(0x0b); unsigned(functions, body.len); functions.append(body); body.clear();
+    body.push(1); body.push(1); body.push(W64); put_op(0x20); put_op(0); put_op(0x29); put_op(0); put_op(8); put_op(0x22); put_op(2); put_op(0x20); put_op(1); if small { put_op(L_EXTENDU); } put_op(L_ADD); put_i64(STACK_STRIDE); put_op(0x56); put_op(4); put_op(0x40); put_i32(WHY_FULL); put_op(0x10); unsigned(body, stop); put_op(0x0b);
+    put_op(0x20); put_op(0); put_op(0x20); put_op(2); put_op(0x20); put_op(1); if small { put_op(L_EXTENDU); } put_op(L_ADD); put_op(0x37); put_op(0); put_op(8);
+    put_op(0x20); put_op(0); put_op(0x29); put_op(0); put_op(0); put_op(0x20); put_op(2); put_op(L_ADD); if small { put_op(I_WRAP); } put_op(0x0b); unsigned(functions, body.len); functions.append(body); body.clear();
     if growing {
         // Room for the arrays of the function that starts, and some more.
         body.push(1); body.push(2); body.push(W64); put_op(0x23); put_op(1); put_i64(16); put_op(0x88); put_i64(GROW_PAGES); put_op(L_ADD); put_op(0x3f); put_op(0); put_op(L_SUB); put_op(0x22); put_op(0);
@@ -149,7 +151,7 @@ fn link() {
         body.append(codes[at..m.end]); unsigned(functions, body.len); functions.append(body); body.clear();
     }
     // goose.packet_alloc(size): where the host puts a message. It is read before the next one comes.
-    if threads { body.push(0); put_i64(packet_at); put_op(0x0b); unsigned(functions, body.len); functions.append(body); body.clear(); }
+    if threads { body.push(0); if small { put_i32((packet_at as! i32)); } else { put_i64(packet_at); } put_op(0x0b); unsigned(functions, body.len); functions.append(body); body.clear(); }
     out.push(10); unsigned(out, functions.len); out.append(functions);
     data_section();
     if !with_names { return; }
@@ -163,7 +165,7 @@ fn data_section() {
         if laid[at] == 0 { at++; continue; }
         var end = at; var zeros = 0;
         while end < laid.len && zeros < 12 { if laid[end] == 0 { zeros++; } else { zeros = 0; } end++; }
-        end -= zeros; bytes.push(0); bytes.push(0x42); signed(bytes, at + STATIC_START); bytes.push(0x0b); unsigned(bytes, end - at); bytes.append(laid[at..end]); pieces++; at = end + zeros;
+        end -= zeros; bytes.push(0); bytes.push(if small { 0x41 } else { 0x42 }); signed(bytes, at + STATIC_START); bytes.push(0x0b); unsigned(bytes, end - at); bytes.append(laid[at..end]); pieces++; at = end + zeros;
     }
     unsigned(body, pieces); body.append(bytes); section(11);
 }

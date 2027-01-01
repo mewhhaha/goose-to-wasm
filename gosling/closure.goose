@@ -67,7 +67,7 @@ fn capture(v: Var, own: i64) -> Captured {
     return one;
 }
 fn is_shared(from: i32) -> bool { let e = trace[from]; return e.kind == X_LOCAL || e.kind == X_GLOBAL || e.kind == X_PARAM && e.a >= SHARED; }
-fn made_for(v: Val) -> i64 { for m in makings { if m.lambda == v.a && m.frame == v.offset { return m.id as i64; } } return -1; }
+fn made_for(v: Val) -> i64 { for m in makings { if m.lambda == v.a && m.frame == v.offset { return m.id; } } return -1; }
 
 // A block, as a function of its own.
 recursive fn closure_of(v: Val, node: i64) -> Val {
@@ -98,7 +98,7 @@ recursive fn new_closure(v: Val, node: i64) -> Val {
     for k in from..last { mark_given(work[k]); let one = capture(vars[work[k]], id); captured.push(one); }
     work.resize(from); frame = outer; here = outer_here; scope = outer_scope;
     var same = -1; let count = captured.len - first; let first_exit = exits.len; find_exits(v, id);
-    for c, j in closures { if j < id && c.maker == maker && c.lambda == v.a && c.last - c.first == count as i32 && c.params == params && same_names(c.first as i64, first, count) && same_exits(c.exits as i64, first_exit, c.exits_end as i64) { same = j; break; } }
+    for c, j in closures { if j < id && c.maker == maker && c.lambda == v.a && c.last - c.first == count as i32 && c.params == params && same_names(c.first, first, count) && same_exits(c.exits, first_exit, c.exits_end) { same = j; break; } }
     if same >= 0 && closures.len == id + 1 {
         for i in 0..count { share(first + i, captured[closures[same].first + i].shared); }
         captured.resize(first); exits.resize(first_exit); closures.pop(); for m, j in makings { if m.id == id as i32 { makings[j].id = same as i32; } }
@@ -147,14 +147,14 @@ fn exit_room(at: i32) -> i64 {
 // and tells every function on the way.
 fn exit_of(name: i32) -> i64 { let c: i64 = fns[frames[0].f].closure; if c >= 0 { for k in closures[c].exits as i64..closures[c].exits_end { if exits[k].name == name { return k; } } } return -1; }
 recursive fn take_exit(k: i64, first: i64, node: i64) {
-    var last = k; while exits[last].outer >= 0 { last = exits[last].outer as i64; } let e = exits[last]; let count: i64 = if e.results >= 0 { type_lists[e.results] } else { 0 };
+    var last = k; while exits[last].outer >= 0 { last = exits[last].outer; } let e = exits[last]; let count: i64 = if e.results >= 0 { type_lists[e.results] } else { 0 };
     let from = open_vals.len;
     if first >= 0 && count == 0 { expr(first, -1); if e.results < 0 { node_error(node, "write the type of the result"); } }
     else if first >= 0 && nodes[first].next < 0 && count > 1 { let v = expr(first, -1); if v.kind == V_MANY { for i in 0..v.offset { open_vals.push(multi[v.a + i]); } } }
     else { var a = first; var i = 0; while a >= 0 && i < count { let t = type_lists[e.results + 1 + i]; let v = expr(a, t); open_vals.push(if types[t].flat { convert(v, t, a) } else { hold(v, nodes[a].next) }); a = nodes[a].next; i++; } }
     if dead { open_vals.resize(from); return; }
     var at = k; var base = maker_env;
-    while exits[at].outer >= 0 { base = load(base, exits[at].behind, TY_I64, ALIAS_ANY); at = exits[at].outer as i64; }
+    while exits[at].outer >= 0 { base = load(base, exits[at].behind, TY_I64, ALIAS_ANY); at = exits[at].outer; }
     set_leaving(const64(exits[at].number), base);
     var offset = e.offset; for i in 0..min(count, open_vals.len - from) { let t = type_lists[e.results + 1 + i]; let place = memory(t, base, offset, ALIAS_ANY); if types[t].owner { open_arrays(place); } fill(place, open_vals[from + i], node, true); offset += types[t].size + 15 & -16; }
     open_vals.resize(from); run_defers(0); return_nothing();

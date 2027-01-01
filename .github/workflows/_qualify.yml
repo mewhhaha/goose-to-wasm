@@ -59,6 +59,10 @@ jobs:
       - name: Build Goose and verify self-hosting
         id: compiler
         run: python scripts/bootstrap.py --verify
+      - name: Build gosling and check both compilers behind goosew
+        run: |
+          python scripts/build_gosling.py
+          python -m unittest tests.test_gosling
       - name: Check native driver on Python 3.12
         run: |
           for flags in "" "--jobs 3" "--c-split"; do

@@ -390,7 +390,7 @@ fn cast(node: i64) -> Val {
         let index = settle(v); let len = view_of(deref(expr(nodes[t].a, -1), node), node).len; let i = convert_number(leaf(index, 0), v.type_id, TY_I64);
         check(if (nodes[t].flags & F_VAR) != 0 { lnot(binary(L_LTU, len, i)) } else { binary(L_LTU, i, len) }, line_of(node), WHY_BOUNDS);
     }
-    here = outer; return value_of(to, convert_number(leaf(v, 0), v.type_id, to));
+    here = outer; if strict(node) && (nodes[node].flags & F_BANG) == 0 { check_cast(leaf(v, 0), v.type_id, to, node); } return value_of(to, convert_number(leaf(v, 0), v.type_id, to));
 }
 fn slice_expr(node: i64) -> Val {
     let n = nodes[node]; let w = view_of(base_of(n.a, node), node); let held = if n.b >= 0 && !quiet_one(n.b) || n.c >= 0 && !quiet_one(n.c) { items(w) } else { 0 };
@@ -673,7 +673,7 @@ recursive fn foreseen(node: i64) -> i32 {
     }
     if n.kind == N_BLOCK || n.kind == N_LOOP { var t = if n.kind == N_BLOCK && (n.flags & F_PAST) == 0 { foreseen(last_value(node)) } else { -1 }; if n.kind == N_LOOP || (n.flags & F_EARLY) != 0 { var b: i64 = n.c; while b >= 0 { t = meeting(t, foreseen(nodes[b].a)); b = nodes[b].b; } } return t; }
     if n.kind == N_IF && n.c >= 0 { return meeting(foreseen(n.b), foreseen(n.c)); }
-    if n.kind == N_MATCH { var t: i32 = -1; var arm: i64 = n.b; while arm >= 0 { if nodes[arm].kind != N_ARM || nodes[arm].name >= 0 && !placing { return -1; } let one = foreseen(nodes[arm].b); t = if arm == n.b as i64 { one } else { meeting(t, one) }; arm = nodes[arm].next; } return t; }
+    if n.kind == N_MATCH { var t: i32 = -1; var arm: i64 = n.b; while arm >= 0 { if nodes[arm].kind != N_ARM || nodes[arm].name >= 0 && !placing { return -1; } let one = foreseen(nodes[arm].b); t = if arm == n.b { one } else { meeting(t, one) }; arm = nodes[arm].next; } return t; }
     return -1;
 }
 fn last_value(node: i64) -> i64 {
@@ -1066,7 +1066,7 @@ struct Matching { seen: i64, v: Val, fresh: bool, tag: i32, plain: i32, chosen: 
 recursive fn match_expr(node: i64, given: i32, target: Val) -> Val {
     let n = nodes[node]; let want = if given < 0 && target.kind == V_NONE { joint_type(node) } else { given }; let room = frame_top; let v = settle(deref(expr(n.a, -1), node)); let t = types[v.type_id]; let chosen = t.class == C_ENUM;
     let tag = if chosen { tag_of(v) } else { leaf(v, 0) };
-    var m = Matching { seen: seen_tags.len, v: v, fresh: is_new(v, room), tag: tag, plain: if chosen { TY_I32 } else { v.type_id }, chosen: chosen, join: Join { target: target, level: level() }, out: open_label(O_BLOCK), left: if chosen { t.field_count as i64 } else { -1 }, want: want, target: target, node: node };
+    var m = Matching { seen: seen_tags.len, v: v, fresh: is_new(v, room), tag: tag, plain: if chosen { TY_I32 } else { v.type_id }, chosen: chosen, join: Join { target: target, level: level() }, out: open_label(O_BLOCK), left: if chosen { t.field_count } else { -1 }, want: want, target: target, node: node };
     match_arms(m, n.b);
     if !dead && chosen { if m.left > 0 { node_error(node, "this `match` leaves out a variant"); } put(O_UNREACHABLE); dead = true; }
     if !dead && (m.join.type_id >= 0 || target.kind != V_NONE) { node_error(node, "this `match` has no value for some numbers: it needs `_`"); }
