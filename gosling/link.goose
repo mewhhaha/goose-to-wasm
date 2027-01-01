@@ -154,7 +154,7 @@ fn link() {
         // Room for the arrays of the function that starts, and some more.
         body.push(1); body.push(2); body.push(W64); put_op(0x23); put_op(1); put_i64(16); put_op(0x88); put_i64(GROW_PAGES); put_op(L_ADD); put_op(0x3f); put_op(0); put_op(L_SUB); put_op(0x22); put_op(0);
         put_i64(pages); put_op(0x3f); put_op(0); put_op(L_SUB); put_op(0x22); put_op(1); put_op(0x20); put_op(0); put_op(0x20); put_op(1); put_op(0x54); put_op(0x1b);
-        put_op(0x40); put_op(0); put_i64(-1); put_op(0x51); put_op(4); put_op(0x40); put_op(0); put_op(0x0b); put_op(0x0b); unsigned(functions, body.len); functions.append(body); body.clear();
+        put_op(0x40); put_op(0); put_i64(-1); put_op(0x51); put_op(4); put_op(0x40); put_i32(WHY_FULL); put_op(0x10); unsigned(body, stop); put_op(0x0b); put_op(0x0b); unsigned(functions, body.len); functions.append(body); body.clear();
     }
     for x in order { let m = made[x];
         body.append(heads_code[m.locals..m.locals_end]); var at: i64 = m.start;
