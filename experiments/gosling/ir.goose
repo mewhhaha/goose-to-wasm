@@ -102,7 +102,7 @@ let I_EXTEND8: u8 = 0xc0; let I_EXTEND16: u8 = 0xc1; let L_EXTEND32: u8 = 0xc4;
 
 // Variables of the function: a plain one is one of these, a struct one each
 // for its leaves. `now` is the operation that has its value, if one is known.
-struct Slot { kind: u8, now: i32 = -1, type_id: i32, gets: i32 = 0, born: i32 = 0, met: i32 = 0 }
+struct Slot { kind: u8, now: i32 = -1, type_id: i32, gets: i32 = 0, born: i32 = 0, met: i32 = 0, bit: u8 = 0 }      // bit: 1 + its bit in `given_all`, which is set while it is not null
 var slots: Slot[>..] = [];
 
 var dead: bool = false;            // what comes now is never reached
@@ -127,7 +127,7 @@ fn ir_start() {
     ops.clear(); op_args.clear(); slots.clear(); entries.clear(); known.clear(); known_log.clear(); slot_log.clear(); time_log.clear();
     if times.len == 0 { times.resize(ALIAS_FIELDS, 0); }
     if heads.len == 0 { heads.resize(BUCKETS, -1); }
-    dead = false; labels.clear(); open_labels.clear(); set_history.clear(); write_history.clear(); fixed_history.clear(); depth = 0; clock++; times[0] = clock;
+    dead = false; given_all = -1; given_some = 0; watched.clear(); labels.clear(); open_labels.clear(); set_history.clear(); write_history.clear(); fixed_history.clear(); depth = 0; clock++; times[0] = clock;
 }
 // Empties the table again.
 fn ir_end() { traced[maker].end = trace_len; forget_from(0); forget_held(0); }
@@ -232,6 +232,7 @@ recursive fn unary(code: u8, a: i32) -> i32 {
         if code == 0xb7 { return pure(O_F64, WF64, -1, -1, -1, float_text::bits_of(v) as! i64); }
         if code == 0xb2 { return pure(O_F32, WF32, -1, -1, -1, float_text::bits_of(v as f32) as! i64); }
     }
+    if code == L_EQZ && known[x] == 2 { return const32(0); }
     if code == I_EQZ {
         if known[x] != 0 { return const32((known[x] == 1) as i64); }
         if o.code == I_EQZ && is_truth(o.a) { return o.a; }
@@ -263,7 +264,7 @@ recursive fn binary(code: u8, a: i32, b: i32) -> i32 {
         if v == 0 {
             if code == I_ADD || code == L_ADD || code == I_SUB || code == L_SUB || code >= I_OR && code <= I_SHRU || code >= L_OR && code <= L_SHRU { return a; }
             if code == I_MUL || code == L_MUL || code == I_AND || code == L_AND { return b; }
-            if code == L_EQ { return unary(L_EQZ, a); } if code == I_EQ { return unary(I_EQZ, a); }
+            if code == L_EQ { return unary(L_EQZ, a); } if code == L_NE { return lnot(unary(L_EQZ, a)); } if code == I_EQ { return unary(I_EQZ, a); }
             if code == I_NE && is_truth(a) { return a; }
             if code == I_LTU || code == L_LTU { return const32(0); }
             if (code == I_LTS || code == L_LTS) && not_negative(a, 2) { return const32(0); }
@@ -324,11 +325,19 @@ fn choose(c: i32, a: i32, b: i32) -> i32 {
 
 // ---- what is known here ----------------------------------------------------
 
+// This address is not null.
+fn there(x: i32) {
+    if dead || is_const(x) { return; } if known[x] == 0 { known[x] = 2; known_log.push(x); }
+    for w in watched { if slots[w.slot].now == x { given_all |= 1 << slots[w.slot].bit - 1; } }
+}
 recursive fn learn(id: i32, truth: bool) {
     let x = id; let o = ops[x];
     if o.code == O_I32 { return; }
     if known[x] == 0 { known[x] = if truth { 2 } else { 1 }; known_log.push(x); }
     if o.code == I_EQZ { learn(o.a, !truth); }
+    if o.code == L_EQZ && !truth { there(o.a); }
+    if o.code == O_SELECT && truth && is_value(o.b, 0) { learn(o.c, true); learn(o.a, true); }
+    if o.code == O_SELECT && !truth && is_value(o.a, 1) { learn(o.c, false); learn(o.b, false); }
     if o.code == I_AND && truth && is_truth(o.a) && is_truth(o.b) { learn(o.a, true); learn(o.b, true); }
     if o.code == I_OR && !truth { if is_truth(o.a) && is_truth(o.b) { learn(o.a, false); learn(o.b, false); } }
 }
@@ -370,13 +379,14 @@ fn set_slot(slot: i64, value: i32) {
     if dead { return; }
     put(O_SET, 0, value, -1, -1, slot);
     set_history.push(slot as i32); slot_now(slot, value);
+    if slots[slot].bit > 0 { let bit = 1 << slots[slot].bit - 1; if known[value] == 2 || is_const(value) && const_value(value) != 0 { given_all |= bit; } else { given_all &= ~bit; } }
 }
 fn get_slot(slot: i64) -> i32 {
-    let s = slots[slot]; if s.now >= 0 { return s.now; }
+    let s = slots[slot]; if s.now >= 0 { if s.bit > 0 && (given_all >> s.bit - 1 & 1) != 0 { there(s.now); } return s.now; }
     let id = put(O_GET, s.kind, -1, -1, -1, slot); slots[slot].gets++;
-    slot_now(slot, id); return id;
+    slot_now(slot, id); if s.bit > 0 && (given_all >> s.bit - 1 & 1) != 0 { there(id); } return id;
 }
-fn forget_slot(slot: i64) { slot_now(slot, -1); }
+fn forget_slot(slot: i64) { slot_now(slot, -1); if slots[slot].bit > 0 { given_all &= ~(1 << slots[slot].bit - 1); } }
 
 // ---- memory ----------------------------------------------------------------
 
@@ -462,21 +472,30 @@ fn forget_memory() { clock++; written(0); }
 
 // ---- control -----------------------------------------------------------------
 
-struct Label { op: i32, jumps: i64 = 0, exact: bool = true, condition: i32 = -1, when: bool = false, mark: Mark, first: i32 = 0 }     // first: where it opens in `trace`
+// Variables that get their value later: which have one by now on every way here,
+// and which can have one, a bit for each.
+var given_all: i64 = -1; var given_some: i64 = 0;
+struct Given { slot: i32, owner: i32 }
+var watched: Given[>..] = [];        // the slots with a bit, and their variables
+struct Label { all: i64 = -1, some: i64 = 0, op: i32, jumps: i64 = 0, exact: bool = true, condition: i32 = -1, when: bool = false, mark: Mark, first: i32 = 0 }     // first: where it opens in `trace`
 var labels: Label[>..] = [];
 fn open_label(code: u8) -> i32 {
     depth++; let id = labels.len as i32;
     let op = put_effect(code, 0, -1, -1, -1, id); if !dead { note_open(if code == O_LOOP { X_LOOP } else { X_BLOCK }, id); } labels.push(Label { op: if dead { -1 } else { op }, mark: state(), first: if dead { 0 } else { barrier } }); open_labels.push(id);
     return id;
 }
-fn count_jump(l: i32) { labels[l].jumps++; if labels[l].jumps == 1 { labels[l].mark = state(); labels[l].condition = -1; } }
+fn count_jump(l: i32) { labels[l].all &= given_all; labels[l].some |= given_some; labels[l].jumps++; if labels[l].jumps == 1 { labels[l].mark = state(); labels[l].condition = -1; } }
 fn jump(l: i32) { if dead { return; } count_jump(l); note_jump(l, l == open_labels[open_labels.len - 1], false); put(O_BR, 0, -1, -1, -1, l); dead = true; }
 // Leaves for the label if the condition is `when`. Behind it, it is not.
 fn jump_if(l: i32, condition: i32, when: bool) {
     if dead { return; }
     if is_const(condition) { if (const_value(condition) != 0) == when { jump(l); } return; }
-    let c = if when { condition } else { lnot(condition) };
-    count_jump(l); note_jump(l, l == open_labels[open_labels.len - 1], true); if labels[l].jumps == 1 { labels[l].condition = condition; labels[l].when = when; }
+    let c = if when { condition } else { lnot(condition) }; let before = given_all;
+    if watched.len > 0 {
+        var x = condition; var truth = when; while ops[x].code == I_EQZ { x = ops[x].a; truth = !truth; }
+        if ops[x].code == L_EQZ && !truth { for w in watched { if slots[w.slot].now == ops[x].a { given_all |= 1 << slots[w.slot].bit - 1; } } }
+    }
+    count_jump(l); given_all = before; note_jump(l, l == open_labels[open_labels.len - 1], true); if labels[l].jumps == 1 { labels[l].condition = condition; labels[l].when = when; }
     put(O_BR_IF, 0, c, -1, -1, l);
     learn(condition, !when);
 }
@@ -484,6 +503,7 @@ fn jump_if(l: i32, condition: i32, when: bool) {
 fn close_label(l: i32) {
     note_end(l, labels[l].first); depth--; open_labels.pop(); let at = labels[l].op; let one = dead && labels[l].jumps == 1;
     if labels[l].jumps == 0 { if at >= 0 { ops[at].code = O_NOP; } return; }
+    if dead { given_all = labels[l].all; given_some = labels[l].some; } else { given_all &= labels[l].all; given_some |= labels[l].some; }
     // `if c { break; }` is one jump, not a jump around another.
     let last = ops.len - 1;
     if one && last > 0 && ops[last].code == O_BR && ops[last].imm != l && ops[last - 1].code == O_BR_IF && ops[last - 1].imm == l {

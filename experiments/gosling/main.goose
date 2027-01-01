@@ -68,11 +68,14 @@ fn give_export(f: i64) {
     let whole = name_text(fns[f].name); var at = whole.len; while at > 0 && whole[at - 1] != ':' { at--; }
     request(x); exported.push(Exported { if fns[f].symbol >= 0 { fns[f].symbol } else { intern(whole[at..]) as i32 }, x });
 }
+// With `--check`, functions that nothing uses are compiled too, for their errors.
+var only_checks: bool = false;
+fn is_checked(f: i64) -> bool { return (fns[f].flags & (FN_EXTERN | FN_LIBRARY | FN_LATE | FN_GENERIC | FN_BLOCKS)) == 0 && fns[f].generics < 0 && !is_open(fns[f].params) && fns[f].name >= W_MAIN && (fns[f].body >= 0 || fns[f].body_len > 0); }
 fn number(s: const u8[:]) -> i64 { var n = 0; for c in s { n = n * 10 + (c - '0') as i64; } return n; }
 fn main() {
     let begun = clock_ns(); let given = args(); var source: const u8[:] = ""; var target: const u8[:] = "out.wasm"; var stats = false; var is_library = false; var i = 1; jobs = 0;
     while i < given.len {
-        if given[i] == "-o" { i++; target = given[i]; } else if given[i] == "--stdlib" { i++; library.append(given[i]); } else if given[i] == "--dump" { i++; dumping = given[i]; } else if given[i] == "--stats" { stats = true; } else if given[i] == "--library" { is_library = true; } else if given[i] == "--names" { with_names = true; }
+        if given[i] == "-o" { i++; target = given[i]; } else if given[i] == "--stdlib" { i++; library.append(given[i]); } else if given[i] == "--dump" { i++; dumping = given[i]; } else if given[i] == "--stats" { stats = true; } else if given[i] == "--library" { is_library = true; } else if given[i] == "--check" { only_checks = true; } else if given[i] == "--names" { with_names = true; }
         else if given[i] == "--grow" { growing = true; } else if given[i] == "--jobs" { i++; jobs = number(given[i]); }
         else if given[i] == "--max-pages" {
             i++; limit_memory(number(given[i]));
@@ -103,12 +106,13 @@ fn main() {
     fns.push(Fn { name: intern(" start") as i32, space: -1, flags: 0, line: 0 });
     intern(" block"); intern(" print"); intern(" globals"); instances.push(Instance { f: fns.len as i32 - 1, bound: -1, params: find_list([]), results: -1, next: -1, symbol: 0 }); made.push(Made { instance: 0 });
     var main_instance: i32 = -1; wrapped = instance_for(names[intern("rt::wrapped")].fns, 0, -1);
-    if !is_library { let first = names[W_MAIN].fns; if first < 0 { write_stderr("no main\n"); stop_here(); } main_instance = instance_for(first, 0, -1); request(main_instance); }
+    if !is_library { let first = names[W_MAIN].fns; if first < 0 { write_stderr("error: the program has no `main`\n"); stop_here(); } main_instance = instance_for(first, 0, -1); request(main_instance); }
     for f in fns.len { if (fns[f].flags & FN_EXPORT) != 0 { give_export(f); } }
+    if only_checks { for g in globals.len { if globals[g].generics < 0 && globals[g].kind >= G_STRUCT && globals[g].kind <= G_ALIAS && !source_library(globals[g].at) { global_type(g, -1); } } for f in fns.len { if is_checked(f) { request(instance_for(f, 0, -1)); } } }
     let me = divide(); make_all(); if errors > 0 { stop_here(); } lock(); all.operations += own_operations; unlock(); unite(me); let compiled = clock_ns();
     lower_start(main_instance);
     // Globals can bring functions, and those more globals.
-    while all.next_job < queue.len || own_next < own_queue.len {
+    while start_again || all.next_job < queue.len || own_next < own_queue.len {
         all.busy = 1; make_all(); for g in started { if globals[g].kind <= G_CONST { globals[g].root = false; } } lower_start(main_instance);
     }
     if errors > 0 { stop_here(); }
@@ -120,8 +124,9 @@ fn main() {
         var at = 0; while at < made.len { let x = made[at].instance; if is_late(x) { lower_late(x); emit_function(x); } at++; }
         if errors > 0 { stop_here(); }
     }
+    check_start(); if asks.len > 0 || errors > 0 { answer_asks(); if errors > 0 { stop_here(); } }
     let made_all = clock_ns(); arrange_all(); order_checks(); let ordered = clock_ns(); let again = divide(); check_all(); if errors > 0 { stop_here(); } unite(again); let checked = clock_ns();
-    if fitted { fit_stacks(); }
+    if only_checks { return; } if fitted { fit_stacks(); }
     link(); let linked = clock_ns();
     if !write_file(target, out) { write_stderr("cannot write the module\n"); exit(2); }
     if stats {

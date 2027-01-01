@@ -33,7 +33,8 @@ var stamped: i32 = 0;
 var coarse_at: i32 = 0;            // the last call of a function with a coarse summary
 var would_tell: bool = false; var quiet_round: bool = false;     // the summaries are not complete yet
 
-recursive fn path_to(up: i32, kind: u8, key: i32, t: i32) -> i32 {
+recursive fn path_to(up: i32, kind: u8, key: i32, written: i32) -> i32 {
+    let t = types[written].base;
     if kind == X_PART { if key == 0 { return up; } if paths[up].kind == X_PART { return path_to(paths[up].up, X_PART, paths[up].key + key, t); } }
     if up == 0 && kind == X_GLOBAL && key < global_paths.len { let p = global_paths[key]; if p < paths.len && paths[p].kind == X_GLOBAL && paths[p].key == key { return p; } }
     var c = paths[up].child; while c > 0 { let p: const Path& = paths[c]; if p.kind == kind && p.key == key && (p.type_id == t || kind == X_PART) { return c; } c = p.next; }
@@ -247,7 +248,7 @@ fn can_hold(t: i32, part: i32) -> bool {
     let at = (t * 31 + part) & 1023; if answers[at].t != t || answers[at].part != part { let yes = holds_inline(t, part); answers[at] = Answer { t, part, yes }; } return answers[at].yes;
 }
 recursive fn holds_inline(t: i32, part: i32) -> bool {
-    if t == part || part == TY_U8 && t < TY_FIRST && all.bytes_viewed { return true; } let c = types[t]; if c.class >= C_FIXED && c.class <= C_LIMITED { return holds_inline(c.a, part); }
+    if types[t].base == part || part == TY_U8 && t < TY_FIRST && all.bytes_viewed { return true; } let c = types[t]; if c.class >= C_FIXED && c.class <= C_LIMITED { return holds_inline(c.a, part); }
     if c.class == C_STRUCT { for f in c.fields..c.fields + c.field_count { if holds_inline(fields[f].type_id, part) { return true; } } }
     if c.class == C_ENUM { for v in c.fields..c.fields + c.field_count { if variants[v].payload >= 0 && holds_inline(variants[v].payload, part) { return true; } } }
     return false;
@@ -281,8 +282,7 @@ fn add_pair(a: i32, b: i32, element: i32) { for p in pairs { if p.a == a && p.b 
 var told: i32[>..] = [];
 fn tell(at: i32, by: i32, message: const u8[:]) {
     if quiet_round { would_tell = true; return; } for t in told { if t == at { return; } } told.push(at);
-    var line: i64 = 1; for i in sources[source_of(at)].start..at as i64 { if text[i] == '\n' { line++; } }
-    var s: u8[>..] = []; s.append(message); if by > 0 { var other: i64 = 1; for i in sources[source_of(by)].start..by as i64 { if text[i] == '\n' { other++; } } format(s, " (line ", other, ")"); } error_at(at, line, s);
+    var s: u8[>..] = []; s.append(message); if by > 0 { format(s, " (line ", line_at(by), ")"); } error_at(at, line_at(at), s);
 }
 fn tell_gone(at: i32, gone: i32) { if gone < 0 { tell(at, -gone, "a reference is used after what it leads to has ended"); } else { tell(at, gone, "a reference is used after its array got shorter"); } }
 // Places that the caller can give as one: the types say whether, and two globals are two.
@@ -307,7 +307,7 @@ struct Spot { path: i32, to: i32 }
 var spots: Spot[>..] = [];
 recursive fn find_spots(p: i32, t: i32, depth: i64) {
     let c = types[t]; if depth > 8 || !keeps_refs(t) { return; }
-    if c.class == C_REF || c.class == C_SLICE { spots.push(Spot { p, c.a }); return; }
+    if c.class == C_REF || c.class == C_SLICE { spots.push(Spot { p, types[c.a].base }); return; }
     if c.class == C_STRUCT { for f in c.fields..c.fields + c.field_count { find_spots(path_to(p, X_PART, fields[f].offset as! i32, 0), fields[f].type_id, depth + 1); } return; }
     if c.class == C_ENUM { for v in c.fields..c.fields + c.field_count { if variants[v].payload >= 0 { find_spots(p, variants[v].payload, depth + 1); } } return; }
     find_spots(path_to(p, if c.class == C_FIXED { X_ITEM } else { X_ELEMENT }, 0, c.a), c.a, depth + 1);
@@ -598,7 +598,7 @@ fn lives_on(entry: i32, whole: bool) {
 // Arrays that a cut through a reference can reach get their names too.
 var loose: u8[>..] = [];
 recursive fn name_arrays(owner: i32, t: i32, offset: i32) {
-    let c = types[t]; if c.class == C_GROW { if loose[c.a] != 0 { named_id(owner, offset, c.a); } return; }
+    let c = types[t]; if c.class == C_GROW { let a = types[c.a].base; if loose[a] != 0 { named_id(owner, offset, a); } return; }
     if c.class == C_STRUCT && c.owner { for f in c.fields..c.fields + c.field_count { name_arrays(owner, fields[f].type_id, offset + fields[f].offset as i32); } }
 }
 fn find_held() {

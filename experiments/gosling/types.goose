@@ -32,6 +32,8 @@ let C_ENUM: u8 = 7;
 
 struct Type {
     class: u8, optional: bool = false,
+    fixed: bool = false,          // what it leads to is only read through it
+    base: i32 = -1,               // the same type without any `const`
     flat: bool = true,            // a value of it is held in variables, not in memory
     owner: bool = false,          // has growable arrays in it
     root: bool = false,           // is given to blocks as the place that it is
@@ -42,7 +44,7 @@ struct Type {
     size: i64 = 0, fields: i32 = 0, field_count: i32 = 0, leaves: i32 = 0, leaf_count: i32 = 0,
     next: i32 = -1, printer: i32 = -2, number: i64 = 0,       // number: for messages; printer: the function that prints it, if it can hold itself; -2: not known
 }
-struct Field { name: i32, type_id: i32, offset: i64, leaf: i32, init: i32, alias: i32 }
+struct Field { fixed: u8 = 0, name: i32, type_id: i32, offset: i64, leaf: i32, init: i32, alias: i32 }
 // The plain values that a flat type consists of. `alias` says which stores can
 // change one in memory.
 struct Leaf { type_id: i32, offset: i32, alias: i32, to: i32 = -1 }     // to: what a reference leads to
@@ -69,7 +71,7 @@ fn types_start() {
     for i in 0..TY_FIRST {
         let first = leaves.len as i32;
         if i != TY_VOID { leaves.push(Leaf { i, 0, ALIAS_ELEMENT + i }); }
-        types.push(Type { class: C_PLAIN, size: plain_size(i), leaves: first, leaf_count: if i == TY_VOID { 0 } else { 1 } });
+        types.push(Type { class: C_PLAIN, base: i as i32, size: plain_size(i), leaves: first, leaf_count: if i == TY_VOID { 0 } else { 1 } });
     }
 }
 inline fn is_integer(t: i32) -> bool { return t >= TY_VARINT && t <= TY_U64; }
@@ -83,27 +85,31 @@ fn known_type(t: Type, bucket: i64) -> i32 {
     var id = all.type_heads[bucket];
     while id >= 0 {
         let o: const Type& = types[id];
-        if o.class == t.class && o.a == t.a && o.count == t.count && o.def == t.def && o.arguments == t.arguments && o.optional == t.optional { return id; }
+        if o.class == t.class && o.a == t.a && o.count == t.count && o.def == t.def && o.arguments == t.arguments && o.optional == t.optional && o.fixed == t.fixed { return id; }
         id = o.next;
     }
     return -1;
 }
 // A new one is -1 - its number, and the tables are locked until it is complete.
 fn find_type(t: Type) -> i32 {
-    let bucket = (t.class * 7 + t.a * 31 + t.count * 17 + t.def * 101 + t.arguments * 13 + (if t.optional { 1 } else { 0 })) & 1023;
+    let bucket = (t.class * 7 + t.a * 31 + t.count * 17 + t.def * 101 + t.arguments * 13 + (if t.optional { 1 } else { 0 }) + (if t.fixed { 2 } else { 0 })) & 1023;
     var id = known_type(t, bucket); if id >= 0 && id < all.types_ready { return id; }
     lock(); id = known_type(t, bucket); if id >= 0 { unlock(); return id; }
-    var one = t; one.next = all.type_heads[bucket]; types.push(one); id = (types.len - 1) as i32; all.type_heads[bucket] = id;
+    var one = t; one.next = all.type_heads[bucket]; if one.base < 0 { one.base = types.len as i32; } types.push(one); id = (types.len - 1) as i32; all.type_heads[bucket] = id;
     return -1 - id;
 }
-fn reference_to(a: i32, optional: bool) -> i32 {
-    let id = find_type(Type { class: C_REF, a: a, optional: optional, size: 8 });
+inline fn base_of_type(t: i32) -> i32 { return types[t].base; }
+inline fn alike(a: i32, b: i32) -> bool { return a == b || a >= 0 && b >= 0 && types[a].base == types[b].base; }
+recursive fn reference_to(a: i32, optional: bool, fixed: bool = false) -> i32 {
+    let base = if fixed || types[a].base != a { reference_to(types[a].base, optional) } else { -1 };
+    let id = find_type(Type { class: C_REF, optional: optional, fixed: fixed, base: base, a: a, size: 8 });
     if id >= 0 { return id; }
     let n = -1 - id; types[n].leaves = leaves.len as i32; types[n].leaf_count = 1;
     leaves.push(Leaf { n, 0, ALIAS_ELEMENT + TY_POINTER, a }); unlock(); return n;
 }
-fn slice_of(a: i32) -> i32 {
-    let id = find_type(Type { class: C_SLICE, a: a, size: 16 });
+recursive fn slice_of(a: i32, fixed: bool = false) -> i32 {
+    let base = if fixed || types[a].base != a { slice_of(types[a].base) } else { -1 };
+    let id = find_type(Type { class: C_SLICE, fixed: fixed, base: base, a: a, size: 16 });
     if id >= 0 { return id; }
     let n = -1 - id; types[n].leaves = leaves.len as i32; types[n].leaf_count = 2;
     leaves.push(Leaf { TY_POINTER, 0, ALIAS_ELEMENT + TY_POINTER, a }); leaves.push(Leaf { TY_I64, 8, ALIAS_ELEMENT + TY_I64 }); unlock(); return n;
@@ -111,17 +117,19 @@ fn slice_of(a: i32) -> i32 {
 fn grow_of(a: i32) -> i32 { return grow_to(a, 0); }
 // `limit`: the longest that the type of the length allows, 0 for as long as
 // there is room, -1 if a third number in the array says it.
-fn grow_to(a: i32, limit: i64) -> i32 {
-    let id = find_type(Type { class: C_GROW, flat: false, owner: true, a: a, count: limit, size: if limit < 0 { 24 } else { 16 } });
+recursive fn grow_to(a: i32, limit: i64) -> i32 {
+    let base = if types[a].base != a { grow_to(types[a].base, limit) } else { -1 };
+    let id = find_type(Type { class: C_GROW, flat: false, owner: true, base: base, a: a, count: limit, size: if limit < 0 { 24 } else { 16 } });
     if id >= 0 { return id; }
     // The alias class of the length.
-    types[-1 - id].def = -1; types[-1 - id].fields = all.alias_count; all.alias_count++; unlock(); return -1 - id;
+    types[-1 - id].def = -1; if base >= 0 { types[-1 - id].fields = types[base].fields; } else { types[-1 - id].fields = all.alias_count; all.alias_count++; } unlock(); return -1 - id;
 }
-fn array_of(a: i32, class: u8, count: i64) -> i32 {
-    let id = find_type(Type { class: class, flat: false, owner: types[a].owner, plain_default: class == C_LIMITED || types[a].plain_default, a: a, count: count,
+recursive fn array_of(a: i32, class: u8, count: i64) -> i32 {
+    let base = if types[a].base != a { array_of(types[a].base, class, count) } else { -1 };
+    let id = find_type(Type { class: class, flat: false, base: base, owner: types[a].owner, plain_default: class == C_LIMITED || types[a].plain_default, a: a, count: count,
         size: count * types[a].size + (if class == C_LIMITED { 8 } else { 0 }) });
     if id >= 0 { return id; }
-    types[-1 - id].fields = all.alias_count; all.alias_count++; unlock(); return -1 - id;
+    if base >= 0 { types[-1 - id].fields = types[base].fields; } else { types[-1 - id].fields = all.alias_count; all.alias_count++; } unlock(); return -1 - id;
 }
 
 // ---- names ----------------------------------------------------------------
@@ -136,11 +144,14 @@ let V_LAMBDA: u8 = 6;     // a: node, offset: the frame it was written in, alias
 let V_FUNCTION: u8 = 7;   // a: name
 let V_ACCESS: u8 = 9;     // of `const for`: a: name of a field
 let V_VARIANT: u8 = 10;   // of `const for`: a: name of a variant of type_id
-struct Val { kind: u8 = 0, flex: bool = false, type_id: i32 = 0, a: i32 = -1, alias: i32 = 0, offset: i64 = 0, from: i32 = 0 }     // from: where a reference or place comes from, in `trace`
+// `fixed`: whether a place may be written: 1: no, 2: only as a whole, from
+// BY_PARAM on: if the argument with that number may be.
+let BY_PARAM: u8 = 3;
+struct Val { kind: u8 = 0, flex: bool = false, fixed: u8 = 0, type_id: i32 = 0, a: i32 = -1, alias: i32 = 0, offset: i64 = 0, from: i32 = 0 }     // from: where a reference or place comes from, in `trace`
 
 // A name in a function. `frame` tells an expanded function's own names from
 // those of its caller.
-struct Var { name: i32, previous: i32, frame: i32, mutable: bool, val: Val }
+struct Var { name: i32, previous: i32, frame: i32, mutable: bool, val: Val, sealed: bool = false, bit: u8 = 0, once: bool = false }     // sealed: gets no other value, bit: 1 + its bit in `given_all` if that comes later, once: only one
 var vars: Var[>..] = [];
 var locals: i32[>..] = [];     // by name: the last variable with it, or -1
 var frame: i32 = 0;            // of the text being compiled
@@ -168,6 +179,7 @@ fn declare_var(name: i32, val: Val, mutable: bool) {
 }
 fn leave_scope(mark: i64) {
     while vars.len > mark { let v = vars.pop(); locals[v.name] = v.previous; }
+    while watched.len > 0 && watched[watched.len - 1].owner >= mark { slots[watched.pop().slot].bit = 0; }
 }
 // The declaration that a written name means: in its own namespace first.
 fn find_global(name: i32) -> i64 {
@@ -190,7 +202,9 @@ fn node_error(node: i64, message: const u8[:], name: i64) {
 // ---- from syntax to types -------------------------------------------------
 
 // The value of a size in a type.
+var size_depth: i64 = 0;
 recursive fn size_value(node: i64) -> i64 {
+    size_depth++; defer size_depth--; if size_depth > 100 { node_error(node, "this size needs itself"); return 0; }
     let n = nodes[node];
     if n.kind == N_INT { return n.value; }
     if n.kind == N_NAME {
@@ -210,14 +224,14 @@ recursive fn type_of(node: i64) -> i32 {
     let n = nodes[node];
     if n.kind == N_TPRIM { return if n.op == K_BOOL + 1 { TY_I64 } else { (n.op - K_BOOL + 1) as i32 }; }
     if n.kind == N_TREF {
-        let a = type_of(n.a); let optional = (n.flags & F_OPTIONAL) != 0; if n.op == 0 { return if types[a].class == C_REF { reference_to(types[a].a, optional || types[a].optional) } else { reference_to(a, optional) }; }
+        let a = type_of(n.a); let optional = (n.flags & F_OPTIONAL) != 0; let fixed = (n.flags & F_CONST) != 0; if n.op == 0 { return if types[a].class == C_REF { reference_to(types[a].a, optional || types[a].optional, fixed || types[a].fixed) } else { reference_to(a, optional, fixed) }; }
         var pool: i32 = -1; let width: i64 = if n.op == K_BOOL + 1 { 8 } else { plain_size(n.op - K_BOOL + 1) };
         if n.c >= 0 { let from = work.len; let g = find_global(nodes[n.c].name); if g < 0 { node_error(node, "unknown pool"); } work.push(g as i32); var p: i64 = nodes[n.c].next; while p >= 0 { work.push(nodes[p].name); p = nodes[p].next; } let path = find_list(work[from..]); work.resize(from); lock(); for q, i in pools { if q.path == path { pool = i as i32; } } if pool < 0 { pool = pools.len as i32; pools.push(Pool { path: path }); all.pools_open++; } unlock(); }
-        let id = find_type(Type { class: C_REF, a: a, optional: optional, count: width, def: pool, flat: false, size: width }); if id >= 0 { return id; } unlock(); return -1 - id;
+        let id = find_type(Type { class: C_REF, optional: optional, fixed: fixed, a: a, count: width, def: pool, flat: false, size: width }); if id >= 0 { return id; } unlock(); return -1 - id;
     }
     if n.kind == N_TARRAY {
         let a = type_of(n.a);
-        if n.op == A_SLICE { return slice_of(a); }
+        if n.op == A_SLICE { return slice_of(a, (n.flags & F_CONST) != 0); }
         if n.op == A_FIXED { return array_of(a, C_FIXED, size_value(n.b)); }
         if n.op == A_LIMITED && n.b >= 0 && !types[a].owner { return array_of(a, C_LIMITED, size_value(n.b)); }
         if types[a].owner { node_error(node, "an array of arrays with their own memory is not supported"); return grow_of(TY_U8); }
@@ -238,7 +252,8 @@ recursive fn type_of(node: i64) -> i32 {
 recursive fn global_type(g: i64, written: i64) -> i32 {
     if globals[g].generics < 0 && globals[g].resolved >= 0 && globals[g].resolved < all.types_ready { return globals[g].resolved; }
     if globals[g].kind == G_ALIAS {
-        let outer = here; here = globals[g].space; let t = type_of(globals[g].type_node); here = outer; globals[g].resolved = t; return t;
+        if globals[g].state == 2 { error_at(globals[g].at, globals[g].line, "this type is made of itself"); stop_here(); }
+        let outer = here; here = globals[g].space; globals[g].state = 2; let t = type_of(globals[g].type_node); globals[g].state = 0; here = outer; globals[g].resolved = t; return t;
     }
     if globals[g].kind != G_STRUCT && globals[g].kind != G_ENUM { error_at(globals[g].at, globals[g].line, "this is not a type"); return TY_I64; }
     // Type arguments: a list, found again if it was used before.
@@ -249,15 +264,16 @@ recursive fn global_type(g: i64, written: i64) -> i32 {
     }
     let given = work.len - from; work.resize(from); return type_with(g, arguments, given);
 }
+var open_types: i64 = 0; var opening: i32[>..] = [];      // types that are being laid out
 recursive fn type_with(g: i64, arguments: i32, given: i64) -> i32 {
     let id = find_type(Type { class: if globals[g].kind == G_ENUM { C_ENUM } else { C_STRUCT }, def: g as i32, arguments: arguments });
     if id >= 0 { return id; }
-    let t = -1 - id; if arguments < 0 { globals[g].resolved = t; }
+    let t = -1 - id; if arguments < 0 { globals[g].resolved = t; } open_types++; if open_types > 150 { error_at(globals[g].at, globals[g].line, "this type has no end: it needs itself with other types, again and again"); stop_here(); }
     let mark = vars.len; let outer = here; let outer_frame = frame; here = globals[g].space; frame = -1 - t;
     var p = globals[g].generics; var i = 0;
     while p >= 0 && i < given { declare_var(nodes[p].name, Val { kind: V_TYPE, type_id: type_lists[arguments + 1 + i] }, false); p = nodes[p].next; i++; }
-    if globals[g].kind == G_STRUCT { lay_out(t, globals[g].first, 0); } else { lay_out_enum(t, globals[g].first); }
-    leave_scope(mark); here = outer; frame = outer_frame; unlock();
+    opening.push(t); if globals[g].kind == G_STRUCT { lay_out(t, globals[g].first, 0); } else { lay_out_enum(t, globals[g].first); } opening.pop();
+    leave_scope(mark); here = outer; frame = outer_frame; open_types--; unlock();
     return t;
 }
 fn known_list(list: const i32[:], bucket: i64) -> i32 {
@@ -271,15 +287,20 @@ fn find_list(list: const i32[:]) -> i32 {
 }
 // Fields follow each other without gaps. Types of fields come first, since
 // they can add fields and leaves of their own.
+// `const` in front of a type that is no reference: what is inside stays.
+fn is_const_type(node: i64) -> bool { let n = nodes[node]; return (n.flags & F_CONST) != 0 && n.kind != N_TREF && !(n.kind == N_TARRAY && n.op == A_SLICE); }
+// One that is only written where its struct is made: its size could change.
+fn is_varint(node: i64) -> bool { return node >= 0 && (nodes[node].kind == N_TPRIM || nodes[node].kind == N_TREF) && nodes[node].op == K_BOOL + 1; }
 recursive fn lay_out(t: i32, first: i64, start: i64) {
     let from = work.len; var f = first;
     while f >= 0 { let ft = if nodes[f].b >= 0 { type_of(nodes[f].b) } else { TY_VOID }; work.push(ft); f = nodes[f].next; }
     let base = fields.len as i32; let base_leaf = leaves.len as i32; var offset = start; var flat = true; var owner = false; var root = types[t].def >= 0 && globals[types[t].def].root; var links = false; var plain = true; var i = 0; f = first;
     while f >= 0 {
         let ft = work[from + i]; i++;
+        var whole = ft; while types[whole].class == C_FIXED { whole = types[whole].a; } for o in opening { if o == whole { node_error(f, "this has no end: a value of the type would hold another one"); } }
         if (nodes[f].flags & F_PADDING) != 0 { offset += nodes[f].value; f = nodes[f].next; continue; }
         if !types[ft].flat { flat = false; } if types[ft].owner { owner = true; } if types[ft].root { root = true; } if types[ft].links || is_link(ft) { links = true; } if nodes[f].a >= 0 || !types[ft].plain_default { plain = false; }
-        fields.push(Field { name: nodes[f].name, type_id: ft, offset: offset, leaf: leaves.len as i32 - base_leaf, init: nodes[f].a, alias: all.alias_count });
+        fields.push(Field { fixed: if (nodes[f].flags & F_VAR) != 0 || is_varint(nodes[f].b) { 1 } else if (nodes[f].flags & F_CONST) != 0 || nodes[f].b >= 0 && is_const_type(nodes[f].b) { 2 } else { 0 }, name: nodes[f].name, type_id: ft, offset: offset, leaf: leaves.len as i32 - base_leaf, init: nodes[f].a, alias: all.alias_count });
         if flat {
             for k in 0..types[ft].leaf_count {
                 var l = leaves[types[ft].leaves + k]; l.offset += offset as i32;
@@ -303,7 +324,7 @@ var open_variants: Variant[>..] = [];
 // A variant can have fields that are other variants of its enum.
 recursive fn payload_type(t: i32, tag: i32, first: i64, start: i64) -> i32 {
     let id = find_type(Type { class: C_STRUCT, count: tag + 1, def: types[t].def, arguments: types[t].arguments }); if id >= 0 { return id; }
-    lay_out(-1 - id, first, start); unlock(); return -1 - id;
+    opening.push(-1 - id); lay_out(-1 - id, first, start); opening.pop(); unlock(); return -1 - id;
 }
 fn early_payload(t: i32, name: i32) -> i32 {
     if types[t].class != C_ENUM || types[t].field_count > 0 { return -1; } var v: i64 = globals[types[t].def].first; var tag: i32 = 0;
@@ -373,7 +394,7 @@ recursive fn type_text(t: i32, out: u8[>..]&) {
         return;
     }
     if y.class == C_STRUCT || y.class == C_ENUM { out.append(name_text(globals[y.def].name)); if y.arguments >= 0 { for i in 0..type_lists[y.arguments] { out.append(if i == 0 { "<" } else { ", " }); type_text(type_lists[y.arguments + 1 + i], out); } out.push('>'); } if y.class == C_STRUCT && y.count > 0 { out.append(" (variant)"); } return; }
-    type_text(y.a, out);
+    if y.fixed { out.append("const "); } type_text(y.a, out);
     if y.class == C_REF { out.append(if y.optional { "?" } else { "&" }); } else if y.class == C_SLICE { out.append("[:]"); } else if y.class == C_GROW { out.append(if y.count == 0 { "[>..]" } else if y.count < 0 { "[..]" } else if y.count < 256 { "[u8]" } else { "[u16]" }); }
     else { out.append("["); if y.class == C_LIMITED { out.append(".."); } out.format(y.count); out.append("]"); }
 }
