@@ -103,6 +103,8 @@ goosew with a profile, gosling without.
 | pen's player | 317, 531 MB | 37 MB | 4.39 MB | 2.79 MB |
 | scriptw | 359, 771 MB | 58 MB | 12.01 MB | 5.40 MB |
 
+Over 31 programs of other projects, gosling's modules have 45% fewer bytes than goosew's.
+
 gosling's memory is that of its largest process. Four programs at once each take
 1.7 times as long as one alone on this machine, which limits what four jobs can gain.
 
@@ -133,13 +135,14 @@ functions call each other, so that their lifetimes are gone through several time
   goosew behind gosling: 2,053 of 2,330 pass. They hold each program several times.
   The others are 123 programs that print something else or stop with another message.
 - **Wrong programs**: of 2,777 programs that goosew refuses, `--check` refuses
-  1,706. About 930 of the other 1,071 need no refusal: they work as written, stop
+  1,692. About 945 of the other 1,085 need no refusal: they work as written, stop
   when they run, or break one of the rules under "What it does otherwise". Of the
   rest, 110 are about `linear`, index types, `checkfree` and `varint`, which gosling takes but
   doesn't check. goosew calls it with `--careful`, and then programs that use one of
   these go to goosew's own compiler. That leaves 32.
 - **Random programs**: 15,000 of structs, references, arrays, enums, blocks and
-  overloads (90,000 functions) print the same as with goosew. So do 2,258 with
+  overloads (90,000 functions) print the same as with goosew, and so do 2,500 about
+  blocks and functions inside functions, with returns out of both. So do 2,258 with
   arrays of texts and of structs with arrays, and arithmetic on whole structs.
 - **Warnings**: for the 331 programs of other projects goosew gives 5,374.
   gosling gives 5,358 of these, and 591 more about the same kinds of text.
