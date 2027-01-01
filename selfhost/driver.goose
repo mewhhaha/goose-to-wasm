@@ -1406,9 +1406,44 @@ fn driver_run_aot(o: const DriverOptions&, output_path: const u8[:], win: bool) 
     }
     return driver_exec(command, win);
 }
+// The command that makes a program to run of the C in `source`, whose text is `output`.
+fn driver_run_build(command: u8[>..]&, o: const DriverOptions&, cc: const u8[:], source: const u8[:], binary: const u8[:], output: const u8[:], cache: const u8[:], win: bool, mac: bool) {
+    let use_lld = driver_use_lld(cc, win, mac);
+    let runtime_end = if win { -1 } else { driver_find_runtime_end(output) };
+    if runtime_end >= 0 {
+        var units = driver_units(output);
+        if units < 1 { units = 1; }
+        driver_split_build(command, cc, source, binary, output, runtime_end, units, o.optimization, cache, mac, use_lld);
+        return;
+    }
+    driver_quote(command, cc, win);
+    command.append(" -std=gnu11"); driver_opt_flag(command, o.optimization);
+    command.append(" -fno-strict-aliasing -ffp-contract=off");
+    if use_lld { command.append(" -fuse-ld=lld"); }
+    command.append(" -x c ");
+    driver_quote(command, source, win);
+    command.append(" -x none");
+    driver_link_flags(command, win, mac); command.append(" -o "); driver_quote(command, binary, win);
+}
+// Makes a shared library of the C in `source` and deletes that.
+fn driver_shared_build(o: const DriverOptions&, cc: const u8[:], source: const u8[:], output: const u8[:], win: bool, mac: bool) -> i64 {
+    var command: u8[>..] = []; driver_quote(command, cc, win);
+    command.append(" -std=gnu11"); driver_opt_flag(command, o.optimization);
+    command.append(" -fno-strict-aliasing -ffp-contract=off -shared ");
+    if driver_use_lld(cc, win, mac) { command.append("-fuse-ld=lld "); }
+    if !win { command.append("-fPIC "); }
+    if mac {
+        var base_start = 0; for byte, i in output { if byte == '/' { base_start = i + 1; } }
+        var install_arg: u8[>..] = []; install_arg.append("-Wl,-install_name,@rpath/"); install_arg.append(output[base_start..]);
+        driver_quote(command, install_arg, win); command.push(' ');
+    }
+    command.append("-x c "); driver_quote(command, source, win); command.append(" -x none");
+    driver_link_flags(command, win, mac); command.append(" -o "); driver_quote(command, output, win);
+    let code = driver_exec(command, win); delete_file(source); return code;
+}
 fn driver_output(out: u8[>..]&, arguments: u8[:][:], o: const DriverOptions&) {
     if o.output_arg >= 0 { out.append(arguments[o.output_arg]); }
-    if out.len == 0 { out.append(if o.target == 0 { "out.wasm" } else { "out" }); }
+    if out.len == 0 { out.append(if o.target == 0 { "out.wasm" } else if o.target == 1 { "out.c" } else { "out" }); }
 }
 fn driver_cache_dir(out: u8[>..]&, arguments: u8[:][:], o: const DriverOptions&) {
     if o.cache_dir_arg < 0 { return; } let given = arguments[o.cache_dir_arg];
@@ -1419,37 +1454,17 @@ fn driver_run_output(arguments: u8[:][:], o: const DriverOptions&, output: const
     var cache: u8[>..] = []; driver_cache_dir(cache, arguments, o);
     return driver_run_wasm(o, output, cache, win);
 }
-// What gosling does: whole programs to Wasm with one memory. Checks alone stay
+// What gosling does: whole programs to C, or to Wasm with one memory. Checks alone stay
 // here, because only this compiler has warnings.
 fn driver_gosling_fits(arguments: u8[:][:], o: const DriverOptions&) -> bool {
-    if o.compiler < COMPILER_GOSLING || o.target == 1 || o.source_arg < 0 || o.watch || o.check && o.compiler != COMPILER_GOSLING_ONLY || o.parse || o.tokens || o.dump || o.dump_ir { return false; }
+    if o.compiler < COMPILER_GOSLING || o.source_arg < 0 || o.watch || o.check && o.compiler != COMPILER_GOSLING_ONLY || o.parse || o.tokens || o.dump || o.dump_ir { return false; }
     if o.wasm_debug_map || o.wasm_word_views || o.unchecked_indices || o.region_stats || o.profile_arg >= 0 || o.worker_arrays || o.wasm_portable_opt || o.wasm_mm_count_set || o.wasm_custom_page_sizes { return false; }
-    if o.header_arg >= 0 || o.emit_runtime_arg >= 0 || o.c_split_dir_arg >= 0 || o.shared { return false; }
+    if o.c_split_dir_arg >= 0 { return false; }
     // Left to the check for outputs that would replace a source.
-    for at in [o.output_arg, o.stats_arg, o.dependencies_arg] { if at >= 0 && ends_with(arguments[at], ".goose") { return false; } }
+    for at in [o.output_arg, o.stats_arg, o.dependencies_arg, o.header_arg, o.emit_runtime_arg] { if at >= 0 && ends_with(arguments[at], ".goose") { return false; } }
     return true;
 }
-// Compiles with gosling in a process of its own. gosling is linked into this
-// program, which is gosling when its first argument is --gosling: see
-// gosling/native.c. Returns -1 if this compiler has to do it.
-fn driver_gosling(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
-    let win = driver_is_windows(); let only = o.compiler == COMPILER_GOSLING_ONLY;
-    var tool: u8[>..] = [];
-    if !(env("GOOSEW_GOSLING", tool) && tool.len > 0) {
-        if only { driver_error("this goosew was built without gosling"); return 1; }
-        return -1;
-    }
-    var output: u8[>..] = []; driver_output(output, arguments, o); let is_aot = o.target == 2 || o.target == 3;
-    var module: u8[>..] = []; module.append(output); if is_aot { module.append(".goose.wasm"); }
-    var library: u8[>..] = [];
-    if o.stdlib_arg >= 0 { library.append(arguments[o.stdlib_arg]); } else if !env("GOOSE_STDLIB", library) { resource_dir(library); library.append("stdlib"); }
-    var c: u8[>..] = []; driver_quote(c, tool, win); c.append(" --gosling "); driver_quote(c, arguments[o.source_arg], win);
-    c.append(" --stdlib "); driver_quote(c, library, win); c.append(" -o "); driver_quote(c, module, win);
-    c.append(" --jobs "); c.format(if o.jobs > 0 { o.jobs } else { min(gp_effective_jobs(0), 8) });
-    if o.library { c.append(" --library"); }
-    if o.check { c.append(" --check"); }
-    if o.debug { c.append(" --debug"); }
-    if o.wasm_names { c.append(" --names"); }
+fn driver_gosling_memory(c: u8[>..]&, o: const DriverOptions&) {
     // A limit of at most 4 GiB says little about sparse stacks, which go beyond it.
     // gosling divides the memory among the arrays, so it takes 16 GiB where 4 are allowed.
     // More than 16 GiB is never for V8, so there it takes four times as much, up to the
@@ -1465,6 +1480,49 @@ fn driver_gosling(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
         if o.target == 0 && o.memory64 && !o.bundled_host && (!reserved || o.wasm_stack_reserve <= 268435456) { c.append(" --max-pages 262144"); }
     }
     if o.target == 0 && o.memory64 && !o.bundled_host { c.append(" --grow"); }
+}
+fn driver_gosling_c(c: u8[>..]&, arguments: u8[:][:], o: const DriverOptions&, library: bool, win: bool) {
+    c.append(" --c"); if o.stack_reserve > 0 { c.append(" --stack-reserve "); c.format(o.stack_reserve); }
+    if o.shared || o.header_arg >= 0 { c.append(" --host"); }
+    if o.header_arg >= 0 { c.append(" --header "); driver_quote(c, arguments[o.header_arg], win); if !o.standalone && !library { c.append(" --own-runtime"); } }
+    if o.emit_runtime_arg >= 0 { c.append(" --emit-runtime "); driver_quote(c, arguments[o.emit_runtime_arg], win); }
+}
+// What is left to do once there is C: a shared library, or a run.
+fn driver_gosling_native(arguments: u8[:][:], o: const DriverOptions&, source: const u8[:], output: const u8[:], library: bool, win: bool) -> i64 {
+    let mac = driver_is_macos(win); var cc: u8[>..] = [];
+    if o.cc_arg >= 0 { cc.append(arguments[o.cc_arg]); } else { env("CC", cc); } if cc.len == 0 { cc.append(if win { "clang" } else { "cc" }); }
+    if library { return driver_shared_build(o, cc, source, output, win, mac); }
+    if !o.run || o.shared { return 0; }
+    var text: u8[>..] = []; if !read_file(source, text) { driver_error("cannot read the C output"); return 1; }
+    var binary: u8[>..] = []; binary.append(source); binary.append(if win { ".exe" } else { ".bin" });
+    var cache: u8[>..] = []; driver_cache_dir(cache, arguments, o);
+    var command: u8[>..] = []; driver_run_build(command, o, cc, source, binary, text, cache, win, mac);
+    let built = driver_exec(command, win); if built != 0 { return built; }
+    command.clear(); driver_quote_exec(command, binary, win); return driver_exec(command, win);
+}
+// Compiles with gosling in a process of its own. gosling is linked into this
+// program, which is gosling when its first argument is --gosling: see
+// gosling/native.c. Returns -1 if this compiler has to do it.
+fn driver_gosling(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
+    let win = driver_is_windows(); let only = o.compiler == COMPILER_GOSLING_ONLY;
+    var tool: u8[>..] = [];
+    if !(env("GOOSEW_GOSLING", tool) && tool.len > 0) {
+        if only { driver_error("this goosew was built without gosling"); return 1; }
+        return -1;
+    }
+    var output: u8[>..] = []; driver_output(output, arguments, o); let is_aot = o.target == 2 || o.target == 3;
+    let library_of_c = o.target == 1 && o.shared && !ends_with(output, ".c");
+    var module: u8[>..] = []; module.append(output); if is_aot { module.append(".goose.wasm"); } else if library_of_c { module.append(".goose.c"); }
+    var library: u8[>..] = [];
+    if o.stdlib_arg >= 0 { library.append(arguments[o.stdlib_arg]); } else if !env("GOOSE_STDLIB", library) { resource_dir(library); library.append("stdlib"); }
+    var c: u8[>..] = []; driver_quote(c, tool, win); c.append(" --gosling "); driver_quote(c, arguments[o.source_arg], win);
+    c.append(" --stdlib "); driver_quote(c, library, win); c.append(" -o "); driver_quote(c, module, win);
+    c.append(" --jobs "); c.format(if o.jobs > 0 { o.jobs } else { min(gp_effective_jobs(0), 8) });
+    if o.library { c.append(" --library"); }
+    if o.check { c.append(" --check"); }
+    if o.debug { c.append(" --debug"); }
+    if o.wasm_names { c.append(" --names"); }
+    if o.target == 1 { driver_gosling_c(c, arguments, o, library_of_c, win); } else { driver_gosling_memory(c, o); }
     if o.stats_arg >= 0 { c.append(" --wasm-stats "); driver_quote(c, arguments[o.stats_arg], win); }
     if o.dependencies_arg >= 0 { c.append(" --wasm-deps "); driver_quote(c, arguments[o.dependencies_arg], win); }
     if o.error_format == 1 { c.append(" --json"); }
@@ -1474,6 +1532,7 @@ fn driver_gosling(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
     let code = driver_exec(c, win);
     if code != 0 { if only { return code; } return -1; }
     if o.check { return 0; }
+    if o.target == 1 { return driver_gosling_native(arguments, o, module, output, library_of_c, win); }
     if is_aot {
         var cache: u8[>..] = []; driver_cache_dir(cache, arguments, o);
         let built = driver_aot_build(o, "", module, output, cache, win); if built != 0 { return built; }
@@ -1607,7 +1666,7 @@ fn driver_main() -> i64 {
     if use_daemon && o.compiler == COMPILER_GOSLING { }
     else if driver_gosling_fits(arguments, o) {
         let code = driver_gosling(arguments, o); if code >= 0 { return code; }
-    } else if o.compiler == COMPILER_GOSLING_ONLY && o.target != 1 { driver_error("gosling doesn't have one of these options"); return 2; }
+    } else if o.compiler == COMPILER_GOSLING_ONLY { driver_error("gosling doesn't have one of these options"); return 2; }
     if use_daemon && !o.watch && !(o.target == 1 && o.run) {
         var argv_blob: u8[>..] = [];
         var ai: i64 = 0;
@@ -2474,31 +2533,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                 }
                 if link_shared {
                     if !write_file(c_path, output) { driver_error("cannot write temporary C output"); code = 1; break; }
-                    let use_lld = driver_use_lld(paths[cc_start..cc_end], win, mac);
-                    var shared_cmd: u8[>..] = [];
-                    driver_quote(shared_cmd, paths[cc_start..cc_end], win);
-                    shared_cmd.append(" -std=gnu11"); driver_opt_flag(shared_cmd, o.optimization);
-                    shared_cmd.append(" -fno-strict-aliasing -ffp-contract=off -shared ");
-                    if use_lld { shared_cmd.append("-fuse-ld=lld "); }
-                    if !win { shared_cmd.append("-fPIC "); }
-                    if mac {
-                        let out_slice = paths[output_start..output_end];
-                        var base_start: i64 = 0;
-                        for i in 0..out_slice.len { if out_slice[i] == '/' { base_start = i + 1; } }
-                        var install_arg: u8[>..] = [];
-                        install_arg.append("-Wl,-install_name,@rpath/");
-                        install_arg.append(out_slice[base_start..out_slice.len]);
-                        driver_quote(shared_cmd, install_arg, win);
-                        shared_cmd.push(' ');
-                    }
-                    shared_cmd.append("-x c ");
-                    driver_quote(shared_cmd, c_path, win);
-                    shared_cmd.append(" -x none");
-                    driver_link_flags(shared_cmd, win, mac);
-                    shared_cmd.append(" -o ");
-                    driver_quote(shared_cmd, paths[output_start..output_end], win);
-                    let scode = driver_exec(shared_cmd, win);
-                    delete_file(c_path);
+                    let scode = driver_shared_build(o, paths[cc_start..cc_end], c_path, paths[output_start..output_end], win, mac);
                     if scode != 0 { code = scode; break; }
                 } else if is_aot {
                     if native_ov_aot {
@@ -2554,22 +2589,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                             driver_error("cannot build split C units"); code = 1; break;
                         }
                     } else {
-                        let runtime_end = if win { -1 } else { driver_find_runtime_end(output) };
-                        if !win && runtime_end >= 0 {
-                            var units = driver_units(output);
-                            if units < 1 { units = 1; }
-                            driver_split_build(command, paths[cc_start..cc_end], paths[output_start..output_end], run_binary,
-                                               output, runtime_end, units, o.optimization, paths[cache_start..cache_end], mac, use_lld);
-                        } else {
-                            driver_quote(command, paths[cc_start..cc_end], win);
-                            command.append(" -std=gnu11"); driver_opt_flag(command, o.optimization);
-                            command.append(" -fno-strict-aliasing -ffp-contract=off");
-                            if use_lld { command.append(" -fuse-ld=lld"); }
-                            command.append(" -x c ");
-                            driver_quote(command, paths[output_start..output_end], win);
-                            command.append(" -x none");
-                            driver_link_flags(command, win, mac); command.append(" -o "); driver_quote(command, run_binary, win);
-                        }
+                        driver_run_build(command, o, paths[cc_start..cc_end], paths[output_start..output_end], run_binary, output, paths[cache_start..cache_end], win, mac);
                     }
                     let ccode = driver_exec(command, win); if ccode != 0 { code = ccode; break; }
                     command.clear();

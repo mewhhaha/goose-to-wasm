@@ -1,15 +1,15 @@
 # gosling: goose-to-wasm from scratch
 
 Can goose-to-wasm be rebuilt with less code, steadier performance and faster
-compiles? gosling is about 9,700 lines of Goose that compile Goose to Wasm,
-for memories of 64 and 32 bits. It compiles all programs in `examples/`, itself, the whole of
+compiles? gosling is about 10,100 lines of Goose that compile Goose to Wasm,
+for memories of 64 and 32 bits, and to C. It compiles all programs in `examples/`, itself, the whole of
 `selfhost/`, and all 263 programs of twelve other Goose projects.
 The goosew that it makes compiles its own source to the same bytes as the
 release does. It runs on several cores, and its output is the same for any number.
 
-It is part of the goosew program, and the default for Wasm and the `aot` targets.
+It is part of the goosew program, and the default for everything that goosew makes.
 `--compiler classic` or `GOOSEW_COMPILER=classic` chooses goosew's older compiler. That one
-still makes C, does `--check`, `--watch` and the daemon, writes the error messages, and
+still does `--check`, `--watch` and the daemon, writes the error messages, and
 compiles what gosling can't, so a program that gosling refuses is at worst compiled as before.
 
 ## How it works
@@ -55,6 +55,16 @@ functions are checked in the order of how much work waits for them. Because
 only `link` gives numbers, the output doesn't depend on who did what. Programs
 with less than 200,000 bytes of source stay in one process, and so does a compile
 that a helper couldn't finish: it starts again alone.
+
+**C** (`c`) comes from the same lists of operations as Wasm. `emit` writes each function as one
+of C with the same variables, and the C compiler does the rest. Addresses are numbers of 64 bits
+and arrays have their rooms as in Wasm, but in address space that the program reserves when it starts.
+Only an address that is loaded from or stored to is written as a pointer: a compiler may assume
+that pointers never pass the end of what they point to, which isn't so for other numbers.
+`program.h` is what such a program needs around it, on top of the runtime in `native/runtime`:
+threads, files, and functions that C can call. The file can be compiled in several units like
+that of the older compiler (`G_UNITS` and `G_UNIT`), against a runtime of its own (`--emit-runtime`),
+or as a library with a header (`--shared`, `--header`).
 
 **Coroutines** (`coroutine`): each becomes two functions, one that starts it and one
 that goes on. The second jumps to where it stopped. Variables live in the coroutine's
@@ -143,14 +153,23 @@ functions call each other, so that their lifetimes are gone through several time
   goose-crypto's 23 the same time (only P-256 is slower, 1.08), goose-codecs 0.97.
   goosew itself compiles in 0.95 of the time, scriptw's compiler takes 0.6 to 0.73
   for React, and 12 scripts in goose-surf's engine 0.68 to 1.14, 0.94 on average.
+- **C**: this compiler itself as C takes 67 ms instead of 90 with the older compiler and has 4.4 MB
+  instead of 7.9. Clang then needs 18.3 s instead of 24.2. The program is 11% smaller and
+  3% slower. The 12 benchmarks of this repository take 0.93 of the time, 0.98 without the one
+  that only calls itself. goose-crypto, squid-lang, dd and pen were built this way too and pass the tests
+  that they pass with the older compiler. dd's server has 10.8 MB instead of 20.
+- **Small programs**: `examples/squares.goose` takes 3.2 ms, `examples/tour.goose` 3.9 ms.
+  Programs of less than 8 KB without imports don't start helpers.
 - **Steady compile time**: made-up programs of 10,000 to 84,000 lines take 3.7
   to 4.1 µs a line with one job (goosew: 4.4 to 4.8). A single function of 2,000
   to 32,000 lines takes 6.2 to 10.7 µs a line (goosew: 10.7 to 20.5).
 - **Conformance**: of 2,485 different programs that run, 2,308 are right, 14 are refused, 143
   print something else and 20 need a host that the test doesn't give them.
 - **The contracts of this repository** (`tests/conformance.py`, 32 bits, V8), with
-  goosew behind gosling: 2,053 of 2,330 pass. They hold each program several times.
-  The others are 123 programs that print something else or stop with another message.
+  goosew behind gosling: 2,053 of 2,330 pass, and as C 2,183 of 2,261. They hold each program several times.
+  The others are 123 programs, and 78 as C, that print something else or stop with another message.
+  Most of those as C stop in a function of the standard library: the older compiler says
+  which line of the program called it, gosling names the line in the library.
 - **Wrong programs**: of 2,777 programs that goosew refuses, `--check` refuses
   1,787. About 970 of the other 990 need no refusal: they work as written, stop
   when they run, or break one of the rules under "What it does otherwise".
@@ -235,6 +254,8 @@ On purpose, where goosew's rule would cost a second pass or a copy:
 - With `--target aot-aarch64` a program gets 64 GiB, as wtime-aot allows no more there. A module
   for 64-bit memory that goes to `wtime-aot --backend aarch64` by hand needs `--wasm-max-pages 262144`.
 - Flags that change goosew's own layout, such as `--wasm-word-views`, use goosew's own compiler.
+- `--c-split-dir`, and the reserve for a stack chosen when the C is compiled (`-DGS_STACK_RESERVE`)
+  instead of with `--stack-reserve`.
 - The warning for a local that is copied when it is returned, and the layouts of
   goosew with several memories.
 - 143 test programs (115 files) compile and print something else. Each was looked at, and
@@ -264,7 +285,8 @@ With `--gosling` as its first argument, goosew is gosling, with gosling's own fl
 `--jobs N` (processes; default: one for each core, at most 8; on Windows always one),
 `--check` (only looks for errors), `--names`, `--max-pages N`, `--grow` (memory grows
 as it is needed, for engines that don't reserve it), `--wasm-stats`, `--wasm-deps`,
-`--dump NAME` (the operations of a function). goosew starts itself that way.
+`--dump NAME` (the operations of a function), and for C `--c`, `--host` (functions for a program
+in C, without `main`), `--header F`, `--own-runtime`, `--emit-runtime F`, `--stack-reserve N`. goosew starts itself that way.
 `native.c` is what gosling needs from the system. gosling can also be a program of
 its own, built by wtime-aot. That one needs `--allow-files / --allow-fork --` before its arguments:
 

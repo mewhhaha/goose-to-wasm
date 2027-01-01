@@ -42,7 +42,7 @@ struct Type {
     a: i32 = -1,                  // of what
     count: i64 = 0, def: i32 = -1, arguments: i32 = -1,
     size: i64 = 0, fields: i32 = 0, field_count: i32 = 0, leaves: i32 = 0, leaf_count: i32 = 0,
-    linear: bool = false, twin: i32 = -1,      // a reference or slice that has to be given away, and the same type without that
+    linear: bool = false, padded: bool = false, twin: i32 = -1,      // a reference or slice that has to be given away, and the same type without that
     index: i32 = 0,               // of a number that is an index: its array, see `index_type`
     holds: i32 = 0, keeps: bool = false,       // how many linear fields a struct has, and whether it has arrays with more
     coro: i32 = -1,               // of the frame of a coroutine: its number in `coros`
@@ -386,7 +386,7 @@ recursive fn lay_out(t: i32, first: i64, start: i64) {
     while f >= 0 {
         let ft = work[from + i]; i++;
         var whole = ft; while types[whole].class >= C_FIXED && types[whole].class <= C_LIMITED { whole = types[whole].a; } for o in opening { if o == whole { node_error(f, "this has no end: a value of the type would hold others"); stop_here(); } }
-        if (nodes[f].flags & F_PADDING) != 0 { offset += nodes[f].value; f = nodes[f].next; continue; }
+        if (nodes[f].flags & F_PADDING) != 0 { offset += nodes[f].value; types[t].padded = true; flat = false; f = nodes[f].next; continue; }
         if !types[ft].flat { flat = false; } if types[ft].owner { owner = true; } if types[ft].root { root = true; } if has_links(ft) || is_link(ft) { links = true; } if nodes[f].a >= 0 || !types[ft].plain_default { plain = false; }
         if linear_used {
             if (nodes[f].b >= 0 && (nodes[nodes[f].b].flags & F_LINEAR) != 0 || types[ft].linear) && types[ft].class != C_SLICE && !types[ft].optional { node_error(f, "a linear field has to be empty after `take`, so it is an optional reference or a slice"); }

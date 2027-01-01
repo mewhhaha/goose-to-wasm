@@ -306,7 +306,7 @@ fn main() {
         )
         stdlib = STDLIB if STDLIB is not None else ROOT / "stdlib"
         c_out = self.work / "const_and_chunks.c"
-        res = subprocess.run([str(GOOSE), str(src), "--stdlib", str(stdlib), "--target", "c", "-O0", "-o", str(c_out)],
+        res = subprocess.run([str(GOOSE), str(src), "--stdlib", str(stdlib), "--compiler", "classic", "--target", "c", "-O0", "-o", str(c_out)],
                              capture_output=True, text=True, timeout=120)
         self.assertEqual(res.returncode, 0, res.stderr)
         text = c_out.read_text()

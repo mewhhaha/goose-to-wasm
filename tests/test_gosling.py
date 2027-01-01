@@ -3,7 +3,9 @@
 import json
 import os
 from pathlib import Path
+import shlex
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -367,6 +369,122 @@ fn main() {
 """
 # It changes a `let`, which gosling counts as the constant that it was.
 CHANGED = "let K: i64 = 3;\nfn change(x: i64&) { x = -1; }\nfn main() { change(K); print(K); }\n"
+# Casts that say what is clear without them, and others that look like these.
+CASTS = """
+struct S { b: u8, c: u32 }
+fn one(x: u8) -> u64 { return 7 as u64; }
+fn many(x: const u8[:]) -> i64 { return x.len; }
+fn arr(x: u8[3]) {}
+fn two(x: u8) {}
+fn two(x: u32) {}
+fn gen<T>(x: T, y: T) {}
+fn out(o: u8[>..]&, x: const u8[:]) { o.append(x); }
+var g: u8 = 3 as u8;
+fn program(w: u8) {
+
+    one(2 as u8);
+    many([3 as u8, 4]);
+    arr([5 as u8, 4, 3]);
+    let s = S { 6 as u8, 7 as u32 };
+    var l: u64 = 9; l = (l << 1) | (if w == 1 { 10 as u64 } else { 0 });
+    l = l + 11 as u64;
+    l = 12 as u64 + l;
+    l += 13 as u64;
+    let q: u8[2] = [14 as u8, 15];
+    var o: u8[>..] = []; out(o, [16 as u8, 17]); o.push(18 as u8); o.append([19 as u8, 3]);
+    if l == 20 as u64 { print(21 as u8); }
+    let z: u64 = if w == 1 { 22 as u64 } else { 23 as u64 };
+    let m: u64 = match w { 1 => 24 as u64, _ => 25 };
+    let big = if w == 0 { 26 as u64 } else { l };
+    let k = if w == 0 { 0xffffffffffffffff as u64 } else { l }; l = (l << 1) | (if w == 3 { 1 as u64 } else { 0 }); let k2 = match w { 0 => 5 as u64, _ => l };
+    two(27 as u8); gen(l, 28 as u64);
+    let sh = l >> 30 as u64; let neg = l & ~(31 as u64); 
+    let r: u8[>..] = [32 as u8, 1];
+    print(z, m, big, s.b, q.len, sh, neg, r.len, g);
+}
+fn mark(key: u64, w: u8) -> u64 {
+    let k = if key == 0 { 0xffffffffffffffff as u64 } else { key };
+    let m = match w { 0 => 5 as u64, _ => key };
+    let j = if w == 2 { 6 as u64 } else if w == 3 { 8 as u64 } else { key };
+    return k + m + j;
+}
+fn main() { program(1); print(mark(2, 3)); }
+"""
+# A name that a namespace has too, with other parameters, and fields out of order whose
+# values only look at something, in a long function.
+NAMED = """
+import std;
+import inner;
+struct Sizes { first: i64, last: i64, kind: i64 }
+var xs: i64[>..] = [1, 7, 3, 7, 2];
+fn looked() -> i64 {
+    let from = 1;
+    let first = if from < xs.len { from } else { 0 }; let second = if first + 1 < xs.len { first + 1 } else { 0 };
+    let third = if second + 1 < xs.len { second + 1 } else { 0 }; let fourth = if third + 1 < xs.len { third + 1 } else { 0 };
+    let low = xs[first] * 2 + xs[second]; let high = xs[third] * 3 - xs[fourth]; let most = if low > high { low } else { high };
+    return if most == low { most * 2 + first } else if most == high && high > 3 { most * 3 - third } else { most };
+}
+fn main() {
+    let s = Sizes { kind: 3, last: looked(), first: looked() + 1 };
+    print(s.first, " ", s.last, " ", s.kind); var set = inner::Set { members: [1, 5] };
+    print(inner::contains(set, 5, true), " ", inner::contains(set, 1, true));
+}
+"""
+INNER_FILE = """
+namespace inner;
+import std;
+struct Set { members: i64[>..] }
+fn contains(s: Set&, x: i64, twice: bool) -> bool { return (!twice || x > 1) && s.members.contains(x); }
+"""
+# Called from C. Its header and its runtime can be files of their own.
+EXPORTS = """
+struct P { x: i32, y: f64 }
+var total: i64 = 5;
+export fn add(a: i32, b: i64) -> i64 { total += b; return a + total; }
+export fn sum(s: const u8[:]) -> u64 { var n: u64 = 0; for b in s { n += b; } return n; }
+export fn twice(v: P) -> P { return P { v.x + 1, v.y * 2.0 }; }
+export fn grow(out: i32[:], n: i64) { for i in 0..n { out[i] = i as! i32; } }
+export fn change(v: P&) { v.x = 9; }
+export fn tail(out: u8[:]) -> const u8[:] { return out[1..]; }
+"""
+HOST = """
+#include "program.h"
+#include <stdio.h>
+int main(int c, char **v) {
+    uint8_t b[4] = {1, 2, 3, 250}; gs_slice s = {b, 4}; P q = {4, 2.5}; int32_t g[5]; int64_t n;
+    goose_init(c, v); printf("%d\\n", (int)add(-3, 10)); printf("%d\\n", (int)sum(s)); q = twice(q); printf("%d %g\\n", q.x, q.y);
+    grow((gs_slice){g, 5}, 5); change(&q); printf("%d %d %d\\n", g[0], g[4], q.x);
+    const uint8_t *t = tail(s, &n); printf("%d %d\\n", (int)n, t[2]); goose_exit();
+    goose_init(c, v); printf("%d\\n", (int)add(0, 1)); goose_exit(); return 0;
+}
+"""
+HOST_OUTPUT = "12\n256\n5 5\n0 4 9\n3 250\n6\n"
+# An address is one in C, and a number that looks like one isn't.
+NUMBERS = """
+var wrong = 0;
+fn signed(n: i64, d: i64, all: i64[:]) -> i64 {
+    var s = 0;
+    for i in n {
+        var q = i * 7919 - 50000; q /= d; var r = i * 104729 - 50000; r %= d;
+        if q != (i * 7919 - 50000) / all[0] || r != (i * 104729 - 50000) % all[0] { wrong++; }
+        s = s * 31 + q + r;
+    }
+    return s;
+}
+fn mixed(to: u64[:], from: const u64[:], n: i64) { for i in n { to[i * 2] = from[i] ^ 5; to[i * 2 + 1] = to[i * 2] + from[n - 1 - i]; } }
+fn main() {
+    for d in [1, 7, -7, 1000] { var all: i64[>..] = []; all.push(d); print(signed(30, d, all)); } print(wrong);
+    var a: u64[>..] = []; var b: u64[>..] = []; for i in 40 { a.push(i as! u64 * 77); b.push(0); b.push(0); }
+    mixed(b, a, 40); var s: u64 = 0; for x in b { s = s * 3 + x; } print(s, " ", b[79]);
+}
+"""
+LIBRARIES = """
+extern "libm.so.6" { fn cosine(x: f64) -> f64 = "cos"; fn sinh(x: f64) -> f64; }
+extern "libc.so.6" { fn strlen(s: const u8&) -> u64; }
+fn main() { let t = "abcdef\\0"; print(cosine(0.0), " ", sinh(0.0), " ", strlen(&t[0])); }
+"""
+
+
 class Gosling(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
@@ -395,6 +513,44 @@ class Gosling(unittest.TestCase):
         result = self.goosew(PROGRAM, GOOSEW_COMPILER="other")
         self.assertEqual((result.returncode, result.stderr), (2, "goosew: GOOSEW_COMPILER must be classic, gosling or gosling-only\n"))
 
+    def native(self, source, *flags, compiler="gosling-only"):
+        result = self.goosew(source, "--compiler", compiler, "--target", "native", "-o", "program.c", *flags)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout
+
+    def link(self, *arguments):
+        cc = shlex.split(os.environ.get("CC", "clang" if os.name == "nt" else "cc"))
+        libraries = [] if os.name == "nt" else ["-lm", "-lpthread", "-ldl"]
+        subprocess.run([*cc, "-w", "-O1", *arguments, *libraries], cwd=self.work, check=True, timeout=300)
+
+    def test_native_programs_give_the_same(self):
+        for program in (PIECES, CASES, GIVEN, OWNED, INNER, CHOSEN, HANDLES, COROUTINE, BYTES, CHECKED, NOTHING, NUMBERS):
+            with self.subTest(program=program.split("\n")[1]):
+                self.assertEqual(self.native(program, "--run"), self.native(program, "--run", compiler="classic"))
+
+    def test_a_program_in_c_called_from_c(self):
+        (self.work / "host.c").write_text(HOST)
+        for name, flags in (("whole", ["--standalone"]), ("apart", ["--emit-runtime", "runtime.c"])):
+            with self.subTest(name=name):
+                self.native(EXPORTS, "--header", "program.h", *flags)
+                self.link("host.c", "program.c", *(["runtime.c"] if name == "apart" else []), "-o", "host.exe")
+                result = subprocess.run([self.work / "host.exe"], capture_output=True, text=True, timeout=60)
+                self.assertEqual((result.returncode, result.stdout), (0, HOST_OUTPUT), result.stderr)
+
+    def test_c_in_several_units(self):
+        self.native(PIECES + "fn unused() {}")
+        flags = ["-DG_UNITS=3", "-c", "program.c", "-o"]
+        self.link("-DG_RUNTIME_UNIT", *flags, "runtime.o")
+        for unit in range(3):
+            self.link(f"-DG_UNIT={unit}", *flags, f"{unit}.o")
+        self.link("runtime.o", "0.o", "1.o", "2.o", "-o", "units.exe")
+        result = subprocess.run([self.work / "units.exe"], capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.stdout, self.native(PIECES, "--run", compiler="classic"))
+
+    @unittest.skipUnless(sys.platform == "linux", "names libraries of Linux")
+    def test_functions_of_libraries(self):
+        self.assertEqual(self.native(LIBRARIES, "--run"), "1.0 0.0 6\n")
+
     def test_programs_run_with_either_memory(self):
         for memory in ([], ["--wasm-memory64"], ["--wasm-max-pages", "1024"], ["--wasm-memory64", "--wasm-max-pages", "131072"]):
             with self.subTest(memory=memory):
@@ -412,6 +568,11 @@ class Gosling(unittest.TestCase):
                 results.append(result.stdout)
             with self.subTest(program=program.split("\n")[1]):
                 self.assertEqual(*results)
+
+    def test_what_goosew_asks_to_write_otherwise(self):
+        (self.work / "inner.goose").write_text(INNER_FILE)
+        self.assertEqual(self.maker(NAMED, "--compiler", "gosling-only"), "gosling")
+        self.assertEqual(self.run_module().stdout, "55 54 3\ntrue false\n")
 
     def test_a_program_with_many_names(self):
         fields = ", ".join(f"m{i}: i64 = 0" for i in range(1500))
@@ -437,6 +598,11 @@ fn main() { let r = late(5); print(r.late_count, " ", r.late_cut); }
         self.assertLess(set(others), set(mine))
         text = self.goosew(WARNINGS, "--compiler", "gosling").stderr
         self.assertIn("program.goose:8:62: warning: wider is deprecated: use `as`\n   8 | ", text)
+
+    def test_warnings_about_casts(self):
+        mine, others = ({line for line in self.goosew(CASTS, "--compiler", compiler, "--color", "never").stderr.splitlines() if "warning:" in line}
+                        for compiler in ("gosling", "classic"))
+        self.assertEqual((mine, len(others)), (others, 16))
 
     def test_own_errors(self):
         # Also in functions that nothing uses, and with the reason where it is elsewhere.

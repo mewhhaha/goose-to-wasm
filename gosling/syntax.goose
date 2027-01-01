@@ -890,6 +890,9 @@ let WARN_QUEUE: u8 = 7;       // type a is received here
 let WARN_SENT: u8 = 8;        // and sent here
 var first_warnings: Warned[>..] = [];
 struct Old { f: i32, start: i32, len: i32 }
+// The functions from `first` to `last` are in a library that a native program opens itself.
+struct OfLibrary { name: i32, first: i32, last: i32 }
+var library_functions: OfLibrary[>..] = [];
 var old_functions: Old[>..] = [];
 fn source_library(at: i64) -> bool { return sources[source_of(at)].library; }
 fn check_space(name: i32) { if names[name].alias && space_named(name) != name { syntax_error("this is another name for a namespace, which a declaration can't use"); } }
@@ -960,7 +963,8 @@ fn parse_file(id: i64) {
         } else if is(K_CONST) && const_word() == 2 { let check = parse_const_assert(); outer_checks.push(OuterCheck { check, space });
         } else if is(K_EXTERN) && next_is_text() {
             // Functions of a library.
-            let m = mark(); next_token(); next_token(); if !is(T_LCURLY) { rewind(m); parse_function(outer); continue; } next_token(); while !is(T_RCURLY) && !is(T_EOF) { parse_function(outer | FN_EXTERN); } expect(T_RCURLY, "expected }");
+            let m = mark(); next_token(); let library = intern(strings[tok.value..tok.value + tok.len]) as i32; next_token(); if !is(T_LCURLY) { rewind(m); parse_function(outer); continue; } next_token();
+            let first = fns.len as i32; while !is(T_RCURLY) && !is(T_EOF) { parse_function(outer | FN_EXTERN); } library_functions.push(OfLibrary { library, first, fns.len as i32 }); expect(T_RCURLY, "expected }");
         } else if is(K_LET) || is(K_VAR) || is(K_CONST) || is(K_REUSABLE) {
             var pool: u8 = 0; if accept(K_REUSABLE) { pool = 1; if accept(T_LBRACK) { next_token(); pool = 2; } }
             let mutable = is(K_VAR); let kept = is(K_CONST); next_token();

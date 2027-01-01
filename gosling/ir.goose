@@ -22,6 +22,10 @@ var growing: bool = false;
 // For a memory with addresses of 32 bits. All but the accesses themselves and what
 // the host gets still counts with 64.
 var small: bool = false;
+// For a native program, which a C compiler makes.
+var to_c: bool = false;
+var for_host: bool = false;             // C that another program calls
+var own_runtime: bool = false;          // C without the runtime
 fn limit_memory(pages: i64) {
     let size = pages << 16; max_pages = pages; FRAMES_START = min(FRAMES_START, size / 8); STACKS_START = min(if pages > 262144 { STACKS_START } else { 0x20000000 }, size / 4);
 }
@@ -42,7 +46,7 @@ fn distance_of(strides: i64) -> i64 { return (strides & WIDE - 1) * STACK_STRIDE
 struct Static { kind: u8, key: i64, size: i64, start: i64, address: i64 = -1, inner: i64 = -1 }
 let P_TEXT: u8 = 0; let P_GLOBAL: u8 = 1;   // key: which global
 let P_ARRAY: u8 = 2;                        // key: how many strides
-let P_ROOM: u8 = 3; let P_NUMBER: u8 = 4;     // just a number of its own
+let P_ROOM: u8 = 3; let P_SHARED: u8 = 5; let P_NUMBER: u8 = 4;     // just a number of its own
 let PLACE: i64 = 0x2a5 << 52; let PLACE_MIDDLE: i64 = 1 << 30;
 inline fn is_place(v: i64) -> bool { return v >> 52 == 0x2a5; }
 inline fn place_number(v: i64) -> i64 { return v >> 32 & 0xfffff; }
@@ -739,11 +743,14 @@ fn close_label(l: i32) {
     if one && labels[l].condition >= 0 { learn(labels[l].condition, labels[l].when); }
 }
 var free_depth: i32 = 0;           // how many `checkfree` functions are around
+// That an index is in an array. What C makes says which index it was.
+fn check_index(i: i32, len: i32, line: i64) { let condition = binary(L_LTU, i, len); if to_c { outside = i; outside_of = len; } check(condition, line, WHY_BOUNDS); outside = -1; outside_of = -1; }
+var outside: i32 = -1; var outside_of: i32 = -1;
 fn check(condition: i32, line: i64, why: i64) {
     if dead { return; }
     if free_used && here != prelude_space && (why == WHY_BOUNDS || why == WHY_SLICE) && !(is_const(condition) && const_value(condition) != 0) { note_quiet(X_BOUND, 0); trace[trace_len - 1].b = free_depth; }
-    if is_const(condition) { if const_value(condition) == 0 { put(O_STOP, 0, -1, -1, -1, line << 8 | why); dead = true; } return; }
-    put(O_CHECK, 0, condition, -1, -1, line << 8 | why);
+    if is_const(condition) { if const_value(condition) == 0 { put(O_STOP, 0, -1, outside, outside_of, line << 8 | why); dead = true; } return; }
+    put(O_CHECK, 0, condition, outside, outside_of, line << 8 | why);
     learn(condition, true);
 }
 fn is_effect(code: u8) -> bool { return code <= O_CALL && code != O_NOP || code == O_SET || code >= O_STORE && code <= 0x3e || code == O_CHECK || code == O_COPY || code == O_FILL || code == O_STOP; }

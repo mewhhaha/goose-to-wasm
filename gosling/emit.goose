@@ -101,7 +101,7 @@ fn find_uses() {
             if c == O_CALL || c == O_RETURN { for k in o.a..o.a + o.b { count_use(op_args[k]); } }
             else if c >= O_STORE && c <= 0x3e { count_use(o.a); count_use(o.b); }
             else if c == O_COPY || c == O_FILL { count_use(o.a); count_use(o.b); count_use(o.c); }
-            else if c == O_BR_IF || c == O_CHECK || c == O_IF || c == O_SWITCH { count_use(o.a); }
+            else if c == O_CHECK || c == O_STOP { count_use(o.a); count_use(o.b); count_use(o.c); } else if c == O_BR_IF || c == O_IF || c == O_SWITCH { count_use(o.a); }
             if is_memory_write(c) { next_write = at; }
         } else if uses[i].count > 0 {
             if is_load(c) { uses[i].cut = next_write; count_use(o.a); }
@@ -131,6 +131,7 @@ fn reach(place: i32, born: i32) -> i32 {
 // are made right where they are used. `cursor` is the last operation with an
 // order that comes before what was decided so far.
 var cursor: i32 = -1;
+var nested: i32 = 0;
 recursive fn settle_operand(id: i32, root: i32) {
     if id < 0 { return; }
     let o: const Op& = ops[id]; let c = o.code;
@@ -142,9 +143,11 @@ recursive fn settle_operand(id: i32, root: i32) {
         uses[id].stays = true;
     } else if uses[id].count == 1 && !uses[id].stays && c != O_PARAM && c < O_PARAM && end == root {
         var fine = true;
-        if is_load(c) { fine = root <= uses[id].cut; if cursor == id { cursor = uses[id].before; } else if fine && cursor >= 0 && cursor < id { fine = false; } }
+        // C doesn't say what comes first, so calls stand alone there. It also has a limit for parentheses.
+        if to_c { fine = c != O_CALL && nested < 30 && !(is_load(c) && root > uses[id].cut); }
+        else if is_load(c) { fine = root <= uses[id].cut; if cursor == id { cursor = uses[id].before; } else if fine && cursor >= 0 && cursor < id { fine = false; } }
         else if c == O_CALL { fine = cursor == id; if fine { cursor = uses[id].before; } }
-        if fine { uses[id].home = -2; settle_operands(id, root); return; }
+        if fine { uses[id].home = -2; nested++; settle_operands(id, root); nested--; return; }
     }
     if end > uses[id].last { uses[id].last = end; }
 }
@@ -154,6 +157,7 @@ recursive fn settle_operands(id: i32, root: i32) {
     else if c == O_SELECT { settle_operand(o.c, root); settle_operand(o.b, root); settle_operand(o.a, root); }
     else if c >= O_STORE && c <= 0x3e || c >= O_NUMERIC && c <= 0xc4 { settle_operand(o.b, root); settle_operand(o.a, root); }
     else if c == O_COPY || c == O_FILL { settle_operand(o.c, root); settle_operand(o.b, root); settle_operand(o.a, root); }
+    else if c == O_STOP || c == O_CHECK && o.b >= 0 { if o.b >= 0 { settle_operand(o.c, root); settle_operand(o.b, root); } if c == O_CHECK { settle_operand(o.a, root); } }
     else if is_load(c) || c == O_BR_IF || c == O_SWITCH || c == O_CHECK || c == O_IF || c == O_SET || c == O_TRUNCATE { settle_operand(o.a, root); }
 }
 fn keep_slot(slot: i64, place: i32) {

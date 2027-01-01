@@ -65,7 +65,8 @@ fn truth(op: i32) -> Val { return value_of(TY_BOOL, binary(I_NE, op, const32(0))
 
 // Numbers that don't tell in which order things were found.
 fn number_op(place: i64) -> i32 { return unary(I_WRAP, const64(place)); }
-fn type_number_op(t: i32) -> i32 { lock(); if types[t].number == 0 { types[t].number = new_static(P_NUMBER, 0, 0); } unlock(); return number_op(types[t].number); }
+// Indexes wait where plain numbers do, and are looked at when they come out.
+fn type_number_op(given: i32) -> i32 { let t = number_type(given); lock(); if types[t].number == 0 { types[t].number = new_static(P_NUMBER, 0, 0); } unlock(); return number_op(types[t].number); }
 recursive fn thread_call(name: i32, first: i64, node: i64, written: i64) -> Val {
     all.queues = true; lock(); let r = make_thread_call(name, first, node, written); unlock(); return r;
 }
@@ -100,7 +101,9 @@ recursive fn make_thread_call(name: i32, first: i64, node: i64, written: i64) ->
         return truth(r);
     }
     if name == W_QPUT {
-        let v = deref(open_vals[first], node); travels(type_with(v), node); let out = room_for(grow_of(TY_U8)); write_wire(out, v, node); let w = view_of(out, node); lock(); all.warned.push(Warned { nodes[node].at, WARN_SENT, v.type_id }); unlock();
+        var v = deref(open_vals[first], node); let given: i64 = nodes[node].b;
+        // What is written as one variant waits for whoever wants that variant.
+        if given >= 0 && nodes[given].kind == N_RECORD && types[v.type_id].class == C_ENUM && v.kind == V_MEMORY { let one = variant_named(given); if one >= 0 { v = inside(v, one); } } travels(type_with(v), node); let out = room_for(grow_of(TY_U8)); write_wire(out, v, node); let w = view_of(out, node); lock(); all.warned.push(Warned { nodes[node].at, WARN_SENT, v.type_id }); unlock();
         return truth(host_call(14, W32, type_number_op(v.type_id), w.base, unary(I_WRAP, w.len)));
     }
     if written < 0 { return wrong(node, "a queue needs a type"); }
@@ -110,8 +113,8 @@ recursive fn make_thread_call(name: i32, first: i64, node: i64, written: i64) ->
     let r = if name == W_QGET { host_call(15, W32, type_number_op(t), const32(timed as i64), if timed { convert(open_vals[first], TY_I64, node).a } else { const64(0) }, slot) } else { host_call(16, W32, type_number_op(t), slot) };
     // Without a message, its type's zero.
     let place = room_for(t); let some = binary(I_NE, r, const32(0)); let done = open_label(O_BLOCK); let none = open_label(O_BLOCK); jump_if(none, some, false);
-    let cursor = new_slot(TY_I64); set_slot(cursor, packet_at(slot)); read_wire(place, cursor, node); jump(done); close_label(none); fill_default(place, node); close_label(done);
-    let v = settle(place); if name == W_QGET && !timed { return v; }
+    let cursor = new_slot(TY_I64); set_slot(cursor, packet_at(slot)); read_wire(place, cursor, node); if types[t].index > 0 { as_index(place, t, node); } jump(done); close_label(none); fill_default(place, node); close_label(done);
+    let v = as_type(settle(place), t); if name == W_QGET && !timed { return v; }
     multi.push(v); multi.push(value_of(TY_BOOL, some)); return Val { kind: V_MANY, a: multi.len as i32 - 2, offset: 2 };
 }
 
