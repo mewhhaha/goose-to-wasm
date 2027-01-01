@@ -2,6 +2,7 @@
 // from text into Wasm. See README.md.
 //   gosling source.goose --stdlib DIR -o out.wasm [--library] [--max-pages N [--grow]] [--stack-reserve BYTES] [--names] [--stats]
 import link;
+import life;
 import os;
 import std;
 
@@ -108,11 +109,13 @@ fn main() {
         for x, i in queue { if (fns[instances[x].f].flags & FN_LATE) != 0 { lower_late(x); emit_function(signature_of_instance(x)); made[i] = made[made.len - 1]; made.resize(made.len - 1); } }
         if errors > 0 { exit(1); }
     }
+    let made_all = clock_ns(); check_lifetimes(); if errors > 0 { exit(1); } let checked = clock_ns();
     if fitted { fit_stacks(); }
     link(); let linked = clock_ns();
     if !write_file(target, out) { write_stderr("cannot write the module\n"); exit(2); }
     if stats {
         print("declarations ", (declared - begun) / 1000, " us, functions ", (compiled - declared) / 1000, " us (writing ", emitting / 1000, "), start and link ", (linked - compiled) / 1000, " us, file ", (clock_ns() - linked) / 1000, " us");
         print(text.len, " bytes read, ", nodes.len, " nodes, ", made.len, " functions, ", op_count, " operations, ", out.len, " bytes written, room for ", STACK_STRIDE / 1048576, " MiB in each array that grows");
+        print("lifetimes ", (checked - made_all) / 1000, " us, ", trace.len, " facts");
     }
 }

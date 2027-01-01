@@ -446,8 +446,8 @@ fn normal_path(path: u8[>..]&) {
     while i + 3 < path.len {
         if path[i] == '/' && path[i + 1] == '.' && path[i + 2] == '.' && path[i + 3] == '/' && i > 0 {
             var from = i - 1; while from > 0 && path[from] != '/' { from--; }
-            if path[from] != '/' || path[from + 1] == '.' { i++; continue; }
-            let cut = i + 3 - from; for k in from..path.len - cut { path[k] = path[k + cut]; } path.resize(path.len - cut); i = from;
+            let whole = path[from] != '/'; if path[if whole { from } else { from + 1 }] == '.' { i++; continue; }
+            let cut = (if whole { i + 4 } else { i + 3 }) - from; for k in from..path.len - cut { path[k] = path[k + cut]; } path.resize(path.len - cut); i = from;
         } else { i++; }
     }
 }

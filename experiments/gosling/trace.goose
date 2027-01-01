@@ -1,0 +1,85 @@
+// What a function does with references, in the order it runs, for the lifetime
+// checks: where each comes from, where it is kept and read again, and which
+// arrays get shorter. life.goose goes through it once all functions are known.
+import types;
+
+// One that makes a reference or a place is named by its number: `from` of
+// a value. The offset of a place counts from `start`, so that a field needs none
+// of its own. `d` is such a distance from the start of number `a`.
+struct Fact { kind: u8, at: i32, a: i32 = 0, d: i32 = 0, b: i32 = 0, c: i32 = 0, start: i32 = 0, last: i32 = 0 }
+var trace: Fact[>..] = [Fact { 0, 0 }];
+var bytes_viewed: bool = false;      // numbers can be seen as bytes
+var trace_args: i32[>..] = [];
+var last_local: i32 = 0;        // the last place in the frame that did not end
+var noted: i32 = 0;             // where in the text the compiler is
+var barrier: i32 = 0;           // the last entry that can change what an earlier one means
+var telling: i32 = 0;           // the last one that matters where the ways of a block meet
+struct Traced { first: i32 = 0, end: i32 = 0 }
+var traced: Traced[>..] = [];   // of each instance
+
+let X_LOCAL: u8 = 1;       // a place in the frame. c: its type, start: where, b: the one before
+                           // that did not end, a: 1 if it never ends
+let X_PARAM: u8 = 2;       // a: which one, c: the type it leads to
+let X_GLOBAL: u8 = 3;      // a: which one, c: its type
+let X_PART: u8 = 4;
+let X_ITEM: u8 = 5;        // of an array that keeps its length. c: the type
+let X_ELEMENT: u8 = 6;     // of one that does not
+let X_LOAD: u8 = 7;        // what is kept there, which leads to a c. b: as a distance,
+                           // so in the same array, which has to keep what it leads to
+let X_GET: u8 = 8;         // what variable a holds
+let X_RESULT: u8 = 9;      // number b of call a
+let X_LAST: u8 = 9;
+let X_MARK: u8 = 21;       // the length of an array is read
+let X_SET: u8 = 10;        // variable a gets b
+let X_STORE: u8 = 11;      // the place gets b
+let X_COPY: u8 = 12;       // the place gets a c from b
+let X_CUT: u8 = 13;        // the array there gets shorter, or is empty now if b: 1,
+                           // or 2 if its places stay. c: of what,
+                           // start: the X_MARK of the length that it goes back to
+let X_USE: u8 = 14;
+let X_CALL: u8 = 15;       // a: the instance, b: first in trace_args, c: how many
+let X_RETURN: u8 = 16;     // b, c: the same
+let X_BLOCK: u8 = 17;      // a: label
+let X_LOOP: u8 = 18;
+let X_JUMP: u8 = 19;       // and what follows runs too if b
+let X_END: u8 = 20;        // b: nothing comes here from above
+let X_DROP: u8 = 22;       // the local places since entry a, from b backwards, end if they are
+                           // at d or after that in the frame
+
+fn fact(kind: u8, a: i32, d: i64 = 0, b: i32 = 0, c: i32 = 0, start: i64 = 0) -> i32 {
+    if dead { return 0; } trace.push(Fact { kind: kind, at: noted, a: a, d: d as! i32, b: b, c: c, start: start as! i32 });
+    let id = trace.len as i32 - 1; if kind > X_LAST { barrier = id; telling = id; } return id;
+}
+fn note_use(from: i32) { if from == 0 || dead || trace[from].last > barrier { return; } trace[from].last = note_quiet(X_USE, from); }
+// The place is read or written, which matters if an array can have got shorter since it was found.
+fn note_place(from: i32) { if from != 0 && barrier > from { let k = trace[from].kind; if k == X_PARAM || k >= X_PART && k <= X_LAST { note_use(from); } } }
+fn note_quiet(kind: u8, a: i32) -> i32 { let before = barrier; let id = fact(kind, a); barrier = before; return id; }
+// Where the ways to a label meet. What tells nothing leaves no entry.
+fn note_open(kind: u8, label: i32) { trace.push(Fact { kind: kind, at: noted, a: label }); barrier = trace.len as i32 - 1; }
+fn note_jump(label: i32, inner: bool, goes_on: bool) { let before = telling; fact(X_JUMP, label, 0, if goes_on { 1 } else { 0 }); if inner { telling = before; } }
+fn note_end(label: i32, first: i32) {
+    barrier = trace.len as i32; if first == 0 || telling < first { return; }
+    trace.push(Fact { kind: X_END, at: noted, a: label, b: if dead { 1 } else { 0 } });
+}
+
+fn note_drop(first: i32, top: i64) {
+    // Where nothing goes on, the ways out of the text around it tell.
+    if last_local < first || dead { return; } let before = telling; fact(X_DROP, first, top, last_local); telling = before;
+    while last_local >= first && trace[last_local].start as i64 >= top { last_local = trace[last_local].b; }
+}
+
+var given_from: i32[>..] = [];  // of the arguments of a call, or of results
+fn note_list(kind: u8, a: i32) -> i32 { let first = trace_args.len; trace_args.append(given_from); return fact(kind, a, 0, first as i32, given_from.len as i32); }
+fn note_global(g: i64, t: i32) -> i32 { return fact(X_GLOBAL, g as i32, 0, 0, t); }
+
+// Whether a value of the type keeps references, itself or in its arrays. What is
+// kept as a distance leads into the array or struct around it, wherever that is.
+var keeps: u8[>..] = [];
+recursive fn keeps_refs(t: i32) -> bool {
+    if t < TY_FIRST { return false; } if keeps.len < types.len { keeps.resize(types.len, 0); }
+    if keeps[t] != 0 { return keeps[t] == 2; } let c = types[t].class; keeps[t] = 1; var found = (c == C_REF || c == C_SLICE) && !is_link(t);
+    if c >= C_FIXED && c <= C_LIMITED { found = keeps_refs(types[t].a); }
+    if c == C_STRUCT { for f in types[t].fields..types[t].fields + types[t].field_count { if keeps_refs(fields[f].type_id) { found = true; } } }
+    if c == C_ENUM { for v in types[t].fields..types[t].fields + types[t].field_count { if variants[v].payload >= 0 && keeps_refs(variants[v].payload) { found = true; } } }
+    keeps[t] = if found { 2 } else { 1 }; return found;
+}

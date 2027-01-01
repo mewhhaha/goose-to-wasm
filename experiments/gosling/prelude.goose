@@ -6,6 +6,11 @@ fn same_items<T>(a: const T[:], b: const T[:]) -> bool {
     for i in 0..a.len { if a[i] != b[i] { return false; } }
     return true;
 }
+fn same_links<T>(a: const T[:], b: const T[:]) -> bool {
+    if a.len != b.len { return false; }
+    for i in 0..a.len { if a[i] .!= b[i] { return false; } }
+    return true;
+}
 fn integer(out: u8[>..]&, v: i64) {
     if v < 0 { out.push('-'); unsigned(out, (0 - v) as! u64); } else { unsigned(out, v as! u64); }
 }

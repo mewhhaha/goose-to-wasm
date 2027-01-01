@@ -41,7 +41,7 @@ fn fit_stacks() {
     deepest.resize(made.len, -1); var most = 0; for x in made.len { most = max(most, depth_from(x)); }
     let room = (max_pages << 16) - STACKS_START; let globals_have = static_stacks + queues as i64;
     // Functions that call themselves need more.
-    let more = if !circular { 0 } else if max_pages < 1024 { 8 } else { max(192 - most, min(max(most / 4, 32), 128)) };
+    let more = if !circular { 0 } else if max_pages < 1024 { 8 } else if uneven() { min(max(most / 4, 48), 80) } else { max(192 - most, min(max(most / 4, 32), 128)) };
     var fair = room / max(globals_have + most + more, 1);
     // The deepest calls hardly ever happen. Up to 256 MiB for each array, a
     // quarter of that depth can be missing: the program stops if it gets there.
