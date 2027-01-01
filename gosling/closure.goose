@@ -90,7 +90,10 @@ recursive fn new_closure(v: Val, node: i64) -> Val {
     // Every name in its text that is a variable here.
     for i in lambda.name as i64..lambda.d as i64 {
         let n = nodes[i]; if n.name < 0 || n.kind == N_LAMBDA { continue; } let x = find_var(n.name); if x < 0 { continue; }
-        var has = false; for w in from..work.len { if work[w] == x as i32 { has = true; } } if !has { work.push(x as i32); }
+        var has = false; for w in from..work.len { if work[w] == x as i32 { has = true; } } if has { continue; } if !is_nested(x) { work.push(x as i32); continue; }
+        // And the others that the name means.
+        let some = choices.len; add_choices(x, n.name); var w: i64 = locals[n.name]; let to = work.len; while w >= 0 { for c in choices[some..] { if vars[w].frame == frame && vars[w].val.kind == c.kind && lambda_of(vars[w].val) == lambda_of(c) { work.push(w as i32); break; } } w = vars[w].previous; }
+        choices.resize(some); var a = to; var b = work.len - 1; while a < b { let t = work[a]; work[a] = work[b]; work[b] = t; a++; b--; }
     }
     let last = work.len; var i = from;
     while i < last { let inner = vars[work[i]].val; if inner.kind == V_LAMBDA { closure_of(inner, node); } i++; }

@@ -28,7 +28,7 @@ struct Frame {
 var frames: Frame[>..] = [];
 struct Loop { frame: i32, out: i32, again: i32, join: Join, want: i32, defers: i64, early: bool, function: bool = false, valued: bool = false, kinds: i64 = -1, name: i32 = -1 }
 var loops: Loop[>..] = [];
-struct Join { fixed: u8 = 0, type_id: i32 = -1, slots: i32 = -1, target: Val = Val {}, own: bool = false, flex: bool = true, many: i64 = -1, count: i64 = 0, level: i32 = 0 }
+struct Join { fixed: u8 = 0, type_id: i32 = -1, slots: i32 = -1, target: Val = Val {}, own: bool = false, flex: bool = true, empty: bool = false, many: i64 = -1, count: i64 = 0, level: i32 = 0 }
 var joins: Join[>..] = [];
 struct Defer { written: Val }       // a block, run when what is around it is left
 var defers: Defer[>..] = [];
@@ -89,20 +89,21 @@ struct Floor { frame: i64 = 0, stack: i64 = 0, first: i32 = 0 }
 var floors: Floor[>..] = [];
 fn level() -> i32 { return floors.len as i32; }
 fn open_rooms() { floors.push(Floor { first: trace_len }); }
-fn close_rooms(room: i64, stacks: i64) { let f = floors.pop(); frame_top = max(room, f.frame); stack_top = max(stacks, f.stack); note_drop(f.first, frame_top); }
+fn close_rooms(room: i64, stacks: i64) { let f = floors.pop(); frame_top = max(room, f.frame); stack_top = most_strides(stacks, f.stack); note_drop(f.first, frame_top); }
 // What was made last is needed until the end of what `owner` opened.
 fn outlives(owner: i32) { for l in owner as i64..floors.len { floors[l].frame = frame_top; floors[l].stack = stack_top; } }
 // Numbers in the frame that are needed in all of the function.
 fn frame_stays() { for l in 0..floors.len { floors[l].frame = frame_top; } }
-// If the memory is limited, but large, an array of bytes gets one stride and any other one two: most
-// arrays are texts, and those that grow most hold numbers or structs.
+// If the memory is limited, but large, arrays that don't hold bytes can get more: most arrays are
+// texts, and those that grow most hold numbers or structs.
 inline fn uneven() -> bool { return max_pages >= 65536 && max_pages <= 1048576; }
-fn strides_of(element: i32) -> i64 { return if uneven() && types[element].size >= 4 { 2 } else { 1 }; }
+fn most_strides(a: i64, b: i64) -> i64 { return max(a / WIDE, b / WIDE) * WIDE + max(a & WIDE - 1, b & WIDE - 1); }
+fn strides_of(element: i32) -> i64 { return if uneven() && types[element].size >= 4 { WIDE + 1 } else { 1 }; }
 fn strides_for(element: i32) -> i64 { return strides_of(element) + (if types[element].owner { 1 } else { 0 }); }
 fn new_stack(element: i32) -> i32 { return new_strides(strides_for(element)); }
 fn new_strides(count: i64) -> i32 {
     if filling { return const64(new_static(P_ARRAY, count, 0)); }
-    let at = stack_top; stack_top += count; if stack_top > stack_max { stack_max = stack_top; }
+    let at = stack_top; stack_top += count; stack_max = most_strides(stack_max, stack_top);
     return if at == 0 { stacks_op } else { binary(L_ADD, stacks_op, far(at, 1)) };
 }
 
@@ -170,7 +171,7 @@ fn settle(v: Val) -> Val {
     if v.kind == V_MEMORY && is_link(v.type_id) { return leads(reference_to(types[v.type_id].a, types[v.type_id].optional, types[v.type_id].fixed || v.fixed == 1), read_link(v, 0), leads_to(v)); }
     if v.kind != V_SLOTS && v.kind != V_MEMORY || !types[v.type_id].flat { return v; }
     let n = leaf_count(v.type_id); let fixed: u8 = if v.kind == V_SLOTS && v.fixed >= BY_PARAM { v.fixed } else { 0 };
-    if n == 1 && types[v.type_id].class != C_STRUCT { return Val { kind: V_VALUE, flex: v.flex, fixed: fixed, type_id: v.type_id, a: leaf(v, 0), from: leaf_from(v, 0) }; }
+    if n == 1 && types[v.type_id].class != C_STRUCT { return Val { kind: V_VALUE, flex: v.flex, inverse: v.inverse, fixed: fixed, type_id: v.type_id, a: leaf(v, 0), from: leaf_from(v, 0) }; }
     let at = parts.len; for i in 0..n { parts.push(Part { 0 }); }
     for i in 0..n { let l = Part { leaf(v, i), leaf_from(v, i) }; parts[at + i] = l; }
     return Val { kind: V_LEAVES, fixed: fixed, type_id: v.type_id, a: at as i32 };
@@ -295,7 +296,7 @@ fn widened(op: i32, from: i32, to: i32) -> i32 {
 }
 // Whether a number without a type of its own can have this one.
 fn adapts(v: Val, t: i32) -> bool {
-    if is_const(v.a) { return fits(const_value(v.a), t); } if !is_integer(v.type_id) { return true; }
+    if is_const(v.a) { let x = const_value(v.a); return fits(if v.inverse && x < 0 { ~x } else { x }, t); } if !is_integer(v.type_id) { return true; }
     var r = Range { 0x7fffffffffffffff, -0x7fffffffffffffff - 1 }; return !constants_of(v.a, r, 8) || fits(r.low, t) && fits(r.high, t);
 }
 // The least and the largest constant in `if`s and sums, as in `(if c { 300 } else { 0 }) + 1`. False if it has more in it than constants.
@@ -421,7 +422,7 @@ fn fitness(v: Val, to: i32) -> i64 {
     if alike(t, to) { return if optional { 5 } else { 1 }; }
     if is_plain(t) && is_plain(to) {
         if t == TY_BOOL || to == TY_BOOL || t >= TY_NULL || to >= TY_NULL { return -1; }
-        if v.flex { if is_float(t) { return if is_float(to) { 2 } else { -1 }; } return if is_float(to) { 6 } else if v.kind == V_VALUE && is_const(v.a) && !fits(const_value(v.a), to) { -1 } else { 2 }; }
+        if v.flex { if is_float(t) { return if to == TY_F64 { 2 } else if is_float(to) { 9 } else { -1 }; } return if is_float(to) { 6 } else if v.kind == V_VALUE && is_const(v.a) && !adapts(v, to) { -1 } else { 2 }; }
         if is_float(to) { return if is_float(t) { if to == TY_F64 { 3 } else { -1 } } else { 6 }; }
         if is_float(t) { return -1; }
         return if common_type(t, to) == to { 3 } else { -1 };
@@ -843,8 +844,9 @@ recursive fn needs_memory(e: Event) -> bool {
         if (nodes[nodes[p].a].flags & F_OPTIONAL) != 0 { return true; } let range = nodes[l.lambda].value;
         for i in range >> 32..range & 0xffffffff { let v = events[i]; looking++; let found = v.name == nodes[p].name && needs_memory(v); looking--; if found { return true; } }
     } }
-    var f = find_functions(e.callee);
-    while f >= 0 { if (memory_params(f) >> e.position & 1) != 0 { return true; } f = fns[f].next; }
+    var f = find_functions(e.callee); if f < 0 && e.chosen { return true; }
+    // Which one of several places it is, only an address can tell.
+    while f >= 0 { if (memory_params(f) >> e.position & 1) != 0 { return true; } if e.chosen { let p = param_node(f, e.position); if p >= 0 && is_reference(p) { return true; } } f = fns[f].next; }
     return false;
 }
 // Variables of the function that is made that turned out to need a place in
@@ -900,6 +902,9 @@ recursive fn forget_changed(range: i64) {
         let v = find_var(e.name); if v < 0 || e.callee >= 0 && !by_reference(e) { continue; }
         let held = vars[v].val; let class = types[held.type_id].class;
         if held.kind == V_SLOTS && !(e.part && (class == C_REF || class == C_SLICE)) && !(class == C_REF && e.callee != E_ASSIGN) { for k in 0..leaf_count(held.type_id) { if slots[held.a + k].now >= 0 { forget_slot(held.a + k); } } }
-        if held.kind == V_LAMBDA && looking < 6 { looking++; let outer = frame; frame = held.offset as i32; forget_changed(nodes[held.a].value); frame = outer; looking--; }
+        if held.kind == V_LAMBDA && looking < 6 {
+            looking++; let outer = frame; let some = choices.len; if is_nested(v) { add_choices(v, e.name); } else { choices.push(held); } let all_of = choices.len;
+            for k in some..all_of { let c = choices[k]; if c.kind != V_LAMBDA { continue; } frame = c.offset as i32; forget_changed(nodes[c.a].value); frame = outer; } choices.resize(some); looking--;
+        }
     }
 }
