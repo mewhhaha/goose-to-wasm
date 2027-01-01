@@ -581,14 +581,16 @@ fn needs_default(t: i32, node: i64) { if types[t].index > 0 { node_error(node, "
 recursive fn fill_default(place: Val, node: i64) {
     let t = types[place.type_id]; needs_default(place.type_id, node);
     if place.kind != V_MEMORY || t.class == C_GROW { if t.class == C_GROW { set_length(place, const64(0)); } return; }
-    if t.class == C_STRUCT && !t.plain_default {
+    // The arrays of a struct know where their memory is, which has to stay.
+    let apart = !t.plain_default || t.owner && !(filling && depth == 0 && is_const(place.a));
+    if t.class == C_STRUCT && apart {
         for f in t.fields..t.fields + t.field_count {
             let to = field_of(place, f);
             if fields[f].init >= 0 { let at = enter_type(place.type_id); construct(to, fields[f].init, true); leave_type(at); } else { fill_default(to, node); }
         }
         return;
     }
-    if t.class == C_ENUM && !t.plain_default {
+    if t.class == C_ENUM && apart {
         set_tag(place, const32(0)); let p = variants[t.fields].payload; if p >= 0 { fill_default(inside(place, p), node); } return;
     }
     if t.class == C_FIXED && !types[t.a].plain_default && !types[t.a].owner && t.count > 8 { fill_with(view_of(place, node), const64(0), const64(t.count), Val {}, node, true); return; }
