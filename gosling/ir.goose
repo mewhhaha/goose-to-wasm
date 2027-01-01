@@ -10,7 +10,7 @@ var FRAMES_START: i64 = 0x10000000;      // records and small arrays of running 
 var STACKS_START: i64 = 0x40000000;      // growable arrays, each in its own part
 var STACK_STRIDE: i64 = 0x40000000;
 var stride_given: bool = false;
-let NEAR_STRIDE: i64 = 0x4000000;        // in programs with distances of 32 bits, which reach 2 GiB
+let NEAR_STRIDE: i64 = 0x4000000;        // in programs with distances of 32 bits, which reach 2 GiB, unless they ask for more than 16 GiB
 let STACKS_ROOM: i64 = 0x80000000000;    // for all of them, besides those of globals
 var max_pages: i64 = 0;                  // or as many as fit into this memory
 // How much room an array gets is known at the end, when all of them are. Until
