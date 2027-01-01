@@ -196,6 +196,12 @@ fn hold(v: Val, after: i64) -> Val {
     if types[v.type_id].flat { return settle(v); }
     let place = room_for(v.type_id); fill(place, v, after, true); return place;
 }
+// Whether every function of the list takes a slice there, so that an array is one from now on.
+fn slices(list: i32, i: i64) -> bool {
+    var f = list; while f >= 0 { let p = param_node(f, i); if p < 0 || nodes[p].a < 0 || nodes[nodes[p].a].kind != N_TARRAY || nodes[nodes[p].a].op != A_SLICE { return false; } f = fns[f].next; }
+    return list >= 0;
+}
+fn sliced(v: Val, node: i64) -> Val { let w = view_of(v, node); var r = pair(slice_of(w.element, w.fixed == 1), w.base, w.len, items(w)); if w.fixed >= BY_PARAM { r.fixed = w.fixed; } return r; }
 recursive fn call(node: i64, want: i32, into: Val) -> Val {
     let n = nodes[node]; let callee: i64 = n.a; var name = nodes[callee].name;
     if nodes[callee].kind != N_NAME && nodes[callee].kind != N_MEMBER { return wrong(node, "this cannot be called"); }
@@ -237,7 +243,7 @@ recursive fn call(node: i64, want: i32, into: Val) -> Val {
         if t >= 0 && types[t].class == C_REF && types[types[t].a].flat && types[x.type_id].class != C_REF && nodes[a].kind >= N_IF && nodes[a].kind <= N_MATCH { node_error(a, "a reference to what a block gives is not supported"); }
         if t >= 0 { x = argument(x, t, only, i, a); }
         else if !built && !kept && !refers(list, i) && !is_code(x) { x = if x.kind == V_MEMORY && types[x.type_id].class == C_STRUCT && any_type(list, i) { hold(x, nodes[a].next) } else { settle(x) }; if types[x.type_id].class == C_REF && types[types[x.type_id].a].class == C_ENUM && !quiet(nodes[a].next) { x = hold(deref(x, a), nodes[a].next); } }
-        a = nodes[a].next; if t >= 0 && !types[t].flat && types[t].class != C_REF && !is_new(x, room) { x = hold(x, a); } if t < 0 && !kept && (built && name != W_MOVE_FROM || !refers(list, i)) { x = hold(x, a); }
+        a = nodes[a].next; if t >= 0 && !types[t].flat && types[t].class != C_REF && !is_new(x, room) { x = hold(x, a); } if t < 0 && !kept && (built && name != W_MOVE_FROM || !refers(list, i)) { x = if !built && x.kind == V_MEMORY && x.type_id != TY_EMPTY && is_array(x.type_id) && !quiet(a) && slices(list, i) { sliced(x, node) } else { hold(x, a) }; }
         open_vals.push(x);
     }
     // Without a parameter that calls it, a block is the last argument.
@@ -968,8 +974,8 @@ fn intrinsic(f: i64, first: i64, node: i64) -> Val {
     let a = leaf(open_vals[first], 0); let b = if open_vals.len > first + 1 { leaf(open_vals[first + 1], 0) } else { -1 };
     for d in directs { if is_symbol(f, d.name) { return value_of(d.type_id, if b < 0 { unary(d.code, a) } else { binary(d.code, a, if machine(d.type_id) == W32 { unary(I_WRAP, b) } else { b }) }); } }
     if is_symbol(f, "gs_byte_swap16") { return value_of(TY_U16, binary(I_OR, binary(I_SHRU, a, const32(8)), binary(I_AND, binary(I_SHL, a, const32(8)), const32(0xff00)))); }
-    if is_symbol(f, "gs_byte_swap32") { return value_of(TY_U32, binary(I_OR, binary(I_ROTR, binary(I_AND, a, const32(0xff00ff)), const32(8)), binary(I_ROTR - 1, binary(I_AND, a, const32(-16711936)), const32(8)))); }
-    if is_symbol(f, "gs_byte_swap64") { return value_of(TY_U64, binary(L_ROTR, swap_parts(swap_parts(a, 0xff00ff00ff00ff, 8), 0xffff0000ffff, 16), const64(32))); }
+    if is_symbol(f, "gs_byte_swap32") { return value_of(TY_U32, swapped(a, false)); }
+    if is_symbol(f, "gs_byte_swap64") { return value_of(TY_U64, swapped(a, true)); }
     if is_symbol(f, "gs_mul_wide") { fill(deref(open_vals[first + 2], node), value_of(TY_U64, binary(L_MUL, a, b)), node, false); return high_product(a, b); }
     if is_symbol(f, "gs_add_carry") || is_symbol(f, "gs_sub_borrow") {
         let c = unary(L_EXTENDU, binary(L_NE, leaf(open_vals[first + 2], 0), const64(0))); let add = is_symbol(f, "gs_add_carry"); let code: u8 = if add { L_ADD } else { L_SUB }; let x = binary(code, a, b); let r = binary(code, x, c);
@@ -981,7 +987,6 @@ fn intrinsic(f: i64, first: i64, node: i64) -> Val {
     return Val {};
 }
 // Bytes or words change places with their neighbours.
-fn swap_parts(x: i32, mask: i64, by: i64) -> i32 { return binary(L_OR, binary(L_SHL, binary(L_AND, x, const64(mask)), const64(by)), binary(L_AND, binary(L_SHRU, x, const64(by)), const64(mask))); }
 struct Direct { name: const u8[:], code: u8, type_id: i32 }
 let directs: Direct[23] = [
     Direct { "gs_popcount", L_POPCOUNT, TY_I64 }, Direct { "gs_clz", L_CLZ, TY_I64 }, Direct { "gs_ctz", L_CLZ + 1, TY_I64 },

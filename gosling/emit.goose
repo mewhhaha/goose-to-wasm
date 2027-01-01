@@ -55,7 +55,17 @@ fn import_signature(x: i32) -> i64 {
     for i in 0..count { let t = type_lists[r + 1 + i]; if types[t].class == C_REF { list.push(W32); } else if types[t].flat { for k in 0..leaf_count(t) { list.push(machine(leaf_type(t, k))); } } }
     return signature_of(list, params);
 }
-fn write_address(id: i32) { write_operand(id); if small { byte(I_WRAP); } }
+fn write_address(id: i32) { if small { write_low_half(id); } else { write_operand(id); } }
+// The lower 32 bits of a value, worked out with 32 bits as far as it is written here.
+recursive fn write_low_half(id: i32) {
+    let o = ops[id]; let c = o.code;
+    if c == O_I64 && !is_place(o.imm) { byte(0x41); signed(code, o.imm as! i32); return; }
+    if uses[id].home == -2 {
+        if c == L_ADD || c == L_SUB || c == L_MUL || c == L_AND || c == L_SHL && is_const(o.b) && const_value(o.b) < 32 { write_low_half(o.a); write_low_half(o.b); byte(c - 0x12); return; }
+        if c == L_EXTENDU || c == L_EXTENDS { write_operand(o.a); return; }
+    }
+    write_operand(id); byte(I_WRAP);
+}
 fn write_for_host(o: const Op&) {
     if o.imm < H_BASE + HOST_COUNT { let h = HOST[o.imm - H_BASE]; for k in o.b { if h.params[k] == 'p' { write_address(op_args[o.a + k]); } else { write_operand(op_args[o.a + k]); } } return; }
     let x: i64 = host_imports[-1 - o.imm].instance; let f: i64 = instances[x].f; var k: i64 = o.a; let end = o.a + o.b;
@@ -91,7 +101,7 @@ fn find_uses() {
             if c == O_CALL || c == O_RETURN { for k in o.a..o.a + o.b { count_use(op_args[k]); } }
             else if c >= O_STORE && c <= 0x3e { count_use(o.a); count_use(o.b); }
             else if c == O_COPY || c == O_FILL { count_use(o.a); count_use(o.b); count_use(o.c); }
-            else if c == O_BR_IF || c == O_CHECK || c == O_IF { count_use(o.a); }
+            else if c == O_BR_IF || c == O_CHECK || c == O_IF || c == O_SWITCH { count_use(o.a); }
             if is_memory_write(c) { next_write = at; }
         } else if uses[i].count > 0 {
             if is_load(c) { uses[i].cut = next_write; count_use(o.a); }
@@ -144,13 +154,13 @@ recursive fn settle_operands(id: i32, root: i32) {
     else if c == O_SELECT { settle_operand(o.c, root); settle_operand(o.b, root); settle_operand(o.a, root); }
     else if c >= O_STORE && c <= 0x3e || c >= O_NUMERIC && c <= 0xc4 { settle_operand(o.b, root); settle_operand(o.a, root); }
     else if c == O_COPY || c == O_FILL { settle_operand(o.c, root); settle_operand(o.b, root); settle_operand(o.a, root); }
-    else if is_load(c) || c == O_BR_IF || c == O_CHECK || c == O_IF || c == O_SET || c == O_TRUNCATE { settle_operand(o.a, root); }
+    else if is_load(c) || c == O_BR_IF || c == O_SWITCH || c == O_CHECK || c == O_IF || c == O_SET || c == O_TRUNCATE { settle_operand(o.a, root); }
 }
 fn keep_slot(slot: i64, place: i32) {
-    let end = reach(place, slots[slot].born); if end > slot_uses[slot].last { slot_uses[slot].last = end; }
+    let end = max(place, reach(place, slots[slot].born)); if end > slot_uses[slot].last { slot_uses[slot].last = end; }
 }
 fn plan() {
-    var i = ops.len - 1; open_loops.clear();
+    for s in slot_uses.len { slot_uses[s].next_set = FAR; } var i = ops.len - 1; open_loops.clear();
     while i >= 0 {
         let o: const Op& = ops[i]; let c = o.code; let at = i as i32;
         if c == O_END && o.kind == 1 { open_loops.push((o.b as i64) << 32 | i); }
@@ -254,6 +264,28 @@ fn depth_of(label: i64) -> i64 { var i = open_ends.len - 1; while i >= 0 && open
 fn give_back() {
     if frame_local >= 0 { get_local(frame_local); byte(0x24); byte(0); } if stacks_local >= 0 { get_local(stacks_local); byte(0x24); byte(1); }
 }
+// A block that only its first jump leaves is an `if`, and with a block around it that
+// only its last jump leaves, an `if` with `else`. That is shorter, and the usual way
+// goes straight on.
+let AS_IF: u8 = 1; let HAS_ELSE: u8 = 2; let IS_ELSE: u8 = 3; let STARTS: u8 = 4;
+fn find_ifs(n: i64) {
+    var last = Op { code: O_NOP };
+    for i in 0..n {
+        let o = ops[i]; let c = o.code; if uses[i].count == 0 || !has_effect(c) { continue; } let l = o.imm;
+        if c == O_BLOCK { labels[l].around = if last.code == O_BLOCK { last.imm as i32 } else { -1 }; }
+        else if c == O_BR_IF { labels[l].times++; if last.code == O_BLOCK && last.imm == l { labels[l].shape = STARTS; } }
+        else if c == O_BR { labels[l].times++; }
+        else if c == O_SWITCH { labels[l].times += 2; for k in o.b..o.b + o.c { labels[op_args[k]].times += 2; } }
+        else if c == O_END && o.kind == 0 {
+            if last.code == O_BR && last.imm == l { labels[l].times--; }
+            if labels[l].shape == STARTS { labels[l].shape = 0; if labels[l].times == 1 {
+                labels[l].shape = AS_IF; let out = labels[l].around; if out >= 0 && last.code == O_BR && last.imm == out && labels[out].times == 1 { labels[l].shape = HAS_ELSE; labels[out].shape = IS_ELSE; labels[out].op = l as i32; }
+            } }
+            else if labels[l].shape == IS_ELSE && labels[l].times != 1 { labels[l].shape = 0; labels[labels[l].op].shape = AS_IF; }
+        }
+        last = o;
+    }
+}
 fn emit_function(x: i32) {
     let type_index = signature_of_instance(x); find_uses(); plan(); code.clear(); code_holes.clear(); let n = ops.len;
     param_count = signatures[type_index].params as i32; local_count = param_count; local_kinds.clear(); free_locals.clear(); free_locals.resize(param_count, -1);
@@ -265,7 +297,7 @@ fn emit_function(x: i32) {
     // Failed checks leave for one place at the end, with a number that says why and where.
     var checks = false; for i in 0..n { if ops[i].code == O_CHECK { checks = true; break; } }
     if checks { byte(0x02); byte(W32); open_ends.push(-1); }
-    var ends = O_NOP;
+    var ends = O_NOP; find_ifs(n);
     for i in 0..n {
         let o = ops[i]; let c = o.code; let at = i as i32;
         if uses[i].count > 0 && uses[i].home != -2 && !(c >= O_I32 && c <= O_F64) {
@@ -275,10 +307,14 @@ fn emit_function(x: i32) {
                 }
                 else if c == O_CALL { write_op(at); take_results(at); }
                 else if c >= O_STORE && c <= 0x3e { write_address(o.a); write_operand(o.b); byte(c); byte(0); write_offset(o.imm); }
+                else if c == O_BLOCK && labels[o.imm].shape > 0 { }
                 else if c == O_BLOCK || c == O_LOOP { byte(c); byte(0x40); open_ends.push(o.imm as i32); }
+                else if c == O_END && o.kind == 0 && labels[o.imm].shape == HAS_ELSE { byte(0x05); open_ends.pop(); open_ends.push(labels[o.imm].around); last_set = -1; }
                 else if c == O_END { byte(0x0b); open_ends.pop(); last_set = -1; }
-                else if c == O_BR { var next = i + 1; while next < n && (uses[next].count == 0 || !has_effect(ops[next].code)) { next++; } if !(next < n && ops[next].code == O_END && ops[next].kind == 0 && ops[next].imm == o.imm) { byte(0x0c); unsigned(code, depth_of(o.imm)); } }
+                else if c == O_BR { var next = i + 1; while next < n && (uses[next].count == 0 || !has_effect(ops[next].code)) { next++; } if !(next < n && ops[next].code == O_END && ops[next].kind == 0 && (ops[next].imm == o.imm || labels[ops[next].imm].shape == HAS_ELSE && labels[ops[next].imm].around == o.imm as i32)) { byte(0x0c); unsigned(code, depth_of(o.imm)); } }
+                else if c == O_BR_IF && (labels[o.imm].shape == AS_IF || labels[o.imm].shape == HAS_ELSE) { write_condition_negated(o.a); byte(0x04); byte(0x40); open_ends.push(o.imm as i32); }
                 else if c == O_BR_IF { write_operand(o.a); byte(0x0d); unsigned(code, depth_of(o.imm)); }
+                else if c == O_SWITCH { write_operand(o.a); byte(c); unsigned(code, o.c); for k in o.b..o.b + o.c { unsigned(code, depth_of(op_args[k])); } unsigned(code, depth_of(o.imm)); }
                 else if c == O_RETURN { for k in o.a..o.a + o.b { write_operand(op_args[k]); } give_back(); if checks || i != n - 1 { byte(0x0f); } }
                 else if c == O_CHECK { byte(0x41); signed(code, o.imm); write_condition_negated(o.a); byte(0x0d); unsigned(code, open_ends.len - 1); byte(0x1a); }
                 else if c == O_COPY { write_address(o.a); write_address(o.b); write_address(o.c); byte(0xfc); byte(10); byte(0); byte(0); }

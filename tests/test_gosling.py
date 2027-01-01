@@ -20,6 +20,52 @@ fn main() {
 }
 """
 RESULT = "19999900000 200000 0.5\n"
+# What a loop leaves in a variable, numbers read and written in pieces, and
+# indexes that comparisons around them allow.
+PIECES = """
+import binary;
+recursive fn go(n: i64, a: i64[:]) -> i64 {
+    var names = 0; var i = 0; loop { names++; i += 2; if i > n { break; } print(names); }
+    let b = a[0]; let c = a[1]; let d = a[2]; let e = a[3]; print(b, c, d, e); print(b * c, d * e);
+    if names > 1 { print("many"); } if names != 1 { return names; } if n > 100 { return go(n - 1, a); } return b + c + d + e;
+}
+fn loops() { let a = [3, 4, 5, 6]; print(go(1, a), " ", go(4, a)); }
+fn big(b: u8[:], x: u32) { b[0] = (x >> 24) as! u8; b[1] = (x >> 16) as! u8; b[2] = (x >> 8) as! u8; b[3] = x as! u8; }
+fn little(b: u8[:], x: u32) { b[0] = x as! u8; b[1] = (x >> 8) as! u8; b[2] = (x >> 16) as! u8; b[3] = (x >> 24) as! u8; }
+fn mixed(b: u8[:], x: u32) { b[0] = x as! u8; b[1] = (x >> 8) as! u8; b[3] = (x >> 16) as! u8; b[2] = (x >> 24) as! u8; }
+fn between(b: u8[:], x: u32) -> i64 { b[0] = x as! u8; let p = b[1] as i64; b[1] = (x >> 8) as! u8; b[2] = (x >> 16) as! u8; let q = b[3] as i64; b[3] = (x >> 24) as! u8; return p * 1000 + q; }
+fn changed(b: u8[:]) -> u32 { let p = b[0] as u32; b[0] = 7; return p | (b[1] as u32) << 8 | (b[2] as u32) << 16 | (b[3] as u32) << 24; }
+fn total(b: u8[:]) -> u64 { var i: i64 = 0; var s: u64 = 0; while i + 4 <= b.len { s = s * 31 + binary::u32be(b, i) + b[i + 3]; i += 3; } return s; }
+fn main() {
+    loops();
+    var s: u8[16] = [0; 16]; for i in 16 { s[i] = (i * 37 + 129) as! u8; }
+    for i in [0, 3, 8] { print(binary::u32le(s, i), " ", binary::u32be(s, i), " ", binary::u64le(s, i), " ", binary::u64be(s, i)); }
+    big(s, 0x12345678); little(s[3..], 0x92345678); print(binary::u64be(s, 0));
+    big(s[8..12], 0xf2345678); big(s[12..], 0x90abcdef); print(binary::u64le(s, 8));
+    mixed(s[2..], 0x98765432); print(between(s[5..], 0xa1b2c3d4), " ", changed(s), " ", total(s), " ", binary::u64be(s, 0));
+    let shifted: u32 = (7 << 31) / 10; print(shifted);
+}
+"""
+# Jumps to one of many cases: `match`, `if` after `if`, and with names, ranges,
+# numbers far away, and cases that can't happen.
+CASES = """
+enum Shape { Dot, Line { n: i64 }, Box { w: i64, h: i64 }, Ring, Star, Blob { k: u8 } }
+let FOUR: i64 = 4;
+fn size(s: const Shape&) -> i64 { return match s { Dot => 1, Line p => p.n, Box p => p.w * p.h, Ring, Star => 7, Blob p => p.k }; }
+recursive fn pick(x: i64, t: i64) -> i64 {
+    let a = match x { 0 => 10, 1, 2 => 20, 3..7 => 30 + x, 9 => { if t > 0 { return pick(x - 1, t - 1); } 5 }, 12 => 60, _ => -1 };
+    var b = 0; if x == -2 { b = 1; } else if x == 1 || x == 3 { b = 2; } else if x == FOUR { b = 3; } else if x == 8 { b = 4; } else { b = x & 15; }
+    for i in 3 { if x == 0 { continue; } if x == 1 { b += i; break; } if x == 2 { b += 100; continue; } if x == 5 || x == 6 { return b; } b += 1000; }
+    let low = (x & 3) + 1; if low == 9 { b = 0; } else if low == 1 { b += 1; } else if low == 2 { b += 2; } else if low == 3 || low == 7 { b += 3; }
+    return a * 100000 + b;
+}
+fn letters(c: u8) -> i64 { match c { 'a' => { return 1; }, 'b' => { return 2; }, 'x'..'z' => { return 3; }, '0' => { return 4; }, 255 => { return 5; }, _ => {} } return 0; }
+fn main() {
+    let shapes: Shape[6] = [Shape.Dot {}, Shape.Line { 3 }, Shape.Box { 4, 5 }, Shape.Ring {}, Shape.Star {}, Shape.Blob { 9 }]; for &s in shapes { print(size(s)); }
+    for x in -4..15 { print(x, " ", pick(x, 2)); } for x in [1 << 32, 1 << 40 | 3, -0x7fffffffffffffff] { print(pick(x, 0)); }
+    for c in "abcwxyz0_" { print(letters(c)); } print(letters(255), letters(0));
+}
+"""
 COROUTINE = """
 coro fn numbers(n: i64) yield i64 { for i in n { yield i; } }
 fn main() {
@@ -60,6 +106,24 @@ class Gosling(unittest.TestCase):
                 self.assertEqual(self.maker(PROGRAM, "--compiler", "gosling", *memory), "gosling")
                 result = self.run_module()
                 self.assertEqual((result.returncode, result.stdout), (0, RESULT), result.stderr)
+
+    def test_programs_give_what_goosew_gives(self):
+        for program in (PIECES, CASES):
+            results = []
+            for compiler in ("classic", "gosling"):
+                self.assertEqual(self.maker(program, "--compiler", compiler), "goose" if compiler == "classic" else "gosling")
+                result = self.run_module()
+                self.assertEqual(result.returncode, 0, result.stderr)
+                results.append(result.stdout)
+            with self.subTest(program=program.split("\n")[1]):
+                self.assertEqual(*results)
+
+    def test_what_gosling_does_not_check_goes_to_goosew(self):
+        for text in ("checkfree fn first(a: i64[4]) -> i64 { return a[1]; }\nfn main() { print(first([1, 2, 3, 4])); }\n",
+                     "var keys: i64[>..] = [];\nfn use(k: linear i64&) -> linear i64& { return k; }\nfn main() { print(keys.len); }\n",
+                     "var names: i64[>..] = [];\nfn main() { names.push(2); let at: u32 in names = 0 as u32 in names; print(names[at]); }\n"):
+            with self.subTest(text=text):
+                self.assertEqual(self.maker(text, "--compiler", "gosling"), "goose")
 
     def test_what_gosling_cannot_compile_goes_to_goosew(self):
         self.assertEqual(self.maker(COROUTINE, "--compiler", "gosling"), "goose")

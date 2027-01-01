@@ -1461,6 +1461,7 @@ fn driver_gosling(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
     if o.target == 0 && o.memory64 && !o.bundled_host { c.append(" --grow"); }
     if o.stats_arg >= 0 { c.append(" --wasm-stats "); driver_quote(c, arguments[o.stats_arg], win); }
     if o.dependencies_arg >= 0 { c.append(" --wasm-deps "); driver_quote(c, arguments[o.dependencies_arg], win); }
+    if !only { c.append(" --careful"); }
     if !only { c.append(if win { " 2>NUL" } else { " 2>/dev/null" }); }
     let code = driver_exec(c, win);
     if code != 0 { if only { return code; } return -1; }

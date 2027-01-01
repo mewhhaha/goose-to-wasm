@@ -206,10 +206,14 @@ fn close_angle() {
     expect(T_GT, "expected >");
 }
 
+// With `--careful`, a program is refused for what gosling takes but doesn't check, so
+// that goosew's own compiler can.
+var careful: bool = false;
+fn not_checked(message: const u8[:]) { if careful && !sources[source_of(tok.start)].library { syntax_error(message); } }
 var before_in: bool = false;           // the type of a loop's variable: `in` isn't a part of it
 recursive fn parse_type() -> i64 {
     var flags: u16 = 0;
-    if is_word(W_LINEAR) { next_token(); }
+    if is_word(W_LINEAR) { not_checked("`linear` isn't checked here"); next_token(); }
     if accept(K_CONST) { flags = F_CONST; }
     var id: i64 = -1;
     if accept(T_LPAREN) { id = parse_type(); expect(T_RPAREN, "expected )"); }
@@ -325,6 +329,7 @@ recursive fn parse_expression(minimum: i64) -> i64 {
 }
 // `u32 in nodes` is a number below the length of an array, `upto` can be that too.
 fn parse_within(type_node: i64) {
+    not_checked("the type of an index isn't checked here");
     if is_word(W_UPTO) { nodes[type_node].flags = F_VAR; } next_token(); var path = add(N_NAME); let name = parse_path(); nodes[path].name = name;
     while accept(T_DOT) { let part = add(N_MEMBER); nodes[part].a = path as i32; let field = expect_name(); nodes[part].name = field; path = part; } nodes[type_node].a = path as i32;
 }
@@ -745,7 +750,7 @@ recursive fn parse_function(outer: i32) -> i64 {
     var flags = outer; let line = tok.line; var symbol: i32 = -1; var trusted = false; var plain = true; var lanes = false; var said = false;
     loop {
         if is_word(W_INLINE) { flags |= FN_INLINE; next_token(); }
-        else if is_word(W_CHECKFREE) || is_word(W_TRUSTED) || is(K_SIMD) { if is_word(W_TRUSTED) { if trusted { syntax_error("`trusted` stands here twice"); } trusted = true; } else { plain = false; } if is(K_SIMD) { lanes = true; } next_token(); }
+        else if is_word(W_CHECKFREE) || is_word(W_TRUSTED) || is(K_SIMD) { if is_word(W_TRUSTED) { if trusted { syntax_error("`trusted` stands here twice"); } trusted = true; } else { if !is(K_SIMD) { not_checked("`checkfree` isn't checked here"); } plain = false; } if is(K_SIMD) { lanes = true; } next_token(); }
         else if is_word(W_DEPRECATED) { next_token(); if is(T_STRING) { next_token(); } }
         else if accept(K_EXPORT) { flags |= FN_EXPORT; if is(T_STRING) { symbol = intern(strings[tok.value..tok.value + tok.len]) as i32; next_token(); } }
         else if accept(K_EXTERN) { flags |= FN_EXTERN; said = true; }

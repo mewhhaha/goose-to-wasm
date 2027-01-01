@@ -49,6 +49,7 @@ var stacks_op: i32 = 0;
 var stamp: i32 = 0;
 var assigned: i32[>..] = [];
 var in_memory: i32[>..] = [];
+var parts_in_memory: i32[>..] = [];       // only what a part of it is: a slice has its elements elsewhere
 
 let V_MANY: u8 = 8;       // a: first in `multi`, offset: how many
 let ERROR: Val = Val { kind: V_VALUE, flex: true, type_id: 6, a: 0 };
@@ -285,7 +286,18 @@ fn widened(op: i32, from: i32, to: i32) -> i32 {
     if bits_of_type(to) >= 32 || !wide_from && (bits_of_type(from) < bits_of_type(to) && (!is_signed(from) || is_signed(to))) { return low; }
     return normal(low, to);
 }
-fn adapts(v: Val, t: i32) -> bool { return !is_const(v.a) || fits(const_value(v.a), t); }
+// Whether a number without a type of its own can have this one.
+fn adapts(v: Val, t: i32) -> bool {
+    if is_const(v.a) { return fits(const_value(v.a), t); } if !is_integer(v.type_id) { return true; }
+    var r = Range { 0x7fffffffffffffff, -0x7fffffffffffffff - 1 }; return !constants_of(v.a, r, 8) || fits(r.low, t) && fits(r.high, t);
+}
+// The least and the largest constant in `if`s and sums, as in `(if c { 300 } else { 0 }) + 1`. False if it has more in it than constants.
+recursive fn constants_of(id: i32, r: Range&, depth: i64) -> bool {
+    if is_const(id) { let v = const_value(id); r.low = min(r.low, v); r.high = max(r.high, v); return true; }
+    let o = ops[id]; if depth == 0 || o.a < 0 { return false; }
+    if o.code == O_SELECT { return constants_of(o.a, r, depth - 1) && constants_of(o.b, r, depth - 1); }
+    return (o.code >= I_ADD && o.code <= I_ADD + 14 || o.code >= L_ADD && o.code <= L_ADD + 14 || o.code == L_EXTENDS || o.code == L_EXTENDS + 1 || o.code == 0xa7) && constants_of(o.a, r, depth - 1) && (o.b < 0 || constants_of(o.b, r, depth - 1));
+}
 fn fits(v: i64, t: i32) -> bool {
     if t == TY_I64 || t == TY_VARINT || is_float(t) { return true; } if t == TY_U64 { return v >= 0; }
     let bits = bits_of_type(t);
@@ -348,16 +360,16 @@ fn arithmetic(op: u8, t: i32, a: i32, b: i32, node: i64) -> i32 {
             // The least number divided by -1 stays what it is.
             if t == TY_I32 && !is_const(b) { return unary(I_WRAP, binary(L_ADD + 3, unary(L_EXTENDS, a), unary(L_EXTENDS, b))); }
             // Rounds toward zero, so a shift is only right above it.
-            if is_const(b) && log2_of(const_value(b)) > 0 && not_negative(a, 2) { return binary(base + 12, a, const_of(if wide { W64 } else { W32 }, log2_of(const_value(b)))); }
+            if is_const(b) && log2_of(const_value(b)) > 0 && not_negative(a) { return binary(base + 12, a, const_of(if wide { W64 } else { W32 }, log2_of(const_value(b)))); }
             return normal(binary(base + 3, a, b), t);
         }
         if is_const(b) && log2_of(const_value(b)) >= 0 { return binary(base + 7, a, const_of(if wide { W64 } else { W32 }, const_value(b) - 1)); }
         let r = binary(base + 5, a, b);
-        if not_negative(a, 2) { return r; }
+        if not_negative(a) { return r; }
         // Never negative, whatever the signs are.
         let sign = binary(base + 11, r, const_of(if wide { W64 } else { W32 }, 63));
         var size = b;
-        if !not_negative(b, 2) { let s = binary(base + 11, b, const_of(if wide { W64 } else { W32 }, 63)); size = binary(base + 1, binary(base + 9, b, s), s); }
+        if !not_negative(b) { let s = binary(base + 11, b, const_of(if wide { W64 } else { W32 }, 63)); size = binary(base + 1, binary(base + 9, b, s), s); }
         return binary(base, r, binary(base + 7, size, sign));
     }
     if op == T_SHL || op == T_SHR {
@@ -423,7 +435,7 @@ fn items(w: View, start: i64 = 0) -> i32 {
 fn view_of(v: Val, node: i64) -> View {
     let t = types[v.type_id]; let alias = ALIAS_ELEMENT + (if t.a >= 0 { plain_class(t.a) } else { 0 });
     if v.type_id == TY_EMPTY { return View { const64(0), const64(0), TY_U8, ALIAS_ELEMENT + TY_U8 }; }
-    if t.class == C_SLICE { let b = leaf(v, 0); let from = leaf_from(v, 0); note_use(from); return View { b, leaf(v, 1), t.a, alias, from, 0, 0, reaches(v) }; }
+    if t.class == C_SLICE { let b = leaf(v, 0); let from = leaf_from(v, 0); note_use(from); let count = leaf(v, 1); narrow(count, 0, MOST_ELEMENTS); return View { b, count, t.a, alias, from, 0, 0, reaches(v) }; }
     if v.kind != V_MEMORY { node_error(node, "this is not an array"); return View { const64(0), const64(0), TY_U8, alias }; }
     if t.class == C_FIXED { return View { address_of(v), const64(t.count), t.a, alias, v.from, beyond(v), X_ITEM, within(v.fixed) }; }
     if t.class == C_LIMITED { return View { add64(v.a, v.offset + 8), load_length(v.a, v.offset, t.fields), t.a, alias, v.from, beyond(v), X_ELEMENT, within(v.fixed) }; }
@@ -511,7 +523,7 @@ recursive fn convert(given: Val, to: i32, node: i64) -> Val {
     }
     if is_plain(d.type_id) && is_plain(to) && d.type_id < TY_NULL && to < TY_NULL && (d.type_id == TY_BOOL) == (to == TY_BOOL) {
         if is_float(d.type_id) && !is_float(to) { mismatch(node, d.type_id, to); }
-        else if d.flex && is_integer(d.type_id) && is_integer(to) && is_const(d.a) && !fits(const_value(d.a), to) { mismatch(node, d.type_id, to); }
+        else if d.flex && is_integer(d.type_id) && is_integer(to) && !adapts(d, to) { mismatch(node, d.type_id, to); }
         else if (!d.flex || d.type_id == TY_U64) && !goes_into(d.type_id, to) && !(is_float(to) && is_integer(d.type_id)) { mismatch(node, d.type_id, to); }
         return value_of(to, convert_number(leaf(d, 0), d.type_id, to));
     }
@@ -676,22 +688,24 @@ recursive fn fill(place: Val, start: Val, node: i64, fresh: bool) {
 
 // ---- names of a function ----------------------------------------------------------------
 
-struct StampChange { memory: bool, name: i32, before: i32 }
+let S_ASSIGNED: u8 = 0; let S_MEMORY: u8 = 1; let S_PART: u8 = 2;
+struct StampChange { kind: u8, name: i32, before: i32 }
 var stamp_log: StampChange[>..] = [];
-fn stamp_name(memory: bool, name: i32) {
-    if assigned.len < names.len { assigned.resize(names.len + 256, 0); in_memory.resize(names.len + 256, 0); }
-    let before = if memory { in_memory[name] } else { assigned[name] };
+fn stamps(kind: u8) -> i32[>..]& { return if kind == S_ASSIGNED { &assigned } else if kind == S_MEMORY { &in_memory } else { &parts_in_memory }; }
+fn stamp_name(kind: u8, name: i32) {
+    let list = stamps(kind); if list.len < names.len { list.resize(names.len + 256, 0); }
+    let before = list[name];
     if before == stamp { return; }
-    stamp_log.push(StampChange { memory, name, before });
-    if memory { in_memory[name] = stamp; } else { assigned[name] = stamp; }
+    stamp_log.push(StampChange { kind, name, before }); list[name] = stamp;
 }
 // Back to the names of the function around.
-fn forget_names(mark: i64) { while stamp_log.len > mark { let c = stamp_log.pop(); if c.memory { in_memory[c.name] = c.before; } else { assigned[c.name] = c.before; } } }
+fn forget_names(mark: i64) { while stamp_log.len > mark { let c = stamp_log.pop(); stamps(c.kind)[c.name] = c.before; } }
 // Whether the frame with this stamp has the name in the list. A function that is
 // open inside of it can have put its own stamp on the name.
-fn has_stamp(memory: bool, name: i32, mark: i32) -> bool {
-    var now: i32 = if memory { if name < in_memory.len { in_memory[name] } else { 0 } } else if name < assigned.len { assigned[name] } else { 0 };
-    var i = stamp_log.len - 1; while now > mark && i >= 0 { let c .= stamp_log[i]; if c.name == name && c.memory == memory { now = c.before; } i--; }
+fn has_stamp(memory: bool, name: i32, mark: i32) -> bool { return if memory { is_stamped(S_MEMORY, name, mark) || is_stamped(S_PART, name, mark) } else { is_stamped(S_ASSIGNED, name, mark) }; }
+fn is_stamped(kind: u8, name: i32, mark: i32) -> bool {
+    let list = stamps(kind); var now: i32 = if name < list.len { list[name] } else { 0 };
+    var i = stamp_log.len - 1; while now > mark && i >= 0 { let c .= stamp_log[i]; if c.name == name && c.kind == kind { now = c.before; } i--; }
     return now == mark;
 }
 // Whether calls of the function become a copy of its body.
@@ -747,6 +761,13 @@ fn may_change(e: Event) -> bool {
     while f >= 0 { var p = fns[f].params; for i in 0..e.position { if p >= 0 { p = nodes[p].next; } } if p >= 0 && nodes[p].a >= 0 && nodes[nodes[p].a].kind == N_TREF { return true; } f = fns[f].next; }
     return false;
 }
+// Whether the function that gets the name as an argument may get a reference to it.
+fn by_reference(e: Event) -> bool {
+    for l in inner_functions { if l.name == e.callee { return true; } }
+    var f = find_functions(e.callee); if f < 0 { return true; }
+    while f >= 0 { var p = fns[f].params; for i in 0..e.position { if p >= 0 { p = nodes[p].next; } } if p < 0 || nodes[p].a < 0 || nodes[nodes[p].a].kind == N_TREF { return true; } f = fns[f].next; }
+    return false;
+}
 // Whether a value was made since `room` was the top of the frame, so that
 // nothing else has it.
 fn is_new(v: Val, room: i64) -> bool { return v.kind != V_MEMORY || filling || v.a == frame_op && v.offset >= room; }
@@ -796,11 +817,11 @@ fn stored(node: i64, t: i32) {
     for a in asked { if a == vars[v].name { return; } } asked.push(vars[v].name); if needed < 0 { needed = AGAIN; } put_effect(O_UNREACHABLE); dead = true;
 }
 fn note_names(f: i64) -> i32 {
-    stamp++; for name in asked { stamp_name(true, name); stamp_name(false, name); }
+    stamp++; for name in asked { stamp_name(S_MEMORY, name); stamp_name(S_ASSIGNED, name); }
     for i in bodies[f].first_event as i64..bodies[f].last_event {
         let e = events[i];
-        if e.callee == E_ASSIGN || e.callee >= 0 && e.position < FIELD_AT { stamp_name(false, e.name); }
-        if needs_memory(e) { stamp_name(true, e.name); stamp_name(false, e.name); }
+        if e.callee == E_ASSIGN || e.callee >= 0 && e.position < FIELD_AT && by_reference(e) { stamp_name(S_ASSIGNED, e.name); }
+        if needs_memory(e) { stamp_name(if e.part { S_PART } else { S_MEMORY }, e.name); stamp_name(S_ASSIGNED, e.name); }
     }
     return stamp;
 }
@@ -815,7 +836,7 @@ fn declare(name: i32, v: Val, mutable: bool, node: i64) {
     if name == W_UNDERSCORE { return; }
     if is_code(v) || v.kind == V_TYPE || !types[t].flat { declare_var(name, v, mutable); return; }
     if types[t].root && v.kind == V_MEMORY { declare_var(name, v, mutable); return; }
-    if (has_stamp(true, name, mark) || mutable && types[t].root) && types[t].class != C_REF && !(v.flex && !mutable && !is_float(t)) {
+    if (is_stamped(S_MEMORY, name, mark) || types[t].class != C_SLICE && is_stamped(S_PART, name, mark) || mutable && types[t].root) && types[t].class != C_REF && !(v.flex && !mutable && !is_float(t)) {
         var place = room_for(t); place.flex = v.flex && !mutable; fill(place, v, node, true); declare_var(name, place, mutable); return;
     }
     // Without var, fields and what a function gets by reference can still change.
@@ -830,7 +851,7 @@ recursive fn forget_changed(range: i64) {
     for i in range >> 32..range & 0xffffffff {
         let e = events[i];
         if e.name < 0 || e.position >= FIELD_AT { continue; }
-        let v = find_var(e.name); if v < 0 { continue; }
+        let v = find_var(e.name); if v < 0 || e.callee >= 0 && !by_reference(e) { continue; }
         let held = vars[v].val; let class = types[held.type_id].class;
         if held.kind == V_SLOTS && !(e.part && (class == C_REF || class == C_SLICE)) && !(class == C_REF && e.callee != E_ASSIGN) { for k in 0..leaf_count(held.type_id) { if slots[held.a + k].now >= 0 { forget_slot(held.a + k); } } }
         if held.kind == V_LAMBDA && looking < 6 { looking++; let outer = frame; frame = held.offset as i32; forget_changed(nodes[held.a].value); frame = outer; looking--; }
