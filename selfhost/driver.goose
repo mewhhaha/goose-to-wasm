@@ -1430,19 +1430,21 @@ fn driver_gosling_fits(arguments: u8[:][:], o: const DriverOptions&) -> bool {
     for at in [o.output_arg, o.stats_arg, o.dependencies_arg] { if at >= 0 && ends_with(arguments[at], ".goose") { return false; } }
     return true;
 }
-// Compiles with gosling, a program of its own beside this one. Returns -1 if
-// this compiler has to do it.
+// Compiles with gosling in a process of its own. gosling is linked into this
+// program, which is gosling when its first argument is --gosling: see
+// gosling/native.c. Returns -1 if this compiler has to do it.
 fn driver_gosling(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
-    let win = driver_is_windows(); let only = o.compiler == COMPILER_GOSLING_ONLY; var tool: u8[>..] = [];
-    if !driver_find_tool(tool, "GOSLING_BIN", if win { "gosling.exe" } else { "gosling" }, "", win) {
-        if only { driver_error("gosling not found; set GOSLING_BIN or place it beside goosew"); return 1; }
+    let win = driver_is_windows(); let only = o.compiler == COMPILER_GOSLING_ONLY;
+    var tool: u8[>..] = [];
+    if !(env("GOOSEW_GOSLING", tool) && tool.len > 0) {
+        if only { driver_error("this goosew was built without gosling"); return 1; }
         return -1;
     }
     var output: u8[>..] = []; driver_output(output, arguments, o); let is_aot = o.target == 2 || o.target == 3;
     var module: u8[>..] = []; module.append(output); if is_aot { module.append(".goose.wasm"); }
     var library: u8[>..] = [];
     if o.stdlib_arg >= 0 { library.append(arguments[o.stdlib_arg]); } else if !env("GOOSE_STDLIB", library) { resource_dir(library); library.append("stdlib"); }
-    var c: u8[>..] = []; driver_quote(c, tool, win); c.push(' '); driver_quote(c, arguments[o.source_arg], win);
+    var c: u8[>..] = []; driver_quote(c, tool, win); c.append(" --gosling "); driver_quote(c, arguments[o.source_arg], win);
     c.append(" --stdlib "); driver_quote(c, library, win); c.append(" -o "); driver_quote(c, module, win);
     c.append(" --jobs "); c.format(if o.jobs > 0 { o.jobs } else { min(gp_effective_jobs(0), 8) });
     if o.library { c.append(" --library"); }
@@ -1450,8 +1452,9 @@ fn driver_gosling(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
     if o.debug { c.append(" --debug"); }
     if o.wasm_names { c.append(" --names"); }
     // A limit of at most 4 GiB says little about sparse stacks, which go beyond it.
+    // gosling divides the memory among the arrays, so it takes 16 GiB where 4 are allowed.
     if !o.memory64 { c.append(" --memory32"); }
-    if o.maximum_set && (o.maximum_pages > 65536 || !o.wasm_sparse_stacks) { c.append(" --max-pages "); c.format(o.maximum_pages); }
+    if o.maximum_set && (o.maximum_pages > 65536 || !o.wasm_sparse_stacks && (o.maximum_pages < 65536 || !o.memory64)) { c.append(" --max-pages "); c.format(o.maximum_pages); }
     else if o.wasm_sparse_stacks && o.wasm_stack_reserve != 67108864 { c.append(" --stack-reserve "); c.format(o.wasm_stack_reserve); }
     // The most that V8 takes.
     else if o.target == 0 && o.memory64 && !o.bundled_host { c.append(" --max-pages 262144"); }

@@ -86,10 +86,6 @@ jobs:
           info = {key: report[key] for key in ('cc_version', 'executable_sha256', 'fixed_point', 'profile_used', 'seed_c_sha256')}
           Path('build/linux-build.json').write_text(json.dumps(info, indent=2) + '\n')
           PYTHON
-      - name: Build gosling
-        run: |
-          python scripts/build_gosling.py --cc "$CC"
-          python -m unittest tests.test_gosling
       - name: Smoke-test Linux binary and build portable Wasm64 compiler
         env:
           TAG: ${{ github.event.inputs.tag || github.ref_name }}
@@ -102,6 +98,7 @@ jobs:
           test "$(build/bin/goosew examples/squares.goose -O2 -o /tmp/squares-run.wasm --run)" = "sum=140"
           build/bin/goosew examples/squares.goose --target native -O2 --cc "$CC" -o /tmp/squares.c --run > /tmp/native.out
           test "$(cat /tmp/native.out)" = "sum=140"
+          python -m unittest tests.test_gosling
           build/bin/goosew host/web/demo/demo.goose --stdlib stdlib-web --target wasm-direct -O2 -o /tmp/web-demo.wasm
 
           # Build portable Wasm64 compiler binary
@@ -115,7 +112,7 @@ jobs:
           # Linux x64 bundle
           LINUX_DIR="goose-to-wasm-${TAG}-linux-x64"
           mkdir -p "/tmp/${LINUX_DIR}/bin" "/tmp/${LINUX_DIR}/host"
-          cp build/bin/goosew build/bin/gosling "/tmp/${LINUX_DIR}/bin/"
+          cp build/bin/goosew "/tmp/${LINUX_DIR}/bin/goosew"
           cp scripts/run_wasm.mjs "/tmp/${LINUX_DIR}/bin/"
           cp build/linux-build.json "/tmp/${LINUX_DIR}/build-info.json"
           cp -r build/bin/stdlib "/tmp/${LINUX_DIR}/bin/stdlib"
@@ -182,10 +179,6 @@ jobs:
         run: |
           clang --version
           python3 scripts/bootstrap.py --verify --cc clang
-      - name: Build gosling
-        run: |
-          python3 scripts/build_gosling.py
-          python3 -m unittest tests.test_gosling
       - name: Smoke-test and package macOS binary
         env:
           TAG: ${{ github.event.inputs.tag || github.ref_name }}
@@ -199,12 +192,13 @@ jobs:
           test "$(node scripts/run_wasm.mjs /tmp/squares.wasm)" = "sum=140"
           test "$(build/bin/goosew examples/squares.goose -O2 -o /tmp/squares-run.wasm --run)" = "sum=140"
           test "$(build/bin/goosew examples/squares.goose --target native -O2 -o /tmp/squares.c --run)" = "sum=140"
+          python3 -m unittest tests.test_gosling
           build/bin/goosew host/web/demo/demo.goose --stdlib stdlib-web --target wasm-direct -O2 -o /tmp/web-demo.wasm
 
           mkdir -p dist
           PKG="goose-to-wasm-${TAG}-macos-${ARCH}"
           mkdir -p "/tmp/${PKG}/bin" "/tmp/${PKG}/host"
-          cp build/bin/goosew build/bin/gosling "/tmp/${PKG}/bin/"
+          cp build/bin/goosew "/tmp/${PKG}/bin/goosew"
           cp scripts/run_wasm.mjs "/tmp/${PKG}/bin/"
           cp -r build/bin/stdlib "/tmp/${PKG}/bin/stdlib"
           cp -r stdlib-web "/tmp/${PKG}/stdlib-web"
@@ -266,13 +260,6 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           clang --version
           python scripts/bootstrap.py --verify --cc clang
-      - name: Build gosling
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          $PSNativeCommandUseErrorActionPreference = $true
-          python scripts/build_gosling.py
-          python -m unittest tests.test_gosling
       - name: Smoke-test and package Windows binary
         shell: pwsh
         env:
@@ -294,6 +281,7 @@ jobs:
           if ($wasmRunOut -ne "sum=140") { throw "Unexpected default --run output: $wasmRunOut" }
           $nativeRunOut = (.\build\bin\goosew.exe examples\squares.goose --target native -O2 -o "$env:TEMP\squares.c" --run).Trim()
           if ($nativeRunOut -ne "sum=140") { throw "Unexpected native --run output: $nativeRunOut" }
+          python -m unittest tests.test_gosling
           $copyOut = (.\build\bin\goosew.exe tests\fixtures\windows_commit_copy.goose --target native -O2 -o "$env:TEMP\commit-copy.c" --run).Trim()
           if ($copyOut -ne "125 5000000") { throw "Data-stack copy failed (Goose #619) $copyOut" }
           python -c 'import os, pathlib; q = chr(34); p = "caf" + chr(233) + ".txt"; pathlib.Path(os.environ["TEMP"], "utf8_probe.goose").write_text(f"import os;\nfn main() {{ let p = {q}{p}{q}; let ok = write_file(p, {q}hi{q}); var out: u8[>..] = []; let rd = read_file(p, out); let rm = delete_file(p); print(ok, rd, rm, out); }}\n", encoding="utf-8")'
@@ -306,7 +294,7 @@ jobs:
           $stage = Join-Path $env:TEMP $pkg
           if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
           New-Item -ItemType Directory -Force -Path (Join-Path $stage "bin"), (Join-Path $stage "host") | Out-Null
-          Copy-Item build\bin\goosew.exe, build\bin\gosling.exe (Join-Path $stage "bin")
+          Copy-Item build\bin\goosew.exe (Join-Path $stage "bin\goosew.exe")
           Copy-Item scripts\run_wasm.mjs (Join-Path $stage "bin\run_wasm.mjs")
           Copy-Item -Recurse build\bin\stdlib (Join-Path $stage "bin\stdlib")
           Copy-Item -Recurse stdlib-web (Join-Path $stage "stdlib-web")

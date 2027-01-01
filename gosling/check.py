@@ -2,14 +2,14 @@
 """Compiles the examples and the conformance programs with gosling and compares
 what they print with what the test cases expect.
 
-    python3 gosling/check.py GOSLING [part of a file name]
+    python3 gosling/check.py build/bin/goosew [part of a file name]
 
-GOSLING is what scripts/build_gosling.py makes. `wtime-aot` has to be on PATH. Programs from the upstream archive are read from UPSTREAM (default:
+goosew holds gosling. `wtime-aot` has to be on PATH. Programs from the upstream archive are read from UPSTREAM (default:
 unpacked into a temporary directory)."""
 import collections, concurrent.futures, json, os, pathlib, subprocess, sys, tarfile, tempfile
 
 root = pathlib.Path(__file__).resolve().parents[1]
-gosling, only = os.path.abspath(sys.argv[1]), sys.argv[2] if len(sys.argv) > 2 else ""
+goosew, only = os.path.abspath(sys.argv[1]), sys.argv[2] if len(sys.argv) > 2 else ""
 
 
 def outcome(case, work, upstream):
@@ -18,7 +18,7 @@ def outcome(case, work, upstream):
     out = pathlib.Path(tempfile.mkdtemp(dir=work)) / "program"
     module = out.with_suffix(".wasm")
     try:
-        made = subprocess.run([gosling, source, "--stdlib", root / "stdlib", "-o", module, *(["--debug"] if case.get("debug") else [])],
+        made = subprocess.run([goosew, "--gosling", source, "--stdlib", root / "stdlib", "-o", module, *(["--debug"] if case.get("debug") else [])],
                               capture_output=True, text=True, timeout=20)
         if made.returncode or made.stderr:
             return "refused" if ": error" in made.stderr or "import" in made.stderr else "compiler stopped", made.stderr

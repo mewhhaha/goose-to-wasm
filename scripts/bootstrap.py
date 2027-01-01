@@ -21,6 +21,7 @@ def main():
     parser.add_argument('--seed-dir', type=Path, default=ROOT / 'bootstrap')
     parser.add_argument('--stdlib', type=Path, default=ROOT / 'stdlib')
     parser.add_argument('--native-dir', type=Path, default=ROOT / 'native')
+    parser.add_argument('--gosling-dir', type=Path, default=ROOT / 'gosling')
     parser.add_argument('--cc', default=os.environ.get('CC', 'clang'))
     parser.add_argument('--optimization', type=int, choices=(0, 1, 2), default=2,
                         help='Goose optimization level for compiler emission (default: 2)')
@@ -43,6 +44,7 @@ def main():
                    '--seed-dir', str(args.seed_dir.resolve()),
                    '--source-dir', str(args.source_dir.resolve()), '--stdlib', str(args.stdlib.resolve()),
                    '--native-dir', str(args.native_dir.resolve()),
+                   '--gosling-dir', str(args.gosling_dir.resolve()),
                    '--output-dir', str(stage), '--cc', args.cc,
                    '--optimization', str(args.optimization)]
         if args.verify:

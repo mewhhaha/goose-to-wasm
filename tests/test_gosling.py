@@ -4,13 +4,12 @@ import json
 import os
 from pathlib import Path
 import subprocess
-import sys
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 GOOSE = Path(os.environ.get("GOOSE_COMPILER", ROOT / "build/bin/goosew")).resolve()
-SUFFIX = ".exe" if sys.platform == "win32" else ""
+ENVIRONMENT = {k: v for k, v in os.environ.items() if k != "GOOSEW_COMPILER"}
 PROGRAM = """
 struct P { x: f64, n: i64 }
 fn main() {
@@ -28,25 +27,6 @@ fn main() {
     loop { let n, more = resume(c); if !more { break; } print(n); }
 }
 """
-built = None
-
-
-def setUpModule():
-    global built
-    built = tempfile.TemporaryDirectory()
-    gosling = GOOSE.with_name("gosling" + SUFFIX)
-    if not gosling.is_file():
-        gosling = Path(built.name) / ("gosling" + SUFFIX)
-        subprocess.run([sys.executable, ROOT / "scripts/build_gosling.py", "--goosew", GOOSE, "--output", gosling],
-                       check=True, stdout=subprocess.DEVNULL)
-    os.environ["GOSLING_BIN"] = str(gosling)
-    os.environ.pop("GOOSEW_COMPILER", None)
-
-
-def tearDownModule():
-    built.cleanup()
-
-
 class Gosling(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
@@ -54,9 +34,9 @@ class Gosling(unittest.TestCase):
         self.work = Path(directory.name)
 
     def goosew(self, source, *flags, **environment):
-        (self.work / "program.goose").write_text(source)
+        (self.work / "program.goose").write_text(source, newline="\n")
         return subprocess.run([GOOSE, "program.goose", "--stdlib", ROOT / "stdlib", "-O2", "--no-daemon", "-o", "program.wasm", *flags],
-                              cwd=self.work, capture_output=True, text=True, timeout=120, env={**os.environ, **environment})
+                              cwd=self.work, capture_output=True, text=True, timeout=120, env={**ENVIRONMENT, **environment})
 
     def maker(self, source, *flags, **environment):
         result = self.goosew(source, "--wasm-stats", "stats.json", *flags, **environment)
@@ -104,7 +84,7 @@ class Gosling(unittest.TestCase):
         self.assertIn("signed integer overflow (line 1)", result.stderr)
 
     def test_dependencies(self):
-        (self.work / "helper.goose").write_text("fn value() -> i64 { return 41; }\n")
+        (self.work / "helper.goose").write_text("fn value() -> i64 { return 41; }\n", newline="\n")
         self.assertEqual(self.maker("import helper;\nfn main() { print(value()); }\n", "--compiler", "gosling", "--wasm-deps", "deps.json"), "gosling")
         files = json.loads((self.work / "deps.json").read_text())
         self.assertEqual([Path(f["path"]).name for f in files], ["program.goose", "helper.goose", ""])

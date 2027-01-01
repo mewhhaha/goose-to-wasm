@@ -7,7 +7,7 @@ for memories of 64 and 32 bits. It compiles all programs in `examples/`, itself,
 The goosew that it makes compiles its own source to the same bytes as the
 release does. It runs on several cores, and its output is the same for any number.
 
-It comes with goosew, which doesn't use it by default. `goosew --compiler gosling`
+It is part of the goosew program, which doesn't use it by default. `goosew --compiler gosling`
 or `GOOSEW_COMPILER=gosling` turns it on for Wasm and the `aot` targets. Errors,
 `--check`, and programs that gosling can't compile yet go to goosew's own compiler,
 so a program that gosling refuses is at worst compiled as before. `COMPILER_DEFAULT`
@@ -188,17 +188,19 @@ On purpose, where goosew's rule would cost a second pass or a copy:
 
 ## Use
 
-    python3 scripts/build_gosling.py                  # build/bin/gosling, beside goosew
+    python3 scripts/bootstrap.py                      # build/bin/goosew, with gosling in it
     goosew examples/tour.goose --compiler gosling --target aot-x64 --wasm-memory64 -O2 -o tour
-    build/bin/gosling examples/tour.goose --stdlib stdlib -o tour.wasm --stats
-    python3 gosling/check.py build/bin/gosling
+    goosew --gosling examples/tour.goose --stdlib stdlib -o tour.wasm --stats
+    python3 gosling/check.py build/bin/goosew
     python3 -m unittest tests.test_gosling
 
-Flags of gosling itself: `--memory32`, `--debug` (stops at numbers that don't fit),
+With `--gosling` as its first argument, goosew is gosling, with gosling's own flags:
+`--memory32`, `--debug` (stops at numbers that don't fit),
 `--jobs N` (processes; default: one for each core, at most 8; on Windows always one),
 `--check` (only looks for errors), `--names`, `--max-pages N`, `--grow` (memory grows
 as it is needed, for engines that don't reserve it), `--wasm-stats`, `--wasm-deps`,
-`--dump NAME` (the operations of a function). `native.c` is what it needs from the
-system. Built with wtime-aot it needs `--allow-files / --allow-fork --` before them:
+`--dump NAME` (the operations of a function). goosew starts itself that way.
+`native.c` is what gosling needs from the system. gosling can also be a program of
+its own, built by wtime-aot. That one needs `--allow-files / --allow-fork --` before its arguments:
 
     goosew gosling/main.goose --target aot-x64 --wasm-memory64 --wasm-stack-reserve 1G --wasm-max-pages 67108864 -O2 -o gosling-aot

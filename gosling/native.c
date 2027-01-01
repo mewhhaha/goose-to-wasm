@@ -3,17 +3,28 @@
    Wasm. Where there is no fork, one process does everything. */
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 typedef struct { void *data; int64_t len; } GoslingSlice;
 #ifdef _WIN32
+#include <wchar.h>
+#include <windows.h>
 int64_t wt_fork(void) { return -1; }
 int64_t wt_fork_wait(int64_t child) { (void)child; return -1; }
 int64_t wt_fork_poll(int64_t milliseconds) { (void)milliseconds; return -1; }
 int32_t wt_memory_share(void *at, int64_t count, int64_t size) { (void)at; (void)count; (void)size; return 0; }
 #else
+#include <limits.h>
 #include <poll.h>
 #include <sys/mman.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
+#ifndef MAP_ANONYMOUS
+#define MAP_ANONYMOUS MAP_ANON
+#endif
 #ifndef MAP_NORESERVE
 #define MAP_NORESERVE 0
 #endif
@@ -43,3 +54,53 @@ int64_t wt_word_cas(GoslingSlice word, int64_t old, int64_t next) {
     __atomic_compare_exchange_n((int32_t *)word.data, &found, (int32_t)next, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
     return found;
 }
+#ifdef GOSLING_INSIDE
+#ifdef __linux__
+#include <fcntl.h>
+/* goosew starts programs with system. Checks of which programs a build runs know
+   goosew but no shell, so its call of gosling goes without one: words in single
+   quotes as driver_quote writes them, and 2>/dev/null at the end. */
+int __real_system(const char *command);
+int __wrap_system(const char *command) {
+    const char *own = getenv("GOOSEW_GOSLING"); size_t length = own ? strlen(own) : 0;
+    if (length == 0 || strncmp(command + 1, own, length) != 0 || strncmp(command + 1 + length, "' --gosling ", 12) != 0) return __real_system(command);
+    char *text = malloc(strlen(command) + 1), *to = text, *words[64]; int count = 0, quiet = 0, status;
+    if (text == NULL) return -1;
+    while (*command) {
+        int quoted = 0; char *word = to;
+        for (; *command && (quoted || *command != ' '); command++) {
+            if (*command == '\'') quoted = !quoted;
+            else { if (*command == '\\' && !quoted) command++; *to++ = *command; }
+        }
+        *to++ = 0; while (*command == ' ') command++;
+        if (strcmp(word, "2>/dev/null") == 0) quiet = 1; else if (count < 63) words[count++] = word;
+    }
+    words[count] = NULL; fflush(NULL); pid_t child = fork();
+    if (child == 0) {
+        if (quiet) { int none = open("/dev/null", O_WRONLY); if (none >= 0) dup2(none, 2); }
+        execv(own, words); _exit(127);
+    }
+    if (child < 0 || waitpid(child, &status, 0) < 0) status = -1;
+    free(text); return status;
+}
+#endif
+/* Linked into goosew. `goosew --gosling ...` is gosling, and its own main never
+   runs. Otherwise goosew is told by which name it can start gosling. */
+int gosling_main(int argc, char **argv);
+#ifdef _WIN32
+__attribute__((constructor)) static void gosling_enter(void) {
+    int argc = __argc; char **argv = __argv; wchar_t path[32768];
+    DWORD length = GetModuleFileNameW(NULL, path, 32768);
+    if (length > 0 && length < 32768) _wputenv_s(L"GOOSEW_GOSLING", path);
+#else
+__attribute__((constructor)) static void gosling_enter(int argc, char **argv) {
+#ifdef __APPLE__
+    char given[PATH_MAX], path[PATH_MAX]; uint32_t size = sizeof given;
+    if (_NSGetExecutablePath(given, &size) == 0 && realpath(given, path)) setenv("GOOSEW_GOSLING", path, 1);
+#else
+    char path[PATH_MAX]; if (realpath("/proc/self/exe", path)) setenv("GOOSEW_GOSLING", path, 1);
+#endif
+#endif
+    if (argc > 1 && strcmp(argv[1], "--gosling") == 0) { argv[1] = argv[0]; exit(gosling_main(argc - 1, argv + 1)); }
+}
+#endif
