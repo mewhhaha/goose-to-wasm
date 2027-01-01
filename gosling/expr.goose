@@ -467,6 +467,13 @@ fn target_of(v: Val) -> i32 { if v.kind == V_VALUE && v.alias > 0 { place_global
 // A text from the program itself.
 fn is_known_text(v: Val) -> bool { return v.type_id >= 0 && types[v.type_id].class == C_SLICE && types[v.type_id].a == TY_U8 && v.kind != V_MEMORY && is_const(leaf(v, 0)) && is_const(leaf(v, 1)) && is_text(const_value(leaf(v, 0)), const_value(leaf(v, 1))); }
 fn known_text_of(v: Val) -> const u8[:] { let p = const_value(leaf(v, 0)); let start = statics[place_number(p)].start + place_offset(p); return image[start..start + const_value(leaf(v, 1))]; }
+// Whether a value held in variables has a slice, whose items count and not its address.
+recursive fn has_slice(t: i32) -> bool {
+    let y = types[t]; if y.class == C_SLICE { return true; }
+    if y.class == C_STRUCT { for f in y.fields..y.fields + y.field_count { if has_slice(fields[f].type_id) { return true; } } }
+    if y.class == C_ENUM { for v in y.fields..y.fields + y.field_count { if variants[v].payload >= 0 && has_slice(variants[v].payload) { return true; } } }
+    return false;
+}
 recursive fn equal_values(a: Val, b: Val, negate: bool, node: i64) -> i32 {
     var result = const32(1); let t = types[a.type_id]; if is_variant_of(a.type_id, b.type_id) { return equal_values(b, a, negate, node); }
     if t.class == C_STRUCT && t.count > 0 && types[b.type_id].class == C_STRUCT && !alike(a.type_id, b.type_id) && types[b.type_id].def == t.def && types[b.type_id].arguments == t.arguments { return const32(if negate { 1 } else { 0 }); }
@@ -482,7 +489,7 @@ recursive fn equal_values(a: Val, b: Val, negate: bool, node: i64) -> i32 {
         } else {
             let y = tag_of(b);
             result = binary(I_EQ, x, y);
-            if !t.flat && !(is_const(result) && const_value(result) == 0) {
+            if (!t.flat || has_slice(a.type_id)) && !(is_const(result) && const_value(result) == 0) {
                 let slot = new_slot(TY_BOOL); set_slot(slot, result); let out = open_label(O_BLOCK); jump_if(out, result, false);
                 for i in t.fields..t.fields + t.field_count {
                     let p = variants[i].payload; if p < 0 || dead { continue; } let here_too = binary(I_EQ, x, const32(variants[i].tag)); if is_const(here_too) && const_value(here_too) == 0 { continue; } let next = open_label(O_BLOCK); jump_if(next, here_too, false);
@@ -491,7 +498,7 @@ recursive fn equal_values(a: Val, b: Val, negate: bool, node: i64) -> i32 {
                 close_label(out); result = get_slot(slot);
             }
         }
-    } else if t.class == C_STRUCT && alike(a.type_id, b.type_id) && !t.flat {
+    } else if t.class == C_STRUCT && alike(a.type_id, b.type_id) && (!t.flat || has_slice(a.type_id)) {
         for f in t.fields..t.fields + t.field_count { let x = part(a, f, node); let y = part(b, f, node); result = binary(I_AND, result, if types[x.type_id].class == C_REF { binary(L_EQ, leaf(x, 0), leaf(y, 0)) } else { equal_values(x, y, false, node) }); } if t.coro >= 0 { result = binary(I_AND, result, same_hidden(a, b, node)); }
     } else if is_known_text(a) && is_known_text(b) { result = const32((known_text_of(a) == known_text_of(b)) as i64);
     } else if is_array(a.type_id) || is_array(b.type_id) {

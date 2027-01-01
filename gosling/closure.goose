@@ -15,7 +15,7 @@ let FUNCTION_CODE: i32 = -10000000;    // or a function of the program
 // For the lifetime checks: the place that it belongs to, by its number among those
 // that closures share or as -1 - g for a global, the type of that place, and its
 // offset there. Or the place has a reference to it.
-struct Captured { name: i32, mutable: bool, val: Val, entry: i32 = 0, shared: i32 = 0, place: i32 = 0, start: i32 = 0, kept: bool = false }
+struct Captured { name: i32, mutable: bool, val: Val, entry: i32 = 0, shared: i32 = 0, place: i32 = 0, start: i32 = 0, kept: bool = false, lent: bool = false }
 struct Closure { lambda: i32, maker: i32, f: i32, first: i32, last: i32, params: i32, results: i32, exits: i32 = 0, exits_end: i32 = 0, leaves: bool = true }
 // Where a `return` in its text leads: to a function that is made together with
 // the one that it was written in, or through the closure that made this one.
@@ -63,7 +63,7 @@ fn capture(v: Var, own: i64) -> Captured {
     else if to.kind == V_VALUE || to.kind == V_LEAVES || to.kind == V_SLOTS { to = spill(to, v.mutable); to.a = IN_FRAME; from = to.from; }
     else if to.kind == V_LAMBDA { let id = made_for(to); to = Val { kind: V_CLOSURE, a: IN_FRAME, alias: if id == own { -1 } else { id as i32 } }; }
     else if to.kind == V_CLOSURE { if to.a == frame_op { to.a = IN_FRAME; } else { to.offset = spill(value_of(TY_I64, to.a), false).offset; to.a = BEHIND; } }
-    var one = Captured { name: v.name, mutable: v.mutable, val: to }; if from == 0 { return one; }
+    var one = Captured { name: v.name, mutable: v.mutable, val: to, lent: v.lent }; if from == 0 { return one; }
     let e = trace[from]; one.entry = from; one.place = e.c; one.kept = kept; if !kept { one.start = e.start - (if to.a == IN_FRAME { 0 } else { old.offset as! i32 }); } one.shared = if e.kind == X_GLOBAL { -1 - e.a } else if e.kind == X_PARAM { e.a - SHARED + 1 } else { e.d };
     return one;
 }
@@ -300,7 +300,7 @@ fn declare_captured(id: i64, frame_at: i32) {
             v.from = if c.shared < 0 { note_global(-1 - c.shared, c.place) } else { fact(X_PARAM, SHARED + c.shared - 1, 0, 0, c.place) };
             if c.kept { v.from = fact(X_LOAD, v.from, 0, 0, v.type_id); } else { trace[v.from].start = c.start; }
         }
-        declare_var(c.name, v, c.mutable);
+        declare_var(c.name, v, c.mutable); vars[vars.len - 1].lent = c.lent;
     }
 }
 fn env_count(x: i32) -> i64 {
@@ -352,8 +352,8 @@ recursive fn call_closure(v: Val, first: i64, node: i64, want: i32, into: Val) -
     for i in first..open_vals.len {
         let a = open_vals[i]; let t: i32 = if i - first < given { type_lists[c.params + 1 + i - first] } else { -1 };
         if is_code(a) { node_error(node, "a block for a block of a function that calls itself is not supported"); return number(0); }
-        // `&x` stays a reference, and places that blocks get as they are become one.
-        let held = deref(a, node); let refers = t < 0 && (written >= 0 && nodes[written].kind == N_UNARY && nodes[written].op == T_AND || types[held.type_id].root && types[held.type_id].flat && (held.kind == V_SLOTS || held.kind == V_MEMORY));
+        // A reference stays one, and places that blocks get as they are become one.
+        let held = deref(a, node); let refers = t < 0 && (written >= 0 && nodes[written].kind == N_UNARY && nodes[written].op == T_AND || types[a.type_id].class == C_REF && types[held.type_id].flat || (a.lent || types[held.type_id].root) && types[held.type_id].flat && (held.kind == V_SLOTS || held.kind == V_MEMORY));
         if written >= 0 { written = nodes[written].next; }
         var one = if t >= 0 { argument(a, t, f, i - first, node) } else if refers { if types[a.type_id].class == C_REF { settle(a) } else { argument(a, reference_to(held.type_id, false), f, i - first, node) } } else { settle(held) }; one.flex = false; open_vals[i] = one; work.push(one.type_id);
     }
