@@ -121,15 +121,16 @@ functions call each other, so that their lifetimes are gone through several time
 - **Steady compile time**: made-up programs of 10,000 to 84,000 lines take 3.7
   to 4.1 µs a line with one job (goosew: 4.4 to 4.8). A single function of 2,000
   to 32,000 lines takes 6.2 to 10.7 µs a line (goosew: 10.7 to 20.5).
-- **Conformance**: of 2,535 programs, 2,074 are right, 252 refused, 160 print
+- **Conformance**: of 2,535 programs, 2,075 are right, 260 refused, 151 print
   something else and 49 fail in another way (`check.py`).
 - **The contracts of this repository** (`tests/conformance.py`, 32 bits, V8), with
   goosew behind gosling: 2,053 of 2,330 pass. They hold each program several times.
   The others are 123 programs that print something else or stop with another message.
 - **Wrong programs**: of 2,777 programs that goosew refuses, `--check` refuses
-  1,579. In the largest groups of the other 1,198, most break a rule that goosew
-  needs and gosling doesn't, or one of those under "What it does otherwise". The
-  rest are checks that it lacks.
+  1,760. About 870 of the other 1,017 need no refusal: they work as written, stop
+  when they run, or break one of the rules under "What it does otherwise". The
+  rest, about 140, need checks that gosling lacks: `linear` (70), index types (35),
+  `checkfree` (4), what C can take (11), and a few others.
 - **Lifetimes**: of the 485 test programs that goosew refuses because an array
   that gets shorter still has references, gosling refuses 449, and 111 of the 159
   that store a reference where it outlives its target. It wrongly refuses 2 of
@@ -148,7 +149,8 @@ On purpose, where goosew's rule would cost a second pass or a copy:
   at unused functions too, except generic ones.
 - A list of values is made from left to right, and a value that a later one
   changes is read late: `return xs, bump(xs), xs`. goosew copies here.
-- An assignment that stops halfway leaves an array empty instead of as it was.
+- An assignment that stops halfway leaves an array empty, or as it was when its
+  new value was made apart.
 - `T[u8]` with more elements than its length can count stops the program with
   "array is full". goosew drops the upper bits of the length.
 - A global `let` with a plain number is a constant. It can't be written through
@@ -156,8 +158,17 @@ On purpose, where goosew's rule would cost a second pass or a copy:
 - An optional global that may be null again is found when the program runs, and
   stops it. For variables the compiler refuses it, as goosew does.
 - It doesn't need what goosew asks for because of its layout: `.copy()` for
-  arrays that are passed on, final resizable fields, `linear` bookkeeping, or
-  unchanged signs of numbers that are compared.
+  arrays that are passed on, arrays inside `root` structs alone, final resizable
+  fields, a given order of the fields in a constructor, or unchanged signs of
+  numbers that are compared. A function that calls itself can hold any values
+  meanwhile. Sizes, patterns and `const if` can name a local constant.
+- A `defer` runs after the result is made, so it doesn't change it. goosew
+  refuses a `defer` that names the result.
+- That a reference for `index_of`, `free_ref` and the like belongs to the array,
+  and that a pool is declared `reusable`, is checked when the program runs, unless
+  the compiler can tell.
+- A distance (`&<u32>`) is refused if it leads into another array or struct as far
+  as the compiler can follow it. Otherwise the program stops when it doesn't fit.
 
 ## What is missing
 

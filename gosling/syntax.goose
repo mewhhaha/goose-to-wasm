@@ -621,7 +621,7 @@ recursive fn parse_block_rest() -> i64 {
     return id;
 }
 recursive fn parse_statement() -> i64 {
-    if accept(K_REUSABLE) { if accept(T_LBRACK) { next_token(); } let id = parse_variable(); nodes[id].flags |= F_POOL; expect(T_SEMI, "expected ;"); return id; }
+    if accept(K_REUSABLE) { var kind: u8 = 1; if accept(T_LBRACK) { next_token(); kind = 2; } let id = parse_variable(); nodes[id].flags |= F_POOL; nodes[id].op = kind; expect(T_SEMI, "expected ;"); return id; }
     if is(K_LET) || is(K_VAR) || is(K_CONST) {
         if is(K_CONST) && const_word() != 0 {
             if const_word() == 2 { let id = parse_const_assert(); ended = true; return id; }

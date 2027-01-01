@@ -145,13 +145,14 @@ let V_FUNCTION: u8 = 7;   // a: name
 let V_ACCESS: u8 = 9;     // of `const for`: a: name of a field
 let V_VARIANT: u8 = 10;   // of `const for`: a: name of a variant of type_id
 // `fixed`: whether a place may be written: 1: no, 2: only as a whole, from
-// BY_PARAM on: if the argument with that number may be.
-let BY_PARAM: u8 = 3;
+// BY_PARAM on: if the argument with that number may be, from BY_RESULT on: if
+// what the call in `from_calls` with that number gave may be.
+let BY_PARAM: u8 = 3; let BY_RESULT: u8 = 130;
 struct Val { kind: u8 = 0, flex: bool = false, fixed: u8 = 0, type_id: i32 = 0, a: i32 = -1, alias: i32 = 0, offset: i64 = 0, from: i32 = 0 }     // from: where a reference or place comes from, in `trace`
 
 // A name in a function. `frame` tells an expanded function's own names from
 // those of its caller.
-struct Var { name: i32, previous: i32, frame: i32, mutable: bool, val: Val, sealed: bool = false, bit: u8 = 0, once: bool = false }     // sealed: gets no other value, bit: 1 + its bit in `given_all` if that comes later, once: only one
+struct Var { name: i32, previous: i32, frame: i32, mutable: bool, val: Val, sealed: bool = false, bit: u8 = 0, once: bool = false, open: bool = false, guarding: i32 = 0 }     // sealed: gets no other value, bit: 1 + its bit in `given_all` if that comes later, once: only one, open: its type still depends on a call, guarding: what has to be there still when it is used
 var vars: Var[>..] = [];
 var locals: i32[>..] = [];     // by name: the last variable with it, or -1
 var frame: i32 = 0;            // of the text being compiled
@@ -208,7 +209,8 @@ recursive fn size_value(node: i64) -> i64 {
     let n = nodes[node];
     if n.kind == N_INT { return n.value; }
     if n.kind == N_NAME {
-        let v = find_var(n.name); if v >= 0 && vars[v].val.kind == V_TYPE { return vars[v].val.offset; } if v >= 0 && vars[v].val.kind == V_VALUE { return constant_of(vars[v].val.a, node); }
+        let v = find_var(n.name); if v >= 0 && vars[v].val.kind == V_VALUE { return constant_of(vars[v].val.a, node); }
+        if v >= 0 { node_error(node, "a size needs a constant, which this local name is not:", n.name); return 1; }
         let g = find_global(n.name); if g >= 0 && globals[g].value >= 0 { return size_value(globals[g].value); }
     }
     if n.kind == N_BINARY {
@@ -253,7 +255,7 @@ recursive fn global_type(g: i64, written: i64) -> i32 {
     if globals[g].generics < 0 && globals[g].resolved >= 0 && globals[g].resolved < all.types_ready { return globals[g].resolved; }
     if globals[g].kind == G_ALIAS {
         if globals[g].state == 2 { error_at(globals[g].at, globals[g].line, "this type is made of itself"); stop_here(); }
-        let outer = here; here = globals[g].space; globals[g].state = 2; let t = type_of(globals[g].type_node); globals[g].state = 0; here = outer; globals[g].resolved = t; return t;
+        let outer = here; let outer_frame = frame; here = globals[g].space; frame = -0x40000000 - g as i32; globals[g].state = 2; let t = type_of(globals[g].type_node); globals[g].state = 0; here = outer; frame = outer_frame; globals[g].resolved = t; return t;
     }
     if globals[g].kind != G_STRUCT && globals[g].kind != G_ENUM { error_at(globals[g].at, globals[g].line, "this is not a type"); return TY_I64; }
     // Type arguments: a list, found again if it was used before.

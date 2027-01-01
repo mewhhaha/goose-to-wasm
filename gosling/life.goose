@@ -204,6 +204,7 @@ let I_PAIR: u8 = 2;        // node a is used after the array b of c got shorter,
                            // of the set -1 - c that belong to b
 let I_CUT: u8 = 3;         // the array a of c gets shorter
 let I_ROOT: u8 = 7;        // a struct with many arrays: what gets shorter there is in `all_cuts`
+let I_LINK: u8 = 8;        // a distance leads from node a to node b
 let I_KEEP: u8 = 4;        // the place a now keeps the items behind this one
 let I_OF: u8 = 5;          // node a, gone since c. `before`: from before its arrays got shorter
 let I_RESULT: u8 = 6;      // number a leads to node b, gone since c
@@ -240,6 +241,7 @@ var pairs: Pair[>..] = []; var sames: Pair[>..] = [];
 struct Out { leaf: i32, path: i32, gone: i32, before: bool }
 var outs: Out[>..] = [];
 var used_paths: i32[>..] = [];
+var links_kept: Pair[>..] = [];    // distances between what the caller gives
 
 // Answers of holds_inline, by the two types.
 struct Answer { t: i32 = -1, part: i32 = 0, yes: bool = false }
@@ -297,6 +299,11 @@ fn use_loan(l: Loan, at: i32) {
     // Whether it is gone, only the caller knows.
     let from = base_of(l.path); if paths[from].kind == X_LOAD && puts.len > 0 { let a = paths[from].up; for b in puts { if b != a && kept_type(b) == paths[from].type_id && could_be_one(a, b) && has_gone(paths[b].held) { add_same(a, b); } } }
     if paths[from].kind == X_LOAD && !paths[from].used && can_go(paths[from].type_id) { paths[from].used = true; used_paths.push(from); }
+}
+fn link_to(a: i32, b: i32, at: i32) {
+    let x = base_of(a); let y = base_of(b); let k = paths[x].kind; let l = paths[y].kind; if x == y || k == X_LOAD || l == X_LOAD { return; }
+    if k != X_PARAM && l != X_PARAM { tell(at, 0, "a distance can only lead into the array or struct that it belongs to"); return; } if !paths[x].outside || !paths[y].outside { return; }
+    for p in links_kept { if p.a == x && p.b == y { return; } } links_kept.push(Pair { x, y, 0 });
 }
 fn use_set(s: i32, at: i32) { for i in sets[s].first as i64..sets[s].first + sets[s].count { use_loan(loans[i], at); } }
 
@@ -421,6 +428,7 @@ fn call_summary(e: Fact, id: i32, first: i32) {
                 if inside { tell(at, 0, "the call makes an array shorter that another argument leads into"); } else if paths[l].outside && paths[c.path].outside && may_meet(l, c) { add_pair(l, c.path, c.element); }
             } }
         }
+        else if it.kind == I_LINK { let x = subs[it.a]; let y = subs[it.b]; for k in x.first..x.first + x.count { for m in y.first..y.first + y.count { link_to(sub_loans[k].path, sub_loans[m].path, at); } } }
         else if it.kind == I_CUT { let x = subs[it.a]; for k in x.first..x.first + x.count { shorten(sub_loans[k].path, it.c, false, false, at, 0); } }
         else if it.kind == I_ROOT { let x = subs[it.a]; for k in x.first..x.first + x.count { shorten_all(sub_loans[k].path, s.cuts, at); } }
         else if it.kind == I_KEEP {
@@ -447,7 +455,7 @@ fn add_to(p: i32, set: i32, to: i32) {
 }
 fn go_through(x: i64) {
     let range = traced[x]; let first = range.first; in_first = x == 0; paths.clear(); paths.push(Path { up: 0, kind: 0, many: false, outside: false, key: 0, type_id: 0 });
-    rooted.clear(); loans.clear(); sets.clear(); sets.push(Span { 0, 0 }); now = 0; coarse_at = 0; held_slots.clear(); met_slots.clear(); changes.clear(); ways.clear(); saved.clear(); mores.clear(); opens.clear(); shorter.clear(); pairs.clear(); sames.clear(); puts.clear(); outs.clear(); used_paths.clear(); got.clear(); stamped = 0; memos.clear(); memo_cells.clear();
+    rooted.clear(); loans.clear(); sets.clear(); sets.push(Span { 0, 0 }); now = 0; coarse_at = 0; held_slots.clear(); met_slots.clear(); changes.clear(); ways.clear(); saved.clear(); mores.clear(); opens.clear(); shorter.clear(); pairs.clear(); sames.clear(); puts.clear(); outs.clear(); used_paths.clear(); links_kept.clear(); got.clear(); stamped = 0; memos.clear(); memo_cells.clear();
     values.clear(); values.resize((range.end - first) as i64, 0); opens.push(Open { label: -1, mark: 0, at: 0, ways: 0, saved: 0, mores: 0, began: 0 });
     var i = first;
     while i < range.end {
@@ -479,6 +487,7 @@ fn go_through(x: i64) {
             let a = sets[value(first, e.a)]; let v = value(first, e.b);
             for m in a.first..a.first + a.count { let l = loans[m]; use_loan(l, e.at); let p = path_to(l.path, X_PART, e.d, 0); paths[p].leads = e.c; if a.count == 1 && !paths[p].many { set_held(p, v); } else { add_to(p, v, e.c); } }
         }
+        else if e.kind == X_LINK { let a = sets[value(first, e.a)]; let b = sets[value(first, e.b)]; for m in a.first..a.first + a.count { for n in b.first..b.first + b.count { link_to(loans[m].path, loans[n].path, e.at); } } }
         else if e.kind == X_COPY {
             let a = sets[value(first, e.a)]; let b = sets[value(first, e.b)]; use_set(value(first, e.b), e.at); if a.count == 0 { continue; }
             spots.clear(); for m in b.first..b.first + b.count { find_spots(loans[m].path, e.c, 0); } let every = spots.len / max(b.count as i64, 1); if every == 0 { continue; }
@@ -542,6 +551,7 @@ recursive fn summarize(x: i64) {
     for p in sames { if coarse && !(is_given(p.a) && is_given(p.b)) { continue; } let a = node_of(p.a); let b = node_of(p.b); new_items.push(Item { I_SAME, a, b }); }
     for p in pairs { if coarse && !is_given(p.a) { continue; } let a = node_of(p.a); let b: i32 = if p.b == 0 { -1 } else { node_of(p.b) }; new_items.push(Item { I_PAIR, a, b, p.element }); }
     for c in shorter { let id = cut_id(c); if id < 0 && paths[c.path].cut > 0 { let n = node_of(c.path); new_items.push(Item { I_CUT, n, 0, c.element }); } }
+    for p in links_kept { let a = node_of(p.a); let b = node_of(p.b); new_items.push(Item { I_LINK, a, b }); }
     var c: i32 = 1; while c < paths.len { if paths[c].rooted && paths[c].outside { let n = node_of(c); new_items.push(Item { I_ROOT, n }); } c++; }
     stamped++; let count = changes.len;
     for i in 0..count {
@@ -553,7 +563,7 @@ recursive fn summarize(x: i64) {
     var leaf: i32 = 0; var most: i32 = -1; for o in outs { most = max(most, o.leaf); }
     while leaf <= most { for o in outs { if o.leaf == leaf && (!coarse || is_given(o.path)) { let n = node_of(o.path); new_items.push(Item { I_RESULT, leaf, n, o.gone, o.before }); } } leaf++; }
     if !coarse && new_nodes.len > MOST_NODES { summaries[x].coarse = true; for i in 0..paths.len { paths[i].node = -1; } summarize(x); return; }
-    var hash = 0; for it in new_items { let a = if it.kind == I_RESULT { it.a as i64 } else { new_nodes[it.a].hash }; let b = if (it.kind == I_PAIR || it.kind == I_SAME || it.kind == I_RESULT) && it.b >= 0 { new_nodes[it.b].hash } else { it.b as i64 }; let h = ((a * 31 + b) * 0x9E3779B1 + it.kind) * 0xC2B2AE3D + (if it.c != 0 { 1 } else { 0 }); hash += h ^ h >> 31; } hash = hash * 31 + summaries[x].cuts;
+    var hash = 0; for it in new_items { let a = if it.kind == I_RESULT { it.a as i64 } else { new_nodes[it.a].hash }; let b = if (it.kind == I_PAIR || it.kind == I_SAME || it.kind == I_LINK || it.kind == I_RESULT) && it.b >= 0 { new_nodes[it.b].hash } else { it.b as i64 }; let h = ((a * 31 + b) * 0x9E3779B1 + it.kind) * 0xC2B2AE3D + (if it.c != 0 { 1 } else { 0 }); hash += h ^ h >> 31; } hash = hash * 31 + summaries[x].cuts;
     lock(); let nodes_at = sum_nodes.len; let first = sum_items.len; sum_nodes.append(new_nodes); sum_items.append(new_items); unlock();
     summaries[x].nodes = Span { nodes_at as i32, new_nodes.len as i32 }; summaries[x].items = Span { first as i32, new_items.len as i32 }; summaries[x].hash = hash;
 }

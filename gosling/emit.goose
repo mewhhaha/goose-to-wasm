@@ -259,7 +259,7 @@ fn emit_function(x: i32) {
     param_count = signatures[type_index].params as i32; local_count = param_count; local_kinds.clear(); free_locals.clear(); free_locals.resize(param_count, -1);
     for i in 0..4 { free_heads[i] = -1; } releases.clear(); releases.resize(n + 1, -1); release_list.clear(); open_ends.clear(); last_set = -1; frame_local = -1; stacks_local = -1;
     if uses[frame_op].count > 0 { frame_local = new_local(W64); byte(0x23); byte(0); byte(0x22); unsigned(code, frame_local); byte(0x42); signed(code, frame_max + 7 & ~7); byte(0x7c); byte(0x24); byte(0); }
-    if uses[stacks_op].count > 0 { stacks_local = new_local(W64); byte(0x23); byte(1); byte(0x22); unsigned(code, stacks_local); write_constant(Op { code: if fitted { O_F64 } else { O_I64 }, kind: W64, imm: if fitted { stack_max << 33 | 1 } else { stack_max * STACK_STRIDE } }); byte(0x7c); byte(0x24); byte(1);
+    if uses[stacks_op].count > 0 { stacks_local = new_local(W64); byte(0x23); byte(1); byte(0x22); unsigned(code, stacks_local); write_constant(Op { code: O_F64, kind: W64, imm: stack_max << 33 | 1 }); byte(0x7c); byte(0x24); byte(1);
         if growing { byte(0x23); byte(1); byte(0x3f); byte(0); byte(0x42); byte(16); byte(0x86); byte(0x56); byte(0x04); byte(0x40); byte(0x10); code_holes.push(Hole { code.len as i32, GROW_CALL }); byte(0x0b); }
     }
     // Failed checks leave for one place at the end, with a number that says why and where.

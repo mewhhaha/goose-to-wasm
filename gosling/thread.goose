@@ -130,7 +130,7 @@ fn write_side(out: Val, g: i64) {
     append_raw(out, side.a, const64(SIDE_ARRAY), 0); write_wire(out, side, 0);
 }
 fn read_side(g: i64, cursor: i32) {
-    if globals[g].pool == 0 { return; } let side = side_of(global_place(g), grow_of(if globals[g].pool == 1 { TY_I64 } else { leaf_of_runs() }), 0);
+    if globals[g].pool == 0 { return; } open_pool(global_place(g), globals[g].pool); let side = side_of(global_place(g), grow_of(if globals[g].pool == 1 { TY_I64 } else { leaf_of_runs() }), 0);
     let at = get_slot(cursor); copy_bytes(side.a, at, const64(SIDE_ARRAY)); set_slot(cursor, add64(at, SIDE_ARRAY)); read_wire(side, cursor, 0);
 }
 fn leaf_of_runs() -> i32 { return global_type(names[intern("rt::Leaf")].global, -1); }

@@ -9,12 +9,13 @@ let STATIC_START: i64 = 1024;            // texts and globals
 var FRAMES_START: i64 = 0x10000000;      // records and small arrays of running functions
 var STACKS_START: i64 = 0x40000000;      // growable arrays, each in its own part
 var STACK_STRIDE: i64 = 0x40000000;
+var stride_given: bool = false;
+let NEAR_STRIDE: i64 = 0x4000000;        // in programs with distances of 32 bits, which reach 2 GiB
 let STACKS_ROOM: i64 = 0x80000000000;    // for all of them, besides those of globals
 var max_pages: i64 = 0;                  // or as many as fit into this memory
-// With a limit, how much room an array gets is known at the end, when all of them
-// are. Until then an operation stands for that number: O_F64 with the kind W64
+// How much room an array gets is known at the end, when all of them are. Until
+// then an operation stands for that number: O_F64 with the kind W64
 // and `imm`, see far_value.
-var fitted: bool = false;
 // Start with a part of the memory, and let functions with growable arrays ask
 // for more. A browser gives all its pages together only so much.
 var growing: bool = false;
@@ -22,11 +23,11 @@ var growing: bool = false;
 // the host gets still counts with 64.
 var small: bool = false;
 fn limit_memory(pages: i64) {
-    let size = pages << 16; max_pages = pages; FRAMES_START = min(FRAMES_START, size / 8); STACKS_START = min(STACKS_START, size / 4); fitted = true;
+    let size = pages << 16; max_pages = pages; FRAMES_START = min(FRAMES_START, size / 8); STACKS_START = min(STACKS_START, size / 4);
 }
 // As many strides, or how many elements of a size fit into one.
 fn far(strides: i64, size: i64) -> i32 {
-    let imm = strides << 33 | size; return if fitted { pure(O_F64, W64, -1, -1, -1, imm) } else { const64(far_value(imm)) };
+    let imm = strides << 33 | size; return pure(O_F64, W64, -1, -1, -1, imm);
 }
 fn far_value(imm: i64) -> i64 { return (imm >> 33) * STACK_STRIDE / (imm & 0x1ffffffff); }
 
