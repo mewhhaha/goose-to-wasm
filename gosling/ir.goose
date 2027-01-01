@@ -123,7 +123,7 @@ let I_EXTEND8: u8 = 0xc0; let I_EXTEND16: u8 = 0xc1; let L_EXTEND32: u8 = 0xc4;
 
 // Variables of the function: a plain one is one of these, a struct one each
 // for its leaves. `now` is the operation that has its value, if one is known.
-struct Slot { kind: u8, now: i32 = -1, type_id: i32, gets: i32 = 0, born: i32 = 0, met: i32 = 0, bit: u8 = 0 }      // bit: 1 + its bit in `given_all`, which is set while it is not null
+struct Slot { kind: u8, now: i32 = -1, type_id: i32, gets: i32 = 0, born: i32 = 0, met: i32 = 0, bit: u8 = 0, above: bool = false }      // above: never below 0, as it only counts; bit: 1 + its bit in `given_all`, which is set while it is not null
 var slots: Slot[>..] = [];
 
 var dead: bool = false;            // what comes now is never reached
@@ -148,7 +148,7 @@ fn ir_start() {
     ops.clear(); op_args.clear(); slots.clear(); entries.clear(); known.clear(); known_log.clear(); limits.clear(); limit_of.clear(); nears.clear(); near_of.clear(); slot_log.clear(); time_log.clear();
     if times.len == 0 { times.resize(ALIAS_FIELDS, 0); }
     if heads.len == 0 { heads.resize(BUCKETS, -1); }
-    dead = false; given_all = -1; given_some = 0; watched.clear(); labels.clear(); open_labels.clear(); set_history.clear(); write_history.clear(); fixed_history.clear(); depth = 0; last_write = 0; clock++; times[0] = clock;
+    dead = false; given_all = -1; given_some = 0; watched.clear(); labels.clear(); open_labels.clear(); set_history.clear(); write_history.clear(); fixed_history.clear(); counting.clear(); depth = 0; last_write = 0; clock++; times[0] = clock;
 }
 // Empties the table again.
 fn ir_end() { traced[maker].end = trace_len; forget_from(0); forget_held(0); }
@@ -287,10 +287,10 @@ fn note_order(a: i32, b: i32, or_equal: bool) {
     if is_const(a) || is_const(b) { return; } let s = sum_of(a); let t = sum_of(b); if s.x == t.x || s.c != s.c << 24 >> 24 || t.c != t.c << 24 >> 24 { return; }
     nears.push(Near { s.x, near_of[s.x], t.x, if or_equal { s.c } else { s.c + 1 }, t.c }); near_of[s.x] = nears.len as i32 - 1;
 }
-fn in_order(a: i32, b: i32, or_equal: bool) -> bool {
-    let s = sum_of(a); let t = sum_of(b); let more = s.c - t.c + (if or_equal { 0 } else { 1 });
+fn in_order(a: i32, b: i32, or_equal: bool) -> bool { let s = sum_of(a); let t = sum_of(b); return ordered_by(s, t, s.c - t.c + (if or_equal { 0 } else { 1 }), free_depth > 0); }
+recursive fn ordered_by(s: Sum, t: Sum, more: i64, further: bool) -> bool {
     if s.x == t.x { return more <= 0 && holds(s.x, s.c) && holds(t.x, t.c); }
-    var i = near_of[s.x]; while i >= 0 { let n: const Near& = nears[i]; if n.y == t.x && n.c - n.k >= more && holds(s.x, n.c) && holds(t.x, n.k) { return holds(s.x, s.c) && holds(t.x, t.c); } i = n.before; }
+    var i = near_of[s.x]; while i >= 0 { let n: const Near& = nears[i]; if n.y == t.x && n.c - n.k >= more && holds(s.x, n.c) && holds(t.x, n.k) { return holds(s.x, s.c) && holds(t.x, t.c); } if further && holds(s.x, n.c) && holds(n.y, n.k) && ordered_by(Sum { n.y, 0 }, t, more - (n.c - n.k), false) { return holds(s.x, s.c); } i = n.before; }
     return false;
 }
 fn not_negative(id: i32) -> bool { return range(id).low >= 0; }
@@ -481,8 +481,9 @@ recursive fn learn(id: i32, truth: bool) {
     if o.code == I_AND && truth && is_truth(o.a) && is_truth(o.b) { learn(o.a, true); learn(o.b, true); }
     if o.code == I_OR && !truth { if is_truth(o.a) && is_truth(o.b) { learn(o.a, false); learn(o.b, false); } }
 }
-struct Mark { ops: i64, entries: i64, held: i64, known: i64, limits: i64, nears: i64, slots: i64, times: i64, sets: i64, writes: i64, fixed: i64 }
-fn state() -> Mark { return Mark { ops: ops.len, entries: entries.len, held: held.len, known: known_log.len, limits: limits.len, nears: nears.len, slots: slot_log.len, times: time_log.len, sets: set_history.len, writes: write_history.len, fixed: fixed_history.len }; }
+var counting: i32[>..] = [];        // variables that became `above`
+struct Mark { ops: i64, entries: i64, held: i64, known: i64, limits: i64, nears: i64, slots: i64, times: i64, sets: i64, writes: i64, fixed: i64, counting: i64 }
+fn state() -> Mark { return Mark { ops: ops.len, entries: entries.len, held: held.len, known: known_log.len, limits: limits.len, nears: nears.len, slots: slot_log.len, times: time_log.len, sets: set_history.len, writes: write_history.len, fixed: fixed_history.len, counting: counting.len }; }
 // Every assignment and every write to memory so far, also on ways that are done.
 var set_history: i32[>..] = [];
 var write_history: i32[>..] = [];
@@ -491,6 +492,7 @@ var fixed_history: Fixed[>..] = [];   // where the places of arrays are, in the 
 // Back to what was known at the mark. Where ways meet, what any of them
 // changed since then is not known.
 fn restore(m: Mark, meets: bool) {
+    while counting.len > m.counting { let s = counting.pop(); slots[s].above = false; }
     forget_from(m.entries); forget_held(m.held);
     while known_log.len > m.known { let k = known_log.pop(); known[k] = 0; }
     while limits.len > m.limits { let f = limits.pop(); limit_of[f.op] = f.before; }
@@ -519,13 +521,13 @@ fn slot_now(slot: i64, value: i32) {
 }
 fn set_slot(slot: i64, value: i32) {
     if dead { return; }
-    put(O_SET, 0, value, -1, -1, slot);
+    put(O_SET, 0, value, -1, -1, slot); if slots[slot].above && !not_negative(value) { let o = ops[value]; if o.code != L_ADD || !is_const(o.b) || const_value(o.b) < 0 || const_value(o.b) > 4096 || !not_negative(o.a) { slots[slot].above = false; } }
     set_history.push(slot as i32); slot_now(slot, value);
     if slots[slot].bit > 0 { let bit = 1 << slots[slot].bit - 1; if known[value] == 2 || is_const(value) && const_value(value) != 0 { given_all |= bit; } else { given_all &= ~bit; } }
 }
 fn get_slot(slot: i64) -> i32 {
     let s = slots[slot]; if s.now >= 0 { if s.bit > 0 && (given_all >> s.bit - 1 & 1) != 0 { there(s.now); } return s.now; }
-    let id = put(O_GET, s.kind, -1, -1, -1, slot); slots[slot].gets++;
+    let id = put(O_GET, s.kind, -1, -1, if s.above { 1 } else { -1 }, slot); slots[slot].gets++;
     slot_now(slot, id); if s.bit > 0 && (given_all >> s.bit - 1 & 1) != 0 { there(id); } return id;
 }
 fn forget_slot(slot: i64) { slot_now(slot, -1); if slots[slot].bit > 0 { given_all &= ~(1 << slots[slot].bit - 1); } }
@@ -710,6 +712,7 @@ fn jump_if(l: i32, condition: i32, when: bool) {
         var x = condition; var truth = when; while ops[x].code == I_EQZ { x = ops[x].a; truth = !truth; }
         if ops[x].code == L_EQZ && !truth { for w in watched { if slots[w.slot].now == ops[x].a { given_all |= 1 << slots[w.slot].bit - 1; } } }
     }
+    if linear_used { var x = condition; var truth = when; while ops[x].code == I_EQZ { x = ops[x].a; truth = !truth; } if ops[x].code == L_EQZ { if truth { null_there = ops[x].a; } else { null_past = ops[x].a; } } }
     count_jump(l); given_all = before; note_jump(l, l == open_labels[open_labels.len - 1], true); if labels[l].jumps == 1 { labels[l].condition = condition; labels[l].when = when; }
     put(O_BR_IF, 0, c, -1, -1, l);
     learn(condition, !when);
@@ -735,8 +738,10 @@ fn close_label(l: i32) {
     restore(labels[l].mark, !(one && labels[l].exact)); dead = false;
     if one && labels[l].condition >= 0 { learn(labels[l].condition, labels[l].when); }
 }
+var free_depth: i32 = 0;           // how many `checkfree` functions are around
 fn check(condition: i32, line: i64, why: i64) {
     if dead { return; }
+    if free_used && here != prelude_space && (why == WHY_BOUNDS || why == WHY_SLICE) && !(is_const(condition) && const_value(condition) != 0) { note_quiet(X_BOUND, 0); trace[trace_len - 1].b = free_depth; }
     if is_const(condition) { if const_value(condition) == 0 { put(O_STOP, 0, -1, -1, -1, line << 8 | why); dead = true; } return; }
     put(O_CHECK, 0, condition, -1, -1, line << 8 | why);
     learn(condition, true);

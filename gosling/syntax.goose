@@ -85,9 +85,9 @@ var nodes: Node[>..] = [];
 // can assign too. A loop knows its range of them, so its start can forget what
 // was known. An argument says which one it is of which function.
 // `part`: only something in it, or what it leads to.
-struct Event { name: i32, callee: i32 = -1, position: i32 = 0, part: bool = false, chosen: bool = false }    // chosen: one of several by `if` or `match`
+struct Event { name: i32, callee: i32 = -1, position: i32 = 0, part: bool = false, chosen: bool = false, counts: bool = false }    // chosen: one of several by `if` or `match`; counts: gets a small number, or that much more
 var events: Event[>..] = [];
-let E_ASSIGN: i32 = -1;
+let E_ASSIGN: i32 = -1;            // position: 0 for the variable itself, the name of a field + 1, or -1
 let E_ADDRESS: i32 = -2;
 let E_CALL: i32 = -3;
 let FIELD_AT: i64 = 1000;        // positions from here on are fields of a record
@@ -105,9 +105,10 @@ let FN_LEAVES: i32 = 512;    // has `return from` another function
 let FN_VALUE: i32 = 256;      // returns a value without saying so
 let FN_LATE: i32 = 1024;      // made by the compiler, after all others
 let FN_DEPRECATED: i32 = 4096;
-let FN_LINEAR: i32 = 8192;       // takes or gives a linear value
 let FN_CORO: i32 = 16384;        // a coroutine: its name and parameters
 let FN_RESUME: i32 = 32768;      // what runs it on to its next `yield`
+let FN_TRUSTED: i32 = 65536;      // linear values can start and end in it
+let FN_CHECKFREE: i32 = 131072;     // no index is checked in it
 let FN_PRINTER: i32 = 2048;   // prints a value of its second parameter's type
 struct Fn {
     name: i32, space: i32, flags: i32, line: i32,
@@ -214,19 +215,17 @@ fn close_angle() {
     expect(T_GT, "expected >");
 }
 
-// With `--careful`, a program is refused for what gosling takes but doesn't check, so
-// that goosew's own compiler can.
-var careful: bool = false; var said_linear: bool = false;
-fn not_checked(message: const u8[:]) { if careful && !sources[source_of(tok.start)].library { syntax_error(message); } }
+var said_linear: bool = false; var linear_used: bool = false;      // in the signature, in the program
+var free_used: bool = false; var index_used: bool = false;      // the program has types like `u32 in nodes`
 var before_in: bool = false;           // the type of a loop's variable: `in` isn't a part of it
 recursive fn parse_type() -> i64 {
     var flags: u16 = 0;
-    let linear = is_word(W_LINEAR); if linear { not_checked("`linear` isn't checked here"); next_token(); said_linear = true; }
+    let linear = is_word(W_LINEAR); if linear { next_token(); said_linear = true; linear_used = true; }
     if accept(K_CONST) { flags = F_CONST; }
     var id: i64 = -1;
-    if accept(T_LPAREN) { id = parse_type(); expect(T_RPAREN, "expected )"); }
+    if accept(T_LPAREN) { let outer = before_in; before_in = false; id = parse_type(); before_in = outer; expect(T_RPAREN, "expected )"); }
     else if tok.kind >= K_BOOL && tok.kind <= K_F64 {
-        if is(K_BOOL + 1) { not_checked("a varint is kept as an i64 here"); } id = add(N_TPRIM); nodes[id].op = tok.kind; next_token();
+        id = add(N_TPRIM); nodes[id].op = tok.kind; next_token();
         if is(K_IN) && !before_in || is_word(W_UPTO) { parse_within(id); if is(T_LBRACK) || is(T_AND) || is(T_QUESTION) { syntax_error("write () around the type of an index"); } }
     } else if accept(K_FN) {
         id = add(N_TFN);
@@ -355,7 +354,7 @@ recursive fn parse_expression(minimum: i64) -> i64 {
 }
 // `u32 in nodes` is a number below the length of an array, `upto` can be that too.
 fn parse_within(type_node: i64) {
-    not_checked("the type of an index isn't checked here");
+    index_used = true;
     if is_word(W_UPTO) { nodes[type_node].flags = F_VAR; } next_token(); var path = add(N_NAME); let name = parse_path(); nodes[path].name = name;
     while accept(T_DOT) { let part = add(N_MEMBER); nodes[part].a = path as i32; let field = expect_name(); nodes[part].name = field; path = part; } nodes[type_node].a = path as i32;
 }
@@ -431,11 +430,14 @@ recursive fn parse_call(callee: i64) -> i64 {
     return id;
 }
 // embed_file("name") is the text of that file.
+struct Embedded { start: i64, end: i64, path_end: i64 }
+var embedded: Embedded[>..] = [];      // for the list of files. The path follows the text
 fn embed(node: i64, argument: i64) {
     let s = sources[source_of(nodes[node].at)]; var path: u8[>..] = []; var folder = s.path_end; while folder > s.path_start && strings[folder - 1] != '/' { folder--; }
     path.append(strings[s.path_start..folder]); path.append(strings[nodes[argument].value..nodes[argument].value + nodes[argument].b]);
     normal_path(path); let start = strings.len; if !read_file(path, strings) { error_at(nodes[node].at, "cannot read this file"); return; }
     nodes[node].kind = N_STRING; nodes[node].value = start; nodes[node].b = (strings.len - start) as i32;
+    for e in embedded { if same(strings[e.end..e.path_end], path) { return; } } embedded.push(Embedded { start, strings.len, strings.len + path.len }); strings.append(path);
 }
 // embed_shader("name.vert"), or with the stage and then its parts, is a shader
 // with its stage in front.
@@ -572,7 +574,7 @@ recursive fn parse_control() -> i64 {
             var second: i32 = -1; if accept(T_COMMA) { second = expect_name(); if accept(T_COLON) { let written = parse_type(); nodes[id].c = written as i32; nodes[id].op = 1; } } before_in = false;
             expect(K_IN, "expected in");
             let from = parse_inner(true); nodes[id].a = from;
-            if accept(T_DOTDOT) { let to = parse_inner(true); nodes[id].c = to; nodes[id].op = 0; }
+            if is(T_DOTDOT) && nodes[id].op == 1 { syntax_error("the second name counts the steps of a range, always as an i64"); } if accept(T_DOTDOT) { let to = parse_inner(true); nodes[id].c = to; nodes[id].op = 0; }
             // Both names, so that a range has none: the second one, plus one, above the events.
             nodes[id].at = second;
         }
@@ -690,7 +692,8 @@ recursive fn parse_statement() -> i64 {
             value = add(N_INT); nodes[value].value = 1; nodes[id].op = if op == T_INC { T_ADD } else { T_SUB };
         } else { value = parse_inner(false); nodes[id].op = if op == T_BIND || op == T_ASSIGN { op } else { op - T_SET }; if op == T_BIND { note(value, E_ADDRESS, 0); } }
         nodes[id].a = left as i32; nodes[id].b = value as i32;
-        note(left, E_ASSIGN, 0);
+        note(left, E_ASSIGN, if nodes[left].kind == N_NAME { 0 } else if nodes[left].kind == N_MEMBER { nodes[left].name + 1 } else { -1 });
+        if nodes[left].kind == N_NAME && nodes[value].kind == N_INT && nodes[value].value <= 4096 && (nodes[id].op == T_ASSIGN || nodes[id].op == T_ADD) { events[events.len - 1].counts = true; }
         expect(T_SEMI, "expected ;"); return id;
     }
     if is(T_COMMA) {
@@ -794,7 +797,7 @@ recursive fn parse_function(outer: i32) -> i64 {
     var flags = outer; let line = tok.line; var symbol: i32 = -1; var trusted = false; var plain = true; var lanes = false; var said = false; var reason = Old { -1, 0, 0 };
     loop {
         if is_word(W_INLINE) { flags |= FN_INLINE; next_token(); }
-        else if is_word(W_CHECKFREE) || is_word(W_TRUSTED) || is(K_SIMD) { if is_word(W_TRUSTED) { if trusted { syntax_error("`trusted` stands here twice"); } trusted = true; } else { if !is(K_SIMD) { not_checked("`checkfree` isn't checked here"); } plain = false; } if is(K_SIMD) { lanes = true; } next_token(); }
+        else if is_word(W_CHECKFREE) || is_word(W_TRUSTED) || is(K_SIMD) { if is_word(W_TRUSTED) { if trusted { syntax_error("`trusted` stands here twice"); } trusted = true; } else { if !is(K_SIMD) { flags |= FN_CHECKFREE; free_used = true; } plain = false; } if is(K_SIMD) { lanes = true; } next_token(); }
         else if is_word(W_DEPRECATED) { next_token(); flags |= FN_DEPRECATED; if is(T_STRING) { reason.start = tok.value as i32; reason.len = tok.len as i32; next_token(); } }
         else if accept(K_EXPORT) { flags |= FN_EXPORT; if is(T_STRING) { symbol = intern(strings[tok.value..tok.value + tok.len]) as i32; next_token(); } }
         else if accept(K_EXTERN) { flags |= FN_EXTERN; said = true; if is(T_STRING) { if !tentative && !source_library(tok.start) { first_warnings.push(Warned { tok.start as i32, WARN_SYMBOL }); } symbol = intern(strings[tok.value..tok.value + tok.len]) as i32; next_token(); } }
@@ -819,7 +822,7 @@ recursive fn parse_function(outer: i32) -> i64 {
     var results: i32 = -1; last = -1; var yields: i32 = -1; var resumes: i32 = -1;
     if accept(T_ARROW) { loop { link(results, last, parse_type()); if !accept(T_COMMA) { break; } } }
     if coro { if name == W_MAIN { syntax_error("`main` is a function"); } if is_word(W_YIELD) { next_token(); yields = parse_type() as i32; } if is_word(W_RESUME) { next_token(); resumes = parse_type() as i32; } if said_linear { syntax_error("what a coroutine keeps can't be linear"); } }
-    if said_linear { flags |= FN_LINEAR; }
+    if said_linear && thread { syntax_error("a linear value can't go to another thread"); } if trusted { flags |= FN_TRUSTED; }
     var count: i32 = 0; var required: i32 = 0; var p = params;
     if thread { while p >= 0 { if nodes[p].b >= 0 { syntax_error("the parameters of a `thread_fn` have no defaults"); } p = nodes[p].next; } p = params; }
     while p >= 0 { count++; if nodes[p].a < 0 {

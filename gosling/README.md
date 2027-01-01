@@ -1,7 +1,7 @@
 # gosling: goose-to-wasm from scratch
 
 Can goose-to-wasm be rebuilt with less code, steadier performance and faster
-compiles? gosling is about 9,200 lines of Goose that compile Goose to Wasm,
+compiles? gosling is about 9,700 lines of Goose that compile Goose to Wasm,
 for memories of 64 and 32 bits. It compiles all programs in `examples/`, itself, the whole of
 `selfhost/`, and all 263 programs of twelve other Goose projects.
 The goosew that it makes compiles its own source to the same bytes as the
@@ -62,6 +62,18 @@ that goes on. The second jumps to where it stopped. Variables live in the corout
 own struct, which has room for those of all its blocks, so there is no pass that finds
 out which of them are needed after a `yield`. A coroutine is a value like any struct: it can
 be in arrays, and nothing is allocated for it.
+
+**What types promise** is checked along the way, without a pass of its own over the text:
+
+- `linear` (`linear`): a value that has to be given away exactly once gets a number,
+  and lowering notes in the function's list who holds it and who gives it on. A program
+  that uses `linear` has these notes followed along every way through its functions.
+- Indexes of one array (`u32 in nodes`): the array is part of the number's type. `as`
+  compares the number with the array's length once, and no use of it is checked again.
+  A program with such types may not make these arrays shorter, which `life` looks for.
+- `checkfree`: a check that `ir` can't drop is noted in the function's list. `life` reports
+  the ones that a `checkfree` function still has, also through the functions that it calls.
+  So what such a function may do follows from what gosling can show about its numbers.
 
 Three choices keep the cost predictable:
 
@@ -135,17 +147,17 @@ functions call each other, so that their lifetimes are gone through several time
 - **Steady compile time**: made-up programs of 10,000 to 84,000 lines take 3.7
   to 4.1 µs a line with one job (goosew: 4.4 to 4.8). A single function of 2,000
   to 32,000 lines takes 6.2 to 10.7 µs a line (goosew: 10.7 to 20.5).
-- **Conformance**: of 2,485 different programs that run, 2,303 are right, 13 are refused, 148
-  print something else and 21 need a host that the test doesn't give them.
+- **Conformance**: of 2,485 different programs that run, 2,308 are right, 14 are refused, 143
+  print something else and 20 need a host that the test doesn't give them.
 - **The contracts of this repository** (`tests/conformance.py`, 32 bits, V8), with
   goosew behind gosling: 2,053 of 2,330 pass. They hold each program several times.
   The others are 123 programs that print something else or stop with another message.
 - **Wrong programs**: of 2,777 programs that goosew refuses, `--check` refuses
-  1,662. About 970 of the other 1,115 need no refusal: they work as written, stop
-  when they run, or break one of the rules under "What it does otherwise". Of the
-  rest, about 115 are about `linear`, index types, `checkfree` and `varint`, which gosling takes but
-  doesn't check. goosew calls it with `--careful`, and then programs that use one of
-  these go to goosew's own compiler. That leaves about 30.
+  1,787. About 970 of the other 990 need no refusal: they work as written, stop
+  when they run, or break one of the rules under "What it does otherwise".
+- **The test scripts of this repository** (`tests/test_*.py`) run with
+  `GOOSEW_COMPILER=gosling` too. What fails there counts goosew's own instructions,
+  sections or cache files, or looks into the nodes of a pool.
 - **Random programs**: 15,000 of structs, references, arrays, enums, blocks and
   overloads (90,000 functions) print the same as with goosew, and so do 2,500 about
   blocks and functions inside functions, with returns out of both. So do 2,258 with
@@ -154,6 +166,10 @@ functions call each other, so that their lifetimes are gone through several time
   resume, move and drop coroutines print the same as with goosew. So do 12,000 that
   move structs and arrays with distances around, compared with a model in Python,
   because goosew refuses most copies of these.
+- **Random programs for the promises of types**: 10,000 programs with `linear` values are
+  refused or accepted like by goosew, except where goosew is stricter about ways that
+  can't be taken. 9,200 with loops that count, arrays and indexes of one array print the
+  same or stop at the same place.
 - **Warnings**: for the 331 programs of other projects goosew gives 5,374.
   gosling gives 5,358 of these, and 591 more about the same kinds of text.
 - **Lifetimes**: of the 485 test programs that goosew refuses because an array
@@ -193,6 +209,10 @@ On purpose, where goosew's rule would cost a second pass or a copy:
   and that a pool is declared `reusable`, is checked when the program runs, unless
   the compiler can tell.
 - A value that `if` or `match` chooses between an `f32` and a number without a type is an `f64`.
+- Of two fields that a constructor gives in turned-around order, one may call something
+  if the other is a number or a variable.
+- A `linear` value that is known to be `null` needs not be given away.
+- New values of a struct or array are made apart if they read the old ones.
 - Memory that arrays and pools don't need any more isn't given back: `trim_memory` does nothing.
 - What `print` was given before an argument that stops the program is printed.
 - A value with distances (`&<u32>`) can be copied, which goosew refuses. What leads
@@ -211,9 +231,14 @@ On purpose, where goosew's rule would cost a second pass or a copy:
 - Elements with arrays from bytes, several results with `self` into a pool, optional
   references that only an inner function makes sure of, and a `let` outside of
   functions that is changed through a reference.
+- `checkfree` functions need what gosling can show. It forgets the length of a local array
+  at a call of a longer function, and what an `assert` said about two lengths in a loop.
+- With `--target aot-aarch64` a program gets 64 GiB, as wtime-aot allows no more there. A module
+  for 64-bit memory that goes to `wtime-aot --backend aarch64` by hand needs `--wasm-max-pages 262144`.
+- Flags that change goosew's own layout, such as `--wasm-word-views`, use goosew's own compiler.
 - The warning for a local that is copied when it is returned, and the layouts of
   goosew with several memories.
-- 148 test programs (120 files) compile and print something else. Each was looked at, and
+- 143 test programs (115 files) compile and print something else. Each was looked at, and
   none of them shows a fault. Ten files also differ on this machine with goosew and
   wtime-aot, mostly because they need a host that it doesn't have. The causes of the others:
   - The value of an array is read at another moment than in goosew, when the same
@@ -223,7 +248,7 @@ On purpose, where goosew's rule would cost a second pass or a copy:
   - Programs that look into pools: the numbers that pools give out, and when they
     give memory back.
   - Distances of 32 bits between separate growable arrays, details of custom print
-    functions, and `linear` and index types, which goosew's own compiler gets.
+    functions, and the bytes of a `varint`, which has eight of them here.
 - The tables that the processes share have fixed sizes, such as 250,000 functions
   and 80 MB of code. A larger program stops with "limited array capacity exceeded".
 

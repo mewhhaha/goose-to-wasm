@@ -98,7 +98,8 @@ export function detectMemory64(wasmBytes) {
 
 export function createMemoryAccess(state) {
   function address(raw) {
-    const ptr = Number(raw);
+    // JavaScript gets a 32-bit address above 2 GiB as a negative number.
+    const ptr = !state.memory64 && typeof raw === "number" && raw < 0 ? raw >>> 0 : Number(raw);
     if (!Number.isSafeInteger(ptr) || ptr < 0) {
       throw new RangeError("invalid Wasm address");
     }

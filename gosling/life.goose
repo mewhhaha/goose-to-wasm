@@ -333,7 +333,16 @@ recursive fn find_spots(p: i32, t: i32, depth: i64) {
     find_spots(path_to(p, if c.class == C_FIXED { X_ITEM } else { X_ELEMENT }, 0, c.a), c.a, depth + 1);
 }
 fn forget_spots(p: i32, t: i32) { let from = spots.len; find_spots(p, t, 0); for i in from..spots.len { if paths[spots[i].path].held != 0 { set_held(spots[i].path, 0); } } spots.resize(from); }
+// The arrays that types of indexes name, which can't get shorter.
+struct Lasting { g: i32, offset: i32, index: i32 }
+var lasting: Lasting[>..] = [];
+fn find_lasting() { if index_used { for t in types { if t.index > 0 { var g: i32 = 0; var offset: i32 = 0; if index_array(t.index, g, offset) == C_GROW { lasting.push(Lasting { g, offset, t.index }); } } } } }
+fn must_last(p: i32, at: i32) {
+    var offset: i32 = 0; var q = p; while paths[q].kind == X_PART { offset += paths[q].key; q = paths[q].up; } if paths[q].kind != X_GLOBAL { return; }
+    for l in lasting { if l.g == paths[q].key && l.offset == offset { var s: u8[>..] = []; s.append("an array can't get shorter if a type is made of its indexes:"); index_text(l.index, s); tell(at, 0, s); return; } }
+}
 fn shorten(p: i32, element: i32, all: bool, alone: bool, at: i32, floor: i32) {
+    if lasting.len > 0 { must_last(p, at); }
     now++; var c = cell(p); if floor > 0 { c.top = now; c.floor = floor; } else { c.cut = now; } c.by = at; change(c); if floor > 0 { return; }
     if paths[p].outside { if !paths[p].listed { paths[p].listed = true; shorter.push(Shorter { p, element }); } }
     if all && alone && !paths[p].many && keeps_refs(element) { forget_spots(path_to(p, X_ELEMENT, 0, element), element); }
@@ -637,7 +646,14 @@ recursive fn name_arrays(owner: i32, t: i32, offset: i32) {
     let c = types[t]; if c.class == C_GROW { let a = types[c.a].base; if loose[a] != 0 { named_id(owner, offset, a); } return; }
     if c.class == C_STRUCT && c.owner { for f in c.fields..c.fields + c.field_count { name_arrays(owner, fields[f].type_id, offset + fields[f].offset as i32); } }
 }
+// What a `checkfree` function runs may not check an index, wherever that is written.
+fn find_checks() {
+    var seen: bool[>..] = []; seen.resize(instances.len, false); var open: i32[>..] = [];
+    for m in order { let x = made[m].instance; for i in traced[x].first..traced[x].end { let e = trace[i]; if e.kind == X_BOUND && e.b > 0 { tell(e.at, 0, "this index is checked when the program runs, which a `checkfree` function can't do"); } else if e.kind == X_CALL && e.d > 0 && !seen[e.a] { seen[e.a] = true; open.push(e.a); } } }
+    while open.len > 0 { let x = open.pop(); for i in traced[x].first..traced[x].end { let e = trace[i]; if e.kind == X_BOUND { tell(e.at, 0, "this index is checked when the program runs, and a `checkfree` function calls this"); } else if e.kind == X_CALL && !seen[e.a] { seen[e.a] = true; open.push(e.a); } } }
+}
 fn find_held() {
+    find_lasting();
     held_by.resize(globals.len + types.len, -1); named_by.resize(globals.len + types.len, -1); held_types.resize(types.len, 0); loose.resize(types.len, 0); goes.resize(types.len, 0);
     for m in order { let range = traced[made[m].instance]; var danger: i32 = 0; for i in range.first..range.end {
         let e = trace[i]; if e.kind >= X_PART && e.kind <= X_LOAD || e.kind >= X_STORE && e.kind <= X_USE { if danger > e.a { lives_on(e.a, false); } }
@@ -652,12 +668,12 @@ fn find_held() {
         for i in traced[x].first..traced[x].end {
             let e = trace[i]; if e.kind == X_CALL { if last[e.a] != x { last[e.a] = x; targets.push(e.a); } continue; } if e.kind != X_CUT { continue; } var offset: i32 = 0; let owner = owner_of(e.a, e.d, offset);
             if goes[e.c] == 0 { goes[e.c] = 1; }
-            if !keeps_refs(e.c) && (if owner == NOBODY { held_types[e.c] == 0 } else { !is_held(owner, offset, e.c) }) { trace[i].kind = 0; continue; } if goes[e.c] == 1 { goes[e.c] = 2; cut_types.push(e.c); }
+            if lasting.len == 0 && !keeps_refs(e.c) && (if owner == NOBODY { held_types[e.c] == 0 } else { !is_held(owner, offset, e.c) }) { trace[i].kind = 0; continue; } if goes[e.c] == 1 { goes[e.c] = 2; cut_types.push(e.c); }
             if owner != NOBODY { let id = named_id(owner, offset, e.c); if e.b < 2 && e.start <= traced[x].first { cuts.push(id); } } else { loose[e.c] = 1; }
         }
         let end = targets.len as i32; targets.append(cuts); goes_to[x] = Goes { first, end, targets.len as i32 };
     }
-    for t in 1..types.len as i32 { if many_arrays(t) { name_arrays(-1 - t, t, 0); } }
+    for t in 1..types.len as i32 { if many_arrays(t) { name_arrays(-1 - t, t, 0); } } if free_used { find_checks(); }
     for g, k in globals { if g.kind <= G_CONST && g.resolved > 0 && !many_arrays(g.resolved) { name_arrays(k as i32, g.resolved, 0); } }
     goes.clear(); goes.resize(types.len, 0);
 }
