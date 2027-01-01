@@ -8,13 +8,13 @@
     "region_plan.goose": "0ae8d2ada8ecff6ca17b10185897ef31828a0f9e54a3a05210435e8be0816a75",
     "checker.goose": "b3b871d06fe5acfc6b077e6c92ebb2a57e97147389c65484e332918518dfa65f",
     "checker_lifetimes.goose": "e447769f3a8712e5628e7439dfdb1ade35cb1fa8f9d6eaf8e383a4b08bf30b86",
-    "optimizer.goose": "23d9a531ddb3e9c1148a90b811ebaa3485a7b08a40f107d806deb4c25814756e",
+    "optimizer.goose": "813d3d1eeef130e0af0b58c1ad7ba0e944c122c7ab20129dd2970be81fca70b6",
     "watch_session.goose": "6db1bc73577de6fdde40a5f0fb83bf86e0868e011c5e8610efa489d77aee4972",
     "checker_operations.goose": "ff2bafe02a6b9745636dfa662ee8ac3d575d2a457ebbe215832f3f2b543e0cbc",
     "lexer.goose": "3229d962a7132828716ca44665f7aac5df0ea7a170297836903bc19c818ce3af",
     "watch.goose": "1369a471bc9aaf083f87e4e3ec4d7b9cbefa115837fa4b1e0ff650410a96d3dc",
     "codegen_c_threads.goose": "3fb189b7df68ca91b2fbca45d07288b43923e1e4078c3be7663aa79ea187e9c6",
-    "driver.goose": "7fa75f89506b553ef38ea9b0bf100c755120c440eb3505035b07387458e4ed35",
+    "driver.goose": "b1bf731808be07930c7e39882361c91f81d0a682b3e3d2c67c3c13940a71e8e9",
     "codegen_c_storage.goose": "71c79a0bb579c7ff5256c67d94d9084ef6b051945f8ff9be82e4d2805f9adbf7",
     "diagnostic_widths.goose": "233c56981a0153398c7e7b6a935778c44f9b328810554aebfed1f5ea0e16b5f7",
     "model.goose": "2a7aa7f384fa8fb80331171c8816a2b05a814006e9bf8d0ae4a1e57963b4a71c",
@@ -77,7 +77,7 @@
   "schema": "goose-bootstrap-seed-v1",
   "language": "C11",
   "producer": "Verified packaging preview",
-  "c_sha256": "f7e4094dc02afb022a36cb5b9688982ee1ada41e593c0cc5ab26ac7dd8c8cbf5",
-  "compressed_sha256": "68ce5fad7d79d10db73701436afcd03c57594551d2ad4d7f956b2ca57728275c",
-  "source_bundle_sha256": "a8c7e7f43f1b1c5d2b11f5a82291614636b3351333aef5a9862226abdb08859c"
+  "c_sha256": "b8ce9c3e478a85bc91b5f86e3063890354d54d343eb544f4a4f9b011f6c1f3eb",
+  "compressed_sha256": "56a49c8779ad93d5b6c08d1d7697346f4fea5f539dcce7fa4e1f6cd02173a85c",
+  "source_bundle_sha256": "e3e17224a3ddb0e25dfe28b74707c24a0919c571a9fc7dcacd73b9205ea1f8a3"
 }
