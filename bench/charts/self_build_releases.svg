@@ -23,25 +23,25 @@
 <text x="118.90" y="202.00" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">100</text>
 <rect x="157.00" y="211.00" width="68.21" height="198.00" rx="2" fill="#009c7a"/>
 <text x="191.10" y="202.00" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">100</text>
-<text x="329.00" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">v2026.6-33</text>
-<rect x="258.79" y="170.12" width="68.21" height="238.88" rx="2" fill="#4397f5"/><rect x="258.79" y="170.12" width="68.21" height="238.88" rx="2" fill="url(#stripe)"/>
-<text x="292.90" y="161.12" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">121</text>
-<rect x="331.00" y="212.01" width="68.21" height="196.99" rx="2" fill="#009c7a"/>
-<text x="365.11" y="203.01" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">99</text>
-<text x="503.00" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">v2026.6-34</text>
-<rect x="432.79" y="170.49" width="68.21" height="238.51" rx="2" fill="#4397f5"/><rect x="432.79" y="170.49" width="68.21" height="238.51" rx="2" fill="url(#stripe)"/>
-<text x="466.90" y="161.49" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">120</text>
-<rect x="505.00" y="210.94" width="68.21" height="198.06" rx="2" fill="#009c7a"/>
-<text x="539.11" y="201.94" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">100</text>
-<text x="677.00" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">v2026.6-35</text>
-<rect x="606.79" y="170.64" width="68.21" height="238.36" rx="2" fill="#4397f5"/><rect x="606.79" y="170.64" width="68.21" height="238.36" rx="2" fill="url(#stripe)"/>
-<text x="640.89" y="161.64" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">120</text>
-<rect x="679.00" y="211.43" width="68.21" height="197.57" rx="2" fill="#009c7a"/>
-<text x="713.11" y="202.43" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">100</text>
-<text x="851.00" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">v2026.6-36</text>
-<rect x="780.79" y="170.57" width="68.21" height="238.43" rx="2" fill="#4397f5"/><rect x="780.79" y="170.57" width="68.21" height="238.43" rx="2" fill="url(#stripe)"/>
-<text x="814.89" y="161.57" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">120</text>
-<rect x="853.00" y="211.92" width="68.21" height="197.08" rx="2" fill="#009c7a"/>
-<text x="887.11" y="202.92" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">100</text>
+<text x="329.00" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">v2026.6-34</text>
+<rect x="258.79" y="170.38" width="68.21" height="238.62" rx="2" fill="#4397f5"/><rect x="258.79" y="170.38" width="68.21" height="238.62" rx="2" fill="url(#stripe)"/>
+<text x="292.90" y="161.38" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">121</text>
+<rect x="331.00" y="208.69" width="68.21" height="200.31" rx="2" fill="#009c7a"/>
+<text x="365.11" y="199.69" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">101</text>
+<text x="503.00" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">v2026.6-35</text>
+<rect x="432.79" y="169.11" width="68.21" height="239.89" rx="2" fill="#4397f5"/><rect x="432.79" y="169.11" width="68.21" height="239.89" rx="2" fill="url(#stripe)"/>
+<text x="466.90" y="160.11" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">121</text>
+<rect x="505.00" y="208.91" width="68.21" height="200.09" rx="2" fill="#009c7a"/>
+<text x="539.11" y="199.91" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">101</text>
+<text x="677.00" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">v2026.6-36</text>
+<rect x="606.79" y="169.57" width="68.21" height="239.43" rx="2" fill="#4397f5"/><rect x="606.79" y="169.57" width="68.21" height="239.43" rx="2" fill="url(#stripe)"/>
+<text x="640.89" y="160.57" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">121</text>
+<rect x="679.00" y="208.88" width="68.21" height="200.12" rx="2" fill="#009c7a"/>
+<text x="713.11" y="199.88" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">101</text>
+<text x="851.00" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">v2026.6-37</text>
+<rect x="780.79" y="169.37" width="68.21" height="239.63" rx="2" fill="#4397f5"/><rect x="780.79" y="169.37" width="68.21" height="239.63" rx="2" fill="url(#stripe)"/>
+<text x="814.89" y="160.37" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">121</text>
+<rect x="853.00" y="210.08" width="68.21" height="198.92" rx="2" fill="#009c7a"/>
+<text x="887.11" y="201.08" text-anchor="middle" font-size="16" font-weight="700" fill="#006451">100</text>
 </g>
 </svg>
