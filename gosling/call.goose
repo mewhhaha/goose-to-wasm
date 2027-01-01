@@ -1136,7 +1136,7 @@ recursive fn pool_call(name: i32, array: Val, first: i64, node: i64) -> Val {
     let at = first + (if name == W_ALLOC_SLICE { 1 } else { 2 }); let n = convert(open_vals[at], TY_I64, node).a; check(lnot(binary(L_LTU, most, n)), line_of(node), WHY_LENGTH);
     let each = at + 1 >= open_vals.len && !types[t.a].plain_default; let v = if at + 1 < open_vals.len { convert(open_vals[at + 1], t.a, node) } else if each { Val {} } else { default_value(t.a, node) };
     let to = if name == W_ALLOC_SLICE { run_call("rt::place_run", array, w.len, n, -1, -1, node) } else { run_call("rt::resize_run", array, w.len, start, old.len, n, node) };
-    let end = binary(L_ADD, to, n); check(lnot(binary(L_LTU, most, end)), line_of(node), WHY_FULL); let now = view_of(array, node);
+    let end = binary(L_ADD, to, n); check(lnot(binary(L_LTU, most, end)), line_of(node), why_full(array)); let now = view_of(array, node);
     set_length(array, choose(binary(L_LTS, now.len, end), end, now.len)); let r = pair(slice_of(t.a), address_of(element(w, to)), n, items(w));
     let past = open_label(O_BLOCK); jump_if(past, binary(L_LTS, old.len, n), false);
     if name != W_ALLOC_SLICE { can_move(t.a, node); copy_bytes(address_of(element(w, to)), old.base, bytes_of_count(old.len, t.a)); }

@@ -744,7 +744,7 @@ recursive fn pack_parts(rows: Val, place: Val, v: Val, node: i64) {
     if t.class == C_GROW {
         let w = view_of(v, node); if v.type_id != TY_EMPTY && !alike(w.element, t.a) { mismatch(node, v.type_id, place.type_id); return; }
         let ends = types[rows.type_id].fields; let from = load(rows.a, rows.offset + PACKED_END, TY_I64, ends); let at = binary(L_ADD, binary(L_ADD, view_of(rows, node).base, far(strides_of(types[rows.type_id].a), 1)), from); let size = if v.type_id == TY_EMPTY { const64(0) } else { bytes_of_count(w.len, t.a) };
-        let end = binary(L_ADD, from, binary(L_ADD + 7, add64(size, 7), const64(-8))); check(lnot(binary(L_LTU, far(1, 1), end)), line_of(node), WHY_FULL);
+        let end = binary(L_ADD, from, binary(L_ADD + 7, add64(size, 7), const64(-8))); check(lnot(binary(L_LTU, far(1, 1), end)), line_of(node), WHY_ROOM);
         store(rows.a, rows.offset + PACKED_END, TY_I64, ends, end); store(place.a, place.offset, TY_POINTER, ALIAS_ELEMENT + TY_POINTER, at); if t.count < 0 { set_capacity(place, w.len); }
         if v.type_id != TY_EMPTY { if types[t.a].owner { pack_all(rows, const64(0), w, node, place); } else if has_distance(t.a) { copy_items(View { at, w.len, t.a, ALIAS_ELEMENT + plain_class(t.a), place.from, beyond(place), X_ELEMENT }, w, place, v, node); } else { copy_bytes(at, w.base, size); cover_array(at, w.base, size); if keeps_refs(t.a) { note_copy(items_of(place), items(w), t.a); } } } set_length(place, w.len); return;
     }

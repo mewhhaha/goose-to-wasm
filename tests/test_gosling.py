@@ -575,6 +575,16 @@ class Gosling(unittest.TestCase):
     def run_module(self):
         return subprocess.run(["node", ROOT / "scripts/run_wasm.mjs", "program.wasm"], cwd=self.work, capture_output=True, text=True, timeout=60)
 
+    def test_memory_limits(self):
+        # Each goes to an engine that gives a module at most 16 GiB.
+        for flags in (["--wasm-fixed-regions"], ["--wasm-sparse-stacks", "--wasm-stack-reserve", "1G"], ["--wasm-bundled-host"]):
+            with self.subTest(flags=flags):
+                self.assertEqual(self.maker(PROGRAM, "--compiler", "gosling-only", "--wasm-memory64", "--wasm-max-pages", "65536", *flags), "gosling")
+                result = self.run_module()
+                self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.maker("var xs: i64[>..] = [];\nfn main() { loop { xs.push(1); } }\n", "--compiler", "gosling-only", "--wasm-max-pages", "1024"), "gosling")
+        self.assertIn("an array reached the end of its memory, and a larger --wasm-max-pages gives it more (line 2)", self.run_module().stderr)
+
     def test_the_switch(self):
         self.assertEqual(self.maker(PROGRAM), "gosling")
         self.assertEqual(self.maker(PROGRAM, GOOSEW_COMPILER="classic"), "goose")

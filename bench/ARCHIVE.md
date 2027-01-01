@@ -4,6 +4,7 @@
 
 ## January 1, 2027
 
+- [Snapshot 128 (`v2026.6-39`) release qualification](../selfhost/results/2027-01-01/snapshot-128/README.md)
 - [Snapshot 127 (`v2026.6-38`) release qualification](../selfhost/results/2027-01-01/snapshot-127/README.md)
 - [Snapshot 126 (`v2026.6-37`) release qualification](../selfhost/results/2027-01-01/snapshot-126/README.md)
 - [Snapshot 125 (`v2026.6-36`) release qualification](../selfhost/results/2027-01-01/snapshot-125/README.md)
