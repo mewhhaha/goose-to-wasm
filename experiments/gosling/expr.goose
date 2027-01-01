@@ -6,7 +6,7 @@ import lower;
 recursive fn constant_text(node: i64) -> bool {
     let n = nodes[node];
     if n.kind <= N_BOOL { return n.kind != N_STRING; }
-    if n.kind == N_NAME { let g = find_global(n.name); return g >= 0 && globals[g].kind == G_CONST && globals[g].state != 2 && globals[g].value >= 0 && constant_text(globals[g].value); }
+    if n.kind == N_NAME { let g = find_global(n.name); return g >= 0 && globals[g].kind == G_CONST && const_state(g) < 2 && globals[g].value >= 0 && constant_text(globals[g].value); }
     if n.kind == N_UNARY { return n.op != T_AND && constant_text(n.a); }
     if n.kind == N_BINARY { return constant_text(n.a) && constant_text(n.b); }
     if n.kind == N_CAST { return constant_text(n.a); }
@@ -38,28 +38,29 @@ recursive fn literal_type(node: i64) -> i32 {
 fn result_of(f: i64) -> i32 { let outer = here; here = fns[f].space; let t = type_of(fns[f].results); here = outer; return t; }
 var ranks: i64[>..] = []; var ranked: i64 = 0;      // of the files, in the order of their globals
 fn before(a: i64, b: i64) -> bool { let x = ranks[source_of(globals[a].at)]; let y = ranks[source_of(globals[b].at)]; return if x != y { x < y } else { a < b }; }
-var started: i32[>..] = [];        // globals that have a place in memory, and need a first value
+// 1: a number, 2: being found out, 3: not one. Another process can be at it.
+fn const_state(g: i64) -> u8 { if together && globals[g].state == 2 { lock(); unlock(); } return globals[g].state; }
 recursive fn place_global(g: i64) {
-    if globals[g].address != 0 { return; }
+    if globals[g].address != 0 { return; } lock(); if globals[g].address != 0 { unlock(); return; }
     let at = enter_text(globals[g].space);
     let t = if globals[g].type_node >= 0 { type_of(globals[g].type_node) } else { literal_type(globals[g].value) };
-    leave_type(at); globals[g].resolved = t; globals[g].address = static_room(types[t].size); started.push(g as i32);
-    open_static(memory(t, const64(globals[g].address), 0, ALIAS_ELEMENT + plain_class(t)), globals[g].pool > 0);
+    leave_type(at); globals[g].resolved = t; let place = new_static(P_GLOBAL, g, types[t].size);
+    open_static(memory(t, const64(place), 0, ALIAS_ELEMENT + plain_class(t)), globals[g].pool > 0); started.push(g as i32); globals[g].address = place; unlock();
 }
 recursive fn global_value(g: i64, node: i64) -> Val {
     if globals[g].kind == G_CONST {
-        if globals[g].state == 0 {
+        if const_state(g) == 0 { lock(); if globals[g].state == 0 {
             let at = enter_text(globals[g].space); let was = dead; dead = false;
             globals[g].state = 2;
             if constant_text(globals[g].value) {
                 var v = expr(globals[g].value, -1);
                 if globals[g].type_node >= 0 { v = convert(v, type_of(globals[g].type_node), globals[g].value); }
                 if v.kind == V_VALUE && ops[v.a].code >= O_I32 && ops[v.a].code <= O_F64 {
-                    globals[g].state = 1; globals[g].resolved = v.type_id; globals[g].address = ops[v.a].imm; globals[g].constant = if v.flex { 1 } else { 0 };
+                    globals[g].resolved = v.type_id; globals[g].address = ops[v.a].imm; globals[g].constant = if v.flex { 1 } else { 0 }; globals[g].state = 1;
                 }
             }
-            leave_type(at); dead = was;
-        }
+            leave_type(at); dead = was; if globals[g].state == 2 { globals[g].state = 3; }
+        } unlock(); }
         if globals[g].state == 1 {
             let kind = machine(globals[g].resolved);
             let op = pure(if kind == W32 { O_I32 } else if kind == W64 { O_I64 } else if kind == WF32 { O_F32 } else { O_F64 }, kind, -1, -1, -1, globals[g].address);
@@ -87,13 +88,17 @@ recursive fn start_global(g: i64) {
 
 // Where the pools of references are. Their types can need the reference's own
 // type, so this comes later.
+var finding_pools: bool = false;
 recursive fn find_pools(node: i64) {
-    while pools_open > 0 {
-        pools_open--; let at = pools.len - 1 - pools_open; let list = pools[at].path;
-        var p = global_value(type_lists[list + 1], node);
-        for i in 1..type_lists[list] { let f = find_field(p.type_id, type_lists[list + 1 + i]); if f < 0 { node_error(node, "no such member:", type_lists[list + 1 + i]); return; } p = part(p, f, node); }
-        let base = view_of(p, node).base; if is_const(base) { pools[at].base = const_value(base); } else { node_error(node, "this pool has no fixed place"); }
+    lock(); finding_pools = true;
+    while all.pools_open > 0 {
+        let at = pools.len - all.pools_open; let list = pools[at].path;
+        var p = global_value(type_lists[list + 1], node); pools[at].global_type = p.type_id;
+        for i in 1..type_lists[list] { let f = find_field(p.type_id, type_lists[list + 1 + i]); if f < 0 { node_error(node, "no such member:", type_lists[list + 1 + i]); all.pools_open--; finding_pools = false; unlock(); return; } p = part(p, f, node); }
+        // Nothing may be loaded here: which function comes first is chance.
+        let base = if types[p.type_id].class == C_GROW { read(p.a, p.offset, TY_POINTER, ALIAS_FIXED) } else { add64(p.a, p.offset + (if types[p.type_id].class == C_LIMITED { 8 } else { 0 })) }; if is_const(base) { pools[at].base = const_value(base); } else { node_error(node, "this pool has no fixed place"); } all.pools_open--;
     }
+    finding_pools = false; unlock();
 }
 fn string_value(node: i64) -> Val {
     let n: i64 = nodes[node].b; return pair(slice_of(TY_U8), const64(text_address(nodes[node].value, n)), const64(n));
@@ -101,11 +106,11 @@ fn string_value(node: i64) -> Val {
 // The value of an expression. `want` is the type its place has, if it has one.
 // Names and members stay places, so that they can be assigned and referred to.
 recursive fn expr(node: i64, want: i32) -> Val {
-    if pools_open > 0 { find_pools(node); }
+    if all.pools_open > 0 && !finding_pools { find_pools(node); }
     let kind = nodes[node].kind;
     if kind == N_NAME { return name_value(node); }
     if kind == N_INT {
-        if (nodes[node].flags & F_WIDE) != 0 { return value_of(TY_U64, const64(nodes[node].value)); }
+        if (nodes[node].flags & F_WIDE) != 0 { return value_of(TY_U64, written_number(nodes[node].value)); }
         return number(nodes[node].value);
     }
     if kind == N_MEMBER { return member(node, want); }
@@ -261,7 +266,7 @@ recursive fn cheap(node: i64) -> bool {
     if n.kind == N_NAME {
         let v = find_var(n.name);
         if v >= 0 { let k = vars[v].val.kind; return (k == V_VALUE || k == V_SLOTS) && types[vars[v].val.type_id].class != C_REF; }
-        let g = find_global(n.name); return g >= 0 && globals[g].kind == G_CONST && globals[g].state != 2 && constant_text(node);
+        let g = find_global(n.name); return g >= 0 && globals[g].kind == G_CONST && const_state(g) < 2 && constant_text(node);
     }
     if n.kind == N_BINARY { return n.op != T_DIV && n.op != T_MOD && n.op != T_ANDAND && n.op != T_OROR && cheap(n.a) && cheap(n.b); }
     return false;
@@ -734,7 +739,7 @@ recursive fn run_defers(first: i64) {
     while ran.len > from { defers.push(ran.pop()); }
 }
 recursive fn statement(node: i64) {
-    let kind = nodes[node].kind; let n = nodes[node]; noted = n.at;
+    let kind = nodes[node].kind; let n = nodes[node]; noted = if kind == N_FOR { nodes[n.a].at } else { n.at };
     if kind == N_VAR { variable(node); return; }
     if kind == N_ASSIGN { assign(node); return; }
     if kind == N_MULTI {
@@ -892,7 +897,7 @@ recursive fn expr_hint(node: i64) -> i32 {
     if n.kind == N_NAME { let v = find_var(n.name); if v >= 0 { return referred(vars[v].val.type_id); } let g = find_global(n.name); if g >= 0 && globals[g].kind <= G_CONST { return if globals[g].type_node >= 0 { written_type(g) } else if globals[g].address != 0 { globals[g].resolved } else { -1 }; } return -1; }
     if n.kind == N_MEMBER { let t = expr_hint(n.a); if t < 0 || types[t].class != C_STRUCT { return -1; } let f = find_field(t, n.name); return if f >= 0 { referred(fields[f].type_id) } else { -1 }; }
     if n.kind == N_INDEX { let t = expr_hint(n.a); return if t >= 0 && is_array(t) { referred(types[t].a) } else { -1 }; }
-    return -1;
+    return if n.kind == N_CALL { foreseen(node) } else { -1 };
 }
 fn referred(t: i32) -> i32 { return if types[t].class == C_REF && !types[t].optional { types[t].a } else { t }; }
 

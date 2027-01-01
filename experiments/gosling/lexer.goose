@@ -187,7 +187,7 @@ fn source_of(at: i64) -> i64 {
     return low;
 }
 fn error_at(at: i64, line: i64, message: const u8[:]) {
-    errors++;
+    if together { exit(AGAIN_ALONE); } errors++;
     if errors > 20 { return; }
     var out: u8[>..] = [];
     if sources.len > 0 { let s = sources[source_of(at)]; out.append(strings[s.path_start..s.path_end]); }

@@ -4,12 +4,10 @@ import call;
 
 // ---- bytes ---------------------------------------------------------------------------
 
-var code: u8[>..] = [];             // of all functions, without the numbers of the functions they call
-struct Hole { at: i32, target: i32, far: i64 = -1 }
-var holes: Hole[>..] = [];          // where those go
-struct Made { stacks: i64 = 0, start: i32, end: i32, first_hole: i32, last_hole: i32, type_index: i32, locals: i32, locals_end: i32 }
-var made: Made[>..] = [];
-var heads_code: u8[>..] = [];       // declarations of local variables
+var code: u8[>..] = [];             // of a function, without the numbers of the functions it calls
+struct Hole { at: i32, target: i32, far: i64 = -1 }     // far: or a number, as an offset if target is 1
+struct Made { instance: i32, stacks: i64 = 0, start: i32 = 0, end: i32 = 0, first_hole: i32 = 0, last_hole: i32 = 0, type_index: i32 = 0, locals: i32 = 0, locals_end: i32 = 0 }
+var code_holes: Hole[>..] = []; var head: u8[>..] = [];
 
 fn unsigned(out: u8[>..]&, v: i64) {
     var x = v as! u64;
@@ -23,13 +21,12 @@ fn signed(out: u8[>..]&, v: i64) {
         out.push((b | 128) as! u8);
     }
 }
-struct Signature { params: i64, results: i64, start: i64, next: i64 }
-var signatures: Signature[>..] = [];
-var signature_bytes: u8[>..] = [];
+struct Signature { params: i64, results: i64, start: i64 }
+fn known_signature(list: const u8[:], params: i64) -> i64 { for s, i in signatures { if s.params == params && s.params + s.results == list.len && same(signature_bytes[s.start..s.start + list.len], list) { return i; } } return -1; }
 // The number of a function type, given by its machine types: parameters, then results.
 fn signature_of(list: const u8[:], params: i64) -> i64 {
-    for s, i in signatures { if s.params == params && s.params + s.results == list.len && same(signature_bytes[s.start..s.start + list.len], list) { return i; } }
-    signatures.push(Signature { params: params, results: list.len - params, start: signature_bytes.len, next: -1 }); signature_bytes.append(list); return signatures.len - 1;
+    let known = known_signature(list, params); if known >= 0 { return known; } lock(); let late = known_signature(list, params); if late >= 0 { unlock(); return late; }
+    let start = signature_bytes.len; signature_bytes.append(list); signatures.push(Signature { params: params, results: list.len - params, start: start }); let made = signatures.len - 1; unlock(); return made;
 }
 fn signature_of_instance(x: i32) -> i64 {
     let f: i64 = instances[x].f; var list: u8[>..] = [];
@@ -195,11 +192,12 @@ fn slot_local(slot: i64) -> i32 {
     return slot_uses[slot].local;
 }
 fn write_constant(o: Op) {
-    if o.code == O_I32 { byte(0x41); signed(code, o.imm); } else if o.code == O_I64 { byte(0x42); signed(code, o.imm); }
-    else if o.code == O_F64 && o.kind == W64 { byte(0x42); holes.push(Hole { code.len as i32, 0, o.imm }); }
+    if o.code == O_I32 { byte(0x41); signed(code, o.imm); } else if o.code == O_I64 { byte(0x42); if is_place(o.imm) { code_holes.push(Hole { code.len as i32, 0, o.imm }); } else { signed(code, o.imm); } }
+    else if o.code == O_F64 && o.kind == W64 { byte(0x42); code_holes.push(Hole { code.len as i32, 0, o.imm }); }
     else if o.code == O_F64 { byte(0x44); for i in 0..8 { byte((o.imm >> i * 8) as! u8); } }
     else { byte(0x43); let bits = f32_bits(o.imm); for i in 0..4 { byte((bits >> i * 8) as! u8); } }
 }
+fn write_offset(v: i64) { if is_place(v) { code_holes.push(Hole { code.len as i32, 1, v }); } else { unsigned(code, v); } }
 recursive fn write_operand(id: i32) {
     let o = ops[id]; let c = o.code;
     if c >= O_I32 && c <= O_F64 { write_constant(o); return; }
@@ -219,8 +217,8 @@ recursive fn write_op(id: i32) {
         }
         write_operand(o.a); if o.b >= 0 { write_operand(o.b); } byte(c); return;
     }
-    if is_load(c) { write_operand(o.a); byte(c); byte(0); unsigned(code, o.imm); return; }
-    if c == O_CALL { for k in o.a..o.a + o.b { write_operand(op_args[k]); } byte(0x10); holes.push(Hole { code.len as i32, o.imm as i32 }); return; }
+    if is_load(c) { write_operand(o.a); byte(c); byte(0); write_offset(o.imm); return; }
+    if c == O_CALL { for k in o.a..o.a + o.b { write_operand(op_args[k]); } byte(0x10); code_holes.push(Hole { code.len as i32, o.imm as i32 }); return; }
     if c == O_SELECT { write_operand(o.a); write_operand(o.b); write_operand(o.c); byte(0x1b); return; }
     if c == O_TRUNCATE { write_operand(o.a); byte(0xfc); byte(o.imm as! u8); return; }
     if c == O_GET { get_local(slot_local(o.imm)); return; }
@@ -229,14 +227,13 @@ fn depth_of(label: i64) -> i64 { var i = open_ends.len - 1; while i >= 0 && open
 fn give_back() {
     if frame_local >= 0 { get_local(frame_local); byte(0x24); byte(0); } if stacks_local >= 0 { get_local(stacks_local); byte(0x24); byte(1); }
 }
-fn emit_function(type_index: i64) {
-    find_uses(); plan();
-    let start = code.len; let first_hole = holes.len; let n = ops.len;
+fn emit_function(x: i32) {
+    let type_index = signature_of_instance(x); find_uses(); plan(); code.clear(); code_holes.clear(); let n = ops.len;
     param_count = signatures[type_index].params as i32; local_count = param_count; local_kinds.clear(); free_locals.clear(); free_locals.resize(param_count, -1);
     for i in 0..4 { free_heads[i] = -1; } releases.clear(); releases.resize(n + 1, -1); release_list.clear(); open_ends.clear(); last_set = -1; frame_local = -1; stacks_local = -1;
     if uses[frame_op].count > 0 { frame_local = new_local(W64); byte(0x23); byte(0); byte(0x22); unsigned(code, frame_local); byte(0x42); signed(code, frame_max + 7 & ~7); byte(0x7c); byte(0x24); byte(0); }
-    if uses[stacks_op].count > 0 { stacks_local = new_local(W64); byte(0x23); byte(1); byte(0x22); unsigned(code, stacks_local); write_constant(Op { code: if fitted { O_F64 } else { O_I64 }, kind: W64, imm: if fitted { far_bits(stack_max, false, 1) } else { stack_max * STACK_STRIDE } }); byte(0x7c); byte(0x24); byte(1);
-        if growing { byte(0x23); byte(1); byte(0x3f); byte(0); byte(0x42); byte(16); byte(0x86); byte(0x56); byte(0x04); byte(0x40); byte(0x10); holes.push(Hole { code.len as i32, GROW_CALL }); byte(0x0b); }
+    if uses[stacks_op].count > 0 { stacks_local = new_local(W64); byte(0x23); byte(1); byte(0x22); unsigned(code, stacks_local); write_constant(Op { code: if fitted { O_F64 } else { O_I64 }, kind: W64, imm: if fitted { stack_max << 33 | 1 } else { stack_max * STACK_STRIDE } }); byte(0x7c); byte(0x24); byte(1);
+        if growing { byte(0x23); byte(1); byte(0x3f); byte(0); byte(0x42); byte(16); byte(0x86); byte(0x56); byte(0x04); byte(0x40); byte(0x10); code_holes.push(Hole { code.len as i32, GROW_CALL }); byte(0x0b); }
     }
     // Failed checks leave for one place at the end, with a number that says why and where.
     var checks = false; for i in 0..n { if ops[i].code == O_CHECK { checks = true; break; } }
@@ -250,7 +247,7 @@ fn emit_function(type_index: i64) {
                     if uses[o.a].home != o.imm { write_operand(o.a); set_local(slot_local(o.imm)); }
                 }
                 else if c == O_CALL { write_op(at); take_results(at); }
-                else if c >= O_STORE && c <= 0x3e { write_operand(o.a); write_operand(o.b); byte(c); byte(0); unsigned(code, o.imm); }
+                else if c >= O_STORE && c <= 0x3e { write_operand(o.a); write_operand(o.b); byte(c); byte(0); write_offset(o.imm); }
                 else if c == O_BLOCK || c == O_LOOP { byte(c); byte(0x40); open_ends.push(o.imm as i32); }
                 else if c == O_END { byte(0x0b); open_ends.pop(); last_set = -1; }
                 else if c == O_BR { var next = i + 1; while next < n && (uses[next].count == 0 || !has_effect(ops[next].code)) { next++; } if !(next < n && ops[next].code == O_END && ops[next].kind == 0 && ops[next].imm == o.imm) { byte(0x0c); unsigned(code, depth_of(o.imm)); } }
@@ -259,7 +256,7 @@ fn emit_function(type_index: i64) {
                 else if c == O_CHECK { byte(0x41); signed(code, o.imm); write_condition_negated(o.a); byte(0x0d); unsigned(code, open_ends.len - 1); byte(0x1a); }
                 else if c == O_COPY { write_operand(o.a); write_operand(o.b); write_operand(o.c); byte(0xfc); byte(10); byte(0); byte(0); }
                 else if c == O_FILL { write_operand(o.a); write_operand(o.b); write_operand(o.c); byte(0xfc); byte(11); byte(0); }
-                else if c == O_STOP { byte(0x41); signed(code, o.imm); byte(0x10); holes.push(Hole { code.len as i32, STOP_CALL }); byte(0x00); }
+                else if c == O_STOP { byte(0x41); signed(code, o.imm); byte(0x10); code_holes.push(Hole { code.len as i32, STOP_CALL }); byte(0x00); }
                 else if c == O_UNREACHABLE { byte(0x00); }
             } else if c < O_PARAM || c == O_TRUNCATE {
                 if c == O_GET { if uses[i].stays { get_local(slot_local(o.imm)); keep(at); } }
@@ -271,10 +268,10 @@ fn emit_function(type_index: i64) {
         while r >= 0 { let l = release_list[r].local; let k = kind_index(local_kinds[l - param_count]); free_locals[l] = free_heads[k]; free_heads[k] = l; r = release_list[r].next; }
     }
     if ends != O_RETURN && ends != O_STOP && ends != O_UNREACHABLE { byte(0x00); }
-    if checks { byte(0x0b); byte(0x10); holes.push(Hole { code.len as i32, STOP_CALL }); byte(0x00); }
+    if checks { byte(0x0b); byte(0x10); code_holes.push(Hole { code.len as i32, STOP_CALL }); byte(0x00); }
     byte(0x0b);
-    let head = heads_code.len; write_locals();
-    made.push(Made { stacks: if uses[stacks_op].count > 0 { stack_max } else { 0 }, start: start as i32, end: code.len as i32, first_hole: first_hole as i32, last_hole: holes.len as i32, type_index: type_index as i32, locals: head as i32, locals_end: heads_code.len as i32 });
+    write_locals(); lock(); let start = codes.len; codes.append(code); let first_hole = holes.len; holes.append(code_holes); let locals = heads_code.len; heads_code.append(head);
+    made[instances[x].symbol] = Made { instance: x, stacks: if uses[stacks_op].count > 0 { stack_max } else { 0 }, start: start as i32, end: codes.len as i32, first_hole: first_hole as i32, last_hole: holes.len as i32, type_index: type_index as i32, locals: locals as i32, locals_end: heads_code.len as i32 }; unlock();
 }
 let STOP_CALL: i32 = -2000000; let GROW_CALL: i32 = -2000001;
 fn write_condition_negated(id: i32) {
@@ -304,8 +301,8 @@ fn take_results(call: i32) {
 }
 fn write_locals() {
     var groups = 0; for k, i in local_kinds { if i == 0 || local_kinds[i - 1] != k { groups++; } }
-    unsigned(heads_code, groups); var i = 0;
-    while i < local_kinds.len { var j = i; while j < local_kinds.len && local_kinds[j] == local_kinds[i] { j++; } unsigned(heads_code, j - i); heads_code.push(local_kinds[i]); i = j; }
+    head.clear(); unsigned(head, groups); var i = 0;
+    while i < local_kinds.len { var j = i; while j < local_kinds.len && local_kinds[j] == local_kinds[i] { j++; } unsigned(head, j - i); head.push(local_kinds[i]); i = j; }
 }
 fn f32_bits(bits: i64) -> i64 {
     // From the bits of a double to those of the nearest float.

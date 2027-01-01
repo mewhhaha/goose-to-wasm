@@ -4,15 +4,12 @@
 // arguments and then the globals that it can reach.
 import call;
 
-struct Worker { instance: i32, packer: i32 }
-var workers: Worker[>..] = [];
+struct Worker { instance: i32, packer: i32, number: i64 }
 // Which function uses a global (from 0 on) or calls a function (-1 - it).
 struct Reach { from: i32, to: i32 }
-var reaches: Reach[>..] = [];
 var maker: i32 = 0;             // the function that is being made
 var worker_entry: i32 = -1;
-var queues: bool = false;        // whether anything here is used, which the host has to know
-fn note_reach(to: i32) { if threaded { reaches.push(Reach { maker, to }); } }
+fn note_reach(to: i32) { if threaded { lock(); reaches.push(Reach { maker, to }); unlock(); } }
 
 fn append_raw(out: Val, address: i32, size: i32, node: i64) {
     let w = view_of(out, node); grow_check(out, w, size, node); copy_bytes(binary(L_ADD, w.base, w.len), address, size); set_length(out, binary(L_ADD, w.len, size));
@@ -56,8 +53,14 @@ fn host_call(which: i64, kind: u8, a: i32, b: i32 = -1, c: i32 = -1, d: i32 = -1
 }
 fn truth(op: i32) -> Val { return value_of(TY_BOOL, binary(I_NE, op, const32(0))); }
 
+// Numbers that don't tell in which order things were found.
+fn number_op(place: i64) -> i32 { return unary(I_WRAP, const64(place)); }
+fn type_number_op(t: i32) -> i32 { lock(); if types[t].number == 0 { types[t].number = new_static(P_NUMBER, 0, 0); } unlock(); return number_op(types[t].number); }
 recursive fn thread_call(name: i32, first: i64, node: i64, written: i64) -> Val {
-    let count = open_vals.len - first; queues = true;
+    all.queues = true; lock(); let r = make_thread_call(name, first, node, written); unlock(); return r;
+}
+recursive fn make_thread_call(name: i32, first: i64, node: i64, written: i64) -> Val {
+    let count = open_vals.len - first;
     if name == W_SPAWN || name == W_SPAWN + 1 {
         if count < 1 || open_vals[first].kind != V_FUNCTION { return wrong(node, "a thread needs a function"); }
         let x = choose_function(names[open_vals[first].a].fns, first + 1, -1); if x < 0 { no_match(node, open_vals[first].a, first + 1); return number(0); }
@@ -67,7 +70,7 @@ recursive fn thread_call(name: i32, first: i64, node: i64, written: i64) -> Val 
             // A function that writes the globals of the thread, made once they are known.
             fns.push(Fn { name: intern(" globals") as i32, space: -1, flags: FN_RECURSIVE | FN_LATE, line: 0, param_count: 1, required: 1 });
             let list: i32[1] = [reference_to(bytes, false)]; instances.push(Instance { f: fns.len as i32 - 1, bound: -1, params: find_list(list), results: -1, next: -1 });
-            id = workers.len; workers.push(Worker { instance: x, packer: instances.len as i32 - 1 });
+            id = workers.len; workers.push(Worker { instance: x, packer: instances.len as i32 - 1, number: new_static(P_NUMBER, 0, 0) });
         }
         let out = room_for(bytes); let f: i64 = instances[x].f;
         for i in 0..fns[f].param_count {
@@ -77,7 +80,7 @@ recursive fn thread_call(name: i32, first: i64, node: i64, written: i64) -> Val 
             let place = room_for(t); fill(place, v, node, true); write_wire(out, place, node);
         }
         let top = open_vals.len; open_vals.push(out); call_instance(workers[id].packer, top, node, -1, Val {}); open_vals.resize(top);
-        let w = view_of(out, node); return value_of(TY_I64, host_call(12, W64, const32(id), w.base, unary(I_WRAP, w.len), const32(name - W_SPAWN)));
+        let w = view_of(out, node); return value_of(TY_I64, host_call(12, W64, number_op(workers[id].number), w.base, unary(I_WRAP, w.len), const32(name - W_SPAWN)));
     }
     let meta = memory(TY_I64, frame_op, frame_room(16), ALIAS_ANY); let slot = add64(meta.a, meta.offset);
     if name == W_WAIT {
@@ -88,13 +91,13 @@ recursive fn thread_call(name: i32, first: i64, node: i64, written: i64) -> Val 
     }
     if name == W_QPUT {
         let v = deref(open_vals[first], node); let out = room_for(grow_of(TY_U8)); write_wire(out, v, node); let w = view_of(out, node);
-        return truth(host_call(14, W32, const32(v.type_id), w.base, unary(I_WRAP, w.len)));
+        return truth(host_call(14, W32, type_number_op(v.type_id), w.base, unary(I_WRAP, w.len)));
     }
     if written < 0 { return wrong(node, "a queue needs a type"); }
     let t = type_of(written);
-    if name == W_QLIMIT { check(host_call(17, W32, const32(t), convert(open_vals[first], TY_I64, node).a), line_of(node), WHY_LIMIT); return Val { type_id: TY_VOID }; }
+    if name == W_QLIMIT { check(host_call(17, W32, type_number_op(t), convert(open_vals[first], TY_I64, node).a), line_of(node), WHY_LIMIT); return Val { type_id: TY_VOID }; }
     let timed = name == W_QGET && count > 0;
-    let r = if name == W_QGET { host_call(15, W32, const32(t), const32(timed as i64), if timed { convert(open_vals[first], TY_I64, node).a } else { const64(0) }, slot) } else { host_call(16, W32, const32(t), slot) };
+    let r = if name == W_QGET { host_call(15, W32, type_number_op(t), const32(timed as i64), if timed { convert(open_vals[first], TY_I64, node).a } else { const64(0) }, slot) } else { host_call(16, W32, type_number_op(t), slot) };
     // Without a message, its type's zero.
     let place = room_for(t); let some = binary(I_NE, r, const32(0)); let done = open_label(O_BLOCK); let none = open_label(O_BLOCK); jump_if(none, some, false);
     let cursor = new_slot(TY_I64); set_slot(cursor, load(slot, 0, TY_I64, ALIAS_ANY)); read_wire(place, cursor, node); jump(done); close_label(none); fill_default(place, node); close_label(done);
@@ -111,7 +114,7 @@ fn globals_of(x: i32, list: i32[>..]&) {
         for r in reaches { if r.from != one { continue; } if r.to >= 0 { needs[r.to] = true; } else if !seen[-1 - r.to] { seen[-1 - r.to] = true; todo.push(-1 - r.to); } }
         for w in workers { if seen[w.instance] && !seen[w.packer] { seen[w.packer] = true; } }
     }
-    for g in started { if needs[g] && !globals[g].fixed { list.push(g); } }
+    for g in globals.len as i32 { if needs[g] && !globals[g].fixed { list.push(g); } }
 }
 // What is free in a pool goes along with it.
 fn write_side(out: Val, g: i64) {
@@ -133,8 +136,8 @@ fn lower_late(x: i32) {
         let out = memory(grow_of(TY_U8), address, 0, ALIAS_REFERENCE); for g in list { write_wire(out, global_place(g), 0); write_side(out, g); }
     } else {
         ops[address].kind = W32; let id = address; let start = put(O_PARAM, W64, -1, -1, -1, 1); let cursor = new_slot(TY_I64); set_slot(cursor, start);
-        for w, i in workers {
-            let next = open_label(O_BLOCK); jump_if(next, binary(I_EQ, id, const32(i)), false); let first = open_vals.len; let f: i64 = instances[w.instance].f;
+        for w in workers {
+            let next = open_label(O_BLOCK); jump_if(next, binary(I_EQ, id, number_op(w.number)), false); let first = open_vals.len; let f: i64 = instances[w.instance].f;
             for k in 0..fns[f].param_count { let place = room_for(type_lists[instances[w.instance].params + 1 + k]); read_wire(place, cursor, 0); open_vals.push(place); }
             list.clear(); globals_of(w.instance, list); for g in list { read_wire(global_place(g), cursor, 0); read_side(g, cursor); }
             call_instance(w.instance, first, 0, -1, Val {}); open_vals.resize(first); finish(frames[0], Val {}, 0); close_label(next);

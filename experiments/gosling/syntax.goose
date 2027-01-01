@@ -112,7 +112,6 @@ struct Fn {
 }
 var hook_writes: bool = false;   // and some can change what they print
 var hooked: bool = false;        // the program has functions that print its own types
-var fns: Fn[>..] = [];
 
 let G_VAR: u8 = 0;
 let G_CONST: u8 = 1;
@@ -120,6 +119,10 @@ let G_STRUCT: u8 = 2;
 let G_ENUM: u8 = 3;
 let G_ALIAS: u8 = 4;
 let G_SPACE: u8 = 5;
+var inner: Fn = Fn { name: 0, space: 0, flags: 0, line: 0 };      // the function inside another that was just read
+// The text of a function as this process has read it.
+struct Body { node: i32 = -1, first_event: i32 = 0, last_event: i32 = 0 }
+var bodies: Body[>..] = [];
 struct Global {
     kind: u8, state: u8 = 0, root: bool = false, flags: u16 = 0, name: i32, space: i32, line: i32, at: i32 = 0,
     type_node: i32 = -1, value: i32 = -1,    // of a variable
@@ -131,7 +134,6 @@ struct Global {
     fixed: bool = false,                     // the module's memory holds its only value from the start
 }
 var threaded: bool = false;                  // whether the program can start threads
-var globals: Global[>..] = [];
 
 // `import a.b;` is a/b.goose. how 1: `import .a;`, next to the file; 2: with
 // the folder of a package, whose name is what comes before the first dot.
@@ -626,12 +628,12 @@ recursive fn parse_statement() -> i64 {
         nodes[id].b = body as i32; return id;
     }
     if is(K_FN) || is(K_RECURSIVE) || is_word(W_INLINE) && text[lex_at + 1] == 'f' && text[lex_at + 2] == 'n' {
-        let id = add(N_LOCALFN); let f = parse_function(0); let lambda = add(N_LAMBDA);
+        let id = add(N_LOCALFN); parse_function(0); let f = inner; let lambda = add(N_LAMBDA);
         // A block that its own `return` leaves.
-        nodes[lambda].a = fns[f].body; nodes[lambda].b = fns[f].params; nodes[lambda].c = fns[f].results; nodes[lambda].op = 1; nodes[lambda].flags = F_VAR;
-        nodes[lambda].value = (fns[f].first_event as i64) << 32 | fns[f].last_event;
-        if (fns[f].flags & FN_RECURSIVE) != 0 { nodes[lambda].op = 2; } nodes[lambda].name = id as i32; nodes[lambda].d = nodes.len as i32;
-        nodes[id].a = lambda as i32; nodes[id].name = fns[f].name; inner_functions.push(Local { fns[f].name, lambda as i32 }); return id;
+        nodes[lambda].a = f.body; nodes[lambda].b = f.params; nodes[lambda].c = f.results; nodes[lambda].op = 1; nodes[lambda].flags = F_VAR;
+        nodes[lambda].value = (f.first_event as i64) << 32 | f.last_event;
+        if (f.flags & FN_RECURSIVE) != 0 { nodes[lambda].op = 2; } nodes[lambda].name = id as i32; nodes[lambda].d = nodes.len as i32;
+        nodes[id].a = lambda as i32; nodes[id].name = f.name; inner_functions.push(Local { f.name, lambda as i32 }); return id;
     }
     at_statement = true; ended = false;
     let left = parse_expression(0);
@@ -784,8 +786,8 @@ recursive fn parse_function(outer: i32) -> i64 {
         position++; p = nodes[p].next;
     }
     space = within;
-    if name == W_FORMAT && count == 2 { hooked = true; let second: i64 = nodes[nodes[params].next].a; if second >= 0 && nodes[second].kind == N_TREF && (nodes[second].flags & F_CONST) == 0 { hook_writes = true; } }
-    if outer == 0 { f.space = within; fns.push(f); return fns.len - 1; }
+    if name == W_FORMAT && count == 2 { hooked = true; if outer != 0 { f.flags |= FN_RECURSIVE; } let second: i64 = nodes[nodes[params].next].a; if second >= 0 && nodes[second].kind == N_TREF && (nodes[second].flags & F_CONST) == 0 { hook_writes = true; } }
+    if outer == 0 { f.space = within; inner = f; return -1; }
     f.next = names[f.name].fns; names[f.name].fns = fns.len as i32;
     fns.push(f);
     return fns.len - 1;
@@ -864,7 +866,6 @@ fn parse_file(id: i64) {
 fn parse_body(f: i64) {
     lex_at = fns[f].body_at; lex_line = fns[f].body_line; space = fns[f].space; if space_aliases.len > 0 { reading = source_of(lex_at); }
     next_token();
-    fns[f].first_event = events.len as i32; returns_from = false;
-    let body = parse_block();
-    fns[f].body = body as i32; fns[f].last_event = events.len as i32;
+    let first = events.len as i32; returns_from = false;
+    let body = parse_block(); bodies[f] = Body { body as i32, first, events.len as i32 };
 }
