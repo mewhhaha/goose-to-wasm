@@ -49,7 +49,7 @@ let X_DROP: u8 = 22;       // the local places since entry a, from b backwards, 
 
 // Each process writes to a part of its own.
 var trace_len: i32 = 1; var args_len: i32 = 0; var trace_end: i64 = 8000000;
-fn too_much() { if together { exit(AGAIN_ALONE); } write_stderr("error: the functions are too large together\n"); stop_here(); }
+fn too_much() { if together { exit(AGAIN_ALONE); } error_at(sources[0].start, "the functions are too large together"); stop_here(); }
 fn add_fact(f: Fact) { if trace_len >= trace_end { too_much(); } trace[trace_len] = f; trace_len++; }
 fn fact(kind: u8, a: i32, d: i64 = 0, b: i32 = 0, c: i32 = 0, start: i64 = 0) -> i32 {
     if dead { return 0; } add_fact(Fact { kind: kind, at: noted, a: a, d: d as! i32, b: b, c: if c > 0 && kind <= X_CUT { types[c].base } else { c }, start: start as! i32 });

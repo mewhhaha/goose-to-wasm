@@ -1453,16 +1453,19 @@ fn driver_gosling(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
     if o.wasm_names { c.append(" --names"); }
     // A limit of at most 4 GiB says little about sparse stacks, which go beyond it.
     // gosling divides the memory among the arrays, so it takes 16 GiB where 4 are allowed.
+    // More than 16 GiB is never for V8, so there it takes four times as much.
     if !o.memory64 { c.append(" --memory32"); }
-    if o.maximum_set && (o.maximum_pages > 65536 || !o.wasm_sparse_stacks && (o.maximum_pages < 65536 || !o.memory64)) { c.append(" --max-pages "); c.format(o.maximum_pages); }
+    if o.maximum_set && (o.maximum_pages > 65536 || !o.wasm_sparse_stacks && (o.maximum_pages < 65536 || !o.memory64)) { c.append(" --max-pages "); c.format(if o.maximum_pages > 262144 { min(o.maximum_pages * 4, 1 << 27) } else { o.maximum_pages }); }
     else if o.wasm_sparse_stacks && o.wasm_stack_reserve != 67108864 { c.append(" --stack-reserve "); c.format(o.wasm_stack_reserve); }
     // The most that V8 takes.
     else if o.target == 0 && o.memory64 && !o.bundled_host { c.append(" --max-pages 262144"); }
     if o.target == 0 && o.memory64 && !o.bundled_host { c.append(" --grow"); }
     if o.stats_arg >= 0 { c.append(" --wasm-stats "); driver_quote(c, arguments[o.stats_arg], win); }
     if o.dependencies_arg >= 0 { c.append(" --wasm-deps "); driver_quote(c, arguments[o.dependencies_arg], win); }
-    if !only { c.append(" --careful"); }
-    if !only { c.append(if win { " 2>NUL" } else { " 2>/dev/null" }); }
+    if o.error_format == 1 { c.append(" --json"); }
+    if driver_use_color(o) { c.append(" --color"); }
+    // Its errors are not shown, because then this compiler does it all again. Its warnings come from the standard output.
+    if !only { c.append(" --careful --quiet"); c.append(if win { " 1>&2 2>NUL" } else { " 1>&2 2>/dev/null" }); }
     let code = driver_exec(c, win);
     if code != 0 { if only { return code; } return -1; }
     if o.check { return 0; }

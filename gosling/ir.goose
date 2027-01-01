@@ -521,10 +521,11 @@ fn memory_time(alias: i32, t: i32) -> i32 {
     let other = if alias >= ALIAS_REFERENCE && alias < ALIAS_ANY { ALIAS_ANY } else { ALIAS_REFERENCE };
     time = max(time, times[other + plain_class(t)]); return if is_count(alias) { max(time, times[other + 15]) } else { time };
 }
-// Moves a constant part of an address into the offset.
+// Moves a constant part of an address into the offset. Wasm adds that one without
+// going around, so what is left must not be below 0, as the distance to `self` is.
 fn split_address(address: i32&, offset: i64&) {
     let o = ops[address]; if o.code != L_ADD || !is_const(o.b) { return; }
-    if is_place(const_value(o.b)) { if !is_place(offset) && statics[place_number(const_value(o.b))].kind != P_ARRAY && offset < PLACE_MIDDLE { offset += const_value(o.b); address = o.a; } return; }
+    if is_place(const_value(o.b)) { if !is_place(offset) && statics[place_number(const_value(o.b))].kind != P_ARRAY && offset < PLACE_MIDDLE && range(o.a).low >= 0 { offset += const_value(o.b); address = o.a; } return; }
     if o.code == L_ADD && is_const(o.b) && const_value(o.b) >= 0 && const_value(o.b) + offset < 0x40000000 { offset += const_value(o.b); address = o.a; }
 }
 // What memory holds, as far as earlier loads and stores tell: a load like

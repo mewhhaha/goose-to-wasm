@@ -42,22 +42,22 @@ fn find_import(i: Import) {
         } }
         package.clear(); package.append(library); package.push('/'); path.clear(); path.append(package); path.append(name); path.append(".goose"); if add_source(path, true, package) { return; }
     }
-    var s: u8[>..] = []; s.append("cannot find the module "); s.append(name); s.append(", looked for "); s.append(path); error_at(i.at, i.line, s);
+    var s: u8[>..] = []; s.append("cannot find the module "); s.append(name); s.append(", looked for "); s.append(path); error_at(i.at, s);
 }
 fn is_late(x: i32) -> bool { return (fns[instances[x].f].flags & FN_LATE) != 0; }
 fn make_all() {
-    loop { let x = next_function(); if x < 0 { return; } if is_late(x) { continue; } lower_ready(x); own_operations += ops.len; if errors == 0 { emit_function(x); } if dumping.len > 0 && same(dumping, name_text(fns[instances[x].f].name)) { dump(); } }
+    loop { let x = next_function(); if x < 0 { return; } if is_late(x) { continue; } lower_ready(x); own_operations += ops.len; if errors == 0 && !at_rest { emit_function(x); } if dumping.len > 0 && same(dumping, name_text(fns[instances[x].f].name)) { dump(); } }
 }
 var own_operations: i64 = 0; var prelude_source: i64 = 0; var dumping: const u8[:] = "";
 // Makes `jobs` processes of this one, each with a part of the trace for itself.
 // Returns which one this is, from 0 on.
 fn divide() -> i64 {
     var me = 0; if jobs > 1 && text.len < 200000 { jobs = 1; } all.busy = jobs; if jobs > 1 { all.types_ready = types.len as i32; }
-    for i in 1..jobs { if me == 0 { let h = wt_fork(); if h < 0 { exit(AGAIN_ALONE); } if h > 0 { helpers.push(h); } else { me = i; helpers.clear(); trace_len = (i * (TRACE_ROOM / jobs)) as i32 + 1; args_len = trace_len; } } }
+    for i in 1..jobs { if me == 0 { let h = wt_fork(); if h < 0 { exit(AGAIN_ALONE); } if h > 0 { helpers.push(h); } else { me = i; helpers.clear(); trace_len = max((i * (TRACE_ROOM / jobs)) as i32 + 1, all.trace_ends[i]); args_len = trace_len; } } }
     trace_end = (me + 1) * (TRACE_ROOM / jobs); together = jobs > 1; if me == 1 { all.far_edge[8191] = 1; } return me;
 }
 fn unite(me: i64) {
-    if me > 0 { exit(0); } while helpers.len > 0 { see_helpers(-1); } if jobs > 1 && all.far_edge[8191] != 1 { exit(AGAIN_ALONE); } together = false; all.types_ready = 0x7fffffff;
+    if me > 0 { all.trace_ends[me] = max(trace_len, args_len); exit(0); } while helpers.len > 0 { see_helpers(-1); } if jobs > 1 && all.far_edge[8191] != 1 { exit(AGAIN_ALONE); } together = false; all.types_ready = 0x7fffffff;
 }
 fn processors() -> i64 { var s: u8[>..] = []; if !read_file("/sys/devices/system/cpu/online", s) { return 1; } var n = 0; for c in s { n = if c >= '0' && c <= '9' { n * 10 + (c - '0') as i64 } else if c == '\n' { n } else { 0 }; } return min(n + 1, 8); }
 // Functions that the host can call take and return plain numbers.
@@ -68,13 +68,32 @@ fn give_export(f: i64) {
     let whole = name_text(fns[f].name); var at = whole.len; while at > 0 && whole[at - 1] != ':' { at--; }
     request(x); exported.push(Exported { if fns[f].symbol >= 0 { fns[f].symbol } else { intern(whole[at..]) as i32 }, x });
 }
-// With `--check`, functions that nothing uses are compiled too, for their errors.
+// Functions that nothing uses are compiled too, for their errors, but behind the
+// rest, and only as far as needed for that.
+var at_rest: bool = false;
 var only_checks: bool = false;
 fn is_checked(f: i64) -> bool { return (fns[f].flags & (FN_EXTERN | FN_LIBRARY | FN_LATE | FN_GENERIC | FN_BLOCKS)) == 0 && fns[f].generics < 0 && !is_open(fns[f].params) && fns[f].name >= W_MAIN && (fns[f].body >= 0 || fns[f].body_len > 0); }
-fn json(out: u8[>..]&, s: const u8[:]) {
-    out.push('"');
-    for c in s { if c == '"' || c == '\\' { out.push('\\'); out.push(c); } else if c < 32 { out.append("\\u00"); out.push('0' + c / 16); out.push("0123456789abcdef"[c & 15]); } else { out.push(c); } }
-    out.push('"');
+fn show_warnings(is_library: bool) {
+    var list: Warned[>..] = []; list.append(first_warnings); list.append(all.warned); if list.len == 0 { return; } quiet = false; sort(list[..]) { a, b => a.at < b.at || a.at == b.at && a.kind < b.kind }; var last = Warned { -1, 0 };
+    for w in list {
+        if w.at == last.at && w.kind == last.kind || w.kind == WARN_SENT { continue; } last = w; if w.kind == WARN_QUEUE { var sent = is_library; for o in list { if o.kind == WARN_SENT && o.a == w.a { sent = true; } } if sent { continue; } } var s: u8[>..] = []; let kind = w.kind;
+        if kind == WARN_SYMBOL { let name = text[w.at as i64..word_end(w.at)]; format(s, "deprecated extern symbol placement: write = ", name, " after the signature"); }
+        else if kind == WARN_OLD { format(s, text[name_near(w.at)..word_end(name_near(w.at))], " is deprecated"); if w.b > 0 { format(s, ": ", strings[w.a as i64..w.a + w.b]); } }
+        else if kind == WARN_SAME || kind == WARN_WIDER {
+            let t = w.b & 0xffffff; s.append(if w.b != t { "redundant `as! " } else { "redundant `as " }); type_text(t, s); s.append("`: "); if w.a >= 0 { s.append(text[w.a as i64..word_end(w.a)]); } else { s.append("the operand"); }
+            s.append(if kind == WARN_SAME { " is already " } else { " converts implicitly to " }); type_text(t, s);
+        } else if kind == WARN_ALWAYS {
+            let bits = bits_of_type(w.a) - is_signed(w.a) as i64; format(s, "comparison is always ", w.b == 1, ": "); type_text(w.a, s); s.append(" values are "); if w.a == TY_U64 { s.append("0 or more"); } else if w.a == TY_I64 { s.append("-9223372036854775808 to 9223372036854775807"); } else { format(s, if is_signed(w.a) { -(1 << bits) } else { 0 }, " to ", (1 << bits) - 1); }
+        } else if kind == WARN_LINK { s.append("redundant &: the field binds by reference without it (§4.1)"); }
+        else { s.append("no qput sends "); type_text(w.a, s); s.append(", so this queue receives nothing"); }
+        say("warning", "1;33", w.at, s);
+    }
+    if shown > 0 { messages_end(); }
+}
+fn compile_rest(declared: i64) {
+    let near = all.near; let queues = all.queues; let imported = host_imports.len; at_rest = true; let first = made.len;
+    for g in globals.len { if globals[g].generics < 0 && globals[g].kind >= G_STRUCT && globals[g].kind <= G_ALIAS && !source_library(globals[g].at) { global_type(g, -1); } } for f in declared { if is_checked(f) { request(instance_for(f, 0, -1)); } }
+    if all.next_job < queue.len { let me = divide(); make_all(); if errors > 0 { stop_here(); } unite(me); } for i in first..made.len { order.push(i as i32); } host_imports.resize(imported); all.near = near; all.queues = queues;
 }
 fn path_of(s: i64) -> const u8[:] { return strings[sources[s].path_start..sources[s].path_end]; }
 // Every file with its text, for tools that want to know what a module is made of.
@@ -97,7 +116,7 @@ fn main() {
     let begun = clock_ns(); var numbers: const u8[:] = ""; var manifest: const u8[:] = ""; let given = args(); var source: const u8[:] = ""; var target: const u8[:] = "out.wasm"; var stats = false; var is_library = false; var i = 1; jobs = 0;
     while i < given.len {
         if given[i] == "-o" { i++; target = given[i]; } else if given[i] == "--stdlib" { i++; library.append(given[i]); } else if given[i] == "--dump" { i++; dumping = given[i]; } else if given[i] == "--stats" { stats = true; } else if given[i] == "--library" { is_library = true; } else if given[i] == "--check" { only_checks = true; } else if given[i] == "--careful" { careful = true; } else if given[i] == "--names" { with_names = true; }
-        else if given[i] == "--grow" { growing = true; } else if given[i] == "--wasm-stats" { i++; numbers = given[i]; } else if given[i] == "--wasm-deps" { i++; manifest = given[i]; } else if given[i] == "--debug" { debugging = true; } else if given[i] == "--memory32" { small = true; } else if given[i] == "--jobs" { i++; jobs = number(given[i]); }
+        else if given[i] == "--grow" { growing = true; } else if given[i] == "--json" { as_json = true; } else if given[i] == "--color" { in_color = true; } else if given[i] == "--quiet" { quiet = true; to_goosew = true; } else if given[i] == "--wasm-stats" { i++; numbers = given[i]; } else if given[i] == "--wasm-deps" { i++; manifest = given[i]; } else if given[i] == "--debug" { debugging = true; } else if given[i] == "--memory32" { small = true; } else if given[i] == "--jobs" { i++; jobs = number(given[i]); }
         else if given[i] == "--max-pages" {
             i++; limit_memory(number(given[i]));
         } else if given[i] == "--stack-reserve" {
@@ -125,12 +144,11 @@ fn main() {
     visit_source(0); ranks.resize(sources.len, -1); for s in ranks.len { rank_source(s); } undeclared_types(); for f in fns { bodies.push(Body { f.body, f.first_event, f.last_event }); } for f in fns.len { here = fns[f].space; memory_params(f); } here = -1; let declared = clock_ns();
     R_SAME = intern("rt::same_items") as i32; R_INTEGER = intern("rt::integer") as i32; R_UNSIGNED = intern("rt::unsigned") as i32; R_QUOTED = intern("rt::quoted") as i32; R_IMAGE = intern("rt::image_start") as i32; bits_name = intern("float_text::bits_of") as i32;
     // Function 0 runs first: it gives globals their values and calls main.
-    fns.push(Fn { name: intern(" start") as i32, space: -1, flags: 0, line: 0 });
+    let written = fns.len; fns.push(Fn { name: intern(" start") as i32, space: -1, flags: 0, line: 0 });
     intern(" block"); intern(" print"); intern(" globals"); instances.push(Instance { f: fns.len as i32 - 1, bound: -1, params: find_list([]), results: -1, next: -1, symbol: 0 }); made.push(Made { instance: 0 });
     prelude_space = fns[names[intern("rt::wrapped")].fns].space; var main_instance: i32 = -1; wrapped = instance_for(names[intern("rt::wrapped")].fns, 0, -1);
-    if !is_library { let first = names[W_MAIN].fns; if first < 0 { write_stderr("error: the program has no `main`\n"); stop_here(); } main_instance = instance_for(first, 0, -1); request(main_instance); }
+    if !is_library { let first = names[W_MAIN].fns; if first < 0 { error_at(sources[0].start, "the program has no `main`"); stop_here(); } main_instance = instance_for(first, 0, -1); request(main_instance); }
     for f in fns.len { if (fns[f].flags & FN_EXPORT) != 0 { give_export(f); } }
-    if only_checks { for g in globals.len { if globals[g].generics < 0 && globals[g].kind >= G_STRUCT && globals[g].kind <= G_ALIAS && !source_library(globals[g].at) { global_type(g, -1); } } for f in fns.len { if is_checked(f) { request(instance_for(f, 0, -1)); } } }
     let me = divide(); make_all(); if errors > 0 { stop_here(); } lock(); all.operations += own_operations; unlock(); unite(me); let compiled = clock_ns();
     lower_start(main_instance);
     // Globals can bring functions, and those more globals.
@@ -146,15 +164,15 @@ fn main() {
         var at = 0; while at < made.len { let x = made[at].instance; if is_late(x) { lower_late(x); emit_function(x); } at++; }
         if errors > 0 { stop_here(); }
     }
-    check_start(); if asks.len > 0 || errors > 0 { answer_asks(); if errors > 0 { stop_here(); } }
-    let made_all = clock_ns(); arrange_all(); order_checks(); let ordered = clock_ns(); let again = divide(); check_all(); if errors > 0 { stop_here(); } unite(again); let checked = clock_ns();
-    if only_checks { return; } if max_pages > 0 { fit_stacks(); } if all.near && !stride_given { STACK_STRIDE = min(STACK_STRIDE, NEAR_STRIDE); }
+    check_start(); let made_all = clock_ns(); arrange_all(); let in_program = order.len; compile_rest(written); if asks.len > 0 || errors > 0 { answer_asks(); if errors > 0 { stop_here(); } }
+    let rest_made = clock_ns(); order_checks(); let ordered = clock_ns(); let again = divide(); check_all(); if errors > 0 { stop_here(); } unite(again); order.resize(in_program); let checked = clock_ns();
+    show_warnings(is_library); if only_checks { return; } if max_pages > 0 { fit_stacks(); } if all.near && !stride_given { STACK_STRIDE = min(STACK_STRIDE, NEAR_STRIDE); }
     link(); let linked = clock_ns();
     if !write_file(target, out) { write_stderr("cannot write the module\n"); exit(2); }
-    if numbers.len > 0 && !write_numbers(numbers, begun, declared, compiled, checked - made_all) || manifest.len > 0 && !write_sources(manifest) { write_stderr("cannot write the numbers\n"); exit(2); }
+    if numbers.len > 0 && !write_numbers(numbers, begun, declared, compiled, checked - rest_made) || manifest.len > 0 && !write_sources(manifest) { write_stderr("cannot write the numbers\n"); exit(2); }
     if stats {
         print("declarations ", (declared - begun) / 1000, " us, functions ", (compiled - declared) / 1000, " us by ", jobs, ", start and link ", (linked - compiled) / 1000, " us, file ", (clock_ns() - linked) / 1000, " us");
         print(text.len, " bytes read, ", nodes.len, " nodes, ", made.len, " functions, ", all.operations, " operations, ", out.len, " bytes written, room for ", STACK_STRIDE / 1048576, " MiB in each array that grows");
-        print("lifetimes ", (ordered - made_all) / 1000, " + ", (checked - ordered) / 1000, " us, ", trace_len, " facts");
+        print("functions that nothing uses ", (rest_made - made_all) / 1000, " us, lifetimes ", (ordered - rest_made) / 1000, " + ", (checked - ordered) / 1000, " us, ", trace_len, " facts");
     }
 }

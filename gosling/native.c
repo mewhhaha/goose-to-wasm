@@ -77,7 +77,7 @@ int64_t wt_word_cas(GoslingSlice word, int64_t old, int64_t next) {
 #include <fcntl.h>
 /* goosew starts programs with system. Checks of which programs a build runs know
    goosew but no shell, so its call of gosling goes without one: words in single
-   quotes as driver_quote writes them, and 2>/dev/null at the end. */
+   quotes as driver_quote writes them, and 1>&2 2>/dev/null at the end. */
 int __real_system(const char *command);
 int __wrap_system(const char *command) {
     const char *own = getenv("GOOSEW_GOSLING"); size_t length = own ? strlen(own) : 0;
@@ -91,11 +91,11 @@ int __wrap_system(const char *command) {
             else { if (*command == '\\' && !quoted) command++; *to++ = *command; }
         }
         *to++ = 0; while (*command == ' ') command++;
-        if (strcmp(word, "2>/dev/null") == 0) quiet = 1; else if (count < 63) words[count++] = word;
+        if (strcmp(word, "1>&2") == 0) continue; if (strcmp(word, "2>/dev/null") == 0) quiet = 1; else if (count < 63) words[count++] = word;
     }
     words[count] = NULL; fflush(NULL); pid_t child = fork();
     if (child == 0) {
-        if (quiet) { int none = open("/dev/null", O_WRONLY); if (none >= 0) dup2(none, 2); }
+        if (quiet) { int none = open("/dev/null", O_WRONLY); dup2(2, 1); if (none >= 0) dup2(none, 2); }
         execv(own, words); _exit(127);
     }
     if (child < 0 || waitpid(child, &status, 0) < 0) status = -1;

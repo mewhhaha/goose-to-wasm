@@ -74,6 +74,11 @@ fn mismatch(node: i64, from: i32, to: i32) {
     var s: u8[>..] = []; s.append("expected "); type_text(to, s); s.append(", got "); type_text(from, s); node_error(node, s);
 }
 
+// Warnings are only for the program's own text, and not where types are open.
+fn warn(kind: u8, at: i32, a: i32 = 0, b: i32 = 0) {
+    if dead || needed >= 0 || all.warned.len == all.warned.cap { return; } let f: const Fn& = fns[frames[frame].f]; if (f.flags & (FN_GENERIC | FN_LIBRARY)) != 0 || f.closure >= 0 || source_library(at) { return; }
+    lock(); all.warned.push(Warned { at, kind, a, b }); unlock();
+}
 // What is outside can want numbers at places that fit their size.
 fn frame_room(size: i64) -> i64 { let at = if size >= 8 { frame_top + 7 & ~7 } else { frame_top + 3 & ~3 }; frame_top = at + size; if frame_top > frame_max { frame_max = frame_top; } return at; }
 // Places that a statement or block makes are free again behind it, except those
@@ -584,7 +589,7 @@ struct Entered { mark: i64, here: i32, frame: i32 }
 // but has a frame like one, so that it can have blocks.
 fn enter_text(space: i32) -> Entered {
     let was = Entered { mark: vars.len, here: here, frame: frame }; frames.push(Frame { f: 0, space: space, here: here, parent: max(frame, 0), expanded: true, out: -1, defers: defers.len });
-    if frames.len > 1000 { error_at(sources[0].start, 1, "a default needs itself"); stop_here(); } here = space; frame = (frames.len - 1) as i32; return was;
+    if frames.len > 1000 { error_at(sources[0].start, "a default needs itself"); stop_here(); } here = space; frame = (frames.len - 1) as i32; return was;
 }
 fn enter_type(t: i32) -> Entered {
     let g = types[t].def; let was = enter_text(globals[g].space);
