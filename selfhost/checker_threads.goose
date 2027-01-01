@@ -514,7 +514,7 @@ fn check_stage_bodies(ctx: const CheckBodyCtx&, out: CheckBodyOut[:], worker_id:
         literal_uses: base.literal_uses, has_format_hooks: base.has_format_hooks, declarations_count: base.declarations_count,
     };
     c.scope_serial = base.scope_serial + (worker_id + 1) * (1 << 40); c.flow_clock = base.flow_clock; c.next_stamp = base.next_stamp;
-    c.variables.append(base.variables); c.name_table.append(base.name_table);
+    c.variables.append(base.variables); c.linear_variables.append(base.linear_variables); c.name_table.append(base.name_table);
     c.members.resize(8192, CheckMember {}); c.effect_table.resize(CHECK_INITIAL_BUCKETS, 0);
     c.active_names.resize(base.active_names.len, CheckActiveName {});
     gp_pool_lock(0);

@@ -301,7 +301,7 @@ let MV_PLACE: u16 = 256;
 // a value of type `field` that its storage holds a reference to, or in component
 // comp_sym of that value; 3: global
 // comp_sym, or component `field` of it; 4: an array owned anywhere in that
-// storage; 5: anything that can be reached from it. live: the parameters
+// storage, or in component comp_sym of it; 5: anything that can be reached from it. live: the parameters
 // that a value live at the shrink is derived from, which a caller must show to
 // be other storage; the top bit stands for the globals.
 struct LifeModShrink {
@@ -11547,6 +11547,7 @@ recursive fn life_call_mod_shrink(p: const Program&, l: Lifetimes&, node: i64, n
             } else if sh.mode == 5 {
                 places = life_deep(p, l, life_member_interior(l, places));
             } else if sh.mode == 4 {
+                if sh.comp_sym >= 0 { places = life_component(l, places, sh.comp_sym); }
                 places = life_member_interior(l, places);
             }
         }
@@ -19341,16 +19342,19 @@ recursive fn life_mod_record_shrink(ctx: const LifeBatchCtx&, w: LifeModWorker&,
         if sh_mode == 0 {
             if target_val.proj_kind == MOD_PROJ_NONE { out_mode = 0; out_comp = -1; }
             else if target_val.proj_kind == MOD_PROJ_COMP && target_val.proj_comp >= 0 { out_mode = 1; out_comp = target_val.proj_comp; }
-            else if target_val.proj_kind == MOD_PROJ_MEMBER || target_val.proj_kind == MOD_PROJ_COMP_MEM { out_mode = 4; out_comp = -1; }
+            else if target_val.proj_kind == MOD_PROJ_MEMBER { out_mode = 4; out_comp = -1; }
+            else if target_val.proj_kind == MOD_PROJ_COMP_MEM { out_mode = 4; out_comp = target_val.proj_comp; }
             else { return false; }
         } else if sh_mode == 1 {
             if target_val.proj_kind == MOD_PROJ_NONE && sh_comp >= 0 { out_mode = 1; out_comp = sh_comp; }
-            else if target_val.proj_kind == MOD_PROJ_COMP || target_val.proj_kind == MOD_PROJ_MEMBER || target_val.proj_kind == MOD_PROJ_COMP_MEM { out_mode = 4; out_comp = -1; }
+            else if target_val.proj_kind == MOD_PROJ_MEMBER { out_mode = 4; out_comp = -1; }
+            else if target_val.proj_kind == MOD_PROJ_COMP || target_val.proj_kind == MOD_PROJ_COMP_MEM { out_mode = 4; out_comp = target_val.proj_comp; }
             else { return false; }
         } else if sh_mode == 4 {
-            if target_val.proj_kind == MOD_PROJ_NONE || target_val.proj_kind == MOD_PROJ_COMP || target_val.proj_kind == MOD_PROJ_MEMBER || target_val.proj_kind == MOD_PROJ_COMP_MEM {
-                out_mode = 4; out_comp = -1;
-            } else { return false; }
+            if target_val.proj_kind == MOD_PROJ_NONE { out_mode = 4; out_comp = sh_comp; }
+            else if target_val.proj_kind == MOD_PROJ_MEMBER { out_mode = 4; out_comp = -1; }
+            else if target_val.proj_kind == MOD_PROJ_COMP || target_val.proj_kind == MOD_PROJ_COMP_MEM { out_mode = 4; out_comp = target_val.proj_comp; }
+            else { return false; }
         } else {
             if target_val.proj_kind == MOD_PROJ_NONE || target_val.proj_kind == MOD_PROJ_COMP || target_val.proj_kind == MOD_PROJ_MEMBER || target_val.proj_kind == MOD_PROJ_COMP_MEM {
                 out_mode = sh_mode; out_field = sh_field; if sh_mode == 2 { out_comp = sh_comp; }
@@ -27411,6 +27415,24 @@ fn life_par_build_wave_buckets(l: const Lifetimes&, wi: i64, max_buckets: i64,
     return actual_buckets;
 }
 
+// Leaves the callers of what an earlier wave could not validate to the serial
+// check: a worker would go through all of it again to reach the same end.
+fn life_par_leave_failed(l: const Lifetimes&, wi: i64, e_first: const i32[>..]&, e_cnt: const i32[>..]&, e_to: const i32[>..]&,
+                         scc_id: const i32[>..]&, scc_head: const i32[>..]&, scc_next: const i32[>..]&,
+                         scc_h: const i32[>..]&, h_wave: const i32[>..]&, scc_serial: u8[>..]&) {
+    // SCCs are numbered with callees first.
+    for sc in 0..scc_head.len {
+        let done = h_wave[scc_h[sc] as i64] >= 0 && h_wave[scc_h[sc] as i64] < wi;
+        var ci = scc_head[sc] as i64;
+        while ci >= 0 && scc_serial[sc] == 0 {
+            if done && !l.frames[l.class_list[ci]].validated { scc_serial[sc] = 1; break; }
+            let ef = e_first[ci] as i64;
+            for ei in ef..ef + (e_cnt[ci]) { if scc_serial[scc_id[e_to[ei] as i64] as i64] != 0 { scc_serial[sc] = 1; break; } }
+            ci = scc_next[ci];
+        }
+    }
+}
+
 fn life_par_validate(p: const Program&, l: Lifetimes&) -> i64 {
     let n_cls = l.class_list.len;
     let n_frames = l.frames.len;
@@ -27434,7 +27456,7 @@ fn life_par_validate(p: const Program&, l: Lifetimes&) -> i64 {
     let t_cap = f_cap * 2 + 256;
     let e_cap = (l.effects.len * 3) / (max_buckets * 2) + 4096;
     let a_cap: i64 = 8192;
-    let g_cap: i64 = 8192;
+    let g_cap = e_cap + 4096;
     let s_cap = e_cap + 6144;
     let al_cap = s_cap * 2 + 12288;
     let tp_cap: i64 = 2048;
@@ -27464,6 +27486,7 @@ fn life_par_validate(p: const Program&, l: Lifetimes&) -> i64 {
     var bt_first: i32[>..] = []; var bt_count: i32[>..] = []; var task_fids: i32[>..] = [];
     var total_merged: i64 = 0;
     for wi in 0..wave_cnt {
+        if wi > 0 { life_par_leave_failed(l, wi, e_first, e_cnt, e_to, scc_id, scc_head, scc_next, scc_h, h_wave, scc_serial); }
         let actual_buckets = life_par_build_wave_buckets(l, wi, max_buckets, e_first, e_cnt, e_to, scc_id, scc_head, scc_next, scc_h, own_w, h_wave, scc_serial, bt_first, bt_count, task_fids);
         if actual_buckets < 2 { continue; }
         for nb in 0..actual_buckets {

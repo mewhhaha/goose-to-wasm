@@ -48,6 +48,19 @@ class FrontendScaling(unittest.TestCase):
         for size in (64, 256, 1024):
             self.build(program("".join(f"{i} => {i}, " for i in range(size))))
 
+    def test_linear_values_beside_many_variables(self):
+        # Each branch once went through every variable of the program as soon as
+        # one linear value existed, or its type with several jobs.
+        body = "".join(f" var v{i} = n + {i}; if v{i} > n {{ t += v{i}; }}" for i in range(20))
+        functions = "\n".join(f"fn leaf{i}(n: i64) -> i64 {{ var t = 0;{body} return t; }}" for i in range(7000))
+        groups = "\n".join(f"fn g{g}() -> i64 {{ var t = 0; " + " ".join(f"t += leaf{i}({i});" for i in range(g, 7000, 40)) + " return t; }"
+                           for g in range(40))
+        (self.work / "lib").symlink_to(ROOT / "stdlib")
+        self.build(f"""import slice_pool;
+{functions}
+{groups}
+fn main() {{ var pool = slice_pool<i64> {{}}; let c = pool.take_slice(3); pool.release(c); print({" + ".join(f"g{g}()" for g in range(40))}); }}""", jobs=4)
+
     def test_variant_patterns_name_no_captured_binding(self):
         # A variant pattern once carried its declaration's node index where a
         # name has its symbol. Here those indexes cover captured bindings, which
