@@ -11,7 +11,7 @@ extern fn wt_word_cas(word: i32[:], old: i64, next: i64) -> i64;
 
 // Only what is used of it takes memory.
 struct Tables {
-    edge: u8[8192],
+    edge: u8[32768],
     locked: i32[2], next_job: i64, busy: i64, types_ready: i32, alias_count: i32, pools_open: i64, leaving_at: i64, queues: bool, bytes_viewed: bool, operations: i64, next_group: i64, cut_sets: i64,
     type_heads: i32[1024], list_heads: i32[256], text_heads: i32[1024],
     types: Type[..250000], fields: Field[..1000000], leaves: Leaf[..1000000], type_lists: i32[..2500000], list_next: i32[..2500000], variants: Variant[..200000], pools: Pool[..10000],
@@ -22,7 +22,7 @@ struct Tables {
     made: Made[..250000], signatures: Signature[..50000], signature_bytes: u8[..1000000], codes: u8[..80000000], holes: Hole[..5000000], heads_code: u8[..20000000],
     traced: Traced[250000], trace: Fact[TRACE_ROOM], trace_args: i32[TRACE_ROOM],
     summaries: Summary[250000], sum_nodes: Node2[..2000000], sum_items: Item[..3000000], all_cuts: u64[..2500000],
-    far_edge: u8[8192],
+    far_edge: u8[32768],
 }
 let TRACE_ROOM: i64 = 8000000;
 let TABLES_SIZE: i64 = 1000000000;     // more than it has, and less than the room of an array

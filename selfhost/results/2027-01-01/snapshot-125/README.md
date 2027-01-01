@@ -8,7 +8,7 @@ This release targets Goose `v2026.6`. It compiles some very large programs nearl
 - **`a[f(x)]` where `f` shortens `a`** ([PR 132](https://github.com/mewhhaha/goose-to-wasm/pull/132)) is an error. It could read or write past the array's end.
 - **A carriage return at the end of the input** stays in the last line that `read_line` returns ([PR 127](https://github.com/mewhhaha/goose-to-wasm/pull/127)).
 - **`--wasm-word-reserve`** gives the first word array of `--wasm-word-views` more room ([PR 123](https://github.com/mewhhaha/goose-to-wasm/pull/123)). Regions no longer overlap when the reserve is no power of two ([PR 128](https://github.com/mewhhaha/goose-to-wasm/pull/128)).
-- [PR 124](https://github.com/mewhhaha/goose-to-wasm/pull/124), [125](https://github.com/mewhhaha/goose-to-wasm/pull/125), [126](https://github.com/mewhhaha/goose-to-wasm/pull/126) and [129](https://github.com/mewhhaha/goose-to-wasm/pull/129) change builds and tests only. [PR 130](https://github.com/mewhhaha/goose-to-wasm/pull/130) adds an [experiment](../../../../experiments/gosling/README.md) that the release doesn't use.
+- [PR 124](https://github.com/mewhhaha/goose-to-wasm/pull/124), [125](https://github.com/mewhhaha/goose-to-wasm/pull/125), [126](https://github.com/mewhhaha/goose-to-wasm/pull/126) and [129](https://github.com/mewhhaha/goose-to-wasm/pull/129) change builds and tests only. [PR 130](https://github.com/mewhhaha/goose-to-wasm/pull/130) adds an [experiment](../../../../gosling/README.md) that the release doesn't use.
 
 ## Bootstrap
 

@@ -42,6 +42,30 @@ fn signature_of_instance(x: i32) -> i64 {
     return signature_of(list, params);
 }
 
+// What the host sees of its function: with 32 bits, a slice is one number with the
+// address in its lower half.
+fn import_signature(x: i32) -> i64 {
+    if !small { return signature_of_instance(x); } var list: u8[>..] = []; let f: i64 = instances[x].f;
+    for i in 0..fns[f].param_count {
+        let t = type_lists[instances[x].params + 1 + i]; let c = types[t].class;
+        if c == C_SLICE { list.push(W64); } else if c == C_REF || !by_leaves(t) { list.push(W32); } else { for k in 0..leaf_count(t) { list.push(machine(leaf_type(t, k))); } }
+    }
+    let r = instances[x].results; let count: i64 = if r >= 0 { type_lists[r] } else { 0 };
+    for i in 0..count { if !types[type_lists[r + 1 + i]].flat { list.push(W32); } } let params = list.len;
+    for i in 0..count { let t = type_lists[r + 1 + i]; if types[t].class == C_REF { list.push(W32); } else if types[t].flat { for k in 0..leaf_count(t) { list.push(machine(leaf_type(t, k))); } } }
+    return signature_of(list, params);
+}
+fn write_address(id: i32) { write_operand(id); if small { byte(I_WRAP); } }
+fn write_for_host(o: const Op&) {
+    if o.imm < H_BASE + HOST_COUNT { let h = HOST[o.imm - H_BASE]; for k in o.b { if h.params[k] == 'p' { write_address(op_args[o.a + k]); } else { write_operand(op_args[o.a + k]); } } return; }
+    let x: i64 = host_imports[-1 - o.imm].instance; let f: i64 = instances[x].f; var k: i64 = o.a; let end = o.a + o.b;
+    for i in 0..fns[f].param_count {
+        let t = type_lists[instances[x].params + 1 + i]; let c = types[t].class;
+        if c == C_SLICE { write_operand(op_args[k]); write_operand(op_args[k + 1]); byte(0x42); byte(32); byte(0x86); byte(0x84); k += 2; }
+        else if c == C_REF || !by_leaves(t) { write_address(op_args[k]); k++; } else { for j in 0..leaf_count(t) { write_operand(op_args[k]); k++; } }
+    }
+    while k < end { write_address(op_args[k]); k++; }
+}
 // ---- what is used --------------------------------------------------------------------------
 
 struct Use { count: i32 = 0, last: i32 = 0, cut: i32 = 0, before: i32 = -1, local: i32 = -1, home: i32 = -1, release: i32 = -1, stays: bool = false }
@@ -217,8 +241,11 @@ recursive fn write_op(id: i32) {
         }
         write_operand(o.a); if o.b >= 0 { write_operand(o.b); } byte(c); return;
     }
-    if is_load(c) { write_operand(o.a); byte(c); byte(0); write_offset(o.imm); return; }
-    if c == O_CALL { for k in o.a..o.a + o.b { write_operand(op_args[k]); } byte(0x10); code_holes.push(Hole { code.len as i32, o.imm as i32 }); return; }
+    if is_load(c) { write_address(o.a); byte(c); byte(0); write_offset(o.imm); return; }
+    if c == O_CALL {
+        if small && o.imm < 0 { write_for_host(o); } else { for k in o.a..o.a + o.b { write_operand(op_args[k]); } } byte(0x10); code_holes.push(Hole { code.len as i32, o.imm as i32 });
+        if small && o.imm < 0 && o.imm >= H_BASE + HOST_COUNT { let r = instances[host_imports[-1 - o.imm].instance].results; if r >= 0 && type_lists[r] > 0 && types[type_lists[r + 1]].class == C_REF { byte(L_EXTENDU); } } return;
+    }
     if c == O_SELECT { write_operand(o.a); write_operand(o.b); write_operand(o.c); byte(0x1b); return; }
     if c == O_TRUNCATE { write_operand(o.a); byte(0xfc); byte(o.imm as! u8); return; }
     if c == O_GET { get_local(slot_local(o.imm)); return; }
@@ -247,15 +274,15 @@ fn emit_function(x: i32) {
                     if uses[o.a].home != o.imm { write_operand(o.a); set_local(slot_local(o.imm)); }
                 }
                 else if c == O_CALL { write_op(at); take_results(at); }
-                else if c >= O_STORE && c <= 0x3e { write_operand(o.a); write_operand(o.b); byte(c); byte(0); write_offset(o.imm); }
+                else if c >= O_STORE && c <= 0x3e { write_address(o.a); write_operand(o.b); byte(c); byte(0); write_offset(o.imm); }
                 else if c == O_BLOCK || c == O_LOOP { byte(c); byte(0x40); open_ends.push(o.imm as i32); }
                 else if c == O_END { byte(0x0b); open_ends.pop(); last_set = -1; }
                 else if c == O_BR { var next = i + 1; while next < n && (uses[next].count == 0 || !has_effect(ops[next].code)) { next++; } if !(next < n && ops[next].code == O_END && ops[next].kind == 0 && ops[next].imm == o.imm) { byte(0x0c); unsigned(code, depth_of(o.imm)); } }
                 else if c == O_BR_IF { write_operand(o.a); byte(0x0d); unsigned(code, depth_of(o.imm)); }
                 else if c == O_RETURN { for k in o.a..o.a + o.b { write_operand(op_args[k]); } give_back(); if checks || i != n - 1 { byte(0x0f); } }
                 else if c == O_CHECK { byte(0x41); signed(code, o.imm); write_condition_negated(o.a); byte(0x0d); unsigned(code, open_ends.len - 1); byte(0x1a); }
-                else if c == O_COPY { write_operand(o.a); write_operand(o.b); write_operand(o.c); byte(0xfc); byte(10); byte(0); byte(0); }
-                else if c == O_FILL { write_operand(o.a); write_operand(o.b); write_operand(o.c); byte(0xfc); byte(11); byte(0); }
+                else if c == O_COPY { write_address(o.a); write_address(o.b); write_address(o.c); byte(0xfc); byte(10); byte(0); byte(0); }
+                else if c == O_FILL { write_address(o.a); write_operand(o.b); write_address(o.c); byte(0xfc); byte(11); byte(0); }
                 else if c == O_STOP { byte(0x41); signed(code, o.imm); byte(0x10); code_holes.push(Hole { code.len as i32, STOP_CALL }); byte(0x00); }
                 else if c == O_UNREACHABLE { byte(0x00); }
             } else if c < O_PARAM || c == O_TRUNCATE {

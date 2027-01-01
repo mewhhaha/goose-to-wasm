@@ -18,6 +18,9 @@ var fitted: bool = false;
 // Start with a part of the memory, and let functions with growable arrays ask
 // for more. A browser gives all its pages together only so much.
 var growing: bool = false;
+// For a memory with addresses of 32 bits. All but the accesses themselves and what
+// the host gets still counts with 64.
+var small: bool = false;
 fn limit_memory(pages: i64) {
     let size = pages << 16; max_pages = pages; FRAMES_START = min(FRAMES_START, size / 8); STACKS_START = min(STACKS_START, size / 4); fitted = true;
 }

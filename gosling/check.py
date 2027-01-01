@@ -2,15 +2,14 @@
 """Compiles the examples and the conformance programs with gosling and compares
 what they print with what the test cases expect.
 
-    python3 experiments/gosling/check.py GOSLING [part of a file name]
+    python3 gosling/check.py build/bin/goosew [part of a file name]
 
-GOSLING is the program that `wtime-aot` made of it. `wtime-aot` has to be on
-PATH. Programs from the upstream archive are read from UPSTREAM (default:
+goosew holds gosling. `wtime-aot` has to be on PATH. Programs from the upstream archive are read from UPSTREAM (default:
 unpacked into a temporary directory)."""
 import collections, concurrent.futures, json, os, pathlib, subprocess, sys, tarfile, tempfile
 
-root = pathlib.Path(__file__).resolve().parents[2]
-gosling, only = os.path.abspath(sys.argv[1]), sys.argv[2] if len(sys.argv) > 2 else ""
+root = pathlib.Path(__file__).resolve().parents[1]
+goosew, only = os.path.abspath(sys.argv[1]), sys.argv[2] if len(sys.argv) > 2 else ""
 
 
 def outcome(case, work, upstream):
@@ -19,7 +18,7 @@ def outcome(case, work, upstream):
     out = pathlib.Path(tempfile.mkdtemp(dir=work)) / "program"
     module = out.with_suffix(".wasm")
     try:
-        made = subprocess.run([gosling, "--allow-files", "/", "--", source, "--stdlib", root / "stdlib", "-o", module],
+        made = subprocess.run([goosew, "--gosling", source, "--stdlib", root / "stdlib", "-o", module, *(["--debug"] if case.get("debug") else [])],
                               capture_output=True, text=True, timeout=20)
         if made.returncode or made.stderr:
             return "refused" if ": error" in made.stderr or "import" in made.stderr else "compiler stopped", made.stderr
@@ -36,8 +35,8 @@ def outcome(case, work, upstream):
 
 cases = {}
 for case in json.loads((root / "tests/conformance/cases.json").read_text())["cases"]:
-    # Checks for overflow (debug) and C parts are outside of what this tries.
-    if case["phase"] == "run" and "stdout" in case.get("expect", {}) and not case.get("debug") and not case.get("native_sources") and only in case["source"]:
+    # C parts are outside of what this tries.
+    if case["phase"] == "run" and "stdout" in case.get("expect", {}) and not case.get("native_sources") and only in case["source"]:
         cases.setdefault((case["source"], case.get("stdin", "")), case)
 with tempfile.TemporaryDirectory() as work:
     upstream = pathlib.Path(os.environ.get("UPSTREAM", work + "/upstream"))

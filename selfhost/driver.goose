@@ -34,6 +34,7 @@ struct DriverOptions {
     error_format: i64 = 0, color: i64 = 0,
     watch: bool = false, help: bool = false, version: bool = false, bad: bool = false,
     daemon: bool = false, no_daemon: bool = false, daemon_status: bool = false, daemon_stop: bool = false,
+    compiler: i64 = 0, maximum_set: bool = false,
     daemon_serve_arg: i64 = -1, daemon_sock_arg: i64 = -1, daemon_sock_eq: bool = false,
 }
 fn driver_json(out: u8[>..]&, text: const u8[:]) {
@@ -179,6 +180,18 @@ fn driver_set_target(o: DriverOptions&, v: const u8[:]) {
     else if same_bytes(v, "aot-aarch64") || same_bytes(v, "wtime-aot-aarch64") { o.target = 3; }
     else { driver_error("target must be wasm-direct, native, c, aot-x64 or aot-aarch64"); o.bad = true; }
 }
+// Which compiler makes the Wasm.
+let COMPILER_CLASSIC: i64 = 1;      // this one
+let COMPILER_GOSLING: i64 = 2;      // gosling, and this one for what gosling can't compile
+let COMPILER_GOSLING_ONLY: i64 = 3; // gosling, with its own errors
+// Setting this to COMPILER_GOSLING is the switch to gosling.
+let COMPILER_DEFAULT: i64 = COMPILER_CLASSIC;
+fn driver_set_compiler(o: DriverOptions&, v: const u8[:], origin: const u8[:]) {
+    if same_bytes(v, "classic") { o.compiler = COMPILER_CLASSIC; }
+    else if same_bytes(v, "gosling") { o.compiler = COMPILER_GOSLING; }
+    else if same_bytes(v, "gosling-only") { o.compiler = COMPILER_GOSLING_ONLY; }
+    else { write_stderr("goosew: "); write_stderr(origin); write_stderr(" must be classic, gosling or gosling-only\n"); o.bad = true; }
+}
 fn driver_set_runner(o: DriverOptions&, v: const u8[:]) {
     if same_bytes(v, "auto") { o.runner = 0; }
     else if same_bytes(v, "wasmtime") { o.runner = 1; }
@@ -238,6 +251,7 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
                 else if same_bytes(opt, "--jobs") || same_bytes(opt, "-j") { driver_set_jobs(o, a[eq + 1..]); continue; }
                 else if same_bytes(opt, "--target") { driver_set_target(o, a[eq + 1..]); continue; }
                 else if same_bytes(opt, "--runner") { driver_set_runner(o, a[eq + 1..]); continue; }
+                else if same_bytes(opt, "--compiler") { driver_set_compiler(o, a[eq + 1..], "--compiler"); continue; }
                 else if same_bytes(opt, "--wasm-word-reserve") { driver_word_reserve(o, a[eq + 1..]); continue; }
                 else if same_bytes(opt, "--wasm-stack-reserve") {
                     let size, ok = driver_size(a[eq + 1..]);
@@ -261,13 +275,13 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
                     continue;
                 }
             } else {
-                let val_opts: const u8[:][26] = [
+                let val_opts: const u8[:][27] = [
                     "-o", "--stdlib", "--wasm-stats", "--wasm-region-profile", "--wasm-deps", "--cc",
                     "--emit-runtime", "--header", "--cache-dir", "--error-format", "--color", "--jobs",
                     "-j", "--target", "--runner", "--stack-reserve", "--expansion-node-limit",
                     "--wasm-initial-pages", "--wasm-max-pages", "--c-split-dir", "--c-units",
                     "--daemon-serve", "--daemon-sock", "--wasm-stack-reserve", "--wasm-multi-memory-count",
-                    "--wasm-word-reserve",
+                    "--wasm-word-reserve", "--compiler",
                 ];
                 for vi in 0..val_opts.len { if same_bytes(a, val_opts[vi]) { kind = vi; break; } }
             }
@@ -303,6 +317,7 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
                 else { o.wasm_multi_memory_count = number; o.wasm_mm_count_set = true; }
             }
             else if kind == 25 { driver_word_reserve(o, v); }
+            else if kind == 26 { driver_set_compiler(o, v, "--compiler"); }
             else if kind == 20 {
                 let number, ok = driver_number(v);
                 if !ok || number < 1 || number > 64 { driver_error("--c-units must be between 1 and 64"); o.bad = true; }
@@ -318,10 +333,14 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
                     driver_error(if kind == 16 { "invalid expansion node limit" } else { "invalid page count" }); o.bad = true;
                 } else if kind == 16 { o.expansion_limit = number; }
                 else if kind == 17 { o.initial_pages = number; }
-                else { o.maximum_pages = number; }
+                else { o.maximum_pages = number; o.maximum_set = true; }
             }
         } else if o.source_arg < 0 { o.source_arg = at - 1; }
         else { driver_error("only one root source is accepted"); o.bad = true; }
+    }
+    if o.compiler == 0 {
+        var chosen: u8[>..] = [];
+        if env("GOOSEW_COMPILER", chosen) && chosen.len > 0 { driver_set_compiler(o, chosen, "GOOSEW_COMPILER"); } else { o.compiler = COMPILER_DEFAULT; }
     }
     // A check never produces a runnable artifact, including on daemon and watch hits.
     if o.check { o.run = false; }
@@ -1388,9 +1407,74 @@ fn driver_run_aot(o: const DriverOptions&, output_path: const u8[:], win: bool) 
     }
     return driver_exec(command, win);
 }
+fn driver_output(out: u8[>..]&, arguments: u8[:][:], o: const DriverOptions&) {
+    if o.output_arg >= 0 { out.append(arguments[o.output_arg]); }
+    if out.len == 0 { out.append(if o.target == 0 { "out.wasm" } else { "out" }); }
+}
+fn driver_cache_dir(out: u8[>..]&, arguments: u8[:][:], o: const DriverOptions&) {
+    if o.cache_dir_arg < 0 { return; } let given = arguments[o.cache_dir_arg];
+    out.append(if o.cache_dir_eq { given[12..] } else { given });
+}
+fn driver_run_output(arguments: u8[:][:], o: const DriverOptions&, output: const u8[:], win: bool) -> i64 {
+    if o.target == 2 || o.target == 3 { return driver_run_aot(o, output, win); }
+    var cache: u8[>..] = []; driver_cache_dir(cache, arguments, o);
+    return driver_run_wasm(o, output, cache, win);
+}
+// What gosling does: whole programs to Wasm with one memory. Checks alone stay
+// here, because only this compiler has warnings.
+fn driver_gosling_fits(arguments: u8[:][:], o: const DriverOptions&) -> bool {
+    if o.compiler < COMPILER_GOSLING || o.target == 1 || o.source_arg < 0 || o.watch || o.check && o.compiler != COMPILER_GOSLING_ONLY || o.parse || o.tokens || o.dump || o.dump_ir { return false; }
+    if o.wasm_debug_map || o.unchecked_indices || o.region_stats || o.profile_arg >= 0 || o.worker_arrays || o.wasm_portable_opt || o.wasm_mm_count_set || o.wasm_custom_page_sizes { return false; }
+    if o.header_arg >= 0 || o.emit_runtime_arg >= 0 || o.c_split_dir_arg >= 0 || o.shared { return false; }
+    // Left to the check for outputs that would replace a source.
+    for at in [o.output_arg, o.stats_arg, o.dependencies_arg] { if at >= 0 && ends_with(arguments[at], ".goose") { return false; } }
+    return true;
+}
+// Compiles with gosling in a process of its own. gosling is linked into this
+// program, which is gosling when its first argument is --gosling: see
+// gosling/native.c. Returns -1 if this compiler has to do it.
+fn driver_gosling(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
+    let win = driver_is_windows(); let only = o.compiler == COMPILER_GOSLING_ONLY;
+    var tool: u8[>..] = [];
+    if !(env("GOOSEW_GOSLING", tool) && tool.len > 0) {
+        if only { driver_error("this goosew was built without gosling"); return 1; }
+        return -1;
+    }
+    var output: u8[>..] = []; driver_output(output, arguments, o); let is_aot = o.target == 2 || o.target == 3;
+    var module: u8[>..] = []; module.append(output); if is_aot { module.append(".goose.wasm"); }
+    var library: u8[>..] = [];
+    if o.stdlib_arg >= 0 { library.append(arguments[o.stdlib_arg]); } else if !env("GOOSE_STDLIB", library) { resource_dir(library); library.append("stdlib"); }
+    var c: u8[>..] = []; driver_quote(c, tool, win); c.append(" --gosling "); driver_quote(c, arguments[o.source_arg], win);
+    c.append(" --stdlib "); driver_quote(c, library, win); c.append(" -o "); driver_quote(c, module, win);
+    c.append(" --jobs "); c.format(if o.jobs > 0 { o.jobs } else { min(gp_effective_jobs(0), 8) });
+    if o.library { c.append(" --library"); }
+    if o.check { c.append(" --check"); }
+    if o.debug { c.append(" --debug"); }
+    if o.wasm_names { c.append(" --names"); }
+    // A limit of at most 4 GiB says little about sparse stacks, which go beyond it.
+    // gosling divides the memory among the arrays, so it takes 16 GiB where 4 are allowed.
+    if !o.memory64 { c.append(" --memory32"); }
+    if o.maximum_set && (o.maximum_pages > 65536 || !o.wasm_sparse_stacks && (o.maximum_pages < 65536 || !o.memory64)) { c.append(" --max-pages "); c.format(o.maximum_pages); }
+    else if o.wasm_sparse_stacks && o.wasm_stack_reserve != 67108864 { c.append(" --stack-reserve "); c.format(o.wasm_stack_reserve); }
+    // The most that V8 takes.
+    else if o.target == 0 && o.memory64 && !o.bundled_host { c.append(" --max-pages 262144"); }
+    if o.target == 0 && o.memory64 && !o.bundled_host { c.append(" --grow"); }
+    if o.stats_arg >= 0 { c.append(" --wasm-stats "); driver_quote(c, arguments[o.stats_arg], win); }
+    if o.dependencies_arg >= 0 { c.append(" --wasm-deps "); driver_quote(c, arguments[o.dependencies_arg], win); }
+    if !only { c.append(if win { " 2>NUL" } else { " 2>/dev/null" }); }
+    let code = driver_exec(c, win);
+    if code != 0 { if only { return code; } return -1; }
+    if o.check { return 0; }
+    if is_aot {
+        var cache: u8[>..] = []; driver_cache_dir(cache, arguments, o);
+        let built = driver_aot_build(o, "", module, output, cache, win); if built != 0 { return built; }
+    }
+    if !o.run { return 0; }
+    return driver_run_output(arguments, o, output, win);
+}
 let GOOSE_TO_WASM_VERSION = "v2026.6-37";
 fn driver_help() {
-    write_stdout("goose-to-wasm "); write_stdout(GOOSE_TO_WASM_VERSION); write_stdout(" — fast Goose compiler (direct WebAssembly, wtime-aot & native C)\nUsage: goosew source.goose [--target wasm-direct|aot-x64|aot-aarch64|native|c] -o output [-O0|-O1|-O2]\n       goosew fmt|lsp [arguments...]  Use the upstream formatter or language server.\n       goosew guide [topic|--cheatsheet|--list]\n  --check --parse --tokens --dump --debug --stdlib DIR --wasm-stats FILE --wasm-deps FILE\n  --watch                   Rebuild after a source, import or embedded file changes.\n  --daemon, --no-daemon     Use/auto-start or bypass the local resident daemon (GOOSEW_DAEMON=1|0).\n  --daemon-status           Print status of the local resident daemon.\n  --daemon-stop             Stop the local resident daemon.\n  --cache-dir DIR           Content-addressed incremental build cache directory.\n  --jobs N|auto, -j N       Worker thread count for parallel compilation (default auto).\n  --error-format text|json  Diagnostic output format (default text).\n  --color auto|always|never Colorize text diagnostics (default auto; respects NO_COLOR).\n  --emit-runtime FILE  Write the standalone native C runtime unit and exit.\n  --c-split-dir DIR    Emit content-addressed split C units into DIR (with --c-units N).\n  --header FILE        Emit a C host header (goose_init, goose_exit, exports) and separate-runtime C.\n  --shared             Build or emit a C shared library with exported symbols.\n  --standalone         Embed the native C runtime even when emitting with --header.\n  --wasm-memory64      Target WebAssembly memory64.\n  --portable, --wasm-portable, --wasm-multi-memory\n                       Keep pooled data stacks in separate memories. The default is one\n                       memory. It also needs separate ones, which are slower, when\n                       --wasm-max-pages leaves too little room for every stack.\n  --wasm-multi-memory-count N  Cap pooled data-stack banks (1..4096, default 96).\n  --wasm-custom-page-sizes     Use 1-byte pages (pagesize 1) for data-stack banks (Wasmtime 50).\n  --wasm-sparse-stacks Give each Wasm64 data stack its own sparse stride, static region metadata, and OS trim_memory() (implies --wasm-memory64; default for aot-x64/aot-aarch64 --wasm-memory64).\n  --wasm-stack-reserve SIZE  Virtual stride per sparse Wasm64 data stack (default 64M; requires --wasm-sparse-stacks).\n  --wasm-word-reserve SIZE   Larger stride for the first array with --wasm-word-views.\n  --wasm-fixed-regions Use legacy fixed-partition single linear memory.\n  --wasm-outline       Share Wasm helpers for region setup and memory growth.\n  --wasm-bundled-host  Target the bundled host implementations for recognized imports.\n  --wasm-word-views         A global array named X_in_Y, where Y is a global u32[>..] array, holds no data:\n                            X_in_Y[i] is the value that starts at word i of Y. Needs sparse stacks of at\n                            least 256M (128M with --wasm-word-reserve) and -O2.\n  --wasm-debug-map          Emit wtime debugger probes and a source map (-O0 wasm-direct).\n  --wasm-names              Name functions in a Wasm name section, for profilers.\n  --unsafe-no-index-checks     Wasm: drop array and slice index checks. A bad index reads or overwrites other data.\n  --reachable-program  Check only functions a root reaches, and the signatures of the rest.\n  --expansion-node-limit N  Total const for expansion size (default 100000).\n  --stack-reserve SIZE  Address space reserved per data stack in a native program, from 64K to 256T\n                        with a K, M, G or T suffix (default 2G).\n  --runner MODE        Wasm runner for --run: auto, wasmtime, winch, wtime-aot, wtime-aot-fast, wtime, node.\n  --run                Build & run native C, run wtime-aot executable, or execute Wasm with --runner.\n  guide [topic]        Print Goose language & goosew CLI cheatsheet (--cheatsheet, --list).\n  --version            Print compiler version.\n");
+    write_stdout("goose-to-wasm "); write_stdout(GOOSE_TO_WASM_VERSION); write_stdout(" — fast Goose compiler (direct WebAssembly, wtime-aot & native C)\nUsage: goosew source.goose [--target wasm-direct|aot-x64|aot-aarch64|native|c] -o output [-O0|-O1|-O2]\n       goosew fmt|lsp [arguments...]  Use the upstream formatter or language server.\n       goosew guide [topic|--cheatsheet|--list]\n  --check --parse --tokens --dump --debug --stdlib DIR --wasm-stats FILE --wasm-deps FILE\n  --watch                   Rebuild after a source, import or embedded file changes.\n  --daemon, --no-daemon     Use/auto-start or bypass the local resident daemon (GOOSEW_DAEMON=1|0).\n  --daemon-status           Print status of the local resident daemon.\n  --daemon-stop             Stop the local resident daemon.\n  --cache-dir DIR           Content-addressed incremental build cache directory.\n  --jobs N|auto, -j N       Worker thread count for parallel compilation (default auto).\n  --error-format text|json  Diagnostic output format (default text).\n  --color auto|always|never Colorize text diagnostics (default auto; respects NO_COLOR).\n  --emit-runtime FILE  Write the standalone native C runtime unit and exit.\n  --c-split-dir DIR    Emit content-addressed split C units into DIR (with --c-units N).\n  --header FILE        Emit a C host header (goose_init, goose_exit, exports) and separate-runtime C.\n  --shared             Build or emit a C shared library with exported symbols.\n  --standalone         Embed the native C runtime even when emitting with --header.\n  --wasm-memory64      Target WebAssembly memory64.\n  --portable, --wasm-portable, --wasm-multi-memory\n                       Keep pooled data stacks in separate memories. The default is one\n                       memory. It also needs separate ones, which are slower, when\n                       --wasm-max-pages leaves too little room for every stack.\n  --wasm-multi-memory-count N  Cap pooled data-stack banks (1..4096, default 96).\n  --wasm-custom-page-sizes     Use 1-byte pages (pagesize 1) for data-stack banks (Wasmtime 50).\n  --wasm-sparse-stacks Give each Wasm64 data stack its own sparse stride, static region metadata, and OS trim_memory() (implies --wasm-memory64; default for aot-x64/aot-aarch64 --wasm-memory64).\n  --wasm-stack-reserve SIZE  Virtual stride per sparse Wasm64 data stack (default 64M; requires --wasm-sparse-stacks).\n  --wasm-word-reserve SIZE   Larger stride for the first array with --wasm-word-views.\n  --wasm-fixed-regions Use legacy fixed-partition single linear memory.\n  --wasm-outline       Share Wasm helpers for region setup and memory growth.\n  --wasm-bundled-host  Target the bundled host implementations for recognized imports.\n  --wasm-word-views         A global array named X_in_Y, where Y is a global u32[>..] array, holds no data:\n                            X_in_Y[i] is the value that starts at word i of Y. Needs sparse stacks of at\n                            least 256M (128M with --wasm-word-reserve) and -O2.\n  --wasm-debug-map          Emit wtime debugger probes and a source map (-O0 wasm-direct).\n  --wasm-names              Name functions in a Wasm name section, for profilers.\n  --unsafe-no-index-checks     Wasm: drop array and slice index checks. A bad index reads or overwrites other data.\n  --reachable-program  Check only functions a root reaches, and the signatures of the rest.\n  --expansion-node-limit N  Total const for expansion size (default 100000).\n  --stack-reserve SIZE  Address space reserved per data stack in a native program, from 64K to 256T\n                        with a K, M, G or T suffix (default 2G).\n  --runner MODE        Wasm runner for --run: auto, wasmtime, winch, wtime-aot, wtime-aot-fast, wtime, node.\n  --compiler classic|gosling|gosling-only\n                       What makes the Wasm (default classic; also GOOSEW_COMPILER): this compiler,\n                       or gosling, which is faster, and this one for what gosling can't compile.\n  --run                Build & run native C, run wtime-aot executable, or execute Wasm with --runner.\n  guide [topic]        Print Goose language & goosew CLI cheatsheet (--cheatsheet, --list).\n  --version            Print compiler version.\n");
 }
 fn gp_editor_tool() -> i64 { driver_error("editor tools require the native compiler"); return 2; }
 fn driver_daemon_sock(arguments: u8[:][:], o: const DriverOptions&) -> const u8[:] {
@@ -1503,6 +1587,9 @@ fn driver_main() -> i64 {
         return 0;
     }
     if o.source_arg < 0 { driver_help(); return 2; }
+    if driver_gosling_fits(arguments, o) {
+        let code = driver_gosling(arguments, o); if code >= 0 { return code; }
+    } else if o.compiler == COMPILER_GOSLING_ONLY && o.target != 1 { driver_error("gosling doesn't have one of these options"); return 2; }
     var use_daemon = o.daemon;
     if !use_daemon && !o.no_daemon {
         var dm_env: u8[>..] = [];
@@ -1527,18 +1614,8 @@ fn driver_main() -> i64 {
         let drc = gp_daemon_client(0, driver_daemon_sock(arguments, o), argv_blob[..]);
         if drc >= 0 {
             if drc == 0 && o.run {
-                var out_path: u8[>..] = [];
-                if o.output_arg >= 0 { out_path.append(arguments[o.output_arg]); }
-                else if o.target == 0 { out_path.append("out.wasm"); }
-                else { out_path.append("out"); }
-                var cdir: u8[>..] = [];
-                if o.cache_dir_arg >= 0 {
-                    let raw_cd = arguments[o.cache_dir_arg];
-                    if o.cache_dir_eq { cdir.append(raw_cd[12..]); } else { cdir.append(raw_cd); }
-                }
-                let win = driver_is_windows();
-                if o.target == 2 || o.target == 3 { return driver_run_aot(o, out_path[..], win); }
-                return driver_run_wasm(o, out_path[..], cdir[..], win);
+                var out_path: u8[>..] = []; driver_output(out_path, arguments, o);
+                return driver_run_output(arguments, o, out_path, driver_is_windows());
             }
             return drc;
         }

@@ -69,7 +69,7 @@ fn note_end(label: i32, first: i32) {
 fn note_drop(first: i32, top: i64) {
     // Where nothing goes on, the ways out of the text around it tell.
     if last_local < first || dead { return; } let before = telling; fact(X_DROP, first, top, last_local); telling = before;
-    while last_local >= first && trace[last_local].start as i64 >= top { last_local = trace[last_local].b; }
+    while last_local >= first && trace[last_local].start >= top { last_local = trace[last_local].b; }
 }
 
 var given_from: i32[>..] = [];  // of the arguments of a call, or of results

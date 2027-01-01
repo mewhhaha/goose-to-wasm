@@ -85,6 +85,7 @@ def main():
     parser.add_argument('--seed-dir', type=Path, default=SEED)
     parser.add_argument('--stdlib', type=Path, default=ROOT / 'stdlib')
     parser.add_argument('--native-dir', type=Path, default=ROOT / 'native')
+    parser.add_argument('--gosling-dir', type=Path, help='link the compiler with these sources into the executable, for --compiler gosling')
     parser.add_argument('--output-dir', type=Path, default=ROOT / 'build' / 'selfhost')
     parser.add_argument('--cc', default=os.environ.get('CC', 'clang'))
     parser.add_argument('--optimization', type=int, choices=(0, 1, 2), default=2,
@@ -254,6 +255,30 @@ def main():
             row['cache'] = {'hit': False, 'key': key}
             return True
 
+        objects = []
+        object_checksums = {}
+
+        def build_gosling(compiler):
+            # A second Goose program in the same executable. Its C has no names
+            # in common with the compiler's but main.
+            stage = out / 'gosling'
+            stage.mkdir()
+            inputs = {}
+            for path in sorted(args.gosling_dir.resolve().iterdir()):
+                if path.suffix in ('.goose', '.c'):
+                    shutil.copyfile(path, stage / path.name)
+                    inputs[path.name] = report['input_sha256'][str(path)] = digest(path)
+            shutil.copytree(args.stdlib.resolve(), stage / 'stdlib')
+            command([compiler, 'main.goose', '--stdlib', 'stdlib', '--target', 'c', '--standalone', '-O2', '-o', 'gosling.c'],
+                    'compile-gosling', cwd=stage)
+            command([cc, *base_flags[:2], '-w', '-Dmain=gosling_main', '-c', 'gosling.c', '-o', 'gosling.o'], 'build-gosling', cwd=stage)
+            command([cc, *base_flags[:2], '-DGOSLING_INSIDE', '-c', 'native.c', '-o', 'native.o'], 'build-gosling-native', cwd=stage)
+            objects.extend(stage / name for name in ('gosling.o', 'native.o'))
+            if 'linux' in target_lower:
+                objects.append('-Wl,--wrap=system')
+            object_checksums.update(gosling_c_sha256=digest(stage / 'gosling.c'), gosling_native_sha256=inputs['native.c'])
+            report.update(gosling_sha256=inputs, **object_checksums)
+
         def build(source, executable, name, optimization):
             # LLVM keys internal functions by the translation unit basename.
             # Keep original inputs intact and compile each stage as seed.c.
@@ -268,7 +293,7 @@ def main():
             driver_defines = ['-DGS_NO_HIGH_WATER=1'] if name != 'build-seed' else []
             # Keep the frozen translation unit and its profile unchanged.
             # Only the Linux driver links the region policy.
-            recipe = {'flags': [*base_flags, *driver_defines]}
+            recipe = {'flags': [*base_flags, *driver_defines], **object_checksums}
             link = []
             if re.fullmatch(r'x86_64(-[a-z0-9_]+)?-linux-gnu', target_lower):
                 regions = Path(__file__).with_name('compiler_regions.c').resolve()
@@ -295,7 +320,7 @@ def main():
                     with ThreadPoolExecutor(len(compiles)) as pool:
                         list(pool.map(lambda job: command(*job, cwd=stage), compiles))
                     command([cc, *base_flags[:2], 'runtime.o', *(f'unit{unit}.o' for unit in range(args.jobs)),
-                             *link, *base_flags[2:], '-o', executable], name, cwd=stage)
+                             *link, *objects, *base_flags[2:], '-o', executable], name, cwd=stage)
                     return True
                 reuse(dict(recipe, units=args.jobs), c_hash, executable, row, units)
                 return row
@@ -315,7 +340,7 @@ def main():
                 if link and not (stage / 'regions.o').exists():
                     command([cc, *base_flags[:2], *driver_defines, '-c', regions, '-o', 'regions.o'],
                             'regions-' + name, cwd=stage)
-                argv = [cc, *base_flags[:2], 'seed.c', *link, *base_flags[2:], *driver_defines, '-o', executable, *extra]
+                argv = [cc, *base_flags[:2], 'seed.c', *link, *objects, *base_flags[2:], *driver_defines, '-o', executable, *extra]
                 return command(argv, name + ('-profile' if extra else ''), cwd=stage,
                                allow_failure=bool(extra)).returncode == 0
 
@@ -382,6 +407,8 @@ def main():
                         if member.isfile() and member.name.startswith('stdlib/') and member.name.endswith('.goose'):
                             data = archive.extractfile(member).read()
                             seed_library[member.name.removeprefix('stdlib/')] = hashlib.sha256(data).hexdigest()
+            if args.gosling_dir:
+                build_gosling(seed_executable)
             generated = out / 'compiler.c'
             invocation = ['sources/main.goose', '--stdlib', 'stdlib', '--target', 'native', f'-O{args.optimization}']
             if (args.reuse_toolchain is None and source_hashes == pin['source_sha256'] and
@@ -390,8 +417,11 @@ def main():
                     pin.get('goose_optimization', 0) == args.optimization):
                 shutil.copyfile(c_source, generated)
                 report['seed_matches_sources'] = True
-                shutil.copyfile(seed_executable, executable)
-                executable.chmod(0o755)
+                if objects:
+                    actual_build = build(generated, executable, 'build-goose', args.optimization)
+                else:
+                    shutil.copyfile(seed_executable, executable)
+                    executable.chmod(0o755)
             else:
                 inputs = {**assets, **{'sources/' + name: checksum for name, checksum in source_hashes.items()},
                           **{'stdlib/' + name: checksum for name, checksum in library_hashes.items()}}

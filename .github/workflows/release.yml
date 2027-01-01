@@ -98,6 +98,7 @@ jobs:
           test "$(build/bin/goosew examples/squares.goose -O2 -o /tmp/squares-run.wasm --run)" = "sum=140"
           build/bin/goosew examples/squares.goose --target native -O2 --cc "$CC" -o /tmp/squares.c --run > /tmp/native.out
           test "$(cat /tmp/native.out)" = "sum=140"
+          python -m unittest tests.test_gosling
           build/bin/goosew host/web/demo/demo.goose --stdlib stdlib-web --target wasm-direct -O2 -o /tmp/web-demo.wasm
 
           # Build portable Wasm64 compiler binary
@@ -191,6 +192,7 @@ jobs:
           test "$(node scripts/run_wasm.mjs /tmp/squares.wasm)" = "sum=140"
           test "$(build/bin/goosew examples/squares.goose -O2 -o /tmp/squares-run.wasm --run)" = "sum=140"
           test "$(build/bin/goosew examples/squares.goose --target native -O2 -o /tmp/squares.c --run)" = "sum=140"
+          python3 -m unittest tests.test_gosling
           build/bin/goosew host/web/demo/demo.goose --stdlib stdlib-web --target wasm-direct -O2 -o /tmp/web-demo.wasm
 
           mkdir -p dist
@@ -279,6 +281,7 @@ jobs:
           if ($wasmRunOut -ne "sum=140") { throw "Unexpected default --run output: $wasmRunOut" }
           $nativeRunOut = (.\build\bin\goosew.exe examples\squares.goose --target native -O2 -o "$env:TEMP\squares.c" --run).Trim()
           if ($nativeRunOut -ne "sum=140") { throw "Unexpected native --run output: $nativeRunOut" }
+          python -m unittest tests.test_gosling
           $copyOut = (.\build\bin\goosew.exe tests\fixtures\windows_commit_copy.goose --target native -O2 -o "$env:TEMP\commit-copy.c" --run).Trim()
           if ($copyOut -ne "125 5000000") { throw "Data-stack copy failed (Goose #619) $copyOut" }
           python -c 'import os, pathlib; q = chr(34); p = "caf" + chr(233) + ".txt"; pathlib.Path(os.environ["TEMP"], "utf8_probe.goose").write_text(f"import os;\nfn main() {{ let p = {q}{p}{q}; let ok = write_file(p, {q}hi{q}); var out: u8[>..] = []; let rd = read_file(p, out); let rm = delete_file(p); print(ok, rd, rm, out); }}\n", encoding="utf-8")'

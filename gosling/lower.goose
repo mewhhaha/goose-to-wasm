@@ -154,7 +154,7 @@ fn first_of(v: Val) -> Val { return if v.kind == V_MANY && v.offset > 0 { multi[
 // One that is a distance leads to where it is itself, or into its pool.
 fn leads_to(link: Val) -> i32 {
     if link.from == 0 { return 0; } let t = types[link.type_id]; if t.def < 0 { return fact(X_LOAD, link.from, beyond(link), 1, t.a); }
-    return fact(X_ELEMENT, note_global(type_lists[pools[t.def].path + 1] as i64, pools[t.def].global_type), 0, 0, t.a);
+    return fact(X_ELEMENT, note_global(type_lists[pools[t.def].path + 1], pools[t.def].global_type), 0, 0, t.a);
 }
 fn settle(v: Val) -> Val {
     if v.kind == V_MEMORY && is_link(v.type_id) { return leads(reference_to(types[v.type_id].a, types[v.type_id].optional, types[v.type_id].fixed || v.fixed == 1), read_link(v, 0), leads_to(v)); }
@@ -179,6 +179,13 @@ let WHY_LENGTH: i64 = 8;
 let WHY_RANGE: i64 = 9;
 let WHY_THREAD: i64 = 10;
 let WHY_LIMIT: i64 = 11;
+let WHY_OVERFLOW: i64 = 12;
+let WHY_CAST: i64 = 13;
+let WHY_FLOAT: i64 = 14;
+let WHY_FRACTION: i64 = 15;
+// Whether numbers that don't fit stop the program, except in the prelude.
+var debugging: bool = false; var prelude_space: i32 = -1;
+fn strict(node: i64) -> bool { return debugging && !dead && here != prelude_space; }
 // Whether what a reference or slice leads to may be written.
 fn reaches(v: Val) -> u8 { return if types[v.type_id].fixed || is_link(v.type_id) && v.fixed == 1 { 1 } else if v.kind == V_VALUE || v.kind == V_LEAVES || v.kind == V_SLOTS && v.fixed >= BY_PARAM { v.fixed } else { 0 }; }
 // Whether the elements or fields of a place, or what it leads to, can be written.
@@ -236,7 +243,7 @@ fn convert_float(op: i32, from: i32, to: i32) -> i32 {
             let slot = new_slot(TY_I64); set_slot(slot, whole); let out = open_label(O_BLOCK);
             jump_if(out, binary(L_LTU, const64(1), binary(L_SUB, whole, const64(9223372036854775807))), true); whole = unary(0xbd, v);
             request(wrapped); note_reach(-1 - wrapped); op_args.push(whole);
-            set_slot(slot, put_effect(O_CALL, W64, (op_args.len - 1) as i32, 1, 1, wrapped as i64)); close_label(out); whole = get_slot(slot);
+            set_slot(slot, put_effect(O_CALL, W64, (op_args.len - 1) as i32, 1, 1, wrapped)); close_label(out); whole = get_slot(slot);
         }
         return normal(if wide_to { whole } else { unary(I_WRAP, whole) }, to);
     }
@@ -271,7 +278,31 @@ fn common_type(a: i32, b: i32) -> i32 {
 }
 // Whether all numbers of one type are numbers of the other.
 fn goes_into(from: i32, to: i32) -> bool { return common_type(from, to) == to && !(from == TY_U64 && is_signed(to)); }
+// Whether the value of 64 bits is a number of the type.
+fn within(v: i32, t: i32) -> i32 { let bits = bits_of_type(t); return if is_signed(t) { binary(L_LTU, add64(v, 1 << bits - 1), const64(1 << bits)) } else { binary(L_LTU, v, const64(1 << bits)) }; }
+fn check_overflow(op: u8, t: i32, a: i32, b: i32, node: i64) {
+    let least = const64(-1 << 63); let at: u8 = if op == T_ADD { 0 } else if op == T_SUB { 1 } else if op == T_MUL { 2 } else { 3 };
+    if bits_of_type(t) < 64 { check(within(binary(L_ADD + at, unary(L_EXTENDS, a), unary(L_EXTENDS, b)), t), line_of(node), WHY_OVERFLOW); return; }
+    let minus = binary(L_EQ, b, const64(-1)); if op == T_DIV { check(lnot(binary(I_AND, minus, binary(L_EQ, a, least))), line_of(node), WHY_OVERFLOW); return; }
+    let r = binary(L_ADD + at, a, b);
+    let ok = if op == T_ADD { lnot(binary(L_LTS, binary(L_ADD + 7, binary(L_ADD + 9, a, r), binary(L_ADD + 9, b, r)), const64(0))) }
+        else if op == T_SUB { lnot(binary(L_LTS, binary(L_ADD + 7, binary(L_ADD + 9, a, b), binary(L_ADD + 9, a, r)), const64(0))) }
+        else { let odd = binary(I_OR, minus, unary(L_EQZ, b)); choose(odd, lnot(binary(I_AND, minus, binary(L_EQ, a, least))), binary(L_EQ, binary(L_ADD + 3, r, choose(odd, const64(1), b)), a)) };
+    check(ok, line_of(node), WHY_OVERFLOW);
+}
+fn float64(v: f64) -> i32 { return pure(O_F64, WF64, -1, -1, -1, float_text::bits_of(v) as! i64); }
+// For `as`, in contrast to `as!`.
+fn check_cast(v: i32, from: i32, to: i32, node: i64) {
+    if to == TY_BOOL || from == TY_BOOL || is_float(to) || is_const(v) && !is_float(from) { return; }
+    if is_float(from) {
+        let x = convert_number(v, from, TY_F64); let bits = bits_of_type(to) - (if is_signed(to) { 1 } else { 0 }); var high = 1.0; for i in bits { high *= 2.0; }
+        check(binary(I_AND, binary(0x66, x, float64(if is_signed(to) { -high } else { 0.0 })), binary(0x63, x, float64(high))), line_of(node), WHY_FLOAT); check(binary(D_EQ, unary(0x9d, x), x), line_of(node), WHY_FRACTION); return;
+    }
+    if goes_into(from, to) { return; } let x = widened(v, from, TY_I64);
+    if bits_of_type(to) < 64 { check(within(x, to), line_of(node), WHY_CAST); } else { check(lnot(binary(L_LTS, x, const64(0))), line_of(node), WHY_CAST); }
+}
 fn arithmetic(op: u8, t: i32, a: i32, b: i32, node: i64) -> i32 {
+    if op <= T_DIV && op >= T_ADD && is_signed(t) && strict(node) { if op == T_DIV && !is_const(b) { check(lnot(unary(if machine(t) == W64 { L_EQZ } else { I_EQZ }, b)), line_of(node), WHY_DIVISION); } check_overflow(op, t, a, b, node); }
     if t == TY_F32 || t == TY_F64 {
         let base = if t == TY_F32 { S_ADD } else { D_ADD };
         return binary(base + (op - T_ADD), a, b);
@@ -688,7 +719,7 @@ recursive fn needs_memory(e: Event) -> bool {
     }
     // Functions inside this one, whose reference parameters are places.
     for l in inner_functions { if l.name == e.callee && looking < 4 {
-        let p = lambda_param(l.lambda, e.position as i64); if p < 0 || !is_reference(p) { continue; }
+        let p = lambda_param(l.lambda, e.position); if p < 0 || !is_reference(p) { continue; }
         if (nodes[nodes[p].a].flags & F_OPTIONAL) != 0 { return true; } let range = nodes[l.lambda].value;
         for i in range >> 32..range & 0xffffffff { let v = events[i]; looking++; let found = v.name == nodes[p].name && needs_memory(v); looking--; if found { return true; } }
     } }
