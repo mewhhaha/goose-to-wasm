@@ -39,7 +39,7 @@ recursive fn can_travel(t: i32) -> bool {
     if k.class == C_ENUM { for i in k.fields..k.fields + k.field_count { if variants[i].payload >= 0 && !can_travel(variants[i].payload) { return false; } } }
     return !k.root;
 }
-fn travels(t: i32, node: i64) { if !can_travel(t) { node_error(node, "another thread cannot use this, as it has references in it"); } }
+fn travels(t: i32, node: i64) { if index_used && has_index(t, true) { node_error(node, "an index can't go to another thread, where the array has a length of its own"); } if !can_travel(t) { node_error(node, "another thread cannot use this, as it has references in it"); } }
 // Reads what write_wire wrote. `cursor` is a variable with the address.
 recursive fn read_wire(place: Val, cursor: i32, node: i64) {
     let t = types[place.type_id]; if t.size == 0 { return; }
@@ -59,6 +59,8 @@ fn host_call(which: i64, kind: u8, a: i32, b: i32 = -1, c: i32 = -1, d: i32 = -1
     let from = op_args.len; op_args.push(a); if b >= 0 { op_args.push(b); } if c >= 0 { op_args.push(c); } if d >= 0 { op_args.push(d); }
     let count = op_args.len - from; let r = put_effect(O_CALL, kind, from as i32, count as i32, 1, H_BASE + which); forget_memory(); return r;
 }
+// Where the host has put a packet: an address of the memory's width, then a length.
+fn packet_at(slot: i32) -> i32 { return if small { unary(L_EXTENDU, load(slot, 0, TY_U32, ALIAS_ANY)) } else { load(slot, 0, TY_I64, ALIAS_ANY) }; }
 fn truth(op: i32) -> Val { return value_of(TY_BOOL, binary(I_NE, op, const32(0))); }
 
 // Numbers that don't tell in which order things were found.
@@ -94,11 +96,11 @@ recursive fn make_thread_call(name: i32, first: i64, node: i64, written: i64) ->
     if name == W_WAIT {
         let r = host_call(13, W32, scalar(open_vals[first], node), const32((count > 1) as i64), slot);
         check(lnot(binary(I_LTS, r, const32(0))), line_of(node), WHY_THREAD);
-        if count > 1 { let at = load(slot, 0, TY_I64, ALIAS_ANY); let size = unary(L_EXTENDU, load(slot, 8, TY_U32, ALIAS_ANY)); append(deref(open_vals[first + 1], node), pair(slice_of(TY_U8), at, size), node); }
+        if count > 1 { let at = packet_at(slot); let size = unary(L_EXTENDU, load(slot, if small { 4 } else { 8 }, TY_U32, ALIAS_ANY)); append(deref(open_vals[first + 1], node), pair(slice_of(TY_U8), at, size), node); }
         return truth(r);
     }
     if name == W_QPUT {
-        let v = deref(open_vals[first], node); travels(v.type_id, node); let out = room_for(grow_of(TY_U8)); write_wire(out, v, node); let w = view_of(out, node); lock(); all.warned.push(Warned { nodes[node].at, WARN_SENT, v.type_id }); unlock();
+        let v = deref(open_vals[first], node); travels(type_with(v), node); let out = room_for(grow_of(TY_U8)); write_wire(out, v, node); let w = view_of(out, node); lock(); all.warned.push(Warned { nodes[node].at, WARN_SENT, v.type_id }); unlock();
         return truth(host_call(14, W32, type_number_op(v.type_id), w.base, unary(I_WRAP, w.len)));
     }
     if written < 0 { return wrong(node, "a queue needs a type"); }
@@ -108,7 +110,7 @@ recursive fn make_thread_call(name: i32, first: i64, node: i64, written: i64) ->
     let r = if name == W_QGET { host_call(15, W32, type_number_op(t), const32(timed as i64), if timed { convert(open_vals[first], TY_I64, node).a } else { const64(0) }, slot) } else { host_call(16, W32, type_number_op(t), slot) };
     // Without a message, its type's zero.
     let place = room_for(t); let some = binary(I_NE, r, const32(0)); let done = open_label(O_BLOCK); let none = open_label(O_BLOCK); jump_if(none, some, false);
-    let cursor = new_slot(TY_I64); set_slot(cursor, load(slot, 0, TY_I64, ALIAS_ANY)); read_wire(place, cursor, node); jump(done); close_label(none); fill_default(place, node); close_label(done);
+    let cursor = new_slot(TY_I64); set_slot(cursor, packet_at(slot)); read_wire(place, cursor, node); jump(done); close_label(none); fill_default(place, node); close_label(done);
     let v = settle(place); if name == W_QGET && !timed { return v; }
     multi.push(v); multi.push(value_of(TY_BOOL, some)); return Val { kind: V_MANY, a: multi.len as i32 - 2, offset: 2 };
 }

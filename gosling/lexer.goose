@@ -193,9 +193,18 @@ fn source_of(at: i64) -> i64 {
 // The program is shown where the message is about it, with a mark under that word.
 var as_json: bool = false; var in_color: bool = false; var quiet: bool = false;      // no errors
  var shown: i64 = 0;
+// How many bytes the character at a place has, or 0 if that isn't UTF-8.
+fn character(s: const u8[:], i: i64) -> i64 {
+    let c = s[i]; let size = if c < 128 { 1 } else if c >= 0xc2 && c < 0xe0 { 2 } else if c >= 0xe0 && c < 0xf0 { 3 } else if c >= 0xf0 && c < 0xf5 { 4 } else { 0 };
+    if size < 2 { return size; } if i + size > s.len { return 0; } for k in 1..size { if (s[i + k] & 0xc0) != 0x80 { return 0; } }
+    let d = s[i + 1]; return if c == 0xe0 && d < 0xa0 || c == 0xed && d > 0x9f || c == 0xf0 && d < 0x90 || c == 0xf4 && d > 0x8f { 0 } else { size };
+}
 fn json(out: u8[>..]&, s: const u8[:]) {
-    out.push('"');
-    for c in s { if c == '"' || c == '\\' { out.push('\\'); out.push(c); } else if c < 32 { out.append("\\u00"); out.push('0' + c / 16); out.push("0123456789abcdef"[c & 15]); } else { out.push(c); } }
+    out.push('"'); var i = 0;
+    while i < s.len {
+        let c = s[i]; let size = character(s, i); if c == '"' || c == '\\' { out.push('\\'); }
+        if c < 32 || size == 0 { out.append("\\u00"); out.push("0123456789abcdef"[c >> 4]); out.push("0123456789abcdef"[c & 15]); i++; } else { out.append(s[i..i + size]); i += size; }
+    }
     out.push('"');
 }
 fn is_word(c: u8) -> bool { return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_' || c >= 128; }
@@ -244,7 +253,9 @@ var told_text: u8[>..] = [];
 var to_goosew: bool = false;
 fn tell_out(s: const u8[:]) { told_text.append(s); if to_goosew { write_stdout(told_text); } else { write_stderr(told_text); } told_text.clear(); }
 fn messages_end() { tell_out(if !as_json || quiet { "" } else if shown == 0 { "[]\n" } else { "]\n" }); }
-fn error_at(at: i64, message: const u8[:], by: i64 = -1, reason: const u8[:] = "") { if together { exit(AGAIN_ALONE); } errors++; if errors <= 20 { say("error", "1;31", at, message, by, reason); } }
+// A function that is copied to several places is read several times.
+var error_places: i64[>..] = [];
+fn error_at(at: i64, message: const u8[:], by: i64 = -1, reason: const u8[:] = "") { if together { exit(AGAIN_ALONE); } errors++; for p in error_places { if p == at { return; } } error_places.push(at); if error_places.len <= 20 { say("error", "1;31", at, message, by, reason); } }
 // While `tentative`, the parser only tries a reading and takes no error for good.
 var tentative: bool = false;
 var failed: bool = false;

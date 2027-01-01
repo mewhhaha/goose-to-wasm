@@ -52,9 +52,21 @@ let X_LEAVE: u8 = 25;      // returns from function a of `far_names`, which call
 let X_CARRY: u8 = 26;      // a goes with that: as a reference, or what a c there keeps.
                            // b: the place where it waits
 
+// Of linear values, which have numbers in `linears`:
+let X_HOLD: u8 = 27;       // a holds one from here on
+let X_EMPTY: u8 = 28;      // a holds nothing
+let X_MOVED: u8 = 29;      // what a holds goes to b, or to another function. a is empty after that if c: 1
+let X_ASKED: u8 = 30;      // a is used. b: its value
+let X_FREE: u8 = 31;       // a has to be empty, as it gets another one
+let X_OVER: u8 = 32;       // a ends, or is left if b: 1
+let X_CLAIM: u8 = 33;      // what a leads to ends, and b is a field of that
+let X_BOUND: u8 = 36;      // an index is checked, in a `checkfree` function if b: 1. So are calls by `d`
+let X_WAITS: u8 = 35;      // the coroutine waits, so a must not hold one
+let X_FILLED: u8 = 34;     // a can hold one again
+
 // Each process writes to a part of its own.
 var trace_len: i32 = 1; var args_len: i32 = 0; var trace_end: i64 = 8000000;
-fn too_much() { if together { exit(AGAIN_ALONE); } error_at(sources[0].start, "the functions are too large together"); stop_here(); }
+fn too_much() { if together { exit(AGAIN_ALONE); } if errors == 0 { error_at(sources[0].start, "the functions are too large together"); } stop_here(); }
 fn add_fact(f: Fact) { if trace_len >= trace_end { too_much(); } trace[trace_len] = f; trace_len++; }
 fn fact(kind: u8, a: i32, d: i64 = 0, b: i32 = 0, c: i32 = 0, start: i64 = 0) -> i32 {
     if dead { return 0; } add_fact(Fact { kind: kind, at: noted, a: a, d: d as! i32, b: b, c: if c > 0 && kind <= X_CUT { types[c].base } else { c }, start: start as! i32 });
@@ -66,7 +78,8 @@ fn note_place(from: i32) { if from != 0 && barrier > from { let k = trace[from].
 fn note_quiet(kind: u8, a: i32) -> i32 { let before = barrier; let id = fact(kind, a); barrier = before; return id; }
 // Where the ways to a label meet. What tells nothing leaves no entry.
 fn note_open(kind: u8, label: i32) { add_fact(Fact { kind: kind, at: noted, a: label }); barrier = trace_len - 1; }
-fn note_jump(label: i32, inner: bool, goes_on: bool) { let before = telling; fact(X_JUMP, label, 0, if goes_on { 1 } else { 0 }); if inner { telling = before; } }
+var null_there: i32 = 0; var null_past: i32 = 0;       // what is null where a jump goes, and where it doesn't
+fn note_jump(label: i32, inner: bool, goes_on: bool) { let before = telling; fact(X_JUMP, label, 0, if goes_on { 1 } else { 0 }, null_there, null_past); null_there = 0; null_past = 0; if inner { telling = before; } }
 fn note_end(label: i32, first: i32) {
     barrier = trace_len; if first == 0 || telling < first { return; }
     add_fact(Fact { kind: X_END, at: noted, a: label, b: if dead { 1 } else { 0 } });

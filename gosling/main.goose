@@ -100,6 +100,7 @@ fn path_of(s: i64) -> const u8[:] { return strings[sources[s].path_start..source
 // Every file with its text, for tools that want to know what a module is made of.
 fn write_sources(path: const u8[:]) -> bool {
     var o: u8[>..] = []; for s, i in sources { if i != prelude_source { o.append(if o.len == 0 { "[{\"path\":" } else { ",{\"path\":" }); json(o, path_of(i)); o.append(",\"text\":"); json(o, text[s.start..s.end]); o.push('}'); } }
+    for e in embedded { o.append(",{\"path\":"); json(o, strings[e.end..e.path_end]); o.append(",\"text\":"); json(o, strings[e.start..e.end]); o.push('}'); }
     o.append(",{\"kind\":\"build\",\"path\":\"\",\"exists\":false,\"complete\":false}]\n"); return write_file(path, o);
 }
 fn write_numbers(path: const u8[:], begun: i64, declared: i64, compiled: i64, checking: i64) -> bool {
@@ -116,7 +117,7 @@ fn number(s: const u8[:]) -> i64 { var n = 0; for c in s { n = n * 10 + (c - '0'
 fn main() {
     let begun = clock_ns(); var numbers: const u8[:] = ""; var manifest: const u8[:] = ""; let given = args(); var source: const u8[:] = ""; var target: const u8[:] = "out.wasm"; var stats = false; var is_library = false; var i = 1; jobs = 0;
     while i < given.len {
-        if given[i] == "-o" { i++; target = given[i]; } else if given[i] == "--stdlib" { i++; library.append(given[i]); } else if given[i] == "--dump" { i++; dumping = given[i]; } else if given[i] == "--stats" { stats = true; } else if given[i] == "--library" { is_library = true; } else if given[i] == "--check" { only_checks = true; } else if given[i] == "--careful" { careful = true; } else if given[i] == "--names" { with_names = true; }
+        if given[i] == "-o" { i++; target = given[i]; } else if given[i] == "--stdlib" { i++; library.append(given[i]); } else if given[i] == "--dump" { i++; dumping = given[i]; } else if given[i] == "--stats" { stats = true; } else if given[i] == "--library" { is_library = true; } else if given[i] == "--check" { only_checks = true; } else if given[i] == "--names" { with_names = true; }
         else if given[i] == "--grow" { growing = true; } else if given[i] == "--json" { as_json = true; } else if given[i] == "--color" { in_color = true; } else if given[i] == "--quiet" { quiet = true; to_goosew = true; } else if given[i] == "--wasm-stats" { i++; numbers = given[i]; } else if given[i] == "--wasm-deps" { i++; manifest = given[i]; } else if given[i] == "--debug" { debugging = true; } else if given[i] == "--memory32" { small = true; } else if given[i] == "--jobs" { i++; jobs = number(given[i]); }
         else if given[i] == "--max-pages" {
             i++; limit_memory(number(given[i]));
@@ -142,6 +143,9 @@ fn main() {
         if next < sources.len { visits.push(Visit { fns.len }); parse_file(next); next++; } else { let one = imports[next_import]; found_source = -1; find_import(one); imports[next_import].to = found_source; next_import++; }
     }
     if errors > 0 { stop_here(); } for s in sources.len { for p in [target, numbers, manifest] { if p.len > 0 && same(p, path_of(s)) { write_stderr("an output would replace a source\n"); exit(2); } } }
+    if numbers.len > 0 && (same(numbers, manifest) || same(numbers, target)) || manifest.len > 0 && same(manifest, target) { write_stderr("two outputs have the same name\n"); exit(2); }
+    // One process then reads every function, so it knows all files.
+    if manifest.len > 0 && find(text[..], "embed_") >= 0 { jobs = 1; }
     visit_source(0); ranks.resize(sources.len, -1); for s in ranks.len { rank_source(s); } undeclared_types(); for f in fns { bodies.push(Body { f.body, f.first_event, f.last_event }); } for f in fns.len { here = fns[f].space; memory_params(f); if fns[f].loose_param >= 0 { for n in far_names { if is_named(f, n) { far_everywhere = true; } } } } here = -1; let declared = clock_ns();
     R_SAME = intern("rt::same_items") as i32; R_INTEGER = intern("rt::integer") as i32; R_UNSIGNED = intern("rt::unsigned") as i32; R_QUOTED = intern("rt::quoted") as i32; R_IMAGE = intern("rt::image_start") as i32; bits_name = intern("float_text::bits_of") as i32;
     // Function 0 runs first: it gives globals their values and calls main.

@@ -1424,7 +1424,7 @@ fn driver_run_output(arguments: u8[:][:], o: const DriverOptions&, output: const
 // here, because only this compiler has warnings.
 fn driver_gosling_fits(arguments: u8[:][:], o: const DriverOptions&) -> bool {
     if o.compiler < COMPILER_GOSLING || o.target == 1 || o.source_arg < 0 || o.watch || o.check && o.compiler != COMPILER_GOSLING_ONLY || o.parse || o.tokens || o.dump || o.dump_ir { return false; }
-    if o.wasm_debug_map || o.unchecked_indices || o.region_stats || o.profile_arg >= 0 || o.worker_arrays || o.wasm_portable_opt || o.wasm_mm_count_set || o.wasm_custom_page_sizes { return false; }
+    if o.wasm_debug_map || o.wasm_word_views || o.unchecked_indices || o.region_stats || o.profile_arg >= 0 || o.worker_arrays || o.wasm_portable_opt || o.wasm_mm_count_set || o.wasm_custom_page_sizes { return false; }
     if o.header_arg >= 0 || o.emit_runtime_arg >= 0 || o.c_split_dir_arg >= 0 || o.shared { return false; }
     // Left to the check for outputs that would replace a source.
     for at in [o.output_arg, o.stats_arg, o.dependencies_arg] { if at >= 0 && ends_with(arguments[at], ".goose") { return false; } }
@@ -1456,17 +1456,22 @@ fn driver_gosling(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
     // More than 16 GiB is never for V8, so there it takes four times as much, up to the
     // 512 GiB that wtime-aot gives a program.
     if !o.memory64 { c.append(" --memory32"); }
-    if o.maximum_set && (o.maximum_pages > 65536 || !o.wasm_sparse_stacks && (o.maximum_pages < 65536 || !o.memory64)) { c.append(" --max-pages "); c.format(if o.maximum_pages > 262144 { max(o.maximum_pages, min(o.maximum_pages * 4, 1 << 23)) } else { o.maximum_pages }); }
-    else if o.wasm_sparse_stacks && o.wasm_stack_reserve != 67108864 { c.append(" --stack-reserve "); c.format(o.wasm_stack_reserve); }
-    // The most that V8 takes.
-    else if o.target == 0 && o.memory64 && !o.bundled_host { c.append(" --max-pages 262144"); }
+    // wtime-aot gives an ARM64 program at most 64 GiB.
+    if o.target == 3 && o.memory64 && (!o.maximum_set || o.maximum_pages > 262144) { c.append(" --max-pages 1048576"); }
+    else if o.maximum_set && (o.maximum_pages > 65536 || !o.wasm_sparse_stacks && (o.maximum_pages < 65536 || !o.memory64)) { c.append(" --max-pages "); c.format(if o.maximum_pages > 262144 { max(o.maximum_pages, min(o.maximum_pages * 4, 1 << 23)) } else { o.maximum_pages }); }
+    else {
+        let reserved = o.wasm_sparse_stacks && o.wasm_stack_reserve != 67108864;
+        if reserved { c.append(" --stack-reserve "); c.format(o.wasm_stack_reserve); }
+        // The most that V8 takes, which has room for 32 arrays of 256 MiB.
+        if o.target == 0 && o.memory64 && !o.bundled_host && (!reserved || o.wasm_stack_reserve <= 268435456) { c.append(" --max-pages 262144"); }
+    }
     if o.target == 0 && o.memory64 && !o.bundled_host { c.append(" --grow"); }
     if o.stats_arg >= 0 { c.append(" --wasm-stats "); driver_quote(c, arguments[o.stats_arg], win); }
     if o.dependencies_arg >= 0 { c.append(" --wasm-deps "); driver_quote(c, arguments[o.dependencies_arg], win); }
     if o.error_format == 1 { c.append(" --json"); }
     if driver_use_color(o) { c.append(" --color"); }
     // Its errors are not shown, because then this compiler does it all again. Its warnings come from the standard output.
-    if !only { c.append(" --careful --quiet"); c.append(if win { " 1>&2 2>NUL" } else { " 1>&2 2>/dev/null" }); }
+    if !only { c.append(" --quiet"); c.append(if win { " 1>&2 2>NUL" } else { " 1>&2 2>/dev/null" }); }
     let code = driver_exec(c, win);
     if code != 0 { if only { return code; } return -1; }
     if o.check { return 0; }

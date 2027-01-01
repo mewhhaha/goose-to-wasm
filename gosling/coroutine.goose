@@ -208,11 +208,11 @@ fn note_yielded(v: Val, node: i64) -> Val {
 recursive fn yield_expr(node: i64) -> Val {
     let n = nodes[node]; if co.c < 0 || frame != 0 { return wrong(node, "only a coroutine can yield"); } let k = of_yields(node).high; let on = open_label(O_BLOCK); skip_old(on);
     if !dead {
-        check_kept(node); let want = max(coros[co.c].yields, -1); var v = if n.a >= 0 { expr(n.a, want) } else { Val {} };
+        check_kept(node); if linear_used { none_kept(); } let want = max(coros[co.c].yields, -1); var v = if n.a >= 0 { expr(n.a, want) } else { Val {} };
         if n.a >= 0 && want < 0 && v.kind != V_NONE { let d = if is_link(v.type_id) || types[v.type_id].class == C_REF && !types[v.type_id].optional { deref(v, node) } else { v }; v = d; }
         let given = note_yielded(v, node); set_state(k); give_up(given, true, node);
     }
-    close_label(on); set_slot(co.at, const64(0)); co.text.seen = k; next_stretch(); return taken_answer(node);
+    close_label(on); set_slot(co.at, const64(0)); if known_spots.len > 0 { for s in known_spots { note_linear(X_FILLED, s.id); } } co.text.seen = k; next_stretch(); return taken_answer(node);
 }
 // What the `resume` passes, if it is one that the `yield` takes.
 fn taken_answer(node: i64) -> Val {
@@ -229,8 +229,8 @@ fn taken_answer(node: i64) -> Val {
 fn start_coroutine(x: i32, first: i64, node: i64) -> Val {
     let f: i64 = instances[x].f; let g: i64 = fns[f].frame; let kinds = count_list(fns[f].generics); let bound = instances[x].bound;
     if !starting_one { return wrong(node, "only a coroutine can call another one: make its frame with {} and resume that"); }
-    let t = needs_frame(type_with(g, if kinds == 0 { -1 } else { find_list(type_lists[bound + 1..bound + 1 + kinds]) }, kinds)); if dead { return Val {}; }
-    let place = co_room(t); for i in 0..types[t].field_count { let to = field_of(place, types[t].fields + i); let v = open_vals[first + i]; fill(to, v, node, true); } clear_frame(place); return place;
+    let t = needs_frame(type_with(g, if kinds == 0 { -1 } else { find_list(type_lists[bound + 1..bound + 1 + kinds]) }, kinds)); if dead || types[t].coro < 0 { dead = true; return Val {}; }
+    let place = co_room(t); for i in 0..types[t].field_count { let to = field_of(place, types[t].fields + i); let v = open_vals[first + i]; if co.c >= 0 && leads_to_frame(v) { node_error(node, "this refers to what the coroutine keeps, which can be somewhere else at the next `resume`"); } fill(to, v, node, true); } clear_frame(place); return place;
 }
 fn copy_hidden(place: Val, v: Val) { let at = coros[types[place.type_id].coro].state_at; copy_bytes(add64(place.a, place.offset + at), add64(v.a, v.offset + at), const64(types[place.type_id].size - at)); }
 recursive fn same_hidden(a: Val, b: Val, node: i64) -> i32 {
@@ -244,6 +244,8 @@ fn resume_frame(whole: Val, answer: Val, node: i64) -> Val {
     let c = coros[types[whole.type_id].coro]; let first = open_vals.len; open_vals.push(to_place(reference_to(whole.type_id, false), whole, whence(whole))); if c.answers >= 0 { open_vals.push(answer); }
     let r = call_function(c.instance, first, node, Val {}); open_vals.resize(first); return r;
 }
+// Functions of the same name as what runs a coroutine on take other types.
+fn gets_frame(node: i64) -> bool { let t = if node >= 0 { referred(foreseen(node)) } else { -1 }; return t >= 0 && types[t].coro >= 0; }
 // A coroutine that calls another one runs it to its end, and stops wherever that stops.
 recursive fn call_coroutine(node: i64) -> Val {
     let k = of_yields(node).high; let on = open_label(O_BLOCK); skip_old(on); starting_one = true; check_kept(node); let whole = call(node, -1, Val {}); starting_one = false;
@@ -303,7 +305,7 @@ recursive fn for_with_yields(node: i64) {
     // The numbers stay in the frame. Where the elements are is found again each time.
     let begun = open_label(O_BLOCK); skip_old(begun); let array = deref(expr(n.a, -1), node); let counted = is_integer(array.type_id); let steps = if counted { steps_of(n, node, array) } else { Steps { from: const64(0), to: const64(0), loose: false } };
     let now = co_room(steps.type_id); let most = co_room(steps.type_id); let start = co_room(steps.type_id); fill(now, value_of(steps.type_id, steps.from), node, true); if counted { fill(most, value_of(steps.type_id, steps.to), node, true); fill(start, value_of(steps.type_id, steps.from), node, true); } close_label(begun);
-    loops.push(Loop { frame: frame, out: open_label(O_BLOCK), again: -1, join: Join { level: level() }, want: -1, defers: defers.len, early: false }); let at = loops.len - 1;
+    loops.push(Loop { frame: frame, out: open_label(O_BLOCK), again: -1, join: Join { level: level() }, want: -1, defers: defers.len, vars: vars.len, tokens: tokens.len, early: false }); let at = loops.len - 1;
     forget_changed(n.value); forget_slot(co.at); next_stretch(); let again = open_loop(); let own = of_yields(n.b); let outer = co.text.last; co.text.last = own.high; let body = open_label(O_BLOCK); go_on(body, own); let i = leaf(now, 0);
     if counted {
         jump_if(loops[at].out, compare(T_LT, steps.type_id, i, leaf(most, 0)), false);

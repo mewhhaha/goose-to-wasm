@@ -300,7 +300,7 @@ def build(args):
                 protected.add(Path(entry['path']).resolve())
         check_destinations(destinations, protected)
         report['backend_stats'] = json.loads(stats.read_text())
-        if report['backend_stats'].get('implementation') != 'goose':
+        if report['backend_stats'].get('implementation') not in ('goose', 'gosling'):
             raise RuntimeError('installed compiler is outdated; run scripts/bootstrap.py')
         if args.backend == 'direct':
             if artifact.read_bytes()[:8] != b'\0asm\x01\0\0\0':

@@ -21,7 +21,7 @@ let HOST: Host[18] = [
 ];
 struct Exported { name: i32, instance: i32 }
 var exported: Exported[>..] = [];
-let REASONS: const u8[:][26] = ["array index out of bounds", "null reference", "division by zero", "pop from an empty array", "slice bounds out of range", "array is full", "assertion failed", "a reference is too far away", "invalid array length", "the slice is not part of this array", "invalid thread handle", "queue limit must be positive", "signed integer overflow", "integer cast out of range", "float-to-integer conversion out of range", "float-to-integer conversion changes the value", "the array got longer while its new element was made", "this is not an element of the array", "this array is not declared with `reusable`", "this array is not declared with `reusable[]`", "the array got shorter than its free elements", "the function to return from is not running", "resume of a coroutine that has finished", "result() of a coroutine that has not finished", "a coroutine was resumed with an answer its yield does not accept", "non-null relative reference encodes as null"];
+let REASONS: const u8[:][27] = ["array index out of bounds", "null reference", "division by zero", "pop from an empty array", "slice bounds out of range", "array is full", "assertion failed", "a reference is too far away", "invalid array length", "the slice is not part of this array", "invalid thread handle", "queue limit must be positive", "signed integer overflow", "integer cast out of range", "float-to-integer conversion out of range", "float-to-integer conversion changes the value", "the array got longer while its new element was made", "this is not an element of the array", "this array is not declared with `reusable`", "this array is not declared with `reusable[]`", "the array got shorter than its free elements", "the function to return from is not running", "resume of a coroutine that has finished", "result() of a coroutine that has not finished", "a coroutine was resumed with an answer its yield does not accept", "non-null relative reference encodes as null", "an array still holds linear values where its scope ends"];
 
 fn host_signature(h: const Host&) -> i64 { var list: u8[>..] = []; for c in h.params { list.push(if c != 'p' { c } else if small { W32 } else { W64 }); } return signature_of(list, list.len - h.results); }
 fn put_op(b: u8) { body.push(b); }
@@ -108,7 +108,7 @@ fn link() {
     for i in 0..HOST_COUNT { if i == 11 { first_import = count; count += host_imports.len as i32; } if used[i] == 1 { used[i] = count; count++; } else { used[i] = -1; } }
     let stop: i64 = count; let reserve = count + 1; let own = 2 + growing as i64; let first_function = count + own;
     // What messages need, before the memory is written.
-    var reasons: i64[26] = [0; 26]; for r, i in REASONS { let at = strings.len; strings.append(r); let text = text_address(at, r.len); give_place(text); reasons[i] = address_of_place(text); }
+    var reasons: i64[27] = [0; 27]; for r, i in REASONS { let at = strings.len; strings.append(r); let text = text_address(at, r.len); give_place(text); reasons[i] = address_of_place(text); }
     let stop_type = type_number(signature_of("\x7f", 1)); let reserve_type = type_number(signature_of(if small { "\x7f\x7f\x7f" } else { "\x7e\x7e\x7e" }, 2)); let start_type = type_number(signature_of("", 0));
     var host_types: i64[HOST_COUNT] = [0; HOST_COUNT]; for h, i in HOST { if used[i] >= 0 { host_types[i] = type_number(host_signature(h)); } }
     // Functions of the host in the order of their declarations.

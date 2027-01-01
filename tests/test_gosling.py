@@ -316,6 +316,43 @@ fn main() {
     var good = 0; for i in image.len { for bit in 8 { var other = copy(image); other[i] = other[i] ^ ((1 as u8) << bit); let _, fine = from_bytes<Node[>..]>(other); if fine { good += 1; } } } print(good);
 }
 """
+# What can't go wrong by its type: indexes of one array, functions without checks
+# when they run, values that are given away once. And calls in the order of the fields,
+# the least numbers divided by -1, two coroutines of one generic function.
+CHECKED = """
+struct Node { value: i64 }
+struct Short { size: varint }
+var nodes: Node[>..] = [];
+type Id = u32 in nodes;
+var parents: Id[>..] = [];
+var shorts: Short[>..] = [];
+checkfree fn total(ids: const Id[:]) -> i64 { var n = 0; for id in ids { n += nodes[id].value; } return n; }
+checkfree fn sum(xs: const i64[:]) -> i64 { var s = 0; var i = 0; while i < xs.len { s += xs[i]; i += 1; } for x in xs { s += x; } return s; }
+checkfree fn first(a: i64[4]) -> i64 { return a[1]; }
+struct Buffer { n: i64 }
+struct Holder { id: i64, a: linear Buffer?, b: linear Buffer? }
+var buffers: Buffer[>..] = [];
+trusted fn make(n: i64) -> linear Buffer& { return buffers.push(Buffer { n }); }
+trusted fn drop(b: linear Buffer&) { print("drop ", b.n); }
+fn done(b: linear Buffer?) { if b { drop(b); } }
+fn hold(h: Holder&, n: i64) { done(replace(h.a, make(n))); }
+fn handles() { var h = Holder { id: 1, a: make(1), b: null }; hold(h, 2); done(take(h.a)); done(take(h.b)); }
+coro fn count<T>(n: T) yield T { var i: T = 0; while i < n { yield i; i += 1; } }
+var effects = 0;
+fn effect() -> i64 { effects += 1; return effects; }
+struct Ordered { a: i64, b: i64 = effect(), c: i64 }
+fn least(a: i32) -> i32 { return a / -1; }
+fn bytes(a: i8, b: i8) -> i8 { return a / b; }
+fn main() {
+    for i in 5 { nodes.push(Node { i * 10 }); parents.push((i / 2) as Id); shorts.push(Short { i * 300 }); }
+    for id in nodes.len as u32 upto nodes { print(nodes[id].value, " ", nodes[parents[id as i64]].value); } print(total(parents)); for short in shorts { print(short.size); }
+    let second = 1 as Id; for id in second..nodes.len as u32 upto nodes { print(id as i64); }
+    print(sum([1, 2, 3]), first([4, 5, 6, 7]));
+    handles(); let o = Ordered { a: effect(), c: 7 }; print(o.a, o.b, o.c);
+    print(least(-2147483648), " ", bytes(-128, -1));
+    var small = count<i32> { 3 }; var big = count<i64> { 4 }; var s = 0; loop { let x, more = resume(small); if !more { break; } s += x; } loop { let x, more = resume(big); if !more { break; } s += x; } print(s);
+}
+"""
 # It changes a `let`, which gosling counts as the constant that it was.
 CHANGED = "let K: i64 = 3;\nfn change(x: i64&) { x = -1; }\nfn main() { change(K); print(K); }\n"
 class Gosling(unittest.TestCase):
@@ -353,7 +390,7 @@ class Gosling(unittest.TestCase):
                 self.assertEqual((result.returncode, result.stdout), (0, RESULT), result.stderr)
 
     def test_programs_give_what_goosew_gives(self):
-        for program in (PIECES, CASES, GIVEN, OWNED, INNER, CHOSEN, HANDLES, COROUTINE, DISTANCES, BYTES):
+        for program in (PIECES, CASES, GIVEN, OWNED, INNER, CHOSEN, HANDLES, COROUTINE, DISTANCES, BYTES, CHECKED):
             results = []
             for compiler in ("classic", "gosling-only"):
                 self.assertEqual(self.maker(program, "--compiler", compiler), "goose" if compiler == "classic" else "gosling")
@@ -363,14 +400,18 @@ class Gosling(unittest.TestCase):
             with self.subTest(program=program.split("\n")[1]):
                 self.assertEqual(*results)
 
-    def test_what_gosling_does_not_check_goes_to_goosew(self):
-        for text in ("checkfree fn first(a: i64[4]) -> i64 { return a[1]; }\nfn main() { print(first([1, 2, 3, 4])); }\n",
-                     "var keys: i64[>..] = [];\nfn use(k: linear i64&) -> linear i64& { return k; }\nfn main() { print(keys.len); }\n",
-                     "var names: i64[>..] = [];\nfn main() { names.push(2); let at: u32 in names = 0 as u32 in names; print(names[at]); }\n",
-                     HANDLES,
-                     "struct Short { n: varint }\nfn main() { let all: Short[>..] = [Short { 300 }]; print(to_bytes(all).len); }\n"):
-            with self.subTest(text=text):
-                self.assertEqual(self.maker(text, "--compiler", "gosling"), "goose")
+    def test_a_program_with_many_names(self):
+        fields = ", ".join(f"m{i}: i64 = 0" for i in range(1500))
+        self.assertEqual(self.maker("struct Many { " + fields + " }\n" + """
+struct Late { late_count: i64 = 0, late_cut: bool = false }
+fn late(n: i64) -> Late {
+    var h = Late { late_cut: n > 64, .. };
+    for i in n { if h.late_count < 2 { print(i); } h.late_count += 1; if i == 3 { h.late_cut = true; } }
+    return h;
+}
+fn main() { let r = late(5); print(r.late_count, " ", r.late_cut); }
+""", "--compiler", "gosling-only"), "gosling")
+        self.assertEqual(self.run_module().stdout, "0\n1\n5 true\n")
 
     def test_warnings(self):
         def told(compiler):
@@ -427,6 +468,15 @@ class Gosling(unittest.TestCase):
             "this can run without a call further out of `handler`": "import exception;\nfn main() { exception::throw(1); }",
             "a reference is used after what it leads to has ended": "import exception;\nfn start() { var t: u8[>..] = \"text\"; exception::throw(t[..]); }\nfn main() { exception::try<u8[:]>(start) { e => print(e); }; }",
             "the numbers in this are of different kinds": "struct S { a: i64, b: f64 }\nfn main() { let s = S { 1, 2.0 }; print(s + s); }",
+            "has to be given away": "var all: i64[>..] = [1];\ntrusted fn take_one() -> linear i64& { return all[0]; }\nfn main() { let one = take_one(); print(one); }",
+            "was given away before": "var all: i64[>..] = [1];\ntrusted fn take_one() -> linear i64& { return all[0]; }\ntrusted fn give(one: linear i64&) { print(one); }\nfn main() { let one = take_one(); give(one); give(one); }",
+            "expected u32 in b, got u32 in a": "var a: i64[>..] = [1]; var b: i64[>..] = [1];\nfn main() { let i = 0 as u32 in a; let j: u32 in b = i; print(b[j]); }",
+            "a `checkfree` function can't do": "checkfree fn at(xs: const i64[:], i: i64) -> i64 { return xs[i]; }\nfn main() { print(at([1, 2], 1)); }",
+            "a varint is for fields": "fn main() { var n: varint = 1; print(n); }",
+            "takes no block": "fn twice(F) { F(1); }\nfn main() { twice() { x => print(x); } }",
+            "gets numbers, references and slices only": "struct Pair { a: i64, b: i64 }\nextern fn host(p: Pair) -> i64;\nfn main() { print(host(Pair { 1, 2 })); }",
+            "this arm has this pattern already": "fn f(x: i64) { print(match x { 1..5, 3 => 1, _ => 0 }); }\nfn main() { for i in 9 { f(i); } }",
+            "in the order of their declaration": "var n = 0;\nfn next() -> i64 { n += 1; return n; }\nstruct S { a: i64, b: i64 }\nfn main() { let s = S { b: next(), a: next() }; print(s.a); }",
             "a distance can only lead into": "struct N { next: N&<u32>? }\nfn main() { var a: N[>..] = [N { null }]; var b: N[>..] = [N { null }]; a[0].next .= b[0]; }",
         }
         for message, source in wrong.items():
@@ -452,13 +502,30 @@ class Gosling(unittest.TestCase):
         result = self.run_module()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("signed integer overflow (line 1)", result.stderr)
+        cast = "fn low(x: u64, k: u64) -> u8 { return (x - k) as u8; }\nfn main() { print(low(300, 50)); print(low(3, 5)); }\n"
+        self.assertEqual(self.maker(cast, "--compiler", "gosling", "--debug"), "gosling")
+        result = self.run_module()
+        self.assertEqual(result.stdout, "250\n")
+        self.assertIn("integer cast out of range (line 1)", result.stderr)
 
     def test_dependencies(self):
         (self.work / "helper.goose").write_text("fn value() -> i64 { return 41; }\n", newline="\n")
-        self.assertEqual(self.maker("import helper;\nfn main() { print(value()); }\n", "--compiler", "gosling", "--wasm-deps", "deps.json"), "gosling")
-        files = json.loads((self.work / "deps.json").read_text())
-        self.assertEqual([Path(f["path"]).name for f in files], ["program.goose", "helper.goose", ""])
+        (self.work / "bytes.bin").write_bytes(b"\xff\x00\xc3\xa9")
+        source = "import helper;\nfn main() { let data = embed_file(\"bytes.bin\"); print(value(), data.len); }\n"
+        self.assertEqual(self.maker(source, "--compiler", "gosling", "--wasm-deps", "deps.json"), "gosling")
+        files = json.loads((self.work / "deps.json").read_text(encoding="utf-8"))
+        self.assertEqual([Path(f["path"]).name for f in files], ["program.goose", "helper.goose", "bytes.bin", ""])
         self.assertEqual(files[1]["text"], "fn value() -> i64 { return 41; }\n")
+        self.assertEqual(files[2]["text"], "\u00ff\0\u00e9")
+
+    def test_threads_give_their_errors(self):
+        # The host writes an address and a length as wide as the memory's addresses.
+        source = ("thread_fn bad(n: i64) { let zero: i64 = n - 1; print(n / zero); }\n"
+                  "fn main() { var why: u8[>..] = []; let fine = thread_wait(thread_spawn_contained(bad, 1), why); print(fine, \" \", why); }\n")
+        for memory in ([], ["--wasm-memory64"]):
+            with self.subTest(memory=memory):
+                self.assertEqual(self.maker(source, "--compiler", "gosling-only", *memory), "gosling")
+                self.assertEqual(self.run_module().stdout, "false division by zero (line 1)\n")
 
 
 if __name__ == "__main__":

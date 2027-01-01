@@ -3,6 +3,7 @@
 // become functions of the module. They get the address of the frame that their
 // names live in, and what is held in variables is there during the call.
 import lower;
+import linear;
 
 let V_CLOSURE: u8 = 11;            // alias: which one, a: the address of its frame
 let IN_FRAME: i32 = -2;            // where a captured name is: at an offset in the frame,
@@ -53,7 +54,7 @@ fn after_call() {
     for s, i in spills { if !s.fresh { continue; } spills[i].fresh = false; if s.back { fill(Val { kind: V_SLOTS, type_id: s.type_id, a: s.a }, memory(s.type_id, frame_op, s.offset, ALIAS_ANY, s.from), 0, true); } }
 }
 fn capture(v: Var, own: i64) -> Captured {
-    var to = v.val; let old = to; var from: i32 = 0; var kept = false;
+    var to = v.val; if to.linear > 0 && !dead { error_at(max(noted, 0), "a block that is made as a function of its own can't use a linear value"); } to.linear = 0; let old = to; var from: i32 = 0; var kept = false;
     if to.kind == V_MEMORY {
         from = to.from; length_changes(to); if to.a == frame_op { to.a = IN_FRAME; }
         else if is_const(to.a) { to.offset += const_value(to.a); to.a = KNOWN; }
