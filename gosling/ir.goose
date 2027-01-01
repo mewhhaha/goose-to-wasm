@@ -42,8 +42,19 @@ let PLACE: i64 = 0x2a5 << 52; let PLACE_MIDDLE: i64 = 1 << 30;
 inline fn is_place(v: i64) -> bool { return v >> 52 == 0x2a5; }
 inline fn place_number(v: i64) -> i64 { return v >> 32 & 0xfffff; }
 inline fn place_offset(v: i64) -> i64 { return (v & 0xffffffff) - PLACE_MIDDLE; }
+// What runs before `main` can be made several times. It gets the same places then.
+struct Again { owner: i32, place: i64, key: i64, round: i64 }
+var agains: Again[>..] = []; var round: i64 = 0; var last_static: i64 = 0;
 fn new_static(kind: u8, key: i64, size: i64) -> i64 {
-    lock(); statics.push(Static { kind, key, size, image.len }); image.resize(image.len + size, 0); let place = PLACE + (statics.len - 1 << 32) + PLACE_MIDDLE; unlock(); return place;
+    if in_start && kind != P_GLOBAL && starting.len > 0 {
+        let owner = starting[starting.len - 1];
+        for a, i in agains { let s = statics[place_number(a.place)]; if a.round != round && a.owner == owner && s.kind == kind && a.key == key && s.size == size { agains[i].round = round; last_static = place_number(a.place); statics[last_static].key = key; for b in size { image[s.start + b] = 0; } return a.place; } }
+        let place = made_static(kind, key, size); agains.push(Again { owner as i32, place, key, round }); return place;
+    }
+    return made_static(kind, key, size);
+}
+fn made_static(kind: u8, key: i64, size: i64) -> i64 {
+    lock(); statics.push(Static { kind, key, size, image.len }); image.resize(image.len + size, 0); last_static = statics.len - 1; let place = PLACE + (last_static << 32) + PLACE_MIDDLE; unlock(); return place;
 }
 struct Inner { at: i64, next: i64 }
 fn in_image(v: i64) -> bool { return is_place(v) && statics[place_number(v)].kind <= P_ROOM && statics[place_number(v)].kind != P_ARRAY && place_offset(v) >= 0 && place_offset(v) < statics[place_number(v)].size; }
@@ -568,7 +579,7 @@ fn store(at: i32, start: i64, t: i32, alias: i32, value: i32) {
     if dead { return; }
     var address = at; var offset = start; split_address(address, offset);
     let c = ops[value].code;
-    if filling && depth == 0 && is_const(address) && in_image(const_value(address) + offset) && c >= O_I32 && c <= O_F64 {
+    if filling && (depth == 0 || alias == ALIAS_FIXED) && is_const(address) && in_image(const_value(address) + offset) && c >= O_I32 && c <= O_F64 {
         let to = image_at(const_value(address) + offset); if c == O_I64 && is_place(ops[value].imm) { let n = place_number(const_value(address)); inners.push(Inner { to, statics[n].inner }); statics[n].inner = inners.len - 1; }
         write_bytes_at(image[..], to, ops[value].imm, if t < TY_FIRST { plain_size(t) } else { types[t].size });
     } else { put(store_code(t), 0, address, value, -1, offset); join_stores(); }

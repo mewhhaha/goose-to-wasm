@@ -46,6 +46,11 @@ let X_END: u8 = 20;        // b: nothing comes here from above
 let X_LINK: u8 = 23;       // a distance to b is kept in a: both are in the same array or struct
 let X_DROP: u8 = 22;       // the local places since entry a, from b backwards, end if they are
                            // at d or after that in the frame
+let X_CAUGHT: u8 = 24;     // who returns from one of the functions in the bits of a comes
+                           // back to this one, out of the next call
+let X_LEAVE: u8 = 25;      // returns from function a of `far_names`, which called this one
+let X_CARRY: u8 = 26;      // a goes with that: as a reference, or what a c there keeps.
+                           // b: the place where it waits
 
 // Each process writes to a part of its own.
 var trace_len: i32 = 1; var args_len: i32 = 0; var trace_end: i64 = 8000000;
