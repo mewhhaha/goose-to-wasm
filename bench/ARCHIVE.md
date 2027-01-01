@@ -2,6 +2,10 @@
 
 [Current charts](RESULTS.md) · [Benchmark methods](README.md) · [All benchmark files](results/) · [All release files](../selfhost/results/)
 
+## January 1, 2027
+
+- [Snapshot 125 (`v2026.6-36`) release qualification](../selfhost/results/2027-01-01/snapshot-125/README.md)
+
 ## December 27, 2026
 
 - [Snapshot 124 (`v2026.6-35`) release qualification](../selfhost/results/2026-12-27/snapshot-124/README.md)

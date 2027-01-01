@@ -4,7 +4,7 @@ Standing rules are in [AGENTS.md](AGENTS.md).
 
 ## Where it stands (2026-12-27)
 
-- The latest release is [`v2026.6-35`](selfhost/results/2026-12-27/snapshot-124/README.md) (Snapshot 124), for upstream Goose `v2026.6`. Its record has the exact release steps. The last one is to [refresh the graphs in the README](bench/README.md#the-graphs-in-the-readme) from the benchmark run that the release starts. [Release notes](docs/releases) and the [snapshot records](selfhost/results) hold the history of earlier releases.
+- The latest release is [`v2026.6-36`](selfhost/results/2027-01-01/snapshot-125/README.md) (Snapshot 125), for upstream Goose `v2026.6`. Its record has the exact release steps. The last one is to [refresh the graphs in the README](bench/README.md#the-graphs-in-the-readme) from the benchmark run that the release starts. [Release notes](docs/releases) and the [snapshot records](selfhost/results) hold the history of earlier releases.
 - Pair it with `wtime-aot` v0.18.59 or later: older versions can change a float during a call on x64, and before v0.18.53 they make wrong ARM64 code for some `-O2` programs. [`hosts.yml`](.github/workflows/hosts.yml) pins the versions that CI links and runs on x64 Linux, arm64 Linux and macOS.
 - [docs/FEATURES.md](docs/FEATURES.md) lists the open differences from upstream.
 - Output size: a [clean-up pass over finished bodies](selfhost/results/2026-12-25/tidy-wasm/README.md) makes `-O2` Wasm another 10% smaller. `wasm-opt -O1` from Binaryen 134 still removes about 8%, and `-Os` 19%. What is left: small functions that are called once, arguments that nothing reads, and the hand-written runtime functions, which skip the pass.
