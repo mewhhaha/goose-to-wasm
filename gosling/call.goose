@@ -730,6 +730,8 @@ fn next_function() -> i32 {
 struct Visit { first_fn: i64, order: i64 = -1 }    // of a file
 var visits: Visit[>..] = []; var visited: i64 = 0;
 fn listing(f: i64) -> i64 { var s = 0; for v, i in visits { if v.first_fn <= f { s = i; } } return visits[s].order << 32 | f; }
+// Each function that the program declares is an import of its own. Two can have
+// one name, with other types or from another library.
 struct HostImport { name: i32, instance: i32 }
 // Another language gets numbers and places, and gives at most one number back.
 fn check_import(f: i64, x: i32) {
@@ -738,8 +740,8 @@ fn check_import(f: i64, x: i32) {
     let r = instances[x].results; if r >= 0 && (type_lists[r] > 1 || type_lists[r] == 1 && types[type_lists[r + 1]].class != C_PLAIN) { node_error(fns[f].results, "a function of another language gives at most one number back"); }
 }
 fn import_of(f: i64, x: i32) -> i64 {
-    for h, i in host_imports { if h.name == fns[f].symbol { return i; } }
-    lock(); var at = 0; while at < host_imports.len && host_imports[at].name != fns[f].symbol { at++; } if at == host_imports.len { host_imports.push(HostImport { fns[f].symbol, x }); check_import(f, x); } unlock(); return at;
+    for h, i in host_imports { if h.instance == x { return i; } }
+    lock(); var at = 0; while at < host_imports.len && host_imports[at].instance != x { at++; } if at == host_imports.len { host_imports.push(HostImport { fns[f].symbol, x }); check_import(f, x); } unlock(); return at;
 }
 
 // The body of the function, here.

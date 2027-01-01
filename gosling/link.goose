@@ -62,7 +62,7 @@ fn type_number(s: i64) -> i64 { if s >= type_numbers.len { type_numbers.resize(s
 
 // The places of functions of the host, in the order of their declarations.
 var import_place: i64[>..] = [];
-fn find_import_places() { for h in host_imports { var before = 0; for other in host_imports { if listing(instances[other.instance].f) < listing(instances[h.instance].f) { before++; } } import_place.push(before); } }
+fn find_import_places() { for h, i in host_imports { var before = 0; for other, j in host_imports { let a = listing(instances[other.instance].f); let b = listing(instances[h.instance].f); if a < b || a == b && j < i { before++; } } import_place.push(before); } }
 // Most strides that `x` and what it calls have at once. What calls itself and
 // has arrays is `circular`: how deep that goes is not known.
 struct Depth { most: i64 = -1, entered: i64 = 0, lowest: i64 = 0, open: bool = false }

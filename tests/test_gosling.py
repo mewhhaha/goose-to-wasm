@@ -663,6 +663,18 @@ class Gosling(unittest.TestCase):
     @unittest.skipUnless(sys.platform == "linux", "names libraries of Linux")
     def test_functions_of_libraries(self):
         self.assertEqual(self.native(LIBRARIES, "--run"), "1.0 0.0 6\n")
+        for name, number in (("one", 11), ("two", 22)):
+            (self.work / "value.c").write_text(f"long long value(void) {{ return {number}; }}")
+            self.link("-shared", "-fPIC", "value.c", "-o", f"{name}.so")
+        blocks = "".join(f'extern "{self.work}/{name}.so" {{ fn {name}() -> i64 = "value"; }}\n' for name in ("one", "two"))
+        self.assertEqual(self.native(blocks + 'fn main() { print(one(), " ", two()); }', "--run"), "11 22\n")
+
+    def test_two_functions_of_one_import(self):
+        text = 'extern "host" fn narrow(x: i32) -> i32;\nextern "host" fn wide(x: i64) -> i64;\nfn main() { print(narrow(1), wide(2)); }'
+        self.assertEqual(self.goosew(text, "--compiler", "gosling-only").returncode, 0)
+        look = 'const m = new WebAssembly.Module(require("fs").readFileSync("program.wasm")); console.log(WebAssembly.Module.imports(m).filter(i => i.name == "host").length)'
+        result = subprocess.run(["node", "-e", look], cwd=self.work, capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.stdout, "2\n", result.stderr)
 
     def test_programs_run_with_either_memory(self):
         for memory in ([], ["--wasm-memory64"], ["--wasm-max-pages", "1024"], ["--wasm-memory64", "--wasm-max-pages", "131072"]):
