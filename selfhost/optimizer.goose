@@ -1953,6 +1953,12 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
     return true;
 }
 
+// Whether an operation on two constants is one on u64. Either of them can still
+// have its own type, as in `1 + 2 < big`. Of smaller unsigned types every value
+// is correct as an i64 too, which the other constant may have made them.
+fn opt_wide_unsigned(p: Program&, left: i64, right: i64) -> bool {
+    return check_numeric_value_type(p, p.nodes[left].type_id) == TYPE_U64 || check_numeric_value_type(p, p.nodes[right].type_id) == TYPE_U64;
+}
 fn opt_fold_binary(p: Program&, o: Optimizer&, node: i64, n: const Node&) {
     let left: const Node& = p.nodes[n.left];
     if left.kind != N_INTEGER && left.kind != N_BOOL && left.kind != N_FLOAT { return; }
@@ -1960,7 +1966,7 @@ fn opt_fold_binary(p: Program&, o: Optimizer&, node: i64, n: const Node&) {
     let op = n.integer;
     if left.kind == N_INTEGER && right.kind == N_INTEGER {
         let a = left.integer; let b = right.integer; var result = 0; var folded = true; var comparison = false;
-        let unsigned = check_unsigned(left.type_id);
+        let unsigned = if op == T_SHL || op == T_SHR { check_unsigned(left.type_id) } else { opt_wide_unsigned(p, n.left, n.right) };
         if op == T_PLUS {
             if p.debug && !opt_add_safe(a, b) { return; }
             if p.debug && !check_unsigned(n.type_id) && check_integer(n.type_id) &&
@@ -2372,7 +2378,7 @@ recursive fn opt_node(p: Program&, o: Optimizer&, start_node: i64, start_depth: 
         if p.nodes[range.left].kind == N_INTEGER && p.nodes[range.right].kind == N_INTEGER &&
            (range.flags & F_INCLUSIVE) == 0 {
             let lo = p.nodes[range.left].integer; let hi = p.nodes[range.right].integer;
-            let empty = if check_unsigned(p.nodes[range.left].type_id) || check_unsigned(p.nodes[range.right].type_id) {
+            let empty = if opt_wide_unsigned(p, range.left, range.right) {
                 (lo as! u64) >= (hi as! u64)
             } else { lo >= hi };
             if empty { opt_empty(p, o, node); }

@@ -724,6 +724,25 @@ fn main() {
 """})
         self.check_output("unaligned_words", src, "")
 
+    def test_constants_of_two_integer_types(self):
+        # Folding looked only at the left constant's own type, which can be an i64 beside a u64 or a u32 beside an i64.
+        src = self.sources("mixed_constants", {"main.goose": """import std;
+fn main() {
+    let big: u64 = 0xfffffffffffffffb;
+    let small: u32 = 5;
+    let minus: i64 = -1;
+    let low: i64 = -30;
+    print(1 + 2 < big, " ", 1 + 2 >= big, " ", big > 1 + 2, " ", (10 * 3) / big, " ", (10 * 3) % big, " ", big / (10 * 3), " ", big % (10 * 3));
+    print(small > minus, " ", small <= minus, " ", minus < small, " ", low / small, " ", small / minus, " ", small % low);
+    var n = 0;
+    for i in minus..small { n++; }
+    for i in 1 + 2..big { n++; if n == 9 { break; } }
+    for i in big..1 + 2 { n += 100; }
+    print(n);
+}
+"""})
+        self.check_output("mixed_constants", src, "true false true 0 30 614891469123651720 11\ntrue false true -6 -5 5\n9\n")
+
     def test_vendored_files_match_their_manifest(self):
         manifest = json.loads((STDLIB / "upstream.json").read_text())
         for name, digest in manifest["files"].items():
