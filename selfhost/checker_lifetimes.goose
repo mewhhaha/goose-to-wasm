@@ -19868,8 +19868,13 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, start_no
             if !rt_triv || !tt_triv {
                 if (ctx.node_flags_ro[node] & NF_MAY_SHRINK) != 0 {
                     let hm = w.for_vals.len;
-                    var hb = base; hb.flags |= MV_PLACE;
-                    w.for_vals.push(hb); w.for_tys.push(base_ty as i32);
+                    var hb = base; var ht = base_ty; hb.flags |= MV_PLACE;
+                    // An array itself stays in a shrink, but the element is found with its length from before.
+                    if ht >= 0 && types[ht].kind == TY_REF { ht = types[ht].element; }
+                    if ht >= 0 && types[ht].kind == TY_ARRAY {
+                        let hk, hc = life_mod_apply_proj(hb.proj_kind, hb.proj_comp, MOD_PROJ_GROW, -1); hb.proj_kind = hk; hb.proj_comp = hc; ht = types[ht].element;
+                    } else { ht = base_ty; }
+                    w.for_vals.push(hb); w.for_tys.push(ht as i32);
                     if !rt_triv { life_mod_walk(ctx, w, n.right, cur_depth); if !w.ok { w.for_vals.resize(hm); w.for_tys.resize(hm); return ModVal {}; } }
                     if !tt_triv { life_mod_walk(ctx, w, n.third, cur_depth); if !w.ok { w.for_vals.resize(hm); w.for_tys.resize(hm); return ModVal {}; } }
                     w.for_vals.resize(hm); w.for_tys.resize(hm);
