@@ -528,6 +528,27 @@ fn main() {
     mixed(b, a, 40); var s: u64 = 0; for x in b { s = s * 3 + x; } print(s, " ", b[79]);
 }
 """
+# Bytes of a struct that no field has, a library with a `main`, and messages that nobody reads.
+GAPS = """
+struct P { a: u8, pad 7, b: i64, c: u8, pad 3 }
+struct Q { p: P, pad 2, e: i32[2] }
+extern fn look(p: P, q: const Q&) -> P;
+export fn twice(q: Q) -> Q { var r = q; r.p.b *= 2; r.e[1] *= 2; return r; }
+export fn leave(n: i64) { var t: u8[>..] = []; for i in n { t.push(1); } qput(t); }
+fn main() { let q = Q { p: P { a: 1, b: 2, c: 3 }, e: [4, 5] }; print(look(P { a: 6, b: 7, c: 8 }, &q)); let m, got = qpoll<u8[>..]>(); if got { print(m.len); } }
+"""
+GAPS_HOST = """
+#include "program.h"
+#include <stdio.h>
+#include <sys/resource.h>
+static long most(void) { struct rusage u; getrusage(RUSAGE_SELF, &u); return u.ru_maxrss; }
+P look(P p, const Q *q) { printf("%d %d %d %d %d %d\\n", p.a, (int)p.b, p.c, (int)sizeof(Q), (int)q->p.b, q->e[1]); fflush(stdout); p.b = 77; return p; }
+int main(int c, char **v) {
+    goose_init(c, v); Q q = {0}; q.p.b = 4; q.e[1] = 6; q = twice(q); printf("%d %d\\n", (int)q.p.b, q.e[1]); goose_exit(); long before = 0;
+    for (int i = 0; i < 60; i++) { goose_init(c, v); leave(1000000); goose_exit(); if (i == 9) before = most(); }
+    return most() - before > 20000;
+}
+"""
 LIBRARIES = """
 extern "libm.so.6" { fn cosine(x: f64) -> f64 = "cos"; fn sinh(x: f64) -> f64; }
 extern "libc.so.6" { fn strlen(s: const u8&) -> u64; }
@@ -586,6 +607,42 @@ class Gosling(unittest.TestCase):
                 self.link("host.c", "program.c", *(["runtime.c"] if name == "apart" else []), "-o", "host.exe")
                 result = subprocess.run([self.work / "host.exe"], capture_output=True, text=True, timeout=60)
                 self.assertEqual((result.returncode, result.stdout), (0, HOST_OUTPUT), result.stderr)
+
+    def test_the_number_of_main(self):
+        for text in ("fn main() -> i32 { return 7; }", "type Code = u8;\nfn main() -> Code { return 7; }"):
+            result = self.goosew(text, "--compiler", "gosling-only", "--target", "native", "--run", "-o", "program.c")
+            self.assertEqual(result.returncode, 7, result.stderr)
+
+    def test_a_library_runs_its_main(self):
+        text = "var k = 5;\nexport fn get() -> i64 { return k; }\nfn main() { k = 100; print(1); }"
+        for flags in ((), ("--target", "c", "--standalone", "-o", "program.c")):
+            self.assertEqual(self.goosew(text, "--compiler", "gosling-only", "--library", *flags).returncode, 0)
+        self.assertEqual(self.run_module().stdout, "1\n")
+        (self.work / "host.c").write_text('#include <stdio.h>\nvoid goose_init(int,char**);void goose_exit(void);long long get(void);'
+                                          'int main(int c,char**v){goose_init(c,v);printf("%d\\n",(int)get());goose_exit();return 0;}')
+        self.link("host.c", "program.c", "-o", "host.exe")
+        self.assertEqual(subprocess.run([self.work / "host.exe"], capture_output=True, text=True, timeout=60).stdout, "1\n100\n")
+
+    def test_an_output_replaces_nothing(self):
+        (self.work / "data.bin").write_text("abc")
+        text = 'fn main() { print(embed_file("data.bin").len); }'
+        for flags in (("--target", "c", "-o", "p.c", "--header", "data.bin"), ("--target", "c", "-o", "p.c", "--header", "./x/../p.c"),
+                      ("--target", "c", "-o", "p.c", "--emit-runtime", "data.bin"), ("--target", "c", "--shared", "-o", "data.bin"),
+                      ("--target", "aot-x64", "-o", "./data.bin"), ("--wasm-stats", "data.bin"), ("--wasm-deps", "s.json", "--wasm-stats", "s.json"),
+                      ("-o", "program.goose"), ("--jobs", "4", "--wasm-deps", "data.bin")):
+            with self.subTest(flags=flags):
+                wanted = self.goosew(text, "--compiler", "classic", *flags)
+                result = self.goosew(text, "--compiler", "gosling-only", *flags)
+                self.assertEqual(result.stderr, wanted.stderr); self.assertIn("would overwrite", result.stderr); self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(((self.work / "data.bin").read_text(), (self.work / "program.goose").read_text()), ("abc", text))
+
+    @unittest.skipUnless(sys.platform == "linux", "looks at the memory in use")
+    def test_what_a_host_has_to_know(self):
+        (self.work / "host.c").write_text(GAPS_HOST); self.native(GAPS, "--header", "program.h", "--standalone")
+        self.link("host.c", "program.c", "-o", "host.exe")
+        result = subprocess.run([self.work / "host.exe"], capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.stdout.splitlines()[:3], ["6 7 8 30 2 5", "P { 6, 77, 8 }", "8 12"], result.stderr)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_c_in_several_units(self):
         self.native(PIECES + "fn unused() {}")

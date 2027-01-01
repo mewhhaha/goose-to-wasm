@@ -1401,11 +1401,12 @@ fn lower_start(entry: i32) {
         start_global(next); if dead { break; }
     }
     if entry >= 0 {
-        // Nobody looks at what `main` returns, but the call leaves it here.
+        // Only a program of C ends with the number that `main` returns, but the call leaves it here.
         given_from.clear(); let results = instances[entry].results; var made: i64 = 0; let first = work.len; let count: i64 = if results >= 0 { type_lists[results] } else { 0 };
         for i in 0..count { let t = type_lists[results + 1 + i]; if types[t].flat { made += leaf_count(t); } else { let place = address_of(room_for(t)); work.push(place); given_from.push(0); } }
         let from = op_args.len; op_args.append(work[first..]); work.resize(first);
-        note_list(X_CALL, entry); put_effect(O_CALL, if made == 1 { machine(result_type(results)) } else { 0 }, from as i32, (op_args.len - from) as i32, made as i32, entry);
+        note_list(X_CALL, entry); let given = put_effect(O_CALL, if made == 1 { machine(result_type(results)) } else { 0 }, from as i32, (op_args.len - from) as i32, made as i32, entry);
+        if to_c && !for_host && count == 1 { let t = number_type(type_lists[results + 1]); if t >= TY_I8 && t <= TY_U64 { host(8, convert_number(given, t, TY_I32), -1); } }
     }
     finish(frames[0], Val {}, 0); ir_end(); in_start = false; if needed >= 0 { settle_frames(); start_again = true; }
 }

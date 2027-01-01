@@ -431,11 +431,29 @@ recursive fn parse_call(callee: i64) -> i64 {
 }
 // embed_file("name") is the text of that file.
 struct Embedded { start: i64, end: i64, path_end: i64 }
+// What is written in the end, by this program or with what it makes, and the
+// names of these files in the errors. Nothing that is read may be lost by that.
+struct Output { path: i64, path_end: i64, what: const u8[:] }
+var outputs: Output[>..] = [];
+// A path without `.`, `..` and doubled slashes, as far as that can be said without looking.
+fn plain_path(path: const u8[:], to: u8[>..]&) {
+    let rooted = path.len > 0 && (path[0] == '/' || path[0] == '\\'); if rooted { to.push('/'); } let root = to.len; var at = 0; var fixed = root;
+    while at < path.len {
+        let start = at; while at < path.len && path[at] != '/' && path[at] != '\\' { at++; } let part = path[start..at]; at++;
+        if part.len == 0 || same(part, ".") { continue; }
+        if same(part, "..") { if to.len > fixed { to.pop(); while to.len > fixed && to[to.len - 1] != '/' { to.pop(); } continue; } if rooted { continue; } }
+        to.append(part); to.push('/'); if same(part, "..") { fixed = to.len; }
+    }
+}
+fn replaces(path: const u8[:]) -> i64 { if outputs.len == 0 { return -1; } var own: u8[>..] = []; plain_path(path, own); for o, i in outputs { if same(strings[o.path..o.path_end], own) { return i; } } return -1; }
+fn stop_replacing(what: const u8[:], others: const u8[:]) { write_stderr("goosew: "); write_stderr(what); write_stderr(" would overwrite a source file"); write_stderr(others); write_stderr("\n"); exit(2); }
+fn see_output(path: const u8[:], what: const u8[:]) { if path.len == 0 { return; } if replaces(path) >= 0 { stop_replacing(what, if outputs.len == 1 && same(what, "runtime output") { " or the output" } else { " or another output" }); } let at = strings.len; plain_path(path, strings); outputs.push(Output { at, strings.len, what }); }
+fn keep_input(path: const u8[:]) { let i = replaces(path); if i >= 0 { if jobs > 1 { exit(AGAIN_ALONE); } stop_replacing(outputs[i].what, if i == 0 { "" } else if same(outputs[i].what, "runtime output") { " or the output" } else { " or another output" }); } }
 var embedded: Embedded[>..] = [];      // for the list of files. The path follows the text
 fn embed(node: i64, argument: i64) {
     let s = sources[source_of(nodes[node].at)]; var path: u8[>..] = []; var folder = s.path_end; while folder > s.path_start && strings[folder - 1] != '/' { folder--; }
     path.append(strings[s.path_start..folder]); path.append(strings[nodes[argument].value..nodes[argument].value + nodes[argument].b]);
-    normal_path(path); let start = strings.len; if !read_file(path, strings) { error_at(nodes[node].at, "cannot read this file"); return; }
+    normal_path(path); keep_input(path); let start = strings.len; if !read_file(path, strings) { error_at(nodes[node].at, "cannot read this file"); return; }
     nodes[node].kind = N_STRING; nodes[node].value = start; nodes[node].b = (strings.len - start) as i32;
     for e in embedded { if same(strings[e.end..e.path_end], path) { return; } } embedded.push(Embedded { start, strings.len, strings.len + path.len }); strings.append(path);
 }

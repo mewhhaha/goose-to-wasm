@@ -118,9 +118,9 @@ fn write_numbers(path: const u8[:], begun: i64, declared: i64, compiled: i64, ch
 }
 fn number(s: const u8[:]) -> i64 { var n = 0; for c in s { n = n * 10 + (c - '0') as i64; } return n; }
 fn main() {
-    let begun = clock_ns(); var header_path: const u8[:] = ""; var runtime_path: const u8[:] = ""; var numbers: const u8[:] = ""; var manifest: const u8[:] = ""; let given = args(); var source: const u8[:] = ""; var target: const u8[:] = "out.wasm"; var stats = false; var is_library = false; var i = 1; jobs = 0;
+    let begun = clock_ns(); var header_path: const u8[:] = ""; var runtime_path: const u8[:] = ""; var numbers: const u8[:] = ""; var manifest: const u8[:] = ""; let given = args(); var source: const u8[:] = ""; var target: const u8[:] = "out.wasm"; var final: const u8[:] = ""; var program: const u8[:] = ""; var stats = false; var is_library = false; var i = 1; jobs = 0;
     while i < given.len {
-        if given[i] == "-o" { i++; target = given[i]; } else if given[i] == "--stdlib" { i++; library.append(given[i]); } else if given[i] == "--dump" { i++; dumping = given[i]; } else if given[i] == "--stats" { stats = true; } else if given[i] == "--library" { is_library = true; } else if given[i] == "--check" { only_checks = true; } else if given[i] == "--names" { with_names = true; } else if given[i] == "--c" { to_c = true; } else if given[i] == "--host" { for_host = true; } else if given[i] == "--own-runtime" { own_runtime = true; } else if given[i] == "--emit-runtime" { i++; runtime_path = given[i]; } else if given[i] == "--header" { i++; header_path = given[i]; }
+        if given[i] == "-o" { i++; target = given[i]; } else if given[i] == "--final" { i++; final = given[i]; } else if given[i] == "--program" { i++; program = given[i]; } else if given[i] == "--stdlib" { i++; library.append(given[i]); } else if given[i] == "--dump" { i++; dumping = given[i]; } else if given[i] == "--stats" { stats = true; } else if given[i] == "--library" { is_library = true; } else if given[i] == "--check" { only_checks = true; } else if given[i] == "--names" { with_names = true; } else if given[i] == "--c" { to_c = true; } else if given[i] == "--host" { for_host = true; } else if given[i] == "--own-runtime" { own_runtime = true; } else if given[i] == "--emit-runtime" { i++; runtime_path = given[i]; } else if given[i] == "--header" { i++; header_path = given[i]; }
         else if given[i] == "--grow" { growing = true; } else if given[i] == "--json" { as_json = true; } else if given[i] == "--color" { in_color = true; } else if given[i] == "--quiet" { quiet = true; to_goosew = true; } else if given[i] == "--wasm-stats" { i++; numbers = given[i]; } else if given[i] == "--wasm-deps" { i++; manifest = given[i]; } else if given[i] == "--debug" { debugging = true; } else if given[i] == "--memory32" { small = true; } else if given[i] == "--jobs" { i++; jobs = number(given[i]); }
         else if given[i] == "--max-pages" {
             i++; limit_memory(number(given[i]));
@@ -129,7 +129,8 @@ fn main() {
         } else { source = given[i]; }
         i++;
     }
-    if runtime_path.len > 0 { only_runtime(); if !write_file(runtime_path, out) { write_stderr("cannot write the runtime\n"); exit(2); } if source.len == 0 { return; } out.clear(); }
+    if source.len == 0 { if runtime_path.len == 0 { write_stderr("gosling needs a source\n"); exit(2); } only_runtime(); if !write_file(runtime_path, out) { write_stderr("cannot write the runtime\n"); exit(2); } return; }
+    see_output(final, "output"); see_output(if final.len > 0 { "" } else { target }, "output"); see_output(runtime_path, "runtime output"); see_output(header_path, "header"); see_output(if final.len > 0 { target } else { "" }, if to_c { "temporary C output" } else { "temporary Wasm output" }); see_output(program, "temporary executable"); see_output(numbers, "statistics"); see_output(manifest, "dependency manifest");
     // A share for an array is a whole number of pages.
     if stride_given { STACK_STRIDE = if to_c { max(STACK_STRIDE & -4096, 4096) } else { STACK_STRIDE + 65535 & -65536 }; }
     // One process watches another, which does the work with its helpers. If that
@@ -149,8 +150,7 @@ fn main() {
     while next < sources.len || next_import < imports.len {
         if next < sources.len { visits.push(Visit { fns.len }); parse_file(next); next++; } else { let one = imports[next_import]; found_source = -1; find_import(one); imports[next_import].to = found_source; next_import++; }
     }
-    if errors > 0 { stop_here(); } for s in sources.len { for p in [target, numbers, manifest] { if p.len > 0 && same(p, path_of(s)) { write_stderr("an output would replace a source\n"); exit(2); } } }
-    if numbers.len > 0 && (same(numbers, manifest) || same(numbers, target)) || manifest.len > 0 && same(manifest, target) { write_stderr("two outputs have the same name\n"); exit(2); }
+    if errors > 0 { stop_here(); } for s in sources.len { if s != prelude_source { keep_input(path_of(s)); } }
     // One process then reads every function, so it knows all files.
     if manifest.len > 0 && find(text[..], "embed_") >= 0 { jobs = 1; }
     visit_source(0); ranks.resize(sources.len, -1); for s in ranks.len { rank_source(s); } undeclared_types(); for f in fns { bodies.push(Body { f.body, f.first_event, f.last_event }); } for f in fns.len { here = fns[f].space; memory_params(f); if fns[f].loose_param >= 0 { for n in far_names { if is_named(f, n) { far_everywhere = true; } } } } here = -1; let declared = clock_ns();
@@ -160,7 +160,7 @@ fn main() {
     intern(" block"); intern(" print"); intern(" globals"); instances.push(Instance { f: fns.len as i32 - 1, bound: -1, params: find_list([]), results: -1, next: -1, symbol: 0 }); made.push(Made { instance: 0 });
     prelude_space = fns[names[intern("rt::wrapped")].fns].space; var main_instance: i32 = -1; wrapped = instance_for(names[intern("rt::wrapped")].fns, 0, -1);
     if coroutines { for g in globals.len { if globals[g].coro >= 0 && globals[g].generics < 0 { loop { global_type(g, -1); if !settle_frames() { break; } } } } if errors > 0 { stop_here(); } }
-    if !is_library && !(for_host && names[W_MAIN].fns < 0) { let first = names[W_MAIN].fns; if first < 0 { error_at(sources[0].start, "the program has no `main`"); stop_here(); } main_instance = instance_for(first, 0, -1); request(main_instance); }
+    if !((is_library || for_host) && names[W_MAIN].fns < 0) { let first = names[W_MAIN].fns; if first < 0 { error_at(sources[0].start, "the program has no `main`"); stop_here(); } main_instance = instance_for(first, 0, -1); request(main_instance); }
     for f in fns.len { if (fns[f].flags & FN_EXPORT) != 0 { give_export(f); } }
     let me = divide(); make_all(); if errors > 0 { stop_here(); } lock(); all.operations += own_operations; unlock(); unite(me); let compiled = clock_ns();
     lower_start(main_instance);
@@ -181,6 +181,7 @@ fn main() {
     let rest_made = clock_ns(); order_checks(); let ordered = clock_ns(); let again = divide(); check_all(); if errors > 0 { stop_here(); } unite(again); if far_names.len > 0 && errors == 0 { var given: i32[>..] = []; for e in exported { given.push(e.instance); } check_leaves(given[..]); if errors > 0 { stop_here(); } } order.resize(in_program); let checked = clock_ns();
     show_warnings(is_library); if only_checks { return; } if max_pages > 0 { fit_stacks(); } if all.near && !stride_given && max_pages <= 262144 { STACK_STRIDE = min(STACK_STRIDE, NEAR_STRIDE); WIDE_STRIDE = min(WIDE_STRIDE, NEAR_STRIDE); }
     if to_c { link_c(); } else { link(); } let linked = clock_ns();
+    if runtime_path.len > 0 { let made = out.len; only_runtime(); if !write_file(runtime_path, out[made..]) { write_stderr("cannot write the runtime\n"); exit(2); } out.resize(made); }
     if header_path.len > 0 && !write_file(header_path, header) { write_stderr("cannot write the header\n"); exit(2); } if !write_file(target, out) { write_stderr("cannot write the module\n"); exit(2); }
     if numbers.len > 0 && !write_numbers(numbers, begun, declared, compiled, checked - rest_made) || manifest.len > 0 && !write_sources(manifest) { write_stderr("cannot write the numbers\n"); exit(2); }
     if stats {

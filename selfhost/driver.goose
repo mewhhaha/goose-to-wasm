@@ -1460,8 +1460,6 @@ fn driver_gosling_fits(arguments: u8[:][:], o: const DriverOptions&) -> bool {
     if o.compiler < COMPILER_GOSLING || o.source_arg < 0 || o.watch || o.check && o.compiler != COMPILER_GOSLING_ONLY || o.parse || o.tokens || o.dump || o.dump_ir { return false; }
     if o.wasm_debug_map || o.wasm_word_views || o.unchecked_indices || o.region_stats || o.profile_arg >= 0 || o.worker_arrays || o.wasm_portable_opt || o.wasm_mm_count_set || o.wasm_custom_page_sizes { return false; }
     if o.c_split_dir_arg >= 0 { return false; }
-    // Left to the check for outputs that would replace a source.
-    for at in [o.output_arg, o.stats_arg, o.dependencies_arg, o.header_arg, o.emit_runtime_arg] { if at >= 0 && ends_with(arguments[at], ".goose") { return false; } }
     return true;
 }
 fn driver_gosling_memory(c: u8[>..]&, o: const DriverOptions&) {
@@ -1483,10 +1481,11 @@ fn driver_gosling_memory(c: u8[>..]&, o: const DriverOptions&) {
 }
 fn driver_gosling_c(c: u8[>..]&, arguments: u8[:][:], o: const DriverOptions&, library: bool, win: bool) {
     c.append(" --c"); if o.stack_reserve > 0 { c.append(" --stack-reserve "); c.format(o.stack_reserve); }
-    if o.shared || o.header_arg >= 0 { c.append(" --host"); }
+    if o.shared || o.library || o.header_arg >= 0 { c.append(" --host"); }
     if o.header_arg >= 0 { c.append(" --header "); driver_quote(c, arguments[o.header_arg], win); if !o.standalone && !library { c.append(" --own-runtime"); } }
     if o.emit_runtime_arg >= 0 { c.append(" --emit-runtime "); driver_quote(c, arguments[o.emit_runtime_arg], win); }
 }
+fn driver_binary(out: u8[>..]&, source: const u8[:], win: bool) { out.append(source); out.append(if win { ".exe" } else { ".bin" }); }
 // What is left to do once there is C: a shared library, or a run.
 fn driver_gosling_native(arguments: u8[:][:], o: const DriverOptions&, source: const u8[:], output: const u8[:], library: bool, win: bool) -> i64 {
     let mac = driver_is_macos(win); var cc: u8[>..] = [];
@@ -1494,7 +1493,7 @@ fn driver_gosling_native(arguments: u8[:][:], o: const DriverOptions&, source: c
     if library { return driver_shared_build(o, cc, source, output, win, mac); }
     if !o.run || o.shared { return 0; }
     var text: u8[>..] = []; if !read_file(source, text) { driver_error("cannot read the C output"); return 1; }
-    var binary: u8[>..] = []; binary.append(source); binary.append(if win { ".exe" } else { ".bin" });
+    var binary: u8[>..] = []; driver_binary(binary, source, win);
     var cache: u8[>..] = []; driver_cache_dir(cache, arguments, o);
     var command: u8[>..] = []; driver_run_build(command, o, cc, source, binary, text, cache, win, mac);
     let built = driver_exec(command, win); if built != 0 { return built; }
@@ -1518,6 +1517,9 @@ fn driver_gosling(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
     var c: u8[>..] = []; driver_quote(c, tool, win); c.append(" --gosling "); driver_quote(c, arguments[o.source_arg], win);
     c.append(" --stdlib "); driver_quote(c, library, win); c.append(" -o "); driver_quote(c, module, win);
     c.append(" --jobs "); c.format(if o.jobs > 0 { o.jobs } else { min(gp_effective_jobs(0), 8) });
+    // What is made from the module later must not replace anything that is read either.
+    if module.len > output.len { c.append(" --final "); driver_quote(c, output, win); }
+    if o.target == 1 && o.run && !library_of_c { var binary: u8[>..] = []; driver_binary(binary, module, win); c.append(" --program "); driver_quote(c, binary, win); }
     if o.library { c.append(" --library"); }
     if o.check { c.append(" --check"); }
     if o.debug { c.append(" --debug"); }

@@ -218,7 +218,14 @@ static void g_begin(int argc, char **argv) {
 #if G_HOST
 /* Part of another program, which starts and ends this one and calls what it exports. */
 G_EXPORT void goose_init(int argc, char **argv) { if (g_begun) return; g_begun = 1; g_busy = 1; g_begin(argc, argv); g_busy = 0; }
-G_EXPORT void goose_exit(void) { if (!g_begun) return; gs_rt_stop(); g_begun = g_busy = 0; }
+G_EXPORT void goose_exit(void) {
+    if (!g_begun) return; gs_rt_stop();
+#if G_THREADS
+    for (int i = 0; i < G_THREADS; i++) gs_qfree(&g_queues[i]);
+    free(g_received); g_received = NULL;
+#endif
+    g_begun = g_busy = 0;
+}
 #else
 int main(int argc, char **argv) { gs_raise_main_stack(); g_begin(argc, argv); return 0; }
 #endif

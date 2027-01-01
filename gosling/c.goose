@@ -182,9 +182,14 @@ recursive fn c_declare(t: i32) {
     let c = types[t].class; if c == C_FIXED { c_declare(types[t].a); return; } if c != C_STRUCT && c != C_ENUM || is_tag(t) || c_struct(t) >= 0 { return; }
     if c == C_STRUCT { for f in types[t].fields..types[t].fields + types[t].field_count { c_declare(fields[f].type_id); } }
     out.append("typedef struct{"); if c == C_ENUM { format(out, "u8 b[", types[t].size, "];"); }
-    else { for f in types[t].fields..types[t].fields + types[t].field_count { let ft = fields[f].type_id; let several = types[ft].class == C_FIXED; c_name(out, if several { types[ft].a } else { ft }); format(out, " m", f - types[t].fields); if several { format(out, "[", types[ft].count, "]"); } out.push(';'); } }
+    else {
+        var at = 0; for f in types[t].fields..types[t].fields + types[t].field_count { let ft = fields[f].type_id; let several = types[ft].class == C_FIXED; c_gap(out, "u8", fields[f].offset, at); at = fields[f].offset + types[ft].size; c_name(out, if several { types[ft].a } else { ft }); format(out, " m", f - types[t].fields); if several { format(out, "[", types[ft].count, "]"); } out.push(';'); }
+        c_gap(out, "u8", types[t].size, at);
+    }
     format(out, "}T_", c_structs.len, ";\n"); c_structs.push(t);
 }
+// Bytes of a struct that no field has.
+fn c_gap(to: u8[>..]&, byte: const u8[:], place: i64, from: i64) { if place > from { format(to, byte, " gs_pad", from, "[", place - from, "]; "); } }
 fn c_name(to: u8[>..]&, given: i32) {
     var t = given; if types[t].class == C_PLAIN && t >= TY_FIRST { t = types[t].base; } if is_tag(t) { t = tag_type(t); } let c = types[t].class;
     if t <= TY_F64 { to.append(if t == TY_VOID { "void" } else if t == TY_BOOL { "u8" } else { name_text(K_BOOL as i64 - 128 + t - 1) }); } else if c == C_SLICE { to.append("sl_u8"); } else if c == C_REF { to.append(if types[types[t].a].class == C_GROW { "gs_rref" } else { "void*" }); } else { format(to, "T_", c_struct(t)); }
@@ -293,7 +298,10 @@ recursive fn h_declare(t: i32) {
     let c = types[t].class; if c == C_FIXED { h_declare(types[t].a); return; } if c != C_STRUCT && c != C_ENUM || is_tag(t) { return; } for s in header_structs { if s == t { return; } }
     header_structs.push(t); if c == C_STRUCT { for f in types[t].fields..types[t].fields + types[t].field_count { h_declare(fields[f].type_id); } }
     header.append("typedef struct { "); if c == C_ENUM { format(header, "uint8_t bytes[", types[t].size, "];"); }
-    else { for f in types[t].fields..types[t].fields + types[t].field_count { let ft = fields[f].type_id; let several = types[ft].class == C_FIXED; h_name(header, if several { types[ft].a } else { ft }); format(header, " ", name_text(fields[f].name)); if several { format(header, "[", types[ft].count, "]"); } header.append("; "); } }
+    else {
+        var at = 0; for f in types[t].fields..types[t].fields + types[t].field_count { let ft = fields[f].type_id; let several = types[ft].class == C_FIXED; c_gap(header, "uint8_t", fields[f].offset, at); at = fields[f].offset + types[ft].size; h_name(header, if several { types[ft].a } else { ft }); format(header, " ", name_text(fields[f].name)); if several { format(header, "[", types[ft].count, "]"); } header.append("; "); }
+        c_gap(header, "uint8_t", types[t].size, at);
+    }
     header.append("} "); h_name(header, t); header.append(";\n");
 }
 fn c_exports() {
