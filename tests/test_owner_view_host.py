@@ -8,6 +8,10 @@ import sys
 import unittest
 
 import wasmtime
+import os
+
+# It looks at what this compiler makes, and gosling makes something else.
+os.environ["GOOSEW_COMPILER"] = "classic"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import goose_stats

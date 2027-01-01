@@ -7,11 +7,10 @@ for memories of 64 and 32 bits. It compiles all programs in `examples/`, itself,
 The goosew that it makes compiles its own source to the same bytes as the
 release does. It runs on several cores, and its output is the same for any number.
 
-It is part of the goosew program, which doesn't use it by default. `goosew --compiler gosling`
-or `GOOSEW_COMPILER=gosling` turns it on for Wasm and the `aot` targets. Errors,
-`--check`, and programs that gosling can't compile yet go to goosew's own compiler,
-so a program that gosling refuses is at worst compiled as before. `COMPILER_DEFAULT`
-in `selfhost/driver.goose` is the default.
+It is part of the goosew program, and the default for Wasm and the `aot` targets.
+`--compiler classic` or `GOOSEW_COMPILER=classic` chooses goosew's older compiler. That one
+still makes C, does `--check`, `--watch` and the daemon, writes the error messages, and
+compiles what gosling can't, so a program that gosling refuses is at worst compiled as before.
 
 ## How it works
 
@@ -255,7 +254,7 @@ On purpose, where goosew's rule would cost a second pass or a copy:
 ## Use
 
     python3 scripts/bootstrap.py                      # build/bin/goosew, with gosling in it
-    goosew examples/tour.goose --compiler gosling --target aot-x64 --wasm-memory64 -O2 -o tour
+    goosew examples/tour.goose --target aot-x64 --wasm-memory64 -O2 -o tour
     goosew --gosling examples/tour.goose --stdlib stdlib -o tour.wasm --stats
     python3 gosling/check.py build/bin/goosew
     python3 -m unittest tests.test_gosling

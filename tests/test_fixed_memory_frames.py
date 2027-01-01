@@ -2,6 +2,10 @@
 import subprocess
 import sys
 import unittest
+import os
+
+# It looks at what this compiler makes, and gosling makes something else.
+os.environ["GOOSEW_COMPILER"] = "classic"
 
 from tests import goose_stats
 

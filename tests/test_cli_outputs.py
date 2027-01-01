@@ -11,6 +11,9 @@ import sys
 import tempfile
 import unittest
 
+# It looks at what this compiler makes, and gosling makes something else.
+os.environ["GOOSEW_COMPILER"] = "classic"
+
 ROOT = Path(__file__).resolve().parents[1]
 
 

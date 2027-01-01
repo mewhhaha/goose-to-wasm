@@ -10,6 +10,9 @@ import subprocess
 import tempfile
 import unittest
 
+# It looks at what this compiler makes, and gosling makes something else.
+os.environ["GOOSEW_COMPILER"] = "classic"
+
 ROOT = Path(__file__).resolve().parents[1]
 DRIVER = ROOT / "scripts/goose_wasm.py"
 COMPILER = Path(os.environ.get("GOOSE_COMPILER", ROOT / "build/bin/goosew")).resolve()

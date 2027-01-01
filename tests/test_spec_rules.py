@@ -9,6 +9,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+# It looks at what this compiler makes, and gosling makes something else.
+os.environ["GOOSEW_COMPILER"] = "classic"
+
 ROOT = Path(__file__).resolve().parents[1]
 COMPILER = Path(os.environ.get("GOOSE_COMPILER", ROOT / "build/bin/goosew")).resolve()
 SPEC = ROOT / "tests/fixtures/spec"

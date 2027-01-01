@@ -10,6 +10,9 @@ import sys
 import tempfile
 import unittest
 
+# It looks at what this compiler makes, and gosling makes something else.
+os.environ["GOOSEW_COMPILER"] = "classic"
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_wasm_multi_memory import memory_count, run_v8
 

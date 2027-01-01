@@ -353,6 +353,18 @@ fn main() {
     var small = count<i32> { 3 }; var big = count<i64> { 4 }; var s = 0; loop { let x, more = resume(small); if !more { break; } s += x; } loop { let x, more = resume(big); if !more { break; } s += x; } print(s);
 }
 """
+# Structs with arrays in them that start as nothing, and are filled elsewhere.
+NOTHING = """
+struct Tail { n: i64, items: i64[>..] }
+struct Owner { n: i64, tail: Tail }
+fn fill(t: Tail&) { for i in 400 { t.items.push(-i); } }
+recursive fn later(t: Tail&, n: i64) { if n > 0 { later(t, n - 1); return; } fill(t); }
+var kept: i64[300] = [7; 300];
+fn main() {
+    var w = Owner { n: 3, .. }; later(w.tail, 3); var v = Owner { n: 1, .. }; later(v.tail, 2);
+    print(kept[0], " ", kept[100], " ", kept[299], " ", w.tail.items.len, w.tail.items[9], v.tail.items[399]);
+}
+"""
 # It changes a `let`, which gosling counts as the constant that it was.
 CHANGED = "let K: i64 = 3;\nfn change(x: i64&) { x = -1; }\nfn main() { change(K); print(K); }\n"
 class Gosling(unittest.TestCase):
@@ -375,7 +387,8 @@ class Gosling(unittest.TestCase):
         return subprocess.run(["node", ROOT / "scripts/run_wasm.mjs", "program.wasm"], cwd=self.work, capture_output=True, text=True, timeout=60)
 
     def test_the_switch(self):
-        self.assertEqual(self.maker(PROGRAM), "goose")
+        self.assertEqual(self.maker(PROGRAM), "gosling")
+        self.assertEqual(self.maker(PROGRAM, GOOSEW_COMPILER="classic"), "goose")
         self.assertEqual(self.maker(PROGRAM, "--compiler", "gosling"), "gosling")
         self.assertEqual(self.maker(PROGRAM, GOOSEW_COMPILER="gosling"), "gosling")
         self.assertEqual(self.maker(PROGRAM, "--compiler=classic", GOOSEW_COMPILER="gosling"), "goose")
@@ -390,7 +403,7 @@ class Gosling(unittest.TestCase):
                 self.assertEqual((result.returncode, result.stdout), (0, RESULT), result.stderr)
 
     def test_programs_give_what_goosew_gives(self):
-        for program in (PIECES, CASES, GIVEN, OWNED, INNER, CHOSEN, HANDLES, COROUTINE, DISTANCES, BYTES, CHECKED):
+        for program in (PIECES, CASES, GIVEN, OWNED, INNER, CHOSEN, HANDLES, COROUTINE, DISTANCES, BYTES, CHECKED, NOTHING):
             results = []
             for compiler in ("classic", "gosling-only"):
                 self.assertEqual(self.maker(program, "--compiler", compiler), "goose" if compiler == "classic" else "gosling")
@@ -517,6 +530,13 @@ fn main() { let r = late(5); print(r.late_count, " ", r.late_cut); }
         self.assertEqual([Path(f["path"]).name for f in files], ["program.goose", "helper.goose", "bytes.bin", ""])
         self.assertEqual(files[1]["text"], "fn value() -> i64 { return 41; }\n")
         self.assertEqual(files[2]["text"], "\u00ff\0\u00e9")
+
+    def test_threads_get_pools(self):
+        source = ("reusable var slots: i64[>..] = [];\nreusable[] var runs: i64[>..] = [];\n"
+                  "thread_fn other(n: i64) { let run = runs.alloc_slice(2); qput(runs.index_of(run[0]) * 100 + slots.alloc_index(n) * 10 + runs.len); }\n"
+                  "fn main() { let a = slots.alloc_index(1); slots.alloc_index(2); slots.free(a); let first = runs.alloc_slice(3); runs.alloc_slice(1); runs.free_slice(first); thread_wait(thread_spawn(other, 5)); print(qget<i64>()); }\n")
+        self.assertEqual(self.maker(source, "--compiler", "gosling-only", "--wasm-max-pages", "16384"), "gosling")
+        self.assertEqual(self.run_module().stdout, "4\n")
 
     def test_threads_give_their_errors(self):
         # The host writes an address and a length as wide as the memory's addresses.
