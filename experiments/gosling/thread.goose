@@ -26,11 +26,11 @@ recursive fn write_wire(out: Val, start: Val, node: i64) {
         append_raw(out, address_of(v), const64(t.size), node); return;
     }
     if t.class == C_STRUCT { for f in t.fields..t.fields + t.field_count { write_wire(out, part(v, f, node), node); } return; }
-    if t.class == C_FIXED { for i in 0..t.count { write_wire(out, memory(t.a, v.a, v.offset + i * types[t.a].size, v.alias), node); } return; }
+    if t.class == C_FIXED { for i in 0..t.count { write_wire(out, item_of(v, i), node); } return; }
     if t.class == C_ENUM {
         append_raw(out, address_of(v), const64(types[tag_type(v.type_id)].size), node); let tag = tag_of(v);
         for i in t.fields..t.fields + t.field_count { if variants[i].payload >= 0 {
-            let next = open_label(O_BLOCK); jump_if(next, binary(I_EQ, tag, const32(variants[i].tag)), false); write_wire(out, memory(variants[i].payload, v.a, v.offset, v.alias), node); close_label(next);
+            let next = open_label(O_BLOCK); jump_if(next, binary(I_EQ, tag, const32(variants[i].tag)), false); write_wire(out, inside(v, variants[i].payload), node); close_label(next);
         } } return;
     }
     let w = view_of(v, node); write_wire(out, value_of(TY_I64, w.len), node); append_raw(out, w.base, bytes_of_count(w.len, t.a), node);
@@ -40,11 +40,11 @@ recursive fn read_wire(place: Val, cursor: i32, node: i64) {
     let t = types[place.type_id]; if t.size == 0 { return; }
     if is_raw(place.type_id) { let at = get_slot(cursor); copy_bytes(address_of(place), at, const64(t.size)); set_slot(cursor, add64(at, t.size)); return; }
     if t.class == C_STRUCT { for f in t.fields..t.fields + t.field_count { read_wire(part(place, f, node), cursor, node); } return; }
-    if t.class == C_FIXED { for i in 0..t.count { read_wire(memory(t.a, place.a, place.offset + i * types[t.a].size, place.alias), cursor, node); } return; }
+    if t.class == C_FIXED { for i in 0..t.count { read_wire(item_of(place, i), cursor, node); } return; }
     if t.class == C_ENUM {
         let from = get_slot(cursor); let kind = tag_type(place.type_id); let tag = load(from, 0, kind, ALIAS_ANY); set_slot(cursor, add64(from, types[kind].size)); set_tag(place, tag);
         for i in t.fields..t.fields + t.field_count { if variants[i].payload >= 0 {
-            let next = open_label(O_BLOCK); jump_if(next, binary(I_EQ, tag, const32(variants[i].tag)), false); read_wire(memory(variants[i].payload, place.a, place.offset, place.alias), cursor, node); close_label(next);
+            let next = open_label(O_BLOCK); jump_if(next, binary(I_EQ, tag, const32(variants[i].tag)), false); read_wire(inside(place, variants[i].payload), cursor, node); close_label(next);
         } } return;
     }
     let at = get_slot(cursor); let count = load(at, 0, TY_I64, ALIAS_ANY); let bytes = bytes_of_count(count, t.a);

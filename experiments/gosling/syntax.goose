@@ -24,7 +24,7 @@ let N_IF: u8 = 16;       // if a b else c; op 1: guard
 let N_BLOCK: u8 = 17;    // b: statements; F_TAIL: the last one is the value; F_EARLY: `block`
 let N_WHILE: u8 = 18;    // while a b; value: events
 let N_LOOP: u8 = 19;     // loop b; value: events
-let N_FOR: u8 = 20;      // for name, second (value) in a..c b; F_REF; d: events
+let N_FOR: u8 = 20;      // for name, second in a..c b; F_REF; d: type of name, op: 1 if c is that of second
 let N_MATCH: u8 = 21;    // match a { b }
 let N_ARM: u8 = 22;      // a: patterns, b: body, name: payload; F_REF; no patterns: _
 let N_RANGE: u8 = 23;    // a..b in a pattern
@@ -41,7 +41,7 @@ let N_CONSTIF: u8 = 33;  // like N_IF
 let N_LOCALFN: u8 = 34;  // value: function
 let N_CONSTFOR: u8 = 35; // name, second (d) in a; op: 0 values, 1 fields, 2 variants, 3 types; b
 // Types.
-let N_TPRIM: u8 = 40;    // op: keyword
+let N_TPRIM: u8 = 40;    // op: keyword, a: the array whose index it is; F_VAR: upto
 let N_TNAME: u8 = 41;    // name<b>; a: the enum of a variant
 let N_TARRAY: u8 = 42;   // a[...]; op: mode, b: size
 let N_TREF: u8 = 43;     // a&, a?; op: the type of the distance it is kept as, c: names of the pool it is in
@@ -110,6 +110,8 @@ struct Fn {
     loose_param: i32 = -1,           // from which one on no parameter mentions them
     closure: i32 = -1,               // of a block that is a function: which one
 }
+var hook_writes: bool = false;   // and some can change what they print
+var hooked: bool = false;        // the program has functions that print its own types
 var fns: Fn[>..] = [];
 
 let G_VAR: u8 = 0;
@@ -206,7 +208,7 @@ recursive fn parse_type() -> i64 {
     if accept(T_LPAREN) { id = parse_type(); expect(T_RPAREN, "expected )"); }
     else if tok.kind >= K_BOOL && tok.kind <= K_F64 {
         id = add(N_TPRIM); nodes[id].op = tok.kind; next_token();
-        if is(K_IN) && !before_in || is_word(W_UPTO) { next_token(); parse_path(); while accept(T_DOT) { expect_name(); } }
+        if is(K_IN) && !before_in || is_word(W_UPTO) { parse_within(id); }
     } else if accept(K_FN) {
         id = add(N_TFN);
         if accept(T_LPAREN) { while !is(T_RPAREN) && !is(T_EOF) { parse_type(); if !accept(T_COMMA) { break; } } expect(T_RPAREN, "expected )"); }
@@ -314,13 +316,18 @@ recursive fn parse_expression(minimum: i64) -> i64 {
         nodes[id].a = left as i32; nodes[id].b = right as i32; left = id;
     }
 }
+// `u32 in nodes` is a number below the length of an array, `upto` can be that too.
+fn parse_within(type_node: i64) {
+    if is_word(W_UPTO) { nodes[type_node].flags = F_VAR; } next_token(); var path = add(N_NAME); let name = parse_path(); nodes[path].name = name;
+    while accept(T_DOT) { let part = add(N_MEMBER); nodes[part].a = path as i32; let field = expect_name(); nodes[part].name = field; path = part; } nodes[type_node].a = path as i32;
+}
 recursive fn parse_cast(value: i64) -> i64 {
     let id = add(N_CAST); next_token();
     if accept(T_NOT) { nodes[id].flags = F_BANG; }
     let type_node = add(N_TPRIM);
     if tok.kind >= K_BOOL && tok.kind <= K_F64 {
         nodes[type_node].op = tok.kind; next_token(); nodes[id].b = type_node as i32;
-        if is(K_IN) || is_word(W_UPTO) { next_token(); parse_path(); while accept(T_DOT) { expect_name(); } }
+        if is(K_IN) || is_word(W_UPTO) { parse_within(type_node); }
     }
     else { let written = parse_type(); nodes[id].b = written as i32; }
     nodes[id].a = value as i32;
@@ -517,10 +524,10 @@ recursive fn parse_control() -> i64 {
             let name = expect_name(); nodes[id].name = name;
             before_in = true; if accept(T_COLON) { let written = parse_type(); nodes[id].d = written as i32; }
             nodes[id].op = 0;
-            var second: i32 = -1; if accept(T_COMMA) { second = expect_name(); if accept(T_COLON) { parse_type(); } } before_in = false;
+            var second: i32 = -1; if accept(T_COMMA) { second = expect_name(); if accept(T_COLON) { let written = parse_type(); nodes[id].c = written as i32; nodes[id].op = 1; } } before_in = false;
             expect(K_IN, "expected in");
             let from = parse_inner(true); nodes[id].a = from;
-            if accept(T_DOTDOT) { let to = parse_inner(true); nodes[id].c = to; }
+            if accept(T_DOTDOT) { let to = parse_inner(true); nodes[id].c = to; nodes[id].op = 0; }
             // Both names, so that a range has none: the second one, plus one, above the events.
             nodes[id].at = second;
         }
@@ -777,6 +784,7 @@ recursive fn parse_function(outer: i32) -> i64 {
         position++; p = nodes[p].next;
     }
     space = within;
+    if name == W_FORMAT && count == 2 { hooked = true; let second: i64 = nodes[nodes[params].next].a; if second >= 0 && nodes[second].kind == N_TREF && (nodes[second].flags & F_CONST) == 0 { hook_writes = true; } }
     if outer == 0 { f.space = within; fns.push(f); return fns.len - 1; }
     f.next = names[f.name].fns; names[f.name].fns = fns.len as i32;
     fns.push(f);

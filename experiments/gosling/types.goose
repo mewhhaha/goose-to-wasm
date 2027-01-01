@@ -47,7 +47,7 @@ struct Field { name: i32, type_id: i32, offset: i64, leaf: i32, init: i32, alias
 var fields: Field[>..] = [];
 // The plain values that a flat type consists of. `alias` says which stores can
 // change one in memory.
-struct Leaf { type_id: i32, offset: i32, alias: i32 }
+struct Leaf { type_id: i32, offset: i32, alias: i32, to: i32 = -1 }     // to: what a reference leads to
 var leaves: Leaf[>..] = [];
 var type_lists: i32[>..] = [];
 // Room for lists while a function that calls itself makes them.
@@ -100,13 +100,13 @@ fn reference_to(a: i32, optional: bool) -> i32 {
     let id = find_type(Type { class: C_REF, a: a, optional: optional, size: 8 });
     if id >= 0 { return id; }
     let n = -1 - id; types[n].leaves = leaves.len as i32; types[n].leaf_count = 1;
-    leaves.push(Leaf { n, 0, ALIAS_ELEMENT + TY_POINTER }); return n;
+    leaves.push(Leaf { n, 0, ALIAS_ELEMENT + TY_POINTER, a }); return n;
 }
 fn slice_of(a: i32) -> i32 {
     let id = find_type(Type { class: C_SLICE, a: a, size: 16 });
     if id >= 0 { return id; }
     let n = -1 - id; types[n].leaves = leaves.len as i32; types[n].leaf_count = 2;
-    leaves.push(Leaf { TY_POINTER, 0, ALIAS_ELEMENT + TY_POINTER }); leaves.push(Leaf { TY_I64, 8, ALIAS_ELEMENT + TY_I64 }); return n;
+    leaves.push(Leaf { TY_POINTER, 0, ALIAS_ELEMENT + TY_POINTER, a }); leaves.push(Leaf { TY_I64, 8, ALIAS_ELEMENT + TY_I64 }); return n;
 }
 fn grow_of(a: i32) -> i32 { return grow_to(a, 0); }
 // `limit`: the longest that the type of the length allows, 0 for as long as
@@ -136,7 +136,7 @@ let V_LAMBDA: u8 = 6;     // a: node, offset: the frame it was written in, alias
 let V_FUNCTION: u8 = 7;   // a: name
 let V_ACCESS: u8 = 9;     // of `const for`: a: name of a field
 let V_VARIANT: u8 = 10;   // of `const for`: a: name of a variant of type_id
-struct Val { kind: u8 = 0, flex: bool = false, type_id: i32 = 0, a: i32 = -1, alias: i32 = 0, offset: i64 = 0 }
+struct Val { kind: u8 = 0, flex: bool = false, type_id: i32 = 0, a: i32 = -1, alias: i32 = 0, offset: i64 = 0, from: i32 = 0 }     // from: where a reference or place comes from, in `trace`
 
 // A name in a function. `frame` tells an expanded function's own names from
 // those of its caller.

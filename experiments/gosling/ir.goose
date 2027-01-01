@@ -1,7 +1,7 @@
 // The instructions of one function, in the order they run. Making one folds
 // constants and finds an earlier one with the same result, so nothing has to
 // look for them later. Control flow stays nested, as in Wasm.
-import types;
+import trace;
 
 // ---- memory laid out before the program runs --------------------------------
 
@@ -119,10 +119,10 @@ fn ir_start() {
     ops.clear(); op_args.clear(); slots.clear(); entries.clear(); known.clear(); known_log.clear(); slot_log.clear(); time_log.clear();
     if times.len == 0 { times.resize(ALIAS_FIELDS, 0); }
     if heads.len == 0 { heads.resize(BUCKETS, -1); }
-    dead = false; labels.clear(); open_labels.clear(); set_history.clear(); write_history.clear(); depth = 0; clock++; times[0] = clock;
+    dead = false; labels.clear(); open_labels.clear(); set_history.clear(); write_history.clear(); fixed_history.clear(); depth = 0; clock++; times[0] = clock;
 }
 // Empties the table again.
-fn ir_end() { forget_from(0); forget_held(0); }
+fn ir_end() { traced[maker].end = trace.len as i32; forget_from(0); forget_held(0); }
 fn forget_held(mark: i64) { while held.len > mark { let h: const Held& = held[held.len - 1]; held_heads[h.bucket] = h.next; held.pop(); } }
 
 inline fn hash_of(code: u8, a: i32, b: i32, imm: i64) -> i64 {
@@ -314,11 +314,13 @@ recursive fn learn(id: i32, truth: bool) {
     if o.code == I_AND && truth && is_truth(o.a) && is_truth(o.b) { learn(o.a, true); learn(o.b, true); }
     if o.code == I_OR && !truth { if is_truth(o.a) && is_truth(o.b) { learn(o.a, false); learn(o.b, false); } }
 }
-struct Mark { ops: i64, entries: i64, held: i64, known: i64, slots: i64, times: i64, sets: i64, writes: i64 }
-fn state() -> Mark { return Mark { ops: ops.len, entries: entries.len, held: held.len, known: known_log.len, slots: slot_log.len, times: time_log.len, sets: set_history.len, writes: write_history.len }; }
+struct Mark { ops: i64, entries: i64, held: i64, known: i64, slots: i64, times: i64, sets: i64, writes: i64, fixed: i64 }
+fn state() -> Mark { return Mark { ops: ops.len, entries: entries.len, held: held.len, known: known_log.len, slots: slot_log.len, times: time_log.len, sets: set_history.len, writes: write_history.len, fixed: fixed_history.len }; }
 // Every assignment and every write to memory so far, also on ways that are done.
 var set_history: i32[>..] = [];
 var write_history: i32[>..] = [];
+struct Fixed { address: i32, offset: i64, code: u8 }
+var fixed_history: Fixed[>..] = [];   // where the places of arrays are, in the frame
 // Back to what was known at the mark. Where ways meet, what any of them
 // changed since then is not known.
 fn restore(m: Mark, meets: bool) {
@@ -333,7 +335,9 @@ fn restore(m: Mark, meets: bool) {
         for i in m.sets..set_history.len { let s = set_history[i]; if slots[s].met != clock { slots[s].met = clock; if slots[s].now >= 0 { slot_now(s, -1); } set_history[kept] = s; kept++; } }
         set_history.resize(kept); kept = m.writes;
         for i in m.writes..write_history.len { let w = write_history[i]; if times[w] != clock { time_log.push(SlotChange { w, times[w] }); times[w] = clock; write_history[kept] = w; kept++; } }
-        write_history.resize(kept);
+        write_history.resize(kept); kept = m.fixed;
+        for i in m.fixed..fixed_history.len { let f = fixed_history[i]; if held_value(f.address, f.offset, 0, f.code) != -2 { remember(f.address, f.offset, 0, f.code, -1); fixed_history[kept] = f; kept++; } }
+        fixed_history.resize(kept);
     }
     // Labels that were left for from a way that is over now.
     for l in open_labels { if labels[l].jumps > 0 && labels[l].mark.ops > m.ops { labels[l].mark = m; labels[l].exact = false; } }
@@ -369,13 +373,15 @@ fn store_code(t: i32) -> u8 {
     return l + 0x0e;
 }
 inline fn plain_class(t: i32) -> i32 { return if t < TY_FIRST { t } else if types[t].class == C_ENUM { TY_U8 } else { TY_POINTER }; }
+// The length of a slice, which is a class of its own unless it is in a field.
+fn is_count(alias: i32) -> bool { return alias < ALIAS_FIELDS && (alias & 15) == 15; }
 fn memory_time(alias: i32, t: i32) -> i32 {
     if alias == ALIAS_FIXED { return 0; }
     var time = times[0];
     if alias >= times.len { times.resize(alias + 64, 0); }
     if times[alias] > time { time = times[alias]; }
-    let r = times[(if alias >= ALIAS_REFERENCE && alias < ALIAS_ANY { ALIAS_ANY } else { ALIAS_REFERENCE }) + plain_class(t)];
-    return if r > time { r } else { time };
+    let other = if alias >= ALIAS_REFERENCE && alias < ALIAS_ANY { ALIAS_ANY } else { ALIAS_REFERENCE };
+    time = max(time, times[other + plain_class(t)]); return if is_count(alias) { max(time, times[other + 15]) } else { time };
 }
 // Moves a constant part of an address into the offset.
 fn split_address(address: i32&, offset: i64&) {
@@ -391,16 +397,21 @@ var held_heads: i32[HELD_BUCKETS] = [-1; HELD_BUCKETS];
 inline fn held_bucket(address: i32, offset: i64, time: i32) -> i64 {
     let h = (address as i64) * 0x9E3779B1 + offset * 0x85EBCA77 + (time as i64) * 0xC2B2AE3D; return h >> 16 & HELD_BUCKETS - 1;
 }
-fn load(at: i32, start: i64, t: i32, alias: i32) -> i32 {
-    var address = at; var offset = start; split_address(address, offset);
-    let code = load_code(t); let time = memory_time(alias, t);
-    // An earlier store or load of the same place.
+// -2: nothing is known, -1: the ways here don't agree.
+fn held_value(address: i32, offset: i64, time: i32, code: u8) -> i32 {
     var i = held_heads[held_bucket(address, offset, time)];
     while i >= 0 {
         let h: const Held& = held[i];
         if h.address == address && h.time == time && h.offset == offset && h.code == code { return h.value; }
         i = h.next;
     }
+    return -2;
+}
+fn load(at: i32, start: i64, t: i32, alias: i32) -> i32 {
+    var address = at; var offset = start; split_address(address, offset);
+    let code = load_code(t); let time = memory_time(alias, t);
+    // An earlier store or load of the same place.
+    let known = held_value(address, offset, time, code); if known >= 0 { return known; }
     let id = put(code, machine(t), address, -1, time, offset);
     remember(address, offset, time, code, id);
     return id;
@@ -422,9 +433,9 @@ fn store(at: i32, start: i64, t: i32, alias: i32, value: i32) {
         image_write(const_value(address) + offset, ops[value].imm, if t < TY_FIRST { plain_size(t) } else { types[t].size });
     } else { put(store_code(t), 0, address, value, -1, offset); }
     if detached { return; }
-    if alias == ALIAS_FIXED { remember(address, offset, 0, load_code(t), value); return; }
+    if alias == ALIAS_FIXED { remember(address, offset, 0, load_code(t), value); fixed_history.push(Fixed { address, offset, load_code(t) }); return; }
     if alias >= times.len { times.resize(alias + 64, 0); }
-    clock++; written(alias); written(ALIAS_ANY + plain_class(t));
+    clock++; written(alias); written(ALIAS_ANY + plain_class(t)); if is_count(alias) { written(alias - 15 + TY_I64); }
     remember(address, offset, memory_time(alias, t), load_code(t), value);
 }
 fn written(alias: i32) { write_history.push(alias); time_log.push(SlotChange { alias, times[alias] }); times[alias] = clock; }
@@ -432,27 +443,27 @@ fn forget_memory() { clock++; written(0); }
 
 // ---- control -----------------------------------------------------------------
 
-struct Label { op: i32, jumps: i64 = 0, exact: bool = true, condition: i32 = -1, when: bool = false, mark: Mark }
+struct Label { op: i32, jumps: i64 = 0, exact: bool = true, condition: i32 = -1, when: bool = false, mark: Mark, first: i32 = 0 }     // first: where it opens in `trace`
 var labels: Label[>..] = [];
 fn open_label(code: u8) -> i32 {
     depth++; let id = labels.len as i32;
-    let op = put_effect(code, 0, -1, -1, -1, id); labels.push(Label { op: if dead { -1 } else { op }, mark: state() }); open_labels.push(id);
+    let op = put_effect(code, 0, -1, -1, -1, id); if !dead { note_open(if code == O_LOOP { X_LOOP } else { X_BLOCK }, id); } labels.push(Label { op: if dead { -1 } else { op }, mark: state(), first: if dead { 0 } else { barrier } }); open_labels.push(id);
     return id;
 }
-fn note_jump(l: i32) { labels[l].jumps++; if labels[l].jumps == 1 { labels[l].mark = state(); labels[l].condition = -1; } }
-fn jump(l: i32) { if dead { return; } note_jump(l); put(O_BR, 0, -1, -1, -1, l); dead = true; }
+fn count_jump(l: i32) { labels[l].jumps++; if labels[l].jumps == 1 { labels[l].mark = state(); labels[l].condition = -1; } }
+fn jump(l: i32) { if dead { return; } count_jump(l); note_jump(l, l == open_labels[open_labels.len - 1], false); put(O_BR, 0, -1, -1, -1, l); dead = true; }
 // Leaves for the label if the condition is `when`. Behind it, it is not.
 fn jump_if(l: i32, condition: i32, when: bool) {
     if dead { return; }
     if is_const(condition) { if (const_value(condition) != 0) == when { jump(l); } return; }
     let c = if when { condition } else { lnot(condition) };
-    note_jump(l); if labels[l].jumps == 1 { labels[l].condition = condition; labels[l].when = when; }
+    count_jump(l); note_jump(l, l == open_labels[open_labels.len - 1], true); if labels[l].jumps == 1 { labels[l].condition = condition; labels[l].when = when; }
     put(O_BR_IF, 0, c, -1, -1, l);
     learn(condition, !when);
 }
 // The end of a block, where the ways to it meet.
 fn close_label(l: i32) {
-    depth--; open_labels.pop(); let at = labels[l].op; let one = dead && labels[l].jumps == 1;
+    note_end(l, labels[l].first); depth--; open_labels.pop(); let at = labels[l].op; let one = dead && labels[l].jumps == 1;
     if labels[l].jumps == 0 { if at >= 0 { ops[at].code = O_NOP; } return; }
     // `if c { break; }` is one jump, not a jump around another.
     let last = ops.len - 1;
