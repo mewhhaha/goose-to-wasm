@@ -23,13 +23,18 @@ var growing: bool = false;
 // the host gets still counts with 64.
 var small: bool = false;
 fn limit_memory(pages: i64) {
-    let size = pages << 16; max_pages = pages; FRAMES_START = min(FRAMES_START, size / 8); STACKS_START = min(STACKS_START, size / 4);
+    let size = pages << 16; max_pages = pages; FRAMES_START = min(FRAMES_START, size / 8); STACKS_START = min(if pages > 262144 { STACKS_START } else { 0x20000000 }, size / 4);
 }
 // As many strides, or how many elements of a size fit into one.
 fn far(strides: i64, size: i64) -> i32 {
     let imm = strides << 33 | size; return pure(O_F64, W64, -1, -1, -1, imm);
 }
-fn far_value(imm: i64) -> i64 { return (imm >> 33) * STACK_STRIDE / (imm & 0x1ffffffff); }
+fn far_value(imm: i64) -> i64 { return distance_of(imm >> 33) / (imm & 0x1ffffffff); }
+// Strides are counted together with the arrays among them that can get more
+// room than texts: link decides how much more.
+let WIDE: i64 = 32768;
+var WIDE_STRIDE: i64 = 0;
+fn distance_of(strides: i64) -> i64 { return (strides & WIDE - 1) * STACK_STRIDE + (strides / WIDE) * WIDE_STRIDE; }
 
 // What has its place before the program runs: texts, globals, and the arrays of
 // those that grow. Where that is depends on all functions, so until the end a
@@ -318,8 +323,15 @@ fn find_known(code: u8, a: i32, b: i32) -> i64 {
     let i = same_op(heads[hash_of(code, a, b, 0)], code, a, b, -1, 0); return if i >= 0 { known[i] } else { 0 };
 }
 
+extern fn f64_from(bits: u64) -> f64 = "gs_f64_from_bits";
+// Both kinds keep the bits of 64.
+fn float_from(o: Op) -> f64 { return f64_from(o.imm as! u64); }
+fn is_float_const(id: i32) -> bool { return ops[id].code == O_F32 || ops[id].code == O_F64 && ops[id].kind == WF64; }
 recursive fn unary(code: u8, a: i32) -> i32 {
     let x = a; let o = ops[x];
+    if (code == 0x8c || code == 0x9a) && is_float_const(a) { return pure(o.code, o.kind, -1, -1, -1, o.imm ^ (-9223372036854775807 - 1)); }
+    if code == 0xb6 && o.code == O_F64 && o.kind == WF64 { return pure(O_F32, WF32, -1, -1, -1, float_text::bits_of(float_from(o) as f32) as! i64); }
+    if code == 0xbb && o.code == O_F32 { return pure(O_F64, WF64, -1, -1, -1, o.imm); }
     if o.code == O_I32 || o.code == O_I64 {
         let v = o.imm;
         if code == I_EQZ || code == L_EQZ { return const32((v == 0) as i64); }
@@ -328,8 +340,8 @@ recursive fn unary(code: u8, a: i32) -> i32 {
         if code == L_EXTENDS { return const64(v); } if code == L_EXTENDU { return const64(v & 0xffffffff); }
         if code == I_EXTEND8 { return const32(v << 56 >> 56); } if code == I_EXTEND16 { return const32(v << 48 >> 48); }
         if code == L_EXTEND32 { return const64(v << 32 >> 32); }
-        if code == 0xb7 { return pure(O_F64, WF64, -1, -1, -1, float_text::bits_of(v) as! i64); }
-        if code == 0xb2 { return pure(O_F32, WF32, -1, -1, -1, float_text::bits_of(v as f32) as! i64); }
+        if code == 0xb7 || code == 0xb9 || code == 0xba && v >= 0 { return pure(O_F64, WF64, -1, -1, -1, float_text::bits_of(v) as! i64); }
+        if code == 0xb2 || code == 0xb4 || code == 0xb5 && v >= 0 { return pure(O_F32, WF32, -1, -1, -1, float_text::bits_of(v as f32) as! i64); }
     }
     if code == L_EQZ && known[x] == 2 { return const32(0); }
     if code == L_EQZ || code == I_EQZ && !is_truth(x) { let r = range(x); if r.low > 0 || r.high < 0 { return const32(0); } }
@@ -347,6 +359,15 @@ recursive fn unary(code: u8, a: i32) -> i32 {
 fn is_truth(id: i32) -> bool { let c = ops[id].code; return c >= I_EQZ && c <= 0x66 || c == O_I32 && (const_value(id) == 0 || const_value(id) == 1); }
 recursive fn binary(code: u8, a: i32, b: i32) -> i32 {
     let kind = result_kind(code);
+    if code >= S_EQ && code <= 0x66 && is_float_const(a) && is_float_const(b) {
+        let x = float_from(ops[a]); let y = float_from(ops[b]); let op = if code >= D_EQ { code - D_EQ } else { code - S_EQ };
+        return const32((if op == 0 { x == y } else if op == 1 { x != y } else if op == 2 { x < y } else if op == 3 { x > y } else if op == 4 { x <= y } else { x >= y }) as i64);
+    }
+    if (code >= 0xa0 && code <= 0xa3 || code >= 0x92 && code <= 0x95) && is_float_const(a) && is_float_const(b) {
+        let x = float_from(ops[a]); let y = float_from(ops[b]); let op = if kind == WF64 { code - 0xa0 } else { code - 0x92 };
+        let v = if op == 0 { x + y } else if op == 1 { x - y } else if op == 2 { x * y } else { x / y };
+        if v == v { return pure(if kind == WF64 { O_F64 } else { O_F32 }, kind, -1, -1, -1, float_text::bits_of(if kind == WF64 { v } else { v as f32 as f64 }) as! i64); }
+    }
     if code >= S_EQ && code <= 0x66 || kind == WF32 || kind == WF64 { return pure(code, kind, a, b); }
     let wide = code >= L_EQZ && code <= 0x5a || kind == W64;
     if is_const(a) {
@@ -581,7 +602,7 @@ fn store(at: i32, start: i64, t: i32, alias: i32, value: i32) {
     let c = ops[value].code;
     if filling && (depth == 0 || alias == ALIAS_FIXED) && is_const(address) && in_image(const_value(address) + offset) && c >= O_I32 && c <= O_F64 {
         let to = image_at(const_value(address) + offset); if c == O_I64 && is_place(ops[value].imm) { let n = place_number(const_value(address)); inners.push(Inner { to, statics[n].inner }); statics[n].inner = inners.len - 1; }
-        write_bytes_at(image[..], to, ops[value].imm, if t < TY_FIRST { plain_size(t) } else { types[t].size });
+        write_bytes_at(image[..], to, if c == O_F32 { f32_bits(ops[value].imm) } else { ops[value].imm }, if t < TY_FIRST { plain_size(t) } else { types[t].size });
     } else { put(store_code(t), 0, address, value, -1, offset); join_stores(); }
     if detached { return; }
     if alias == ALIAS_FIXED { remember(address, offset, 0, load_code(t), value); fixed_history.push(Fixed { address, offset, load_code(t) }); return; }

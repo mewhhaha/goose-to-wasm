@@ -165,6 +165,52 @@ fn main() {
     print(count(4), count(3)); var late = []; late.push("a"); late.push("bc"); print(late);
 }
 """
+# One of several places as an argument, results that go to an array that the
+# function pushes to, and a `return` in a block.
+CHOSEN = """
+import os;
+struct Node { v: i64, w: i64 }
+enum Item { One { a: i64 }, Two { at: Node, f: f64 }, None }
+var items: Item[>..] = [Item.None, Item.One { 1 }];
+var many: i64[>..] = [1, 2]; var few: i64[>..] = [3];
+fn put(to: i64&, n: i64) { to = n; }
+fn add<T>(to: T[>..]&, x: T) { to.push(x); }
+fn set<F>(n: i64) { F(n); }
+fn same(e: Item) -> Item { e }
+// Long enough to stay a function of its own, and it pushes to the array that its result goes to.
+fn grown(n: i64) -> Item {
+    for i in n { let next = same(Item.Two { Node { i, n }, 2.0 }); items.push(next); }
+    for i in n { if items[i].same(items[i + 1]) { items.push(Item.One { i }); } }
+    return Item.One { items.len };
+}
+fn same(a: Item, b: Item) -> bool { match a { One => match b { One => true, _ => false }, _ => false } }
+// A `return` in a block leaves the function that the block is written in.
+fn first() -> i64 { fn with<Body>() { Body(); print("after"); } with() { return 23; }; return 0; }
+fn second(stop: bool) -> i64 {
+    fn outer<A>() { A(); print("a"); }
+    fn inner<B>() -> i64 { outer() { B(); return 5; }; return 6; }
+    let x = inner() { print("in"); }; let y = inner() { if stop { return 77; } }; return x + y;
+}
+fn main() {
+    for c in [true, false] {
+        var a = 1; var b = 2; put(if c { a } else { b }, 9); print(a, b); add(if c { many } else { few }, 7); print(many, few);
+        set(4) { n => put(match a { 1 => a, _ => b }, n); }; print(a, b); put({ b }, 60); print(a, b);
+    }
+    items.push(grown(3)); print(items); print(first(), second(false), second(true)); assert(trim_memory()); print("end");
+}
+"""
+# A handle of a pool stays a reference in a variable.
+HANDLES = """
+import slot_pool;
+struct Node { v: i64, w: i64 }
+var pool = slot_pool<Node> {};
+fn once<F>() -> i64 { F(); return 1; }
+fn handles() {
+    let h = pool.take(Node { 7, 1 }); h.w = 5; print(h.v, pool.items[0].w); once() { pool.release(h); };
+    let g = pool.take(Node { 8, 2 }); print(pool.free_slots.len, pool.items.len); pool.release(g) { print(it.v); }; print(pool.free_slots.len);
+}
+fn main() { handles(); }
+"""
 COROUTINE = """
 coro fn numbers(n: i64) yield i64 { for i in n { yield i; } }
 fn main() {
@@ -207,9 +253,9 @@ class Gosling(unittest.TestCase):
                 self.assertEqual((result.returncode, result.stdout), (0, RESULT), result.stderr)
 
     def test_programs_give_what_goosew_gives(self):
-        for program in (PIECES, CASES, GIVEN, OWNED, INNER):
+        for program in (PIECES, CASES, GIVEN, OWNED, INNER, CHOSEN, HANDLES):
             results = []
-            for compiler in ("classic", "gosling"):
+            for compiler in ("classic", "gosling-only"):
                 self.assertEqual(self.maker(program, "--compiler", compiler), "goose" if compiler == "classic" else "gosling")
                 result = self.run_module()
                 self.assertEqual(result.returncode, 0, result.stderr)
@@ -221,6 +267,7 @@ class Gosling(unittest.TestCase):
         for text in ("checkfree fn first(a: i64[4]) -> i64 { return a[1]; }\nfn main() { print(first([1, 2, 3, 4])); }\n",
                      "var keys: i64[>..] = [];\nfn use(k: linear i64&) -> linear i64& { return k; }\nfn main() { print(keys.len); }\n",
                      "var names: i64[>..] = [];\nfn main() { names.push(2); let at: u32 in names = 0 as u32 in names; print(names[at]); }\n",
+                     HANDLES,
                      "struct Short { n: varint }\nfn main() { let all: Short[>..] = [Short { 300 }]; print(to_bytes(all).len); }\n"):
             with self.subTest(text=text):
                 self.assertEqual(self.maker(text, "--compiler", "gosling"), "goose")
@@ -283,6 +330,15 @@ class Gosling(unittest.TestCase):
                 result = self.goosew(source, "--compiler", "gosling-only")
                 self.assertEqual(result.returncode, 1, result.stdout)
                 self.assertIn(message, result.stderr)
+
+    def test_room_for_bytes(self):
+        # With little memory each array has the same room, whatever its elements are.
+        arrays = "".join(f"var a{i}: i64[>..] = [{i}];\n" for i in range(40))
+        source = arrays + "var bytes: u8[>..] = [];\nfn main() { var sum = 0; " + "".join(f"sum += a{i}[0]; a{i}.push(1); " for i in range(40)) + \
+            "for i in 10000000 { bytes.push(i as! u8); } print(sum, bytes.len, bytes[9999999]); }\n"
+        self.assertEqual(self.maker(source, "--compiler", "gosling-only", "--wasm-memory64", "--wasm-max-pages", "16384"), "gosling")
+        result = self.run_module()
+        self.assertEqual((result.returncode, result.stdout), (0, "780" "10000000" "127\n"), result.stderr)
 
     def test_debug_stops_at_numbers_that_do_not_fit(self):
         source = "fn add(x: i32) -> i32 { return x + 1; }\nfn main() { var x: i32 = 2147483647; for i in 1 { x = add(x); } print(x); }\n"

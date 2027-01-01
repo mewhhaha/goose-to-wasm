@@ -70,6 +70,7 @@ let F_TO_END: u16 = 256;
 let F_PADDING: u16 = 512;
 let F_FUNCTIONS: u16 = 1024;   // a block with functions of its own
 let F_POOL: u16 = 2048;        // `reusable`
+let F_LINEAR: u16 = 4096;      // a type
 
 struct Node {
     kind: u8, op: u8 = 0, flags: u16 = 0, line: i32 = 0,
@@ -83,7 +84,7 @@ var nodes: Node[>..] = [];
 // can assign too. A loop knows its range of them, so its start can forget what
 // was known. An argument says which one it is of which function.
 // `part`: only something in it, or what it leads to.
-struct Event { name: i32, callee: i32 = -1, position: i32 = 0, part: bool = false }
+struct Event { name: i32, callee: i32 = -1, position: i32 = 0, part: bool = false, chosen: bool = false }    // chosen: one of several by `if` or `match`
 var events: Event[>..] = [];
 let E_ASSIGN: i32 = -1;
 let E_ADDRESS: i32 = -2;
@@ -103,6 +104,7 @@ let FN_LEAVES: i32 = 512;    // has `return from` another function
 let FN_VALUE: i32 = 256;      // returns a value without saying so
 let FN_LATE: i32 = 1024;      // made by the compiler, after all others
 let FN_DEPRECATED: i32 = 4096;
+let FN_LINEAR: i32 = 8192;       // takes or gives a linear value
 let FN_PRINTER: i32 = 2048;   // prints a value of its second parameter's type
 struct Fn {
     name: i32, space: i32, flags: i32, line: i32,
@@ -209,12 +211,12 @@ fn close_angle() {
 
 // With `--careful`, a program is refused for what gosling takes but doesn't check, so
 // that goosew's own compiler can.
-var careful: bool = false;
+var careful: bool = false; var said_linear: bool = false;
 fn not_checked(message: const u8[:]) { if careful && !sources[source_of(tok.start)].library { syntax_error(message); } }
 var before_in: bool = false;           // the type of a loop's variable: `in` isn't a part of it
 recursive fn parse_type() -> i64 {
     var flags: u16 = 0;
-    if is_word(W_LINEAR) { not_checked("`linear` isn't checked here"); next_token(); }
+    let linear = is_word(W_LINEAR); if linear { not_checked("`linear` isn't checked here"); next_token(); said_linear = true; }
     if accept(K_CONST) { flags = F_CONST; }
     var id: i64 = -1;
     if accept(T_LPAREN) { id = parse_type(); expect(T_RPAREN, "expected )"); }
@@ -261,7 +263,7 @@ recursive fn parse_type() -> i64 {
             nodes[variant].name = name; nodes[variant].a = id as i32; id = variant;
         } else { break; }
     }
-    nodes[id].flags |= flags;
+    nodes[id].flags |= flags; if linear { nodes[id].flags |= F_LINEAR; }
     return id;
 }
 recursive fn parse_type_list() -> i32 {
@@ -348,13 +350,16 @@ recursive fn parse_cast(value: i64) -> i64 {
     return id;
 }
 // Records that a local variable may change here: the first name of a path.
-recursive fn note(node: i64, what: i32, position: i64) {
+fn note(node: i64, what: i32, position: i64) { note_in(node, what, position, false); }
+recursive fn note_in(node: i64, what: i32, position: i64, chosen: bool) {
     var id = node; if id < 0 { return; }
-    if nodes[id].kind == N_IF { note(nodes[id].b, what, position); note(nodes[id].c, what, position); return; }
-    if nodes[id].kind == N_BLOCK { if (nodes[id].flags & F_TAIL) != 0 { id = nodes[id].b; while nodes[id].next >= 0 { id = nodes[id].next; } note(id, what, position); } return; }
+    if nodes[id].kind == N_IF { note_in(nodes[id].b, what, position, true); note_in(nodes[id].c, what, position, true); return; }
+    if nodes[id].kind == N_MATCH { var arm: i64 = nodes[id].b; while arm >= 0 { if nodes[arm].kind == N_ARM { note_in(nodes[arm].b, what, position, true); } arm = nodes[arm].next; } return; }
+    if nodes[id].kind == N_BLOCK && (nodes[id].flags & F_EARLY) != 0 || nodes[id].kind == N_LOOP { var leaves: i64 = nodes[id].c; while leaves >= 0 { note_in(nodes[leaves].a, what, position, true); leaves = nodes[leaves].b; } }
+    if nodes[id].kind == N_BLOCK { if (nodes[id].flags & F_TAIL) != 0 { id = nodes[id].b; while nodes[id].next >= 0 { id = nodes[id].next; } note_in(id, what, position, true); } return; }
     let whole = id; while nodes[id].kind == N_MEMBER || nodes[id].kind == N_INDEX || nodes[id].kind == N_SLICE { id = nodes[id].a; }
     if nodes[id].kind != N_NAME { return; }
-    events.push(Event { name: nodes[id].name, callee: what, position: position as i32, part: id != whole });
+    events.push(Event { name: nodes[id].name, callee: what, position: position as i32, part: id != whole, chosen: chosen });
 }
 recursive fn parse_postfix(start: i64) -> i64 {
     var left = start;
@@ -552,7 +557,7 @@ recursive fn parse_control() -> i64 {
         nodes[id].value = first << 32 | events.len; if kind == K_LOOP { nodes[id].c = breaks; } breaks = outer;
     } else if kind == K_MATCH {
         nodes[id].kind = N_MATCH; let value = parse_inner(true); nodes[id].a = value;
-        expect(T_LCURLY, "expected {"); let arms = parse_arms(); nodes[id].b = arms;
+        expect(T_LCURLY, "expected {"); let arms = parse_arms(); nodes[id].b = arms; var a = arms; while a >= 0 { if nodes[a].kind == N_ARM && (nodes[a].flags & F_REF) != 0 { note(value, E_ADDRESS, 1); break; } a = nodes[a].next; }
     } else if kind == K_RETURN {
         nodes[id].kind = N_RETURN; var first: i32 = -1; var last: i32 = -1; if !is(T_SEMI) { returns_value = true; }
         while !is(T_SEMI) && !is(T_RCURLY) && !is(T_EOF) && !(is_word(W_FROM) && from_target()) { link(first, last, parse_inner(no_record)); if !accept(T_COMMA) { break; } }
@@ -615,7 +620,7 @@ recursive fn parse_block_rest() -> i64 {
             link(first, last, split); nodes[id].b = first;
             no_record = a; at_statement = b; ended = c; return id;
         }
-        let statement = parse_statement(); if nodes[statement].kind == N_LOCALFN { nodes[id].flags |= F_FUNCTIONS; }
+        let statement = parse_statement(); if nodes[statement].kind == N_LOCALFN { nodes[id].flags |= F_FUNCTIONS; nodes[statement].c = id as i32; }
         link(first, last, statement); if reached == -2 && nodes[statement].kind >= N_RETURN && nodes[statement].kind <= N_CONTINUE { reached = breaks; if !is(T_RCURLY) && !(is(T_SEMI) && text[lex_at] == '}') { nodes[id].flags |= F_PAST; } }
         if nodes[statement].kind < N_VAR || nodes[statement].kind == N_CONSTIF || nodes[statement].kind == N_CONSTFOR {
             if is(T_RCURLY) { nodes[id].flags |= F_TAIL; } else if !ended { expect(T_SEMI, "expected ;"); } else if accept(T_SEMI) { }
@@ -646,7 +651,7 @@ recursive fn parse_statement() -> i64 {
     if is(K_FN) || is(K_RECURSIVE) || is(K_SIMD) || is_word(W_DEPRECATED) && (text[lex_at + 1] == '"' || text[lex_at + 1] == 'f' && text[lex_at + 2] == 'n') || is_word(W_INLINE) && text[lex_at + 1] == 'f' && text[lex_at + 2] == 'n' {
         let id = add(N_LOCALFN); parse_function(0); let f = inner; let lambda = add(N_LAMBDA);
         // A block that its own `return` leaves.
-        nodes[lambda].a = f.body; nodes[lambda].b = f.params; nodes[lambda].c = f.results; nodes[lambda].op = 1; nodes[lambda].flags = F_VAR;
+        nodes[lambda].a = f.body; nodes[lambda].b = f.params; nodes[lambda].c = f.results; nodes[lambda].op = 1; nodes[lambda].flags = if (f.flags & FN_VALUE) != 0 || f.results < 0 && ends_in_call(f.body) { F_VAR | F_TAIL } else { F_VAR };
         nodes[lambda].value = (f.first_event as i64) << 32 | f.last_event;
         if (f.flags & FN_RECURSIVE) != 0 { nodes[lambda].op = 2; } nodes[lambda].name = id as i32; nodes[lambda].d = nodes.len as i32;
         nodes[id].a = lambda as i32; nodes[id].b = f.generics; nodes[id].name = f.name; inner_functions.push(Local { f.name, lambda as i32 }); return id;
@@ -747,6 +752,19 @@ var far_names: i32[>..] = [];
 // blocks, because the library does not know the program's functions.
 var far_everywhere: bool = false;
 fn leaves_far(name: i32, at: i64) { if !sources[source_of(at)].library { far_everywhere = true; } for n in far_names { if n == name { return; } } far_names.push(name); }
+fn ends_in_call(body: i64) -> bool { if body < 0 || (nodes[body].flags & F_TAIL) == 0 { return false; } var s: i64 = nodes[body].b; while nodes[s].next >= 0 { s = nodes[s].next; } return nodes[s].kind == N_CALL; }
+recursive fn arms_end_in_value(first: i64) -> bool { var a = first; while a >= 0 { let n = nodes[a]; if if n.kind == N_ARM { ends_in_value(n.b) } else { arms_end_in_value(n.b) || n.kind == N_CONSTIF && arms_end_in_value(n.c) } { return true; } a = n.next; } return false; }
+// Whether the text of a function without a written result ends in a value.
+recursive fn ends_in_value(node: i64) -> bool {
+    if node < 0 { return false; } let n = nodes[node];
+    if n.kind == N_BLOCK || n.kind == N_LOOP {
+        var b: i64 = if n.kind == N_LOOP || (n.flags & F_EARLY) != 0 { n.c } else { -1 }; while b >= 0 { if nodes[b].a >= 0 { return true; } b = nodes[b].b; } if n.kind == N_LOOP || (n.flags & F_TAIL) == 0 { return false; }
+        var s: i64 = n.b; while s >= 0 && nodes[s].next >= 0 { s = nodes[s].next; } return ends_in_value(s);
+    }
+    if n.kind == N_IF { return n.c >= 0 && (ends_in_value(n.b) || ends_in_value(n.c)); }
+    if n.kind == N_MATCH { return arms_end_in_value(n.b); } if n.kind == N_CONSTIF { return ends_in_value(n.b) || ends_in_value(n.c); } if n.kind == N_CONSTFOR { return ends_in_value(n.b); }
+    return n.kind < N_BLOCK && n.kind != N_CALL || n.kind == N_BINARY || n.kind == N_UNARY || n.kind == N_CAST || n.kind == N_SLICE;
+}
 var open_names: i32[>..] = [];
 recursive fn parse_function(outer: i32) -> i64 {
     var flags = outer; let line = tok.line; var symbol: i32 = -1; var trusted = false; var plain = true; var lanes = false; var said = false; var reason = Old { -1, 0, 0 };
@@ -771,9 +789,9 @@ recursive fn parse_function(outer: i32) -> i64 {
     }
     var generics_last = last;
     let first_event = events.len; returns_value = false; returns_from = false;
-    expect(T_LPAREN, "expected ("); let params = parse_params(T_RPAREN); expect(T_RPAREN, "expected )");
+    expect(T_LPAREN, "expected ("); said_linear = false; let params = parse_params(T_RPAREN); expect(T_RPAREN, "expected )");
     var results: i32 = -1; last = -1;
-    if accept(T_ARROW) { loop { link(results, last, parse_type()); if !accept(T_COMMA) { break; } } }
+    if accept(T_ARROW) { loop { link(results, last, parse_type()); if !accept(T_COMMA) { break; } } } if said_linear { flags |= FN_LINEAR; }
     var count: i32 = 0; var required: i32 = 0; var p = params;
     if thread { while p >= 0 { if nodes[p].b >= 0 { syntax_error("the parameters of a `thread_fn` have no defaults"); } p = nodes[p].next; } p = params; }
     while p >= 0 { count++; if nodes[p].a < 0 {
@@ -801,7 +819,7 @@ recursive fn parse_function(outer: i32) -> i64 {
             } else { next_token(); }
         }
     }
-    f.last_event = events.len as i32; if returns_from { f.flags |= FN_LEAVES; } if returns_value && results < 0 { f.flags |= FN_VALUE; }
+    f.last_event = events.len as i32; if returns_from { f.flags |= FN_LEAVES; } if results < 0 && (returns_value || ends_in_value(f.body)) { f.flags |= FN_VALUE; }
     p = generics; var position: i32 = 0;
     while p >= 0 {
         for e in first_event..events.len { if events[e].callee == E_CALL && events[e].name == nodes[p].name && f.block_param < 0 { f.block_param = position; } }

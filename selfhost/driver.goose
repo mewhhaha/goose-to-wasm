@@ -1453,9 +1453,10 @@ fn driver_gosling(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
     if o.wasm_names { c.append(" --names"); }
     // A limit of at most 4 GiB says little about sparse stacks, which go beyond it.
     // gosling divides the memory among the arrays, so it takes 16 GiB where 4 are allowed.
-    // More than 16 GiB is never for V8, so there it takes four times as much.
+    // More than 16 GiB is never for V8, so there it takes four times as much, up to the
+    // 512 GiB that wtime-aot gives a program.
     if !o.memory64 { c.append(" --memory32"); }
-    if o.maximum_set && (o.maximum_pages > 65536 || !o.wasm_sparse_stacks && (o.maximum_pages < 65536 || !o.memory64)) { c.append(" --max-pages "); c.format(if o.maximum_pages > 262144 { min(o.maximum_pages * 4, 1 << 27) } else { o.maximum_pages }); }
+    if o.maximum_set && (o.maximum_pages > 65536 || !o.wasm_sparse_stacks && (o.maximum_pages < 65536 || !o.memory64)) { c.append(" --max-pages "); c.format(if o.maximum_pages > 262144 { max(o.maximum_pages, min(o.maximum_pages * 4, 1 << 23)) } else { o.maximum_pages }); }
     else if o.wasm_sparse_stacks && o.wasm_stack_reserve != 67108864 { c.append(" --stack-reserve "); c.format(o.wasm_stack_reserve); }
     // The most that V8 takes.
     else if o.target == 0 && o.memory64 && !o.bundled_host { c.append(" --max-pages 262144"); }

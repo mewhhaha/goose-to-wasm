@@ -465,7 +465,7 @@ fn word_at(at: i64) -> i32 {
 }
 var leaves_to: i64[>..] = [];      // the places of the names that are returned from
 fn skip_body() {
-    body_returns = false; body_leaves = false; leaves_to.clear();
+    body_returns = false; body_leaves = false; leaves_to.clear(); var breaks = false;
     let bytes: const u8[:] = text;
     var at = lex_at; var depth = 1; var line = lex_line;
     loop {
@@ -479,6 +479,7 @@ fn skip_body() {
                 }
                 if bytes[end] == ' ' { body_leaves = true; leaves_to.push(end + 6); } continue;
             }
+            if c == 'b' && bytes[at + 5] == ' ' && same(bytes[at..at + 5], "break") { breaks = true; }
             at++; continue;
         }
         if c == '{' { depth++; }
@@ -499,6 +500,8 @@ fn skip_body() {
         }
         at++;
     }
+    // Or it can end in a value.
+    var end = at - 1; while end > lex_at && (bytes[end] <= ' ' || bytes[end] == '}') { end--; } if if bytes[end] == ';' { breaks } else { bytes[end] != '{' && end > lex_at } { body_returns = true; }
     lex_at = at; lex_line = line; next_token();
 }
 

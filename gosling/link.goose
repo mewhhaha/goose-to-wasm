@@ -41,7 +41,7 @@ fn give_place(v: i64) {
     if s.kind == P_ARRAY { statics[n].address = static_stacks; static_stacks += s.key; return; } if s.kind == P_NUMBER { static_numbers++; statics[n].address = static_numbers; return; }
     if s.kind != P_TEXT { laid.resize(laid.len + 7 & ~7, 0); } statics[n].address = laid.len + STATIC_START; laid.append(image[s.start..s.start + s.size]);
 }
-fn address_of_place(v: i64) -> i64 { let s = statics[place_number(v)]; return (if s.kind == P_ARRAY { STACKS_START + s.address * STACK_STRIDE } else { s.address }) + place_offset(v); }
+fn address_of_place(v: i64) -> i64 { let s = statics[place_number(v)]; return (if s.kind == P_ARRAY { STACKS_START + distance_of(s.address) } else { s.address }) + place_offset(v); }
 fn find_order() {
     order.clear(); numbers.clear(); numbers.resize(made.len, -1); numbers[0] = 0; order.push(0); for e in exported { arrange(e.instance); } if worker_entry >= 0 { arrange(worker_entry); }
     var at = 0; while at < order.len { let m = made[order[at]]; at++; for k in m.first_hole..m.last_hole { let h = holes[k]; if h.far < 0 && h.target >= 0 { arrange(h.target); } } }
@@ -58,33 +58,48 @@ fn fill_places() {
 var type_order: i64[>..] = []; var type_numbers: i64[>..] = [];
 fn type_number(s: i64) -> i64 { if s >= type_numbers.len { type_numbers.resize(s + 64, -1); } if type_numbers[s] < 0 { type_numbers[s] = type_order.len; type_order.push(s); } return type_numbers[s]; }
 
-// Most arrays that `x` and what it calls have at once. `circular` if a function
-// that calls itself has some.
-var deepest: i64[>..] = [];
-var circular: bool = false;
+// Most strides that `x` and what it calls have at once. What calls itself and
+// has arrays is `circular`: how deep that goes is not known.
+struct Depth { most: i64 = -1, entered: i64 = 0, lowest: i64 = 0, open: bool = false }
+var depths: Depth[>..] = []; var entered: i64[>..] = [];
+var circular: bool = false; var wide_too: bool = false;
+fn strides_in(n: i64) -> i64 { return (n & WIDE - 1) + (if wide_too { n / WIDE } else { 0 }); }
 recursive fn depth_from(x: i64) -> i64 {
-    if deepest[x] == -2 { circular = true; return 0; } if deepest[x] >= 0 { return deepest[x]; }
-    deepest[x] = -2; var most = 0;
-    for k in made[x].first_hole..made[x].last_hole { if holes[k].far < 0 && holes[k].target >= 0 { most = max(most, depth_from(instances[holes[k].target].symbol)); } }
-    deepest[x] = most + made[x].stacks; return deepest[x];
+    if depths[x].most >= 0 { return depths[x].most; }
+    let at = entered.len; entered.push(x); depths[x] = Depth { most: 0, entered: at, lowest: at, open: true }; var most = 0; var itself = false;
+    for k in made[x].first_hole..made[x].last_hole {
+        if holes[k].far >= 0 || holes[k].target < 0 { continue; }
+        let to: i64 = instances[holes[k].target].symbol; most = max(most, depth_from(to));
+        if depths[to].open { depths[x].lowest = min(depths[x].lowest, depths[to].lowest); itself = itself || to == x; }
+    }
+    if depths[x].lowest == at {
+        for i in at..entered.len { let y = entered[i]; depths[y].open = false; if made[y].stacks > 0 && (itself || entered.len > at + 1) { circular = true; } } entered.resize(at, 0);
+    }
+    depths[x].most = most + strides_in(made[x].stacks); return depths[x].most;
 }
+fn deepest() -> i64 { depths.clear(); depths.resize(made.len, Depth {}); var most = 0; for x in order { most = max(most, depth_from(x)); } return most; }
+// Global arrays, those of the deepest calls, and room for functions that call themselves.
+var shares: i64[3] = [0; 3];
 // Shares the memory between all growable arrays there can be.
 fn fit_stacks() {
-    deepest.resize(made.len, -1); var most = 0; for x in order { most = max(most, depth_from(x)); }
-    let room = (max_pages << 16) - STACKS_START; let globals_have = static_stacks + all.queues as i64;
+    var most = deepest(); var globals_have = strides_in(static_stacks) + all.queues as i64;
+    let room = (max_pages << 16) - STACKS_START;
     // Functions that call themselves need more.
-    let more = if !circular { 0 } else if max_pages < 1024 { 8 } else if uneven() { min(max(most / 4, 48), 80) } else { max(192 - most, min(max(most / 4, 32), 128)) };
-    var fair = room / max(globals_have + most + more, 1);
+    var more = if !circular { 0 } else if max_pages < 1024 { 8 } else if uneven() { min(max(most / 4, 48), 80) } else { max(192 - most, min(max(most / 4, 32), 128)) };
+    var fair = room / max(globals_have + most + more, 1); if fair < 0x2000000 && uneven() { more = min(more, 48); fair = room / max(globals_have + most + more, 1); }
     // The deepest calls hardly ever happen. Up to 256 MiB for each array, a
     // quarter of that depth can be missing: the program stops if it gets there.
     fair = max(fair, min(0x10000000, if max_pages < 0x400000 { 0 } else { room / max(globals_have + most * 3 / 4, 1) }));
+    shares = [globals_have, most, more];
+    // With enough for texts, all other arrays get twice as much.
+    if uneven() { wide_too = true; let all_most = deepest(); let less = room / max(strides_in(static_stacks) + all.queues as i64 + all_most + more, 1); if less >= 0x4000000 { fair = less; WIDE_STRIDE = min(STACK_STRIDE, fair & -65536); } }
     STACK_STRIDE = min(STACK_STRIDE, fair & -65536);
 }
 
 let GROW_PAGES: i64 = 65537;
 fn link() {
     out.append("\0asm\x01\0\0\0"); fill_places();
-    let threads = all.queues; let packet_type = if threads { type_number(signature_of(if small { "\x7f\x7f" } else { "\x7f\x7e" }, 1)) } else { 0 }; let packet_at = (STACKS_START + static_stacks * STACK_STRIDE); if threads { static_stacks++; }
+    let threads = all.queues; let packet_type = if threads { type_number(signature_of(if small { "\x7f\x7f" } else { "\x7f\x7e" }, 1)) } else { 0 }; let packet_at = (STACKS_START + distance_of(static_stacks)); if threads { static_stacks++; }
     // Which host functions are called, and their numbers.
     var used: i32[HOST_COUNT] = [0; HOST_COUNT]; used[7] = 1; if threads { for i in 11..HOST_COUNT { used[i] = 1; } }
     for h in holes { if h.target < 0 && h.target >= H_BASE && h.target < H_BASE + HOST_COUNT { used[h.target - H_BASE] = 1; } }
@@ -114,13 +129,13 @@ fn link() {
     unsigned(body, order.len + own + threads as i64); unsigned(body, stop_type); unsigned(body, reserve_type); if growing { unsigned(body, start_type); } for x in order { unsigned(body, type_numbers[made[x].type_index]); } if threads { unsigned(body, packet_type); }
     section(3);
     // All the room there can be. Only what is touched takes memory.
-    let most = (STACKS_START >> 16) + static_stacks * (STACK_STRIDE >> 16) + (STACKS_ROOM >> 16); let pages = if max_pages > 0 { min(most, max_pages) } else { most };
+    let most = (STACKS_START >> 16) + (distance_of(static_stacks) >> 16) + (STACKS_ROOM >> 16); let pages = if max_pages > 0 { min(most, max_pages) } else { most };
     // In a small memory all but growable arrays is close together: wtime gives its own helpers one page.
     if max_pages > 0 && max_pages < 1024 { FRAMES_START = laid.len + STATIC_START + 15 & -16; }
-    if laid.len + STATIC_START > FRAMES_START || STACKS_START + static_stacks * STACK_STRIDE > pages << 16 { error_at(sources[0].start, "the program doesn't fit into this memory"); stop_here(); }
-    let first_pages = if growing && !threads { min((STACKS_START + static_stacks * STACK_STRIDE >> 16) + GROW_PAGES, pages) } else { pages };
+    if laid.len + STATIC_START > FRAMES_START || STACKS_START + distance_of(static_stacks) > pages << 16 { error_at(sources[0].start, "the program doesn't fit into this memory"); stop_here(); }
+    let first_pages = if growing && !threads { min((STACKS_START + distance_of(static_stacks) >> 16) + GROW_PAGES, pages) } else { pages };
     body.push(1); body.push(if small { 1 } else { 5 }); unsigned(body, first_pages); unsigned(body, pages); section(5);
-    body.push(2); body.push(W64); body.push(1); put_i64(FRAMES_START); put_op(0x0b); body.push(W64); body.push(1); put_i64(STACKS_START + static_stacks * STACK_STRIDE); put_op(0x0b); section(6);
+    body.push(2); body.push(W64); body.push(1); put_i64(FRAMES_START); put_op(0x0b); body.push(W64); body.push(1); put_i64(STACKS_START + distance_of(static_stacks)); put_op(0x0b); section(6);
     unsigned(body, 3 + exported.len + (if threads { 2 } else { 0 })); name_bytes(body, "memory"); body.push(2); body.push(0); name_bytes(body, "_start"); body.push(0); unsigned(body, first_function); name_bytes(body, "goose.reserve"); body.push(0); unsigned(body, reserve);
     for e in exported { name_bytes(body, name_text(e.name)); body.push(0); unsigned(body, first_function + numbers[instances[e.instance].symbol]); }
     if threads { name_bytes(body, "goose.packet_alloc"); body.push(0); unsigned(body, first_function + order.len); name_bytes(body, "goose.worker"); body.push(0); unsigned(body, first_function + numbers[instances[worker_entry].symbol]); }
@@ -139,7 +154,7 @@ fn link() {
         // Room for the arrays of the function that starts, and some more.
         body.push(1); body.push(2); body.push(W64); put_op(0x23); put_op(1); put_i64(16); put_op(0x88); put_i64(GROW_PAGES); put_op(L_ADD); put_op(0x3f); put_op(0); put_op(L_SUB); put_op(0x22); put_op(0);
         put_i64(pages); put_op(0x3f); put_op(0); put_op(L_SUB); put_op(0x22); put_op(1); put_op(0x20); put_op(0); put_op(0x20); put_op(1); put_op(0x54); put_op(0x1b);
-        put_op(0x40); put_op(0); put_i64(-1); put_op(0x51); put_op(4); put_op(0x40); put_op(0); put_op(0x0b); put_op(0x0b); unsigned(functions, body.len); functions.append(body); body.clear();
+        put_op(0x40); put_op(0); put_i64(-1); put_op(0x51); put_op(4); put_op(0x40); put_i32(WHY_FULL); put_op(0x10); unsigned(body, stop); put_op(0x0b); put_op(0x0b); unsigned(functions, body.len); functions.append(body); body.clear();
     }
     for x in order { let m = made[x];
         body.append(heads_code[m.locals..m.locals_end]); var at: i64 = m.start;

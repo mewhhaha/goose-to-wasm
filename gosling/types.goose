@@ -152,7 +152,7 @@ let V_VARIANT: u8 = 10;   // of `const for`: a: name of a variant of type_id
 // BY_PARAM on: if the argument with that number may be, from BY_RESULT on: if
 // what the call in `from_calls` with that number gave may be.
 let BY_PARAM: u8 = 3; let BY_RESULT: u8 = 130;
-struct Val { kind: u8 = 0, flex: bool = false, fixed: u8 = 0, type_id: i32 = 0, a: i32 = -1, alias: i32 = 0, offset: i64 = 0, from: i32 = 0 }     // from: where a reference or place comes from, in `trace`
+struct Val { kind: u8 = 0, flex: bool = false, inverse: bool = false, fixed: u8 = 0, type_id: i32 = 0, a: i32 = -1, alias: i32 = 0, offset: i64 = 0, from: i32 = 0 }     // inverse: `~` of a constant that adapts, from: where a reference or place comes from, in `trace`
 
 // A name in a function. `frame` tells an expanded function's own names from
 // those of its caller.
@@ -163,19 +163,30 @@ var frame: i32 = 0;            // of the text being compiled
 var here: i32 = -1;            // the namespace of that text
 
 fn find_var(name: i32) -> i64 {
-    if name >= locals.len { return -1; }
-    var v = locals[name];
+    return if name >= locals.len { -1 } else { seen_var(locals[name]) };
+}
+// That variable, or the one it hides, if the text here can name it.
+fn seen_var(first: i32) -> i64 {
+    var v = first;
     while v >= 0 && (vars[v].frame != frame || scope >= 0 && is_hidden(v)) { v = vars[v].previous; }
     return v;
 }
 // A block does not see what was declared behind it, by the time that it runs.
 struct Scope { from: i32, to: i32, parent: i32 }
-struct Written { at: i32, scope: i32 }
+struct Written { at: i32, scope: i32, loops: i32, hidden: i32 }
+// The loops and functions around what runs a block, which it can't leave. They
+// can belong to the same function as the block.
+struct Hidden { from: i32, to: i32, parent: i32 }
+var hidings: Hidden[>..] = []; var hidden: i32 = -1;
+fn hide_loops(v: Val) {
+    if v.alias == 0 { return; } let w = written_blocks[v.alias - 1]; if loops.len == w.loops as i64 { hidden = w.hidden; return; }
+    hidings.push(Hidden { w.loops, loops.len as i32, w.hidden }); hidden = (hidings.len - 1) as i32;
+}
 var scopes: Scope[>..] = [];
 var scope: i32 = -1;               // of the block that runs
 var written_blocks: Written[>..] = [];
 fn is_hidden(v: i32) -> bool { var s = scope; while s >= 0 { if v >= scopes[s].from && v < scopes[s].to { return true; } s = scopes[s].parent; } return false; }
-fn lambda(node: i64) -> Val { written_blocks.push(Written { vars.len as i32, scope }); return Val { kind: V_LAMBDA, a: node as i32, alias: written_blocks.len as i32, offset: frame }; }
+fn lambda(node: i64) -> Val { written_blocks.push(Written { vars.len as i32, scope, loops.len as i32, hidden }); return Val { kind: V_LAMBDA, a: node as i32, alias: written_blocks.len as i32, offset: frame }; }
 fn scope_of(v: Val) -> i32 { if v.alias == 0 { return -1; } let w = written_blocks[v.alias - 1]; scopes.push(Scope { w.at, vars.len as i32, w.scope }); return (scopes.len - 1) as i32; }
 fn declare_var(name: i32, val: Val, mutable: bool) {
     if name >= locals.len { locals.resize(names.len, -1); }
@@ -207,25 +218,53 @@ fn node_error(node: i64, message: const u8[:], name: i64) {
 
 // ---- from syntax to types -------------------------------------------------
 
-// The value of a size in a type.
+// The value of a size in a type, and of what it is made of.
+struct Worth { value: i64, type_id: i32 = TY_I64, flex: bool = true }
 var size_depth: i64 = 0;
-recursive fn size_value(node: i64) -> i64 {
-    size_depth++; defer size_depth--; if size_depth > 100 { node_error(node, "this size needs itself"); return 0; }
-    let n = nodes[node];
-    if n.kind == N_INT { return n.value; }
-    if n.kind == N_NAME {
-        let v = find_var(n.name); if v >= 0 && vars[v].val.kind == V_VALUE { return constant_of(vars[v].val.a, node); }
-        if v >= 0 { node_error(node, "a size needs a constant, which this local name is not:", n.name); return 1; }
-        let g = find_global(n.name); if g >= 0 && globals[g].value >= 0 { return size_value(globals[g].value); }
-    }
-    if n.kind == N_BINARY {
-        let a = size_value(n.a); let b = size_value(n.b);
-        if n.op == T_ADD { return a + b; } if n.op == T_SUB { return a - b; } if n.op == T_MUL { return a * b; } if n.op == T_DIV { return a / b; }
-        if n.op == T_SHL { return a << b; }
-    }
-    if n.kind == N_CAST { return size_value(n.a); }
-    node_error(node, "this size is not constant"); return 0;
+fn cut_to(v: i64, t: i32) -> i64 {
+    if t == TY_I64 || t == TY_U64 || !is_integer(t) { return v; } let bits = bits_of_type(t);
+    return if is_signed(t) { v << 64 - bits >> 64 - bits } else { v & (1 << bits) - 1 };
 }
+recursive fn size_value(node: i64) -> i64 { return worth(node).value; }
+// The length of an array (or what it has room for) that its type or what it starts with tells.
+recursive fn fixed_length(node: i64, whole: bool) -> i64 {
+    let n = nodes[node]; if n.kind == N_ARRAY && !whole { return if n.c >= 0 { size_value(n.c) } else { var count = 0; var e: i64 = n.b; while e >= 0 { count++; e = nodes[e].next; } count }; }
+    if n.kind == N_STRING && !whole { return n.b as i64; } if n.kind != N_NAME { return -1; }
+    let v = find_var(n.name); if v >= 0 { let t = vars[v].val.type_id; if t < 0 { return -1; } let c = if types[t].class == C_REF { types[types[t].a] } else { types[t] }; return if c.class == C_FIXED || whole && c.class == C_LIMITED { c.count as i64 } else { -1 }; }
+    let g = find_global(n.name); if g < 0 { return -1; } let t: i64 = globals[g].type_node;
+    if t >= 0 { return if nodes[t].kind == N_TARRAY && nodes[t].b >= 0 && (nodes[t].op == A_FIXED || whole && nodes[t].op == A_LIMITED) { size_value(nodes[t].b) } else { -1 }; }
+    return if globals[g].value >= 0 { fixed_length(globals[g].value, whole) } else { -1 };
+}
+recursive fn worth(node: i64) -> Worth {
+    size_depth++; defer size_depth--; if size_depth > 100 { node_error(node, "this size needs itself"); return Worth { 0 }; }
+    let n = nodes[node];
+    if n.kind == N_INT { return Worth { n.value, if (n.flags & F_WIDE) != 0 { TY_U64 } else { TY_I64 } }; }
+    if n.kind == N_NAME {
+        let v = find_var(n.name); if v >= 0 && vars[v].val.kind == V_VALUE && is_plain(vars[v].val.type_id) { return Worth { constant_of(vars[v].val.a, node), vars[v].val.type_id, vars[v].val.flex }; }
+        if v >= 0 { node_error(node, "a size needs a constant, which this local name is not:", n.name); return Worth { 1 }; }
+        let g = find_global(n.name); if g >= 0 && globals[g].value >= 0 { let w = worth(globals[g].value); if globals[g].type_node >= 0 { let t = type_of(globals[g].type_node); return Worth { cut_to(w.value, t), t, false }; } return w; }
+    }
+    if n.kind == N_MEMBER && (n.name == W_LEN || n.name == W_CAP) { let count = fixed_length(n.a, n.name == W_CAP); if count >= 0 { return Worth { count }; } }
+    if n.kind == N_UNARY && (n.op == T_SUB || n.op == T_INV) { let a = worth(n.a); if n.op == T_SUB && a.type_id == TY_U64 && a.flex && -a.value == a.value { return Worth { a.value }; } return Worth { cut_to(if n.op == T_SUB { -a.value } else { ~a.value }, a.type_id), a.type_id, a.flex }; }
+    if n.kind == N_BINARY {
+        var a = worth(n.a); let b = worth(n.b); let bits = bits_of_type(a.type_id) - 1;
+        if n.op == T_SHL { a.value = cut_to(a.value << (b.value & bits), a.type_id); return a; }
+        if n.op == T_SHR { a.value = if a.type_id == TY_U64 { (a.value as! u64 >> (b.value & bits) as! u64) as! i64 } else { a.value >> (b.value & bits) }; return a; }
+        var t = if a.flex && !b.flex { b.type_id } else if b.flex && !a.flex { a.type_id } else if a.type_id == TY_U64 || b.type_id == TY_U64 { TY_U64 } else { joined_type(a.type_id, b.type_id) };
+        if t >= 0 {
+            let r = Worth { 0, t, a.flex && b.flex };
+            if n.op == T_ADD { return with_value(r, a.value + b.value); } if n.op == T_SUB { return with_value(r, a.value - b.value); } if n.op == T_MUL { return with_value(r, a.value * b.value); }
+            if n.op == T_AND { return with_value(r, a.value & b.value); } if n.op == T_OR { return with_value(r, a.value | b.value); } if n.op == T_XOR { return with_value(r, a.value ^ b.value); }
+            if (n.op == T_DIV || n.op == T_MOD) && b.value != 0 {
+                if t == TY_U64 { let x = a.value as! u64; let y = b.value as! u64; return with_value(r, (if n.op == T_DIV { x / y } else { x % y }) as! i64); }
+                if b.value == -1 { return with_value(r, if n.op == T_DIV { -a.value } else { 0 }); } return with_value(r, if n.op == T_DIV { a.value / b.value } else { a.value % b.value });
+            }
+        }
+    }
+    if n.kind == N_CAST { let t = type_of(n.b); return Worth { cut_to(worth(n.a).value, t), t, false }; }
+    node_error(node, "this size is not constant"); return Worth { 0 };
+}
+fn with_value(r: Worth, value: i64) -> Worth { return Worth { cut_to(value, r.type_id), r.type_id, r.flex }; }
 struct Pool { path: i32, base: i64 = 0, global_type: i32 = 0 }      // path: a list: a global, then names of fields
 recursive fn type_of(node: i64) -> i32 {
     let n = nodes[node];
@@ -245,7 +284,7 @@ recursive fn type_of(node: i64) -> i32 {
     }
     if n.kind == N_TNAME || n.kind == N_NAME {
         if n.kind == N_TNAME && n.a >= 0 { let t = type_of(n.a); let v = if types[t].class == C_ENUM { find_variant(t, n.name) } else { -1 }; if v < 0 { let early = early_payload(t, n.name); if early >= 0 { return early; } node_error(node, "no such variant:", n.name); return TY_I64; } return variant_type(t, v); }
-        let v = find_var(n.name);
+        var v = find_var(n.name); while v >= 0 && vars[v].val.kind != V_TYPE && vars[v].val.kind != V_VARIANT { v = seen_var(vars[v].previous); }
         if v >= 0 && vars[v].val.kind == V_TYPE { return vars[v].val.type_id; }
         if v >= 0 && vars[v].val.kind == V_VARIANT { let t = vars[v].val.type_id; return variant_type(t, find_variant(t, vars[v].val.a)); }
         let g = find_type_named(n.name);

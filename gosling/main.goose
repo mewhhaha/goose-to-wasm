@@ -166,13 +166,13 @@ fn main() {
     }
     check_start(); let made_all = clock_ns(); arrange_all(); let in_program = order.len; compile_rest(written); if asks.len > 0 || errors > 0 { answer_asks(); if errors > 0 { stop_here(); } }
     let rest_made = clock_ns(); order_checks(); let ordered = clock_ns(); let again = divide(); check_all(); if errors > 0 { stop_here(); } unite(again); if far_names.len > 0 && errors == 0 { var given: i32[>..] = []; for e in exported { given.push(e.instance); } check_leaves(given[..]); if errors > 0 { stop_here(); } } order.resize(in_program); let checked = clock_ns();
-    show_warnings(is_library); if only_checks { return; } if max_pages > 0 { fit_stacks(); } if all.near && !stride_given && max_pages <= 262144 { STACK_STRIDE = min(STACK_STRIDE, NEAR_STRIDE); }
+    show_warnings(is_library); if only_checks { return; } if max_pages > 0 { fit_stacks(); } if all.near && !stride_given && max_pages <= 262144 { STACK_STRIDE = min(STACK_STRIDE, NEAR_STRIDE); WIDE_STRIDE = min(WIDE_STRIDE, NEAR_STRIDE); }
     link(); let linked = clock_ns();
     if !write_file(target, out) { write_stderr("cannot write the module\n"); exit(2); }
     if numbers.len > 0 && !write_numbers(numbers, begun, declared, compiled, checked - rest_made) || manifest.len > 0 && !write_sources(manifest) { write_stderr("cannot write the numbers\n"); exit(2); }
     if stats {
         print("declarations ", (declared - begun) / 1000, " us, functions ", (compiled - declared) / 1000, " us by ", jobs, ", start and link ", (linked - compiled) / 1000, " us, file ", (clock_ns() - linked) / 1000, " us");
-        print(text.len, " bytes read, ", nodes.len, " nodes, ", made.len, " functions, ", all.operations, " operations, ", out.len, " bytes written, room for ", STACK_STRIDE / 1048576, " MiB in each array that grows");
+        print(text.len, " bytes read, ", nodes.len, " nodes, ", made.len, " functions, ", all.operations, " operations, ", out.len, " bytes written, room for ", STACK_STRIDE / 1048576, " MiB in each array that grows (", shares[0], " global, ", shares[1], " in the deepest calls, ", shares[2], " for functions that call themselves)");
         print("functions that nothing uses ", (rest_made - made_all) / 1000, " us, lifetimes ", (ordered - rest_made) / 1000, " + ", (checked - ordered) / 1000, " us, ", trace_len, " facts");
     }
 }

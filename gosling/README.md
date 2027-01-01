@@ -1,7 +1,7 @@
 # gosling: goose-to-wasm from scratch
 
 Can goose-to-wasm be rebuilt with less code, steadier performance and faster
-compiles? gosling is about 8,500 lines of Goose that compile Goose to Wasm,
+compiles? gosling is about 8,700 lines of Goose that compile Goose to Wasm,
 for memories of 64 and 32 bits. It compiles all programs in `examples/`, itself, the whole of
 `selfhost/`, and all 263 programs of twelve other Goose projects.
 The goosew that it makes compiles its own source to the same bytes as the
@@ -103,6 +103,8 @@ goosew with a profile, gosling without.
 | pen's player | 317, 531 MB | 37 MB | 4.39 MB | 2.79 MB |
 | scriptw | 359, 771 MB | 58 MB | 12.01 MB | 5.40 MB |
 
+Over 31 programs of other projects, gosling's modules have 45% fewer bytes than goosew's.
+
 gosling's memory is that of its largest process. Four programs at once each take
 1.7 times as long as one alone on this machine, which limits what four jobs can gain.
 
@@ -127,19 +129,20 @@ functions call each other, so that their lifetimes are gone through several time
 - **Steady compile time**: made-up programs of 10,000 to 84,000 lines take 3.7
   to 4.1 µs a line with one job (goosew: 4.4 to 4.8). A single function of 2,000
   to 32,000 lines takes 6.2 to 10.7 µs a line (goosew: 10.7 to 20.5).
-- **Conformance**: of 2,485 different programs that run, 2,195 are right, 117 are refused, 154
-  print something else and 19 need a host that the test doesn't give them.
+- **Conformance**: of 2,485 different programs that run, 2,265 are right, 53 are refused, 147
+  print something else and 20 need a host that the test doesn't give them.
 - **The contracts of this repository** (`tests/conformance.py`, 32 bits, V8), with
   goosew behind gosling: 2,053 of 2,330 pass. They hold each program several times.
   The others are 123 programs that print something else or stop with another message.
 - **Wrong programs**: of 2,777 programs that goosew refuses, `--check` refuses
-  1,706. About 930 of the other 1,071 need no refusal: they work as written, stop
+  1,692. About 945 of the other 1,085 need no refusal: they work as written, stop
   when they run, or break one of the rules under "What it does otherwise". Of the
   rest, 110 are about `linear`, index types, `checkfree` and `varint`, which gosling takes but
   doesn't check. goosew calls it with `--careful`, and then programs that use one of
   these go to goosew's own compiler. That leaves 32.
-- **Random programs**: 8,000 of structs, references, arrays, enums, blocks and
-  overloads (29,000 functions) print the same as with goosew. So do 2,258 with
+- **Random programs**: 15,000 of structs, references, arrays, enums, blocks and
+  overloads (90,000 functions) print the same as with goosew, and so do 2,500 about
+  blocks and functions inside functions, with returns out of both. So do 2,258 with
   arrays of texts and of structs with arrays, and arithmetic on whole structs.
 - **Warnings**: for the 331 programs of other projects goosew gives 5,374.
   gosling gives 5,358 of these, and 591 more about the same kinds of text.
@@ -179,6 +182,9 @@ On purpose, where goosew's rule would cost a second pass or a copy:
 - That a reference for `index_of`, `free_ref` and the like belongs to the array,
   and that a pool is declared `reusable`, is checked when the program runs, unless
   the compiler can tell.
+- A value that `if` or `match` chooses between an `f32` and a number without a type is an `f64`.
+- Memory that arrays and pools don't need any more isn't given back: `trim_memory` does nothing.
+- What `print` was given before an argument that stops the program is printed.
 - A distance (`&<u32>`) is refused if it leads into another array or struct as far
   as the compiler can follow it. Otherwise the program stops when it doesn't fit.
 
@@ -190,23 +196,21 @@ On purpose, where goosew's rule would cost a second pass or a copy:
 - The room of each growable array is fixed when the program is linked, so a
   program with little memory and many arrays has little for each. A 32-bit memory
   has its full size from the start.
-- Coroutines, several functions of the same name inside a function, distances in
-  elements that are copied, and a number of rare forms.
+- Coroutines, distances in elements that are copied, elements with arrays or distances
+  from bytes, and a number of rare forms.
 - The warning for a local that is copied when it is returned, and the layouts of
   goosew with several memories.
-- 97 test programs compile and print something else. The causes:
+- 147 test programs (119 files) compile and print something else. Each was looked at, and
+  none of them shows a fault. Ten files also differ on this machine with goosew and
+  wtime-aot, mostly because they need a host that it doesn't have. The causes of the others:
   - The value of an array is read at another moment than in goosew, when the same
-    expression changes it or stops halfway (31).
+    expression changes it or stops halfway. This is the largest group.
   - A function that returns `u8[u8]` with more elements than the length can count
-    stops with "array is full" instead of wrapping (18).
-  - The numbers that pools give out, and when they give memory back (11).
-  - `let` globals that are written through a reference (6), distances of 32 bits
-    between separate growable arrays (5), details of custom print functions (5),
-    and overloads chosen by `const` (3).
-  - Expected outputs that hold leftovers of cancelled results (4), and 14 rare ones.
-
-  76 more print something else on this machine with goosew and wtime-aot too,
-  because they need a host that it doesn't have.
+    stops with "array is full" instead of wrapping.
+  - Programs that look into pools: the numbers that pools give out, and when they
+    give memory back.
+  - Distances of 32 bits between separate growable arrays, details of custom print
+    functions, and `linear` and index types, which goosew's own compiler gets.
 - The tables that the processes share have fixed sizes, such as 250,000 functions
   and 80 MB of code. A larger program stops with "limited array capacity exceeded".
 
