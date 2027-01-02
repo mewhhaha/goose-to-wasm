@@ -26,7 +26,7 @@ var exit_rooms: ExitRoom[>..] = [];    // of the function that is made
 // of the function that returns. Every call that can end like that is followed by
 // a look at it.
 var leaves_through: bool = false;     // the call that is made can end by a return to a function further out
-fn leaving_place() -> i32 { if all.leaving_at == 0 { lock(); if all.leaving_at == 0 { all.leaving_at = new_static(P_ROOM, 0, 16); } unlock(); } return const64(all.leaving_at); }
+fn leaving_place() -> i32 { if all.leaving_at == 0 { lock(); if all.leaving_at == 0 { let room = new_static(P_ROOM, 0, 16); fence(); all.leaving_at = room; } unlock(); } fence(); return const64(all.leaving_at); }
 fn leaving(offset: i64) -> i32 { return load(leaving_place(), offset, TY_I64, ALIAS_ANY); }
 fn set_leaving(exit: i32, base: i32) {
     store(leaving_place(), 0, TY_I64, ALIAS_ANY, exit); store(leaving_place(), 8, TY_I64, ALIAS_ANY, base);
@@ -334,19 +334,19 @@ fn with_functions(x: i32, first: i64, node: i64) -> i32 {
     for i in 0..fns[f].param_count { if type_lists[params + 1 + i] < 0 && is_code(open_vals[first + i]) { let b = closure_of(open_vals[first + i], node); if b.kind == V_FUNCTION { work.push(FUNCTION_CODE - b.a); } else { work.push(CLOSURE_CODE - b.alias); envs.push(b.a); env_ids.push(b.alias); } } }
     let list = find_list(work[start..]); work.resize(start);
     lock(); var one = made_with(f, list); if one >= 0 { unlock(); return one; }
-    instances.push(Instance { f: f as i32, bound: list, params: params, results: instances[x].results, next: fns[f].signature }); one = instances.len as i32 - 1; fns[f].signature = one; unlock(); return one;
+    instances.push(Instance { f: f as i32, bound: list, params: params, results: instances[x].results, next: fns[f].signature }); one = instances.len as i32 - 1; fence(); fns[f].signature = one; unlock(); return one;
 }
 // The same function for these blocks.
 fn with_blocks(x: i32, from: i64, node: i64) -> i32 {
     let f: i64 = instances[x].f; let start = work.len; let bound = instances[x].bound; for i in 0..type_lists[bound] { work.push(type_lists[bound + 1 + i]); }
     for i in from..blocks.len {
-        let b = closure_of(blocks[i], node); let k = start + fns[f].block_param + (i - from); if k >= work.len { break; }
+        let b = closure_of(blocks[i], node); let k = start + block_param_of(f) + (i - from); if k >= work.len { break; }
         if b.kind == V_FUNCTION { work[k] = FUNCTION_CODE - b.a; } else { work[k] = CLOSURE_CODE - b.alias; envs.push(b.a); env_ids.push(b.alias); }
     }
     let list = find_list(work[start..]); work.resize(start);
     lock(); var one = made_with(f, list); if one >= 0 { unlock(); return one; }
     instances.push(Instance { f: f as i32, bound: list, params: instances[x].params, results: instances[x].results, next: fns[f].signature });
-    one = instances.len as i32 - 1; fns[f].signature = one; unlock(); return one;
+    one = instances.len as i32 - 1; fence(); fns[f].signature = one; unlock(); return one;
 }
 // Calls a block that is a function.
 recursive fn call_closure(v: Val, first: i64, node: i64, want: i32, into: Val) -> Val {
@@ -364,7 +364,7 @@ recursive fn call_closure(v: Val, first: i64, node: i64, want: i32, into: Val) -
     var x = fns[f].signature; while x >= 0 && instances[x].params != params { x = instances[x].next; }
     if x < 0 {
         lock(); instances.push(Instance { f: f as i32, bound: -1, params: params, results: c.results, next: fns[f].signature, open: nodes[c.lambda].op == 0, hint: want });
-        x = instances.len as i32 - 1; fns[f].signature = x; unlock();
+        x = instances.len as i32 - 1; fence(); fns[f].signature = x; unlock();
     }
     if instances[x].open { if needed < 0 { needed = x; } put_effect(O_UNREACHABLE); dead = true; return number(0); }
     envs.push(v.a); env_ids.push(v.alias); let r = call_made(x, first, node, into); return r;

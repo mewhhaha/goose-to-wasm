@@ -6,12 +6,12 @@ import ir;
 struct Text { start: i64, len: i64, address: i64, next: i32 }     // start: in `image`
 // If a text is there: what never changes and is written already.
 fn is_text(address: i64, len: i64) -> bool { return in_image(address) && statics[place_number(address)].kind == P_TEXT && place_offset(address) + len <= statics[place_number(address)].size; }
-fn known_text(start: i64, len: i64, bucket: i64) -> i64 { var t = all.text_heads[bucket]; while t >= 0 { let one = texts[t]; if one.len == len && same(image[one.start..one.start + len], strings[start..start + len]) { return one.address; } t = one.next; } return -1; }
+fn known_text(start: i64, len: i64, bucket: i64) -> i64 { var t = all.text_heads[bucket]; fence(); while t >= 0 { let one = texts[t]; if one.len == len && same(image[one.start..one.start + len], strings[start..start + len]) { return one.address; } t = one.next; } return -1; }
 fn text_address(start: i64, len: i64) -> i64 {
     var h: u32 = 0; for c in strings[start..start + len] { h = (h ^ c) * 16777619; }
     let bucket = h >> 8 & 1023; var t = known_text(start, len, bucket); if t >= 0 { return t; } lock(); t = known_text(start, len, bucket); if t >= 0 { unlock(); return t; }
     let address = new_static(P_TEXT, 0, 0); let at = image.len; statics[place_number(address)].size = len; image.append(strings[start..start + len]);
-    texts.push(Text { start: at, len: len, address: address, next: all.text_heads[bucket] }); all.text_heads[bucket] = texts.len as i32 - 1; unlock(); return address;
+    texts.push(Text { start: at, len: len, address: address, next: all.text_heads[bucket] }); fence(); all.text_heads[bucket] = texts.len as i32 - 1; unlock(); return address;
 }
 
 // ---- functions to compile -----------------------------------------------------
@@ -137,7 +137,7 @@ fn constant_of(op: i32, node: i64) -> i64 { if !is_const(op) { node_error(node, 
 // start of a pool less one. 0 is null.
 fn link_origin(v: Val, node: i64) -> i32 {
     let pool = types[v.type_id].def; if pool < 0 { return address_of(v); }
-    if pools[pool].base == 0 { node_error(node, "this pool is not known yet"); }
+    fence(); if pools[pool].base == 0 { node_error(node, "this pool is not known yet"); }
     return const64(pools[pool].base - 1);
 }
 fn read_link(v: Val, node: i64) -> i32 {
@@ -870,7 +870,7 @@ fn is_stamped(kind: u8, name: i32, mark: i32) -> bool {
 // Whether calls of the function become a copy of its body.
 fn expands(f: i64) -> bool {
     let g: const Fn& = fns[f];
-    return (g.flags & FN_EXTERN) == 0 && (g.flags & FN_RECURSIVE) == 0 && !(g.results >= 0 && nodes[g.results].next >= 0 && names_pool(g.results, 0)) && ((g.flags & (FN_INLINE | FN_VALUE | FN_LEAVES)) != 0 || g.body_len < EXPAND_BELOW || g.block_param >= 0 && g.body_len < COPY_BELOW || is_open(g.params));
+    return (g.flags & FN_EXTERN) == 0 && (g.flags & FN_RECURSIVE) == 0 && !(g.results >= 0 && nodes[g.results].next >= 0 && names_pool(g.results, 0)) && ((g.flags & (FN_INLINE | FN_VALUE | FN_LEAVES)) != 0 || g.body_len < EXPAND_BELOW || block_param_of(f) >= 0 && g.body_len < COPY_BELOW || is_open(g.params));
 }
 // Whether one of several results has distances in a pool. The function then makes it at its place.
 recursive fn names_pool(first: i64, depth: i64) -> bool {

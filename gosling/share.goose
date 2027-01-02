@@ -1,6 +1,9 @@
 // What the processes that compile together have in common. Each is a copy of the
 // first one, so what is not in here is its own. They add to the tables one at a
-// time; what is there stays as it is, so finding something needs no lock.
+// time, with the lock. What is there stays as it is, so finding something needs
+// no lock: whoever adds it writes all of it, then `fence()`, then what leads to
+// it (a head, a count of what is ready, never an array's length, which goes up
+// first), and whoever reads that has a `fence()` before looking at the rest.
 import types;
 
 extern fn wt_fork() -> i64;
@@ -8,11 +11,12 @@ extern fn wt_fork_wait(handle: i64) -> i64;
 extern fn wt_fork_poll(milliseconds: i64) -> i64;
 extern fn wt_memory_share(at: Tables&, count: i64, size: i64) -> i32;
 extern fn wt_word_cas(word: i32[:], old: i64, next: i64) -> i64;
+extern fn wt_fence();
 
 // Only what is used of it takes memory.
 struct Tables {
     edge: u8[32768],
-    locked: i32[2], trace_ends: i32[64], next_job: i64, busy: i64, types_ready: i32, alias_count: i32, pools_open: i64, leaving_at: i64, queues: bool, near: bool, bytes_viewed: bool, operations: i64, next_group: i64, cut_sets: i64,
+    locked: i32[2], trace_ends: i32[64], next_job: i64, busy: i64, types_ready: i32, signatures_ready: i64, imports_ready: i64, alias_count: i32, pools_open: i64, leaving_at: i64, queues: bool, near: bool, bytes_viewed: bool, operations: i64, next_group: i64, cut_sets: i64,
     type_heads: i32[1024], list_heads: i32[256], text_heads: i32[1024],
     types: Type[..250000], fields: Field[..1000000], leaves: Leaf[..1000000], type_lists: i32[..2500000], list_next: i32[..2500000], variants: Variant[..200000], pools: Pool[..10000],
     fns: Fn[..250000], globals: Global[..200000], started: i32[..200000], instances: Instance[..250000], queue: i32[..250000], host_imports: HostImport[..20000],
@@ -54,7 +58,8 @@ fn see_helpers(time: i64) {
 }
 fn wait_a_little() { var x: i32[1] = [0]; for i in 0..20 { wt_word_cas(x[..], 0, 0); } waits++; if waits & 255 == 0 { see_helpers(0); } }
 fn lock() { if together { if lock_depth == 0 { while wt_word_cas(all.locked[..], 0, 1) != 0 { wait_a_little(); } } lock_depth++; } }
-fn unlock() { if together { lock_depth--; if lock_depth == 0 { all.types_ready = types.len as i32; all.locked[0] = 0; } } }
+fn unlock() { if together { lock_depth--; if lock_depth == 0 { all.types_ready = types.len as i32; wt_word_cas(all.locked[..], 1, 0); } } }
+inline fn fence() { if together { wt_fence(); } }
 // Something went wrong, or a table is full: one process does it all once more, and tells what it is.
 let AGAIN_ALONE: i32 = 9;
 // `let K = 3;` is the number 3 wherever it is used, until a reference to K is

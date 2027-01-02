@@ -49,12 +49,12 @@ fn before(a: i64, b: i64) -> bool { let x = ranks[source_of(globals[a].at)]; let
 // 1: a number, 2: being found out, 3: not one. Another process can be at it.
 fn const_state(g: i64) -> u8 { if together && globals[g].state == 2 { lock(); unlock(); } return globals[g].state; }
 recursive fn place_global(g: i64) {
-    if globals[g].address != 0 { return; } lock(); if globals[g].address != 0 { unlock(); return; }
+    if globals[g].address != 0 { fence(); return; } lock(); if globals[g].address != 0 { unlock(); return; }
     let at = enter_text(globals[g].space);
     let t = if globals[g].type_node >= 0 { type_of(globals[g].type_node) } else { literal_type(globals[g].value) }; if waits_for_frame() { leave_type(at); unlock(); return; }
     if globals[g].value < 0 && !has_default(t) { error_at(globals[g].at, "a reference that can't be null needs a value"); }
     leave_type(at); globals[g].resolved = t; let place = new_static(P_GLOBAL, g, types[t].size);
-    open_static(memory(t, const64(place), 0, ALIAS_ELEMENT + plain_class(t)), globals[g].pool > 0); started.push(g as i32); globals[g].address = place; unlock();
+    open_static(memory(t, const64(place), 0, ALIAS_ELEMENT + plain_class(t)), globals[g].pool > 0); started.push(g as i32); fence(); globals[g].address = place; unlock();
 }
 fn is_inverse(node: i64) -> bool { return nodes[node].kind == N_UNARY && nodes[node].op == T_INV; }
 recursive fn global_value(g: i64, node: i64) -> Val {
@@ -66,12 +66,13 @@ recursive fn global_value(g: i64, node: i64) -> Val {
                 var v = expr(globals[g].value, -1);
                 if globals[g].type_node >= 0 { v = convert(v, type_of(globals[g].type_node), globals[g].value); }
                 if v.kind == V_VALUE && ops[v.a].code >= O_I32 && ops[v.a].code <= O_F64 {
-                    globals[g].resolved = v.type_id; globals[g].number = ops[v.a].imm; globals[g].constant = if v.flex { if is_inverse(globals[g].value) { 3 } else { 1 } } else { 0 }; globals[g].state = 1;
+                    globals[g].resolved = v.type_id; globals[g].number = ops[v.a].imm; globals[g].constant = if v.flex { if is_inverse(globals[g].value) { 3 } else { 1 } } else { 0 }; fence(); globals[g].state = 1;
                 }
             }
             leave_type(at); dead = was; if globals[g].state == 2 { globals[g].state = 3; }
         } unlock(); }
         if globals[g].state == 1 && !globals[g].moves {
+            fence();
             let kind = machine(globals[g].resolved);
             let op = pure(if kind == W32 { O_I32 } else if kind == W64 { O_I64 } else if kind == WF32 { O_F32 } else { O_F64 }, kind, -1, -1, -1, globals[g].number);
             return Val { kind: V_VALUE, flex: globals[g].constant != 0, inverse: globals[g].constant == 3, type_id: number_type(globals[g].resolved), a: op, alias: g as i32 + 1, index: types[globals[g].resolved].index };
@@ -111,7 +112,7 @@ recursive fn find_pools(node: i64) {
         var p = global_value(type_lists[list + 1], node); pools[at].global_type = p.type_id; let written: i64 = globals[type_lists[list + 1]].type_node; if written >= 0 && nodes[written].kind == N_TARRAY && nodes[written].op == A_STACK { node_error(written, "references are kept as distances into this array: it can't get shorter"); }
         for i in 1..type_lists[list] { let f = find_field(p.type_id, type_lists[list + 1 + i]); if f < 0 { node_error(node, "no such member:", type_lists[list + 1 + i]); all.pools_open--; finding_pools = false; unlock(); return; } p = part(p, f, node); }
         // Nothing may be loaded here: which function comes first is chance.
-        let base = if types[p.type_id].class == C_GROW { read(p.a, p.offset, TY_POINTER, ALIAS_FIXED) } else { add64(p.a, p.offset + (if types[p.type_id].class == C_LIMITED { 8 } else { 0 })) }; if is_const(base) { pools[at].base = const_value(base); } else { node_error(node, "this pool has no fixed place"); } all.pools_open--;
+        let base = if types[p.type_id].class == C_GROW { read(p.a, p.offset, TY_POINTER, ALIAS_FIXED) } else { add64(p.a, p.offset + (if types[p.type_id].class == C_LIMITED { 8 } else { 0 })) }; if is_const(base) { pools[at].base = const_value(base); } else { node_error(node, "this pool has no fixed place"); } fence(); all.pools_open--;
     }
     finding_pools = false; unlock();
 }
