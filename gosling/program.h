@@ -140,7 +140,7 @@ G_SHARED GS_TLS int g_busy; G_SHARED int g_begun;
 #if G_FIRST_UNIT
 static const u8 g_image[G_IMAGE];
 static const char *const g_files[G_FILES];
-static const char *const g_reasons[39];
+static const char *const g_reasons[40];
 static void g_places(void); G_FN void g_start(void); G_FN void g_work(u32 id, u64 at, u32 size);
 static GS_TLS gs_stack g_region;
 #ifdef GS_SEPARATE_RUNTIME

@@ -718,6 +718,7 @@ recursive fn call_function(x: i32, first: i64, node: i64, into: Val) -> Val {
     let result = call_as_it_is(x, first, node, into); if before >= 0 && !dead { set_site(before); } return result;
 }
 fn set_site(line: i32) { op_args.push(line); put_effect(O_CALL, 0, op_args.len as i32 - 1, 1, 0, H_SITE); }
+fn alike_results(results: i32) -> bool { let own = frames[0].results; if own < 0 || type_lists[own] != type_lists[results] { return false; } for i in 1..type_lists[own] + 1 { if type_lists[own + i] != type_lists[results + i] { return false; } } return true; }
 recursive fn call_as_it_is(x: i32, first: i64, node: i64, into: Val) -> Val {
     let f: i64 = instances[x].f; let params = instances[x].params;
     if (fns[f].flags & FN_EXTERN) == 0 { request(x); note_reach(-1 - x); } else if (fns[f].flags & FN_ONE_THREAD) != 0 { note_reach(NOT_HERE + nodes[node].at); }
@@ -731,19 +732,20 @@ recursive fn call_as_it_is(x: i32, first: i64, node: i64, into: Val) -> Val {
     for k in env_first..envs.len { work.push(envs[k]); given_from.push(0); }
     if (fns[f].flags & FN_EXTERN) == 0 { ask_writes(x, first, node); } else if (fns[f].flags & FN_LIBRARY) == 0 { only_writable(x, first, node); }
     // Then where to put results that go to memory.
-    let out = multi.len;
+    let out = multi.len; let forwards = forwarded == node && forwarded_in == frame && result_count > 1 && alike_results(results); var hidden = params_at;
     for i in 0..result_count {
         let t = type_lists[results + 1 + i];
         if types[t].flat { made += leaf_count(t); if result_count > 1 { multi.push(Val {}); } }
         else {
-            let reuse = i == 0 && into.kind == V_MEMORY && alike(into.type_id, t); let place = if reuse { into } else { room_for(t) };
-            work.push(address_of(place)); given_from.push(whence(place)); multi.push(place); if !reuse { note_unnamed(place); }
+            let reuse = i == 0 && into.kind == V_MEMORY && alike(into.type_id, t); let place = if reuse { into } else if forwards { let p = memory(t, hidden, 0, ALIAS_ELEMENT + plain_class(t), note_param(hidden, t)); hidden++; p } else { room_for(t) };
+            work.push(address_of(place)); given_from.push(whence(place)); multi.push(place); if !reuse && !forwards { note_unnamed(place); }
         }
     }
     let arguments = op_args.len; op_args.append(work[from..]); let total = work.len - from; work.resize(from);
     let code: i64 = if (fns[f].flags & FN_EXTERN) != 0 { -1 - import_of(f, x) } else { x };
     let kind = if made == 1 { machine(result_type(results)) } else { 0 };
-    let id = put_effect(O_CALL, kind, arguments as i32, total as i32, made as i32, code); let noted_call = if code < 0 { 0 } else { let id = note_list(X_CALL, x); if free_depth > 0 && id > 0 { trace[id].d = 1; } id };
+    let id = put_effect(O_CALL, kind, arguments as i32, total as i32, made as i32, code);
+    if code >= 0 && ((fns[f].flags | fns[instances[maker].f].flags) & FN_RECURSIVE) != 0 { held_calls.push(HeldCall { id, stack_top }); } let noted_call = if code < 0 { 0 } else { let id = note_list(X_CALL, x); if free_depth > 0 && id > 0 { trace[id].d = 1; } id };
     if code >= 0 || !only_numbers(f, params) { let from = steady_lengths.len; if free_depth > 0 { hold_lengths(); } forget_memory(); if free_depth > 0 { give_lengths(from); } } if known_spots.len > 0 { may_fill(x); }
     if result_count == 0 { return Val { type_id: TY_VOID }; }
     var at = 0;
@@ -1374,7 +1376,7 @@ fn high_product(a: i32, b: i32) -> Val {
 
 // ---- a function of the module -------------------------------------------------------------------
 
-fn begin() { linear_start(); stopped_in = -1; returned = false; lates.clear(); packed_here = false; from_calls.clear(); unnamed.clear(); last_local = 0; ir_start(); lengths.clear(); kept_lengths.clear(); note_function(maker); scopes.clear(); scope = -1; written_blocks.clear(); hidings.clear(); hidden = -1; spills.clear(); lent.clear(); makings.clear(); envs.clear(); env_ids.clear(); env_first = 0; making_first = 0; exit_rooms.clear(); maker_env = -1; running.clear(); joins.clear(); accessors = 0; place_node = -1; parts.clear(); multi.clear(); open_vals.clear(); frames.clear(); loops.clear(); defers.clear(); work.clear(); frame_top = 0; frame_max = 0; stack_top = 0; stack_max = 0; floors.clear(); frame = -1; }
+fn begin() { linear_start(); held_calls.clear(); stopped_in = -1; returned = false; lates.clear(); packed_here = false; from_calls.clear(); unnamed.clear(); last_local = 0; ir_start(); lengths.clear(); kept_lengths.clear(); note_function(maker); scopes.clear(); scope = -1; written_blocks.clear(); hidings.clear(); hidden = -1; spills.clear(); lent.clear(); makings.clear(); envs.clear(); env_ids.clear(); env_first = 0; making_first = 0; exit_rooms.clear(); maker_env = -1; running.clear(); joins.clear(); accessors = 0; place_node = -1; parts.clear(); multi.clear(); open_vals.clear(); frames.clear(); loops.clear(); defers.clear(); work.clear(); frame_top = 0; frame_max = 0; stack_top = 0; stack_max = 0; floors.clear(); frame = -1; }
 // The trace of a function that is made again is the last one, so it starts there.
 fn note_function(x: i64) {
     if traced[x].end == trace_len { trace_len = traced[x].first; }

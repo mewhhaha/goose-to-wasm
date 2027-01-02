@@ -201,6 +201,7 @@ let WHY_SLICE: i64 = 4;
 let WHY_FULL: i64 = 5;
 let WHY_ROOM: i64 = 27;
 let WHY_INDEX: i64 = 28; let WHY_POPPED: i64 = 29; let WHY_POOL: i64 = 30; let WHY_RUN: i64 = 31; let WHY_MOVED: i64 = 32; let WHY_STORED: i64 = 33; let WHY_BROKEN: i64 = 34; let WHY_NEGATIVE: i64 = 35; let WHY_FILL: i64 = 36; let WHY_CAPACITY: i64 = 37;
+let WHY_DEEP: i64 = 38;
 let WHY_ASSERT: i64 = 6;
 let WHY_FAR: i64 = 7;
 let WHY_LENGTH: i64 = 8;

@@ -70,7 +70,7 @@ recursive fn c_value(id: i32) {
     if c >= O_NUMERIC && c <= 0xc4 { for b in IN_C[c - O_NUMERIC] { if b == '#' { c_operand(o.a); } else if b == '@' { c_operand(o.b); } else { code.push(b); } } return; }
     if is_load(c) { format(code, "L", c, "("); c_address(o.a, o.imm); code.push(')'); return; }
     if c == O_CALL && o.imm == H_SITE { code.append("g_site"); if o.b > 0 { code.push('='); c_operand(op_args[o.a]); } return; }
-    if c == O_CALL { c_hole(o.imm as! i32); c_arguments(o.a, o.b); return; }
+    if c == O_CALL { c_hole(o.imm as! i32, -2 - held_by(id)); c_arguments(o.a, o.b); return; }
     if c == O_SELECT { code.push('('); c_operand(o.c); code.push('?'); c_operand(o.a); code.push(':'); c_operand(o.b); code.push(')'); return; }
     if c == O_TRUNCATE { format(code, "g_trunc", o.imm, "("); c_operand(o.a); code.push(')'); return; }
     if c == O_GET { c_local(slot_local(o.imm)); return; }
@@ -82,6 +82,7 @@ fn c_keep(id: i32) {
 }
 // Several results are a struct, whose name says what it has.
 fn c_results(out: u8[>..]&, kinds: const u8[:]) { if kinds.len == 0 { out.append("void"); } else if kinds.len == 1 { out.append(c_type(kinds[0])); } else { out.append("R_"); for k in kinds { out.push(c_letter(k)); } } }
+fn c_stacks(strides: i64) { code.append("g_top="); c_local(stacks_local); if strides > 0 { code.push('+'); c_hole(0, strides << 33 | 1); } code.push(';'); }
 fn c_call(at: i32) {
     let o = ops[at];
     if o.c <= 1 { if o.c == 1 && uses[at].count > 1 { c_keep(at); } c_value(at); code.push(';'); return; }
@@ -98,7 +99,7 @@ fn c_leave() {
     if frame_local >= 0 { code.append("G_LEAVE("); c_local(frame_local); code.append(");"); } if stacks_local >= 0 { code.append("g_top="); c_local(stacks_local); code.append(";"); }
 }
 fn c_function(x: i32) {
-    let type_index = signature_of_instance(x); let s = signatures[type_index]; find_uses(); plan(); find_addresses(); code.clear(); code_holes.clear(); let n = ops.len;
+    let type_index = signature_of_instance(x); let s = signatures[type_index]; find_uses(); plan(); find_addresses(); code.clear(); code_holes.clear(); held_at = 0; let n = ops.len;
     param_count = s.params as i32; local_count = param_count; local_kinds.clear(); free_locals.clear(); free_locals.resize(param_count, -1);
     for i in 0..4 { free_heads[i] = -1; } releases.clear(); releases.resize(n + 1, -1); release_list.clear(); frame_local = -1; stacks_local = -1; pointers.clear();
     if uses[frame_op].count > 0 { frame_local = new_local(W64); code.append("G_FRAME("); c_local(frame_local); format(code, ",", frame_max + 15 & ~15, ");\n"); }
@@ -108,7 +109,7 @@ fn c_function(x: i32) {
         if uses[i].count > 0 && uses[i].home != -2 && !(c >= O_I32 && c <= O_F64) {
             let from = code.len;
             if c == O_SET { if uses[o.a].home != o.imm { let l = slot_local(o.imm); c_local(l); code.push('='); c_operand(o.a); code.push(';'); } }
-            else if c == O_CALL { c_call(at); }
+            else if c == O_CALL { let held = held_by(at); if held >= 0 { c_stacks(held); } c_call(at); if held >= 0 { c_stacks(stack_max); } }
             else if c >= O_STORE && c <= 0x3e { format(code, "S", c, "("); c_address(o.a, o.imm); code.push(','); c_operand(o.b); code.append(");"); }
             else if c == O_LOOP { format(code, "B", o.imm, ":;"); }
             else if c == O_END { if o.kind == 0 { format(code, "B", o.imm, ":;"); } }
@@ -137,7 +138,7 @@ fn c_function(x: i32) {
     head.clear(); for k in [W32, W64, WF32, WF64] { var first = true; for l, i in local_kinds { if l == k { if first { head.append(c_type(k)); } format(head, if first { " v" } else { ",v" }, param_count + i, "=0"); first = false; } } if !first { head.append(";\n"); } }
     for l, i in pointers { format(head, if i == 0 { "u8 *P" } else { ",*P" }, l, "=0"); } if pointers.len > 0 { head.append(";\n"); }
     lock(); let start = codes.len; codes.append(code); let first_hole = holes.len; holes.append(code_holes); let locals = heads_code.len; heads_code.append(head);
-    made[instances[x].symbol] = Made { instance: x, stacks: if uses[stacks_op].count > 0 { stack_max } else { 0 }, start: start as i32, end: codes.len as i32, first_hole: first_hole as i32, last_hole: holes.len as i32, type_index: type_index as i32, locals: locals as i32, locals_end: heads_code.len as i32 }; unlock();
+    made[instances[x].symbol] = Made { instance: x, stacks: if uses[stacks_op].count > 0 { stack_max } else { 0 }, start: start as i32, end: codes.len as i32, first_hole: first_hole as i32, last_hole: holes.len as i32, type_index: type_index as i32, locals: locals as i32, locals_end: heads_code.len as i32, frame: if uses[frame_op].count > 0 { frame_max } else { 0 } }; unlock();
 }
 
 // ---- the whole program --------------------------------------------------------------------------

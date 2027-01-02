@@ -278,6 +278,9 @@ On purpose, where goosew's rule would cost a second pass or a copy:
   has its full size from the start: 4 GiB, or 16 GiB with `--wasm-memory64`. Linux and macOS only
   count what is used. Windows sets all of it aside for each instance, so for each thread too, and
   a program with threads can fail to start there. A smaller `--wasm-max-pages` helps.
+- A function that calls itself can go deep while it holds no growable arrays over that call: what
+  isn't needed any more takes no room meanwhile. With 32-bit memory about 25 to 50 calls can each
+  hold one or two arrays, and the program stops with a message where there is no more room.
 - `checkfree` functions need what gosling can show. In a loop that is what two lengths have to
   do with each other, if it holds again at the end, and the lengths of local arrays that nothing changes.
 - With `--target aot-aarch64` a program gets 64 GiB, as wtime-aot allows no more there. A module
