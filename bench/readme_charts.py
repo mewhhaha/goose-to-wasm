@@ -839,7 +839,8 @@ def ms_range(values):
 
 def ratio_range(runners, kind):
     values = [times["upstream"] / times[kind] for _, times, _ in runners]
-    return f"{min(values):,.0f} to {max(values):,.0f} times"
+    low, high = f"{min(values):,.0f}", f"{max(values):,.0f}"
+    return f"{low} to {high} times" if low != high else f"{low} times"
 
 
 def release_text():
