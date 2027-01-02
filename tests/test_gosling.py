@@ -742,6 +742,83 @@ fn main() { let r = late(5); print(r.late_count, " ", r.late_cut); }
         self.assertEqual((error["severity"], error["line"]), ("error", 3))
         self.assertRegex(error["notes"][0], r"it got shorter at program\.goose:2:31$")
 
+    def test_recursive_summary_worklist(self):
+        from gosling.bench_life import ring
+
+        # The last function sees step0's empty summary first. Its two calls
+        # (one swapping the arguments) must pick up the result on a later pass.
+        for size in (1, 64, 65, 129):
+            with self.subTest(size=size):
+                # Cross the fork threshold even for a small group.
+                source = ring(size) + "//" + " " * 200000 + "\n"
+                flags = ("--compiler", "gosling-only", "--jobs")
+                self.assertEqual(self.maker(source, *flags, "1"), "gosling")
+                module = (self.work / "program.wasm").read_bytes()
+                self.assertEqual(self.maker(source, *flags, "4"), "gosling")
+                self.assertEqual((self.work / "program.wasm").read_bytes(), module)
+                run = self.run_module()
+                self.assertEqual((run.returncode, run.stdout), (0, "22\n"), run.stderr)
+                wrong = source.replace("other.clear()", "right.clear()")
+                result = self.goosew(wrong, *flags, "1")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("a reference is used after its array got shorter", result.stderr)
+                self.assertIn("it got shorter at", result.stderr)
+                parallel = self.goosew(wrong, *flags, "4")
+                self.assertEqual((parallel.returncode, parallel.stderr), (1, result.stderr))
+
+    def test_recursive_summary_reaches_both_callers(self):
+        # Both callers of hub must see its base case. Each brings back a
+        # different possible origin, so dropping either edge misses one error.
+        program = """recursive fn hub(n: i64, a: i64&, b: i64&, c: i64&) -> i64& {
+    if n <= 0 { return a; }
+    if n == 1 { return first(n, a, b, c); }
+    return second(n, a, b, c);
+}
+recursive fn first(n: i64, a: i64&, b: i64&, c: i64&) -> i64& {
+    let next_depth = n - 1;
+    return hub(next_depth, b, a, c);
+}
+recursive fn second(n: i64, a: i64&, b: i64&, c: i64&) -> i64& {
+    let next_depth = n - 2;
+    return hub(next_depth, c, b, a);
+}
+fn main() {
+    var a: i64[>..] = [1]; var b: i64[>..] = [2]; var c: i64[>..] = [3];
+    let r: i64& = hub(1, a[0], b[0], c[0]);
+    b.clear(); print(r);
+}
+"""
+        for depth, array in ((1, "b"), (2, "c")):
+            with self.subTest(array=array):
+                source = program.replace("hub(1,", f"hub({depth},").replace("b.clear()", f"{array}.clear()")
+                result = self.goosew(source, "--compiler", "gosling-only")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("a reference is used after its array got shorter", result.stderr)
+
+    def test_recursive_summary_last_pass(self):
+        # Each quiet round adds one possible origin. Only the final reporting
+        # pass after round 12 adds the reference into last.
+        params = [f"p{i}" for i in range(13)]
+        decl = ", ".join(f"{p}: i64&" for p in params)
+        rotate = ", ".join(params[1:] + params[:1])
+        args = ", ".join(["other[0]"] * 12 + ["last[0]"])
+        source = f"""recursive fn pick(n: i64, {decl}) -> i64& {{
+    if n == 0 {{ return p0; }}
+    return pick(n - 1, {rotate});
+}}
+fn main() {{
+    var other: i64[>..] = [11]; var last: i64[>..] = [22];
+    let r: i64& = pick(12, {args});
+    last.clear();
+    print(r);
+}}
+"""
+        result = self.goosew(source, "--compiler", "gosling-only", "--error-format", "json")
+        self.assertEqual(result.returncode, 1)
+        error, = json.loads(result.stderr)
+        self.assertEqual(error["line"], 9)
+        self.assertIn("it got shorter at program.goose:8:10", error["notes"][0])
+
     def test_copied_distances_lead_to_the_same(self):
         self.assertEqual(self.maker(COPIED, "--compiler", "gosling-only"), "gosling")
         self.assertEqual(self.run_module().stdout, COPIED_OUTPUT)

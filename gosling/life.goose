@@ -208,7 +208,7 @@ let I_LINK: u8 = 8;        // a distance leads from node a to node b
 let I_KEEP: u8 = 4;        // the place a now keeps the items behind this one
 let I_OF: u8 = 5;          // node a, gone since c. `before`: from before its arrays got shorter
 let I_RESULT: u8 = 6;      // number a leads to node b, gone since c
-struct Summary { nodes: Span = Span { 0, 0 }, items: Span = Span { 0, 0 }, cuts: i32 = 0, hash: i64 = 0, state: i32 = 0, low: i32 = 0, group: i32 = 0, own: bool = false, stale: bool = false, silent: bool = false, coarse: bool = false, carries: u64 = 0 }      // carries: these parameters go with a return from further out
+struct Summary { nodes: Span = Span { 0, 0 }, items: Span = Span { 0, 0 }, cuts: i32 = 0, hash: i64 = 0, state: i32 = 0, low: i32 = 0, group: i32 = 0, own: bool = false, silent: bool = false, coarse: bool = false, carries: u64 = 0 }      // carries: these parameters go with a return from further out
 // Above this many nodes a summary only tells of the parameters themselves and
 // what gets shorter, so that the time of the checks stays within bounds. What
 // else the function keeps or uses then counts as valid.
@@ -679,7 +679,7 @@ fn find_held() {
 }
 var waiting: i32[>..] = [];
 var visits_made: i32 = 0;
-struct Goes { first: i32 = 0, end: i32 = 0, cuts_end: i32 = 0 }
+struct Goes { first: i32 = 0, end: i32 = 0, cuts_end: i32 = 0, caller: i32 = -1 }
 var goes_to: Goes[>..] = []; var targets: i32[>..] = [];
 // Functions that call each other, or one alone. `after`: about how much work
 // depends on it, one after the other, its own included.
@@ -701,18 +701,47 @@ recursive fn find_groups(x: i32) {
     let every = find_cuts(); for y in members[first..] { summaries[y].cuts = every; summaries[y].state = ORDERED; summaries[y].group = groups.len as i32; } groups.push(Group { first as i32, members.len as i32, if members.len > first + 1 { 4 * work } else { work } });
 }
 let ORDERED: i32 = -2; let DONE: i32 = -1;
+// A worker checks a whole group. The summaries are shared. The reverse
+// edges and pending bits belong to this worker and are reused for the next group.
+struct Caller { slot: i32, next: i32 }
+var callers: Caller[>..] = [];
+var work_bits: u64[>..] = [];
+fn schedule(slot: i64) { work_bits[slot >> 6] |= (1 as u64) << ((slot & 63) as u64); }
 fn check_group(g: i64) {
     let group = groups[g]; let first: i64 = group.first; let end: i64 = group.end;
-    for y in members[first..end] { for i in goes_to[y].first..goes_to[y].end { let z = targets[i]; while summaries[z].group != g as i32 && summaries[z].state != DONE { wait_a_little(); } } }
-    if end - first > 1 || summaries[members[first]].own {
-        quiet_round = true;
-        // Again those that call one whose summary is new.
-        for y in members[first..end] { summaries[y].stale = true; } var changed = true;
+    let repeats = end - first > 1 || summaries[members[first]].own;
+    // Number slots in visit order, starting at the last member. Each callee
+    // starts with an empty list and belongs to just one group.
+    if repeats { callers.clear(); work_bits.clear(); work_bits.resize((end - first + 63) >> 6, 0); }
+    for k in first..end {
+        let y = members[k]; let slot = end - 1 - k;
+        if repeats { schedule(slot); }
+        for i in goes_to[y].first..goes_to[y].end {
+            let z = targets[i];
+            if summaries[z].group != g as i32 {
+                while summaries[z].state != DONE { wait_a_little(); }
+            } else {
+                callers.push(Caller { slot as i32, goes_to[z].caller }); goes_to[z].caller = callers.len as i32 - 1;
+            }
+        }
+    }
+    if repeats {
+        quiet_round = true; var changed = true;
         for round in 0..12 {
-            changed = false; var k = end - 1;
-            while k >= first {
-                let y = members[k]; k--; if !summaries[y].stale { continue; } summaries[y].stale = false; let before = summaries[y].hash; would_tell = false; go_through(y); summaries[y].silent = !would_tell; if summaries[y].hash == before { continue; }
-                changed = true; for z in members[first..end] { if !summaries[z].stale { for i in goes_to[z].first..goes_to[z].end { if targets[i] == y { summaries[z].stale = true; break; } } } }
+            changed = false;
+            for w in 0..work_bits.len {
+                // Earlier slots (including a self-call) wait for the next round.
+                // Read the word again so later slots still run in this round.
+                var remaining = ~(0 as u64);
+                while (work_bits[w] & remaining) != 0 {
+                    let bit = ctz(work_bits[w] & remaining); let flag = (1 as u64) << (bit as u64);
+                    work_bits[w] ^= flag; remaining = ~(flag | (flag - 1));
+                    let y = members[end - 1 - (w * 64 + bit)];
+                    let before = summaries[y].hash; would_tell = false; go_through(y); summaries[y].silent = !would_tell;
+                    if summaries[y].hash == before { continue; }
+                    changed = true; var link = goes_to[y].caller;
+                    while link >= 0 { let c = callers[link]; schedule(c.slot); link = c.next; }
+                }
             }
             if !changed { break; }
         }
