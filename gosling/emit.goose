@@ -257,6 +257,7 @@ recursive fn write_op(id: i32) {
     }
     if is_load(c) { write_address(o.a); byte(c); byte(0); write_offset(o.imm); return; }
     if c == O_CALL {
+        if o.imm == H_SITE { if o.b > 0 { write_operand(op_args[o.a]); } byte(if o.b > 0 { 0x24 } else { 0x23 }); byte(2); return; }
         if small && o.imm < 0 { write_for_host(o); } else { for k in o.a..o.a + o.b { write_operand(op_args[k]); } } byte(0x10); code_holes.push(Hole { code.len as i32, o.imm as i32 });
         if small && o.imm < 0 && o.imm >= H_BASE + HOST_COUNT { let r = instances[host_imports[-1 - o.imm].instance].results; if r >= 0 && type_lists[r] > 0 && types[type_lists[r + 1]].class == C_REF { byte(L_EXTENDU); } } return;
     }

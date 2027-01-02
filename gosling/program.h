@@ -109,6 +109,7 @@ G_FN void h_print_f32(f32 v);
 G_FN void h_print_bool(u32 v);
 G_FN void h_newline(void);
 G_FN void g_ends_with(u32 code);
+G_FN void g_discard(u64 at, u32 byte, u64 size);
 G_NO_RETURN G_FN void h_abort(u64 at, u32 size, u32 place);
 G_NO_RETURN G_FN void h_exit(u32 code);
 G_FN u32 h_format_f64(u64 at, f64 v);
@@ -123,6 +124,8 @@ G_FN u32 h_qpoll(u32 queue, u64 to);
 G_FN u32 h_qlimit(u32 queue, u64 most);
 #endif
 
+/* The line that called the standard library. */
+G_SHARED GS_TLS u32 g_site;
 #if G_HOST
 G_SHARED GS_TLS int g_busy; G_SHARED int g_begun;
 #define G_ENTER if (g_busy) gs_panic("exported function called while Goose code is running on this thread (§7.11)"); if (!g_begun) gs_panic("goose_init must be called before exported functions"); g_busy = 1;
@@ -137,7 +140,7 @@ G_SHARED GS_TLS int g_busy; G_SHARED int g_begun;
 #if G_FIRST_UNIT
 static const u8 g_image[G_BYTES];
 static const char *const g_files[G_FILES];
-static const char *const g_reasons[29];
+static const char *const g_reasons[39];
 static void g_places(void); G_FN void g_start(void); G_FN void g_work(u32 id, u64 at, u32 size);
 static GS_TLS gs_stack g_region;
 #ifdef GS_SEPARATE_RUNTIME
@@ -151,10 +154,29 @@ static void g_open(void) {
 #endif
     memcpy(g_memory, g_image, G_BYTES); g_places();
 }
+static GS_TLS int g_worker;
+static u64 g_place(u64 what) { u64 place = what >> 8 & 0xffffffffff; return place ? place : g_site; }
 G_NO_RETURN void g_stop(u64 what) {
-    const char *why = g_reasons[what & 255]; u64 place = what >> 8; gs_abort_msg((const u8 *)why, (i64)strlen(why), g_files[place >> 20], (int)(place & 0xfffff));
+    if ((what & 255) == 27) {
+        static const char *const units[] = {"bytes", "KB", "MB", "GB", "TB"}; u64 room = G_STRIDE; int unit = 0; char text[256];
+        while (unit < 4 && room % 1024 == 0) { room /= 1024; unit++; }
+        int size = snprintf(text, sizeof text, "data stack overflow: a value on %s data stacks grew past the %llu %s reserved for it; --stack-reserve or -DGS_STACK_RESERVE raises the reservation", g_worker ? "a worker's" : "main's", (unsigned long long)room, units[unit]);
+        gs_abort_msg((const u8 *)text, size, g_files[g_place(what) >> 20], (int)(g_place(what) & 0xfffff));
+    }
+    const char *why = g_reasons[what & 255]; u64 place = g_place(what); gs_abort_msg((const u8 *)why, (i64)strlen(why), g_files[place >> 20], (int)(place & 0xfffff));
 }
-G_NO_RETURN void g_outside(u64 what, u64 index, u64 length) { u64 place = what >> 8; gs_idxfail((i64)index, (i64)length, g_files[place >> 20], (int)(place & 0xfffff)); }
+static const char *const g_numbers[] = {"", "", "", "i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64"};
+/* `what` has the line and the reason, and above bit 48 what the numbers are (USED_ in ir.goose) and their type. */
+G_NO_RETURN void g_outside(u64 what, u64 a, u64 b) {
+    static const char *const ways[] = {"", "+", "-", "*", "/"}; u64 place = g_place(what), way = what >> 48 & 15; int line = (int)(place & 0xfffff); f64 number;
+    const char *file = g_files[place >> 20], *type = g_numbers[what >> 52], *why = (what & 255) == 15 ? "changes the value" : "out of range";
+    if (way == 0) gs_idxfail((i64)a, (i64)b, file, line);
+    if (way < 5) gs_ovf((i64)a, ways[way], (i64)b, type, file, line);
+    if (way == 5) gs_ovf_neg((i64)a, type, file, line);
+    if (way == 6) gs_asfail_i(why, (i64)a, type, file, line);
+    if (way == 7) gs_asfail_u(why, a, type, file, line);
+    memcpy(&number, &a, 8); gs_asfail_f(why, number, way == 9, type, file, line);
+}
 G_NO_RETURN void g_deep(void) { gs_stack_overflow((void *)g_top); }
 
 /* What is printed goes out line by line. */
@@ -171,6 +193,24 @@ void h_print_f32(f32 v) { g_line_size += (size_t)gs_fmt_f32(g_more(64), v); }
 void h_print_bool(u32 v) { g_line_size += (size_t)gs_fmt_bool(g_more(8), v); }
 void h_newline(void) { *g_more(1) = '\n'; gs_out_bytes(g_line, (i64)g_line_size + 1); g_line_size = 0; }
 G_NO_RETURN void h_abort(u64 at, u32 size, u32 place) { gs_abort_msg((const u8 *)at, size, g_files[place >> 20], (int)(place & 0xfffff)); }
+/* Makes zeros of whole pages, which the system gets back where it can. */
+#ifndef _WIN32
+#include <sys/mman.h>
+#include <unistd.h>
+#endif
+void g_discard(u64 at, u32 byte, u64 size) {
+    (void)byte; u64 end = at + size;
+#ifndef _WIN32
+    u64 page = (u64)sysconf(_SC_PAGESIZE), from = (at + page - 1) / page * page, to = end / page * page;
+#ifdef __APPLE__
+    int done = from < to && mmap((void *)from, to - from, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON | MAP_FIXED, -1, 0) != MAP_FAILED;
+#else
+    int done = from < to && madvise((void *)from, to - from, MADV_DONTNEED) == 0;
+#endif
+    if (done) { memset((void *)at, 0, from - at); at = to; }
+#endif
+    memset((void *)at, 0, end - at);
+}
 static int g_result; G_FN void g_ends_with(u32 code) { g_result = (int)code; }
 G_NO_RETURN void h_exit(u32 code) { gs_exit((i32)code); }
 u32 h_format_f64(u64 at, f64 v) { return (u32)gs_fmt_f64((u8 *)at, v); }
@@ -229,6 +269,12 @@ G_EXPORT void goose_exit(void) {
     g_begun = g_busy = 0;
 }
 #else
-int main(int argc, char **argv) { gs_raise_main_stack(); g_begin(argc, argv); return g_result; }
+int main(int argc, char **argv) {
+    gs_raise_main_stack(); g_begin(argc, argv);
+#if GS_STACK_STATS
+    gs_stack_stats(G_STACKS);
+#endif
+    return g_result;
+}
 #endif
 #endif

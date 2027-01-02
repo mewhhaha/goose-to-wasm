@@ -127,7 +127,7 @@ let I_EXTEND8: u8 = 0xc0; let I_EXTEND16: u8 = 0xc1; let L_EXTEND32: u8 = 0xc4;
 
 // Variables of the function: a plain one is one of these, a struct one each
 // for its leaves. `now` is the operation that has its value, if one is known.
-struct Slot { kind: u8, now: i32 = -1, type_id: i32, gets: i32 = 0, born: i32 = 0, met: i32 = 0, bit: u8 = 0, above: bool = false }      // above: never below 0, as it only counts; bit: 1 + its bit in `given_all`, which is set while it is not null
+struct Slot { kind: u8, now: i32 = -1, type_id: i32, gets: i32 = 0, born: i32 = 0, met: i32 = 0, bit: u8 = 0, above: bool = false, had: bool = false, relied: i32 = -1 }      // had: not null where a loop began that can change it, relied: the text that needs that, above: never below 0, as it only counts; bit: 1 + its bit in `given_all`, which is set while it is not null
 var slots: Slot[>..] = [];
 
 var dead: bool = false;            // what comes now is never reached
@@ -149,7 +149,7 @@ var clock: i32 = 0;
 var time_log: SlotChange[>..] = [];
 
 fn ir_start() {
-    ops.clear(); op_args.clear(); slots.clear(); entries.clear(); known.clear(); known_log.clear(); limits.clear(); limit_of.clear(); nears.clear(); near_of.clear(); slot_log.clear(); time_log.clear();
+    ops.clear(); op_args.clear(); slots.clear(); entries.clear(); known.clear(); known_log.clear(); limits.clear(); limit_of.clear(); nears.clear(); near_of.clear(); free_lengths.clear(); carried.clear(); slot_log.clear(); time_log.clear();
     if times.len == 0 { times.resize(ALIAS_FIELDS, 0); }
     if heads.len == 0 { heads.resize(BUCKETS, -1); }
     dead = false; given_all = -1; given_some = 0; watched.clear(); labels.clear(); open_labels.clear(); set_history.clear(); write_history.clear(); fixed_history.clear(); counting.clear(); depth = 0; last_write = 0; clock++; times[0] = clock;
@@ -276,7 +276,13 @@ recursive fn depth_range(id: i32, depth: i64) -> Range {
 let MOST_ELEMENTS: i64 = 1 << 48;
 // What comparisons tell about two values: x + c is not above y + k. `near_of`
 // has the newest of these for each x.
-struct Near { x: i32, before: i32, y: i32, c: i64, k: i64 }
+struct Near { x: i32, before: i32, y: i32, c: i64, k: i64, kept: i32 = 0 }
+// In a `checkfree` function also holds from one time of a loop to the next what was known of two
+// lengths before the loop, if it is known again where the loop ends. `relied`: something needed it.
+struct FreeLength { id: i32, address: i32, offset: i64, alias: i32 }
+struct KeptOrder { loop_label: i32, x: FreeLength, y: FreeLength, relied: bool = false, lost: bool = false }
+var free_lengths: FreeLength[>..] = [];
+var carried: KeptOrder[>..] = [];
 var nears: Near[>..] = [];
 var near_of: i32[>..] = [];
 struct Sum { x: i32, c: i64 }
@@ -294,7 +300,7 @@ fn note_order(a: i32, b: i32, or_equal: bool) {
 fn in_order(a: i32, b: i32, or_equal: bool) -> bool { let s = sum_of(a); let t = sum_of(b); return ordered_by(s, t, s.c - t.c + (if or_equal { 0 } else { 1 }), free_depth > 0); }
 recursive fn ordered_by(s: Sum, t: Sum, more: i64, further: bool) -> bool {
     if s.x == t.x { return more <= 0 && holds(s.x, s.c) && holds(t.x, t.c); }
-    var i = near_of[s.x]; while i >= 0 { let n: const Near& = nears[i]; if n.y == t.x && n.c - n.k >= more && holds(s.x, n.c) && holds(t.x, n.k) { return holds(s.x, s.c) && holds(t.x, t.c); } if further && holds(s.x, n.c) && holds(n.y, n.k) && ordered_by(Sum { n.y, 0 }, t, more - (n.c - n.k), false) { return holds(s.x, s.c); } i = n.before; }
+    var i = near_of[s.x]; while i >= 0 { let n: const Near& = nears[i]; if n.y == t.x && n.c - n.k >= more && holds(s.x, n.c) && holds(t.x, n.k) { if n.kept > 0 { rely_on(n.kept - 1); } return holds(s.x, s.c) && holds(t.x, t.c); } if further && holds(s.x, n.c) && holds(n.y, n.k) && ordered_by(Sum { n.y, 0 }, t, more - (n.c - n.k), false) { if n.kept > 0 { rely_on(n.kept - 1); } return holds(s.x, s.c); } i = n.before; }
     return false;
 }
 fn not_negative(id: i32) -> bool { return range(id).low >= 0; }
@@ -526,7 +532,7 @@ fn slot_now(slot: i64, value: i32) {
 fn set_slot(slot: i64, value: i32) {
     if dead { return; }
     put(O_SET, 0, value, -1, -1, slot); if slots[slot].above && !not_negative(value) { let o = ops[value]; if o.code != L_ADD || !is_const(o.b) || const_value(o.b) < 0 || const_value(o.b) > 4096 || !not_negative(o.a) { slots[slot].above = false; } }
-    set_history.push(slot as i32); slot_now(slot, value);
+    set_history.push(slot as i32); slot_now(slot, value); slots[slot].had = false;
     if slots[slot].bit > 0 { let bit = 1 << slots[slot].bit - 1; if known[value] == 2 || is_const(value) && const_value(value) != 0 { given_all |= bit; } else { given_all &= ~bit; } }
 }
 fn get_slot(slot: i64) -> i32 {
@@ -595,7 +601,28 @@ fn load(at: i32, start: i64, t: i32, alias: i32) -> i32 {
     return id;
 }
 fn load_length(address: i32, offset: i64, alias: i32) -> i32 {
-    let id = load(address, offset, TY_I64, alias); if ops[id].code == 0x29 { ops[id].b = 1; } return id;
+    let id = load(address, offset, TY_I64, alias); if ops[id].code == 0x29 { ops[id].b = 1; } if free_depth > 0 && !dead { free_lengths.push(FreeLength { id, address, offset, alias }); } return id;
+}
+fn rely_on(k: i64) { carried[k].relied = true; if carried[k].lost { not_free(); } }
+fn not_free() { note_quiet(X_BOUND, 0); trace[trace_len - 1].b = free_depth; }
+// What is known of any two lengths: y is not above x.
+fn keep_lengths() -> i64 {
+    let first = carried.len; if free_depth == 0 || dead { return first; }
+    for k in nears.len { let n = nears[k]; for x in free_lengths { if x.id != n.x && x.id != n.y { continue; } for y in free_lengths { if x.id == n.x && y.id == n.y || x.id == n.y && y.id == n.x { carry(first, x, y); } } } }
+    return first;
+}
+fn carry(first: i64, x: FreeLength, y: FreeLength) {
+    if x.id == y.id || !in_order(y.id, x.id, true) { return; } for k in first..carried.len { let c = carried[k]; if c.x.id == x.id && c.y.id == y.id { return; } } carried.push(KeptOrder { -1, x, y });
+}
+fn length_now(l: FreeLength) -> i32 { return load_length(l.address, l.offset, l.alias); }
+fn keep_through(first: i64, label: i32) {
+    for k in first..carried.len {
+        let c = carried[k]; carried[k].loop_label = label; let x = length_now(c.x); let y = length_now(c.y); if x == y || in_order(y, x, true) { continue; }
+        let s = sum_of(y); let t = sum_of(x); nears.push(Near { s.x, near_of[s.x], t.x, s.c, t.c, (k + 1) as i32 }); near_of[s.x] = nears.len as i32 - 1;
+    }
+}
+fn check_kept(label: i32) {
+    if dead { return; } for k in 0..carried.len { let c = carried[k]; if c.loop_label == label && !in_order(length_now(c.y), length_now(c.x), true) { carried[k].lost = true; if c.relied { not_free(); } } }
 }
 fn remember(address: i32, offset: i64, time: i32, code: u8, value: i32) {
     let bucket = held_bucket(address, offset, time);
@@ -746,11 +773,19 @@ var free_depth: i32 = 0;           // how many `checkfree` functions are around
 // That an index is in an array. What C makes says which index it was.
 fn check_index(i: i32, len: i32, line: i64) { let condition = binary(L_LTU, i, len); if to_c { outside = i; outside_of = len; } check(condition, line, WHY_BOUNDS); outside = -1; outside_of = -1; }
 var outside: i32 = -1; var outside_of: i32 = -1;
-fn check(condition: i32, line: i64, why: i64) {
-    if dead { return; }
-    if free_used && here != prelude_space && (why == WHY_BOUNDS || why == WHY_SLICE) && !(is_const(condition) && const_value(condition) != 0) { note_quiet(X_BOUND, 0); trace[trace_len - 1].b = free_depth; }
-    if is_const(condition) { if const_value(condition) == 0 { put(O_STOP, 0, -1, outside, outside_of, line << 8 | why); dead = true; } return; }
-    put(O_CHECK, 0, condition, outside, outside_of, line << 8 | why);
+// What else C says about two numbers: how they were used, and their type.
+var used_as: i64 = 0;
+let USED_LESS: i64 = 5; let USED_SIGNED: i64 = 6; let USED_UNSIGNED: i64 = 7; let USED_F64: i64 = 8; let USED_F32: i64 = 9;     // 1 to 4: + - * /
+fn check_numbers(condition: i32, line: i64, why: i64, how: i64, t: i32, a: i32, b: i32) {
+    if to_c { outside = a; outside_of = b; used_as = (how | t as i64 << 4) << 48; } check(condition, line, why); outside = -1; outside_of = -1; used_as = 0;
+}
+fn check(condition: i32, given_line: i64, given: i64) {
+    if dead { return; } var line = given_line; var why = given;
+    // The prelude looks at no other indexes than those in the free runs of an array.
+    if here == prelude_space && (why == WHY_BOUNDS || why == WHY_ASSERT) { why = WHY_BROKEN; line = 0; outside = -1; outside_of = -1; }
+    if free_used && here != prelude_space && (why == WHY_BOUNDS || why == WHY_SLICE) && !(is_const(condition) && const_value(condition) != 0) { not_free(); }
+    if is_const(condition) { if const_value(condition) == 0 { put(O_STOP, 0, -1, outside, outside_of, used_as | line << 8 | why); dead = true; } return; }
+    put(O_CHECK, 0, condition, outside, outside_of, used_as | line << 8 | why);
     learn(condition, true);
 }
 fn is_effect(code: u8) -> bool { return code <= O_CALL && code != O_NOP || code == O_SET || code >= O_STORE && code <= 0x3e || code == O_CHECK || code == O_COPY || code == O_FILL || code == O_STOP; }

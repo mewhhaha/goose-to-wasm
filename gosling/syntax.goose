@@ -144,6 +144,8 @@ struct Global {
     acts: bool = false,                      // its first value calls something
     fixed: bool = false,                     // the module's memory holds its only value from the start
     coro: i32 = -1,                          // of the frame of a coroutine: the function that runs it
+    varies: u8 = 0,                          // whether its values have different sizes in the language's bytes: 1: no, 2: yes
+    moves: bool = false,                     // a `let` that something may change through a reference
 }
 var threaded: bool = false;                  // whether the program can start threads
 
@@ -243,7 +245,7 @@ recursive fn parse_type() -> i64 {
             else if is(T_RBRACK) { mode = A_VAR; }
             else if accept(T_GT) { expect(T_DOTDOT, "expected .."); mode = A_GROW; if accept(T_LT) { mode = A_STACK; } }
             else if accept(T_DOTDOT) { mode = A_LIMITED; if is(T_RBRACK) { nodes[array].value = -1; } else { let size = parse_inner(false); nodes[array].b = size; } }
-            else if tok.kind >= K_BOOL && tok.kind <= K_F64 { mode = A_VAR; if tok.kind > K_BOOL + 1 && tok.kind < K_BOOL + 6 || tok.kind == K_BOOL || tok.kind > K_BOOL + 9 { syntax_error("the length of an array is a u8, u16, u32, u64 or varint"); } if type_bits(tok.kind) < 32 { nodes[array].value = (1 << type_bits(tok.kind) as i64) - 1; } next_token(); }
+            else if tok.kind >= K_BOOL && tok.kind <= K_F64 { mode = A_VAR; if tok.kind > K_BOOL + 1 && tok.kind < K_BOOL + 6 || tok.kind == K_BOOL || tok.kind > K_BOOL + 9 { syntax_error("the length of an array is a u8, u16, u32, u64 or varint"); } if type_bits(tok.kind) < 32 { nodes[array].value = (1 << type_bits(tok.kind) as i64) - 1; } if tok.kind == K_BOOL + 1 { nodes[array].c = 1; } else if tok.kind == K_BOOL + 9 { nodes[array].c = 2; } next_token(); }
             else { let size = parse_inner(false); nodes[array].b = size; }
             nodes[array].a = id as i32; nodes[array].op = mode;
             expect(T_RBRACK, "expected ]"); id = array;
@@ -261,7 +263,7 @@ recursive fn parse_type() -> i64 {
                     close_angle(); nodes[reference].op = width; nodes[reference].c = pool;
                 } else { rewind(m); break; }
             }
-        } else if is(T_DOTDOT) && nodes[id].kind == N_TNAME { next_token(); all.varies = true; }
+        } else if is(T_DOTDOT) && nodes[id].kind == N_TNAME { next_token(); nodes[id].c = 3; }
         else if is(T_DOT) && nodes[id].kind == N_TNAME {
             let variant = add(N_TNAME); next_token(); let name = expect_name();
             nodes[variant].name = name; nodes[variant].a = id as i32; id = variant;

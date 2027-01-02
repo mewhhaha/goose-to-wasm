@@ -69,6 +69,7 @@ recursive fn c_value(id: i32) {
     let o: const Op& = ops[id]; let c = o.code;
     if c >= O_NUMERIC && c <= 0xc4 { for b in IN_C[c - O_NUMERIC] { if b == '#' { c_operand(o.a); } else if b == '@' { c_operand(o.b); } else { code.push(b); } } return; }
     if is_load(c) { format(code, "L", c, "("); c_address(o.a, o.imm); code.push(')'); return; }
+    if c == O_CALL && o.imm == H_SITE { code.append("g_site"); if o.b > 0 { code.push('='); c_operand(op_args[o.a]); } return; }
     if c == O_CALL { c_hole(o.imm as! i32); c_arguments(o.a, o.b); return; }
     if c == O_SELECT { code.push('('); c_operand(o.c); code.push('?'); c_operand(o.a); code.push(':'); c_operand(o.b); code.push(')'); return; }
     if c == O_TRUNCATE { format(code, "g_trunc", o.imm, "("); c_operand(o.a); code.push(')'); return; }
@@ -121,7 +122,7 @@ fn c_function(x: i32) {
             }
             else if c == O_CHECK { c_check(o); }
             else if c == O_COPY { code.append("g_copy("); c_operand(o.a); code.push(','); c_operand(o.b); code.push(','); c_operand(o.c); code.append(");"); }
-            else if c == O_FILL { code.append("g_fill("); c_operand(o.a); code.push(','); c_operand(o.b); code.push(','); c_operand(o.c); code.append(");"); }
+            else if c == O_FILL { code.append(if o.imm == 1 { "g_discard(" } else { "g_fill(" }); c_operand(o.a); code.push(','); c_operand(o.b); code.push(','); c_operand(o.c); code.append(");"); }
             else if c == O_STOP { c_stop(o); }
             else if c == O_UNREACHABLE { code.append("__builtin_trap();"); }
             else if c < O_PARAM && !has_effect(c) || c == O_TRUNCATE { if c == O_GET && !uses[i].stays { } else if is_pointer(at) && uses[at].last > at {
@@ -171,7 +172,7 @@ fn c_string(s: const u8[:]) {
     }
     out.push('"');
 }
-fn c_address_of(v: i64) { let s = statics[place_number(v)]; let o = place_offset(v); if s.kind == P_NUMBER { format(out, s.address, "ull"); return; } if s.kind == P_SHARED { format(out, "(G_T+", s.address + o, "ull)"); return; } format(out, if s.kind == P_ARRAY { "(g_room+" } else { "(G_M+" }, if s.kind == P_ARRAY { s.address * STACK_STRIDE + o } else { s.address - STATIC_START + o }, "ull)"); }
+fn c_address_of(v: i64) { let s = statics[place_number(v)]; let o = place_offset(v); if s.kind == P_NUMBER { format(out, s.address, "ull"); return; } if s.kind == P_SHARED { format(out, "(G_T+", s.address + o, "ull)"); return; } if s.kind == P_ARRAY { format(out, "(g_room+", s.address, "*G_STRIDE+", o, "ull)"); } else { format(out, "(G_M+", s.address - STATIC_START + o, "ull)"); } }
 // ---- functions of another language ----------------------------------------------------------------
 
 var c_structs: i32[>..] = [];
@@ -236,7 +237,7 @@ let UNITS: const u8[:] = embed_file("../native/units.h"); let RT_UNIT: const u8[
 let RT_MORE: const u8[:] = embed_file("../native/runtime/runtime_ext.h"); let RT_OS: const u8[:] = embed_file("../native/runtime/runtime_os.h"); let PROGRAM: const u8[:] = embed_file("program.h");
 // What a program of C says in other words, the ones of Goose.
 struct Words { number: i64, text: const u8[:] }
-let NATIVE_REASONS: Words[7] = [Words { 27, "data stack overflow: an array grew past the end of its room, and --stack-reserve gives more" }, Words { 3, "pop on empty array" }, Words { 5, "limited array capacity exceeded" }, Words { 6, "assert failed" }, Words { 7, "relative reference offset overflow" }, Words { 9, "slice not within this array" }, Words { 11, "queue limit of zero or less" }];
+let NATIVE_REASONS: Words[6] = [Words { 12, "integer overflow in division" }, Words { 29, "pop_n count negative or beyond the array's length" }, Words { 3, "pop on empty array" }, Words { 6, "assert failed" }, Words { 7, "relative reference offset overflow" }, Words { 11, "queue limit of zero or less" }];
 let PRAGMA: const u8[:] = "#pragma pack(push,1)\n"; let PRAGMA_END: const u8[:] = "#pragma pack(pop)\n";
 let RT_TYPES: const u8[:] = """
 #ifndef GS_RUNTIME_OBJECT
@@ -256,12 +257,12 @@ fn only_runtime() { out.append("#define G_RUNTIME_UNIT 1\n"); out.append(C_START
 let C_START: const u8[:] = "#ifndef _WIN32\n#define _GNU_SOURCE 1\n#endif\n#pragma STDC FP_CONTRACT OFF\n";
 fn link_c() {
     if !stride_given && !all.near { STACK_STRIDE = 0x80000000; } circular = false; let most = deepest(); fill_places(); find_import_places(); find_parts();
-    out.append(C_START); if own_runtime { out.append("#define GS_SEPARATE_RUNTIME 1\n"); } out.append(UNITS);
+    out.append(C_START); out.append("#ifdef GS_STACK_RESERVE\n#define GS_ROOM GS_STACK_RESERVE\n#endif\n"); if own_runtime { out.append("#define GS_SEPARATE_RUNTIME 1\n"); } out.append(UNITS);
     format(out, "#ifndef G_RUNTIME_UNIT\n#define GS_NEED_THREADS ", all.queues as i64, "\n#endif\n");
     if own_runtime { out.append(RT_HEAD); out.append("\n#ifndef G_RUNTIME_UNIT\n"); out.append(RT_TYPES); out.append(RT_MORE); } else { c_runtime(); }
     // Headers of C that declare what the program calls can be put here.
     out.append("\n/* GOOSE_C_HEADERS */\n");
-    format(out, "#define G_LIBRARIES ", uses_library() as i64, "\n#define G_HOST ", for_host as i64, "\n#define G_THREADS ", if all.queues { static_numbers + 1 } else { 0 }, "\n#define G_NEAR ", all.near as i64, "\n#define G_STRIDE ", STACK_STRIDE, "ull\n#define G_GLOBAL_STACKS ", static_stacks, "\n#define G_STACKS ", static_stacks + most + 1 + (if circular { if all.queues { 1024 } else { 4096 } } else { 0 }), "\n#define G_FILES ", sources.len + 1, "\n#define G_TEXTS ", shared_texts.len + 1, "\n#define G_BYTES ", laid.len + 1, "\n");
+    format(out, "#define G_LIBRARIES ", uses_library() as i64, "\n#define G_HOST ", for_host as i64, "\n#define G_THREADS ", if all.queues { static_numbers + 1 } else { 0 }, "\n#define G_NEAR ", all.near as i64, "\n#ifdef GS_ROOM\n#define G_STRIDE ((u64)(GS_ROOM)+4095&~4095ull)\n#else\n#define G_STRIDE ", STACK_STRIDE, "ull\n#endif\n#define G_GLOBAL_STACKS ", static_stacks, "\n#define G_STACKS ", static_stacks + most + 1 + (if circular { if all.queues { 1024 } else { 4096 } } else { 0 }), "\n#define G_FILES ", sources.len + 1, "\n#define G_TEXTS ", shared_texts.len + 1, "\n#define G_BYTES ", laid.len + 1, "\n");
     out.append(PROGRAM);
     several.clear(); for x in order { c_several(signatures[made[x].type_index]); } for h in host_imports { let k = signature_of_instance(h.instance); c_several(signatures[k]); }
     for x in order {
@@ -270,7 +271,7 @@ fn link_c() {
     out.append("#if G_FIRST_UNIT\nstatic const char*const g_reasons[]={"); for r, i in REASONS { var text = r; for w in NATIVE_REASONS { if w.number == i { text = w.text; } } c_string(text); out.push(','); } out.append("0};\n");
     format(out, "static const char*const g_files[]={"); for i in sources.len { c_string(path_of(i)); out.push(','); } out.append("0};\n");
     out.append("G_SHARED const u8 g_texts[]="); c_string(shared_texts); out.append(";\nstatic const u8 g_image[]="); c_string(laid); out.append(";\n"); c_places();
-    out.append("void g_start(void){fn0();}\n"); if all.queues { format(out, "void g_work(u32 id,u64 at,u32 size){fn", numbers[instances[worker_entry].symbol], "(id,at,size);}\n"); }
+    out.append("void g_start(void){fn0();}\n"); if all.queues { format(out, "void g_work(u32 id,u64 at,u32 size){g_worker=1;fn", numbers[instances[worker_entry].symbol], "(id,at,size);}\n"); }
     out.append(if uses_library() { "#else\n#undef G_FN\n#define G_FN extern __attribute__((visibility(\"hidden\")))\n#endif\n" } else { "#endif\n" }); out.append(PRAGMA); for place in host_imports.len { for p, k in import_place { if p == place { c_import(k, place); } } } out.append(PRAGMA_END); if uses_library() { out.append("#if G_FIRST_UNIT\n"); c_libraries(); out.append("#endif\n"); }
     var part = -1;
     for x in order {
@@ -278,7 +279,7 @@ fn link_c() {
         let m = made[x]; c_head(x); out.append("{\n"); out.append(heads_code[m.locals..m.locals_end]); var at: i64 = m.start;
         for k in m.first_hole..m.last_hole {
             let h = holes[k]; out.append(codes[at..m.start + h.at]); at = m.start + h.at;
-            if h.far >= 0 { if is_place(h.far) { c_address_of(h.far); } else { format(out, far_value(h.far), "ull"); } }
+            if h.far >= 0 { if is_place(h.far) { c_address_of(h.far); } else if h.far >> 33 < WIDE { format(out, "(", h.far >> 33, "*G_STRIDE/", h.far & 0x1ffffffff, ")"); } else { format(out, far_value(h.far), "ull"); } }
             else if h.target >= 0 { format(out, "fn", numbers[instances[h.target].symbol]); } else if h.target == H_RESULT { out.append("g_ends_with"); } else if h.target < H_BASE + HOST_COUNT { format(out, "h_", HOST[h.target - H_BASE].name); } else { format(out, "x_", import_place[-1 - h.target]); }
         }
         out.append(codes[at..m.end]);
