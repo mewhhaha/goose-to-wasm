@@ -13,33 +13,33 @@ Direct Wasm grows [Goose data stacks](#how-goose-data-stacks-work-in-wasm) on de
 ## Benchmarks
 
 <!-- Written by bench/readme_charts.py -->
-**Our benchmark is the compiler itself.** `goosew` is written in Goose, and this version of it spans [82,100 lines across 27 files](bench/results/2027-01-01/v2026.6-38-wtime-v0.18.63/README.md). We built the same source four ways at `-O2` on six GitHub Actions Linux runners with four vCPUs each, with the published builds of [`goosew v2026.6-38`](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-38) and [`wtime-aot v0.18.63`](https://github.com/mewhhaha/wtime/releases/tag/v0.18.63).
+**Our benchmark is the compiler itself.** `goosew` is written in Goose, and this version of it spans [82,100 lines across 27 files](bench/results/2027-01-02/v2026.6-40-wtime-v0.18.64/README.md). We built the same source four ways at `-O2` on six GitHub Actions Linux runners with four vCPUs each, with the published builds of [`goosew v2026.6-40`](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-40) and [`wtime-aot v0.18.64`](https://github.com/mewhhaha/wtime/releases/tag/v0.18.64).
 
-![Time to compile goosew on Xeon 6975P-C and EPYC 9V45. Direct Wasm took 176 and 173 ms, wtime-aot 379 and 353 ms, goosew with Clang 29.0 and 27.4 s and upstream Goose 352 and 294 s.](bench/charts/self_build_release.svg)
+![Time to compile goosew on Xeon 6973P-C and EPYC 7763. Direct Wasm took 173 and 269 ms, wtime-aot 369 and 578 ms, goosew with Clang 48.4 and 71.2 s and upstream Goose 345 and 504 s.](bench/charts/self_build_release.svg)
 
-- **Direct Wasm** made a portable Wasm64 module (3.68 MB) in 173 to 258 ms. That is **1,697 to 2,006 times faster** than upstream Goose built a native executable on the same machine. How many times depends mostly on the runner's processor.
-- **Native x64 through `wtime-aot`** (5.77 MB) took 353 to 565 ms, **833 to 930 times faster** than upstream.
-- **Native x64 through Clang** took 27 to 50 s, 10 to 12 times faster than upstream.
+- **Direct Wasm** made a portable Wasm64 module (3.68 MB) in 173 to 270 ms. That is **1,849 to 1,992 times faster** than upstream Goose built a native executable on the same machine. How many times depends mostly on the runner's processor.
+- **Native x64 through `wtime-aot`** (5.78 MB) took 369 to 581 ms, **860 to 936 times faster** than upstream.
+- **Native x64 through Clang** took 48 to 72 s, 7 times faster than upstream.
 
-Each compiler that we built this way made the same Wasm module from the same source. [Measurements of all six runners](bench/results/2027-01-01/v2026.6-38-wtime-v0.18.63/README.md)
+Each compiler that we built this way made the same Wasm module from the same source. [Measurements of all six runners](bench/results/2027-01-02/v2026.6-40-wtime-v0.18.64/README.md)
 
 ### Compared with earlier releases
 
-GitHub gives each run other machines, so times from different runs can't be compared. Each runner therefore builds the same source with earlier releases too. Compared with `v2026.6-18`, `v2026.6-38` takes 27% less time with four jobs and 17% less time with one, the median of the six runners.
+GitHub gives each run other machines, so times from different runs can't be compared. Each runner therefore builds the same source with earlier releases too. Compared with `v2026.6-18`, `v2026.6-40` takes 33% less time with four jobs and 15% less time with one, the median of the six runners.
 
-![Time to compile goosew by release, v2026.6-18 as 100. v2026.6-18, v2026.6-35, v2026.6-36, v2026.6-37 and v2026.6-38 took 100, 121, 121, 121, 83 with one job and 100, 99, 100, 99, 73 with four.](bench/charts/self_build_releases.svg)
+![Time to compile goosew by release, v2026.6-18 as 100. v2026.6-18, v2026.6-37, v2026.6-38, v2026.6-39 and v2026.6-40 took 100, 121, 82, 84, 85 with one job and 100, 100, 66, 67, 67 with four.](bench/charts/self_build_releases.svg)
 
 ### More threads
 
-This large program compiles 1.6 to 1.9 times as fast with `--jobs 4` as with `--jobs 1`. The runners' four vCPUs are two processor cores with two threads each. Four separate builds at the same time get only 2.6 times as much done there as one build alone, so that is about the most that `--jobs 4` can reach. The default, `--jobs auto`, uses all vCPUs.
+This large program compiles 1.7 to 1.9 times as fast with `--jobs 4` as with `--jobs 1`. The runners' four vCPUs are two processor cores with two threads each. Four separate builds at the same time get only 2.6 times as much done there as one build alone, so that is about the most that `--jobs 4` can reach. The default, `--jobs auto`, uses all vCPUs.
 
-![Speedup of compiling goosew with one to four jobs on Xeon 6975P-C and EPYC 9V45. With four jobs 1.87 and 1.75 times as fast as with one.](bench/charts/self_build_scaling.svg)
+![Speedup of compiling goosew with one to four jobs on Xeon 6973P-C and EPYC 7763. With four jobs 1.85 and 1.70 times as fast as with one.](bench/charts/self_build_scaling.svg)
 
 ### Small programs
 
-Across eight examples at `-O2`, the median Wasm module took **6.4 ms** and the median Linux x64 executable through `wtime-aot` **12.2 ms**, each in a new process. With its runtime cached, Clang took 251 ms for the code of `goosew` and 144 ms for that of upstream Goose.
+Across eight examples at `-O2`, the median Wasm module took **5.5 ms** and the median Linux x64 executable through `wtime-aot` **11.3 ms**, each in a new process. Clang took 250 ms for the C of `goosew`, and 131 ms for that of upstream Goose, which keeps its compiled runtime for the next build.
 
-![Median build time of eight programs. Direct Wasm 6.4 ms, wtime-aot 12.2 ms, goosew with Clang 251 ms and upstream Goose with Clang 144 ms.](bench/charts/build_comparison.svg)
+![Median build time of eight programs. Direct Wasm 5.5 ms, wtime-aot 11.3 ms, goosew with Clang 250 ms and upstream Goose with Clang 131 ms.](bench/charts/build_comparison.svg)
 
 ![Build times of the eight examples as Wasm modules and as Linux x64 executables](bench/charts/everyday_dev_loop.svg)
 <!-- End of the written part -->
