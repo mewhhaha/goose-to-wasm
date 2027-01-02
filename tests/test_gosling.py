@@ -1026,8 +1026,8 @@ fn main() {{
                 self.assertIn(message, result.stderr)
 
     def test_packages_from_git(self):
-        self.package("repository", tool="import .detail;\nfn wrapped() -> i64 { return detail(); }\ndeprecated fn old() {}\nfn calls() { old(); }\n")
-        repository = self.work / "repository"
+        self.package("REPOSITORY-WITH-A-LONG-NAME", tool="import .detail;\nfn wrapped() -> i64 { return detail(); }\ndeprecated fn old() {}\nfn calls() { old(); }\n")
+        repository = self.work / "REPOSITORY-WITH-A-LONG-NAME"
 
         def git(*arguments):
             subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.com", *arguments], cwd=repository, check=True, capture_output=True, timeout=60)
@@ -1048,6 +1048,8 @@ fn main() {{
         self.assertIn("a different ref: v2, the main file takes v1", result.stderr)
         self.assertNotIn("deprecated", result.stderr)
         self.assertEqual(self.run_module().stdout, "1\n")
+        # git puts long names into it, and Windows wants paths under 260 characters.
+        self.assertEqual([len(p.name) < 85 for p in (self.work / "home/pkg").iterdir()], [True])
         # What was taken once stays, without the repository too.
         repository.rename(self.work / "gone")
         self.assertEqual(self.goosew(source, *flags, **home).returncode, 0)
