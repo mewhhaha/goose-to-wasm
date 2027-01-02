@@ -41,12 +41,14 @@ fn run_git(words: const u8[:][:]) -> bool {
     var line: u8[>..] = "git"; for w in words { for c in w { if find("\"$`%!", [c]) >= 0 { return false; } } line.append(" \""); line.append(w); line.push('"'); } line.push(0); return run_command(line[0]) == 0;
 }
 // A commit is taken once and then stays as it is, also where the name for it
-// moves on. Its folder has the address as its name.
+// moves on. Its folder has the address as its name, or what of it fits: git
+// puts files with long names into it, and Windows wants short paths.
 fn fetch(url: const u8[:], version: const u8[:], path: u8[>..]&) -> bool {
     if find(url, "\\") >= 0 || find(version, "\\") >= 0 { return false; } path.clear();
     if !env("GOOSE_HOME", path) { if !env("HOME", path) && !env("USERPROFILE", path) { return false; } path.append("/.goose"); } if path.len == 0 || !make_dir(path) { return false; } path.append("/pkg"); if !make_dir(path) { return false; } path.push('/');
-    for c in str(url, "@", version) { if c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '.' || c == '-' { path.push(c); } else { format(path, "=", c as i64); } } if is_dir(path) { return true; }
-    let new = str(path, ".", time_ns()); if !run_git(["clone", "-q", "--no-checkout", "--", url, new]) { return false; }
+    let start = path.len; for c in str(url, "@", version) { if c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '.' || c == '-' { path.push(c); } else { format(path, "=", c as i64); } }
+    if path.len > start + 80 { var sum: u64 = 0xcbf29ce484222325; for c in path[start..] { sum = (sum ^ c) * 0x100000001b3; } path.resize(start + 60); format(path, "-", sum); } if is_dir(path) { return true; }
+    let new = str(path[..start], ".", time_ns()); if !run_git(["clone", "-q", "--no-checkout", "--", url, new]) { return false; }
     if !run_git(["-C", new, "checkout", "-q", "--detach", version, "--"]) && !run_git(["-C", new, "checkout", "-q", "--detach", str("origin/", version), "--"]) { return false; }
     return run_git(["-C", new, "submodule", "update", "-q", "--init", "--recursive"]) && (rename_file(new, path) || is_dir(path));
 }
