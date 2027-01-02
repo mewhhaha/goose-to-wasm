@@ -1080,6 +1080,31 @@ fn main() { var all: (linear i64)[>..] = []; all.push(start()); all.push(start()
                 self.assertEqual(result.returncode, 1, result.stdout)
                 self.assertIn(message, result.stderr)
 
+    def test_stack_reserve_in_much_memory(self):
+        # Past what an engine like V8 gives, the size that each array is to have holds.
+        reserved = []
+        for size in ("1M", "16M"):
+            self.assertEqual(self.maker("var xs: i64[>..] = [1];\nvar ys: i64[>..] = [2];\nfn main() { xs.push(ys[0]); print(xs.len); }\n", "--compiler", "gosling-only",
+                                        "--wasm-memory64", "--wasm-sparse-stacks", "--wasm-max-pages", "1048576", "--wasm-stack-reserve", size), "gosling")
+            module = (self.work / "program.wasm").read_bytes()
+
+            def uleb(at):
+                value = shift = 0
+                while True:
+                    byte = module[at]
+                    value, shift, at = value | (byte & 127) << shift, shift + 7, at + 1
+                    if byte < 128:
+                        return value, at
+
+            at = 8
+            while module[at] != 5:
+                length, at = uleb(at + 1)
+                at += length
+            _, at = uleb(at + 1)
+            reserved.append(uleb(at + 2)[0] >> 4)
+        # Two global arrays more than what is there for the others.
+        self.assertEqual(reserved[1] - reserved[0], 2 * 15)
+
     def test_room_for_bytes(self):
         # With little memory each array has the same room, whatever its elements are.
         arrays = "".join(f"var a{i}: i64[>..] = [{i}];\n" for i in range(40))
