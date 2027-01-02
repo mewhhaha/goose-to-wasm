@@ -760,7 +760,7 @@ fn given<F>() { var n = 0; F(n); print(n); }
 fn main() { given() { v => v += 5; }; }
 """, "--compiler", "gosling-only")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("this keeps the value that it was given: `v`", result.stderr)
+        self.assertIn("let binding cannot be assigned again: `v`", result.stderr)
 
     def test_a_program_with_many_names(self):
         fields = ", ".join(f"m{i}: i64 = 0" for i in range(1500))
@@ -798,11 +798,11 @@ fn main() { let r = late(5); print(r.late_count, " ", r.late_cut); }
                 "fn main() { print(1); }\n")
         result = self.goosew(text, "--compiler", "gosling-only", "--color", "never")
         self.assertEqual(result.returncode, 1)
-        self.assertRegex(result.stderr, r"program\.goose:3:\d+: error: a reference is used after its array got shorter\n   3 \|     return first \+ 1;\n"
-                                        r"     \| +\^~*\n  note: it got shorter at program\.goose:2:31\n   2 \|     let first = &names\[0\]; names\.pop\(\);\n     \| {34}\^~~\n")
+        self.assertRegex(result.stderr, r"program\.goose:2:31: error: array shrink invalidates a reference or holder that is used afterward: `first` \(declared at program\.goose:2:6\)\n"
+                                        r"   2 \|     let first = &names\[0\]; names\.pop\(\);\n     \| {34}\^~~\n  note: it is used at program\.goose:3:2\n   3 \|     return first \+ 1;\n")
         error, = json.loads(self.goosew(text, "--compiler", "gosling-only", "--error-format", "json").stderr)
-        self.assertEqual((error["severity"], error["line"]), ("error", 3))
-        self.assertRegex(error["notes"][0], r"it got shorter at program\.goose:2:31$")
+        self.assertEqual((error["severity"], error["line"]), ("error", 2))
+        self.assertRegex(error["notes"][0], r"it is used at program\.goose:3:2$")
 
     def test_recursive_summary_worklist(self):
         from gosling.bench_life import ring
@@ -823,8 +823,8 @@ fn main() { let r = late(5); print(r.late_count, " ", r.late_cut); }
                 wrong = source.replace("other.clear()", "right.clear()")
                 result = self.goosew(wrong, *flags, "1")
                 self.assertEqual(result.returncode, 1)
-                self.assertIn("a reference is used after its array got shorter", result.stderr)
-                self.assertIn("it got shorter at", result.stderr)
+                self.assertIn("array shrink invalidates a reference or holder that is used afterward: `r`", result.stderr)
+                self.assertIn("it is used at", result.stderr)
                 parallel = self.goosew(wrong, *flags, "4")
                 self.assertEqual((parallel.returncode, parallel.stderr), (1, result.stderr))
 
@@ -855,7 +855,7 @@ fn main() {
                 source = program.replace("hub(1,", f"hub({depth},").replace("b.clear()", f"{array}.clear()")
                 result = self.goosew(source, "--compiler", "gosling-only")
                 self.assertEqual(result.returncode, 1)
-                self.assertIn("a reference is used after its array got shorter", result.stderr)
+                self.assertIn("array shrink invalidates a reference or holder that is used afterward: `r`", result.stderr)
 
     def test_recursive_summary_last_pass(self):
         # Each quiet round adds one possible origin. Only the final reporting
@@ -878,8 +878,137 @@ fn main() {{
         result = self.goosew(source, "--compiler", "gosling-only", "--error-format", "json")
         self.assertEqual(result.returncode, 1)
         error, = json.loads(result.stderr)
-        self.assertEqual(error["line"], 9)
-        self.assertIn("it got shorter at program.goose:8:10", error["notes"][0])
+        self.assertEqual(error["line"], 8)
+        self.assertIn("it is used at program.goose:9:5", error["notes"][0])
+
+    def test_what_waits_while_a_defer_runs(self):
+        # The texts and arrays that leave with `from` are on their way while `noise` fills others.
+        noise = ("fn noise(n: i64) -> i64 { var t: u8[>..] = []; for i in 0..n { t.push(90); } var u: i64[>..] = [7, 7, 7, 7]; var h: i64[..40] = []; for i in 0..40 { h.push(i * 3 + u[i & 3]); } return t.len + u[2] + h[n & 31]; }\n")
+        self.same_as_classic(noise + """fn top() -> u8[>..] {
+    recursive fn leave(k: i64) -> i64 {
+        defer print("leave ", noise(50));
+        if k == 0 { return str("the text ", 42) from top; }
+        return leave(k - 1) + 1;
+    }
+    fn mid() { defer print("mid ", noise(60)); leave(2); }
+    mid(); return [];
+}
+fn fixed() -> i64[..6] { fn leave() { return [1, 2, 3, 4, 5] from fixed; } fn mid() { defer print("mid ", noise(60)); leave(); } mid(); return []; }
+fn main() { print(top()); print(fixed()); }
+""")
+        result = self.goosew("import std;\nimport exception;\n" + noise + """recursive fn deep(k: i64) { defer print("deep ", noise(50)); if k == 0 { exception::throw(str("too deep ", 12)); } deep(k - 1); }
+enum Say { Nothing, Words { list: u8[][>..] }, Text { text: u8[>..] } }
+fn say(n: i64) -> Say, i64[>..] {
+    fn leave() { if n == 0 { return Say.Text { str("t", n) }, [n, 1, 2] from say; } if n == 1 { return Say.Words { ["a", "b"] }, [n] from say; } }
+    fn mid() { defer print("mid ", noise(70)); leave(); }
+    mid(); return Say.Nothing, [];
+}
+fn main() {
+    fn run() { deep(1); } exception::try<u8[>..]>(run) { e => print("caught ", e); };
+    for n in 0..3 { let a, b = say(n); print(a, " ", b); }
+}
+""", "--compiler", "gosling-only")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.run_module().stdout, "deep 118\ndeep 118\ncaught too deep 12\nmid 102\nText { \"t0\" } [0, 1, 2]\nmid 102\nWords { [\"a\", \"b\"] } [1]\nmid 102\nSay.Nothing []\n")
+
+    def test_fields_get_their_values_as_written(self):
+        result = self.goosew("""struct S { a: i64, b: i64, c: i64 = f("c") }
+struct G { t: u8[>..], n: i64 }
+fn f(s: const u8[:]) -> i64 { print("call ", s); return s.len; }
+fn g(s: const u8[:]) -> u8[>..] { print("call ", s); return str(s, "!"); }
+fn main() {
+    print(S { b: f("bb"), a: f("aaa") });
+    let q = G { n: f("n"), t: g("t") }; print(q.t, q.n);
+    var x = 1; fn bump() -> i64 { x++; return x; }
+    print(S { b: x, a: bump(), c: x });
+    var all: G[>..] = []; all.push(G { n: f("four"), t: g("x") }); all[0] = G { n: all[0].n + f("."), t: g(all[0].t) }; print(all);
+}
+""", "--compiler", "gosling-only")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.run_module().stdout, "call bb\ncall aaa\ncall c\nS { 3, 2, 1 }\ncall n\ncall t\nt!1\nS { 2, 1, 2 }\ncall four\ncall x\ncall .\ncall x!\n[G { \"x!!\", 5 }]\n")
+
+    def test_loops_in_values_of_globals(self):
+        source = ("struct H { s: const u8[:] }\nlet g = block { var hs: H[>..] = []; for i in 3 { var t: u8[>..] = \"abc\"; t[0] = (97 + i) as! u8; hs.push(H { s: VALUE }); } print(hs[0].s); hs.len };\n"
+                  "var q = block { var c = 1; var r .= c; { var d = 2; r .= d; } print(r); r };\nfn main() { print(g, q); }\n")
+        result = self.goosew(source.replace("VALUE", "t[..]"), "--compiler", "gosling-only")
+        self.assertEqual(result.returncode, 1); self.assertIn("error: ", result.stderr)
+        self.assertEqual(self.goosew(source.replace("VALUE", '"abc"'), "--compiler", "gosling-only").returncode, 0)
+        self.assertEqual(self.run_module().stdout, "abc\n2\n32\n")
+
+    def test_references_that_a_block_returns(self):
+        # The block gets them from `walk`, which calls itself and so isn't compiled into its caller.
+        program = """root struct D { text: u8[>..] }
+recursive fn walk<F: fn(const u8[:])>(d: D&, s: const u8[:], n: i64) {
+    if n > 0 { walk(d, d.text[..], n - 1, F); return; }
+    F(s);
+}
+fn pick(d: D&, z: const u8[:]) -> const u8[:] { walk(d, z, 1) { x => return x; }; return z; }
+fn two(d: D&, z: const u8[:]) -> const u8[:], i64 { walk(d, z, 1) { x => return x, 5; }; return z, 4; }
+fn own(d: D&) -> const u8[:] { var q: u8[2] = [1, 2]; BODY return d.text[..]; }
+fn main() {
+    var d = D { [1] }; var z: u8[1] = [3];
+    for i in 3 { let r = pick(d, z[..]); let a, b = two(d, z[..]); print(r[0], a[0], b); LOOP d.text.push(3); }
+    print(own(d).len);
+}
+"""
+        right = program.replace("BODY", "").replace("LOOP", "")
+        self.assertEqual(self.maker(right, "--compiler", "gosling-only"), "gosling")
+        self.assertEqual(self.run_module().stdout, "115\n115\n115\n4\n")
+        for body, loop, line, message in (("", "d.text.clear(); print(r[0]);", 11, "array shrink invalidates a reference"),
+                                          ("", "d.text.clear(); print(a[0]);", 11, "array shrink invalidates a reference"),
+                                          ("walk(d, q[..], 0) { x => return x; };", "", 8, "returned reference points into"),
+                                          ("walk(d, d.text[..], 0) { x => return q[..]; };", "", 8, "returned reference points into")):
+            with self.subTest(body=body, loop=loop):
+                result = self.goosew(program.replace("BODY", body).replace("LOOP", loop), "--compiler", "gosling-only", "--error-format", "json")
+                self.assertEqual(result.returncode, 1)
+                error, = json.loads(result.stderr)
+                self.assertEqual(error["line"], line)
+                self.assertIn(message, error["message"])
+
+    def test_casts_that_say_something(self):
+        # Without these casts a loop counts in an i32, or the branches have no type of their own.
+        quiet = """fn take(x: i64) -> i64 { return x; }
+fn give<T>(x: T) -> T { return x; }
+fn main() {
+    let c: i32 = 5; let t = c > 3; var bits: u8 = 0;
+    for i in c as i64..7 { print(i); } for i in 0..c as i64 { print(i); }
+    print(take(if t { c as i64 } else { -1 }), give<i8>(0 as i8));
+    bits = (if t { 2 as u8 } else { 1 as u8 }) | (if t { 8 as u8 } else { 4 as u8 }); print(bits);
+}
+"""
+        for source, count in ((quiet, 0), (quiet.replace("take(if t { c as i64 } else { -1 })", "take(c as i64)"), 1)):
+            result = self.goosew(source, "--compiler", "gosling-only")
+            self.assertEqual((result.returncode, result.stderr.count("warning: redundant")), (0, count), result.stderr)
+
+    def test_functions_for_a_type_parameter(self):
+        source = """fn once<F>(f: F, n: i64) -> i64 { return f(n); }
+fn twice(n: i64) -> i64 { return n * 2; }
+fn more(n: i64) -> i64 { return n + 1; }
+fn main() { print(once(twice, 5), " ", once(more, 5)); }
+"""
+        self.assertEqual(self.maker(source, "--compiler", "gosling-only"), "gosling")
+        self.assertEqual(self.run_module().stdout, "10 6\n")
+
+    def test_linear_numbers_in_arrays(self):
+        source = """var open = 0;
+trusted fn start() -> linear i64 { open += 1; return 40 + open; }
+trusted fn stop(n: linear i64) { open -= 1; }
+fn main() { var all: (linear i64)[>..] = []; all.push(start()); all.push(start()); print(all.len); END print(open); }
+"""
+        self.assertEqual(self.maker(source.replace("END", "while all.len > 0 { stop(all.pop()); }"), "--compiler", "gosling-only"), "gosling")
+        self.assertEqual(self.run_module().stdout, "2\n0\n")
+        # What still holds some at its end stops the program.
+        self.assertEqual(self.maker(source.replace("END", "stop(all.pop());"), "--compiler", "gosling-only"), "gosling")
+        result = self.run_module()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertTrue(result.stdout.startswith("2\n"), result.stdout)
+
+    def test_checks_a_file_without_main(self):
+        result = self.goosew("fn f(n: i64) -> i64 { return n; }\n", "--check", "--compiler", "gosling-only")
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
+        result = self.goosew("fn f(n: i64) -> i64 { return m; }\n", "--check", "--compiler", "gosling-only")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("program.goose:1:30: error:", result.stderr)
 
     def test_copied_distances_lead_to_the_same(self):
         self.assertEqual(self.maker(COPIED, "--compiler", "gosling-only"), "gosling")
@@ -908,9 +1037,9 @@ fn main() {{
             "a default can't use a parameter": "let a = 5;\nfn f(a: i64, b: i64 = a) -> i64 { a + b }\nfn main() { print(f(1)); }",
             "earlier patterns take this already": "fn f(x: i64) { print(match x { 0..5 => 1, 2..4 => 2, _ => 0 }); }\nfn main() { for i in 9 { f(i); } }",
             "a pattern needs a constant": "var W = 1;\nfn main() { for i in 9 { print(match i { W => 1, _ => 0 }); } }",
-            "this is not in the array": "fn main() { let a = [1, 2, 3]; print(a[3]); }",
+            "constant index is outside the fixed array": "fn main() { let a = [1, 2, 3]; print(a[3]); }",
             "elements with references can't be bytes": "struct S { r: i64& }\nfn main() { var n = 1; let s = [S { n }]; print(s.bytes_of().len); }",
-            "a reference is used after its array got shorter": "fn main() { var a: i64[>..<] = [1]; let r: i64& = a[0]; a.clear(); print(r); }",
+            "array shrink invalidates a reference or holder that is used afterward: `r`": "fn main() { var a: i64[>..<] = [1]; let r: i64& = a[0]; a.clear(); print(r); }",
             "this can run without a call further out of `handler`": "import exception;\nfn main() { exception::throw(1); }",
             "a reference is used after what it leads to has ended": "import exception;\nfn start() { var t: u8[>..] = \"text\"; exception::throw(t[..]); }\nfn main() { exception::try<u8[:]>(start) { e => print(e); }; }",
             "the numbers in this are of different kinds": "struct S { a: i64, b: f64 }\nfn main() { let s = S { 1, 2.0 }; print(s + s); }",
@@ -922,8 +1051,7 @@ fn main() {{
             "takes no block": "fn twice(F) { F(1); }\nfn main() { twice() { x => print(x); } }",
             "gets numbers, references and slices only": "struct Pair { a: i64, b: i64 }\nextern fn host(p: Pair) -> i64;\nfn main() { print(host(Pair { 1, 2 })); }",
             "this arm has this pattern already": "fn f(x: i64) { print(match x { 1..5, 3 => 1, _ => 0 }); }\nfn main() { for i in 9 { f(i); } }",
-            "in the order of their declaration": "var n = 0;\nfn next() -> i64 { n += 1; return n; }\nstruct S { a: i64, b: i64 }\nfn main() { let s = S { b: next(), a: next() }; print(s.a); }",
-            "a `match` on a number needs `_`": "fn main() { for i in 3 { print(match i { 0 => 1, 1..3 => 2 }); } }",
+            "match does not cover every possible value": "fn main() { for i in 3 { print(match i { 0 => 1, 1..3 => 2 }); } }",
             "a size needs a constant": "var n = 3;\nfn main() { let a: i64[n] = [1, 2, 3]; print(a); }",
             "so its place needs a `const` type": "const K = 3;\nfn main() { var n = 1; var r = &n; r .= K; r = 4; print(K); }",
             "its elements have different sizes": "struct E { next: E&<i32>?, text: u8[] }\nvar all: E[>..] = [];\nvar first: E&<i32 in all>? = null;\nfn main() { all.push(E { null, \"a\" }); first .= all[0]; all.clear(); }",
@@ -936,6 +1064,14 @@ fn main() {{
             "its parameter can be `const`": "extern fn put(s: u8[:]) = \"gs_os_write_stdout\";\nfn main() { put(\"abc\"); }",
             "a package comes from a path or": "import tools from \"someone/tools\";\nfn main() {}",
             "the package's folder does not exist": "import tools from \"./nowhere\";\nfn main() {}",
+            "match pattern does not fit the scrutinee type u64": "const NEG: i64 = -1;\nfn main() { let x: u64 = 7; print(match x { NEG => 1, _ => 2 }); }",
+            "constant 4 is out of range for u32 in A (A has length 3)": "let A: i64[3] = [1, 2, 3];\nfn main() { let i = 4 as (u32 in A); print(A[i]); }",
+            "record literal requires a struct or enum variant type": "type A = i64;\nfn main() { let b = A {}; }",
+            "unknown type: Nope": "fn main() { let b = Nope {}; }",
+            "this is a type, not a value": "fn f<T>(a: T) { print(T); }\nfn main() { f(1); }",
+            "`N` is a value, not a type": "fn f<i64 N>(a: N) -> i64 { return 0; }\nfn main() { print(f(3)); }",
+            "type alias cycle involving: A": "type A = B;\ntype B = A;\nfn main() { let a: A = 1; }",
+            "only a `const` reference can look at other bytes": "fn main() { var a: u32 = 1; let r = &a; let b = r as! u8[4]&; b[0] = 2; print(a); }",
             "a distance can only lead into": "struct N { next: N&<u32>? }\nfn main() { var a: N[>..] = [N { null }]; var b: N[>..] = [N { null }]; a[0].next .= b[0]; }",
         }
         for message, source in wrong.items():

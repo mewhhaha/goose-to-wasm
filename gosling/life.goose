@@ -282,11 +282,37 @@ fn can_go(t: i32) -> bool {
 fn add_pair(a: i32, b: i32, element: i32) { for p in pairs { if p.a == a && p.b == b && p.element == element { return; } } pairs.push(Pair { a, b, element }); }
 
 var told: i32[>..] = [];
-fn tell(at: i32, by: i32, message: const u8[:], reason: const u8[:] = "") {
-    if quiet_round { would_tell = true; return; } for t in told { if t == at { return; } } told.push(at);
-    if by > 0 { error_at(at, message, by, reason); } else { error_at(at, message); }
+fn is_told(at: i32) -> bool { if quiet_round { would_tell = true; return true; } for t in told { if t == at { return true; } } told.push(at); return false; }
+fn tell(at: i32, message: const u8[:]) { if is_told(at) { return; } tell_calls(at); error_at(at, message); }
+// What is used, and which entry of which function uses it.
+var using: i32 = 0; var using_at: i32 = 0; var going: i64 = 0;
+fn tell_gone(at: i32, gone: i32) {
+    let by = if gone < 0 { -gone } else { gone }; let returned = gone < 0 && same(text[by as i64..by + 6], "return"); if is_told(if gone < 0 && !returned { at } else { by }) { return; }
+    if returned { also(SAY_HELP, "return an owned value or a reference derived from a caller-provided parameter (§5.1)"); tell_calls(by); error_at(by, "returned reference points into this invocation's local or temporary storage"); return; }
+    var s = str(if gone < 0 { "a reference is used after what it leads to has ended" } else { "array shrink invalidates a reference or holder that is used afterward" }); let name = name_used(using); if name >= 0 { format(s, ": `", name_text(name), "`"); let from = declared_near(at, -1, name); if from >= 0 { s.append(" (declared at "); place_text(s, from); s.push(')'); } }
+    if gone < 0 { also(SAY_SHOWN, "it ended", by); tell_calls(at); error_at(at, s); return; }
+    if at != by { also(SAY_SHOWN, "it is used", at); } also(SAY_HELP, "finish using or copy any references/slices into the array before shrinking or clearing it (§5.1)"); tell_calls(by); error_at(by, s);
 }
-fn tell_gone(at: i32, gone: i32) { if gone < 0 { tell(at, -gone, "a reference is used after what it leads to has ended", "it ended"); } else { tell(at, gone, "a reference is used after its array got shorter", "it got shorter"); } }
+// Another argument of the call leads into the array that it makes shorter.
+fn tell_argument(at: i32) { if is_told(at) { return; } var s = str("array shrink invalidates a reference or holder that is used afterward"); let name = name_used(using); if name >= 0 { format(s, ": `", name_text(name), "`"); } if using >= 0 { s.append(", which the call gets as well"); } tell_calls(at); error_at(at, s); }
+// The name of the variable that an entry is the value of, or what it is read from.
+fn name_used(start: i32) -> i32 {
+    if start < 0 { return if -1 - start < globals.len { globals[-1 - start].name } else { -1 }; } var k = start; var count = 0; while k > 0 && count < 30 {
+        let e = trace[k]; let wanted = if e.kind == X_GET { -1 - e.a } else { k };
+        var i = var_names.len - 1; while i >= 0 { if var_names[i].maker == going as i32 && var_names[i].entry == wanted { return var_names[i].name; } i--; }
+        if e.kind < X_PART || e.kind > X_LOAD { return -1; } k = e.a; count++;
+    }
+    return -1;
+}
+// The functions around a place in the text that changes or uses something.
+fn tell_calls(at: i32) {
+    var k = using_at; let first = traced[going].first; while k > first && trace[k].at != at { k--; } var count = 0; if k <= first { return; }
+    var i = copies.len - 1; while i >= 0 && count < 6 { let c = copies[i]; if c.maker == going as i32 && c.first <= k && k < c.last && fns[c.f].name >= W_MAIN { also(SAY_IN, str("in fn ", name_text(fns[c.f].name), " (called from "), name_near(c.at), ")"); count++; } i--; }
+    var x = going as i32; while x >= 0 && count < 8 {
+        let f: i64 = instances[x].f; if fns[f].name < W_MAIN || name_text(fns[f].name)[0] == ' ' { return; } let one = if x < asked_by.len { asked_by[x] } else { AskedBy { -1, -1 } }; let more = one.at >= 0 && one.maker > 0 && one.maker != x && fns[instances[one.maker].f].name >= W_MAIN;
+        also(SAY_IN, str("in fn ", name_text(fns[f].name), if more { " (called from " } else { " (" }), if more { name_near(one.at) } else { function_place(f) }, ")"); count++; if !more { return; } x = one.maker;
+    }
+}
 // Places that the caller can give as one: the types say whether, and two globals are two.
 fn could_be_one(a: i32, b: i32) -> bool { let x = base_of(a); let y = base_of(b); return x != y && (paths[x].kind != X_GLOBAL || paths[y].kind != X_GLOBAL); }
 fn has_gone(s: i32) -> bool { if s > 0 { for i in sets[s].first..sets[s].first + sets[s].count { if gone_since(loans[i]) != 0 { return true; } } } return false; }
@@ -310,7 +336,7 @@ fn link_to(a: i32, to: Loan, at: i32, moved: i32 = 0, own: i32 = 0) {
     let b = to.path; let x = base_of(a); let y = base_of(b); let k = paths[x].kind; let l = paths[y].kind;
     if moved > 0 && y == own && (moved == 1 || links_of(y) == 0 && (moved == 2 || l == X_LOCAL && !has_name(y))) { if moved == 1 && k == X_LOCAL && links_of(y) > 0 { keep_link(x, Loan { x, now, 0 }); } return; }
     if k == X_LOCAL && (x == y || l == X_PARAM || !has_name(x)) { keep_link(x, if x == y { Loan { x, now, 0 } } else { to }); return; } if k == X_LOAD || l == X_LOAD { return; }
-    if x != y && l != X_PARAM && (k != X_PARAM || l == X_LOCAL) { tell(at, 0, "a distance can only lead into the array or struct that it belongs to"); return; } if !paths[x].outside || !paths[y].outside { return; }
+    if x != y && l != X_PARAM && (k != X_PARAM || l == X_LOCAL) { tell(at, "a distance can only lead into the array or struct that it belongs to"); return; } if !paths[x].outside || !paths[y].outside { return; }
     for p in links_kept { if p.a == x && p.b == y { return; } } links_kept.push(Pair { x, y, 0 });
 }
 // What leads into such a place can have been read there.
@@ -339,7 +365,7 @@ var lasting: Lasting[>..] = [];
 fn find_lasting() { if index_used { for t in types { if t.index > 0 { var g: i32 = 0; var offset: i32 = 0; if index_array(t.index, g, offset) == C_GROW { lasting.push(Lasting { g, offset, t.index }); } } } } }
 fn must_last(p: i32, at: i32) {
     var offset: i32 = 0; var q = p; while paths[q].kind == X_PART { offset += paths[q].key; q = paths[q].up; } if paths[q].kind != X_GLOBAL { return; }
-    for l in lasting { if l.g == paths[q].key && l.offset == offset { var s: u8[>..] = []; s.append("an array can't get shorter if a type is made of its indexes:"); index_text(l.index, s); tell(at, 0, s); return; } }
+    for l in lasting { if l.g == paths[q].key && l.offset == offset { var s: u8[>..] = []; s.append("an array can't get shorter if a type is made of its indexes:"); index_text(l.index, s); tell(at, s); return; } }
 }
 fn shorten(p: i32, element: i32, all: bool, alone: bool, at: i32, floor: i32) {
     if lasting.len > 0 { must_last(p, at); }
@@ -400,13 +426,13 @@ var put_here: i32[>..] = [];       // where it stored: two of its places can be 
 fn carry(x: i64, s: i32, at: i32) {
     for l in loans[sets[s].first..sets[s].first + sets[s].count] {
         let b = base_of(l.path); let p = paths[b];
-        if p.kind == X_LOCAL { tell(at, 0, "a reference to what ends here goes with a return from a function further out"); return; }
+        if p.kind == X_LOCAL { tell(at, "a reference to what ends here goes with a return from a function further out"); return; }
         if p.kind == X_PARAM && p.key < 64 { summaries[x].carries |= 1 as u64 << p.key as u64; }
     }
 }
 fn call_summary(x: i64, e: Fact, id: i32, first: i32) {
     let s = summaries[e.a]; let at = e.at;
-    for i in e.b..e.b + e.c { use_set(value(first, trace_args[i]), at); }
+    for i in e.b..e.b + e.c { using = trace_args[i]; use_set(value(first, trace_args[i]), at); }
     if s.carries != 0 { for i in 0..min(e.c, 64) { if ((s.carries >> (i as u64)) & 1) != 0 { carry(x, value(first, trace_args[e.b + i]), at); } } }
     subs.clear(); sub_loans.clear(); put_here.clear();
     for i in s.nodes.first..s.nodes.first + s.nodes.count {
@@ -434,13 +460,13 @@ fn call_summary(x: i64, e: Fact, id: i32, first: i32) {
     loop {
         // The uses and pairs come first, then what gets shorter, then the rest.
         if !cut_named && (i == last || sum_items[i].kind > I_PAIR) { cut_named = true; now++; shorten_all(0, s.cuts, at); } if i == last { break; }
-        let it = sum_items[i]; i++;
+        let it = sum_items[i]; i++; if it.kind <= I_PAIR { var n = it.a; while sum_nodes[s.nodes.first + n].kind != X_PARAM && sum_nodes[s.nodes.first + n].up >= 0 && sum_nodes[s.nodes.first + n].kind != X_GLOBAL { n = sum_nodes[s.nodes.first + n].up; } let root = sum_nodes[s.nodes.first + n]; using = if root.kind == X_PARAM && root.key < e.c { trace_args[e.b + root.key] } else if root.kind == X_GLOBAL { -1 - root.key } else { 0 }; }
         if it.kind == I_USE { let x = subs[it.a]; for k in x.first..x.first + x.count { use_loan(sub_loans[k], at); } }
         else if it.kind == I_SAME {
             let x = subs[it.a]; let y = subs[it.b];
             for k in x.first..x.first + x.count { for m in y.first..y.first + y.count {
                 let a = sub_loans[k].path; let b = sub_loans[m].path;
-                if a == b { tell(at, 0, "the call uses a reference after what it leads to is gone, as it has the same place under two names"); } else if paths[a].outside && paths[b].outside && could_be_one(a, b) { add_same(a, b); }
+                if a == b { tell(at, "the call uses a reference after what it leads to is gone, as it has the same place under two names"); } else if paths[a].outside && paths[b].outside && could_be_one(a, b) { add_same(a, b); }
             } }
         }
         else if it.kind == I_PAIR && it.c < 0 {
@@ -448,7 +474,7 @@ fn call_summary(x: i64, e: Fact, id: i32, first: i32) {
             for k in x.first..x.first + x.count { for m in y.first..y.first + y.count {
                 let l = sub_loans[k].path; let root = if it.b >= 0 { sub_loans[m].path } else { 0 }; var p = l; var inside = false;
                 while p > 0 && paths[p].kind != X_LOAD { let up = paths[p].up; if paths[p].kind == X_ELEMENT { var its: i32 = 0; let id = find_name(up, paths[p].type_id, its); if id >= 0 && its == root && has_cut(set, id) { inside = true; } } p = up; }
-                if inside { tell(at, 0, "the call makes an array shorter that another argument leads into"); } else if paths[l].outside && (root == 0 || paths[root].outside) && may_meet_cuts(l, root, set) { add_pair(l, root, it.c); }
+                if inside { tell_argument(at); } else if paths[l].outside && (root == 0 || paths[root].outside) && may_meet_cuts(l, root, set) { add_pair(l, root, it.c); }
             } }
         }
         else if it.kind == I_PAIR {
@@ -456,7 +482,7 @@ fn call_summary(x: i64, e: Fact, id: i32, first: i32) {
             for k in x.first..x.first + x.count { for m in y.first..y.first + y.count {
                 let l = sub_loans[k].path; let c = Shorter { sub_loans[m].path, it.c }; var p = l; var inside = false;
                 while p > 0 && paths[p].kind != X_LOAD { if paths[p].kind == X_ELEMENT && paths[p].up == c.path { inside = true; } p = paths[p].up; }
-                if inside { tell(at, 0, "the call makes an array shorter that another argument leads into"); } else if paths[l].outside && paths[c.path].outside && may_meet(l, c) { add_pair(l, c.path, c.element); }
+                if inside { tell_argument(at); } else if paths[l].outside && paths[c.path].outside && may_meet(l, c) { add_pair(l, c.path, c.element); }
             } }
         }
         else if it.kind == I_LINK { let x = subs[it.a]; let y = subs[it.b]; for k in x.first..x.first + x.count { for m in y.first..y.first + y.count { link_to(sub_loans[k].path, sub_loans[m], at); } } }
@@ -485,15 +511,18 @@ fn add_to(p: i32, set: i32, to: i32) {
     set_held(p, s);
 }
 fn go_through(x: i64) {
+    going = x;
     let range = traced[x]; let first = range.first; in_first = x == 0; paths.clear(); paths.push(Path { up: 0, kind: 0, many: false, outside: false, key: 0, type_id: 0 });
     rooted.clear(); loans.clear(); sets.clear(); sets.push(Span { 0, 0 }); now = 0; coarse_at = 0; held_slots.clear(); met_slots.clear(); changes.clear(); ways.clear(); saved.clear(); mores.clear(); opens.clear(); shorter.clear(); pairs.clear(); sames.clear(); puts.clear(); outs.clear(); used_paths.clear(); links_kept.clear(); got.clear(); stamped = 0; memos.clear(); memo_cells.clear();
     values.clear(); values.resize((range.end - first) as i64, 0); opens.push(Open { label: -1, mark: 0, at: 0, ways: 0, saved: 0, mores: 0, began: 0 });
     var i = first;
     while i < range.end {
-        let e = trace[i]; let k = i - first; i++;
+        let e = trace[i]; let k = i - first; using_at = i; using = e.a; i++;
         if e.kind <= X_LAST {
             if e.kind == 0 { continue; } let a = sets[if e.kind >= X_PART && e.kind <= X_LOAD { value(first, e.a) } else { 0 }];
-            if e.kind == X_LOCAL { let p = path_to(0, X_LOCAL, i - 1, e.c); if keeps_refs(e.c) { forget_spots(p, e.c); } let far = links_of(p); if far > 0 { set_held(far, 0); } start_set(); add_loan(p, now, 0); }
+            if e.kind == X_LOCAL { let p = path_to(0, X_LOCAL, i - 1, e.c); if keeps_refs(e.c) { forget_spots(p, e.c); } let far = links_of(p); if far > 0 { set_held(far, 0); }
+                // What runs before `main` has its places for good, but a loop uses them again.
+                if in_first && (e.a & 1) != 0 { if paths[p].ended == 0 { let q = path_to(p, X_DROP, 0, 0); paths[p].ended = q; } now++; change(Cell { paths[p].ended, -1, now, e.at }); } start_set(); add_loan(p, now, 0); }
             else if e.kind == X_PARAM { start_set(); add_loan(path_to(0, X_PARAM, e.a, e.c), 0, 0); }
             else if e.kind == X_GLOBAL { start_set(); add_loan(path_to(0, X_GLOBAL, e.a, e.c), 0, 0); }
             else if e.kind == X_GET { values[k] = if e.a < held_slots.len { max(held_slots[e.a], 0) } else { 0 }; continue; }
@@ -520,7 +549,7 @@ fn go_through(x: i64) {
         }
         else if e.kind == X_LINK { var own: i32 = 0; if e.c > 0 && trace[e.b].kind == X_LOAD { let s = sets[value(first, trace[e.b].a)]; if s.count > 0 { own = base_of(loans[s.first].path); } } let a = sets[value(first, e.a)]; let b = sets[value(first, e.b)]; for m in a.first..a.first + a.count { for n in b.first..b.first + b.count { let l = loans[n]; if e.c > 0 { use_loan(l, e.at); } link_to(loans[m].path, l, e.at, e.c, own); } } }
         else if e.kind == X_COPY {
-            let a = sets[value(first, e.a)]; let b = sets[value(first, e.b)]; use_set(value(first, e.b), e.at); if a.count == 0 { continue; }
+            let a = sets[value(first, e.a)]; let b = sets[value(first, e.b)]; using = e.b; use_set(value(first, e.b), e.at); using = e.a; if a.count == 0 { continue; }
             spots.clear(); for m in b.first..b.first + b.count { find_spots(loans[m].path, e.c, 0); } let every = spots.len / max(b.count as i64, 1); if every == 0 { continue; }
             for m in a.first..a.first + a.count {
                 let top = spots.len; let to = loans[m].path; find_spots(to, e.c, 0);
@@ -546,8 +575,8 @@ fn go_through(x: i64) {
         else if e.kind == X_CALL { values[k] = got.len as i32; call_summary(x, e, i - 1, first); }
         else if e.kind == X_RETURN {
             for n in 0..e.c {
-                let s = value(first, trace_args[e.b + n]); use_set(s, e.at);
-                for m in sets[s].first..sets[s].first + sets[s].count { let l = loans[m]; let gone = gone_since(l); if !paths[l.path].outside { if gone == 0 && paths[base_of(l.path)].kind == X_LOCAL { tell(e.at, 0, "the result leads to a variable that ends with the function"); } continue; } var has = false; for o in outs { if o.leaf == n && o.path == l.path && (o.gone != 0) == (gone != 0) { has = true; } } if !has { outs.push(Out { n, l.path, gone, pending(l) }); } }
+                let s = value(first, trace_args[e.b + n]); using = trace_args[e.b + n]; use_set(s, e.at);
+                for m in sets[s].first..sets[s].first + sets[s].count { let l = loans[m]; let gone = gone_since(l); if !paths[l.path].outside { if gone == 0 && paths[base_of(l.path)].kind == X_LOCAL { tell(e.at, "returned reference points into this invocation's local or temporary storage"); } continue; } var has = false; for o in outs { if o.leaf == n && o.path == l.path && (o.gone != 0) == (gone != 0) { has = true; } } if !has { outs.push(Out { n, l.path, gone, pending(l) }); } }
             }
             leave_for(0);
         }
@@ -593,7 +622,7 @@ recursive fn summarize(x: i64) {
         let p = changes[i].id; if p < 0 || p >= ROOTS || !once(p) || paths[p].held < 0 || !paths[p].outside { continue; } let set = sets[paths[p].held]; let n: i32 = if coarse { 0 } else { node_of(p) };
         if set.count == 1 { let l = loans[set.first]; if paths[l.path].kind == X_LOAD && paths[l.path].up == p && l.born == 0 { continue; } }
         if !coarse { new_items.push(Item { I_KEEP, n, 0, kept_type(p) }); }
-        for k in set.first..set.first + set.count { let l = loans[k]; if !paths[l.path].outside { let b = base_of(l.path); if paths[b].kind == X_LOCAL && !lasts { tell(trace[paths[b].key].at, 0, "a reference to this is still kept after the function ends"); } continue; } if coarse { continue; } let gone = gone_since(l); let m = node_of(l.path); let before = pending(l); new_items.push(Item { I_OF, m, 0, gone, before }); }
+        for k in set.first..set.first + set.count { let l = loans[k]; if !paths[l.path].outside { let b = base_of(l.path); if paths[b].kind == X_LOCAL && !lasts { tell(trace[paths[b].key].at, "a reference to this is still kept after the function ends"); } continue; } if coarse { continue; } let gone = gone_since(l); let m = node_of(l.path); let before = pending(l); new_items.push(Item { I_OF, m, 0, gone, before }); }
     }
     var leaf: i32 = 0; var most: i32 = -1; for o in outs { most = max(most, o.leaf); }
     while leaf <= most { for o in outs { if o.leaf == leaf && (!coarse || is_given(o.path)) { let n = node_of(o.path); new_items.push(Item { I_RESULT, leaf, n, o.gone, o.before }); } } leaf++; }
@@ -649,8 +678,8 @@ recursive fn name_arrays(owner: i32, t: i32, offset: i32) {
 // What a `checkfree` function runs may not check an index, wherever that is written.
 fn find_checks() {
     var seen: bool[>..] = []; seen.resize(instances.len, false); var open: i32[>..] = [];
-    for m in order { let x = made[m].instance; for i in traced[x].first..traced[x].end { let e = trace[i]; if e.kind == X_BOUND && e.b > 0 { tell(e.at, 0, "this index is checked when the program runs, which a `checkfree` function can't do"); } else if e.kind == X_CALL && e.d > 0 && !seen[e.a] { seen[e.a] = true; open.push(e.a); } } }
-    while open.len > 0 { let x = open.pop(); for i in traced[x].first..traced[x].end { let e = trace[i]; if e.kind == X_BOUND { tell(e.at, 0, "this index is checked when the program runs, and a `checkfree` function calls this"); } else if e.kind == X_CALL && !seen[e.a] { seen[e.a] = true; open.push(e.a); } } }
+    for m in order { let x = made[m].instance; for i in traced[x].first..traced[x].end { let e = trace[i]; if e.kind == X_BOUND && e.b > 0 { tell(e.at, "this index is checked when the program runs, which a `checkfree` function can't do"); } else if e.kind == X_CALL && e.d > 0 && !seen[e.a] { seen[e.a] = true; open.push(e.a); } } }
+    while open.len > 0 { let x = open.pop(); for i in traced[x].first..traced[x].end { let e = trace[i]; if e.kind == X_BOUND { tell(e.at, "this index is checked when the program runs, and a `checkfree` function calls this"); } else if e.kind == X_CALL && !seen[e.a] { seen[e.a] = true; open.push(e.a); } } }
 }
 fn find_held() {
     find_lasting();

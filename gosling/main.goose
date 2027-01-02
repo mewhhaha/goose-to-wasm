@@ -2,6 +2,7 @@
 // from text into Wasm. See README.md.
 //   gosling source.goose --stdlib DIR -o out.wasm [--library] [--max-pages N [--grow]] [--stack-reserve BYTES] [--names] [--stats]
 import c;
+import messages;
 import life;
 import share;
 import coroutine;
@@ -20,7 +21,7 @@ recursive fn visit_source(s: i64) {
 fn add_source(given: const u8[:], is_library: bool, root: const u8[:], package: i64 = -1) -> bool {
     var path: u8[>..] = []; path.append(given); normal_path(path);
     for s, i in sources { if same(strings[s.path_start..s.path_end], path) { found_source = i; return true; } } found_source = sources.len;
-    let start = text.len; if !read_file(path, text) { text.resize(start); return false; }
+    let start = text.len; let there = read_file(path, text); looked(path, there, text[start..]); if !there { text.resize(start); return false; }
     let at = strings.len; strings.append(path); let end = strings.len; strings.append(root);
     sources.push(Source { path_start: at, path_end: end, start: start, end: text.len, library: is_library, root_start: end, root_end: strings.len, package: package }); text.append("\0\0\0\0\0\0\0\0"); return true;
 }
@@ -128,6 +129,12 @@ fn give_export(f: i64) {
     let whole = name_text(fns[f].name); var at = whole.len; while at > 0 && whole[at - 1] != ':' { at--; }
     request(x); exported.push(Exported { if fns[f].symbol >= 0 { fns[f].symbol } else { intern(whole[at..]) as i32 }, x });
 }
+// What only the host may call has to come from outside.
+fn check_own_symbols() {
+    for f in fns.len { if (fns[f].flags & FN_EXTERN) != 0 { for e in exported { if e.name == fns[f].symbol {
+        let own = own_text(fns[instances[e.instance].f].name); error_at(function_place(f), str("extern fn ", own_text(fns[f].name), " is the C symbol of export fn ", own, ": call ", own, " directly; only a C host may call an export (§7.11)"));
+    } } } }
+}
 // Functions that nothing uses are compiled too, for their errors, but behind the
 // rest, and only as far as needed for that.
 var at_rest: bool = false;
@@ -136,10 +143,10 @@ fn is_checked(f: i64) -> bool { return (fns[f].flags & (FN_EXTERN | FN_CORO | FN
 fn show_warnings(is_library: bool) {
     var list: Warned[>..] = []; list.append(first_warnings); list.append(all.warned); if list.len == 0 { return; } quiet = false; sort(list[..]) { a, b => a.at < b.at || a.at == b.at && a.kind < b.kind }; var last = Warned { -1, 0 };
     for w in list {
-        if w.at == last.at && w.kind == last.kind || w.kind == WARN_SENT { continue; } last = w; if w.kind == WARN_QUEUE { var sent = is_library; for o in list { if o.kind == WARN_SENT && o.a == number_type(w.a) { sent = true; } } if sent { continue; } } var s: u8[>..] = []; let kind = w.kind;
+        if w.at == last.at && w.kind == last.kind || w.kind == WARN_SENT { continue; } last = w; if w.kind == WARN_QUEUE { var sent = is_library; for o in list { if o.kind == WARN_SENT && o.a == number_type(w.a) { sent = true; } } if sent { continue; } } var s: u8[>..] = []; let kind = w.kind; var place: i64 = w.at;
         if kind == WARN_TEXT { s.append(strings[w.a as i64..w.a + w.b]); }
         else if kind == WARN_SYMBOL { let name = text[w.at as i64..word_end(w.at)]; format(s, "deprecated extern symbol placement: write = ", name, " after the signature"); }
-        else if kind == WARN_OLD { format(s, text[name_near(w.at)..word_end(name_near(w.at))], " is deprecated"); if w.b > 0 { format(s, ": ", strings[w.a as i64..w.a + w.b]); } }
+        else if kind == WARN_OLD { var at = name_near(w.at); while text[word_end(at)] == ':' && text[word_end(at) + 1] == ':' && is_word(text[word_end(at) + 2]) { at = word_end(at) + 2; } place = at; format(s, text[at..word_end(at)], " is deprecated"); if w.b > 0 { format(s, ": ", strings[w.a as i64..w.a + w.b]); } }
         else if kind == WARN_SAME || kind == WARN_WIDER {
             let t = w.b & 0xffffff; s.append(if w.b != t { "redundant `as! " } else { "redundant `as " }); type_text(t, s); s.append("`: "); if w.a >= 0 { s.append(text[w.a as i64..word_end(w.a)]); } else { s.append("the operand"); }
             s.append(if kind == WARN_SAME { " is already " } else { " converts implicitly to " }); type_text(t, s);
@@ -147,13 +154,13 @@ fn show_warnings(is_library: bool) {
             let bits = bits_of_type(w.a) - is_signed(w.a) as i64; format(s, "comparison is always ", w.b == 1, ": "); type_text(w.a, s); s.append(" values are "); if w.a == TY_U64 { s.append("0 or more"); } else if w.a == TY_I64 { s.append("-9223372036854775808 to 9223372036854775807"); } else { format(s, if is_signed(w.a) { -(1 << bits) } else { 0 }, " to ", (1 << bits) - 1); }
         } else if kind == WARN_LINK { s.append("redundant &: the field binds by reference without it (§4.1)"); }
         else { s.append("no qput sends "); type_text(w.a, s); s.append(", so this queue receives nothing"); }
-        say("warning", "1;33", w.at, s);
+        say("warning", "1;33", place, s);
     }
     if shown > 0 { messages_end(); }
 }
 fn compile_rest(declared: i64) {
-    let near = all.near; let queues = all.queues; let imported = host_imports.len; at_rest = true; let first = made.len;
-    for g in globals.len { if globals[g].generics < 0 && globals[g].kind >= G_STRUCT && globals[g].kind <= G_ALIAS && !source_library(globals[g].at) { loop { global_type(g, -1); if !settle_frames() { break; } } } } for f in declared { if is_checked(f) { var x = instance_for(f, 0, -1); while settle_frames() { x = instance_for(f, 0, -1); } request(x); } }
+    let near = all.near; let queues = all.queues; let imported = host_imports.len; at_rest = true; let first = made.len; dead = false;
+    for g in globals.len { if globals[g].generics < 0 && globals[g].kind >= G_STRUCT && globals[g].kind <= G_ALIAS && !source_library(globals[g].at) && !(globals[g].kind == G_ALIAS && nodes[globals[g].type_node].kind == N_TFN) { loop { global_type(g, -1); if !settle_frames() { break; } } } } for f in declared { if is_checked(f) { var x = instance_for(f, 0, -1); while settle_frames() { x = instance_for(f, 0, -1); } request(x); } }
     if all.next_job < queue.len { let me = divide(); make_all(); if errors > 0 { stop_here(); } unite(me); } for i in first..made.len { order.push(i as i32); } host_imports.resize(imported); all.near = near; all.queues = queues;
 }
 fn path_of(s: i64) -> const u8[:] { return strings[sources[s].path_start..sources[s].path_end]; }
@@ -177,8 +184,8 @@ fn number(s: const u8[:]) -> i64 { var n = 0; for c in s { n = n * 10 + (c - '0'
 fn main() {
     let begun = clock_ns(); var header_path: const u8[:] = ""; var runtime_path: const u8[:] = ""; var numbers: const u8[:] = ""; var manifest: const u8[:] = ""; let given = args(); var source: const u8[:] = ""; var target: const u8[:] = "out.wasm"; var final: const u8[:] = ""; var program: const u8[:] = ""; var stats = false; var is_library = false; var i = 1; jobs = 0;
     while i < given.len {
-        if given[i] == "-o" { i++; target = given[i]; } else if given[i] == "--final" { i++; final = given[i]; } else if given[i] == "--program" { i++; program = given[i]; } else if given[i] == "--stdlib" { i++; library.append(given[i]); } else if given[i] == "--dump" { i++; dumping = given[i]; } else if given[i] == "--stats" { stats = true; } else if given[i] == "--library" { is_library = true; } else if given[i] == "--check" { only_checks = true; } else if given[i] == "--names" { with_names = true; } else if given[i] == "--c" { to_c = true; } else if given[i] == "--host" { for_host = true; } else if given[i] == "--own-runtime" { own_runtime = true; } else if given[i] == "--emit-runtime" { i++; runtime_path = given[i]; } else if given[i] == "--header" { i++; header_path = given[i]; }
-        else if given[i] == "--grow" { growing = true; } else if given[i] == "--lets-move" { lets_move = true; } else if given[i] == "--json" { as_json = true; } else if given[i] == "--color" { in_color = true; } else if given[i] == "--quiet" { quiet = true; to_goosew = true; } else if given[i] == "--wasm-stats" { i++; numbers = given[i]; } else if given[i] == "--wasm-deps" { i++; manifest = given[i]; } else if given[i] == "--debug" { debugging = true; } else if given[i] == "--memory32" { small = true; } else if given[i] == "--jobs" { i++; jobs = number(given[i]); }
+        if given[i] == "-o" { i++; target = given[i]; } else if given[i] == "--final" { i++; final = given[i]; } else if given[i] == "--program" { i++; program = given[i]; } else if given[i] == "--stdlib" { i++; library.append(given[i]); } else if given[i] == "--dump" { i++; dumping = given[i]; } else if given[i] == "--stats" { stats = true; } else if given[i] == "--library" { is_library = true; } else if given[i] == "--check" { only_checks = true; } else if given[i] == "--inputs" { i++; inputs_path = given[i]; } else if given[i] == "--names" { with_names = true; } else if given[i] == "--c" { to_c = true; } else if given[i] == "--host" { for_host = true; } else if given[i] == "--own-runtime" { own_runtime = true; } else if given[i] == "--emit-runtime" { i++; runtime_path = given[i]; } else if given[i] == "--header" { i++; header_path = given[i]; }
+        else if given[i] == "--grow" { growing = true; } else if given[i] == "--stops" { with_stops = true; } else if given[i] == "--lets-move" { lets_move = true; } else if given[i] == "--json" { as_json = true; } else if given[i] == "--color" { in_color = true; } else if given[i] == "--quiet" { quiet = true; to_goosew = true; } else if given[i] == "--wasm-stats" { i++; numbers = given[i]; } else if given[i] == "--wasm-deps" { i++; manifest = given[i]; } else if given[i] == "--debug" { debugging = true; } else if given[i] == "--memory32" { small = true; } else if given[i] == "--jobs" { i++; jobs = number(given[i]); }
         else if given[i] == "--max-pages" {
             i++; limit_memory(number(given[i]));
         } else if given[i] == "--stack-reserve" {
@@ -192,6 +199,7 @@ fn main() {
     if stride_given { STACK_STRIDE = if to_c { max(STACK_STRIDE & -4096, 4096) } else { STACK_STRIDE + 65535 & -65536 }; }
     // One process watches another, which does the work with its helpers. If that
     // fails, this one does it alone.
+    if with_stops { jobs = 1; if max_pages == 0 { max_pages = 1024; } }
     if small { growing = false; limit_memory(if max_pages > 0 { min(max_pages, 65536) } else { 65536 }); }
     if jobs == 0 { jobs = processors(); }
     if jobs > 1 && reads_little(source) { jobs = 1; }
@@ -217,8 +225,8 @@ fn main() {
     intern(" block"); intern(" print"); intern(" globals"); instances.push(Instance { f: fns.len as i32 - 1, bound: -1, params: find_list([]), results: -1, next: -1, symbol: 0 }); made.push(Made { instance: 0 });
     prelude_space = fns[names[intern("rt::wrapped")].fns].space; var main_instance: i32 = -1; wrapped = instance_for(names[intern("rt::wrapped")].fns, 0, -1);
     if coroutines { for g in globals.len { if globals[g].coro >= 0 && globals[g].generics < 0 { loop { global_type(g, -1); if !settle_frames() { break; } } } } if errors > 0 { stop_here(); } }
-    if !((is_library || for_host) && names[W_MAIN].fns < 0) { let first = names[W_MAIN].fns; if first < 0 { error_at(sources[0].start, "the program has no `main`"); stop_here(); } main_instance = instance_for(first, 0, -1); request(main_instance); }
-    for f in fns.len { if (fns[f].flags & FN_EXPORT) != 0 { give_export(f); } }
+    if !((is_library || for_host || only_checks) && names[W_MAIN].fns < 0) { let first = names[W_MAIN].fns; if first < 0 { error_at(sources[0].start, "the program has no `main`"); stop_here(); } main_instance = instance_for(first, 0, -1); request(main_instance); }
+    for f in fns.len { if (fns[f].flags & FN_EXPORT) != 0 { give_export(f); } } if exported.len > 0 { check_own_symbols(); }
     let me = divide(); make_all(); if errors > 0 { stop_here(); } lock(); all.operations += own_operations; unlock(); unite(me); let compiled = clock_ns();
     lower_start(main_instance);
     // Globals can bring functions, and those more globals.
@@ -236,7 +244,7 @@ fn main() {
     }
     check_start(); let made_all = clock_ns(); arrange_all(); let in_program = order.len; compile_rest(written); if asks.len > 0 || errors > 0 { answer_asks(); if errors > 0 { stop_here(); } }
     let rest_made = clock_ns(); order_checks(); let ordered = clock_ns(); let again = divide(); check_all(); if errors > 0 { stop_here(); } unite(again); if far_names.len > 0 && errors == 0 { var given: i32[>..] = []; for e in exported { given.push(e.instance); } check_leaves(given[..]); if errors > 0 { stop_here(); } } order.resize(in_program); let checked = clock_ns();
-    show_warnings(is_library); if only_checks { return; } if max_pages > 0 { fit_stacks(); } if all.near && !stride_given && max_pages <= 262144 { STACK_STRIDE = min(STACK_STRIDE, NEAR_STRIDE); WIDE_STRIDE = min(WIDE_STRIDE, NEAR_STRIDE); }
+    show_warnings(is_library); write_inputs(); if only_checks { return; } if max_pages > 0 { fit_statics(); fit_stacks(); } if all.near && !stride_given && max_pages <= 262144 { STACK_STRIDE = min(STACK_STRIDE, NEAR_STRIDE); WIDE_STRIDE = min(WIDE_STRIDE, NEAR_STRIDE); }
     if to_c { link_c(); } else { link(); } let linked = clock_ns();
     if runtime_path.len > 0 { let made = out.len; only_runtime(); if !write_file(runtime_path, out[made..]) { write_stderr("cannot write the runtime\n"); exit(2); } out.resize(made); }
     if header_path.len > 0 && !write_file(header_path, header) { write_stderr("cannot write the header\n"); exit(2); } if !write_file(target, out) { write_stderr("cannot write the module\n"); exit(2); }

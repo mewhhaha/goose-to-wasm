@@ -81,4 +81,11 @@ fn moves(node: i64) { if node < 0 || nodes[node].kind != N_NAME { return; } for 
 // The errors are told.
 let TOLD: i32 = 10;
 var failure: i32 = 1;
-fn stop_here() { messages_end(); exit(failure); }
+// What was read or looked for, each with a sum of its bytes, for who waits for it to change.
+var inputs_path: const u8[:] = ""; var looked_at: u8[>..] = [];
+fn looked(path: const u8[:], there: bool, bytes: const u8[:]) {
+    if inputs_path.len == 0 { return; } var sum: u64 = 1; if there { for b in bytes { sum = (sum ^ b as u64) * 1099511628211; } } else { sum = 0; }
+    looked_at.append(path); looked_at.push(0); looked_at.format(sum); looked_at.push(0);
+}
+fn write_inputs() { if inputs_path.len == 0 { return; } for e in embedded { looked(strings[e.end..e.path_end], true, strings[e.start..e.end]); } write_file(inputs_path, looked_at); }
+fn stop_here() { messages_end(); write_inputs(); exit(failure); }

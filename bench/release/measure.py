@@ -6,6 +6,7 @@ Takes the folder that fetch.py filled and writes goosew.json. The workflow
 import json
 import os
 import platform
+import shlex
 import shutil
 import subprocess as sp
 import sys
@@ -15,10 +16,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE.parent / "results"
-sys.path[:0] = [str(RESULTS / "2026-12-17/direct-wasm64"), str(RESULTS / "2026-12-16/native-c")]
+sys.path[:0] = [str(RESULTS / "2026-12-17/direct-wasm64")]
 from baseline import FLAGS, ROOT, SOURCE, cpu, digest, prepare
-from driver import native
-from selfbuild import EXPECTED, run as clang_build
+
+# What every build of the frozen compiler makes of its own source.
+EXPECTED = "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
 
 ROUNDS = 12
 JOBS = [1, 2, 3, 4]
@@ -79,6 +81,12 @@ def timed(command, dest):
     after, total = cpu()
     return dict(wall=wall, other_cpus=(total - busy - (after - before)) / wall,
                 sha256=digest(dest), size=dest.stat().st_size)
+
+
+def with_clang(args):
+    """A command for timed() that makes C and compiles it."""
+    return ["sh", "-c", shlex.join(map(str, [compiler, *args, "-O2", "--target", "c"])) + ' -o "$2.c"'
+            ' && clang -O2 -w "$2.c" -o "$2" -lm -lpthread && rm "$2.c"', "sh"]
 
 
 def self_build(kind):
@@ -143,18 +151,17 @@ def builds_at_once():
     save()
 
 
-def clang_builds(work):
+def clang_builds():
+    """Builds of the frozen compiler with Clang. Each result must build the reference module."""
     for _ in range(6):
         quiet()
-        with tempfile.TemporaryDirectory(dir=work) as temp:
-            path = Path(temp)
-            clang_build(compiler, path, path / "trial.json", "-O2")
-            os.chdir(ROOT)
-            os.environ.pop("TMPDIR", None)
-            trial = json.loads((path / "trial.json").read_bytes())
-        assert trial["source"] == SOURCE and trial["tools"]["clang"] == data["clang"]
-        trial["accepted"] = trial["trials"][0]["other_cpus"] <= limit
-        data["clang_builds"].append(trial)
+        trial = dict(mode="runtime", **timed(with_clang(["selfhost/main.goose", "--stdlib", "stdlib"]), "build-clang"))
+        check = Path("check.wasm")
+        check.unlink(missing_ok=True)
+        sp.run(["./build-clang", *FLAGS[:-3], "wasm-direct", "--jobs", "1", "-o", check], check=True)
+        trial["wasm"] = digest(check)
+        assert trial["wasm"] == EXPECTED
+        data["clang_builds"].append(dict(accepted=trial["other_cpus"] <= limit, trials=[trial]))
         save()
         if sum(t["accepted"] for t in data["clang_builds"]) == 3:
             return
@@ -162,7 +169,7 @@ def clang_builds(work):
 
 
 def examples(work):
-    """Fresh builds of the small examples. Only the C runtime's object is cached for Clang."""
+    """Fresh builds of the small examples. Only upstream Goose keeps its C runtime's object."""
     paths = ["wasm", "aot", "clang", "upstream"]
     for path in paths:
         (work / path).mkdir()
@@ -177,23 +184,13 @@ def examples(work):
                 out = folder / "program"
                 os.environ["TMPDIR"] = str(folder)
                 quiet()
-                if path == "clang":
-                    cache = folder / "goosew-c-obj"
-                    elapsed, status, printed, errors = native(
-                        [compiler, source, "-O2", "--target", "c", "--run", "--cc", "clang", "-o", out], out)
-                    assert status == 0, errors[-2000:]
-                    seconds = elapsed / 1e6
-                    for unit in cache.glob("*.o"):
-                        names = sp.check_output(["nm", "-a", unit], text=True)
-                        if " a runtime.c" not in names:
-                            unit.unlink()
-                else:
-                    command = [upstream, "build", source, "--cc", "clang", "-O2"] if path == "upstream" else [
-                        compiler, source, "-O2", "--target", "aot-x64" if path == "aot" else "wasm-direct"]
-                    seconds = timed(command, out)["wall"]
-                    if path == "upstream":
-                        shutil.rmtree(work / "home/build/prog")
-                    printed = sp.check_output(["node", ROOT / "scripts/run_wasm.mjs", out] if path == "wasm" else [out])
+                command = ([upstream, "build", source, "--cc", "clang", "-O2"] if path == "upstream" else
+                           with_clang([source]) if path == "clang" else
+                           [compiler, source, "-O2", "--target", "aot-x64" if path == "aot" else "wasm-direct"])
+                seconds = timed(command, out)["wall"]
+                if path == "upstream":
+                    shutil.rmtree(work / "home/build/prog")
+                printed = sp.check_output(["node", ROOT / "scripts/run_wasm.mjs", out] if path == "wasm" else [out])
                 assert printed == expected, (name, path)
                 if i >= 0:
                     data["examples"][name][path].append(round(seconds * 1000, 3))
@@ -208,9 +205,9 @@ with tempfile.TemporaryDirectory() as temp:
     self_builds()
     earlier_releases()
     builds_at_once()
+    clang_builds()
     os.chdir(ROOT)
     save()
 (ROOT / "build").mkdir(exist_ok=True)
 with tempfile.TemporaryDirectory(dir=ROOT / "build") as temp:
     examples(Path(temp))
-    clang_builds(Path(temp))
