@@ -109,7 +109,7 @@ G_FN void h_print_f32(f32 v);
 G_FN void h_print_bool(u32 v);
 G_FN void h_newline(void);
 G_FN void g_ends_with(u32 code);
-G_FN void g_discard(u64 at, u32 byte, u64 size);
+G_FN void g_discard(u64 at, u32 byte, u64 size); G_FN void g_trim(u64 a, u32 b, u64 c);
 G_NO_RETURN G_FN void h_abort(u64 at, u32 size, u32 place);
 G_NO_RETURN G_FN void h_exit(u32 code);
 G_FN u32 h_format_f64(u64 at, f64 v);
@@ -138,7 +138,7 @@ G_SHARED GS_TLS int g_busy; G_SHARED int g_begun;
 /* What is there once. Another name than that of the slices, as tools cut the text there. */
 #define G_FIRST_UNIT G_IN_UNIT(0)
 #if G_FIRST_UNIT
-static const u8 g_image[G_BYTES];
+static const u8 g_image[G_IMAGE];
 static const char *const g_files[G_FILES];
 static const char *const g_reasons[39];
 static void g_places(void); G_FN void g_start(void); G_FN void g_work(u32 id, u64 at, u32 size);
@@ -152,7 +152,7 @@ static void g_open(void) {
 #if G_NEAR
     g_memory = (u8 *)from; g_frame = g_room - G_STRIDE;
 #endif
-    memcpy(g_memory, g_image, G_BYTES); g_places();
+    memcpy(g_memory, g_image, G_IMAGE); g_places();
 }
 static GS_TLS int g_worker;
 static u64 g_place(u64 what) { u64 place = what >> 8 & 0xffffffffff; return place ? place : g_site; }
@@ -211,6 +211,7 @@ void g_discard(u64 at, u32 byte, u64 size) {
 #endif
     memset((void *)at, 0, end - at);
 }
+static inline void g_rest(u64 array, u64 step) { u64 at = G_AT(u64, array), end = at + G_AT(u64, array + 8) * step; if (at) g_discard(end, 0, at + G_STRIDE - end); }
 static int g_result; G_FN void g_ends_with(u32 code) { g_result = (int)code; }
 G_NO_RETURN void h_exit(u32 code) { gs_exit((i32)code); }
 u32 h_format_f64(u64 at, f64 v) { return (u32)gs_fmt_f64((u8 *)at, v); }

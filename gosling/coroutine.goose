@@ -47,7 +47,7 @@ fn lay_out_frame(t: i32, g: i64, arguments: i32) {
 // The size of a frame is known once the text of its coroutine was read.
 fn needs_frame(t: i32) -> i32 {
     if t < 0 || types[t].coro < 0 { return t; } let c .= coros[types[t].coro]; if c.ready { return t; }
-    for p in preparing { if p == types[t].coro as i64 { c.guessed = true; c.ready = true; types[t].size = c.room_at + GUESS; return t; } }
+    for p in preparing { if p == types[t].coro { c.guessed = true; c.ready = true; types[t].size = c.room_at + GUESS; return t; } }
     if needed < 0 { needed = c.instance; } dead = true; return t;
 }
 fn waits_for_frame() -> bool { return coroutines && needed >= 0 && needed != AGAIN && (fns[instances[needed].f].flags & FN_RESUME) != 0; }
@@ -113,7 +113,7 @@ recursive fn number_yields(node: i64, wrong_place: const u8[:]) {
     else if k == N_FOR { number_yields(n.a, "in what a loop goes through"); if n.op == 0 { number_yields(n.c, "in what a loop goes through"); } number_yields(n.b, here); let t = nodes[n.a].kind; if numbered > low && (t == N_CALL || t == N_ARRAY || t == N_RECORD || t >= N_IF && t <= N_MATCH) { node_error(n.a, "a loop with a `yield` needs a variable for what it goes through"); } }
     else if k == N_MATCH { number_yields(n.a, here); var a: i64 = n.b; while a >= 0 { if nodes[a].kind == N_ARM { let from = numbered; number_yields(nodes[a].b, here); set_span(a, from); } else { let from = numbered; number_arms(nodes[a].b); number_arms(nodes[a].c); if numbered > from { node_error(a, "a `yield` can't stand in an arm that depends on `const`"); } } a = nodes[a].next; } }
     else if k == N_RETURN { number_all(n.b, here); }
-    else if k == N_VAR { var v: i64 = n.a; while v >= 0 { number_yields(v, if v == n.a as i64 { here } else { "behind another value" }); v = nodes[v].next; } }
+    else if k == N_VAR { var v: i64 = n.a; while v >= 0 { number_yields(v, if v == n.a { here } else { "behind another value" }); v = nodes[v].next; } }
     else if k == N_ASSIGN {
         var place = here; if nodes[n.a].kind != N_NAME { number_yields(n.a, "on the left of an assignment"); place = "in the value of a place that is no variable"; }
         else if n.op != T_ASSIGN && n.op != T_BIND { var p: i64 = fns[fns.len.min(instances[maker].f as i64) - 1].params; while p >= 0 { if nodes[p].name == nodes[n.a].name { place = "in what is added to a parameter"; } p = nodes[p].next; } }

@@ -38,15 +38,16 @@ var numbers: i32[>..] = [];            // the other way round
 var shared_texts: u8[>..] = [];        // for C: what no thread can change
 var laid: u8[>..] = [];                // the memory from STATIC_START
 var placed: i64[>..] = [];
-var static_stacks: i64 = 0; var static_numbers: i64 = 0;
+var large_bytes: i64 = 0; var static_stacks: i64 = 0; var static_numbers: i64 = 0;
 fn arrange(x: i32) { let at = instances[x].symbol; if numbers[at] < 0 { numbers[at] = order.len as i32; order.push(at); } }
 fn give_place(v: i64) {
     let n = place_number(v); let s = statics[n]; if s.address >= 0 { return; } placed.push(n);
     if s.kind == P_ARRAY { statics[n].address = static_stacks; static_stacks += s.key; return; } if s.kind == P_NUMBER { static_numbers++; statics[n].address = static_numbers; return; }
+    if s.kind == P_LARGE { statics[n].address = large_bytes; large_bytes += s.size + 15 & -16; return; }
     if to_c && s.kind == P_TEXT && s.inner < 0 && !all.near { statics[n].kind = P_SHARED; statics[n].address = shared_texts.len; shared_texts.append(image[s.start..s.start + s.size]); return; }
     if s.kind != P_TEXT { laid.resize(laid.len + 7 & ~7, 0); } statics[n].address = laid.len + STATIC_START; laid.append(image[s.start..s.start + s.size]);
 }
-fn address_of_place(v: i64) -> i64 { let s = statics[place_number(v)]; return (if s.kind == P_ARRAY { STACKS_START + distance_of(s.address) } else { s.address }) + place_offset(v); }
+fn address_of_place(v: i64) -> i64 { let s = statics[place_number(v)]; return (if s.kind == P_ARRAY { STACKS_START + distance_of(s.address) } else if s.kind == P_LARGE { FRAMES_START - large_bytes + s.address } else { s.address }) + place_offset(v); }
 fn find_order() {
     order.clear(); numbers.clear(); numbers.resize(made.len, -1); numbers[0] = 0; order.push(0); for e in exported { arrange(e.instance); } if worker_entry >= 0 { arrange(worker_entry); }
     var at = 0; while at < order.len { let m = made[order[at]]; at++; for k in m.first_hole..m.last_hole { let h = holes[k]; if h.far < 0 && h.target >= 0 { arrange(h.target); } } }
@@ -91,8 +92,8 @@ var shares: i64[3] = [0; 3];
 // Shares the memory between all growable arrays there can be.
 // Large arrays of a fixed size move what comes behind them.
 fn fit_statics() {
-    var size = STATIC_START; for s in statics { size += s.size + 15; } if max_pages < 1024 || size <= FRAMES_START { return; }
-    let more = (size + 0xffff & -0x10000) - FRAMES_START; if STACKS_START + more < max_pages << 16 { FRAMES_START += more; STACKS_START += more; }
+    var size = STATIC_START; for s in statics { size += s.size + 15; } if max_pages > 0 && max_pages < 1024 || size <= FRAMES_START { return; }
+    let more = (size + 0xffff & -0x10000) - FRAMES_START; if max_pages == 0 || STACKS_START + more < max_pages << 16 { FRAMES_START += more; STACKS_START += more; }
 }
 fn fit_stacks() {
     var most = deepest(); var globals_have = strides_in(static_stacks) + all.queues as i64;
@@ -106,7 +107,8 @@ fn fit_stacks() {
     shares = [globals_have, most, more];
     // With enough for texts, all other arrays get twice as much.
     if uneven() { wide_too = true; let all_most = deepest(); let less = room / max(strides_in(static_stacks) + all.queues as i64 + all_most + more, 1); if less >= 0x4000000 { fair = less; WIDE_STRIDE = min(STACK_STRIDE, fair & -65536); } }
-    STACK_STRIDE = min(STACK_STRIDE, fair & -65536);
+    // Where there are 256 GiB, a few arrays may be as large as they like.
+    if max_pages >= 0x400000 && !stride_given { STACK_STRIDE = max(STACK_STRIDE, 0x400000000); } STACK_STRIDE = min(STACK_STRIDE, fair & -65536);
 }
 
 let GROW_PAGES: i64 = 65537;
@@ -145,7 +147,7 @@ fn link() {
     let most = (STACKS_START >> 16) + (distance_of(static_stacks) >> 16) + (STACKS_ROOM >> 16); let pages = if max_pages > 0 { min(most, max_pages) } else { most };
     // In a small memory all but growable arrays is close together: wtime gives its own helpers one page.
     if max_pages > 0 && max_pages < 1024 { FRAMES_START = laid.len + STATIC_START + 15 & -16; }
-    if laid.len + STATIC_START > FRAMES_START || STACKS_START + distance_of(static_stacks) > pages << 16 { error_at(sources[0].start, "the program doesn't fit into this memory"); stop_here(); }
+    if laid.len + STATIC_START + large_bytes > FRAMES_START || STACKS_START + distance_of(static_stacks) > pages << 16 { error_at(sources[0].start, "the program doesn't fit into this memory"); stop_here(); }
     let first_pages = if growing && !threads { min((STACKS_START + distance_of(static_stacks) >> 16) + GROW_PAGES, pages) } else { pages };
     body.push(1); body.push(if small { 1 } else { 5 }); unsigned(body, first_pages); unsigned(body, pages); section(5);
     body.push(3); body.push(W64); body.push(1); put_i64(FRAMES_START); put_op(0x0b); body.push(W64); body.push(1); put_i64(STACKS_START + distance_of(static_stacks)); put_op(0x0b); body.push(W32); body.push(1); put_i32(0); put_op(0x0b); section(6);

@@ -290,6 +290,11 @@ fn main() {
     var xs: i64[..8] = [1]; append(xs, more(xs)); print(xs);
 }
 """
+FAR_TEXT = """\
+fn g<T>(x: T, n: i64) -> T { walk(n); print("g normal exit ", n); print("g normal exit ", n + 1); return x; }
+recursive fn walk(n: i64) { if n == 5 { return "five" from g; } if n > 5 { walk(n - 1); } }
+fn main() { print(g("x", 5)); print(g("y", 9)); print(g("z", 1)); }
+"""
 COPIED_OUTPUT = """\
 1 -1
 2 0
@@ -1032,7 +1037,7 @@ fn main() { var all: (linear i64)[>..] = []; all.push(start()); all.push(start()
     def test_wrong_programs_are_refused(self):
         wrong = {
             "more elements than the array has room for": "fn main() { var a: u8[..2] = [1, 2, 3]; print(a.len); }",
-            "a different number of results": "fn two() -> i64, i64 { return 1, 2; }\nfn main() { var a = 0; var b = 0; var c = 0; a, b, c = two(); }",
+            "the same number of call results": "fn two() -> i64, i64 { return 1, 2; }\nfn main() { var a = 0; var b = 0; var c = 0; a, b, c = two(); }",
             "the end of this function gives no result": "var g = 3;\nfn f(n: i64) -> i64 { if n > 0 { return 1; } }\nfn main() { g -= 5; print(f(g)); }",
             "a default can't use a parameter": "let a = 5;\nfn f(a: i64, b: i64 = a) -> i64 { a + b }\nfn main() { print(f(1)); }",
             "earlier patterns take this already": "fn f(x: i64) { print(match x { 0..5 => 1, 2..4 => 2, _ => 0 }); }\nfn main() { for i in 9 { f(i); } }",
@@ -1282,6 +1287,88 @@ fn main() { var all: (linear i64)[>..] = []; all.push(start()); all.push(start()
             with self.subTest(memory=memory):
                 self.assertEqual(self.maker(source, "--compiler", "gosling-only", *memory), "gosling")
                 self.assertEqual(self.run_module().stdout, "false division by zero (line 1)\n")
+
+    def refused(self, source, *flags):
+        result = self.goosew(source, "--color", "never", *flags)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        return result.stderr.splitlines()[0].split("error: ", 1)[-1]
+
+    def test_what_c_cannot_give_or_take(self):
+        main = "fn main() { }\n"
+        for source, why in (
+                ('export "f" fn f<T>(x: T) { }\n', "cannot be generic"),
+                ('export "f" fn f(x: i64) { return x; }\n', "a returned value needs an explicit result type"),
+                ('export "f" fn f(x: i64 = 1) { }\n', "parameter x: cannot have a default"),
+                ('export "f" fn f(xs: i64[>..]) { }\n', "parameter xs: only fixed-size values cross by value"),
+                ('export "f" fn f(xs: i64[>..]&) { }\n', "parameter xs: builders and reusable pools cannot cross an export"),
+                ('export "f" fn f() -> i64, i64 { return 1, 2; }\n', "returns at most one value"),
+                ('export "f" fn f(xs: i64[:]) -> i64[:] { return xs; }\n', "only a read-only byte slice may be returned to C")):
+            with self.subTest(source=source):
+                self.assertEqual(self.refused(source + main, "--target", "native", "-o", "program.c"), "export fn f: " + why)
+        for source in ('export "f" fn f(a: i32, xs: f64[:], s: const u8[:]) -> const u8[:] { return s; }\n', 'struct P { x: i64, y: f32 }\nexport "f" fn f(p: P&) -> P { return p; }\n'):
+            self.native(source + main)
+
+    def test_declarations_that_are_refused(self):
+        for source, why in (
+                ("let n: i64;\nfn main() { print(n); }\n", "let and const globals require an initializer"),
+                ("fn main() { let xs = [1, 2]; print(xs[^1]); }\n", "^ bounds are only valid in slices"),
+                ("fn main() { _ = 3; }\n", None), ("fn f(_: i64, _: i64) { }\nfn main() { f(1, 2); }\n", None),
+                ('extern "c" { thread_fn f(); }\nfn main() { }\n', None), ("fn main() { defer fn f() { } }\n", None)):
+            with self.subTest(source=source):
+                told = self.refused(source, "--check")
+                if why: self.assertEqual(told, why)
+
+    def test_text_returned_from_a_generic_function_further_out(self):
+        self.assertEqual(self.maker(FAR_TEXT), "gosling")
+        self.assertEqual(self.run_module().stdout, "five\nfive\ng normal exit 1\ng normal exit 2\nz\n")
+
+    def test_errors_do_not_stop_goosew_itself(self):
+        for source, why in (
+                ("fn pair() -> i64, i64 { return 1, 2; }\nfn main() { let a, b, c = pair(); print(a, b, c); }\n", "the names need the same number of call results"),
+                ("struct N { next: N&<u32 in p>? }\nfn f(p: N[>..]&) { p.push(N { }); }\nfn main() { var p: N[>..] = []; f(&p); }\n", "a pool is a global variable, and there is none called: `p`"),
+                ("struct P<T> { a: T }\nfn main() { let p = P<i64>.None; print(p); }\n", "`P<i64>` is not an enum, so it has no variant None"),
+                ("var N = 4;\nfn f<N>(x: N) { N = 5; }\nfn main() { f(1); }\n", "`N` names a type, not a variable"),
+                ("fn f<N>(x: N) -> i64 { match 4 { N => 1, _ => 2 } }\nfn main() { print(f(1)); }\n", "this is a type, not a value"),
+                ("fn main<T>(a: T) { }\n", "main must be nongeneric and take no parameters"), ("fn main(a: i64) { }\n", "main must be nongeneric and take no parameters"),
+                ("let a: i64[b.len] = [1];\nlet b: i64[a.len] = [1];\nfn main() { print(a, b); }\n", "this global needs its own value: `b`"),
+                ("let a = b;\nlet b = a;\nfn main() { print(a); }\n", "this global needs its own value: `b`"),
+                ("struct N { n: N&<u32 in all>? }\nvar all: N[>..] = [];\nfn main() { let i = 0 as u32 in all; print(all & 3); }\n", "operator does not accept these operand types: `N[>..]` and `i64`"),
+                ("fn f(x: i64) { f }\nfn main() { f(1); }\n", "a function cannot be returned"),
+                ("fn main() { var xs: i64[>..] = []; xs.append(); }\n", "`append` needs more arguments"),
+                ("extern fn g(v: fn) -> i64 = \"g\";\nfn main() { print(g(1)); }\n", "a function of another language gets no functions"),
+                ("fn main() { var t = 0; t += [1]; print(t); }\n", "value cannot implicitly convert to the required type: got `i64[1]`, expected `i64`"),
+                ("fn f() -> i64 { 1 }\nfn main() { let x = 3; print(x < f); }\n", "a function cannot be used as a value"),
+                ("thread_fn worker(n: fn) { print(n()); }\nfn main() { thread_spawn(worker, main); }\n", "another thread cannot get a function"),
+                ("fn main() { let t = \"abc\"; match t { 0 => {}, _ => {} } }\n", "match requires an integer, bool or enum"),
+                ("fn f() -> i64 { 1 }\nfn main() { match &f { 1 => {}, _ => {} } }\n", "match requires an integer, bool or enum"),
+                ("fn main() { assert(1); }\n", "condition requires bool or an optional reference"),
+                ("fn main() { print(1.5 >> 2); }\n", "operator does not accept these operand types: `f64` and `i64`"),
+                ("fn main() { 1 = 2; }\n", "only a variable, a field or an element can be assigned"),
+                ("enum E { A, B }\nfn main() { let e = E.A; print(e == 1); }\n", "operator does not accept these operand types: `E` and `i64`"),
+                ("var xs: i64[-1];\nfn main() { print(xs.len); }\n", "a size can't be negative"),
+                ("export fn f() -> i64 { 1 }\nexport \"f\" fn g() -> i64 { 2 }\nfn main() { }\n", "two exports are called f"),
+                ("fn main() { let a, b; }\n", "several names need values"), ("fn main() { assert(; }\nfn f() -> i64 { 1 }\n", "expected an expression"),
+                ("fn main() { let x: i64 = []; print(x); }\n", "value cannot implicitly convert to the required type: got `[]`, expected `i64`")):
+            with self.subTest(source=source):
+                self.assertEqual(self.refused(source, "--check"), why)
+
+    def test_results_of_a_call_are_returned(self):
+        source = "fn both(a: i64) -> i64, i64 { return a, a + 1; }\nfn pair() { return both(1); }\nfn main() { let x, y = pair(); print(x, \" \", y); }\n"
+        self.assertEqual(self.native(source, "--run"), "1 2\n")
+
+    def test_constants_that_name_others_twice(self):
+        # Each doubles the work of the one before when nothing is remembered.
+        source = "let C0 = 1;\n" + "".join(f"let C{i} = C{i - 1} + C{i - 1} - C{i - 1};\n" for i in range(1, 60)) + "fn main() { let xs: i64[C59] = [7]; print(xs[0], \" \", C59); }\n"
+        self.assertEqual(self.native(source, "--run"), "7 1\n")
+
+    def test_large_arrays_in_c(self):
+        source = ("var table: i64[4000000] = [0; 4000000];\nvar more: u8[20000000] = [3; 20000000];\n"
+                  "fn main() { var sum: i64 = 0; for i in 0..4000000 { table[i] = i; } for v in table { sum += v; } print(sum, \" \", table[3999999], \" \", more[19999999]); }\n")
+        self.assertEqual(self.native(source, "--run"), "7999998000000 3999999 3\n")
+
+    def test_a_text_that_names_its_own_length(self):
+        source = "fn main() { var log: u8[>..] = str(\"ab\"); log.format(\":\", log.len); log.format(\"/\", log.len, \"/\", log); print(log); }\n"
+        self.assertEqual(self.native(source, "--run"), "ab:3/5/ab:3/5/\n")
 
 
 if __name__ == "__main__":

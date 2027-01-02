@@ -122,7 +122,7 @@ fn c_function(x: i32) {
             }
             else if c == O_CHECK { c_check(o); }
             else if c == O_COPY { code.append("g_copy("); c_operand(o.a); code.push(','); c_operand(o.b); code.push(','); c_operand(o.c); code.append(");"); }
-            else if c == O_FILL { code.append(if o.imm == 1 { "g_discard(" } else { "g_fill(" }); c_operand(o.a); code.push(','); c_operand(o.b); code.push(','); c_operand(o.c); code.append(");"); }
+            else if c == O_FILL { code.append(if o.imm == 1 { "g_discard(" } else if o.imm == 2 { "g_trim(" } else { "g_fill(" }); c_operand(o.a); code.push(','); c_operand(o.b); code.push(','); c_operand(o.c); code.append(");"); }
             else if c == O_STOP { c_stop(o); }
             else if c == O_UNREACHABLE { code.append("__builtin_trap();"); }
             else if c < O_PARAM && !has_effect(c) || c == O_TRUNCATE { if c == O_GET && !uses[i].stays { } else if is_pointer(at) && uses[at].last > at {
@@ -172,7 +172,7 @@ fn c_string(s: const u8[:]) {
     }
     out.push('"');
 }
-fn c_address_of(v: i64) { let s = statics[place_number(v)]; let o = place_offset(v); if s.kind == P_NUMBER { format(out, s.address, "ull"); return; } if s.kind == P_SHARED { format(out, "(G_T+", s.address + o, "ull)"); return; } if s.kind == P_ARRAY { format(out, "(g_room+", s.address, "*G_STRIDE+", o, "ull)"); } else { format(out, "(G_M+", s.address - STATIC_START + o, "ull)"); } }
+fn c_address_of(v: i64) { let s = statics[place_number(v)]; let o = place_offset(v); if s.kind == P_NUMBER { format(out, s.address, "ull"); return; } if s.kind == P_SHARED { format(out, "(G_T+", s.address + o, "ull)"); return; } if s.kind == P_ARRAY { format(out, "(g_room+", s.address, "*G_STRIDE+", o, "ull)"); } else if s.kind == P_LARGE { format(out, "(G_M+", (laid.len + 79 & -64) + s.address + o, "ull)"); } else { format(out, "(G_M+", s.address - STATIC_START + o, "ull)"); } }
 // ---- functions of another language ----------------------------------------------------------------
 
 var c_structs: i32[>..] = [];
@@ -262,7 +262,7 @@ fn link_c() {
     if own_runtime { out.append(RT_HEAD); out.append("\n#ifndef G_RUNTIME_UNIT\n"); out.append(RT_TYPES); out.append(RT_MORE); } else { c_runtime(); }
     // Headers of C that declare what the program calls can be put here.
     out.append("\n/* GOOSE_C_HEADERS */\n");
-    format(out, "#define G_LIBRARIES ", uses_library() as i64, "\n#define G_HOST ", for_host as i64, "\n#define G_THREADS ", if all.queues { static_numbers + 1 } else { 0 }, "\n#define G_NEAR ", all.near as i64, "\n#ifdef GS_ROOM\n#define G_STRIDE ((u64)(GS_ROOM)+4095&~4095ull)\n#else\n#define G_STRIDE ", STACK_STRIDE, "ull\n#endif\n#define G_GLOBAL_STACKS ", static_stacks, "\n#define G_STACKS ", static_stacks + most + 1 + (if circular { if all.queues { 1024 } else { 4096 } } else { 0 }), "\n#define G_FILES ", sources.len + 1, "\n#define G_TEXTS ", shared_texts.len + 1, "\n#define G_BYTES ", laid.len + 1, "\n");
+    format(out, "#define G_LIBRARIES ", uses_library() as i64, "\n#define G_HOST ", for_host as i64, "\n#define G_THREADS ", if all.queues { static_numbers + 1 } else { 0 }, "\n#define G_NEAR ", all.near as i64, "\n#ifdef GS_ROOM\n#define G_STRIDE ((u64)(GS_ROOM)+4095&~4095ull)\n#else\n#define G_STRIDE ", STACK_STRIDE, "ull\n#endif\n#define G_GLOBAL_STACKS ", static_stacks, "\n#define G_STACKS ", static_stacks + most + 1 + (if circular { if all.queues { 1024 } else { 4096 } } else { 0 }), "\n#define G_FILES ", sources.len + 1, "\n#define G_TEXTS ", shared_texts.len + 1, "\n#define G_IMAGE ", laid.len + 1, "\n#define G_BYTES ", if large_bytes > 0 { (laid.len + 79 & -64) + large_bytes } else { laid.len + 1 }, if large_bytes > 0 { "ull\n" } else { "\n" });
     out.append(PROGRAM);
     several.clear(); for x in order { c_several(signatures[made[x].type_index]); } for h in host_imports { let k = signature_of_instance(h.instance); c_several(signatures[k]); }
     for x in order {
@@ -343,5 +343,7 @@ fn c_given(to: u8[>..]&, given: i32, i: i64) {
 fn c_places() {
     out.append("static void g_places(void){\n");
     for n in placed { let s = statics[n]; var i = s.inner; while i >= 0 { let v = image_read(inners[i].at); if is_place(v) { format(out, "S55(G_M+", s.address - STATIC_START + inners[i].at - s.start, "ull,"); c_address_of(v); out.append(");\n"); } i = inners[i].next; } }
-    out.append("}\n");
+    out.append("}\n"); if !all.trims { return; }
+    // What growable arrays had once: behind those of the running functions, and behind the end of each global one.
+    out.append("void g_trim(u64 a, u32 b, u64 c){(void)a;(void)b;(void)c;g_discard(g_top,0,g_end-g_top);\n"); for n in placed { let s = statics[n]; if s.step > 0 { format(out, "g_rest(G_M+", s.address - STATIC_START, "ull,", s.step, ");\n"); } } out.append("}\n");
 }

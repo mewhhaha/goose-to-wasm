@@ -285,7 +285,7 @@ recursive fn check_exits(first_env: i64, end_env: i64, first_making: i64, end_ma
         if loose { let views = with_slices(far_rooms[r].results, false); if views != far_rooms[r].results { let other = far_room(fns[frames[at].f].name, views); if viewed { far_rooms[other].viewed = true; } ours = binary(I_OR, ours, binary(L_EQ, which, const64(far_rooms[other].number))); } }
         jump_if(next, ours, false); set_leaving(const64(0), frame_op);
         let e = far_rooms[r]; let count: i64 = if e.results >= 0 { type_lists[e.results] } else { 0 }; let from = open_vals.len; var offset = 0;
-        for i in 0..count { let t = type_lists[e.results + 1 + i]; var v = settle(memory(t, const64(e.address), offset, ALIAS_ANY)); if loose { let to = type_lists[frames[at].results + 1 + i]; if is_plain(t) && is_plain(to) { v = value_of(to, convert_number(leaf(v, 0), t, to)); } } open_vals.push(v); offset += types[t].size + 15 & -16; }
+        for i in 0..count { let t = type_lists[e.results + 1 + i]; var v = settle(memory(t, const64(e.address), offset, ALIAS_ANY)); if loose { let to = type_lists[frames[at].results + 1 + i]; if is_plain(t) && is_plain(to) { v = value_of(to, convert_number(leaf(v, 0), t, to)); } else if types[to].flat && !alike(t, to) { v = convert(v, to, node); } } open_vals.push(v); offset += types[t].size + 15 & -16; }
         if count > 1 { deliver(at, Val { kind: V_MANY, a: from as i32, offset: count }, node, false); }
         else if count == 1 && frames[at].target.kind != V_NONE { fill(frames[at].target, open_vals[from], node, true); deliver(at, Val {}, node, false); }
         else { deliver(at, if count == 1 { open_vals[from] } else { Val {} }, node, false); }

@@ -212,7 +212,7 @@ var frame: i32 = 0;            // of the text being compiled
 var here: i32 = -1;            // the namespace of that text
 
 fn find_var(name: i32) -> i64 {
-    return if name >= locals.len { -1 } else { seen_var(locals[name]) };
+    return if name < 0 || name >= locals.len { -1 } else { seen_var(locals[name]) };
 }
 // That variable, or the one it hides, if the text here can name it.
 fn seen_var(first: i32) -> i64 {
@@ -228,7 +228,7 @@ struct Written { at: i32, scope: i32, loops: i32, hidden: i32 }
 struct Hidden { from: i32, to: i32, parent: i32 }
 var hidings: Hidden[>..] = []; var hidden: i32 = -1;
 fn hide_loops(v: Val) {
-    if v.alias == 0 { return; } let w = written_blocks[v.alias - 1]; if loops.len == w.loops as i64 { hidden = w.hidden; return; }
+    if v.alias == 0 { return; } let w = written_blocks[v.alias - 1]; if loops.len == w.loops { hidden = w.hidden; return; }
     hidings.push(Hidden { w.loops, loops.len as i32, w.hidden }); hidden = (hidings.len - 1) as i32;
 }
 var scopes: Scope[>..] = [];
@@ -247,14 +247,16 @@ fn leave_scope(mark: i64) {
     while vars.len > mark { let v = vars.pop(); locals[v.name] = v.previous; }
     while watched.len > 0 && watched[watched.len - 1].owner >= mark { slots[watched.pop().slot].bit = 0; }
 }
-fn find_type_named(name: i32) -> i64 { let g = find_global(name); return if g >= 0 && names[globals[g].name].type_too >= 0 { names[globals[g].name].type_too as i64 } else { g }; }
+fn find_type_named(name: i32) -> i64 { let g = find_global(name); return if g >= 0 && names[globals[g].name].type_too >= 0 { names[globals[g].name].type_too } else { g }; }
 // The declaration that a written name means: in its own namespace first.
 fn find_global(name: i32) -> i64 {
+    if name < 0 { return -1; }
     if names[name].plain >= 0 { return names[names[name].plain].global; }
     if here >= 0 { let inner = qualify(here, name); if names[inner].global >= 0 { return names[inner].global; } }
     return names[name].global;
 }
 fn find_functions(name: i32) -> i32 {
+    if name < 0 { return -1; }
     if names[name].plain >= 0 { return names[names[name].plain].fns; }
     if here >= 0 { let inner = qualify(here, name); if names[inner].fns >= 0 { return names[inner].fns; } }
     return names[name].fns;
@@ -271,29 +273,41 @@ fn node_error(node: i64, message: const u8[:], name: i64) {
 
 // The value of a size in a type, and of what it is made of.
 struct Worth { value: i64, type_id: i32 = TY_I64, flex: bool = true }
-var size_depth: i64 = 0;
 fn cut_to(v: i64, t: i32) -> i64 {
     if t == TY_I64 || t == TY_U64 || !is_integer(t) { return v; } let bits = bits_of_type(t);
     return if is_signed(t) { v << 64 - bits >> 64 - bits } else { v & (1 << bits) - 1 };
 }
-recursive fn size_value(node: i64) -> i64 { return worth(node).value; }
+recursive fn size_value(node: i64) -> i64 { let size = worth(node).value; if size < 0 { node_error(node, "a size can't be negative"); return 0; } return size; }
+var open_sizes: i64[>..] = [];      // globals whose values are being worked out
+fn open_value(g: i64) {
+    if contains(open_sizes, g) { error_at(name_place(globals[g].at, globals[g].name), str("this global needs its own value: `", name_text(globals[g].name), "`")); stop_here(); } open_sizes.push(g);
+}
 // The length of an array (or what it has room for) that its type or what it starts with tells.
 recursive fn fixed_length(node: i64, whole: bool) -> i64 {
     let n = nodes[node]; if n.kind == N_ARRAY && !whole { return if n.c >= 0 { size_value(n.c) } else { var count = 0; var e: i64 = n.b; while e >= 0 { count++; e = nodes[e].next; } count }; }
-    if n.kind == N_STRING && !whole { return n.b as i64; } if n.kind != N_NAME { return -1; }
-    let v = find_var(n.name); if v >= 0 { let t = vars[v].val.type_id; if t < 0 { return -1; } let c = if types[t].class == C_REF { types[types[t].a] } else { types[t] }; return if c.class == C_FIXED || whole && c.class == C_LIMITED { c.count as i64 } else { -1 }; }
+    if n.kind == N_STRING && !whole { return n.b; } if n.kind != N_NAME { return -1; }
+    let v = find_var(n.name); if v >= 0 { let t = vars[v].val.type_id; if t < 0 { return -1; } let c = if types[t].class == C_REF { types[types[t].a] } else { types[t] }; return if c.class == C_FIXED || whole && c.class == C_LIMITED { c.count } else { -1 }; }
     let g = find_global(n.name); if g < 0 { return -1; } let t: i64 = globals[g].type_node;
-    if t >= 0 { return if nodes[t].kind == N_TARRAY && nodes[t].b >= 0 && (nodes[t].op == A_FIXED || whole && nodes[t].op == A_LIMITED) { size_value(nodes[t].b) } else { -1 }; }
-    return if globals[g].value >= 0 { fixed_length(globals[g].value, whole) } else { -1 };
+    if t >= 0 {
+        if nodes[t].kind != N_TARRAY || nodes[t].b < 0 || nodes[t].op != A_FIXED && (!whole || nodes[t].op != A_LIMITED) { return -1; }
+        let own = -1 - g; if contains(open_sizes, own) { open_sizes.push(g); open_value(g); } open_sizes.push(own); let size = size_value(nodes[t].b); open_sizes.pop(); return size;
+    }
+    if globals[g].value < 0 || contains(open_sizes, g) { return -1; } open_sizes.push(g); let count = fixed_length(globals[g].value, whole); open_sizes.pop(); return count;
 }
 recursive fn worth(node: i64) -> Worth {
-    size_depth++; defer size_depth--; if size_depth > 100 { node_error(node, "this size needs itself"); return Worth { 0 }; }
     let n = nodes[node];
     if n.kind == N_INT { return Worth { n.value, if (n.flags & F_WIDE) != 0 { TY_U64 } else { TY_I64 } }; }
     if n.kind == N_NAME {
         let v = find_var(n.name); if v >= 0 && vars[v].val.kind == V_VALUE && is_plain(vars[v].val.type_id) { return Worth { constant_of(vars[v].val.a, node), vars[v].val.type_id, vars[v].val.flex }; }
         if v >= 0 { node_error(node, "a size needs a constant, which this local name is not:", n.name); return Worth { 1 }; }
-        let g = find_global(n.name); if g >= 0 && globals[g].value >= 0 { if globals[g].kind != G_CONST || globals[g].moves { node_error(node, "a size needs a constant, which this can't be as it changes:", n.name); } let w = worth(globals[g].value); if globals[g].type_node >= 0 { let t = type_of(globals[g].type_node); return Worth { cut_to(w.value, t), t, false }; } return w; }
+        let g = find_global(n.name); if g >= 0 && globals[g].value >= 0 { if globals[g].kind != G_CONST || globals[g].moves { node_error(node, "a size needs a constant, which this can't be as it changes:", n.name); }
+            if globals[g].size_type < 0 {
+                if contains(open_sizes, g) { node_error(node, "this size needs itself"); return Worth { 0 }; } open_sizes.push(g);
+                var w = worth(globals[g].value); if globals[g].type_node >= 0 { let t = type_of(globals[g].type_node); w = Worth { cut_to(w.value, t), t, false }; } open_sizes.pop();
+                globals[g].size = w.value; globals[g].size_flex = w.flex; fence(); globals[g].size_type = w.type_id;
+            }
+            fence(); return Worth { globals[g].size, globals[g].size_type, globals[g].size_flex };
+        }
     }
     if n.kind == N_MEMBER && (n.name == W_LEN || n.name == W_CAP) { let count = fixed_length(n.a, n.name == W_CAP); if count >= 0 { return Worth { count }; } }
     if n.kind == N_UNARY && (n.op == T_SUB || n.op == T_INV) { let a = worth(n.a); if n.op == T_SUB && a.type_id == TY_U64 && a.flex && -a.value == a.value { return Worth { a.value }; } return Worth { cut_to(if n.op == T_SUB { -a.value } else { ~a.value }, a.type_id), a.type_id, a.flex }; }
@@ -352,7 +366,7 @@ recursive fn written_as(node: i64) -> i32 {
     if n.kind == N_TREF {
         let a = type_of(n.a); if types[a].linear { node_error(node, "a reference to a linear value only looks at it, so its type is the one without `linear`"); } let optional = (n.flags & F_OPTIONAL) != 0; let fixed = (n.flags & F_CONST) != 0; if n.op == 0 { return if types[a].class == C_REF { reference_to(types[a].a, optional || types[a].optional, fixed || types[a].fixed) } else { reference_to(a, optional, fixed) }; }
         var pool: i32 = -1; let said: i64 = if n.op == K_BOOL + 1 { 8 } else { plain_size(n.op - K_BOOL + 1) };
-        if n.c >= 0 { let from = work.len; let g = find_global(nodes[n.c].name); if g < 0 { node_error(node, "unknown pool"); } work.push(g as i32); var p: i64 = nodes[n.c].next; while p >= 0 { work.push(nodes[p].name); p = nodes[p].next; } let path = find_list(work[from..]); work.resize(from); lock(); for q, i in pools { if q.path == path { pool = i as i32; } } if pool < 0 { pool = pools.len as i32; pools.push(Pool { path: path }); all.pools_open++; } unlock(); }
+        if n.c >= 0 { let from = work.len; let g = find_global(nodes[n.c].name); if g < 0 || globals[g].kind > G_CONST { node_error(node, "a pool is a global variable, and there is none called:", nodes[n.c].name); return TY_I64; } work.push(g as i32); var p: i64 = nodes[n.c].next; while p >= 0 { work.push(nodes[p].name); p = nodes[p].next; } let path = find_list(work[from..]); work.resize(from); lock(); for q, i in pools { if q.path == path { pool = i as i32; } } if pool < 0 { pool = pools.len as i32; pools.push(Pool { path: path }); all.pools_open++; } unlock(); }
         let width: i64 = if pool < 0 && said < 8 && varies(a) { 8 } else { said };
         let id = find_type(Type { class: C_REF, optional: optional, fixed: fixed, a: a, count: width, def: pool, flat: false, size: width }); let link = if id >= 0 { id } else { unlock(); -1 - id }; return if n.op == K_BOOL + 1 { kept_type(link, KEPT_VARINT) } else if said < width { kept_type(link, KEPT_BITS + said as! u8) } else { link };
     }

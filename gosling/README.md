@@ -240,7 +240,8 @@ On purpose, where goosew's rule would cost a second pass or a copy:
   are written, and defaults come last.
 - A `linear` value that is known to be `null` needs not be given away.
 - New values of a struct or array are made apart if they read the old ones.
-- `os::trim_memory` gives nothing back to the system. `trim` of a slice pool does in native programs.
+- `os::trim_memory` gives memory back only in programs made through C: what is behind the end of
+  global arrays and above the arrays of the running functions. `trim` of a slice pool does there too.
 - `bytes_of` of elements that gosling keeps in another form (arrays with a length of their own,
   varints, `E..`, distances) gives a copy of the bytes. Spare slots and pads are 0 in bytes, where
   goosew leaves what was there, and `from_bytes` also takes structs without fields.
