@@ -271,7 +271,8 @@ recursive fn frame_call(name: i32, node: i64) -> Val {
     if whole.kind != V_MEMORY || nodes[on].kind == N_RECORD || nodes[on].kind == N_CALL && whole.a == frame_op { return wrong(node, "a coroutine is resumed where its frame is kept, so it needs a variable"); }
     if name == W_RESULT {
         if answer >= 0 { return wrong(answer, "`result` takes only the frame"); } if c.results < 0 { node_error(node, "this coroutine has no result:", own); return number(0); }
-        check(binary(I_EQ, load(whole.a, whole.offset + c.state_at, TY_I32, ALIAS_ANY), const32(-1)), line_of(node), WHY_UNFINISHED); return results_of(whole);
+        let ended = binary(I_EQ, load(whole.a, whole.offset + c.state_at, TY_I32, ALIAS_ANY), const32(-1));
+        if to_c { var s: u8[>..] = []; format(s, "result() of a coroutine that has not finished: coro fn ", name_text(own)); stop_unless(ended, s, node); } else { check(ended, line_of(node), WHY_UNFINISHED); } return results_of(whole);
     }
     if whole.fixed != 0 && whole.fixed != 2 && !writable(whole.fixed, node) { return number(0); } if c.instance == maker { return wrong(node, "a coroutine can't resume one of its own kind"); }
     if c.answers >= 0 && answer < 0 { node_error(node, "this coroutine is resumed with a value:", own); return number(0); } if c.answers < 0 && answer >= 0 || answer >= 0 && nodes[answer].next >= 0 { node_error(answer, "this coroutine is resumed without such a value:", own); return number(0); }
@@ -306,7 +307,7 @@ recursive fn for_with_yields(node: i64) {
     let begun = open_label(O_BLOCK); skip_old(begun); let array = deref(expr(n.a, -1), node); let counted = is_integer(array.type_id); let steps = if counted { steps_of(n, node, array) } else { Steps { from: const64(0), to: const64(0), loose: false } };
     let now = co_room(steps.type_id); let most = co_room(steps.type_id); let start = co_room(steps.type_id); fill(now, value_of(steps.type_id, steps.from), node, true); if counted { fill(most, value_of(steps.type_id, steps.to), node, true); fill(start, value_of(steps.type_id, steps.from), node, true); } close_label(begun);
     loops.push(Loop { frame: frame, out: open_label(O_BLOCK), again: -1, join: Join { level: level() }, want: -1, defers: defers.len, vars: vars.len, tokens: tokens.len, early: false }); let at = loops.len - 1;
-    forget_changed(n.value); forget_slot(co.at); next_stretch(); let again = open_loop(); let own = of_yields(n.b); let outer = co.text.last; co.text.last = own.high; let body = open_label(O_BLOCK); go_on(body, own); let i = leaf(now, 0);
+    let had_before = had.len; forget_changed(n.value); forget_slot(co.at); next_stretch(); let again = open_loop(); let own = of_yields(n.b); let outer = co.text.last; co.text.last = own.high; let body = open_label(O_BLOCK); go_on(body, own); let i = leaf(now, 0);
     if counted {
         jump_if(loops[at].out, compare(T_LT, steps.type_id, i, leaf(most, 0)), false);
         name_step(n, node, steps, i, leaf(start, 0));
@@ -318,7 +319,7 @@ recursive fn for_with_yields(node: i64) {
     }
     close_label(body); loops[at].again = open_label(O_BLOCK); if !dead { block_expr(n.b, -1, Val {}); } close_label(loops[at].again);
     if !dead { fill(now, value_of(steps.type_id, binary(if machine(steps.type_id) == W64 { L_ADD } else { I_ADD }, leaf(now, 0), const_of(machine(steps.type_id), 1))), node, false); }
-    close_loop(again); close_label(loops[at].out); next_stretch(); loops.pop(); co.text.last = outer; assured.resize(sure); co.text.top = top; leave_scope(mark); close_rooms(room, stacks);
+    look_at_had(had_before); close_loop(again); close_label(loops[at].out); next_stretch(); loops.pop(); co.text.last = outer; assured.resize(sure); had.resize(had_before); co.text.top = top; leave_scope(mark); close_rooms(room, stacks);
 }
 // The arms of the open ones.
 struct ArmText { node: i64, label: i32 = 0, payload: i32 = -1 }

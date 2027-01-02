@@ -1532,7 +1532,9 @@ fn driver_gosling(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
     if driver_use_color(o) { c.append(" --color"); }
     // Its errors are not shown, because then this compiler does it all again. Its warnings come from the standard output.
     if !only { c.append(" --quiet"); c.append(if win { " 1>&2 2>NUL" } else { " 1>&2 2>/dev/null" }); }
-    let code = driver_exec(c, win);
+    var code = driver_exec(c, win);
+    // A `let` is written through a reference: once more with each of them a variable (gosling/share.goose).
+    if code == 11 { if !win { c.pop(); } c.append(" --lets-move"); code = driver_exec(c, win); }
     if code != 0 { if only { return code; } return -1; }
     if o.check { return 0; }
     if o.target == 1 { return driver_gosling_native(arguments, o, module, output, library_of_c, win); }

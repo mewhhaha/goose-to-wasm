@@ -169,15 +169,13 @@ for the cost of finding callers and timings on a later Squid snapshot.
 - **Steady compile time**: made-up programs of 10,000 to 84,000 lines take 3.7
   to 4.1 µs a line with one job (goosew: 4.4 to 4.8). A single function of 2,000
   to 32,000 lines takes 6.2 to 10.7 µs a line (goosew: 10.7 to 20.5).
-- **Conformance**: of 2,485 different programs that run, 2,308 are right, 14 are refused, 143
-  print something else and 20 need a host that the test doesn't give them.
-- **The contracts of this repository** (`tests/conformance.py`, 32 bits, V8), with
-  goosew behind gosling: 2,053 of 2,330 pass, and as C 2,183 of 2,261. They hold each program several times.
-  The others are 123 programs, and 78 as C, that print something else or stop with another message.
-  Most of those as C stop in a function of the standard library: the older compiler says
-  which line of the program called it, gosling names the line in the library.
+- **Conformance**: of 2,485 different programs that run, 2,335 are right, none is refused, 129
+  print something else and 21 need a host that the test doesn't give them.
+- **The contracts of this repository** (`tests/conformance.py`, 32 bits on V8 and as C), with
+  goosew behind gosling: 4,442 of 4,646 pass. They hold each program several times. The others
+  are the 129 programs that print something else.
 - **Wrong programs**: of 2,777 programs that goosew refuses, `--check` refuses
-  1,787. About 970 of the other 990 need no refusal: they work as written, stop
+  1,765. About 980 of the other 1,012 need no refusal: they work as written, stop
   when they run, or break one of the rules under "What it does otherwise".
 - **The test scripts of this repository** (`tests/test_*.py`) run with
   `GOOSEW_COMPILER=gosling` too. What fails there counts goosew's own instructions,
@@ -186,6 +184,9 @@ for the cost of finding callers and timings on a later Squid snapshot.
   overloads (90,000 functions) print the same as with goosew, and so do 2,500 about
   blocks and functions inside functions, with returns out of both. So do 2,258 with
   arrays of texts and of structs with arrays, and arithmetic on whole structs.
+- **Random programs with bytes**: `to_bytes` and `from_bytes` of 2,500 programs with random types
+  (arrays with a length of any size, varints, enums of both kinds, pads, distances) give the same as
+  with goosew, also for bytes that were changed.
 - **Random programs with coroutines and distances**: 767 random programs that start,
   resume, move and drop coroutines print the same as with goosew. So do 12,000 that
   move structs and arrays with distances around, compared with a model in Python,
@@ -218,10 +219,9 @@ On purpose, where goosew's rule would cost a second pass or a copy:
   new value was made apart.
 - `T[u8]` with more elements than its length can count stops the program with
   "array is full". goosew drops the upper bits of the length.
-- A global `let` with a plain number is a constant. It can't be written through
-  a reference.
 - An optional global that may be null again is found when the program runs, and
-  stops it. For variables the compiler refuses it, as goosew does.
+  stops it. For variables the compiler refuses it, as goosew does, except where only a function
+  that a loop calls makes it null for the next time.
 - It doesn't need what goosew asks for because of its layout: `.copy()` for
   arrays that are passed on, arrays inside `root` structs alone, final resizable
   fields, a given order of the fields in a constructor, or unchanged signs of
@@ -237,7 +237,12 @@ On purpose, where goosew's rule would cost a second pass or a copy:
   if the other is a number or a variable.
 - A `linear` value that is known to be `null` needs not be given away.
 - New values of a struct or array are made apart if they read the old ones.
-- Memory that arrays and pools don't need any more isn't given back: `trim_memory` does nothing.
+- `os::trim_memory` gives nothing back to the system. `trim` of a slice pool does in native programs.
+- `bytes_of` of elements that gosling keeps in another form (arrays with a length of their own,
+  varints, `E..`, distances) gives a copy of the bytes. Spare slots and pads are 0 in bytes, where
+  goosew leaves what was there, and `from_bytes` also takes structs without fields.
+- `as!` makes a reference to a value of another type only for reading. In an array without a
+  fixed size it then sees where the elements are, not the elements.
 - What `print` was given before an argument that stops the program is printed.
 - A value with distances (`&<u32>`) can be copied, which goosew refuses. What leads
   into the value itself leads into the copy, everything else to the same place as before.
@@ -254,11 +259,8 @@ On purpose, where goosew's rule would cost a second pass or a copy:
   has its full size from the start: 4 GiB, or 16 GiB with `--wasm-memory64`. Linux and macOS only
   count what is used. Windows sets all of it aside for each instance, so for each thread too, and
   a program with threads can fail to start there. A smaller `--wasm-max-pages` helps.
-- Elements with arrays that have a length, varints or enums like `E..` to and from bytes, several results with `self` into a pool, optional
-  references that only an inner function makes sure of, and a `let` outside of
-  functions that is changed through a reference.
-- `checkfree` functions need what gosling can show. It forgets the length of a local array
-  at a call of a longer function, and what an `assert` said about two lengths in a loop.
+- `checkfree` functions need what gosling can show. In a loop that is what two lengths have to
+  do with each other, if it holds again at the end, and the lengths of local arrays that nothing changes.
 - With `--target aot-aarch64` a program gets 64 GiB, as wtime-aot allows no more there. A module
   for 64-bit memory that goes to `wtime-aot --backend aarch64` by hand needs `--wasm-max-pages 262144`.
 - Flags that change goosew's own layout, such as `--wasm-word-views`, use goosew's own compiler.
@@ -266,7 +268,7 @@ On purpose, where goosew's rule would cost a second pass or a copy:
   instead of with `--stack-reserve`.
 - The warning for a local that is copied when it is returned, and the layouts of
   goosew with several memories.
-- 143 test programs (115 files) compile and print something else. Each was looked at, and
+- 129 test programs compile and print something else. Each was looked at, and
   none of them shows a fault. Ten files also differ on this machine with goosew and
   wtime-aot, mostly because they need a host that it doesn't have. The causes of the others:
   - The value of an array is read at another moment than in goosew, when the same

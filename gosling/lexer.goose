@@ -255,7 +255,7 @@ fn tell_out(s: const u8[:]) { told_text.append(s); if to_goosew { write_stdout(t
 fn messages_end() { tell_out(if !as_json || quiet { "" } else if shown == 0 { "[]\n" } else { "]\n" }); }
 // A function that is copied to several places is read several times.
 var error_places: i64[>..] = [];
-fn error_at(at: i64, message: const u8[:], by: i64 = -1, reason: const u8[:] = "") { if together { exit(AGAIN_ALONE); } errors++; for p in error_places { if p == at { return; } } error_places.push(at); if error_places.len <= 20 { say("error", "1;31", at, message, by, reason); } }
+fn error_at(at: i64, message: const u8[:], by: i64 = -1, reason: const u8[:] = "") { if together { exit(AGAIN_ALONE); } if let_lent && !lets_move { exit(LETS_MOVE); } errors++; for p in error_places { if p == at { return; } } error_places.push(at); if error_places.len <= 20 { say("error", "1;31", at, message, by, reason); } }
 // While `tentative`, the parser only tries a reading and takes no error for good.
 var tentative: bool = false;
 var failed: bool = false;

@@ -121,7 +121,7 @@ fn main() {
     let begun = clock_ns(); var header_path: const u8[:] = ""; var runtime_path: const u8[:] = ""; var numbers: const u8[:] = ""; var manifest: const u8[:] = ""; let given = args(); var source: const u8[:] = ""; var target: const u8[:] = "out.wasm"; var final: const u8[:] = ""; var program: const u8[:] = ""; var stats = false; var is_library = false; var i = 1; jobs = 0;
     while i < given.len {
         if given[i] == "-o" { i++; target = given[i]; } else if given[i] == "--final" { i++; final = given[i]; } else if given[i] == "--program" { i++; program = given[i]; } else if given[i] == "--stdlib" { i++; library.append(given[i]); } else if given[i] == "--dump" { i++; dumping = given[i]; } else if given[i] == "--stats" { stats = true; } else if given[i] == "--library" { is_library = true; } else if given[i] == "--check" { only_checks = true; } else if given[i] == "--names" { with_names = true; } else if given[i] == "--c" { to_c = true; } else if given[i] == "--host" { for_host = true; } else if given[i] == "--own-runtime" { own_runtime = true; } else if given[i] == "--emit-runtime" { i++; runtime_path = given[i]; } else if given[i] == "--header" { i++; header_path = given[i]; }
-        else if given[i] == "--grow" { growing = true; } else if given[i] == "--json" { as_json = true; } else if given[i] == "--color" { in_color = true; } else if given[i] == "--quiet" { quiet = true; to_goosew = true; } else if given[i] == "--wasm-stats" { i++; numbers = given[i]; } else if given[i] == "--wasm-deps" { i++; manifest = given[i]; } else if given[i] == "--debug" { debugging = true; } else if given[i] == "--memory32" { small = true; } else if given[i] == "--jobs" { i++; jobs = number(given[i]); }
+        else if given[i] == "--grow" { growing = true; } else if given[i] == "--lets-move" { lets_move = true; } else if given[i] == "--json" { as_json = true; } else if given[i] == "--color" { in_color = true; } else if given[i] == "--quiet" { quiet = true; to_goosew = true; } else if given[i] == "--wasm-stats" { i++; numbers = given[i]; } else if given[i] == "--wasm-deps" { i++; manifest = given[i]; } else if given[i] == "--debug" { debugging = true; } else if given[i] == "--memory32" { small = true; } else if given[i] == "--jobs" { i++; jobs = number(given[i]); }
         else if given[i] == "--max-pages" {
             i++; limit_memory(number(given[i]));
         } else if given[i] == "--stack-reserve" {
@@ -139,7 +139,7 @@ fn main() {
     if jobs == 0 { jobs = processors(); }
     if jobs > 1 && reads_little(source) { jobs = 1; }
     if jobs > 1 {
-        let worker = wt_fork(); if worker > 0 { let code = wt_fork_wait(worker); if code == 0 || code == 2 { exit(code as i32); } if code == TOLD { exit(1); } }
+        let worker = wt_fork(); if worker > 0 { let code = wt_fork_wait(worker); if code == 0 || code == 2 || code == LETS_MOVE { exit(code as i32); } if code == TOLD { exit(1); } }
         if worker == 0 { failure = TOLD; if wt_memory_share(all, 1, TABLES_SIZE) != 1 { exit(AGAIN_ALONE); } } else { jobs = 1; }
     }
     lexer_start(); types_start();
@@ -153,7 +153,7 @@ fn main() {
     if errors > 0 { stop_here(); } for s in sources.len { if s != prelude_source { keep_input(path_of(s)); } }
     // One process then reads every function, so it knows all files.
     if manifest.len > 0 && find(text[..], "embed_") >= 0 { jobs = 1; }
-    visit_source(0); ranks.resize(sources.len, -1); for s in ranks.len { rank_source(s); } undeclared_types(); for f in fns { bodies.push(Body { f.body, f.first_event, f.last_event }); } for f in fns.len { here = fns[f].space; memory_params(f); if fns[f].loose_param >= 0 { for n in far_names { if is_named(f, n) { far_everywhere = true; } } } } here = -1; let declared = clock_ns();
+    visit_source(0); ranks.resize(sources.len, -1); for s in ranks.len { rank_source(s); } undeclared_types(); for f in fns { bodies.push(Body { f.body, f.first_event, f.last_event }); } if lets_move { find_moving_lets(); } for f in fns.len { here = fns[f].space; memory_params(f); if fns[f].loose_param >= 0 { for n in far_names { if is_named(f, n) { far_everywhere = true; } } } } here = -1; let declared = clock_ns();
     R_SAME = intern("rt::same_items") as i32; R_INTEGER = intern("rt::integer") as i32; R_UNSIGNED = intern("rt::unsigned") as i32; R_QUOTED = intern("rt::quoted") as i32; R_IMAGE = intern("rt::image_start") as i32; bits_name = intern("float_text::bits_of") as i32;
     // Function 0 runs first: it gives globals their values and calls main.
     let written = fns.len; fns.push(Fn { name: intern(" start") as i32, space: -1, flags: 0, line: 0 });
@@ -177,7 +177,7 @@ fn main() {
         var at = 0; while at < made.len { let x = made[at].instance; if is_late(x) { lower_late(x); make_function(x); } at++; }
         if errors > 0 { stop_here(); }
     }
-    check_start(); let made_all = clock_ns(); arrange_all(); let in_program = order.len; compile_rest(written); if all.varies && all.varied_bytes > 0 { error_at(all.varied_bytes - 1, "varints and enums like `E..` can't be bytes here, and this program has some"); } if asks.len > 0 || errors > 0 { answer_asks(); if errors > 0 { stop_here(); } }
+    check_start(); let made_all = clock_ns(); arrange_all(); let in_program = order.len; compile_rest(written); if asks.len > 0 || errors > 0 { answer_asks(); if errors > 0 { stop_here(); } }
     let rest_made = clock_ns(); order_checks(); let ordered = clock_ns(); let again = divide(); check_all(); if errors > 0 { stop_here(); } unite(again); if far_names.len > 0 && errors == 0 { var given: i32[>..] = []; for e in exported { given.push(e.instance); } check_leaves(given[..]); if errors > 0 { stop_here(); } } order.resize(in_program); let checked = clock_ns();
     show_warnings(is_library); if only_checks { return; } if max_pages > 0 { fit_stacks(); } if all.near && !stride_given && max_pages <= 262144 { STACK_STRIDE = min(STACK_STRIDE, NEAR_STRIDE); WIDE_STRIDE = min(WIDE_STRIDE, NEAR_STRIDE); }
     if to_c { link_c(); } else { link(); } let linked = clock_ns();

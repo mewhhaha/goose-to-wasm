@@ -12,7 +12,7 @@ extern fn wt_word_cas(word: i32[:], old: i64, next: i64) -> i64;
 // Only what is used of it takes memory.
 struct Tables {
     edge: u8[32768],
-    locked: i32[2], trace_ends: i32[64], next_job: i64, busy: i64, types_ready: i32, alias_count: i32, pools_open: i64, leaving_at: i64, queues: bool, near: bool, bytes_viewed: bool, varies: bool, varied_bytes: i64, operations: i64, next_group: i64, cut_sets: i64,
+    locked: i32[2], trace_ends: i32[64], next_job: i64, busy: i64, types_ready: i32, alias_count: i32, pools_open: i64, leaving_at: i64, queues: bool, near: bool, bytes_viewed: bool, operations: i64, next_group: i64, cut_sets: i64,
     type_heads: i32[1024], list_heads: i32[256], text_heads: i32[1024],
     types: Type[..250000], fields: Field[..1000000], leaves: Leaf[..1000000], type_lists: i32[..2500000], list_next: i32[..2500000], variants: Variant[..200000], pools: Pool[..10000],
     fns: Fn[..250000], globals: Global[..200000], started: i32[..200000], instances: Instance[..250000], queue: i32[..250000], host_imports: HostImport[..20000],
@@ -57,6 +57,22 @@ fn lock() { if together { if lock_depth == 0 { while wt_word_cas(all.locked[..],
 fn unlock() { if together { lock_depth--; if lock_depth == 0 { all.types_ready = types.len as i32; all.locked[0] = 0; } } }
 // Something went wrong, or a table is full: one process does it all once more, and tells what it is.
 let AGAIN_ALONE: i32 = 9;
+// `let K = 3;` is the number 3 wherever it is used, until a reference to K is
+// written to. As much is made by then, it all starts again with --lets-move,
+// where each `let` that a function gets by reference or that has `&` in front is a variable.
+let LETS_MOVE: i32 = 11;
+var lets_move: bool = false; var let_lent: bool = false;
+fn find_moving_lets() {
+    for f in fns.len { if bodies[f].node < 0 && fns[f].body_len > 0 { here = fns[f].space; let first_node = nodes.len; let first_events = events.len; parse_body(f); see_lent(first_node); nodes.resize(first_node); drop_locals(first_node); events.resize(first_events); bodies[f].node = -1; } } here = -1; see_lent(0);
+}
+fn see_lent(from: i64) {
+    for k in from..nodes.len { let n = nodes[k];
+        var first: i32 = -1; var name: i32 = -1; var at = 0; if n.kind == N_CALL { first = n.b; name = nodes[n.a].name; if nodes[n.a].kind == N_MEMBER { if may_write(name, 0) { moves(nodes[n.a].a); } at = 1; } else if nodes[n.a].kind != N_NAME { name = -1; } } else if n.kind == N_UNARY && n.op == T_AND { moves(n.a); } else if n.kind == N_VAR && n.c >= 0 { moves(n.a); }
+        while first >= 0 { if n.kind != N_CALL || may_write(name, at) { moves(first); } first = nodes[first].next; at++; }
+    }
+}
+fn may_write(name: i32, at: i64) -> bool { return if name >= 0 && find_functions(name) < 0 { at == 0 && name >= W_PUSH && name <= W_LAST_BUILTIN || hook_writes && name >= W_PRINT && name <= W_FORMAT } else { by_reference(Event { name: -1, callee: name, position: at as! i32 }) }; }
+fn moves(node: i64) { if node < 0 || nodes[node].kind != N_NAME { return; } for g in globals.len { if globals[g].kind == G_CONST && globals[g].name == nodes[node].name && (globals[g].flags & F_CONST) == 0 { globals[g].moves = true; } } }
 // The errors are told.
 let TOLD: i32 = 10;
 var failure: i32 = 1;

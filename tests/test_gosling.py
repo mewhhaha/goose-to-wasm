@@ -419,6 +419,33 @@ struct B { a: i64[4] }
 fn main() -> u8[>..], B, f64 { var s: u8[>..] = []; s.append("hi"); print(s); return s, B { [1, 2, 3, 4] }, 2.0; }
 """
 CHANGED = "let K: i64 = 3;\nfn change(x: i64&) { x = -1; }\nfn main() { change(K); print(K); }\n"
+# The bytes of elements that have arrays with a length, varints, pads and links.
+IMAGES = """
+struct Row { text: u8[u8], n: i64 }
+struct Few { some: i32[..3] }
+struct Num { n: varint, pad, k: i32 }
+enum Each { Long { n: i64 }, None }
+struct Node { v: u8, next: Node&<u16>?, text: u8[..4] }
+fn say(b: const u8[:]) { var s: u8[>..] = []; for x in b { s.format(x, " "); } print(s); }
+fn main() {
+    var rows: Row[>..] = [Row { text: "hi", n: 9 }, Row { text: "", n: -1 }]; say(rows.to_bytes()); let back, fine = from_bytes<Row[>..]>(rows.to_bytes()); print(fine, back == rows);
+    var few: Few[>..] = [Few { some: [5] }]; say(few.to_bytes()); var nums: Num[>..] = [Num { n: 300, k: 7 }, Num { n: -1, k: 8 }]; say(nums.to_bytes());
+    var each: Each..[>..] = [Each.None, Each.Long { n: 1 }, Each.None]; say(each.to_bytes()); let some, good = from_bytes<Each..[>..]>(each.to_bytes()); print(good, some.len);
+    var nodes: Node[>..] = [Node { v: 1, next: null, text: "abc" }]; nodes.push(Node { v: 2, next: nodes[0], text: "d" }); say(nodes.to_bytes()); let all, whole = from_bytes<Node[>..]>(nodes.to_bytes()); let first = all[1].next; print(whole, if first { first.text } else { "none" });
+    say("plain".to_bytes()[1..]); let none, bad = from_bytes<Row[>..]>(rows.to_bytes()[..5]); print(bad, none.len);
+}
+"""
+IMAGES_SAY = """20 2 104 105 9 0 0 0 0 0 0 0 0 255 255 255 255 255 255 255 255 
+truetrue
+13 1 5 0 0 0 0 0 0 0 0 0 0 0 
+11 216 4 7 0 0 0 1 8 0 0 0 
+11 1 0 1 0 0 0 0 0 0 0 1 
+true3
+16 1 0 0 3 97 98 99 0 2 247 255 1 100 0 0 0 
+trueabc
+112 108 97 105 110 
+false0
+"""
 # Casts that say what is clear without them, and others that look like these.
 CASTS = """
 struct S { b: u8, c: u32 }
@@ -859,11 +886,13 @@ fn main() {{
         self.assertEqual(self.run_module().stdout, COPIED_OUTPUT)
 
     def test_what_gosling_cannot_compile_goes_to_goosew(self):
-        self.assertEqual(self.maker(CHANGED, "--compiler", "gosling"), "goose")
-        self.assertEqual(self.run_module().stdout, "-1\n")
-        result = self.goosew(CHANGED, "--compiler", "gosling-only")
-        self.assertEqual(result.returncode, 1)
-        self.assertIn("error", result.stderr)
+        # goosew's own layouts are of no use to gosling.
+        flags = "--wasm-memory64", "--wasm-sparse-stacks", "--wasm-stack-reserve", "256M", "--wasm-word-views"
+        self.assertEqual(self.maker(PROGRAM, "--compiler", "gosling", *flags), "goose")
+        self.assertNotEqual(self.goosew(PROGRAM, "--compiler", "gosling-only", *flags).returncode, 0)
+
+    def test_constants_that_are_written_to(self):
+        self.assertEqual(self.same_as_classic(CHANGED), "-1\n")
 
     def test_errors_are_those_of_goosew(self):
         wrong = 'fn main() { let x: i32 = "a"; print(x); }\n'
@@ -956,20 +985,56 @@ fn main() {{
     def test_padding_follows_the_next_number(self):
         self.assertEqual(self.native(PADDED, "--run"), self.native(PADDED, "--run", compiler="classic"))
 
+    def same_as_classic(self, source):
+        expected = self.native(source, "--run", compiler="classic")
+        self.assertEqual(self.native(source, "--run"), expected)
+        self.assertEqual(self.maker(source, "--compiler", "gosling-only"), "gosling")
+        self.assertEqual(self.run_module().stdout, expected)
+        return expected
+
     def test_bytes_of_elements_with_arrays(self):
-        # gosling keeps addresses or longer numbers in such elements, so the older compiler does it.
-        source = "struct Row { text: u8[u8], n: i64 }\nfn main() { var rows: Row[>..] = [Row { text: \"hi\", n: 9 }]; print(rows.to_bytes().len, \" \", rows.bytes_of().len); }\n"
-        self.assertNotEqual(self.goosew(source, "--compiler", "gosling-only").returncode, 0)
-        self.assertEqual(self.native(source, "--run", compiler="gosling"), "12 11\n")
-        source = "struct Row { some: i32[..3] }\nfn main() { var rows: Row[>..] = [Row { some: [5] }]; print(rows.to_bytes().len); }\n"
-        self.assertNotEqual(self.goosew(source, "--compiler", "gosling-only").returncode, 0)
-        self.assertEqual(self.native(source, "--run", compiler="gosling"), "14\n")
-        source = "enum Row { Long { n: i64 }, None }\nfn main() { var rows: Row..[>..] = [Row.None, Row.Long { n: 1 }]; print(rows.to_bytes().len); }\n"
-        self.assertNotEqual(self.goosew(source, "--compiler", "gosling-only").returncode, 0)
-        self.assertEqual(self.native(source, "--run", compiler="gosling"), "11\n")
-        source = "struct Row { n: varint }\nfn main() { var rows: Row[>..] = [Row { n: 300 }]; print(rows.to_bytes()[0]); var all: varint[>..] = [1, -1]; print(all.to_bytes().len); }\n"
-        self.assertEqual(self.maker(source), "goose")
-        self.assertEqual(self.native(source, "--run", compiler="gosling"), "2\n3\n")
+        self.assertEqual(self.same_as_classic(IMAGES), IMAGES_SAY)
+
+    def test_enums_lay_out_what_they_name(self):
+        # V0 has elements that lead to a V1, which is larger and comes later.
+        self.same_as_classic("enum T { V0 { f0: (T.V1&<u32>)[], f1: u8[] }, V1 { f0: T..&<u32>?, f1: u8[], f3: u8[..30] } }\n"
+                             "fn main() { var t: T..[>..] = [T.V1 { f0: null, f1: \"ab\", f3: \"cdefgh\" }, T.V0 { f0: [], f1: \"xyz\" }]; for &e in t { match e { V0 &a => print(a.f0.len, a.f1), V1 &b => print(b.f1, b.f3, if b.f0 { 1 } else { 0 }) } } }\n")
+
+    def test_what_only_the_end_of_a_loop_tells(self):
+        source = ("fn main() { var n = 41; var opt: i64? = n; fn clear() { opt .= null; } assert(opt);\n"
+                  " for i in 2 { fn clear() { } print(opt + 1); clear(); }\n"
+                  " for i in 2 { print(opt + 1); if i == LAST { clear(); } } }\n")
+        self.assertEqual(self.same_as_classic(source.replace(" for i in 2 { print(opt + 1); if i == LAST { clear(); } }", "")), "42\n42\n")
+        result = self.goosew("fn main() { var n = 41; var opt: i64? = n; assert(opt); for i in 2 { print(opt + 1); opt .= null; } }\n", "--compiler", "gosling-only")
+        self.assertEqual(result.returncode, 1); self.assertIn("this is null when the loop comes here again", result.stderr)
+
+    def test_checkfree_functions_in_loops(self):
+        source = ("struct Node { lo: u32, hi: u32 }\nvar nodes: Node[>..] = [];\ntype Id = u32 in nodes;\n"
+                  "checkfree fn walk(dist: i32[>..]&, q: Id[>..<]&) -> i64 {\n assert(dist.len >= nodes.len); var total = 0; var qh = 0;\n"
+                  " while qh < q.len { let u = q[qh]; qh++; total += dist[u]; for k in 0..u { if total < 100 { CHANGE(u); } } }\n total\n}\n"
+                  "fn main() { nodes.push(Node { lo: 0, hi: 0 }); nodes.push(Node { lo: 0, hi: 0 }); var d: i32[>..] = [1, 9]; var q: Id[>..<] = []; q.push(1 as Id); q.push(0 as Id); print(walk(d, q)); }\n")
+        self.same_as_classic(source.replace("CHANGE(u)", "q.push(u)"))
+        # Here the length is another one when the loop starts again.
+        result = self.goosew(source.replace("CHANGE(u)", "nodes.push(Node { lo: 0, hi: 0 })"), "--compiler", "gosling-only")
+        self.assertEqual(result.returncode, 1); self.assertIn("checkfree", result.stderr)
+        known = ("fn work(x: f64) -> f64 { var r = x; while r > 1.0 { r -= 1.0; if r < 0.1 { print(r); } print(x); print(\"longer \", x, \" \", r, \" and longer \", x); } r }\n"
+                 "struct Holder { r: f64[>..]& }\nfn cut(h: Holder) { h.r.clear(); }\n"
+                 "checkfree fn a() { var xs: f64[>..] = [0.5, 2.5]; BEFORE print(work(xs[0]), work(xs[1])); print(xs[0]); }\nfn main() { a(); }\n")
+        self.same_as_classic(known.replace("BEFORE", ""))
+        for before in ("cut(Holder { r: xs });", "let r: f64[>..]& = xs; r.clear();", "fn f() { xs.clear(); } f();", "xs.pop();"):
+            with self.subTest(before=before):
+                self.assertEqual(self.goosew(known.replace("BEFORE", before), "--compiler", "gosling-only").returncode, 1)
+
+    def test_several_results_in_a_pool(self):
+        self.assertEqual(self.same_as_classic("struct Row { value: i64, me: Row&<u16 in rows> }\nvar rows: Row[>..] = [];\nfn tail(v: i64) -> i64[>..] { [v] }\n"
+                         "fn row(v: i64) -> Row, i64[>..] { return Row { value: v, me: self }, tail(v + 1); }\n"
+                         "fn main() { rows.push(row(30)); rows.push(row(31)); print(rows[0].me.value, rows[1].me.value); }\n"), "3031\n")
+
+    def test_results_that_a_later_one_changes(self):
+        self.same_as_classic("fn extend(xs: i64[>..]&) -> i64 { xs[0] += 10; xs.push(99); xs.len }\n"
+                             "fn own() -> i64[>..], i64, i64[>..] { var xs: i64[>..] = [3]; return xs, extend(xs), xs; }\n"
+                             "fn given(xs: i64[>..]) -> i64[>..], i64, i64[>..] { return xs, extend(xs), xs; }\n"
+                             "fn main() { let a, b, c = own(); print(a, b, c); let d, e, f = given([3]); print(d, e, f); }\n")
 
     def test_threads_give_their_errors(self):
         # The host writes an address and a length as wide as the memory's addresses.

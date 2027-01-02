@@ -128,13 +128,16 @@ fn leaves_with(v: Val, mark: i64, node: i64) -> Val {
 }
 
 // What ends with its scope, or is left.
+var held_name: i32 = -1;            // of the variable
 recursive fn has_to_be_empty(place: Val, node: i64) {
     let t = types[place.type_id]; if dead || !gathers(place.type_id) { return; }
-    if is_array(place.type_id) { check(unary(L_EQZ, view_of(place, node).len), nodes[node].line, WHY_HELD); return; }
+    if is_array(place.type_id) { let empty = unary(L_EQZ, view_of(place, node).len); if !to_c || held_name < 0 { check(empty, nodes[node].line, WHY_HELD); return; }
+        var s: u8[>..] = []; format(s, name_text(held_name), " still holds linear values where its scope ends"); stop_unless(empty, s, node); return;
+    }
     if t.class == C_STRUCT { for f in t.fields..t.fields + t.field_count { has_to_be_empty(part(place, f, node), node); } }
 }
 fn over(i: i64, way: i32) {
-    let v = vars[i].val; if dead || v.linear == 0 || v.linear == STORED { return; } if v.linear <= GATHERS { has_to_be_empty(v, GATHERS as i64 - v.linear); return; }
+    let v = vars[i].val; if dead || v.linear == 0 || v.linear == STORED { return; } if v.linear <= GATHERS { held_name = vars[i].name; has_to_be_empty(v, GATHERS as i64 - v.linear); return; }
     if linears[v.linear].owner != i as i32 { return; } let t = v.type_id;
     if linears[v.linear].kind == L_CLAIM {
         // What it leads to must not keep anything.
