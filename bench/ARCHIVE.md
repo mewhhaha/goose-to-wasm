@@ -4,7 +4,6 @@
 
 ## January 2, 2027
 
-- [Snapshot 130 (`v2026.6-41`) release qualification](../selfhost/results/2027-01-02/snapshot-130/README.md)
 - [Snapshot 129 (`v2026.6-40`) release qualification](../selfhost/results/2027-01-02/snapshot-129/README.md)
 
 ## January 1, 2027
