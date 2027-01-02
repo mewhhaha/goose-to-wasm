@@ -28,6 +28,11 @@ fn add_source(given: const u8[:], is_library: bool, root: const u8[:], package: 
 // A program for which starting helpers takes longer than they save.
 fn reads_little(source: const u8[:]) -> bool { var own: u8[>..] = []; return read_file(source, own) && own.len < 8192 && find(own[..], "import") < 0; }
 fn folder_of(path: const u8[:]) -> const u8[:] { var end = path.len; while end > 0 && path[end - 1] != '/' { end--; } return path[..end]; }
+// On Windows a path may come with the other slash.
+fn with_slashes(path: const u8[:]) -> u8[>..] {
+    var to: u8[>..] = []; to.append(path); var name: u8[>..] = [];
+    if env("OS", name) && same(name, "Windows_NT") { for i in 0..to.len { if to[i] == '\\' { to[i] = '/'; } } } return to;
+}
 fn is_whole(path: const u8[:]) -> bool { return path.len > 0 && (path[0] == '/' || path[0] == '\\' || path.len > 2 && path[1] == ':'); }
 // A source is a folder, or a git repository and what to take of it. This gives
 // where that starts, and writes the repository's address.
@@ -226,7 +231,8 @@ fn main() {
         if worker == 0 { failure = TOLD; if wt_memory_share(all, 1, TABLES_SIZE) != 1 { exit(AGAIN_ALONE); } } else { jobs = 1; }
     }
     lexer_start(); types_start();
-    if !add_source(source, false, folder_of(source)) { write_stderr("cannot read the source\n"); exit(2); }
+    let path = with_slashes(source);
+    if !add_source(path, false, folder_of(path)) { write_stderr("cannot read the source\n"); exit(2); }
     let at_prelude = text.len; text.append(embed_file("prelude.goose"));
     prelude_source = sources.len; sources.push(Source { path_start: strings.len, path_end: strings.len + 7, start: at_prelude, end: text.len, library: true }); strings.append("prelude"); text.append("\0\0\0\0\0\0\0\0");
     var next = 0; var next_import = 0;

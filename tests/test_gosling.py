@@ -1169,6 +1169,14 @@ fn main() { var all: (linear i64)[>..] = []; all.push(start()); all.push(start()
         for file, text in files.items():
             (self.work / name / f"{file}.goose").write_text(text, newline="\n")
 
+    def test_files_beside_the_program(self):
+        # Windows gives paths with the other slash.
+        (self.work / "one").mkdir(); (self.work / "one/main.goose").write_text('import two;\nfn main() { print(twice(4), src_file()); }\n')
+        (self.work / "one/two.goose").write_text("fn twice(n: i64) -> i64 { return n * 2; }\n")
+        for name in {"one/main.goose", os.path.join("one", "main.goose"), str(self.work / "one" / "main.goose")}:
+            done = subprocess.run([GOOSE, name, "--no-daemon", "--check"], cwd=self.work, capture_output=True, text=True, timeout=60)
+            self.assertEqual((done.returncode, done.stderr), (0, ""), name)
+
     def test_packages(self):
         self.package("pkgs/tools", tools="import .parts;\nfn tool() -> i64 { return part(); }\n", parts="fn part() -> i64 { return 7; }\n")
         self.package("pkgs/user", user='import tools from "../tools";\nfn used() -> i64 { return tool() * 2; }\n')
@@ -1420,6 +1428,12 @@ fn main() { var all: (linear i64)[>..] = []; all.push(start()); all.push(start()
                   "    fn early() -> i64 { twice() { twice() { if n > 200 { return n; } n += 50; }; }; return 0; }\n    print(early(), \" \", n);\n}\n")
         self.assertEqual(self.native(source, "--run"), "00 \n021 \n4343 \n4364 \n243\n238 238\n")
         self.assertEqual(self.refused("fn main() { fn f(n: i64) -> i64 { if n < 2 { return n; } return f(n - 1) + f(n - 2); } print(f(5)); }\n"), "a function inside a function that calls itself is not supported")
+
+    def test_results_that_are_dropped(self):
+        source = ("struct Size { width: i64, height: i64 }\nfn two() -> i64, i64 { return 3, 4; }\n"
+                  "fn main() { var size = Size { width: 1, height: 2 }; var wide, _ = two(); size.width, _ = two(); _, size.height = two(); _ = 7; print(wide, size); }\n")
+        self.assertEqual(self.native(source, "--run"), "3Size { 3, 4 }\n")
+        self.assertEqual(self.refused(source.replace("wide, _ =", "wide, other ="), "--check"), "assignment target is unknown")
 
     def test_several_results_that_hold_arrays(self):
         # What a place held before its new array, and what a later `return` gives, must not be mixed up with others.
