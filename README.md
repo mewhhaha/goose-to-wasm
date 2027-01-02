@@ -4,9 +4,9 @@
 
 Wasm comes from [gosling](gosling/README.md), a compiler of about 11,000 lines that goes from the text of a function straight to its instructions, or to C. `--compiler classic` chooses the older compiler.
 
-[Upstream Goose defines the language](docs/FEATURES.md). Our release titles name the version we follow. For example, [goosew v2026.6-40 for Goose v2026.6](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-40) is our fortieth release targeting Goose v2026.6.
+[Upstream Goose defines the language](docs/FEATURES.md). Our release titles name the version we follow. For example, [goosew v2026.6-41 for Goose v2026.6](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-41) is our forty-first release targeting Goose v2026.6.
 
-**[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-40](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-40) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Install](#install) · [Benchmarks](#benchmarks)
+**[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-41](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-41) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Install](#install) · [Benchmarks](#benchmarks)
 
 Direct Wasm grows [Goose data stacks](#how-goose-data-stacks-work-in-wasm) on demand without a memory profile. Use `--wasm-sparse-stacks` for native Wasm64 hosts with ample virtual address space. [Choosing Wasm data stacks](docs/GUIDE.md#choosing-wasm-data-stacks) · [Self-check results](bench/results/2026-12-21/stack-defaults/README.md)
 
@@ -48,13 +48,13 @@ Across eight examples at `-O2`, the median Wasm module took **5.5 ms** and the m
 
 ## Install
 
-Download the [release archive](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-40) for Linux x64, macOS Apple silicon or Intel, or Windows x64. Keep the extracted directory together. It contains the compiler, standard libraries and JavaScript host. Building Wasm requires only `goosew`.
+Download the [release archive](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-41) for Linux x64, macOS Apple silicon or Intel, or Windows x64. Keep the extracted directory together. It contains the compiler, standard libraries and JavaScript host. Building Wasm requires only `goosew`.
 
 On Linux, run these commands from your downloads directory. On macOS, replace `linux-x64` in both commands with `macos-arm64` or `macos-x64`.
 
 ```sh
-tar -xzf goose-to-wasm-v2026.6-40-linux-x64.tar.gz
-cd goose-to-wasm-v2026.6-40-linux-x64
+tar -xzf goose-to-wasm-v2026.6-41-linux-x64.tar.gz
+cd goose-to-wasm-v2026.6-41-linux-x64
 export PATH="$PWD/bin:$PATH"
 goosew --version
 ```
@@ -63,8 +63,8 @@ goosew --version
 <summary>Windows PowerShell</summary>
 
 ```powershell
-Expand-Archive goose-to-wasm-v2026.6-40-windows-x64.zip -DestinationPath .
-Set-Location goose-to-wasm-v2026.6-40-windows-x64
+Expand-Archive goose-to-wasm-v2026.6-41-windows-x64.zip -DestinationPath .
+Set-Location goose-to-wasm-v2026.6-41-windows-x64
 $env:PATH = "$PWD\bin;$env:PATH"
 goosew --version
 ```
@@ -81,7 +81,7 @@ python3 scripts/bootstrap.py --verify
 export PATH="$PWD/build/bin:$PATH"
 ```
 
-The [portable Wasm64 bundle](https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-40/goose-to-wasm-v2026.6-40-wasm.tar.gz) lets you run the compiler itself in a Wasm engine. From the extracted bundle, with a memory64-capable Node installation, run `node scripts/run_wasm.mjs bin/goosew.wasm -- --version`.
+The [portable Wasm64 bundle](https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-41/goose-to-wasm-v2026.6-41-wasm.tar.gz) lets you run the compiler itself in a Wasm engine. From the extracted bundle, with a memory64-capable Node installation, run `node scripts/run_wasm.mjs bin/goosew.wasm -- --version`.
 
 For large builds from a source checkout, the [optional parallel Wasm compiler](selfhost/wasm-jobs/README.md) can run lifetime checks and code generation at the same time on wtime-aot and V8.
 
@@ -138,7 +138,7 @@ Each Goose worker has its own Wasm instance and private linear memory. Workers c
 
 `goosew` tracks [upstream Goose v2026.6](docs/FEATURES.md), including coroutines, linear handles, trusted functions and compile-time assertions. The name lets you keep upstream `goose` installed alongside it. `goosew fmt` and `goosew lsp` call upstream `goose` on your path or the executable specified by `GOOSE_UPSTREAM`.
 
-[Release v2026.6-40](selfhost/results/2027-01-02/snapshot-129/README.md) fixes a rare invalid module that v2026.6-38 and v2026.6-39 can make with several jobs, and four smaller faults of theirs. [Release v2026.6-39](selfhost/results/2027-01-01/snapshot-128/README.md) fixes comparisons of structs with slices, which v2026.6-38 could get wrong, and makes C and native programs with [gosling](gosling/README.md) too. [Release v2026.6-38](selfhost/results/2027-01-01/snapshot-127/README.md) makes Wasm with gosling, a new compiler that takes a fraction of the time. [Release v2026.6-37](selfhost/results/2027-01-01/snapshot-126/README.md) copies arrays of bytes, numbers and plain structs whole when native threads exchange messages. [Release v2026.6-36](selfhost/results/2027-01-01/snapshot-125/README.md) compiles some very large programs nearly ten times faster with several jobs and refuses an index whose function shortens the array it indexes. [Release v2026.6-35](selfhost/results/2026-12-27/snapshot-124/README.md) fixes embedded files that v2026.6-31 to v2026.6-34 could mix up with more than one job. [Release v2026.6-34](selfhost/results/2026-12-27/snapshot-123/README.md) compiles large programs faster, goose-surf's native host in 37% less time with four jobs, and refuses some programs with dangling references that earlier releases accepted. [Release v2026.6-33](selfhost/results/2026-12-27/snapshot-122/README.md) compiles programs with large texts faster on several cores. [Release v2026.6-32](selfhost/results/2026-12-26/snapshot-121/README.md) writes shorter code for arrays: P-256 in goose-crypto takes 26 to 29% less time. [Release v2026.6-31](selfhost/results/2026-12-26/snapshot-120/README.md) checks the types of functions on several threads. [Release v2026.6-30](selfhost/results/2026-12-26/snapshot-119/README.md) optimizes functions on several threads and fixes nested functions that are passed to other functions, which could give invalid Wasm at `-O2`. [Release v2026.6-29](selfhost/results/2026-12-25/snapshot-118/README.md) takes a quarter off compiling scriptw, because it generates programs that use `json.parse` once instead of twice. Releases [v2026.6-28](selfhost/results/2026-12-25/snapshot-117/README.md) and [v2026.6-27](selfhost/results/2026-12-25/snapshot-116/README.md) shorten large compiles: with four jobs, goose-surf's native host takes 60% less time than with v2026.6-26, and `goosew` itself 33% less. Release v2026.6-26 cut the time of small encryption messages in goose-crypto by 22 to 35%, and v2026.6-25 fixed loops that could skip bounds checks at `-O2`. Use them with `wtime-aot` v0.18.59 or later, except v0.18.60, which stops with an error on some valid programs. One Goose program can use sockets and shared memory on [Linux](host/linux/README.md) and [macOS](host/macos/README.md) through hosts written in Goose. Since v2026.6-19, pooled Wasm data stacks share one memory by default, and the examples' Wasm is about 2.5× smaller than in v2026.6-18 by geometric mean. The [specification map](docs/SPEC_COVERAGE.md) links all 600 rule groups to direct tests. Both Wasm failure lists are empty.
+[Release v2026.6-41](selfhost/results/2027-01-02/snapshot-130/README.md) fixes wrong results that v2026.6-38 to v2026.6-40 can give when functions return several arrays or call themselves very deeply, and gives errors for many wrong programs that those releases took. [Release v2026.6-40](selfhost/results/2027-01-02/snapshot-129/README.md) fixes a rare invalid module that v2026.6-38 and v2026.6-39 can make with several jobs, and four smaller faults of theirs. [Release v2026.6-39](selfhost/results/2027-01-01/snapshot-128/README.md) fixes comparisons of structs with slices, which v2026.6-38 could get wrong, and makes C and native programs with [gosling](gosling/README.md) too. [Release v2026.6-38](selfhost/results/2027-01-01/snapshot-127/README.md) makes Wasm with gosling, a new compiler that takes a fraction of the time. [Release v2026.6-37](selfhost/results/2027-01-01/snapshot-126/README.md) copies arrays of bytes, numbers and plain structs whole when native threads exchange messages. [Release v2026.6-36](selfhost/results/2027-01-01/snapshot-125/README.md) compiles some very large programs nearly ten times faster with several jobs and refuses an index whose function shortens the array it indexes. [Release v2026.6-35](selfhost/results/2026-12-27/snapshot-124/README.md) fixes embedded files that v2026.6-31 to v2026.6-34 could mix up with more than one job. [Release v2026.6-34](selfhost/results/2026-12-27/snapshot-123/README.md) compiles large programs faster, goose-surf's native host in 37% less time with four jobs, and refuses some programs with dangling references that earlier releases accepted. [Release v2026.6-33](selfhost/results/2026-12-27/snapshot-122/README.md) compiles programs with large texts faster on several cores. [Release v2026.6-32](selfhost/results/2026-12-26/snapshot-121/README.md) writes shorter code for arrays: P-256 in goose-crypto takes 26 to 29% less time. [Release v2026.6-31](selfhost/results/2026-12-26/snapshot-120/README.md) checks the types of functions on several threads. [Release v2026.6-30](selfhost/results/2026-12-26/snapshot-119/README.md) optimizes functions on several threads and fixes nested functions that are passed to other functions, which could give invalid Wasm at `-O2`. [Release v2026.6-29](selfhost/results/2026-12-25/snapshot-118/README.md) takes a quarter off compiling scriptw, because it generates programs that use `json.parse` once instead of twice. Releases [v2026.6-28](selfhost/results/2026-12-25/snapshot-117/README.md) and [v2026.6-27](selfhost/results/2026-12-25/snapshot-116/README.md) shorten large compiles: with four jobs, goose-surf's native host takes 60% less time than with v2026.6-26, and `goosew` itself 33% less. Release v2026.6-26 cut the time of small encryption messages in goose-crypto by 22 to 35%, and v2026.6-25 fixed loops that could skip bounds checks at `-O2`. Use them with `wtime-aot` v0.18.59 or later, except v0.18.60, which stops with an error on some valid programs. One Goose program can use sockets and shared memory on [Linux](host/linux/README.md) and [macOS](host/macos/README.md) through hosts written in Goose. Since v2026.6-19, pooled Wasm data stacks share one memory by default, and the examples' Wasm is about 2.5× smaller than in v2026.6-18 by geometric mean. The [specification map](docs/SPEC_COVERAGE.md) links all 600 rule groups to direct tests. Both Wasm failure lists are empty.
 
 ## How Goose data stacks work in Wasm
 
