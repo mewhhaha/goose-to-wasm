@@ -22,7 +22,7 @@ let HOST: Host[19] = [
 ];
 struct Exported { name: i32, instance: i32 }
 var exported: Exported[>..] = [];
-let REASONS: const u8[:][38] = ["array index out of bounds", "null reference", "division by zero", "pop from an empty array", "slice bounds out of range", "limited array capacity exceeded", "assertion failed", "a reference is too far away", "invalid array length", "slice not within this array", "invalid thread handle", "queue limit must be positive", "signed integer overflow", "integer cast out of range", "float-to-integer conversion out of range", "float-to-integer conversion changes the value", "the array got longer while its new element was made", "this is not an element of the array", "this array is not declared with `reusable`", "this array is not declared with `reusable[]`", "the array got shorter than its free elements", "the function to return from is not running", "resume of a coroutine that has finished", "result() of a coroutine that has not finished", "a coroutine was resumed with an answer its yield does not accept", "non-null relative reference encodes as null", "an array still holds linear values where its scope ends", "an array reached the end of its memory", "index type cast out of bounds", "pop count out of bounds", "slice not from this pool", "invalid slice length", "move_from lengths differ", "array length exceeds storage range", "slice pool span tree is corrupt", "resize to a negative length", "array resize growth requires a fill value", "array capacity out of range"];
+let REASONS: const u8[:][39] = ["array index out of bounds", "null reference", "division by zero", "pop from an empty array", "slice bounds out of range", "limited array capacity exceeded", "assertion failed", "a reference is too far away", "invalid array length", "slice not within this array", "invalid thread handle", "queue limit must be positive", "signed integer overflow", "integer cast out of range", "float-to-integer conversion out of range", "float-to-integer conversion changes the value", "the array got longer while its new element was made", "this is not an element of the array", "this array is not declared with `reusable`", "this array is not declared with `reusable[]`", "the array got shorter than its free elements", "the function to return from is not running", "resume of a coroutine that has finished", "result() of a coroutine that has not finished", "a coroutine was resumed with an answer its yield does not accept", "non-null relative reference encodes as null", "an array still holds linear values where its scope ends", "an array reached the end of its memory", "index type cast out of bounds", "pop count out of bounds", "slice not from this pool", "invalid slice length", "move_from lengths differ", "array length exceeds storage range", "slice pool span tree is corrupt", "resize to a negative length", "array resize growth requires a fill value", "array capacity out of range", "functions that call themselves need more memory than there is, for what each call holds"];
 // Little memory is the likely cause, as every array has a share of it.
 fn reason(i: i64) -> const u8[:] { return if i == WHY_ROOM && max_pages > 0 && max_pages < 65536 { "an array reached the end of its memory, and a larger --wasm-max-pages gives it more" } else { REASONS[i] }; }
 
@@ -75,16 +75,21 @@ var circular: bool = false; var wide_too: bool = false;
 fn strides_in(n: i64) -> i64 { return (n & WIDE - 1) + (if wide_too { n / WIDE } else { 0 }); }
 recursive fn depth_from(x: i64) -> i64 {
     if depths[x].most >= 0 { return depths[x].most; }
-    let at = entered.len; entered.push(x); depths[x] = Depth { most: 0, entered: at, lowest: at, open: true }; var most = 0; var itself = false;
+    let at = entered.len; entered.push(x); depths[x] = Depth { most: 0, entered: at, lowest: at, open: true }; var most = 0; let own = strides_in(made[x].stacks);
     for k in made[x].first_hole..made[x].last_hole {
         if holes[k].far >= 0 || holes[k].target < 0 { continue; }
-        let to: i64 = instances[holes[k].target].symbol; most = max(most, depth_from(to));
-        if depths[to].open { depths[x].lowest = min(depths[x].lowest, depths[to].lowest); itself = itself || to == x; }
+        let to: i64 = instances[holes[k].target].symbol; let below = depth_from(to);
+        most = max(most, below - (if held_in(holes[k]) >= 0 { own - strides_in(held_in(holes[k])) } else { 0 }));
+        if depths[to].open { depths[x].lowest = min(depths[x].lowest, depths[to].lowest); }
     }
     if depths[x].lowest == at {
-        for i in at..entered.len { let y = entered[i]; depths[y].open = false; if made[y].stacks > 0 && (itself || entered.len > at + 1) { circular = true; } } entered.resize(at, 0);
+        // Calls that go around and hold arrays meanwhile.
+        for i in at..entered.len { let y = entered[i]; for k in made[y].first_hole..made[y].last_hole {
+            let h = holes[k]; if h.far < 0 && h.target >= 0 && (if held_in(h) >= 0 { held_in(h) } else { made[y].stacks }) > 0 && depths[instances[h.target].symbol].open { circular = true; }
+        } }
+        for i in at..entered.len { depths[entered[i]].open = false; } entered.resize(at, 0);
     }
-    depths[x].most = most + strides_in(made[x].stacks); return depths[x].most;
+    depths[x].most = most + own; return depths[x].most;
 }
 fn deepest() -> i64 { depths.clear(); depths.resize(made.len, Depth {}); var most = 0; for x in order { most = max(most, depth_from(x)); } return most; }
 // Global arrays, those of the deepest calls, and room for functions that call themselves.
@@ -92,6 +97,9 @@ var shares: i64[3] = [0; 3];
 // Shares the memory between all growable arrays there can be.
 // Large arrays of a fixed size move what comes behind them.
 fn fit_statics() {
+    // Frames that hold very large arrays or structs.
+    var large = 0; for x in order { if made[x].frame > 0x1000000 { large += made[x].frame + 0xffff & -0x10000; } }
+    if large > 0 && (max_pages == 0 || STACKS_START + large < max_pages << 16) { STACKS_START += large; }
     var size = STATIC_START; for s in statics { size += s.size + 15; } if max_pages > 0 && max_pages < 1024 || size <= FRAMES_START { return; }
     let more = (size + 0xffff & -0x10000) - FRAMES_START; if max_pages == 0 || STACKS_START + more < max_pages << 16 { FRAMES_START += more; STACKS_START += more; }
 }
@@ -123,7 +131,7 @@ fn link() {
     for i in 0..HOST_COUNT { if i == 11 { first_import = count; count += host_imports.len as i32; } if used[i] == 1 { used[i] = count; count++; } else { used[i] = -1; } }
     let stop: i64 = count; let reserve = count + 1; let own = 2 + growing as i64; let first_function = count + own;
     // What messages need, before the memory is written.
-    var reasons: i64[38] = [0; 38]; for i in REASONS.len { let r = reason(i); let at = strings.len; strings.append(r); let text = text_address(at, r.len); give_place(text); reasons[i] = address_of_place(text); }
+    var reasons: i64[39] = [0; 39]; for i in REASONS.len { let r = reason(i); let at = strings.len; strings.append(r); let text = text_address(at, r.len); give_place(text); reasons[i] = address_of_place(text); }
     let stop_type = type_number(signature_of("\x7f", 1)); let reserve_type = type_number(signature_of(if small { "\x7f\x7f\x7f" } else { "\x7e\x7e\x7e" }, 2)); let start_type = type_number(signature_of("", 0));
     var host_types: i64[HOST_COUNT] = [0; HOST_COUNT]; for h, i in HOST { if used[i] >= 0 { host_types[i] = type_number(host_signature(h)); } }
     // Functions of the host in the order of their declarations.
@@ -175,6 +183,7 @@ fn link() {
         body.append(heads_code[m.locals..m.locals_end]); var at: i64 = m.start;
         for k in m.first_hole..m.last_hole {
             let h = holes[k]; body.append(codes[at..m.start + h.at]); at = m.start + h.at; if h.far >= 0 { let v = if is_place(h.far) { address_of_place(h.far) } else { far_value(h.far) }; if h.target == 1 { unsigned(body, v); } else { signed(body, v); } continue; }
+            if h.target == FRAMES_END || h.target == STACKS_END { signed(body, if h.target == FRAMES_END { STACKS_START } else { min(pages << 16, 1 << (if small { 32 } else { 62 })) }); continue; }
             let target: i64 = if h.target >= 0 { first_function + numbers[instances[h.target].symbol] } else if h.target == STOP_CALL { stop } else if h.target == GROW_CALL { reserve + 1 } else if h.target < H_BASE + HOST_COUNT { used[h.target - H_BASE] } else { first_import + import_place[-1 - h.target] };
             unsigned(body, target);
         }

@@ -1157,6 +1157,13 @@ recursive fn new_variable(node: i64) {
         let place = if has_yields(n.a) { room_for(want) } else { variable_room(want) }; if (n.flags & F_POOL) != 0 { new_stack(TY_I64); open_pool(place, n.op); }
         let id: i32 = if types[want].holds > 0 && !dead { new_linear(L_VAR, n.name, want) } else { 0 }; if id > 0 { make_home(place, id, from); } construct(place, n.a, true); declare(n.name, place, mutable, node); if id > 0 && vars.len > from { is_owner(id); } return;
     }
+    // What only the value needed is free again behind it, if that doesn't lead there.
+    let count = vars.len; let stacks = stack_top; open_rooms(); valued(node, n, want, mutable, marked, from);
+    if vars.len > count && !is_kept_later() && only_values(vars[count].val.type_id) && !is_code(vars[count].val) { close_rooms(frame_top, stacks); } else { floors.pop(); }
+}
+// A type of fixed size that leads nowhere.
+fn only_values(t: i32) -> bool { return t < TY_FIRST && t != TY_EMPTY || t >= TY_FIRST && types[t].flat && !has_links(t) && can_travel(t); }
+recursive fn valued(node: i64, n: Node, want: i32, mutable: bool, marked: bool, from: i64) {
     let room = frame_top; var v = first_of(expr(n.a, want)); let linear = v.linear > 0; let given = v;
     if want >= 0 { v = convert(v, want, n.a); keeps_const(want, v, node); declare(n.name, v, mutable, node); if linear_used && vars.len > from && (marked || is_linear(want)) { take_over(if is_nothing(given) { given } else { v }, want, true, L_VAR, node); } return; }
     if is_code(v) { declare(n.name, v, mutable, node); return; } if v.kind == V_MEMORY && is_link(v.type_id) { v = settle(v); }
@@ -1652,6 +1659,8 @@ fn is_others(v: Val) -> bool {
     for i in 0..vars.len { let o = vars[i].val; if o.kind == V_MEMORY && o.a == frame_op && o.offset <= v.offset && o.offset + types[o.type_id].size > v.offset && vars[i].frame != frame { return true; } }
     return false;
 }
+// The call whose results are those of the function that is made, in `return f(x)`.
+var forwarded: i64 = -1; var forwarded_in: i32 = 0;
 recursive fn leave_function(at: i32, first: i64, node: i64, tail: bool) {
     let f = frames[at]; let count: i64 = if f.results >= 0 { type_lists[f.results] } else { -1 };
     var value: i64 = first; var v = Val {};
@@ -1664,7 +1673,7 @@ recursive fn leave_function(at: i32, first: i64, node: i64, tail: bool) {
         while value >= 0 { let r = hold(free_result(value), nodes[value].next); open_vals.push(r); value = nodes[value].next; } let some = count_list(first); v = Val { kind: V_MANY, a: (open_vals.len - some) as i32, offset: some }; }
     else if first >= 0 && count > 1 {
         // Several values, in one row of leaves.
-        if nodes[first].next < 0 { let r = expr(first, -1); if r.kind == V_MANY && r.offset == count { for i in 0..count { let want = type_lists[f.results + 1 + i]; let one = multi[r.a + i]; let c = if types[want].flat { convert(one, want, first) } else { one }; open_vals.push(c); } } else { node_error(node, "too few results"); return; } }
+        if nodes[first].next < 0 { if !f.expanded { forwarded = first; forwarded_in = frame; } let r = expr(first, -1); forwarded = -1; if r.kind == V_MANY && r.offset == count { for i in 0..count { let want = type_lists[f.results + 1 + i]; let one = multi[r.a + i]; let c = if types[want].flat { convert(one, want, first) } else { one }; open_vals.push(c); } } else { node_error(node, "too few results"); return; } }
         else { var i = 0; var hidden = params_at; while value >= 0 {
             let want = if i < count { type_lists[f.results + 1 + i] } else { -1 }; if want >= 0 && !f.expanded && in_pool(want) { let place = memory(want, hidden, 0, ALIAS_ELEMENT + plain_class(want), note_param(hidden, want)); construct(place, value, true); open_vals.push(place); hidden++; value = nodes[value].next; i++; continue; }
             if want >= 0 && !types[want].flat { hidden++; } let r = expr(value, want); let c = if want >= 0 && types[want].flat { convert(r, want, value) } else { as_now(r, nodes[value].next) }; open_vals.push(c); value = nodes[value].next; i++; } if i != count { node_error(node, str("this gives ", i, if i == 1 { " result" } else { " results" }, ", and the function has ", count)); return; } }

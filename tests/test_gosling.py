@@ -1377,6 +1377,26 @@ fn main() { var all: (linear i64)[>..] = []; all.push(start()); all.push(start()
             with self.subTest(source=source):
                 self.assertEqual(self.refused(source, "--check"), why)
 
+    def test_arrays_of_functions_that_call_themselves(self):
+        # What isn't needed any more takes no room in the calls below.
+        source = ("recursive fn make(n: i64) -> i64[>..] { return [n, n + 1]; }\n"
+                  "recursive fn pair(n: i64) -> i64[>..], i64 { if n <= 0 { return [7], 8; } return pair(n - 1); }\n"
+                  "recursive fn sums(n: i64) -> i64 { var sum = 0; { var xs: i64[>..] = [n]; for i in 100 { xs.push(i); } sum = xs[0] + xs[100]; } if n > 0 { sum += sums(n - 1); } return sum; }\n"
+                  "recursive fn lengths(n: i64) -> i64 { if n <= 0 { return 0; } let value = make(n).len; return lengths(n - 1) + value; }\n"
+                  "fn main() { let a, b = pair(3000); print(a[0] + b, \" \", sums(3000), \" \", lengths(3000), \" \", make(4)[1]); }\n")
+        for flags in ((), ("--wasm-memory64",)):
+            with self.subTest(flags=flags):
+                self.assertEqual(self.maker(source, *flags), "gosling")
+                self.assertEqual(self.run_module().stdout, "15 4798599 6000 5\n")
+        self.assertEqual(self.native(source, "--run"), "15 4798599 6000 5\n")
+
+    def test_arrays_that_need_more_memory_than_there_is(self):
+        # 32-bit addresses start again at 0: this has to stop before it writes over something.
+        source = ("let SIZE = 200000;\nrecursive fn f(n: i64) -> i64 { var xs: i64[>..] = []; for i in SIZE { xs.push(n); } var bad = 0; if n > 0 { bad = f(n - 1); } for x in xs { if x != n { bad++; } } return bad; }\n"
+                  "fn main() { print(f(5)); print(f(400)); }\n")
+        self.assertEqual(self.maker(source), "gosling"); done = self.run_module()
+        self.assertEqual(done.stdout, "0\n"); self.assertIn("functions that call themselves need more memory than there is", done.stderr)
+
     def test_results_of_a_call_are_returned(self):
         source = "fn both(a: i64) -> i64, i64 { return a, a + 1; }\nfn pair() { return both(1); }\nfn main() { let x, y = pair(); print(x, \" \", y); }\n"
         self.assertEqual(self.native(source, "--run"), "1 2\n")
