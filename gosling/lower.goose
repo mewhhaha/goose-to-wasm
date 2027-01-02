@@ -25,7 +25,7 @@ var in_start: bool = false;       // compiling what runs before main
 // it, which is what messages name. 0 if only the program knows when it runs.
 struct Frame {
     f: i32, space: i32, here: i32, parent: i32, results: i32 = -1, expanded: bool,
-    out: i32, slots: i32 = -1, value: Val = Val {}, target: Val = Val {}, tail: bool = false, site: i64 = -1, at: i32 = -1, defers: i64 = 0, names: i32 = 0, vars: i64 = 0, tokens: i64 = 0, level: i32 = 0, ended: bool = false,      // ended: the text ends with its result
+    out: i32, slots: i32 = -1, value: Val = Val {}, target: Val = Val {}, tail: bool = false, site: i64 = -1, at: i32 = -1, defers: i64 = 0, names: i32 = 0, vars: i64 = 0, tokens: i64 = 0, level: i32 = 0, ended: bool = false, ignores: bool = false,      // ended: the text ends with its result, ignores: it has declared `_`
 }
 var frames: Frame[>..] = [];
 struct Loop { frame: i32, out: i32, again: i32, join: Join, want: i32, defers: i64, vars: i64, tokens: i64, early: bool, function: bool = false, valued: bool = false, kinds: i64 = -1, name: i32 = -1 }
@@ -1021,7 +1021,7 @@ fn free_bit() -> u8 {
 fn declare(name: i32, v: Val, mutable: bool, node: i64) { let from = vars.len; declare_it(name, v, mutable, node); if v.index > 0 && vars.len > from { vars[from].val.index = v.index; } }
 fn declare_it(name: i32, v: Val, mutable: bool, node: i64) {
     let mark = frames[frame].names; let t = v.type_id; if unnamed.len > 0 && v.kind == V_MEMORY { named(v); } if v.kind == V_MEMORY && v.from > 0 && !dead && trace[v.from].kind == X_LOCAL { trace[v.from].a |= 2; }
-    if name == W_UNDERSCORE { return; }
+    if name == W_UNDERSCORE { frames[frame].ignores = true; return; }
     if is_code(v) || v.kind == V_TYPE { declare_var(name, v, mutable); return; } if is_kept_later() && !types[t].owner { keep_later(name, v, mutable, node); return; } if !types[t].flat { declare_var(name, v, mutable); return; }
     if types[t].root && v.kind == V_MEMORY { declare_var(name, v, mutable); return; }
     if (is_stamped(S_MEMORY, name, mark) || types[t].class != C_SLICE && is_stamped(S_PART, name, mark) || mutable && types[t].root) && types[t].class != C_REF && !(v.flex && !mutable && !is_float(t)) {

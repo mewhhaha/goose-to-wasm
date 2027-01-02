@@ -1207,7 +1207,7 @@ recursive fn replaced(place: Val) {
     else if t.class == C_STRUCT { let first = t.fields; let end = first + t.field_count; for f in first..end { let c = types[fields[f].type_id].class; if c == C_ENUM || c == C_STRUCT { replaced(field_of(place, f)); } } }
 }
 // `_` takes anything, once there is one.
-fn ignored(target: i64) -> bool { let n = nodes[target]; if n.kind != N_NAME || n.name != W_UNDERSCORE { return false; } if find_var(n.name) < 0 { node_error(target, "assignment target is unknown"); } return true; }
+fn ignored(target: i64) -> bool { let n = nodes[target]; if n.kind != N_NAME || n.name != W_UNDERSCORE { return false; } if !frames[frame].ignores && find_var(n.name) < 0 { node_error(target, "assignment target is unknown"); } return true; }
 recursive fn assign(node: i64) {
     let n = nodes[node]; let to: i64 = n.a; let own = if nodes[to].kind == N_NAME { find_var(nodes[to].name) } else { -1 }; defer gives(own, n.op, to);
     if ignored(to) { expr(n.b, -1); return; } if !may_assign(to, n.op) { return; } if has_yields(node) { assign_with_yields(node); return; }

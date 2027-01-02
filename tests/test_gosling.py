@@ -1455,6 +1455,21 @@ fn main() { var all: (linear i64)[>..] = []; all.push(start()); all.push(start()
         source = "fn main() { var log: u8[>..] = str(\"ab\"); log.format(\":\", log.len); log.format(\"/\", log.len, \"/\", log); print(log); }\n"
         self.assertEqual(self.native(source, "--run"), "ab:3/5/ab:3/5/\n")
 
+    def test_an_underscore_takes_later_results(self):
+        source = """struct Size { width: i64 = 0, height: i64 = 0 }
+fn two(n: i64) -> i64, bool { return n, true; }
+fn add(size: Size&, _: bool) { size.height, _ = two(size.height + 1); }
+fn main() {
+    var size = Size {};
+    for i in 3 { var wide, _ = two(i); size.width, _ = two(size.width + wide); add(size, true); }
+    let _ = two(9);
+    print(size.width, " ", size.height);
+}
+"""
+        self.assertEqual(self.native(source, "--run"), "3 3\n")
+        self.assertEqual(self.refused("fn two() -> i64, bool { return 1, true; }\nfn main() { var n = 0; n, _ = two(); print(n); }\n"),
+                         "assignment target is unknown")
+
 
 if __name__ == "__main__":
     unittest.main()
