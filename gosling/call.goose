@@ -608,8 +608,16 @@ recursive fn writes_through(x: i32, k: i32) -> bool {
     return false;
 }
 // The text of a function with a result ends, which is right if its last call never comes back.
+// What the bytes of a value are that the language promises otherwise: 2 for an array
+// with a length, which is an address or has a length of 8 bytes here, and 1 for an
+// i64, which can be a varint, and an enum, which can be one of values of any size.
+recursive fn odd_bytes(t: i32) -> i64 {
+    let c = types[t]; if c.owner || c.class == C_LIMITED { return 2; } if number_type(t) == TY_I64 { return 1; } if c.class == C_FIXED { return odd_bytes(c.a); } var most = 0;
+    if c.class == C_STRUCT { for f in c.fields..c.fields + c.field_count { most = max(most, odd_bytes(fields[f].type_id)); } }
+    if c.class == C_ENUM { for i in c.fields..c.fields + c.field_count { if variants[i].payload >= 0 { most = max(most, max(odd_bytes(variants[i].payload), 1)); } } } return most;
+}
 // The bytes of a reference mean nothing elsewhere.
-fn no_references(t: i32, node: i64) { if t >= 0 && (keeps_refs(t) || in_pool(t)) { node_error(node, "elements with references can't be bytes"); } if coroutines && holds_frame(t) { node_error(node, "the frame of a coroutine can't be made from bytes"); } }
+fn no_references(t: i32, node: i64) { if t >= 0 && (keeps_refs(t) || in_pool(t)) { node_error(node, "elements with references can't be bytes"); } if coroutines && holds_frame(t) { node_error(node, "the frame of a coroutine can't be made from bytes"); } let odd = if t >= 0 { odd_bytes(t) } else { 0 }; if odd == 2 { node_error(node, "elements with arrays that have a length can't be bytes here"); } if odd == 1 && !dead { all.varied_bytes = nodes[node].at as i64 + 1; } }
 // What comes from outside is looked at before it counts as values of the type:
 // bools, tags, lengths, and where distances lead.
 recursive fn wants_look(t: i32) -> bool {
@@ -730,6 +738,8 @@ fn next_function() -> i32 {
 struct Visit { first_fn: i64, order: i64 = -1 }    // of a file
 var visits: Visit[>..] = []; var visited: i64 = 0;
 fn listing(f: i64) -> i64 { var s = 0; for v, i in visits { if v.first_fn <= f { s = i; } } return visits[s].order << 32 | f; }
+// Each function that the program declares is an import of its own. Two can have
+// one name, with other types or from another library.
 struct HostImport { name: i32, instance: i32 }
 // Another language gets numbers and places, and gives at most one number back.
 fn check_import(f: i64, x: i32) {
@@ -738,8 +748,8 @@ fn check_import(f: i64, x: i32) {
     let r = instances[x].results; if r >= 0 && (type_lists[r] > 1 || type_lists[r] == 1 && types[type_lists[r + 1]].class != C_PLAIN) { node_error(fns[f].results, "a function of another language gives at most one number back"); }
 }
 fn import_of(f: i64, x: i32) -> i64 {
-    for h, i in host_imports { if h.name == fns[f].symbol { return i; } }
-    lock(); var at = 0; while at < host_imports.len && host_imports[at].name != fns[f].symbol { at++; } if at == host_imports.len { host_imports.push(HostImport { fns[f].symbol, x }); check_import(f, x); } unlock(); return at;
+    for h, i in host_imports { if h.instance == x { return i; } }
+    lock(); var at = 0; while at < host_imports.len && host_imports[at].instance != x { at++; } if at == host_imports.len { host_imports.push(HostImport { fns[f].symbol, x }); check_import(f, x); } unlock(); return at;
 }
 
 // The body of the function, here.
@@ -1134,7 +1144,7 @@ recursive fn pool_call(name: i32, array: Val, first: i64, node: i64) -> Val {
     let at = first + (if name == W_ALLOC_SLICE { 1 } else { 2 }); let n = convert(open_vals[at], TY_I64, node).a; check(lnot(binary(L_LTU, most, n)), line_of(node), WHY_LENGTH);
     let each = at + 1 >= open_vals.len && !types[t.a].plain_default; let v = if at + 1 < open_vals.len { convert(open_vals[at + 1], t.a, node) } else if each { Val {} } else { default_value(t.a, node) };
     let to = if name == W_ALLOC_SLICE { run_call("rt::place_run", array, w.len, n, -1, -1, node) } else { run_call("rt::resize_run", array, w.len, start, old.len, n, node) };
-    let end = binary(L_ADD, to, n); check(lnot(binary(L_LTU, most, end)), line_of(node), WHY_FULL); let now = view_of(array, node);
+    let end = binary(L_ADD, to, n); check(lnot(binary(L_LTU, most, end)), line_of(node), why_full(array)); let now = view_of(array, node);
     set_length(array, choose(binary(L_LTS, now.len, end), end, now.len)); let r = pair(slice_of(t.a), address_of(element(w, to)), n, items(w));
     let past = open_label(O_BLOCK); jump_if(past, binary(L_LTS, old.len, n), false);
     if name != W_ALLOC_SLICE { can_move(t.a, node); copy_bytes(address_of(element(w, to)), old.base, bytes_of_count(old.len, t.a)); }

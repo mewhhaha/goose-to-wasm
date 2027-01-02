@@ -12,7 +12,7 @@ extern fn wt_word_cas(word: i32[:], old: i64, next: i64) -> i64;
 // Only what is used of it takes memory.
 struct Tables {
     edge: u8[32768],
-    locked: i32[2], trace_ends: i32[64], next_job: i64, busy: i64, types_ready: i32, alias_count: i32, pools_open: i64, leaving_at: i64, queues: bool, near: bool, bytes_viewed: bool, operations: i64, next_group: i64, cut_sets: i64,
+    locked: i32[2], trace_ends: i32[64], next_job: i64, busy: i64, types_ready: i32, alias_count: i32, pools_open: i64, leaving_at: i64, queues: bool, near: bool, bytes_viewed: bool, varies: bool, varied_bytes: i64, operations: i64, next_group: i64, cut_sets: i64,
     type_heads: i32[1024], list_heads: i32[256], text_heads: i32[1024],
     types: Type[..250000], fields: Field[..1000000], leaves: Leaf[..1000000], type_lists: i32[..2500000], list_next: i32[..2500000], variants: Variant[..200000], pools: Pool[..10000],
     fns: Fn[..250000], globals: Global[..200000], started: i32[..200000], instances: Instance[..250000], queue: i32[..250000], host_imports: HostImport[..20000],

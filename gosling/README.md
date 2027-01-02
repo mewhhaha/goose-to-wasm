@@ -252,7 +252,7 @@ On purpose, where goosew's rule would cost a second pass or a copy:
 - The room of each growable array is fixed when the program is linked, so a
   program with little memory and many arrays has little for each. A 32-bit memory
   has its full size from the start.
-- Elements with arrays from bytes, several results with `self` into a pool, optional
+- Elements with arrays that have a length, varints or enums like `E..` to and from bytes, several results with `self` into a pool, optional
   references that only an inner function makes sure of, and a `let` outside of
   functions that is changed through a reference.
 - `checkfree` functions need what gosling can show. It forgets the length of a local array

@@ -10,6 +10,6 @@
   ],
   "c_basename": "seed.c",
   "schema": "goose-bootstrap-profile-v1",
-  "c_sha256": "b8ce9c3e478a85bc91b5f86e3063890354d54d343eb544f4a4f9b011f6c1f3eb",
-  "data_sha256": "cd841d9c0954845b8e913ead1a3dbc360ef4ba6f9dda588b5018b1371729c114"
+  "c_sha256": "0259cb6074eca73f01c7b74cbd0c5dccf87c468920be1b27b7c2eb821f95f8b4",
+  "data_sha256": "f8872838f25fd1a1c998c9598eacfdf265b9c19ec68426609feecb036f4e7fc0"
 }

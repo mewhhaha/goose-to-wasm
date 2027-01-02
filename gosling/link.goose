@@ -22,6 +22,8 @@ let HOST: Host[18] = [
 struct Exported { name: i32, instance: i32 }
 var exported: Exported[>..] = [];
 let REASONS: const u8[:][28] = ["array index out of bounds", "null reference", "division by zero", "pop from an empty array", "slice bounds out of range", "array is full", "assertion failed", "a reference is too far away", "invalid array length", "the slice is not part of this array", "invalid thread handle", "queue limit must be positive", "signed integer overflow", "integer cast out of range", "float-to-integer conversion out of range", "float-to-integer conversion changes the value", "the array got longer while its new element was made", "this is not an element of the array", "this array is not declared with `reusable`", "this array is not declared with `reusable[]`", "the array got shorter than its free elements", "the function to return from is not running", "resume of a coroutine that has finished", "result() of a coroutine that has not finished", "a coroutine was resumed with an answer its yield does not accept", "non-null relative reference encodes as null", "an array still holds linear values where its scope ends", "an array reached the end of its memory"];
+// Little memory is the likely cause, as every array has a share of it.
+fn reason(i: i64) -> const u8[:] { return if i == WHY_ROOM && max_pages > 0 && max_pages < 65536 { "an array reached the end of its memory, and a larger --wasm-max-pages gives it more" } else { REASONS[i] }; }
 
 fn host_signature(h: const Host&) -> i64 { var list: u8[>..] = []; for c in h.params { list.push(if c != 'p' { c } else if small { W32 } else { W64 }); } return signature_of(list, list.len - h.results); }
 fn put_op(b: u8) { body.push(b); }
@@ -62,7 +64,7 @@ fn type_number(s: i64) -> i64 { if s >= type_numbers.len { type_numbers.resize(s
 
 // The places of functions of the host, in the order of their declarations.
 var import_place: i64[>..] = [];
-fn find_import_places() { for h in host_imports { var before = 0; for other in host_imports { if listing(instances[other.instance].f) < listing(instances[h.instance].f) { before++; } } import_place.push(before); } }
+fn find_import_places() { for h, i in host_imports { var before = 0; for other, j in host_imports { let a = listing(instances[other.instance].f); let b = listing(instances[h.instance].f); if a < b || a == b && j < i { before++; } } import_place.push(before); } }
 // Most strides that `x` and what it calls have at once. What calls itself and
 // has arrays is `circular`: how deep that goes is not known.
 struct Depth { most: i64 = -1, entered: i64 = 0, lowest: i64 = 0, open: bool = false }
@@ -113,7 +115,7 @@ fn link() {
     for i in 0..HOST_COUNT { if i == 11 { first_import = count; count += host_imports.len as i32; } if used[i] == 1 { used[i] = count; count++; } else { used[i] = -1; } }
     let stop: i64 = count; let reserve = count + 1; let own = 2 + growing as i64; let first_function = count + own;
     // What messages need, before the memory is written.
-    var reasons: i64[28] = [0; 28]; for r, i in REASONS { let at = strings.len; strings.append(r); let text = text_address(at, r.len); give_place(text); reasons[i] = address_of_place(text); }
+    var reasons: i64[28] = [0; 28]; for i in REASONS.len { let r = reason(i); let at = strings.len; strings.append(r); let text = text_address(at, r.len); give_place(text); reasons[i] = address_of_place(text); }
     let stop_type = type_number(signature_of("\x7f", 1)); let reserve_type = type_number(signature_of(if small { "\x7f\x7f\x7f" } else { "\x7e\x7e\x7e" }, 2)); let start_type = type_number(signature_of("", 0));
     var host_types: i64[HOST_COUNT] = [0; HOST_COUNT]; for h, i in HOST { if used[i] >= 0 { host_types[i] = type_number(host_signature(h)); } }
     // Functions of the host in the order of their declarations.
@@ -149,7 +151,7 @@ fn link() {
     // Functions.
     var functions: u8[>..] = []; unsigned(functions, order.len + own + threads as i64);
     body.push(0);
-    for r, i in REASONS { put_op(0x20); put_op(0); put_i32(255); put_op(I_AND); put_i32(i); put_op(I_EQ); put_op(4); put_op(0x40); if small { put_i32(reasons[i]); } else { put_i64(reasons[i]); } put_i32(r.len); put_op(0x20); put_op(0); put_i32(8); put_op(I_SHRU); put_op(0x10); unsigned(body, used[7]); put_op(0x0b); }
+    for i in REASONS.len { let r = reason(i); put_op(0x20); put_op(0); put_i32(255); put_op(I_AND); put_i32(i); put_op(I_EQ); put_op(4); put_op(0x40); if small { put_i32(reasons[i]); } else { put_i64(reasons[i]); } put_i32(r.len); put_op(0x20); put_op(0); put_i32(8); put_op(I_SHRU); put_op(0x10); unsigned(body, used[7]); put_op(0x0b); }
     put_op(0); put_op(0x0b); unsigned(functions, body.len); functions.append(body); body.clear();
     // goose.reserve(array of bytes, count): room for more at its end.
     body.push(1); body.push(1); body.push(W64); put_op(0x20); put_op(0); put_op(0x29); put_op(0); put_op(8); put_op(0x22); put_op(2); put_op(0x20); put_op(1); if small { put_op(L_EXTENDU); } put_op(L_ADD); put_i64(STACK_STRIDE); put_op(0x56); put_op(4); put_op(0x40); put_i32(WHY_FULL); put_op(0x10); unsigned(body, stop); put_op(0x0b);

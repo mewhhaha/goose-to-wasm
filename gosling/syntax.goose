@@ -261,7 +261,7 @@ recursive fn parse_type() -> i64 {
                     close_angle(); nodes[reference].op = width; nodes[reference].c = pool;
                 } else { rewind(m); break; }
             }
-        } else if is(T_DOTDOT) && nodes[id].kind == N_TNAME { next_token(); }
+        } else if is(T_DOTDOT) && nodes[id].kind == N_TNAME { next_token(); all.varies = true; }
         else if is(T_DOT) && nodes[id].kind == N_TNAME {
             let variant = add(N_TNAME); next_token(); let name = expect_name();
             nodes[variant].name = name; nodes[variant].a = id as i32; id = variant;
@@ -924,7 +924,7 @@ recursive fn parse_fields(first: i32&) {
     var last: i32 = -1;
     while !is(T_RCURLY) && !is(T_EOF) {
         let field = add(N_FIELD); link(first, last, field);
-        if accept(K_PAD) { nodes[field].flags = F_PADDING; if is(T_INT) { nodes[field].value = tok.value; next_token(); } }
+        if accept(K_PAD) { nodes[field].flags = F_PADDING; if is(T_INT) { nodes[field].value = tok.value; next_token(); } else { nodes[field].flags |= F_EARLY; } }
         else {
             if accept(K_CONST) { nodes[field].flags = F_CONST; } else if accept(K_LET) { nodes[field].flags = F_VAR; }
             let name = expect_name(); nodes[field].name = name; expect(T_COLON, "expected :");
