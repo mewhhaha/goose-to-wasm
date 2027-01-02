@@ -14,7 +14,7 @@
     "lexer.goose": "3229d962a7132828716ca44665f7aac5df0ea7a170297836903bc19c818ce3af",
     "watch.goose": "1369a471bc9aaf083f87e4e3ec4d7b9cbefa115837fa4b1e0ff650410a96d3dc",
     "codegen_c_threads.goose": "3fb189b7df68ca91b2fbca45d07288b43923e1e4078c3be7663aa79ea187e9c6",
-    "driver.goose": "2a4dbdd5d38032ae3cefe90f61df33d1a465cdec11244542c103e72f407811ad",
+    "driver.goose": "0db8ec8c479aceea6ff9079032d216e326703451df2d69c029d9caa8ada9e579",
     "codegen_c_storage.goose": "71c79a0bb579c7ff5256c67d94d9084ef6b051945f8ff9be82e4d2805f9adbf7",
     "diagnostic_widths.goose": "233c56981a0153398c7e7b6a935778c44f9b328810554aebfed1f5ea0e16b5f7",
     "model.goose": "2a7aa7f384fa8fb80331171c8816a2b05a814006e9bf8d0ae4a1e57963b4a71c",
@@ -77,7 +77,7 @@
   "schema": "goose-bootstrap-seed-v1",
   "language": "C11",
   "producer": "Verified packaging preview",
-  "c_sha256": "8e1e952250ac989aeaafa1c38792e5cf8b4cbf7fb22888e4e6c57345585760d9",
-  "compressed_sha256": "eee197d205c01d12a72b82af44e88e1a467b1fa175092d4553f9006bad0358d8",
-  "source_bundle_sha256": "13bba22fb4d25cd475ea179a9f1467e764ae1ebce415ab48376352e40e8afc49"
+  "c_sha256": "adfd1503474e5bf1519a307d52fda157e921fd2b9cbaa3ff620dc12f2449d36a",
+  "compressed_sha256": "88bc1107e4c74cc0553985ac82cefb5623b63107b78756377beda079c806f354",
+  "source_bundle_sha256": "2e5f17fd04b4b458659f9f4299395c208746672d2b01585c649b544812ad1082"
 }
