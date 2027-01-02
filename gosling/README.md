@@ -37,8 +37,12 @@ One function is the unit of work, from its text to its bytes.
    list of what matters for its references: where each comes from, where it is
    used, which arrays get shorter and which variables end. Once all functions
    are known, `life` goes through the lists, callees first, and writes a summary
-   of each function for its callers. Functions that call each other are repeated
-   until their summaries stay the same. No text or tree is read again. A summary that
+   of each function for its callers. Inside a recursive group the worker lists
+   each function's callers once. A changed summary marks just those callers in
+   a bit set. It visits them in the same reverse order each round. A caller
+   whose turn has passed waits for the next round, including a self-call.
+   After twelve rounds with changes, all members get one final reporting pass.
+   No text or tree is read again. A summary that
    would need more than 64 places only tells of the parameters themselves and of
    arrays that get shorter, so large groups of functions stay cheap.
 4. **Link** (`link`): the bodies are put together and calls get their numbers.
@@ -140,6 +144,8 @@ gosling can also be built by itself and wtime-aot. It then takes 945 ms for
 
 Lifetime checks are about a fifth of gosling's time. squid-lang's compiler takes longest, because 190 of its
 functions call each other, so that their lifetimes are gone through several times.
+See the [worklist comparison](../bench/results/2027-01-01/gosling-worklist/)
+for the cost of finding callers and timings on a later Squid snapshot.
 
 - **Projects**: goose-codecs, goose-crypto, goose-formal, goose-https,
   goose-linux, goose-sqlite, goose-surf, goose-tools, pen, scriptw, squid-lang
