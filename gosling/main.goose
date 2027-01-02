@@ -177,7 +177,7 @@ fn main() {
         var at = 0; while at < made.len { let x = made[at].instance; if is_late(x) { lower_late(x); make_function(x); } at++; }
         if errors > 0 { stop_here(); }
     }
-    check_start(); let made_all = clock_ns(); arrange_all(); let in_program = order.len; compile_rest(written); if asks.len > 0 || errors > 0 { answer_asks(); if errors > 0 { stop_here(); } }
+    check_start(); let made_all = clock_ns(); arrange_all(); let in_program = order.len; compile_rest(written); if all.varies && all.varied_bytes > 0 { error_at(all.varied_bytes - 1, "varints and enums like `E..` can't be bytes here, and this program has some"); } if asks.len > 0 || errors > 0 { answer_asks(); if errors > 0 { stop_here(); } }
     let rest_made = clock_ns(); order_checks(); let ordered = clock_ns(); let again = divide(); check_all(); if errors > 0 { stop_here(); } unite(again); if far_names.len > 0 && errors == 0 { var given: i32[>..] = []; for e in exported { given.push(e.instance); } check_leaves(given[..]); if errors > 0 { stop_here(); } } order.resize(in_program); let checked = clock_ns();
     show_warnings(is_library); if only_checks { return; } if max_pages > 0 { fit_stacks(); } if all.near && !stride_given && max_pages <= 262144 { STACK_STRIDE = min(STACK_STRIDE, NEAR_STRIDE); WIDE_STRIDE = min(WIDE_STRIDE, NEAR_STRIDE); }
     if to_c { link_c(); } else { link(); } let linked = clock_ns();

@@ -549,6 +549,19 @@ int main(int c, char **v) {
     return most() - before > 20000;
 }
 """
+PADDED = """
+type Code = u32;
+struct A { a: u8, pad, b: u16, pad, c: f64, d: bool, pad, e: f32, f: u8, pad, g: Code, pad 3, h: u8, pad, pad 2, i: u64, j: u8, pad }
+struct B { x: u8, a: A, pad, y: i32 }
+enum E { P { a: u8, pad, b: i64 }, Q }
+struct L { a: u8, pad, r: L&<u16>?, pad, s: L&<u64>?, b: u8, pad, q: bool, pad, z: u8[4] }
+fn show(b: const u8[:]) { var o: u8[>..] = []; for x in b { format(o, x, " "); } print(b.len, ": ", o); }
+fn main() {
+ var a: A[>..] = [A { a: 1, b: 2, c: 3.0, d: true, e: 4.0, f: 5, g: 6, h: 7, i: 8, j: 9 }]; show(a.to_bytes());
+ var b: B[>..] = [B { x: 1, a: a[0], y: 2 }]; show(b.to_bytes()); var e: E[>..] = [E.P { a: 1, b: 2 }, E.Q]; show(e.to_bytes());
+ var l: L[>..] = [L { a: 1, b: 2, q: true, z: [1, 2, 3, 4] }]; show(l.to_bytes());
+}
+"""
 LIBRARIES = """
 extern "libm.so.6" { fn cosine(x: f64) -> f64 = "cos"; fn sinh(x: f64) -> f64; }
 extern "libc.so.6" { fn strlen(s: const u8&) -> u64; }
@@ -851,6 +864,35 @@ fn main() { let r = late(5); print(r.late_count, " ", r.late_cut); }
                   "fn main() { let a = slots.alloc_index(1); slots.alloc_index(2); slots.free(a); let first = runs.alloc_slice(3); runs.alloc_slice(1); runs.free_slice(first); thread_wait(thread_spawn(other, 5)); print(qget<i64>()); }\n")
         self.assertEqual(self.maker(source, "--compiler", "gosling-only", "--wasm-max-pages", "16384"), "gosling")
         self.assertEqual(self.run_module().stdout, "4\n")
+
+    def test_threads_get_arrays_of_arrays(self):
+        source = ("struct Row { id: u32, text: u8[], slots: i32[..], more: u8[][] }\nvar kept: Row[>..] = [];\n"
+                  "fn show(rows: const Row[:]) { for r in rows { print(r.id, r.text, r.slots); for m in r.more { print(m); } } }\n"
+                  "thread_fn other(rows: Row[>..]) { show(rows[..]); show(kept[..]); var own: Row[>..] = []; own.push(Row { id: 7, text: \"xyz\", slots: [5], more: [\"a\", \"bc\"] }); own.push(Row { id: 8, text: \"\", slots: [], more: [] }); qput(own); }\n"
+                  "fn main() { var rows: Row[>..] = [Row { id: 1, text: \"one\", slots: [1, 2], more: [\"d\"] }]; kept.push(Row { id: 2, text: \"two\", slots: [3], more: [] });\n"
+                  "thread_wait(thread_spawn(other, rows)); let back = qget<Row[>..]>(); show(back[..]); }\n")
+        expected = "1one[1, 2]\nd\n2two[3]\n7xyz[5]\na\nbc\n8[]\n"
+        self.assertEqual(self.maker(source, "--compiler", "gosling-only"), "gosling")
+        self.assertEqual(self.run_module().stdout, expected)
+        self.assertEqual(self.native(source, "--run"), expected)
+
+    def test_padding_follows_the_next_number(self):
+        self.assertEqual(self.native(PADDED, "--run"), self.native(PADDED, "--run", compiler="classic"))
+
+    def test_bytes_of_elements_with_arrays(self):
+        # gosling keeps addresses or longer numbers in such elements, so the older compiler does it.
+        source = "struct Row { text: u8[u8], n: i64 }\nfn main() { var rows: Row[>..] = [Row { text: \"hi\", n: 9 }]; print(rows.to_bytes().len, \" \", rows.bytes_of().len); }\n"
+        self.assertNotEqual(self.goosew(source, "--compiler", "gosling-only").returncode, 0)
+        self.assertEqual(self.native(source, "--run", compiler="gosling"), "12 11\n")
+        source = "struct Row { some: i32[..3] }\nfn main() { var rows: Row[>..] = [Row { some: [5] }]; print(rows.to_bytes().len); }\n"
+        self.assertNotEqual(self.goosew(source, "--compiler", "gosling-only").returncode, 0)
+        self.assertEqual(self.native(source, "--run", compiler="gosling"), "14\n")
+        source = "enum Row { Long { n: i64 }, None }\nfn main() { var rows: Row..[>..] = [Row.None, Row.Long { n: 1 }]; print(rows.to_bytes().len); }\n"
+        self.assertNotEqual(self.goosew(source, "--compiler", "gosling-only").returncode, 0)
+        self.assertEqual(self.native(source, "--run", compiler="gosling"), "11\n")
+        source = "struct Row { n: varint }\nfn main() { var rows: Row[>..] = [Row { n: 300 }]; print(rows.to_bytes()[0]); var all: varint[>..] = [1, -1]; print(all.to_bytes().len); }\n"
+        self.assertEqual(self.maker(source), "goose")
+        self.assertEqual(self.native(source, "--run", compiler="gosling"), "2\n3\n")
 
     def test_threads_give_their_errors(self):
         # The host writes an address and a length as wide as the memory's addresses.

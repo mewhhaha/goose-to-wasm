@@ -30,7 +30,10 @@ recursive fn write_wire(out: Val, start: Val, node: i64) {
             let next = open_label(O_BLOCK); jump_if(next, binary(I_EQ, tag, const32(variants[i].tag)), false); write_wire(out, inside(v, variants[i].payload), node); close_label(next);
         } } return;
     }
-    let w = view_of(v, node); write_wire(out, value_of(TY_I64, w.len), node); append_raw(out, w.base, bytes_of_count(w.len, t.a), node);
+    if t.class == C_GROW && t.count < 0 { write_wire(out, value_of(TY_I64, capacity_of(v)), node); }
+    let w = view_of(v, node); write_wire(out, value_of(TY_I64, w.len), node); if is_raw(t.a) { append_raw(out, w.base, bytes_of_count(w.len, t.a), node); return; }
+    let i = new_slot(TY_I64); set_slot(i, const64(0)); let end = open_label(O_BLOCK); forget_slot(i); let again = open_loop();
+    let at = get_slot(i); jump_if(end, binary(L_LTS, at, w.len), false); write_wire(out, element(w, at), node); set_slot(i, add64(at, 1)); close_loop(again); close_label(end);
 }
 // Whether another thread can use a value of this type: addresses mean nothing there.
 recursive fn can_travel(t: i32) -> bool {
@@ -40,20 +43,26 @@ recursive fn can_travel(t: i32) -> bool {
     return !k.root;
 }
 fn travels(t: i32, node: i64) { if index_used && has_index(t, true) { node_error(node, "an index can't go to another thread, where the array has a length of its own"); } if !can_travel(t) { node_error(node, "another thread cannot use this, as it has references in it"); } }
-// Reads what write_wire wrote. `cursor` is a variable with the address.
-recursive fn read_wire(place: Val, cursor: i32, node: i64) {
+// Reads what write_wire wrote. `cursor` is a variable with the address. Arrays in
+// an element of `rows` are where that has room.
+recursive fn read_wire(place: Val, cursor: i32, node: i64, rows: Val = Val {}) {
     let t = types[place.type_id]; if t.size == 0 { return; }
     if is_raw(place.type_id) { let at = get_slot(cursor); copy_bytes(address_of(place), at, const64(t.size)); set_slot(cursor, add64(at, t.size)); return; }
-    if t.class == C_STRUCT { for f in t.fields..t.fields + t.field_count { read_wire(part(place, f, node), cursor, node); } return; }
-    if t.class == C_FIXED { for i in 0..t.count { read_wire(item_of(place, i), cursor, node); } return; }
+    if t.class == C_STRUCT { for f in t.fields..t.fields + t.field_count { read_wire(part(place, f, node), cursor, node, rows); } return; }
+    if t.class == C_FIXED { for i in 0..t.count { read_wire(item_of(place, i), cursor, node, rows); } return; }
     if t.class == C_ENUM {
         let from = get_slot(cursor); let kind = tag_type(place.type_id); let tag = load(from, 0, kind, ALIAS_ANY); set_slot(cursor, add64(from, types[kind].size)); set_tag(place, tag);
         for i in t.fields..t.fields + t.field_count { if variants[i].payload >= 0 {
-            let next = open_label(O_BLOCK); jump_if(next, binary(I_EQ, tag, const32(variants[i].tag)), false); read_wire(inside(place, variants[i].payload), cursor, node); close_label(next);
+            let next = open_label(O_BLOCK); jump_if(next, binary(I_EQ, tag, const32(variants[i].tag)), false); read_wire(inside(place, variants[i].payload), cursor, node, rows); close_label(next);
         } } return;
     }
-    let at = get_slot(cursor); let count = load(at, 0, TY_I64, ALIAS_ANY); let bytes = bytes_of_count(count, t.a);
-    copy_bytes(view_of(place, node).base, add64(at, 8), bytes); set_length(place, count); set_slot(cursor, binary(L_ADD, add64(at, 8), bytes));
+    if t.class == C_GROW && t.count < 0 { set_capacity(place, load(get_slot(cursor), 0, TY_I64, ALIAS_ANY)); set_slot(cursor, add64(get_slot(cursor), 8)); }
+    let from = add64(get_slot(cursor), 8); let count = load(from, -8, TY_I64, ALIAS_ANY); let bytes = bytes_of_count(count, t.a); let inner = rows.kind != V_NONE;
+    let base = if inner && t.class == C_GROW { packed_room(rows, place, count, bytes, node) } else { view_of(place, node).base }; set_length(place, count);
+    if is_raw(t.a) { copy_bytes(base, from, bytes); set_slot(cursor, binary(L_ADD, from, bytes)); return; }
+    set_slot(cursor, from); if !inner && t.class == C_GROW { unpack(place); }
+    let i = new_slot(TY_I64); set_slot(i, const64(0)); let end = open_label(O_BLOCK); forget_slot(i); forget_slot(cursor); let again = open_loop();
+    let at = get_slot(i); jump_if(end, binary(L_LTS, at, count), false); read_wire(element(View { base, count, t.a, ALIAS_ELEMENT + plain_class(t.a) }, at), cursor, node, if inner { rows } else if t.class == C_GROW { place } else { rows }); set_slot(i, add64(at, 1)); close_loop(again); close_label(end);
 }
 fn host_call(which: i64, kind: u8, a: i32, b: i32 = -1, c: i32 = -1, d: i32 = -1) -> i32 {
     let from = op_args.len; op_args.push(a); if b >= 0 { op_args.push(b); } if c >= 0 { op_args.push(c); } if d >= 0 { op_args.push(d); }

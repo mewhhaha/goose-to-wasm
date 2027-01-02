@@ -309,7 +309,7 @@ fn index_of_both(a: i32, b: i32) -> i32 { return if index_fits(a, b) { b } else 
 recursive fn written_as(node: i64) -> i32 {
     let n = nodes[node];
     if n.kind == N_TPRIM && n.a >= 0 { return index_type(node); }
-    if n.kind == N_TPRIM { return if n.op == K_BOOL + 1 { TY_I64 } else { (n.op - K_BOOL + 1) as i32 }; }
+    if n.kind == N_TPRIM { if n.op == K_BOOL + 1 { all.varies = true; } return if n.op == K_BOOL + 1 { TY_I64 } else { (n.op - K_BOOL + 1) as i32 }; }
     if n.kind == N_TREF {
         let a = type_of(n.a); if types[a].linear { node_error(node, "a reference to a linear value only looks at it, so its type is the one without `linear`"); } let optional = (n.flags & F_OPTIONAL) != 0; let fixed = (n.flags & F_CONST) != 0; if n.op == 0 { return if types[a].class == C_REF { reference_to(types[a].a, optional || types[a].optional, fixed || types[a].fixed) } else { reference_to(a, optional, fixed) }; }
         var pool: i32 = -1; let width: i64 = if n.op == K_BOOL + 1 { 8 } else { plain_size(n.op - K_BOOL + 1) };
@@ -379,6 +379,12 @@ fn find_list(list: const i32[:]) -> i32 {
 fn is_const_type(node: i64) -> bool { let n = nodes[node]; return (n.flags & F_CONST) != 0 && n.kind != N_TREF && !(n.kind == N_TARRAY && n.op == A_SLICE); }
 // One that is only written where its struct is made: its size could change.
 fn is_varint(node: i64) -> bool { return node >= 0 && (nodes[node].kind == N_TPRIM || nodes[node].kind == N_TREF) && nodes[node].op == K_BOOL + 1; }
+// The bytes of a `pad` without a number: the next field, a number, is then where it is for C.
+fn aligning(gap: i64, after: const i32[:], offset: i64) -> i64 {
+    var f: i64 = nodes[gap].next; var i = 0; while f >= 0 && (nodes[f].flags & F_PADDING) != 0 { f = nodes[f].next; i++; } if f < 0 { return 0; }
+    let t = after[i]; let c = types[t]; let to = if is_varint(nodes[f].b) { 1 } else if is_link(t) { c.count } else if c.class == C_REF || c.class == C_SLICE { 8 } else if c.class == C_PLAIN && t != TY_BOOL { c.size } else { 1 };
+    return if to > 1 { (to - offset % to) % to } else { 0 };
+}
 recursive fn lay_out(t: i32, first: i64, start: i64) {
     let from = work.len; var f = first;
     while f >= 0 { let ft = if nodes[f].b >= 0 { type_of(nodes[f].b) } else { TY_VOID }; work.push(ft); f = nodes[f].next; }
@@ -386,7 +392,7 @@ recursive fn lay_out(t: i32, first: i64, start: i64) {
     while f >= 0 {
         let ft = work[from + i]; i++;
         var whole = ft; while types[whole].class >= C_FIXED && types[whole].class <= C_LIMITED { whole = types[whole].a; } for o in opening { if o == whole { node_error(f, "this has no end: a value of the type would hold others"); stop_here(); } }
-        if (nodes[f].flags & F_PADDING) != 0 { offset += nodes[f].value; types[t].padded = true; flat = false; f = nodes[f].next; continue; }
+        if (nodes[f].flags & F_PADDING) != 0 { offset += if (nodes[f].flags & F_EARLY) != 0 { aligning(f, work[from + i..], offset - start) } else { nodes[f].value }; types[t].padded = true; flat = false; f = nodes[f].next; continue; }
         if !types[ft].flat { flat = false; } if types[ft].owner { owner = true; } if types[ft].root { root = true; } if has_links(ft) || is_link(ft) { links = true; } if nodes[f].a >= 0 || !types[ft].plain_default { plain = false; }
         if linear_used {
             if (nodes[f].b >= 0 && (nodes[nodes[f].b].flags & F_LINEAR) != 0 || types[ft].linear) && types[ft].class != C_SLICE && !types[ft].optional { node_error(f, "a linear field has to be empty after `take`, so it is an optional reference or a slice"); }

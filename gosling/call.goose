@@ -608,8 +608,16 @@ recursive fn writes_through(x: i32, k: i32) -> bool {
     return false;
 }
 // The text of a function with a result ends, which is right if its last call never comes back.
+// What the bytes of a value are that the language promises otherwise: 2 for an array
+// with a length, which is an address or has a length of 8 bytes here, and 1 for an
+// i64, which can be a varint, and an enum, which can be one of values of any size.
+recursive fn odd_bytes(t: i32) -> i64 {
+    let c = types[t]; if c.owner || c.class == C_LIMITED { return 2; } if number_type(t) == TY_I64 { return 1; } if c.class == C_FIXED { return odd_bytes(c.a); } var most = 0;
+    if c.class == C_STRUCT { for f in c.fields..c.fields + c.field_count { most = max(most, odd_bytes(fields[f].type_id)); } }
+    if c.class == C_ENUM { for i in c.fields..c.fields + c.field_count { if variants[i].payload >= 0 { most = max(most, max(odd_bytes(variants[i].payload), 1)); } } } return most;
+}
 // The bytes of a reference mean nothing elsewhere.
-fn no_references(t: i32, node: i64) { if t >= 0 && (keeps_refs(t) || in_pool(t)) { node_error(node, "elements with references can't be bytes"); } if coroutines && holds_frame(t) { node_error(node, "the frame of a coroutine can't be made from bytes"); } }
+fn no_references(t: i32, node: i64) { if t >= 0 && (keeps_refs(t) || in_pool(t)) { node_error(node, "elements with references can't be bytes"); } if coroutines && holds_frame(t) { node_error(node, "the frame of a coroutine can't be made from bytes"); } let odd = if t >= 0 { odd_bytes(t) } else { 0 }; if odd == 2 { node_error(node, "elements with arrays that have a length can't be bytes here"); } if odd == 1 && !dead { all.varied_bytes = nodes[node].at as i64 + 1; } }
 // What comes from outside is looked at before it counts as values of the type:
 // bools, tags, lengths, and where distances lead.
 recursive fn wants_look(t: i32) -> bool {

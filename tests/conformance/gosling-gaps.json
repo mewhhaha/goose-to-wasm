@@ -306,7 +306,6 @@
   ["upstream/codegen/rendered_varint_storage", 2],
   ["upstream/codegen/root_component_index_abort", 2],
   ["upstream/codegen/slice_move_length", 2],
-  ["upstream/codegen/varint_elements", 2],
   ["upstream/coroutines/coro_result_unfinished", 2],
   ["upstream/optimizer/rendered_copies", 2],
   ["upstream/optimizer/viewed_copies", 2],
