@@ -975,7 +975,8 @@ fn main() {{
         # The host writes an address and a length as wide as the memory's addresses.
         source = ("thread_fn bad(n: i64) { let zero: i64 = n - 1; print(n / zero); }\n"
                   "fn main() { var why: u8[>..] = []; let fine = thread_wait(thread_spawn_contained(bad, 1), why); print(fine, \" \", why); }\n")
-        for memory in ([], ["--wasm-memory64"]):
+        # A thread has a memory of its own, and Windows wants room for all of each, so these are small.
+        for memory in ([], ["--wasm-memory64", "--wasm-max-pages", "16384"]):
             with self.subTest(memory=memory):
                 self.assertEqual(self.maker(source, "--compiler", "gosling-only", *memory), "gosling")
                 self.assertEqual(self.run_module().stdout, "false division by zero (line 1)\n")
