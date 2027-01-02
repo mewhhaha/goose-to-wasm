@@ -1397,6 +1397,46 @@ fn main() { var all: (linear i64)[>..] = []; all.push(start()); all.push(start()
         self.assertEqual(self.maker(source), "gosling"); done = self.run_module()
         self.assertEqual(done.stdout, "0\n"); self.assertIn("functions that call themselves need more memory than there is", done.stderr)
 
+    def test_references_through_type_parameters(self):
+        # The first argument makes T a reference. The others then lend their place, and what has none stays until the statement ends.
+        source = ("struct P { x: i64, y: i32 }\nstruct Q { p: P, a: i64[3] }\nvar g: P = P { 1, 2 }; var i = 2; var gs: P[>..] = [P { 3, 4 }, P { 5, 6 }]; var gq = Q { P { 8, 9 }, [1, 2, 3] };\n"
+                  "fn same<T>(a: T, b: T) -> T { if i > 3 { a } else { b } }\nfn first(a: P&) -> P& { a }\nfn num(a: i64&) -> i64& { a }\nfn takes(a: P&) { a.x += 100; }\nfn add(a: i64&) { a += 100; }\n"
+                  "fn set<T>(a: T, b: T) { a.x = 5; b.x = 6; }\nfn calls() -> i64 { i += 1; return i; }\nfn three<T, U>(a: T, k: U, b: T) -> T { if i + k > 100 { a } else { b } }\n"
+                  "fn big<T>(a: T, b: T) -> T { var n = 0; for k in 10 { n += k; } for k in 10 { n += k * 3; } for k in 10 { n += k * 5; } if i + n > 1000 { return a; } return b; }\n"
+                  "struct L { k: i64, r: P }\nfn held<T>(n: i64, v: T) -> i64 { n + v.x }\n"
+                  "fn main() {\n    let q = Q { P { 1, 1 }, [4, 5, 6] }; takes(same(first(g), q.p)); add(same(num(gq.a[0]), q.a[1])); print(q);\n"
+                  "    let r = first(g); takes(big(first(g), r)); print(r); var v = first(g); set(first(g), v); print(v, g);\n"
+                  "    takes(three(first(g), calls(), gs[1])); print(gs); i = 1; for k in 3 { var n = k; add(same(num(gq.a[0]), n)); print(n); }\n"
+                  "    let s = { let t = P { 7, 7 }; same(first(g), t) }; let l = loop { let t = P { 5, 5 }; break same(first(g), t); }; print(s, l);\n"
+                  "    let c = same(if i > 9 { first(g) } else { same(first(g), r) }, P { 11, 12 }); print(c, same({ first(g) }, P { 13, 14 }));\n"
+                  "    let k = L { 1, P { 2, 3 } }; print(held(1, same(first(g), k.r))); }\n")
+        want = ("Q { P { 101, 1 }, [4, 105, 6] }\nP { 101, 2 }\nP { 6, 2 }P { 5, 2 }\n[P { 3, 4 }, P { 105, 6 }]\n100\n101\n102\nP { 7, 7 }P { 5, 5 }\nP { 11, 12 }P { 13, 14 }\n3\n")
+        self.assertEqual(self.maker(source), "gosling"); self.assertEqual(self.run_module().stdout, want)
+        self.assertEqual(self.native(source, "--run"), want)
+
+    def test_blocks_inside_blocks_of_the_same_function(self):
+        source = ("fn main() {\n    var n = 0; fn twice<F>() { F(); F(); n += 1; }\n    fn with<F>(x: i64) -> i64 { let y = x + 1; return F(y) + y; }\n"
+                  "    twice() { let k = n; twice() { print(k, n, \" \"); twice() { n += 10; }; }; };\n    print(with(1) { a => with(a) { b => with(b) { c => a * 100 + b * 10 + c } } });\n"
+                  "    fn early() -> i64 { twice() { twice() { if n > 200 { return n; } n += 50; }; }; return 0; }\n    print(early(), \" \", n);\n}\n")
+        self.assertEqual(self.native(source, "--run"), "00 \n021 \n4343 \n4364 \n243\n238 238\n")
+        self.assertEqual(self.refused("fn main() { fn f(n: i64) -> i64 { if n < 2 { return n; } return f(n - 1) + f(n - 2); } print(f(5)); }\n"), "a function inside a function that calls itself is not supported")
+
+    def test_several_results_that_hold_arrays(self):
+        # What a place held before its new array, and what a later `return` gives, must not be mixed up with others.
+        source = ("struct T { a: i64, s: u8[] }\n"
+                  "recursive fn mk(n: i64) -> i64[>..] { var o: i64[>..] = []; for k in (n & 7) + 1 { o.push(n * k + 3); } return o; }\n"
+                  "recursive fn f1(n: i64) -> i64[>..], i64[>..] { return [1], [2]; }\n"
+                  "recursive fn f0(n: i64) -> i64[>..], i64[>..] { { let a, b = f1(n - 1); } return mk(n), mk(4); }\n"
+                  "fn two(n: i64) -> u8[], i64 { if n > 9000 { return str(\"s\", n), 1; } return \"t2\", 5; }\n"
+                  "fn one(n: i64) -> u8[] { if n > 9000 { return str(\"s\", n); } return \"t2\"; }\n"
+                  "fn g1(n: i64) { let a, b = two(n); let t = T { 1, str(\"s\", 7) }; print(a, t, b); }\n"
+                  "fn g2(n: i64) { let a = one(n); let t: u8[>..] = \"uvw\"; print(a, t); }\n"
+                  "fn g3(n: i64) { let a = loop { if n > 9000 { let s = str(\"s\", n); break s; } let u = str(\"u\", n); break u; }; let t: u8[>..] = \"uvw\"; print(a, t); }\n"
+                  "fn main() { let b, c = f0(3); print(b, c); for n in [1, 9999] { g1(n); g2(n); g3(n); } }\n")
+        want = '[3, 6, 9, 12][3, 7, 11, 15, 19]\nt2T { 1, "s7" }5\nt2uvw\nu1uvw\ns9999T { 1, "s7" }1\ns9999uvw\ns9999uvw\n'
+        self.assertEqual(self.maker(source), "gosling"); self.assertEqual(self.run_module().stdout, want)
+        self.assertEqual(self.native(source, "--run"), want)
+
     def test_results_of_a_call_are_returned(self):
         source = "fn both(a: i64) -> i64, i64 { return a, a + 1; }\nfn pair() { return both(1); }\nfn main() { let x, y = pair(); print(x, \" \", y); }\n"
         self.assertEqual(self.native(source, "--run"), "1 2\n")
