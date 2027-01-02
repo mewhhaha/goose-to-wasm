@@ -67,8 +67,10 @@ int32_t wt_memory_share(void *at, int64_t count, int64_t size) {
     return mmap((void *)from, to - from, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS | MAP_FIXED | MAP_NORESERVE, -1, 0) != MAP_FAILED;
 }
 #endif
+/* What is read or written before it stays before what is read or written after. */
+void wt_fence(void) { __atomic_thread_fence(__ATOMIC_ACQ_REL); }
 int64_t wt_word_cas(GoslingSlice word, int64_t old, int64_t next) {
-    int32_t found = (int32_t)old;
+    int32_t found = (int32_t)old; wt_fence();
     __atomic_compare_exchange_n((int32_t *)word.data, &found, (int32_t)next, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
     return found;
 }

@@ -93,7 +93,7 @@ let PACKED_END: i64 = 24;
 fn is_array(t: i32) -> bool { let c = types[t].class; return c >= C_SLICE && c <= C_LIMITED; }
 
 fn known_type(t: Type, bucket: i64) -> i32 {
-    var id = all.type_heads[bucket];
+    var id = all.type_heads[bucket]; fence();
     while id >= 0 {
         let o: const Type& = types[id];
         if o.class == t.class && o.a == t.a && o.count == t.count && o.def == t.def && o.arguments == t.arguments && o.optional == t.optional && o.fixed == t.fixed && o.linear == t.linear && o.index == t.index && o.kept == t.kept { return id; }
@@ -105,9 +105,9 @@ fn bucket_of(t: Type) -> i64 { return (t.class * 7 + t.a * 31 + t.count * 17 + t
 // A new one is -1 - its number, and the tables are locked until it is complete.
 fn find_type(t: Type) -> i32 {
     let bucket = bucket_of(t);
-    var id = known_type(t, bucket); if id >= 0 && id < all.types_ready { return id; }
+    var id = known_type(t, bucket); if id >= 0 && id < all.types_ready { fence(); return id; }
     lock(); id = known_type(t, bucket); if id >= 0 { unlock(); return id; }
-    var one = t; one.next = all.type_heads[bucket]; if one.base < 0 { one.base = types.len as i32; } types.push(one); id = (types.len - 1) as i32; all.type_heads[bucket] = id;
+    var one = t; one.next = all.type_heads[bucket]; if one.base < 0 { one.base = types.len as i32; } types.push(one); id = (types.len - 1) as i32; fence(); all.type_heads[bucket] = id;
     return -1 - id;
 }
 inline fn base_of_type(t: i32) -> i32 { return types[t].base; }
@@ -146,11 +146,12 @@ recursive fn varies(t: i32) -> bool {
     if c.class != C_STRUCT && c.class != C_ENUM { return false; } if c.arguments >= 0 { for i in 0..type_lists[c.arguments] { if varies(type_lists[c.arguments + 1 + i]) { return true; } } } return varies_there(c.def);
 }
 // From the text, since this is asked before a type is complete.
+var looked_into: i64[>..] = [];
 recursive fn varies_there(g: i64) -> bool {
-    if globals[g].varies == 0 {
-        globals[g].varies = 1; let outer = here; here = globals[g].space; var yes = false;
+    if globals[g].varies == 0 && !contains(looked_into, g) {
+        looked_into.push(g); let outer = here; here = globals[g].space; var yes = false;
         if globals[g].kind == G_ALIAS { yes = varies_written(globals[g].type_node); } else if globals[g].kind == G_STRUCT { yes = varies_within(globals[g].first); } else if globals[g].kind == G_ENUM { var v: i64 = globals[g].first; while v >= 0 { if nodes[v].b >= 0 && varies_within(nodes[v].b) { yes = true; } v = nodes[v].next; } }
-        here = outer; if yes { globals[g].varies = 2; }
+        here = outer; looked_into.pop(); globals[g].varies = if yes { 2 } else { 1 };
     }
     return globals[g].varies == 2;
 }
@@ -371,10 +372,10 @@ recursive fn written_as(node: i64) -> i32 {
 // The type that a declaration makes with the given type arguments.
 recursive fn global_type(g: i64, written: i64) -> i32 { let t = declared_type(g, written); return if coroutines { needs_frame(t) } else { t }; }
 recursive fn declared_type(g: i64, written: i64) -> i32 {
-    if globals[g].generics < 0 && globals[g].resolved >= 0 && globals[g].resolved < all.types_ready { return globals[g].resolved; }
+    if globals[g].generics < 0 && globals[g].resolved >= 0 && globals[g].resolved < all.types_ready { fence(); return globals[g].resolved; }
     if globals[g].kind == G_ALIAS {
-        if globals[g].state == 2 { error_at(globals[g].at, "this type is made of itself"); stop_here(); }
-        let outer = here; let outer_frame = frame; here = globals[g].space; frame = -0x40000000 - g as i32; globals[g].state = 2; let t = type_of(globals[g].type_node); globals[g].state = 0; here = outer; frame = outer_frame; globals[g].resolved = t; return t;
+        if contains(open_aliases, g) { error_at(globals[g].at, "this type is made of itself"); stop_here(); }
+        let outer = here; let outer_frame = frame; here = globals[g].space; frame = -0x40000000 - g as i32; open_aliases.push(g); let t = type_of(globals[g].type_node); open_aliases.pop(); here = outer; frame = outer_frame; globals[g].resolved = t; return t;
     }
     if globals[g].kind != G_STRUCT && globals[g].kind != G_ENUM { error_at(globals[g].at, "this is not a type"); return TY_I64; }
     // Type arguments: a list, found again if it was used before.
@@ -385,7 +386,7 @@ recursive fn declared_type(g: i64, written: i64) -> i32 {
     }
     let given = work.len - from; work.resize(from); return type_with(g, arguments, given);
 }
-var open_types: i64 = 0; var opening: i32[>..] = [];      // types that are being laid out
+var open_aliases: i64[>..] = []; var open_types: i64 = 0; var opening: i32[>..] = [];      // types that are being laid out
 recursive fn type_with(g: i64, arguments: i32, given: i64) -> i32 { let t = made_type(g, arguments, given); return if coroutines { needs_frame(t) } else { t }; }
 recursive fn made_type(g: i64, arguments: i32, given: i64) -> i32 {
     let id = find_type(Type { class: if globals[g].kind == G_ENUM { C_ENUM } else { C_STRUCT }, def: g as i32, arguments: arguments });
@@ -403,13 +404,13 @@ recursive fn made_type(g: i64, arguments: i32, given: i64) -> i32 {
 // `E` and `E..`, which only differ in their bytes.
 fn same_enum(a: i32, b: i32) -> bool { let x: const Type& = types[a]; let y: const Type& = types[b]; return x.class == C_ENUM && y.class == C_ENUM && x.def == y.def && x.arguments == y.arguments; }
 fn known_list(list: const i32[:], bucket: i64) -> i32 {
-    var at = all.list_heads[bucket]; while at >= 0 { if type_lists[at] == list.len && type_lists[at + 1..at + 1 + list.len] == list { return at; } at = list_next[at]; } return -1;
+    var at = all.list_heads[bucket]; fence(); while at >= 0 { if type_lists[at] == list.len && type_lists[at + 1..at + 1 + list.len] == list { return at; } at = list_next[at]; } return -1;
 }
 fn find_list(list: const i32[:]) -> i32 {
     var h = list.len; for t in list { h = h * 31 + t; }
     let bucket = h & 255; var at = known_list(list, bucket); if at >= 0 { return at; } lock(); at = known_list(list, bucket); if at >= 0 { unlock(); return at; }
     let made = type_lists.len as i32; type_lists.push(list.len as i32); type_lists.append(list);
-    list_next.resize(type_lists.len, -1); list_next[made] = all.list_heads[bucket]; all.list_heads[bucket] = made; unlock(); return made;
+    list_next.resize(type_lists.len, -1); list_next[made] = all.list_heads[bucket]; fence(); all.list_heads[bucket] = made; unlock(); return made;
 }
 // Fields follow each other without gaps. Types of fields come first, since
 // they can add fields and leaves of their own.

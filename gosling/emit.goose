@@ -22,11 +22,11 @@ fn signed(out: u8[>..]&, v: i64) {
     }
 }
 struct Signature { params: i64, results: i64, start: i64 }
-fn known_signature(list: const u8[:], params: i64) -> i64 { for s, i in signatures { if s.params == params && s.params + s.results == list.len && same(signature_bytes[s.start..s.start + list.len], list) { return i; } } return -1; }
+fn known_signature(list: const u8[:], params: i64) -> i64 { let ready = all.signatures_ready; fence(); for s, i in signatures[..ready] { if s.params == params && s.params + s.results == list.len && same(signature_bytes[s.start..s.start + list.len], list) { return i; } } return -1; }
 // The number of a function type, given by its machine types: parameters, then results.
 fn signature_of(list: const u8[:], params: i64) -> i64 {
     let known = known_signature(list, params); if known >= 0 { return known; } lock(); let late = known_signature(list, params); if late >= 0 { unlock(); return late; }
-    let start = signature_bytes.len; signature_bytes.append(list); signatures.push(Signature { params: params, results: list.len - params, start: start }); let made = signatures.len - 1; unlock(); return made;
+    let start = signature_bytes.len; signature_bytes.append(list); signatures.push(Signature { params: params, results: list.len - params, start: start }); let made = signatures.len - 1; fence(); all.signatures_ready = signatures.len; unlock(); return made;
 }
 fn signature_of_instance(x: i32) -> i64 {
     let f: i64 = instances[x].f; var list: u8[>..] = [];

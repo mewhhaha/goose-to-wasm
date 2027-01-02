@@ -56,14 +56,14 @@ recursive fn unify(node: i64, t: i32, generics: i64, from: i64) -> bool {
     }
     return true;
 }
-fn made_with(f: i64, bound: i32) -> i32 { var x = fns[f].signature; while x >= 0 && instances[x].bound != bound { x = instances[x].next; } return x; }
+fn made_with(f: i64, bound: i32) -> i32 { var x = fns[f].signature; fence(); while x >= 0 && instances[x].bound != bound { x = instances[x].next; } return x; }
 // The function with the types that these arguments give it, or -1.
 recursive fn instance_for(f: i64, first: i64, written: i64) -> i32 {
     var bound: i32 = -1;
     if fns[f].generics >= 0 {
         let from = work.len; var g: i64 = fns[f].generics; var a = written;
         while g >= 0 {
-            let which = work.len - from; let t = if fns[f].block_param >= 0 && which >= fns[f].block_param && which < fns[f].block_param + max(block_wanted, 1) { -2 } else if a >= 0 { type_of(a) } else { -1 };
+            let which = work.len - from; let t = if block_param_of(f) >= 0 && which >= block_param_of(f) && which < block_param_of(f) + max(block_wanted, 1) { -2 } else if a >= 0 { type_of(a) } else { -1 };
             work.push(t); if a >= 0 { a = nodes[a].next; } g = nodes[g].next;
         }
         // Numbers without a type come last, fractions first: they take one, or stay without.
@@ -100,7 +100,7 @@ recursive fn instance_for(f: i64, first: i64, written: i64) -> i32 {
     if p >= 0 { while p >= 0 { let t = type_of(p); if linear_used && gathers(t) { node_error(p, "an array of what holds linear values isn't returned by value"); } work.push(t); p = nodes[p].next; } results = find_list(work[from..]); work.resize(from); }
     leave_scope(mark); here = outer; frame = outer_frame; if index_used && results >= 0 && (fns[f].flags & FN_EXTERN) != 0 { for t in type_lists[results + 1..results + 1 + type_lists[results]] { if has_index(t) { node_error(fns[f].results, "another language doesn't look whether this is an index of the array"); } } }
     instances.push(Instance { f: f as i32, bound: bound, params: params, results: results, next: fns[f].signature });
-    x = instances.len as i32 - 1; if !waits_for_frame() { fns[f].signature = x; } unlock(); return x;
+    x = instances.len as i32 - 1; if !waits_for_frame() { fence(); fns[f].signature = x; } unlock(); return x;
 }
 // How many types are around the innermost one.
 recursive fn nesting(t: i32, depth: i64) -> i64 {
@@ -112,6 +112,10 @@ fn declare_bound(f: i64, bound: i32) {
     var g: i64 = fns[f].generics; var i = 1;
     while g >= 0 { if type_lists[bound + i] >= 0 { declare_var(nodes[g].name, Val { kind: V_TYPE, type_id: type_lists[bound + i] }, false); } g = nodes[g].next; i++; }
 }
+// Which of its type parameters stands for a block: a call can change it, so each process has its own.
+var block_params: i32[>..] = [];
+fn block_param_of(f: i64) -> i32 { return if f < block_params.len { block_params[f] } else { fns[f].block_param }; }
+fn set_block_param(f: i64, k: i32) { while block_params.len <= f { block_params.push(fns[block_params.len].block_param); } block_params[f] = k; }
 var block_wanted: i64 = -1;        // how many blocks the call has, or -1 if that is not known
 // The best of the functions with the name for the values from `first` on.
 var tied: bool = false;     // several fit equally well
@@ -122,9 +126,9 @@ fn choose_function(list: i32, first: i64, written: i64) -> i32 {
         // The last type parameters, which no parameter mentions, are all written or blocks.
         var k = fns[f].loose_param; if k >= 0 && block_wanted > 0 && count <= fns[f].param_count && count >= fns[f].required {
             while position_of(written, k) >= 0 && !is_code(passed_function(written, k)) { k++; }
-            if k + block_wanted != count_list(fns[f].generics) { f = fns[f].next; continue; } fns[f].block_param = k;
+            if k + block_wanted != count_list(fns[f].generics) { f = fns[f].next; continue; } set_block_param(f, k);
         }
-        if count <= fns[f].param_count && count >= fns[f].required && (block_wanted < 0 || (fns[f].block_param >= 0) == (block_wanted > 0)) {
+        if count <= fns[f].param_count && count >= fns[f].required && (block_wanted < 0 || (block_param_of(f) >= 0) == (block_wanted > 0)) {
             let x = instance_for(f, first, written);
             if x >= 0 {
                 var cost = if fns[f].generics >= 0 { 50 + count_list(fns[f].generics) } else { 0 };
@@ -489,8 +493,8 @@ fn expect_functions(list: i32, from: i64, count: i64) -> i64 {
     var f = list; var left = count;
     while f >= 0 {
         let many = count_list(fns[f].generics); let start = max(from, fns[f].required as i64); let extra = count - start;
-        if extra > 0 && fns[f].loose_param >= 0 && extra <= many - fns[f].loose_param { if fns[f].block_param < 0 || fns[f].block_param > many - extra { fns[f].block_param = (many - extra) as i32; } left = min(left, start); }
-        else if fns[f].block_param >= 0 && count > from { left = min(left, if extra > 1 && extra <= many - fns[f].block_param { start } else { count - 1 }); }
+        if extra > 0 && fns[f].loose_param >= 0 && extra <= many - fns[f].loose_param { if block_param_of(f) < 0 || block_param_of(f) > many - extra { set_block_param(f, (many - extra) as i32); } left = min(left, start); }
+        else if block_param_of(f) >= 0 && count > from { left = min(left, if extra > 1 && extra <= many - block_param_of(f) { start } else { count - 1 }); }
         f = fns[f].next;
     }
     return left;
@@ -500,14 +504,14 @@ fn expect_functions(list: i32, from: i64, count: i64) -> i64 {
 fn expect_block(list: i32, written: i64, given: bool) {
     var f = list;
     while f >= 0 {
-        if fns[f].block_param < 0 && fns[f].loose_param >= 0 {
+        if block_param_of(f) < 0 && fns[f].loose_param >= 0 {
             var k = fns[f].loose_param; while position_of(written, k) >= 0 && !is_code(passed_function(written, k)) { k++; }
-            if k < count_list(fns[f].generics) && (given || position_of(written, k) >= 0) { fns[f].block_param = k; }
+            if k < count_list(fns[f].generics) && (given || position_of(written, k) >= 0) { set_block_param(f, k); }
         }
         f = fns[f].next;
     }
 }
-fn takes_block(list: i32) -> bool { var f = list; while f >= 0 { if fns[f].block_param >= 0 { return true; } f = fns[f].next; } return false; }
+fn takes_block(list: i32) -> bool { var f = list; while f >= 0 { if block_param_of(f) >= 0 { return true; } f = fns[f].next; } return false; }
 fn position_of(first: i64, k: i64) -> i64 { var a = first; for i in 0..k { if a >= 0 { a = nodes[a].next; } } return a; }
 fn passed_function(written: i64, position: i64) -> Val {
     var a = written; for i in 0..position { if a >= 0 { a = nodes[a].next; } }
@@ -576,7 +580,7 @@ fn param_holds(p: i64, t: i32, v: Val, node: i64) {
 recursive fn call_ready(x: i32, first: i64, node: i64, into: Val, block_from: i64) -> Val {
     let f: i64 = instances[x].f; let special = intrinsic(f, first, node); if special.kind != V_NONE { return special; }
     if expands(f) { given_blocks = block_from; return expand(x, first, node, into); }
-    if fns[f].block_param >= 0 && blocks.len > block_from { return call_made(with_functions(with_blocks(x, block_from, node), first, node), first, node, into); }
+    if block_param_of(f) >= 0 && blocks.len > block_from { return call_made(with_functions(with_blocks(x, block_from, node), first, node), first, node, into); }
     return call_made(with_functions(x, first, node), first, node, into);
 }
 recursive fn call_made(x: i32, first: i64, node: i64, into: Val) -> Val {
@@ -770,8 +774,8 @@ fn check_import(f: i64, x: i32) {
     let r = instances[x].results; if r >= 0 && (type_lists[r] > 1 || type_lists[r] == 1 && types[type_lists[r + 1]].class != C_PLAIN) { node_error(fns[f].results, "a function of another language gives at most one number back"); }
 }
 fn import_of(f: i64, x: i32) -> i64 {
-    for h, i in host_imports { if h.instance == x { return i; } }
-    lock(); var at = 0; while at < host_imports.len && host_imports[at].instance != x { at++; } if at == host_imports.len { host_imports.push(HostImport { fns[f].symbol, x }); check_import(f, x); } unlock(); return at;
+    let ready = all.imports_ready; fence(); for h, i in host_imports[..ready] { if h.instance == x { return i; } }
+    lock(); var at = 0; while at < host_imports.len && host_imports[at].instance != x { at++; } if at == host_imports.len { host_imports.push(HostImport { fns[f].symbol, x }); fence(); all.imports_ready = host_imports.len; check_import(f, x); } unlock(); return at;
 }
 
 // The body of the function, here.
@@ -781,7 +785,7 @@ recursive fn expand(x: i32, first: i64, node: i64, into: Val) -> Val {
     let count = fns[f].param_count; filling = false; let block_from = given_blocks;
     enter(f, true, node); frames[frame].results = instances[x].results; let me = frame;
     frames[me].names = note_names(f); declare_bound(f, instances[x].bound);
-    if fns[f].block_param >= 0 { var g: i64 = fns[f].generics; for i in 0..fns[f].block_param { g = nodes[g].next; } for i in block_from..blocks.len { if g >= 0 { declare_var(nodes[g].name, blocks[i], false); g = nodes[g].next; } } }
+    if block_param_of(f) >= 0 { var g: i64 = fns[f].generics; for i in 0..block_param_of(f) { g = nodes[g].next; } for i in block_from..blocks.len { if g >= 0 { declare_var(nodes[g].name, blocks[i], false); g = nodes[g].next; } } }
     var p: i64 = fns[f].params;
     for i in 0..count {
         let v = open_vals[first + i]; let mutable = (nodes[p].flags & F_VAR) != 0;
@@ -1212,9 +1216,9 @@ fn printer_of(t: i32) -> i32 {
             let list: i32[2] = [reference_to(grow_of(TY_U8), false), reference_to(t, false)]; fns.push(Fn { name: intern(" print") as i32, space: -1, flags: FN_RECURSIVE | FN_PRINTER, line: 0, param_count: 2, required: 2 });
             instances.push(Instance { f: fns.len as i32 - 1, bound: -1, params: find_list(list), results: -1, next: -1 }); own = instances.len as i32 - 1;
         }
-        types[t].printer = own; unlock();
+        fence(); types[t].printer = own; unlock();
     }
-    return types[t].printer;
+    fence();    return types[t].printer;
 }
 var printing: i32 = -1;       // the type whose printer is being made
 fn lower_printer(x: i32) {

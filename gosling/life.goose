@@ -371,9 +371,9 @@ var bits: u64[>..] = [];           // a set that is made
 fn start_cuts() { bits.clear(); bits.resize(words, 0); }
 fn add_cut(id: i32) { bits[id / 64] |= 1 as u64 << (id & 63) as u64; }
 fn add_cuts(set: i64) { if set > 0 { for k in 0..words { bits[k] |= all_cuts[set * words + k]; } } }
-fn known_cuts() -> i64 { var same = 0; while same < all.cut_sets { var k = 0; while k < words && all_cuts[same * words + k] == bits[k] { k++; } if k == words { break; } same++; } return same; }
+fn known_cuts() -> i64 { let ready = all.cut_sets; fence(); var same = 0; while same < ready { var k = 0; while k < words && all_cuts[same * words + k] == bits[k] { k++; } if k == words { break; } same++; } return if same < ready { same } else { -1 }; }
 fn find_cuts() -> i32 {
-    var at = known_cuts(); if at == all.cut_sets { lock(); at = known_cuts(); if at == all.cut_sets { all_cuts.append(bits); all.cut_sets++; } unlock(); } return at as i32;
+    var at = known_cuts(); if at < 0 { lock(); at = known_cuts(); if at < 0 { at = all.cut_sets; all_cuts.append(bits); fence(); all.cut_sets++; } unlock(); } return at as i32;
 }
 fn reach_of(t: i32) -> i64 {
     if reached_at.len <= t { reached_at.resize(types.len, -1); reached_for.resize(types.len, 0); }
@@ -703,7 +703,7 @@ recursive fn find_groups(x: i32) {
 let ORDERED: i32 = -2; let DONE: i32 = -1;
 fn check_group(g: i64) {
     let group = groups[g]; let first: i64 = group.first; let end: i64 = group.end;
-    for y in members[first..end] { for i in goes_to[y].first..goes_to[y].end { let z = targets[i]; while summaries[z].group != g as i32 && summaries[z].state != DONE { wait_a_little(); } } }
+    for y in members[first..end] { for i in goes_to[y].first..goes_to[y].end { let z = targets[i]; while summaries[z].group != g as i32 && summaries[z].state != DONE { wait_a_little(); } } } fence();
     if end - first > 1 || summaries[members[first]].own {
         quiet_round = true;
         // Again those that call one whose summary is new.
@@ -718,7 +718,7 @@ fn check_group(g: i64) {
         }
         quiet_round = false; if changed { for y in members[first..end] { summaries[y].silent = false; } }
     }
-    var k = end - 1; while k >= first { if !summaries[members[k]].silent { go_through(members[k]); } k--; } for y in members[first..end] { summaries[y].state = DONE; }
+    var k = end - 1; while k >= first { if !summaries[members[k]].silent { go_through(members[k]); } k--; } fence(); for y in members[first..end] { summaries[y].state = DONE; }
 }
 fn order_checks() {
     find_held(); words = named.len / 64 + 1; start_cuts(); find_cuts(); for m in order { if summaries[made[m].instance].state == 0 { find_groups(made[m].instance); } }
