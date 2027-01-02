@@ -14,6 +14,7 @@ fn note_reach(to: i32) { if threaded { lock(); reaches.push(Reach { if starting.
 
 // Whether another thread can use a value of this type: addresses mean nothing there.
 recursive fn can_travel(t: i32) -> bool {
+    if t < 0 { return false; }
     let k = types[t]; if k.class == C_REF { return is_link(t); } if k.class == C_SLICE { return false; } if k.class >= C_SLICE && k.class <= C_LIMITED { return can_travel(k.a); }
     if k.class == C_STRUCT { for f in k.fields..k.fields + k.field_count { if !can_travel(fields[f].type_id) { return false; } } }
     if k.class == C_ENUM { for i in k.fields..k.fields + k.field_count { if variants[i].payload >= 0 && !can_travel(variants[i].payload) { return false; } } }
@@ -60,14 +61,14 @@ recursive fn make_thread_call(name: i32, first: i64, node: i64, written: i64) ->
             let t = type_lists[instances[x].params + 1 + i]; var v = Val {};
             if i + 1 < count { v = open_vals[first + 1 + i]; }
             else { let at = enter_text(fns[f].space); v = expr(nodes[param_node(f, i)].b, t); leave_type(at); }
-            travels(t, node); let place = room_for(t); fill(place, v, node, true); write_wire(out, place, node);
+            let before = errors; travels(t, node); if errors > before { return number(0); } let place = room_for(t); fill(place, v, node, true); write_wire(out, place, node);
         }
         let top = open_vals.len; open_vals.push(out); call_instance(workers[id].packer, top, node, -1, Val {}); open_vals.resize(top);
         let w = view_of(out, node); return value_of(TY_I64, host_call(12, W64, number_op(workers[id].number), w.base, unary(I_WRAP, w.len), const32(name - W_SPAWN)));
     }
     let meta = memory(TY_I64, frame_op, frame_room(16), ALIAS_ANY); let slot = add64(meta.a, meta.offset);
     if name == W_WAIT {
-        let r = host_call(13, W32, scalar(open_vals[first], node), const32((count > 1) as i64), slot);
+        let r = host_call(13, W32, leaf(convert(open_vals[first], TY_I64, node), 0), const32((count > 1) as i64), slot);
         check(lnot(binary(I_LTS, r, const32(0))), line_of(node), WHY_THREAD);
         if count > 1 { let at = packet_at(slot); let size = unary(L_EXTENDU, load(slot, if small { 4 } else { 8 }, TY_U32, ALIAS_ANY)); append(deref(open_vals[first + 1], node), pair(slice_of(TY_U8), at, size), node); }
         return truth(r);

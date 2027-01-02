@@ -43,10 +43,11 @@ fn distance_of(strides: i64) -> i64 { return (strides & WIDE - 1) * STACK_STRIDE
 // What has its place before the program runs: texts, globals, and the arrays of
 // those that grow. Where that is depends on all functions, so until the end a
 // number with the bits of PLACE, the number of the place, and an offset stands for it.
-struct Static { kind: u8, key: i64, size: i64, start: i64, address: i64 = -1, inner: i64 = -1 }
+struct Static { kind: u8, key: i64, size: i64, start: i64, address: i64 = -1, inner: i64 = -1, step: i64 = 0 }     // step: of a global growable array, how large an element is
 let P_TEXT: u8 = 0; let P_GLOBAL: u8 = 1;   // key: which global
 let P_ARRAY: u8 = 2;                        // key: how many strides
 let P_ROOM: u8 = 3; let P_SHARED: u8 = 5; let P_NUMBER: u8 = 4;     // just a number of its own
+let P_LARGE: u8 = 6;                       // a global that is too large for the image, and starts as zeros
 let PLACE: i64 = 0x2a5 << 52; let PLACE_MIDDLE: i64 = 1 << 30;
 inline fn is_place(v: i64) -> bool { return v >> 52 == 0x2a5; }
 inline fn place_number(v: i64) -> i64 { return v >> 32 & 0xfffff; }
@@ -63,6 +64,7 @@ fn new_static(kind: u8, key: i64, size: i64) -> i64 {
     return made_static(kind, key, size);
 }
 fn made_static(kind: u8, key: i64, size: i64) -> i64 {
+    if kind == P_GLOBAL && size >= 0x1000000 && (to_c || max_pages == 0 || max_pages >= 1024) { lock(); statics.push(Static { P_LARGE, key, size, 0 }); last_static = statics.len - 1; let place = PLACE + (last_static << 32) + PLACE_MIDDLE; unlock(); return place; }
     lock(); statics.push(Static { kind, key, size, image.len }); image.resize(image.len + size, 0); last_static = statics.len - 1; let place = PLACE + (last_static << 32) + PLACE_MIDDLE; unlock(); return place;
 }
 struct Inner { at: i64, next: i64 }

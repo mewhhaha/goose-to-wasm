@@ -121,13 +121,31 @@ fn unite(me: i64) {
     if me > 0 { all.trace_ends[me] = max(trace_len, args_len); exit(0); } while helpers.len > 0 { see_helpers(-1); } if jobs > 1 && all.far_edge[8191] != 1 { exit(AGAIN_ALONE); } together = false; all.types_ready = 0x7fffffff;
 }
 fn processors() -> i64 { var s: u8[>..] = []; if !read_file("/sys/devices/system/cpu/online", s) { return 1; } var n = 0; for c in s { n = if c >= '0' && c <= '9' { n * 10 + (c - '0') as i64 } else if c == '\n' { n } else { 0 }; } return min(n + 1, 8); }
+// What C can't give or take (§7.11), or nothing.
+recursive fn bars_value(t: i32) -> const u8[:] {
+    let c = types[t].class; if c == C_REF || c == C_SLICE { return "nested references and slices do not cross"; } if c == C_GROW || types[t].owner { return "only fixed-size values cross by value"; }
+    if c == C_FIXED || c == C_LIMITED { return bars_value(types[t].a); } if c == C_STRUCT { for i in types[t].fields..types[t].fields + types[t].field_count { let why = bars_value(fields[i].type_id); if why.len > 0 && types[fields[i].type_id].class != C_REF { return why; } } } return "";
+}
+fn bars_parameter(t: i32) -> const u8[:] {
+    if t < 0 { return "a function does not cross"; } let c = types[t].class; if c != C_REF && c != C_SLICE { return bars_value(t); } if types[t].optional && c == C_REF { return "only plain references cross"; } let to = types[t].a;
+    return if c == C_REF && types[to].class == C_GROW { "builders and reusable pools cannot cross an export" } else { bars_value(to) };
+}
+fn check_crossing(f: i64) -> bool {
+    let start = str("export fn ", own_text(fns[f].name), ": "); let at = function_place(f); let before = errors; if fns[f].generics >= 0 || (fns[f].flags & FN_GENERIC) != 0 { error_at(at, str(start, "cannot be generic")); return false; }
+    if fns[f].results < 0 && (fns[f].flags & FN_VALUE) != 0 { error_at(at, str(start, "a returned value needs an explicit result type")); return false; }
+    let x = instance_for(f, 0, -1); var p = fns[f].params; var i: i64 = 0; while p >= 0 { let why = if nodes[p].b >= 0 { "cannot have a default" } else { bars_parameter(type_lists[instances[x].params + 1 + i]) }; if why.len > 0 { error_at(at, str(start, "parameter ", name_text(nodes[p].name), ": ", why)); return false; } p = nodes[p].next; i++; }
+    let r = instances[x].results; if r >= 0 && type_lists[r] > 1 { error_at(at, str(start, "returns at most one value")); } else if r >= 0 && type_lists[r] == 1 {
+        let t = type_lists[r + 1]; let why: const u8[:] = if types[t].class == C_SLICE { if types[t].a == TY_U8 && types[t].fixed { "" } else { "only a read-only byte slice may be returned to C" } } else { bars_value(t) }; if why.len > 0 { error_at(at, str(start, why)); }
+    } return errors == before;
+}
 // Functions that the host can call take and return plain numbers.
 fn give_export(f: i64) {
-    if fns[f].generics >= 0 || fns[f].body < 0 && fns[f].body_len == 0 { return; } let x = instance_for(f, 0, -1);
+    if fns[f].body < 0 && fns[f].body_len == 0 || to_c && !check_crossing(f) || fns[f].generics >= 0 { return; } let x = instance_for(f, 0, -1);
     if !to_c { for i in 0..fns[f].param_count { let t = type_lists[instances[x].params + 1 + i]; if t <= TY_VOID || t > TY_F64 { return; } }
     let r = instances[x].results; if r >= 0 { for i in 0..type_lists[r] { if type_lists[r + 1 + i] > TY_F64 { return; } } } }
     let whole = name_text(fns[f].name); var at = whole.len; while at > 0 && whole[at - 1] != ':' { at--; }
-    request(x); exported.push(Exported { if fns[f].symbol >= 0 { fns[f].symbol } else { intern(whole[at..]) as i32 }, x });
+    request(x); let name = if fns[f].symbol >= 0 { fns[f].symbol } else { intern(whole[at..]) as i32 };
+    for e in exported { if e.name == name { error_at(function_place(f), str("two exports are called ", name_text(name))); return; } } exported.push(Exported { name, x });
 }
 // What only the host may call has to come from outside.
 fn check_own_symbols() {
@@ -225,7 +243,7 @@ fn main() {
     intern(" block"); intern(" print"); intern(" globals"); instances.push(Instance { f: fns.len as i32 - 1, bound: -1, params: find_list([]), results: -1, next: -1, symbol: 0 }); made.push(Made { instance: 0 });
     prelude_space = fns[names[intern("rt::wrapped")].fns].space; var main_instance: i32 = -1; wrapped = instance_for(names[intern("rt::wrapped")].fns, 0, -1);
     if coroutines { for g in globals.len { if globals[g].coro >= 0 && globals[g].generics < 0 { loop { global_type(g, -1); if !settle_frames() { break; } } } } if errors > 0 { stop_here(); } }
-    if !((is_library || for_host || only_checks) && names[W_MAIN].fns < 0) { let first = names[W_MAIN].fns; if first < 0 { error_at(sources[0].start, "the program has no `main`"); stop_here(); } main_instance = instance_for(first, 0, -1); request(main_instance); }
+    if !((is_library || for_host || only_checks) && names[W_MAIN].fns < 0) { let first = names[W_MAIN].fns; if first < 0 { error_at(sources[0].start, "the program has no `main`"); stop_here(); } if fns[first].generics >= 0 || fns[first].param_count > 0 { error_at(function_place(first), "main must be nongeneric and take no parameters"); stop_here(); } main_instance = instance_for(first, 0, -1); request(main_instance); }
     for f in fns.len { if (fns[f].flags & FN_EXPORT) != 0 { give_export(f); } } if exported.len > 0 { check_own_symbols(); }
     let me = divide(); make_all(); if errors > 0 { stop_here(); } lock(); all.operations += own_operations; unlock(); unite(me); let compiled = clock_ns();
     lower_start(main_instance);
@@ -244,7 +262,7 @@ fn main() {
     }
     check_start(); let made_all = clock_ns(); arrange_all(); let in_program = order.len; compile_rest(written); if asks.len > 0 || errors > 0 { answer_asks(); if errors > 0 { stop_here(); } }
     let rest_made = clock_ns(); order_checks(); let ordered = clock_ns(); let again = divide(); check_all(); if errors > 0 { stop_here(); } unite(again); if far_names.len > 0 && errors == 0 { var given: i32[>..] = []; for e in exported { given.push(e.instance); } check_leaves(given[..]); if errors > 0 { stop_here(); } } order.resize(in_program); let checked = clock_ns();
-    show_warnings(is_library); write_inputs(); if only_checks { return; } if max_pages > 0 { fit_statics(); fit_stacks(); } if all.near && !stride_given && max_pages <= 262144 { STACK_STRIDE = min(STACK_STRIDE, NEAR_STRIDE); WIDE_STRIDE = min(WIDE_STRIDE, NEAR_STRIDE); }
+    show_warnings(is_library); write_inputs(); if only_checks { return; } fit_statics(); if max_pages > 0 { fit_stacks(); } if all.near && !stride_given && max_pages <= 262144 { STACK_STRIDE = min(STACK_STRIDE, NEAR_STRIDE); WIDE_STRIDE = min(WIDE_STRIDE, NEAR_STRIDE); }
     if to_c { link_c(); } else { link(); } let linked = clock_ns();
     if runtime_path.len > 0 { let made = out.len; only_runtime(); if !write_file(runtime_path, out[made..]) { write_stderr("cannot write the runtime\n"); exit(2); } out.resize(made); }
     if header_path.len > 0 && !write_file(header_path, header) { write_stderr("cannot write the header\n"); exit(2); } if !write_file(target, out) { write_stderr("cannot write the module\n"); exit(2); }

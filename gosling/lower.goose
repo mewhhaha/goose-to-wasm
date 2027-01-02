@@ -154,6 +154,7 @@ fn write_link(v: Val, target: i32, node: i64, from: i32 = 0, moved: i32 = 0) {
     store(v.a, v.offset, kind, v.alias, widened(far, TY_I64, kind));
 }
 fn leaf(v: Val, i: i64) -> i32 {
+    if errors > 0 && (v.type_id < 0 || i >= leaf_count(v.type_id)) { return const64(0); }
     if v.kind == V_VALUE { return v.a; }
     if v.kind == V_MEMORY && is_link(v.type_id) { return read_link(v, 0); }
     if v.kind == V_LEAVES { return parts[v.a + i].op; }
@@ -384,7 +385,7 @@ fn arithmetic(op: u8, t: i32, a: i32, b: i32, node: i64) -> i32 {
     let wide = machine(t) == W64; let base = if wide { L_ADD } else { I_ADD }; let small = bits_of_type(t) < 32;
     if op == T_DIV || op == T_MOD {
         let zero = if wide { L_EQZ } else { I_EQZ };
-        if is_const(b) && const_value(b) == 0 && (nodes[node].kind == N_BINARY || nodes[node].kind == N_ASSIGN) && is_literal(nodes[node].b) { node_error(node, "division by zero"); }
+        if is_const(b) && const_value(b) == 0 && (nodes[node].kind == N_BINARY || nodes[node].kind == N_ASSIGN) && is_literal(nodes[node].b) { node_error(node, "constant division by zero"); }
         if !is_const(b) || const_value(b) == 0 { check(lnot(unary(zero, b)), line_of(node), WHY_DIVISION); }
         if !is_signed(t) { return binary(base + (if op == T_DIV { 4 } else { 6 }), a, b); }
         if op == T_DIV {
@@ -529,7 +530,7 @@ fn check_room(place: Val, count: i32, fresh: bool, node: i64) {
 fn set_capacity(place: Val, count: i32) { store(place.a, place.offset + 16, TY_I64, types[place.type_id].fields, count); }
 fn element(w: View, index: i32) -> Val {
     let size = types[w.element].size;
-    if is_const(index) { let at = const_value(index) * size; return memory(w.element, w.base, at, w.alias, items(w, at), w.fixed); }
+    if is_const(index) && const_value(index) >= 0 && const_value(index) < 0x40000000 { let at = const_value(index) * size; if at >= 0x40000000 { return memory(w.element, add64(w.base, at), 0, w.alias, items(w, at), w.fixed); } return memory(w.element, w.base, at, w.alias, items(w, at), w.fixed); }
     // An index a constant away from another shares its address. That one can be
     // negative, so not without a base that isn't constant.
     let o = ops[index];
@@ -555,7 +556,7 @@ recursive fn convert(given: Val, to: i32, node: i64) -> Val { var r = converted(
 recursive fn converted(given: Val, wanted: i32, node: i64) -> Val {
     let to = number_type(wanted);
     if dead && given.kind == V_NONE { return Val { kind: V_VALUE, type_id: to, a: const_of(machine(to), 0) }; }
-    let v = first_of(given); if v.kind == V_TYPE && to != TY_VOID { node_error(node, "this is a type, not a value"); return Val { kind: V_VALUE, type_id: to, a: const_of(machine(to), 0) }; }
+    let v = first_of(given); if (v.kind == V_TYPE || is_code(v)) && to != TY_VOID { node_error(node, if v.kind == V_TYPE { "this is a type, not a value" } else { "a function cannot be used as a value" }); return Val { kind: V_VALUE, type_id: to, a: const_of(machine(to), 0) }; }
     if is_link(to) { return convert(v, reference_to(types[to].a, types[to].optional, types[to].fixed), node); } if v.kind == V_MEMORY && is_link(v.type_id) { return convert(settle(v), to, node); }
     if alike(v.type_id, to) && !v.flex { return typed(settle(v), to); }
     let target = types[to];
@@ -795,6 +796,7 @@ recursive fn fill(place: Val, start: Val, node: i64, fresh: bool) {
     if t.flat {
         let v = convert(start, to, node);
         if place.kind == V_SLOTS { for i in 0..leaf_count(to) { set_slot(place.a + i, leaf(v, i)); if leaves[t.leaves + i].to >= 0 { fact(X_SET, place.a + i as i32, 0, leaf_from(v, i)); } } return; }
+        if place.kind != V_MEMORY { node_error(node, "only a variable, a field or an element can be assigned"); return; }
         for i in 0..leaf_count(to) {
             let l = leaves[t.leaves + i]; store(place.a, place.offset + l.offset, l.type_id, leaf_alias(place, i), leaf(v, i));
             if l.to >= 0 && place.from != 0 { fact(X_STORE, place.from, beyond(place) + l.offset, leaf_from(v, i), l.to); }

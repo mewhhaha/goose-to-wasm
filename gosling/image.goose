@@ -31,7 +31,7 @@ fn sized(size: i64) -> i32 { return if size == 1 { TY_U8 } else if size == 2 { T
 // The bytes in front of an array that say its length. 0: as few as that needs.
 fn prefix_size(t: i32) -> i64 {
     let c = types[t]; if wired || c.kept == KEPT_U64 { return 8; } if c.kept == KEPT_VARINT { return 0; }
-    let most = if c.count < 0 { 1 << 32 } else if c.class == C_LIMITED { c.count as i64 } else if c.count == 0 { 1 << 32 } else { c.count as i64 }; return if most < 256 { 1 } else if most < 65536 { 2 } else { 4 };
+    let most = if c.count < 0 { 1 << 32 } else if c.class == C_LIMITED { c.count } else if c.count == 0 { 1 << 32 } else { c.count }; return if most < 256 { 1 } else if most < 65536 { 2 } else { 4 };
 }
 // Whether the bytes in memory are those of the form.
 recursive fn is_raw(t: i32) -> bool {

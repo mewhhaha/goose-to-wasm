@@ -139,6 +139,7 @@ var var_names: VarName[>..] = [];
 struct Copy { maker: i32, f: i32, at: i32, first: i32, last: i32 }
 var copies: Copy[>..] = [];
 fn note_variable(name: i32, v: Val) {
+    if errors > 0 { return; }
     if v.kind == V_MEMORY || v.kind == V_VALUE { if v.from > 0 { var_names.push(VarName { maker, v.from, name }); } return; }
     if v.kind == V_SLOTS { for i in leaf_count(v.type_id) { var_names.push(VarName { maker, -1 - v.a - i as i32, name }); } }
     else if v.kind == V_LEAVES { for i in leaf_count(v.type_id) { if parts[v.a + i].from > 0 { var_names.push(VarName { maker, parts[v.a + i].from, name }); } } }
