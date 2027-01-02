@@ -1470,7 +1470,11 @@ fn driver_gosling_memory(c: u8[>..]&, o: const DriverOptions&) {
     if !o.memory64 { c.append(" --memory32"); }
     // wtime-aot gives an ARM64 program at most 64 GiB.
     if o.target == 3 && o.memory64 && (!o.maximum_set || o.maximum_pages > 262144) { c.append(" --max-pages 1048576"); }
-    else if o.maximum_set && (o.maximum_pages > 65536 || !o.wasm_sparse_stacks && (o.maximum_pages < 65536 || !o.memory64)) { c.append(" --max-pages "); c.format(if o.maximum_pages > 262144 { max(o.maximum_pages, min(o.maximum_pages * 4, 1 << 23)) } else { o.maximum_pages }); }
+    else if o.maximum_set && (o.maximum_pages > 65536 || !o.wasm_sparse_stacks && (o.maximum_pages < 65536 || !o.memory64)) {
+        c.append(" --max-pages "); c.format(if o.maximum_pages > 262144 { max(o.maximum_pages, min(o.maximum_pages * 4, 1 << 23)) } else { o.maximum_pages });
+        // Without a limit of V8 to keep, the size that each array is to have holds.
+        if o.maximum_pages > 262144 && o.wasm_sparse_stacks && o.wasm_stack_reserve != 67108864 { c.append(" --stack-reserve "); c.format(o.wasm_stack_reserve); }
+    }
     else {
         let reserved = o.wasm_sparse_stacks && o.wasm_stack_reserve != 67108864;
         if reserved { c.append(" --stack-reserve "); c.format(o.wasm_stack_reserve); }
