@@ -79,6 +79,31 @@ class DebugMap(goose_stats.Compile, unittest.TestCase):
             self.assertNotIn(b"goose.debug.", module.read_bytes())
             self.assertNotIn(b"debug_point", module.read_bytes())
 
+    def test_numbers_wherever_they_are(self):
+        src = """struct P { x: i64 }
+fn bump(n: i64&) { n += 1; }
+fn twice<T>(a: T) -> T {
+    return a + a;
+}
+fn main() {
+    var n = 1;
+    bump(n);
+    let p = P { x: n }; let f = twice(1.5);
+    [n, 5].each() { v =>
+        print(v, p.x, f);
+    };
+}
+fn each<F>(xs: i64[:]) { for x in xs { F(x); } }
+"""
+        module, _ = self.compile(0, text=src, flags=("--wasm-debug-map",))
+        data = next(p for k, p in goose_stats.sections(module.read_bytes()) if k == 0 and b"goose.debug." in p)
+        rows = {r[1]: r for r in decode(data)}
+        names = lambda line: [(s[0], s[2]) for s in rows[line][6]]
+        self.assertEqual(names(8), [("n", 5)])      # kept in memory, as `bump` writes it
+        self.assertEqual(names(4), [("a", 11)])
+        self.assertEqual(names(11), [("f", 11), ("v", 5)])
+        self.assertEqual(names(8)[0], names(9)[0])
+
     def test_shadowed_locals_keep_separate_identities(self):
         src = """fn main() {
     var count: i32 = 7;

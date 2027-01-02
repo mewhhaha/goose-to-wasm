@@ -1454,11 +1454,10 @@ fn driver_run_output(arguments: u8[:][:], o: const DriverOptions&, output: const
     var cache: u8[>..] = []; driver_cache_dir(cache, arguments, o);
     return driver_run_wasm(o, output, cache, win);
 }
-// What gosling does: whole programs to C, or to Wasm with one memory. Checks alone stay
-// here, because only this compiler has warnings.
+// What gosling does: whole programs to C, or to Wasm with one memory.
 fn driver_gosling_fits(arguments: u8[:][:], o: const DriverOptions&) -> bool {
-    if o.compiler < COMPILER_GOSLING || o.source_arg < 0 || o.watch || o.check && o.compiler != COMPILER_GOSLING_ONLY || o.parse || o.tokens || o.dump || o.dump_ir { return false; }
-    if o.wasm_debug_map || o.wasm_word_views || o.unchecked_indices || o.region_stats || o.profile_arg >= 0 || o.worker_arrays || o.wasm_portable_opt || o.wasm_mm_count_set || o.wasm_custom_page_sizes { return false; }
+    if o.compiler < COMPILER_GOSLING || o.source_arg < 0 || o.parse || o.tokens || o.dump || o.dump_ir { return false; }
+    if o.wasm_word_views || o.unchecked_indices || o.region_stats || o.profile_arg >= 0 || o.worker_arrays || o.wasm_portable_opt || o.wasm_mm_count_set || o.wasm_custom_page_sizes { return false; }
     if o.c_split_dir_arg >= 0 { return false; }
     return true;
 }
@@ -1502,8 +1501,9 @@ fn driver_gosling_native(arguments: u8[:][:], o: const DriverOptions&, source: c
 }
 // Compiles with gosling in a process of its own. gosling is linked into this
 // program, which is gosling when its first argument is --gosling: see
-// gosling/native.c. Returns -1 if this compiler has to do it.
-fn driver_gosling(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
+// gosling/native.c. Returns -1 if this compiler has to do it. It writes the
+// names of all files that it looked at to `inputs`.
+fn driver_gosling(arguments: u8[:][:], o: const DriverOptions&, inputs: const u8[:] = "") -> i64 {
     let win = driver_is_windows(); let only = o.compiler == COMPILER_GOSLING_ONLY;
     var tool: u8[>..] = [];
     if !(env("GOOSEW_GOSLING", tool) && tool.len > 0) {
@@ -1528,14 +1528,15 @@ fn driver_gosling(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
     if o.target == 1 { driver_gosling_c(c, arguments, o, library_of_c, win); } else { driver_gosling_memory(c, o); }
     if o.stats_arg >= 0 { c.append(" --wasm-stats "); driver_quote(c, arguments[o.stats_arg], win); }
     if o.dependencies_arg >= 0 { c.append(" --wasm-deps "); driver_quote(c, arguments[o.dependencies_arg], win); }
+    if o.wasm_debug_map { c.append(" --stops"); }
     if o.error_format == 1 { c.append(" --json"); }
     if driver_use_color(o) { c.append(" --color"); }
-    // Its errors are not shown, because then this compiler does it all again. Its warnings come from the standard output.
-    if !only { c.append(" --quiet"); c.append(if win { " 1>&2 2>NUL" } else { " 1>&2 2>/dev/null" }); }
+    if inputs.len > 0 { c.append(" --inputs "); driver_quote(c, inputs, win); }
     var code = driver_exec(c, win);
     // A `let` is written through a reference: once more with each of them a variable (gosling/share.goose).
     if code == 11 { if !win { c.pop(); } c.append(" --lets-move"); code = driver_exec(c, win); }
-    if code != 0 { if only { return code; } return -1; }
+    // A program with errors gives 1. Otherwise gosling itself has one, and this compiler can help.
+    if code != 0 { if only || code == 1 || code == 2 { return code; } write_stderr("goosew: gosling stopped, so the older compiler does this\n"); return -1; }
     if o.check { return 0; }
     if o.target == 1 { return driver_gosling_native(arguments, o, module, output, library_of_c, win); }
     if is_aot {
@@ -1544,6 +1545,29 @@ fn driver_gosling(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
     }
     if !o.run { return 0; }
     return driver_run_output(arguments, o, output, win);
+}
+fn driver_until_zero(text: const u8[:], from: i64) -> i64 { var at = from; while text[at] != 0 { at++; } return at; }
+// The sum of a file's bytes as gosling writes it (gosling/share.goose), 0 for none.
+fn driver_sum(there: bool, bytes: const u8[:]) -> u64 {
+    if !there { return 0; } var sum: u64 = 1; for b in bytes { sum = (sum ^ b) * 1099511628211; } return sum;
+}
+// Builds again each time a file changes that the build read or looked for.
+fn driver_gosling_watch(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
+    var inputs: u8[>..] = []; driver_output(inputs, arguments, o); inputs.append(".inputs"); var paths: u8[>..] = [];
+    var probes: i32[>..] = []; var bytes: u8[>..] = []; var starts: i64[>..] = []; var lengths: i64[>..] = [];
+    loop {
+        let code = driver_gosling(arguments, o, inputs); paths.clear(); let known = read_file(inputs, paths); delete_file(inputs);
+        if code < 0 || !known { return if code < 0 { 1 } else { code }; }
+        watch_probes.clear(); watch_probe_bytes.clear(); var at = 0; var changed = false; var text: u8[>..] = []; var sum: u8[>..] = [];
+        while at < paths.len {
+            let end = driver_until_zero(paths, at); let last = driver_until_zero(paths, end + 1); text.clear(); let there = read_file(paths[at..end], text);
+            // It can have changed already, while the build ran.
+            sum.clear(); sum.format(driver_sum(there, text)); if !same_bytes(sum, paths[end + 1..last]) { changed = true; }
+            watch_note(paths[at..end], 0, there, text); at = last + 1;
+        }
+        let events = watch_arm_probes(probes, bytes, starts, lengths); if changed || probes.len > 0 { continue; }
+        write_stderr("goosew: watching for changes\n"); watch_wait_dirty(events, probes, bytes, starts, lengths);
+    }
 }
 let GOOSE_TO_WASM_VERSION = "v2026.6-40";
 fn driver_help() {
@@ -1667,10 +1691,9 @@ fn driver_main() -> i64 {
             use_daemon = true;
         }
     }
-    // Whoever asks for the daemon wants builds from what it remembers, which only this compiler does.
-    if use_daemon && o.compiler == COMPILER_GOSLING { }
-    else if driver_gosling_fits(arguments, o) {
-        let code = driver_gosling(arguments, o); if code >= 0 { return code; }
+    // gosling has nothing to remember between builds, so it needs no daemon.
+    if driver_gosling_fits(arguments, o) {
+        let code = if o.watch { driver_gosling_watch(arguments, o) } else { driver_gosling(arguments, o) }; if code >= 0 { return code; }
     } else if o.compiler == COMPILER_GOSLING_ONLY { driver_error("gosling doesn't have one of these options"); return 2; }
     if use_daemon && !o.watch && !(o.target == 1 && o.run) {
         var argv_blob: u8[>..] = [];

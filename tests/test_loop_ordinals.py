@@ -77,7 +77,8 @@ fn main() {
         fixture = goose_stats.ROOT / "tests/fixtures/varint_cursor_alias.goose"
         for wide in (False, True):
             module = self.work / "alias.wasm"
-            compile_command = [goose_stats.GOOSE, fixture, "--target", "wasm-direct", "-O2", "-o", module]
+            # It writes through `as!`, which gosling refuses.
+            compile_command = [goose_stats.GOOSE, fixture, "--compiler", "classic", "--target", "wasm-direct", "-O2", "-o", module]
             if wide:
                 compile_command.append("--wasm-memory64")
             subprocess.run(compile_command, check=True, capture_output=True, timeout=30)

@@ -1,7 +1,7 @@
 # gosling: goose-to-wasm from scratch
 
 Can goose-to-wasm be rebuilt with less code, steadier performance and faster
-compiles? gosling is about 10,800 lines of Goose that compile Goose to Wasm,
+compiles? gosling is about 11,000 lines of Goose that compile Goose to Wasm,
 for memories of 64 and 32 bits, and to C. It compiles all programs in `examples/`, itself, the whole of
 `selfhost/`, and all 263 programs of twelve other Goose projects.
 The goosew that it makes compiles its own source to the same bytes as the
@@ -9,8 +9,8 @@ release does. It runs on several cores, and its output is the same for any numbe
 
 It is part of the goosew program, and the default for everything that goosew makes.
 `--compiler classic` or `GOOSEW_COMPILER=classic` chooses goosew's older compiler. That one
-still does `--check`, `--watch` and the daemon, writes the error messages, and
-compiles what gosling can't, so a program that gosling refuses is at worst compiled as before.
+still does a few options (see "What is missing"). It also takes over if gosling itself stops with a
+fault, and says so. A program that gosling refuses is refused, with gosling's errors.
 
 ## How it works
 
@@ -172,11 +172,14 @@ for the cost of finding callers and timings on a later Squid snapshot.
 - **Conformance**: of 2,485 different programs that run, 2,335 are right, none is refused, 129
   print something else and 21 need a host that the test doesn't give them.
 - **The contracts of this repository** (`tests/conformance.py`, 32 bits on V8 and as C), with
-  goosew behind gosling: 4,442 of 4,646 pass. They hold each program several times. The others
-  are the 129 programs that print something else.
-- **Wrong programs**: of 2,777 programs that goosew refuses, `--check` refuses
-  1,765. About 980 of the other 1,012 need no refusal: they work as written, stop
-  when they run, or break one of the rules under "What it does otherwise".
+  the older compiler only for its own options: 4,001 of 4,646 pass. They hold each program several times. The others
+  are the 129 programs that print something else, and 441 times one of the programs below that
+  only the older compiler refuses.
+- **Wrong programs**: of 2,777 programs that the older compiler refuses, gosling refuses
+  1,825. The other 952 work as written, stop when they run, or break one of the rules under
+  "What it does otherwise". None reads memory that is gone: in a build for this test every
+  function, block and shortened array filled its memory with other bytes when it ended, and
+  what they print stayed the same.
 - **The test scripts of this repository** (`tests/test_*.py`) run with
   `GOOSEW_COMPILER=gosling` too. What fails there counts goosew's own instructions,
   sections or cache files, or looks into the nodes of a pool.
@@ -211,8 +214,8 @@ for the cost of finding callers and timings on a later Squid snapshot.
 On purpose, where goosew's rule would cost a second pass or a copy:
 
 - Text that is never reached isn't checked: after a `return`, and in an `if`
-  whose condition is a constant. Functions that nothing uses are checked, except
-  generic ones.
+  whose condition is a constant, or is known where the function is called from. Functions that
+  nothing uses are checked, except generic ones.
 - A list of values is made from left to right, and a value that a later one
   changes is read late: `return xs, bump(xs), xs`. goosew copies here.
 - An assignment that stops halfway leaves an array empty, or as it was when its
@@ -233,8 +236,8 @@ On purpose, where goosew's rule would cost a second pass or a copy:
   and that a pool is declared `reusable`, is checked when the program runs, unless
   the compiler can tell.
 - A value that `if` or `match` chooses between an `f32` and a number without a type is an `f64`.
-- Of two fields that a constructor gives in turned-around order, one may call something
-  if the other is a number or a variable.
+- A constructor can give fields in any order. They get their values in the order in which they
+  are written, and defaults come last.
 - A `linear` value that is known to be `null` needs not be given away.
 - New values of a struct or array are made apart if they read the old ones.
 - `os::trim_memory` gives nothing back to the system. `trim` of a slice pool does in native programs.
@@ -246,6 +249,9 @@ On purpose, where goosew's rule would cost a second pass or a copy:
 - What `print` was given before an argument that stops the program is printed.
 - A value with distances (`&<u32>`) can be copied, which goosew refuses. What leads
   into the value itself leads into the copy, everything else to the same place as before.
+- `T[>..<]` may hold distances to its own elements (`&<u32>`), as `T[>..]` may. After a swap or a
+  removal such a distance leads to whatever element is there now.
+- `const` in a type argument says nothing about the fields of that type.
 - A distance is refused if it leads into another array or struct as far
   as the compiler can follow it. Otherwise the program stops when it doesn't fit.
 - A reference may be kept anywhere. Only its use is refused, once what it leads to has
@@ -275,8 +281,10 @@ On purpose, where goosew's rule would cost a second pass or a copy:
   do with each other, if it holds again at the end, and the lengths of local arrays that nothing changes.
 - With `--target aot-aarch64` a program gets 64 GiB, as wtime-aot allows no more there. A module
   for 64-bit memory that goes to `wtime-aot --backend aarch64` by hand needs `--wasm-max-pages 262144`.
-- Flags that change goosew's own layout, such as `--wasm-word-views`, use goosew's own compiler.
-- `--c-split-dir`, and the reserve for a stack chosen when the C is compiled (`-DGS_STACK_RESERVE`)
+- The older compiler still does `--c-split-dir`, `--region-stats`, `--profile`,
+  the flags that change its own layout, such as `--wasm-word-views`, and the output of `--parse`,
+  `--tokens` and `--dump`. It is also the one in the portable `goosew.wasm`.
+- The reserve for a stack chosen when the C is compiled (`-DGS_STACK_RESERVE`)
   instead of with `--stack-reserve`.
 - The warning for a local that is copied when it is returned, and the layouts of
   goosew with several memories.

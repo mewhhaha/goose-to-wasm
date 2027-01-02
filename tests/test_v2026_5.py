@@ -319,7 +319,7 @@ class GooseV2026_5Parity(unittest.TestCase):
             "7 11 44\n",
         )
 
-        # Issue #441: self-relative array cannot convert into grow-shrink T[>..<].
+        # Issue #441: goosew copies an array with distances into a grow-shrink T[>..<] too.
         bad_441 = self.work / "issue_441.goose"
         bad_441.write_text(
             "struct Node { v: i32, next: Node&<u32>? = null }\n"
@@ -334,7 +334,7 @@ class GooseV2026_5Parity(unittest.TestCase):
             encoding="utf-8",
         )
         res_441 = self.run_cmd([COMPILER, "--check", "--stdlib", SOURCE_STDLIB, bad_441])
-        self.assertNotEqual(res_441.returncode, 0)
+        self.assertEqual(res_441.returncode, 0, res_441.stderr)
 
         # Issue #429: all 4 defer-ordering & shrink-before-defer soundness cases must be rejected.
         defer_cases = {

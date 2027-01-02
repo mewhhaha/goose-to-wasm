@@ -25,7 +25,7 @@ var in_start: bool = false;       // compiling what runs before main
 // it, which is what messages name. 0 if only the program knows when it runs.
 struct Frame {
     f: i32, space: i32, here: i32, parent: i32, results: i32 = -1, expanded: bool,
-    out: i32, slots: i32 = -1, value: Val = Val {}, target: Val = Val {}, tail: bool = false, site: i64 = -1, defers: i64 = 0, names: i32 = 0, vars: i64 = 0, tokens: i64 = 0, level: i32 = 0, ended: bool = false,      // ended: the text ends with its result
+    out: i32, slots: i32 = -1, value: Val = Val {}, target: Val = Val {}, tail: bool = false, site: i64 = -1, at: i32 = -1, defers: i64 = 0, names: i32 = 0, vars: i64 = 0, tokens: i64 = 0, level: i32 = 0, ended: bool = false,      // ended: the text ends with its result
 }
 var frames: Frame[>..] = [];
 struct Loop { frame: i32, out: i32, again: i32, join: Join, want: i32, defers: i64, vars: i64, tokens: i64, early: bool, function: bool = false, valued: bool = false, kinds: i64 = -1, name: i32 = -1 }
@@ -83,15 +83,13 @@ fn agrees(v: Val, to: i32, node: i64) {
     if types[to].class == C_PLAIN && index_fits(given, wanted) || wanted == 0 && types[to].fixed || wanted != 0 && given == 0 && is_array(v.type_id) && !is_plain(types[v.type_id].a) && types[types[v.type_id].a].class != C_PLAIN { return; }
     var s: u8[>..] = []; s.append("expected "); type_text(to, s); s.append(", got "); type_text(v.type_id, s); if v.index > 0 { index_text(v.index, s); } s.append(if wanted == 0 { ": plain numbers could be written there" } else { ": only `as` makes an index" }); node_error(node, s);
 }
-fn mismatch(node: i64, from: i32, to: i32) {
-    var s: u8[>..] = []; s.append("expected "); type_text(to, s); s.append(", got "); type_text(from, s); node_error(node, s);
-}
 
 // Warnings are only for the program's own text, and not where types are open.
 fn warn(kind: u8, at: i32, a: i32 = 0, b: i32 = 0) {
     if dead || needed >= 0 || all.warned.len == all.warned.cap { return; } let f: const Fn& = fns[frames[frame].f]; if (f.flags & (FN_GENERIC | FN_LIBRARY)) != 0 || f.closure >= 0 || from_outside(at) { return; }
     lock(); all.warned.push(Warned { at, kind, a, b }); unlock();
 }
+fn warn_old(f: i64, at: i32) { for o in old_functions { if o.f == f { warn(WARN_OLD, at, o.start, o.len); } } }
 // What is outside can want numbers at places that fit their size.
 fn frame_room(size: i64) -> i64 { let at = if size >= 8 { frame_top + 7 & ~7 } else { frame_top + 3 & ~3 }; frame_top = at + size; if frame_top > frame_max { frame_max = frame_top; } return at; }
 // Places that a statement or block makes are free again behind it, except those
@@ -475,10 +473,10 @@ fn view_of(v: Val, node: i64) -> View {
     let t = types[v.type_id]; let alias = ALIAS_ELEMENT + (if t.a >= 0 { plain_class(t.a) } else { 0 });
     if v.type_id == TY_EMPTY { return View { const64(0), const64(0), TY_U8, ALIAS_ELEMENT + TY_U8 }; }
     if t.class == C_SLICE { let b = leaf(v, 0); let from = leaf_from(v, 0); note_use(from); let count = leaf(v, 1); narrow(count, 0, MOST_ELEMENTS); return View { b, count, t.a, alias, from, 0, 0, reaches(v) }; }
-    if v.kind != V_MEMORY { node_error(node, "this is not an array"); return View { const64(0), const64(0), TY_U8, alias }; }
+    if v.kind != V_MEMORY { not_an_array(node, v.type_id); return View { const64(0), const64(0), TY_U8, alias }; }
     if t.class == C_FIXED { return View { address_of(v), const64(t.count), t.a, alias, v.from, beyond(v), X_ITEM, within(v.fixed) }; }
     if t.class == C_LIMITED { return View { add64(v.a, v.offset + 8), load_length(v.a, v.offset, t.fields), t.a, alias, v.from, beyond(v), X_ELEMENT, within(v.fixed) }; }
-    if t.class != C_GROW { node_error(node, "this is not an array"); return View { const64(0), const64(0), TY_U8, alias }; }
+    if t.class != C_GROW { not_an_array(node, v.type_id); return View { const64(0), const64(0), TY_U8, alias }; }
     if is_packed(v.type_id) { has_packed(); } if packed_here { note_place(v.from); } return View { read(v.a, v.offset, TY_POINTER, start_alias()), load_length(v.a, v.offset + 8, t.fields), t.a, alias, v.from, beyond(v), X_ELEMENT, within(v.fixed) };
 }
 fn items_of(v: Val) -> i32 { return items(View { 0, 0, types[v.type_id].a, 0, v.from, beyond(v), if types[v.type_id].class == C_FIXED { X_ITEM } else { X_ELEMENT } }); }
@@ -869,7 +867,7 @@ fn is_stamped(kind: u8, name: i32, mark: i32) -> bool {
 }
 // Whether calls of the function become a copy of its body.
 fn expands(f: i64) -> bool {
-    let g: const Fn& = fns[f];
+    let g: const Fn& = fns[f]; if with_stops && (g.flags & (FN_VALUE | FN_LEAVES)) == 0 && !is_open(g.params) && !sources[source_of(g.body_at)].library { return false; }
     return (g.flags & FN_EXTERN) == 0 && (g.flags & FN_RECURSIVE) == 0 && !(g.results >= 0 && nodes[g.results].next >= 0 && names_pool(g.results, 0)) && ((g.flags & (FN_INLINE | FN_VALUE | FN_LEAVES)) != 0 || g.body_len < EXPAND_BELOW || block_param_of(f) >= 0 && g.body_len < COPY_BELOW || is_open(g.params));
 }
 // Whether one of several results has distances in a pool. The function then makes it at its place.
@@ -884,12 +882,19 @@ recursive fn names_pool(first: i64, depth: i64) -> bool {
 fn is_open(first: i64) -> bool { var p = first; while p >= 0 { if nodes[p].a < 0 || nodes[nodes[p].a].kind == N_TFN { return true; } p = nodes[p].next; } return false; }
 // A name that is not declared anywhere, in the type of a parameter, is one more
 // type parameter.
+fn declared_in(space: const u8[:], name: const u8[:]) -> bool { return name.len > space.len && name[space.len] == ':' && same(name[0..space.len], space); }
 fn undeclared_types() {
+    for a in space_aliases {
+        var any = false; for g in globals { if declared_in(name_text(a.target), name_text(g.name)) { any = true; } } for f in fns { if declared_in(name_text(a.target), name_text(f.name)) { any = true; } }
+        for s in said_spaces { if s == a.target { any = true; } }
+        if !any { error_at(sources[a.source].start, str("unknown namespace ", name_text(a.target), " in namespace alias ", name_text(a.name))); }
+    }
     for f in fns.len { here = fns[f].space; var p: i64 = fns[f].params; while p >= 0 { if nodes[p].a >= 0 { undeclared_in(f, nodes[p].a); } p = nodes[p].next; } } here = -1;
 }
 recursive fn undeclared_in(f: i64, t: i64) {
     let n = nodes[t]; if n.kind == N_TPRIM || n.kind == N_TFN { return; } if n.kind != N_TNAME { undeclared_in(f, n.a); return; }
     var b: i64 = n.b; while b >= 0 { undeclared_in(f, b); b = nodes[b].next; } if n.a >= 0 || n.b >= 0 || find_global(n.name) >= 0 { return; }
+    for c in name_text(n.name) { if c == ':' { unknown_type(t, n.name); return; } }
     var g: i64 = fns[f].generics; var last: i64 = -1; while g >= 0 { if nodes[g].name == n.name { return; } last = g; g = nodes[g].next; }
     let made = nodes.len as i32; nodes.push(Node { kind: N_PARAM, line: n.line, name: n.name }); if last >= 0 { nodes[last].next = made; } else { fns[f].generics = made; }
 }

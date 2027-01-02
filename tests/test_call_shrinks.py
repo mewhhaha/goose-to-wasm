@@ -123,7 +123,7 @@ fn direct() { var a: i64[>..<] = [42, 1]; CALL; }"""
             self.check(f"{body}\nfn main() {{ invoke(both); }}\n", status)
 
     def test_reference_stored_by_a_callee(self):
-        # Only the caller knows what kind of array the parameter leads into.
+        # Nothing is shorter while the callee keeps it, whatever kind of array the parameter leads into.
         functions = """struct Box { view: const i64[:], n: i64 = 0 }
 struct Cell { at: const i64& }
 var other: i64[2] = [1, 2];
@@ -133,10 +133,9 @@ fn element(s: const i64[:]) -> i64 { var c = Cell { at: s[0] }; return c.at; }
 fn passed(s: const i64[:]) -> i64 { return build(s[1..]) + 1; }
 recursive fn descend(s: const i64[:], n: i64) -> i64 { if n <= 0 { return passed(s); } return descend(s, n - 1); }"""
         for name in ("build", "assign", "element", "passed", "descend"):
-            for kind, status in ((">..", 0), (">..<", 1)):
+            for kind in (">..", ">..<"):
                 call = f"{name}(a[..]" + (", 3)" if name == "descend" else ")")
-                self.check(f"{functions}\nfn run() {{ var a: i64[{kind}] = [1, 2]; print({call}); }}\nfn main() {{ run(); }}\n",
-                           status, "grow-shrink elements cannot be stored")
+                self.check(f"{functions}\nfn run() {{ var a: i64[{kind}] = [1, 2]; print({call}); }}\nfn main() {{ run(); }}\n", 0)
 
     def test_local_struct_passed_to_a_storing_callee(self):
         # The local struct holds the reference, and a callee stores another reference to
@@ -148,10 +147,9 @@ fn local(s: const i64[:]) -> i64 { var leaf = Leaf { at: s }; return keep(leaf);
 fn outer(s: const i64[:]) -> i64 { return local(s) + 1; }
 recursive fn again(s: const i64[:], n: i64) -> i64 { var leaf = Leaf { at: s }; if n <= 0 { return keep(leaf); } return again(s, n - 1); }"""
         for name in ("local", "outer", "again"):
-            for kind, status in ((">..", 0), (">..<", 1)):
+            for kind in (">..", ">..<"):
                 call = f"{name}(a[..]" + (", 3)" if name == "again" else ")")
-                self.check(f"{functions}\nfn run() {{ var a: i64[{kind}] = [1, 2]; print({call}); }}\nfn main() {{ run(); }}\n",
-                           status, "grow-shrink elements cannot be stored")
+                self.check(f"{functions}\nfn run() {{ var a: i64[{kind}] = [1, 2]; print({call}); }}\nfn main() {{ run(); }}\n", 0)
 
     def test_slice_returned_by_a_callee(self):
         functions = """struct Box { view: const i64[:], n: i64 = 0 }
@@ -163,8 +161,8 @@ fn store(p: Pile&) -> i64 { let r: const i64[:] = NAME(p.a); let b = Box { view:
 fn main() { var p = Pile {}; p.a.push(1); print(store(p)); }
 """
         for name in ("all", "again", "descend"):
-            for kind, status in ((">..", 0), (">..<", 1)):
-                self.check(functions.replace("KIND", kind).replace("NAME", name), status, "grow-shrink elements cannot be stored")
+            for kind in (">..", ">..<"):
+                self.check(functions.replace("KIND", kind).replace("NAME", name), 0)
 
     def test_reference_set_again_in_a_loop(self):
         # From the second round on, the slice leads into the array that the shrink clears.
@@ -176,7 +174,7 @@ fn run(s: Store&, n: i64) -> i64 {
 }"""
         for shrink in ("s.a.clear()", "drop(s)"):
             for first, second, status in ((f"{shrink}; t += r[0]", "t += 1", 1), ("t += r[0]", f"{shrink}; t += r[0]", 1),
-                                          (f"t += r[0]; {shrink}", "t += 1", 1)):
+                                          (f"t += r[0]; {shrink}", "t += 1", 0)):
                 self.calls(functions.replace("FIRST", first).replace("SECOND", second), "print(run(s1, 3));", status)
         self.calls(functions.replace("FIRST", "t += r[0]").replace("SECOND", "s.a.clear()").replace("r = s.a[..];", ""), "print(run(s1, 3));", 0)
 
@@ -204,7 +202,7 @@ fn sum(s: Store&, n: i64) -> i64 {
     return t + r[0];
 }"""
         for body, status in (("s.a.clear(); s.a.push(1); r = s.a[..];", 0), ("r = s.a[..]; s.a.clear();", 1),
-                             ("for i in n { s.a.clear(); s.a.push(i); r = s.a[..]; r = s.c[..]; }", 1)):
+                             ("for i in n { s.a.clear(); s.a.push(i); r = s.a[..]; r = s.c[..]; }", 0)):
             self.calls(functions.replace("BODY", body), "print(run(s1, 3));", status)
 
     def test_reference_used_before_a_shrink_only(self):

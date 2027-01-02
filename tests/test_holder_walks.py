@@ -58,11 +58,9 @@ fn main() {
                 result = subprocess.run([goose_stats.GOOSE, source, "--check"], capture_output=True, text=True)
                 self.assertEqual(result.returncode, status, result.stderr)
                 if status:
-                    # Check the precise branch diagnostic even if the global
-                    # store also raises a whole-program error.
                     self.assertIn("array shrink invalidates a reference or holder that is used afterward: `text`",
                                   result.stderr)
-                    self.assertIn("else { value.clear(); print(text); }", result.stderr)
+                    self.assertIn("    choose(false, source);\n", result.stderr)
 
     def test_shrink_with_many_distinct_live_views(self):
         source = self.work / "many_views.goose"
@@ -99,9 +97,8 @@ recursive fn outer(again: bool) -> i64 {
 fn main() { outer(true); }
 """)
         result = subprocess.run([goose_stats.GOOSE, source, "--check"], capture_output=True, text=True)
-        self.assertEqual(result.returncode, 1, result.stderr)
-        # The recursive call replays reset's read of target before its assignment.
-        self.assertRegex(result.stderr, r"(?s)whole assignment reads storage.*array shrink invalidates")
+        # `target = [length]` and `xs = [outer(false)]` have their new values before the old ones go.
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
 
     def test_class_transition_preserves_standalone_arguments_and_errors(self):
         source = self.work / "class_transition.goose"

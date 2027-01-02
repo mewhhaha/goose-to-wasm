@@ -258,7 +258,7 @@ recursive fn write_op(id: i32) {
     if is_load(c) { write_address(o.a); byte(c); byte(0); write_offset(o.imm); return; }
     if c == O_CALL {
         if o.imm == H_SITE { if o.b > 0 { write_operand(op_args[o.a]); } byte(if o.b > 0 { 0x24 } else { 0x23 }); byte(2); return; }
-        if small && o.imm < 0 { write_for_host(o); } else { for k in o.a..o.a + o.b { write_operand(op_args[k]); } } byte(0x10); code_holes.push(Hole { code.len as i32, o.imm as i32 });
+        if o.imm == H_STOP { write_stop(o); } else if small && o.imm < 0 { write_for_host(o); } else { for k in o.a..o.a + o.b { write_operand(op_args[k]); } } byte(0x10); code_holes.push(Hole { code.len as i32, o.imm as i32 });
         if small && o.imm < 0 && o.imm >= H_BASE + HOST_COUNT { let r = instances[host_imports[-1 - o.imm].instance].results; if r >= 0 && type_lists[r] > 0 && types[type_lists[r + 1]].class == C_REF { byte(L_EXTENDU); } } return;
     }
     if c == O_SELECT { write_operand(o.a); write_operand(o.b); write_operand(o.c); byte(0x1b); return; }
@@ -292,6 +292,7 @@ fn find_ifs(n: i64) {
     }
 }
 fn emit_function(x: i32) {
+    if with_stops { kept_locals.clear(); }
     let type_index = signature_of_instance(x); find_uses(); plan(); code.clear(); code_holes.clear(); let n = ops.len;
     param_count = signatures[type_index].params as i32; local_count = param_count; local_kinds.clear(); free_locals.clear(); free_locals.resize(param_count, -1);
     for i in 0..4 { free_heads[i] = -1; } releases.clear(); releases.resize(n + 1, -1); release_list.clear(); open_ends.clear(); last_set = -1; frame_local = -1; stacks_local = -1;

@@ -212,6 +212,13 @@ fn json(out: u8[>..]&, s: const u8[:]) {
 }
 fn is_word(c: u8) -> bool { return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_' || c >= 128; }
 fn is_sign(c: u8) -> bool { for s in "=<>&|+-*/.!:^%" { if s == c { return true; } } return false; }
+// How many columns the character at a place takes: none if it goes onto the one before, two for most of East Asia.
+fn columns(i: i64) -> i64 {
+    let size = character(text, i); if size == 0 { return if text[i] >= 128 && text[i] < 192 { 0 } else { 1 }; } var c: i64 = text[i]; if size > 1 { c = c & (0x7f >> size); for k in 1..size { c = c << 6 | (text[i + k] & 0x3f) as i64; } }
+    let none = [0x300, 0x36f, 0x483, 0x489, 0x591, 0x5bd, 0x610, 0x61a, 0x64b, 0x65f, 0x93c, 0x93c, 0x94d, 0x94d, 0xe31, 0xe31, 0xe34, 0xe3a, 0xe47, 0xe4e, 0x1ab0, 0x1aff, 0x1dc0, 0x1dff, 0x200b, 0x200f, 0x20d0, 0x20ff, 0x302a, 0x302d, 0x3099, 0x309a, 0xfe00, 0xfe0f, 0xfe20, 0xfe2f, 0xe0100, 0xe01ef];
+    let two = [0x1100, 0x115f, 0x2e80, 0x303e, 0x3041, 0x33ff, 0x3400, 0x4dbf, 0x4e00, 0xa4cf, 0xa960, 0xa97f, 0xac00, 0xd7a3, 0xf900, 0xfaff, 0xfe30, 0xfe6f, 0xff00, 0xff60, 0xffe0, 0xffe6, 0x1f300, 0x1f64f, 0x1f680, 0x1f6ff, 0x1f900, 0x1f9ff, 0x20000, 0x3fffd];
+    for k in 0..none.len / 2 { if c >= none[2 * k] && c <= none[2 * k + 1] { return 0; } } for k in 0..two.len / 2 { if c >= two[2 * k] && c <= two[2 * k + 1] { return 2; } } return 1;
+}
 // The end of the word, text or sign at a place.
 fn word_end(at: i64) -> i64 {
     var end = at + 1; let c = text[at];
@@ -235,21 +242,32 @@ fn source_line(out: u8[>..]&, at: i64, line: i64) {
     let s = sources[source_of(at)]; var start = at; while start > s.start && text[start - 1] != '\n' { start--; } var stop = at; while stop < s.end && text[stop] != '\n' && text[stop] != '\r' { stop++; }
     if stop - start > 240 || stop == start || at == s.start { return; } var digits: u8[>..] = []; digits.format(line); paint(out, "1;34"); for _ in digits.len..4 { out.push(' '); } if digits.len > 3 { out.push(' '); } out.append(digits); out.append(" | "); paint(out, "0");
     var before = 0; var under = 0; let end = min(word_end(at), stop);
-    for i in start..stop { let c = text[i]; let wide = if c == '\t' { out.append("    "); 4 } else { out.push(c); if c >= 128 && c < 192 { 0 } else { 1 } }; if i < at { before += wide; } else if i < end { under += wide; } }
+    for i in start..stop { let c = text[i]; let wide = if c == '\t' { out.append("    "); 4 } else { out.push(c); if c < 128 { 1 } else if c < 192 { 0 } else { columns(i) } }; if i < at { before += wide; } else if i < end { under += wide; } }
     out.push('\n'); paint(out, "1;34"); for _ in 0..max(digits.len + 1, 4) { out.push(' '); } out.append(" | "); paint(out, "0"); for _ in 0..before { out.push(' '); } paint(out, "1;31"); out.push('^'); for _ in 1..under { out.push('~'); } paint(out, "0"); out.push('\n');
 }
-// Says something about the program at `at`, and with a `reason` about `by` too.
-fn say(severity: const u8[:], color: const u8[:], place: i64, message: const u8[:], cause: i64 = -1, reason: const u8[:] = "") {
-    if quiet { return; } var out: u8[>..] = []; let at = name_near(place); let by = if cause < 0 { -1 } else { name_near(cause) };
+// More about the next message, in lines below it.
+let SAY_NOTE: u8 = 0; let SAY_HELP: u8 = 1; let SAY_IN: u8 = 2; let SAY_SHOWN: u8 = 3;       // the last one is a note that shows its line
+struct Also { kind: u8, at: i64, start: i64, middle: i64, end: i64 }
+var also_said: Also[>..] = []; var also_text: u8[>..] = [];
+// The place goes after what is said, and `more` in brackets after that.
+fn also(kind: u8, s: const u8[:], at: i64 = -1, more: const u8[:] = "") { let start = also_text.len; also_text.append(s); let middle = also_text.len; also_text.append(more); also_said.push(Also { kind, at, start, middle, also_text.len }); }
+fn say_no_more() { also_said.clear(); also_text.clear(); }
+// Says something about the program at `at`.
+fn say(severity: const u8[:], color: const u8[:], place: i64, message: const u8[:]) {
+    if quiet { say_no_more(); return; } var out: u8[>..] = []; let at = name_near(place);
     if as_json {
         let s = sources[source_of(at)]; var where: u8[>..] = []; let line = place_text(where, at); var start = at; while start > s.start && text[start - 1] != '\n' { start--; }
         out.append(if shown == 0 { "[{" } else { ",{" }); out.append("\"severity\":"); json(out, severity); out.append(",\"file\":"); json(out, strings[s.path_start..s.path_end]); format(out, ",\"line\":", line, ",\"column\":", at - start + 1, ",\"start\":", at - s.start, ",\"end\":", word_end(at) - s.start, ",\"message\":"); json(out, message);
-        out.append(",\"notes\":["); if by >= 0 { var note: u8[>..] = []; format(note, "note: ", reason, " at "); place_text(note, by); json(out, note); } out.append("]}");
+        out.append(",\"notes\":["); for n, i in also_said { if i > 0 { out.push(','); } var note: u8[>..] = []; also_line(note, n); json(out, note); } out.append("]}");
     } else {
         paint(out, "1"); let line = place_text(out, at); paint(out, "0"); out.append(": "); paint(out, color); out.append(severity); out.push(':'); paint(out, "0"); out.push(' '); paint(out, "1"); out.append(message); paint(out, "0"); out.push('\n'); source_line(out, at, line);
-        if by >= 0 { out.append("  "); paint(out, "1;36"); out.append("note:"); paint(out, "0"); format(out, " ", reason, " at "); let other = place_text(out, by); out.push('\n'); source_line(out, by, other); }
+        for n in also_said { out.append("  "); also_line(out, n); out.push('\n'); if n.kind == SAY_SHOWN { var where: u8[>..] = []; source_line(out, name_near(n.at), place_text(where, name_near(n.at))); } }
     }
-    shown++; told_text.append(out); if together || errors > 0 { tell_out(""); }
+    say_no_more(); shown++; told_text.append(out); if together || errors > 0 { tell_out(""); }
+}
+fn also_line(out: u8[>..]&, n: Also) {
+    if n.kind != SAY_IN { if !as_json { paint(out, if n.kind == SAY_HELP { "1;32" } else { "1;36" }); } out.append(if n.kind == SAY_HELP { "help:" } else { "note:" }); if !as_json { paint(out, "0"); } out.push(' '); }
+    out.append(also_text[n.start..n.middle]); if n.at >= 0 { if n.kind != SAY_IN { out.append(if n.middle - n.start > 4 && same(also_text[n.middle - 4..n.middle], "from") { " " } else { " at " }); } place_text(out, if n.kind == SAY_SHOWN { name_near(n.at) } else { n.at }); } if n.end > n.middle { format(out, if n.kind == SAY_IN { "" } else { " (" }, also_text[n.middle..n.end], if n.kind == SAY_IN { "" } else { ")" }); }
 }
 var told_text: u8[>..] = [];
 // Where goosew calls, it only wants to see warnings, which then go to the other output.
@@ -258,11 +276,11 @@ fn tell_out(s: const u8[:]) { told_text.append(s); if to_goosew { write_stdout(t
 fn messages_end() { tell_out(if !as_json || quiet { "" } else if shown == 0 { "[]\n" } else { "]\n" }); }
 // A function that is copied to several places is read several times.
 var error_places: i64[>..] = [];
-fn error_at(at: i64, message: const u8[:], by: i64 = -1, reason: const u8[:] = "") { if together { exit(AGAIN_ALONE); } if let_lent && !lets_move { exit(LETS_MOVE); } errors++; for p in error_places { if p == at { return; } } error_places.push(at); if error_places.len <= 20 { say("error", "1;31", at, message, by, reason); } }
+fn error_at(at: i64, message: const u8[:]) { if together { exit(AGAIN_ALONE); } if let_lent && !lets_move { exit(LETS_MOVE); } errors++; for p in error_places { if p == at { say_no_more(); return; } } error_places.push(at); if error_places.len <= 20 { say("error", "1;31", at, message); } say_no_more(); }
 // While `tentative`, the parser only tries a reading and takes no error for good.
 var tentative: bool = false;
 var failed: bool = false;
-fn syntax_error(message: const u8[:]) { failed = true; if tentative { tok.kind = T_EOF; return; } error_at(tok.start, message); lex_at = text.len - 1; tok.kind = T_EOF; }
+fn syntax_error(message: const u8[:]) { failed = true; if tentative { say_no_more(); tok.kind = T_EOF; return; } error_at(tok.start, message); lex_at = text.len - 1; tok.kind = T_EOF; }
 
 fn intern(s: const u8[:]) -> i64 {
     var h: u32 = 0;

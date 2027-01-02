@@ -895,7 +895,7 @@ This large program compiles {speedup} times as fast with `--jobs 4` as with `--j
 
 ### Small programs
 
-Across eight examples at `-O2`, the median Wasm module took **{small_ms("wasm"):.1f} ms** and the median Linux x64 executable through `wtime-aot` **{small_ms("aot"):.1f} ms**, each in a new process. With its runtime cached, Clang took {small_ms("clang"):.0f} ms for the code of `goosew` and {small_ms("upstream"):.0f} ms for that of upstream Goose.
+Across eight examples at `-O2`, the median Wasm module took **{small_ms("wasm"):.1f} ms** and the median Linux x64 executable through `wtime-aot` **{small_ms("aot"):.1f} ms**, each in a new process. Clang took {small_ms("clang"):.0f} ms for the C of `goosew`, and {small_ms("upstream"):.0f} ms for that of upstream Goose, which keeps its compiled runtime for the next build.
 
 ![Median build time of eight programs. Direct Wasm {small_ms("wasm"):.1f} ms, wtime-aot {small_ms("aot"):.1f} ms, goosew with Clang {small_ms("clang"):.0f} ms and upstream Goose with Clang {small_ms("upstream"):.0f} ms.](bench/charts/build_comparison.svg)
 
@@ -963,7 +963,7 @@ Milliseconds until the last of several one-job builds is done, medians of six. W
 
 ## Small programs
 
-Milliseconds at `-O2`, the median over the six runners. Clang had its runtime cached.
+Milliseconds at `-O2`, the median over the six runners. Only upstream Goose keeps its compiled runtime between builds.
 
 | | Direct Wasm | `wtime-aot` | `goosew` + Clang | Upstream + Clang | Bytes of Wasm |
 | --- | ---: | ---: | ---: | ---: | ---: |

@@ -2,6 +2,7 @@
 // functions that are called.
 import emit;
 import thread;
+import stops;
 
 var out: u8[>..] = [];
 var body: u8[>..] = [];
@@ -11,13 +12,13 @@ fn name_bytes(to: u8[>..]&, s: const u8[:]) { unsigned(to, s.len); to.append(s);
 
 // `p` is an address.
 struct Host { name: const u8[:], params: const u8[:], results: i64 }
-let HOST_COUNT: i64 = 18;
-let HOST: Host[18] = [
+let HOST_COUNT: i64 = 19; let HOST_THREADS: i64 = 18;      // the end of those for threads
+let HOST: Host[19] = [
     Host { "write", "p\x7f", 0 }, Host { "print_i64", "\x7e", 0 }, Host { "print_u64", "\x7e", 0 }, Host { "print_f64", "\x7c", 0 },
     Host { "print_f32", "\x7d", 0 }, Host { "print_bool", "\x7f", 0 }, Host { "newline", "", 0 }, Host { "abort", "p\x7f\x7f", 0 },
     Host { "exit", "\x7f", 0 }, Host { "format_f64", "p\x7c\x7f", 1 }, Host { "format_f32", "p\x7d\x7f", 1 },
     Host { "hardware_threads", "\x7e", 1 }, Host { "thread_spawn", "\x7fp\x7f\x7f\x7e", 1 }, Host { "thread_wait", "\x7e\x7fp\x7f", 1 }, Host { "qput", "\x7fp\x7f\x7f", 1 },
-    Host { "qget", "\x7f\x7f\x7ep\x7f", 1 }, Host { "qpoll", "\x7fp\x7f", 1 }, Host { "qlimit", "\x7f\x7e\x7f", 1 },
+    Host { "qget", "\x7f\x7f\x7ep\x7f", 1 }, Host { "qpoll", "\x7fp\x7f", 1 }, Host { "qlimit", "\x7f\x7e\x7f", 1 }, Host { "debug_point", "\x7f", 0 },
 ];
 struct Exported { name: i32, instance: i32 }
 var exported: Exported[>..] = [];
@@ -88,6 +89,11 @@ fn deepest() -> i64 { depths.clear(); depths.resize(made.len, Depth {}); var mos
 // Global arrays, those of the deepest calls, and room for functions that call themselves.
 var shares: i64[3] = [0; 3];
 // Shares the memory between all growable arrays there can be.
+// Large arrays of a fixed size move what comes behind them.
+fn fit_statics() {
+    var size = STATIC_START; for s in statics { size += s.size + 15; } if max_pages < 1024 || size <= FRAMES_START { return; }
+    let more = (size + 0xffff & -0x10000) - FRAMES_START; if STACKS_START + more < max_pages << 16 { FRAMES_START += more; STACKS_START += more; }
+}
 fn fit_stacks() {
     var most = deepest(); var globals_have = strides_in(static_stacks) + all.queues as i64;
     let room = (max_pages << 16) - STACKS_START;
@@ -108,7 +114,7 @@ fn link() {
     out.append("\0asm\x01\0\0\0"); fill_places();
     let threads = all.queues; let packet_type = if threads { type_number(signature_of(if small { "\x7f\x7f" } else { "\x7f\x7e" }, 1)) } else { 0 }; let packet_at = (STACKS_START + distance_of(static_stacks)); if threads { static_stacks++; }
     // Which host functions are called, and their numbers.
-    var used: i32[HOST_COUNT] = [0; HOST_COUNT]; used[7] = 1; if threads { for i in 11..HOST_COUNT { used[i] = 1; } }
+    var used: i32[HOST_COUNT] = [0; HOST_COUNT]; used[7] = 1; if threads { for i in 11..HOST_THREADS { used[i] = 1; } }
     for h in holes { if h.target < 0 && h.target >= H_BASE && h.target < H_BASE + HOST_COUNT { used[h.target - H_BASE] = 1; } }
     // Those of the program stand in front of those for threads.
     var count: i32 = 0; var first_import: i32 = 0;
@@ -176,6 +182,7 @@ fn link() {
     if threads { body.push(0); if small { put_i32((packet_at as! i32)); } else { put_i64(packet_at); } put_op(0x0b); unsigned(functions, body.len); functions.append(body); body.clear(); }
     out.push(10); unsigned(out, functions.len); out.append(functions);
     data_section();
+    if with_stops { name_bytes(body, "goose.debug.v2"); stops_section(body, first_function); if body.len > 1048576 { error_at(sources[0].start, "wasm: debug map exceeds worker limit"); stop_here(); } section(0); }
     if !with_names { return; }
     var names_out: u8[>..] = []; unsigned(names_out, order.len); for x, i in order { unsigned(names_out, first_function + i); name_bytes(names_out, name_text(fns[instances[made[x].instance].f].name)); }
     name_bytes(body, "name"); body.push(1); unsigned(body, names_out.len); body.append(names_out); section(0);

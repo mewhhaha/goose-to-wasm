@@ -2,7 +2,7 @@
 
 **`goosew` is a faster compiler for [Goose](https://github.com/aardappel/goose).** It compiles directly to WebAssembly for the browser or command line. For native executables, use wtime-aot or a C compiler.
 
-Wasm comes from [gosling](gosling/README.md), a compiler of about 10,100 lines that goes from the text of a function straight to its instructions, or to C. `--compiler classic` chooses the older compiler.
+Wasm comes from [gosling](gosling/README.md), a compiler of about 11,000 lines that goes from the text of a function straight to its instructions, or to C. `--compiler classic` chooses the older compiler.
 
 [Upstream Goose defines the language](docs/FEATURES.md). Our release titles name the version we follow. For example, [goosew v2026.6-40 for Goose v2026.6](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-40) is our fortieth release targeting Goose v2026.6.
 
@@ -119,7 +119,7 @@ This prints `Hello, Goose!`. Compiling alone does not require Node.
 | Compile and run through C | `goosew hello.goose --target c -O2 --run` | A native C compiler |
 | Embed exported functions in C | `goosew add.goose --header add.h --standalone -O2 -o add.c` | [Example with add.goose and a C host](docs/WASM_EXAMPLES.md#call-the-same-function-from-c) |
 
-Use `--daemon` for repeated command-line builds on Linux. For larger programs, see [parallel compilation, caching and memory64](docs/GUIDE.md). Run `goosew guide --cheatsheet` for a language reference.
+Use `--watch` to build again whenever a file changes. For larger programs, see [parallel compilation, caching and memory64](docs/GUIDE.md). Run `goosew guide --cheatsheet` for a language reference.
 
 ### Browser and worker support
 

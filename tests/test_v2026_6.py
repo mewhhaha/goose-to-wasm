@@ -472,7 +472,7 @@ fn main() {
             "coro fn again(n: i64) yield i64 { yield n; let v, _ = resume(all[0]); yield v; }\n"
             "var all: again[>..] = [];\n"
             "fn main() { all.push(again { 1 }); resume(all[0]); }\n",
-            "coro fn again is resumed from its own body",
+            "a coroutine can't resume one of its own kind",
         )
         self.assert_check_fails(
             "coro_borrow_across_yield",

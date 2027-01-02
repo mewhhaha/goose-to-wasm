@@ -21,40 +21,43 @@ COMPILER = Path(os.environ.get("GOOSE_COMPILER", ROOT / "build/bin/goosew")).res
 FIXTURES = Path(__file__).resolve().parent / "fixtures/upstream-756766ce"
 LATEST = FIXTURES.with_name("upstream-a051413d")
 STDLIB = ROOT / "stdlib"
-NARROW = "optional reference must be narrowed before dereferencing"
-LINKED = "cannot be received as Node[>..<]: a link stored between its elements would name one a shrink frees"
-STORED_LINK = "a relative reference into grow-shrink elements cannot be stored"
-KEPT_LOCAL = "a local of the coroutine"
+NARROW = "this can be null here, look at it first"
+KEPT_LOCAL = "this refers to what the coroutine keeps"
 
-# What each of upstream's errors_tc tests is rejected for.
+# What upstream's errors_tc tests are refused for.
 REJECTED = {
     "defer_break_unnarrows": NARROW,
     "defer_inner_block_rebind_unnarrows": NARROW,
-    "defer_inner_block_take_unnarrows": NARROW,
-    "defer_loop_body_unnarrows": NARROW,
+    "defer_loop_body_unnarrows": "this is null when the loop comes here again",
     "defer_nested_defer_unnarrows": NARROW,
-    "index_type_fixed_bound_oob": "constant 4 is out of range for u32 upto POINTS (POINTS has length 3, §3.11)",
-    "index_type_fixed_negative": "constant -1 is out of range for u32 in POINTS (POINTS has length 3, §3.11)",
-    "index_type_fixed_oob": "constant 3 is out of range for u32 in POINTS (POINTS has length 3, §3.11)",
-    "index_type_fixed_other_array": "got `u32 in POINTS`, expected `u32 in OTHER`",
-    "index_type_fixed_width_overflow": "constant 260 does not fit in u8 for u8 in BIG (§3.11)",
-    "index_type_limited_array": "or a fixed-size global array (nodes: T[N]), not i32[..3]",
-    "linear_defer_claims_empty": "which a defer releases when its block ends",
-    "linear_defer_let_narrowed": NARROW,
-    "linear_defer_refills": "b may hold a value when the defer body ends",
-    "linear_defer_take_and_consume": "b is consumed here and again by the defer",
-    "linear_replace_consumes_owner": "cannot consume c while replacing a field of it",
-    "linear_replace_consumes_var": "cannot consume b while computing its replacement in replace()",
-    "linear_replace_refilled_leaks": "c (Conn) is still held at the end of this block",
-    "linear_replace_shrinks_place": "array shrink invalidates a value still needed by the enclosing expression",
-    "linear_replace_take_self_leaks": "b (linear Buf?) is still held at the end of this block",
+    "index_type_fixed_bound_oob": "constant 4 is out of range for u32 upto POINTS (POINTS has length 3)",
+    "index_type_fixed_negative": "constant -1 is out of range for u32 in POINTS (POINTS has length 3)",
+    "index_type_fixed_oob": "constant 3 is out of range for u32 in POINTS (POINTS has length 3)",
+    "index_type_fixed_other_array": "expected u32 in OTHER, got u32 in POINTS",
+    "index_type_fixed_width_overflow": "constant 260 does not fit in u8 for u8 in BIG",
+    "index_type_limited_array": "or one of fixed length",
+    "linear_defer_claims_empty": "`b` was given away before",
+    "linear_defer_let_narrowed": "a linear value is needed here, and this is none",
+    "linear_defer_refills": "`b` still holds a linear value at its end",
+    "linear_defer_take_and_consume": "`b` was given away before",
+    "linear_replace_consumes_owner": "was given away before",
+    "linear_replace_consumes_var": "`b` was given away before",
+    "linear_replace_refilled_leaks": "still holds a linear value at its end",
+    "linear_replace_shrinks_place": "array shrink invalidates a reference or holder",
+    "linear_replace_take_self_leaks": "`b` still holds a linear value at its end",
     "linear_replace_unnarrows": NARROW,
-    "linear_take_closure_unnarrows": NARROW,
-    "linear_take_global_unnarrows": NARROW,
+    "linear_take_closure_unnarrows": "a linear value is needed here, and this is none",
     "linear_take_unnarrows": NARROW,
-    "named_result_linked_growshrink": LINKED,
-    "named_result_linked_growshrink_field": LINKED,
-    "named_result_linked_growshrink_transitive": LINKED,
+}
+
+# These run: an optional global is checked for null when it is used, and links may
+# lead into an array that can get shorter (gosling/README.md, "What it does otherwise").
+RUN_ANYWAY = {
+    "defer_inner_block_take_unnarrows": None,
+    "linear_take_global_unnarrows": None,
+    "named_result_linked_growshrink": "2\n",
+    "named_result_linked_growshrink_field": "2\n",
+    "named_result_linked_growshrink_transitive": "2\n",
 }
 
 DRIVE = """
@@ -205,6 +208,47 @@ fn main() {
     print(bad, " ", none.len);
 }
 """}, "8\n6 8\n5\n6\n7\n80\n6 21\ntrue 3\nfalse 0\n"),
+    "link_into_grow_shrink": ({"main.goose": """
+struct N { v: i64, next: N&<u32>? }
+fn main() { var a: N[>..<] = [N { v: 1 }, N { v: 2 }]; a[0].next .= a[1]; a.pop(); print(a.len); }
+"""}, "1\n"),
+    "link_into_grow_shrink_through_call": ({"main.goose": """
+struct N { v: i64, next: N&<u32>? }
+fn wire(xs: N[:]) { xs[0].next .= xs[1]; }
+fn go(xs: N[:]) { wire(xs); }
+fn main() {
+    var b: N[>..] = [];
+    b.push(N { v: 1 });
+    b.push(N { v: 2 });
+    go(b);
+    var a: N[>..<] = [N { v: 1 }, N { v: 2 }];
+    go(a);
+    a.pop();
+    print(a.len, b.len);
+}
+"""}, "12\n"),
+    "link_into_grow_shrink_elements": ({"main.goose": """
+struct N { v: i64, next: N&<u32>? }
+fn wire(x: N&, y: N&) { x.next .= y; }
+fn main() { var a: N[>..<] = [N { v: 1 }, N { v: 2 }]; wire(a[0], a[1]); a.pop(); print(a.len); }
+"""}, "1\n"),
+    "link_into_grow_shrink_in_loop": ({"main.goose": """
+struct N { v: i64, next: N&<u32>? }
+fn main() { var a: N[>..<] = [N { v: 1 }, N { v: 2 }]; for &n in a { n.next .= a[0]; } a.pop(); print(a.len); }
+"""}, "1\n"),
+    "link_into_grow_shrink_global": ({"main.goose": """
+struct N { v: i64, next: N&<u32>? }
+var g: N[>..<] = [];
+fn main() { g.push(N { v: 1 }); g.push(N { v: 2 }); let r = &g[0]; r.next .= g[1]; g.pop(); print(g.len); }
+"""}, "1\n"),
+    "constant_before_its_turn": ({"main.goose": """
+coro fn gauge(n: i64) -> i64 yield i64 { yield (LABEL.len + n); 0 }
+fn first(g: gauge&) -> i64 { let y, more = resume(g); y }
+var meter: gauge = gauge { 3 };
+var v = first(meter);
+const LABEL = "late";
+fn main() { print(v); }
+"""}, "7\n"),
 }
 
 # name: (source, what it is rejected for)
@@ -233,7 +277,7 @@ coro fn top() yield i64 { var local: u8[4] = [1, 2, 3, 4]; let d = tail(local); 
     "coro_yields_slice_of_local": ("""
 coro fn top() yield const i64[:] { var local: i64[4] = [1, 2, 3, 4]; yield local[1..]; }
 fn main() { var c = top {}; let v, more = resume(c); print(v.len); }
-""", "yielding a reference rooted in the coroutine's own variable"),
+""", KEPT_LOCAL),
     # aardappel/goose#494
     "take_unnarrows_before_write": ("""
 struct Buf { n: i64 }
@@ -241,63 +285,22 @@ var bufs: Buf[>..] = [];
 fn use(p: Buf?) { var q = p; if q { { defer q .= null; } q.n = 1234567; } }
 fn main() { bufs.push(Buf { n: 1 }); use(bufs[0]); }
 """, NARROW),
-    "link_into_grow_shrink": ("""
-struct N { v: i64, next: N&<u32>? }
-fn main() { var a: N[>..<] = [N { v: 1 }, N { v: 2 }]; a[0].next .= a[1]; a.pop(); print(a.len); }
-""", STORED_LINK),
-    "link_into_grow_shrink_through_call": ("""
-struct N { v: i64, next: N&<u32>? }
-fn wire(xs: N[:]) { xs[0].next .= xs[1]; }
-fn go(xs: N[:]) { wire(xs); }
-fn main() {
-    var b: N[>..] = [];
-    b.push(N { v: 1 });
-    b.push(N { v: 2 });
-    go(b);
-    var a: N[>..<] = [N { v: 1 }, N { v: 2 }];
-    go(a);
-    a.pop();
-    print(a.len, b.len);
-}
-""", STORED_LINK),
-    "link_into_grow_shrink_elements": ("""
-struct N { v: i64, next: N&<u32>? }
-fn wire(x: N&, y: N&) { x.next .= y; }
-fn main() { var a: N[>..<] = [N { v: 1 }, N { v: 2 }]; wire(a[0], a[1]); a.pop(); print(a.len); }
-""", STORED_LINK),
-    "link_into_grow_shrink_in_loop": ("""
-struct N { v: i64, next: N&<u32>? }
-fn main() { var a: N[>..<] = [N { v: 1 }, N { v: 2 }]; for &n in a { n.next .= a[0]; } a.pop(); print(a.len); }
-""", STORED_LINK),
-    "link_into_grow_shrink_global": ("""
-struct N { v: i64, next: N&<u32>? }
-var g: N[>..<] = [];
-fn main() { g.push(N { v: 1 }); g.push(N { v: 2 }); let r = &g[0]; r.next .= g[1]; g.pop(); print(g.len); }
-""", STORED_LINK),
-    "constant_before_its_turn": ("""
-coro fn gauge(n: i64) -> i64 yield i64 { yield (LABEL.len + n); 0 }
-fn first(g: gauge&) -> i64 { let y, more = resume(g); y }
-var meter: gauge = gauge { 3 };
-var v = first(meter);
-const LABEL = "late";
-fn main() { print(v); }
-""", "global value is used before its initialization"),
     "fixed_index_into_shorter_array": ("""
 var A: i64[3] = [1, 2, 3];
 let S: i64[2] = [1, 2];
 checkfree fn f(i: u32 in A) -> i64 { S[i] }
 fn main() { print(f(2 as (u32 in A))); }
-""", "checkfree fn f keeps a bounds check"),
+""", "this index is checked when the program runs, which a `checkfree` function can't do"),
     "fixed_bound_as_index": ("""
 var A: i64[3] = [1, 2, 3];
 checkfree fn f(i: u32 upto A) -> i64 { A[i] }
 fn main() { print(f(3 as (u32 upto A))); }
-""", "checkfree fn f keeps a bounds check"),
+""", "this index is checked when the program runs, which a `checkfree` function can't do"),
     "grow_index_between_threads": ("""
 var A: i64[>..] = [1];
 thread_fn worker(n: u32 in A) { print(n); }
 fn main() { thread_wait(thread_spawn(worker, 0 as (u32 in A))); }
-""", "index types cannot pass between threads"),
+""", "an index can't go to another thread"),
 }
 
 
@@ -366,6 +369,16 @@ class UpstreamFixes(unittest.TestCase):
             result = run(source, *arguments)
             self.assertEqual((result.returncode, result.stdout), (0, expected), f"{label}: {result.stderr}")
 
+    def check_run(self, name, source, expected):
+        """Like check_output, or the program has to stop if nothing is expected."""
+        if expected is not None:
+            return self.check_output(name, source, expected)
+        runs = [(self.native, f"{name}-n")] if self.cc else []
+        for run, tag in runs + ([(self.wasm, f"{name}-w")] if self.hosts else []):
+            result = run(source, tag, 2)
+            self.assertEqual((result.returncode, result.stdout), (1, ""), result.stderr)
+            self.assertIn("goose runtime error", result.stderr)
+
     def check_rejected(self, _name, source, reason):
         parsed = self.run_cmd(COMPILER, source, "--stdlib", STDLIB, "--parse")
         self.assertEqual(parsed.returncode, 0, parsed.stderr)
@@ -391,34 +404,35 @@ class UpstreamFixes(unittest.TestCase):
         shrink = "array shrink invalidates a reference or holder"
         overload = "no overload matches this call"
         reasons = {
-            "const_for_field_type_value": "const for binding is not a value",
+            "const_for_field_type_value": "this is a type, not a value",
             "cycle_block_return_backedge": shrink,
             "cycle_outside_rebind_backedge": shrink,
             "cycle_outside_store_backedge": shrink,
-            "cycle_backedge_field": "index_of requires an exact element root",
-            "cycle_backedge_growshrink": "reference into grow-shrink elements cannot be stored",
+            "cycle_backedge_growshrink": shrink,
             "cycle_backedge_null": shrink,
             "cycle_backedge_null_global": shrink,
-            "cycle_backedge_null_local": "stored reference does not outlive",
+            "cycle_backedge_null_local": "a reference to this is still kept after the function ends",
             "cycle_backedge_static": shrink,
             "defer_shrink_retargeted_break": shrink,
             "defer_shrink_retargeted_funval": shrink,
             "defer_shrink_retargeted_view": shrink,
             "holder_derived_byte_view_store": shrink,
-            "integer_generic_as_type": "integer generic parameter is a value",
+            "integer_generic_as_type": "`N` is a value, not a type",
             "integer_generic_conflicting_extents": overload,
-            "integer_generic_nondirect_extent": "extent must be a direct parameter name",
-            "integer_generic_not_array": "an integer generic parameter has no fields",
+            "integer_generic_nondirect_extent": "this size is not constant",
+            "integer_generic_not_array": "this size is not constant",
             "integer_generic_runtime_capacity": overload,
             "integer_generic_uninferred": overload,
-            "varmode_const_subst_write": "assignment cannot change read-only storage",
         }
         for source in (LATEST / "errors_tc").glob("match_u64_*.goose"):
             reasons[source.stem] = "match pattern does not fit the scrutinee type u64"
         sources = sorted((LATEST / "errors_tc").glob("*.goose"))
         sources.append(LATEST / "errors/integer_generic_as_type.goose")
         self.assertEqual(len(sources), 29)
-        self.each(self.check_rejected, [(f.stem, f, reasons[f.stem]) for f in sources])
+        # `index_of` looks when the program runs, and `const` of a type parameter says nothing about its fields.
+        run = {"cycle_backedge_field": None, "varmode_const_subst_write": ""}
+        self.each(self.check_rejected, [(f.stem, f, reasons[f.stem]) for f in sources if f.stem not in run])
+        self.each(self.check_run, [(f.stem, f, run[f.stem]) for f in sources if f.stem in run])
 
     def test_deferred_shrink_at_exit(self):
         # Goose #617. A binding can change between defer and the exit.
@@ -470,7 +484,7 @@ fn main() {
                                        "array shrink invalidates") for name, src in cases.items()])
 
     def test_root_field_whole_assignment(self):
-        # Goose #618. The old field must stay readable until replacement.
+        # Goose #618. The new value is made apart, as it reads the old one.
         common = """
 root struct List { next: List&?, data: u8[>..] }
 fn follow(x: List&) -> List& {
@@ -501,8 +515,7 @@ fn reverse(x: List&) -> u8[>..] { [follow(x).data[1], follow(x).data[0]] }
             for name, expr in [("direct", f"[follow({link}).data[1], follow({link}).data[0]]"),
                                ("call", f"reverse({link})")]:
                 cases[tag + "_" + name] = prefix + f"{dest} = {expr}; print(tail.data); }}"
-        self.each(self.check_rejected, [(name, self.sources(name, {"main.goose": src}),
-                                       "whole assignment reads storage") for name, src in cases.items()])
+        self.each(self.check_output, [(name, self.sources(name, {"main.goose": src}), "\x03\x08\n") for name, src in cases.items()])
 
     def test_data_stack_copy(self):
         if not self.cc:
@@ -601,8 +614,9 @@ fn main() {
 
     def test_upstream_rejected(self):
         sources = sorted((FIXTURES / "rejected").glob("*.goose"))
-        self.assertEqual([source.stem for source in sources], sorted(REJECTED))
-        self.each(self.check_rejected, [(source.stem, source, REJECTED[source.stem]) for source in sources])
+        self.assertEqual([source.stem for source in sources], sorted([*REJECTED, *RUN_ANYWAY]))
+        self.each(self.check_rejected, [(source.stem, source, REJECTED[source.stem]) for source in sources if source.stem in REJECTED])
+        self.each(self.check_run, [(source.stem, source, RUN_ANYWAY[source.stem]) for source in sources if source.stem in RUN_ANYWAY])
 
     def test_accepted(self):
         self.each(self.check_output, [

@@ -23,11 +23,13 @@ Parameters are visible on entry. A declaration appears after its initializer.
 The same name may refer to several symbols, in outer-to-inner order.
 Symbol identity is local to one compilation.
 
-The emitter covers ordinary user function blocks and scalar parameters,
-loop bindings and declarations held in Wasm value slots. It does not infer
-stack offsets for address-taken locals, aggregates or references. Library
-code, coroutines, optimized builds, synthetic instructions and expression
-substeps are outside this format.
+The emitter covers blocks of functions outside the standard library, and their
+parameters, loop bindings and declarations of a scalar type. Just before a stop the
+module copies each value to a local of its own, so it doesn't matter where the
+program keeps it. Arrays, structs and references aren't shown. Code of the library,
+code that runs before `main`, and steps inside an expression have no stops. Functions
+are not compiled into their callers, and the memory has 64 MiB unless
+`--wasm-max-pages` says otherwise, which is what wtime's replay allows.
 
 ## Version 2 layout
 

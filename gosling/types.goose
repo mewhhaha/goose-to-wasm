@@ -29,6 +29,7 @@ let C_GROW: u8 = 4;          // T[>..], and every other array with a length
 let C_LIMITED: u8 = 5;       // T[..n]: a length, then room for n
 let C_STRUCT: u8 = 6;
 let C_ENUM: u8 = 7;
+let C_NUMBER: u8 = 8;       // what a type parameter like `i64 N` stands for: count
 
 struct Type {
     class: u8, optional: bool = false,
@@ -45,6 +46,7 @@ struct Type {
     linear: bool = false, padded: bool = false, twin: i32 = -1,      // a reference or slice that has to be given away, and the same type without that
     index: i32 = 0,               // of a number that is an index: its array, see `index_type`
     kept: u8 = 0,                 // how the language's bytes have it, see `kept_type`
+    tokens: bool = false,       // an array of linear integers
     holds: i32 = 0, keeps: bool = false,       // how many linear fields a struct has, and whether it has arrays with more
     coro: i32 = -1,               // of the frame of a coroutine: its number in `coros`
     next: i32 = -1, printer: i32 = -2, number: i64 = 0,       // number: for messages; printer: the function that prints it, if it can hold itself; -2: not known
@@ -96,7 +98,7 @@ fn known_type(t: Type, bucket: i64) -> i32 {
     var id = all.type_heads[bucket]; fence();
     while id >= 0 {
         let o: const Type& = types[id];
-        if o.class == t.class && o.a == t.a && o.count == t.count && o.def == t.def && o.arguments == t.arguments && o.optional == t.optional && o.fixed == t.fixed && o.linear == t.linear && o.index == t.index && o.kept == t.kept { return id; }
+        if o.class == t.class && o.a == t.a && o.count == t.count && o.def == t.def && o.arguments == t.arguments && o.optional == t.optional && o.fixed == t.fixed && o.linear == t.linear && o.index == t.index && o.kept == t.kept && o.tokens == t.tokens { return id; }
         id = o.next;
     }
     return -1;
@@ -129,12 +131,14 @@ recursive fn slice_of(a: i32, fixed: bool = false) -> i32 {
 fn linear_of(t: i32) -> i32 {
     if types[t].linear { return t; } var one = types[t]; one.linear = true; one.twin = t; one.number = 0; let id = find_type(one); if id >= 0 { return id; } unlock(); return -1 - id;
 }
+fn of_tokens(t: i32) -> i32 { var one = types[t]; one.tokens = true; one.number = 0; let id = find_type(one); if id >= 0 { return id; } unlock(); return -1 - id; }
 // Whether it has arrays with linear values, or is one.
-recursive fn gathers(t: i32) -> bool { if t < TY_FIRST { return false; } let c: const Type& = types[t]; return if c.class >= C_FIXED && c.class <= C_LIMITED { types[c.a].linear || types[c.a].holds > 0 || gathers(c.a) } else { c.keeps }; }
+recursive fn gathers(t: i32) -> bool { if t < TY_FIRST { return false; } let c: const Type& = types[t]; return if c.class >= C_FIXED && c.class <= C_LIMITED { c.tokens || types[c.a].linear || types[c.a].holds > 0 || gathers(c.a) } else { c.keeps }; }
 // `varint`, `T&<varint>`, `T[varint]`, `T[u64]` and `E..` are in memory like i64, a
 // distance of 64 bits, `T[]` and `E`. Only what makes bytes of them, or the other way
 // round, knows better: from `kept`.
 let KEPT_VARINT: u8 = 1; let KEPT_U64: u8 = 2; let KEPT_EACH: u8 = 3;       // the last: an enum whose values have the size that they need
+fn count_type(count: i64) -> i32 { let id = find_type(Type { class: C_NUMBER, count: count }); if id >= 0 { return id; } unlock(); return -1 - id; }
 fn kept_type(t: i32, kept: u8) -> i32 {
     if types[t].kept == kept { return t; } var one = types[t]; one.kept = kept; one.number = 0; let id = find_type(one); if id >= 0 { return id; } unlock(); return -1 - id;
 }
@@ -200,8 +204,9 @@ struct Val { kind: u8 = 0, flex: bool = false, inverse: bool = false, fixed: u8 
 
 // A name in a function. `frame` tells an expanded function's own names from
 // those of its caller.
-struct Var { name: i32, previous: i32, frame: i32, mutable: bool, val: Val, sealed: bool = false, bit: u8 = 0, once: bool = false, open: bool = false, guarding: i32 = 0, listed: i32 = -1, stretch: i32 = 0, lent: bool = false }     // lent: see Val, sealed: gets no other value, bit: 1 + its bit in `given_all` if that comes later, once: only one, open: its type still depends on a call, guarding: what has to be there still when it is used, listed: the `yield` that said which answers it can hold, stretch: it can only be used in that one of a coroutine
+struct Var { name: i32, previous: i32, frame: i32, mutable: bool, val: Val, sealed: bool = false, bit: u8 = 0, once: bool = false, open: bool = false, guarding: i32 = 0, listed: i32 = -1, stretch: i32 = 0, lent: bool = false, key: i32 = 0 }     // lent: see Val, sealed: gets no other value, bit: 1 + its bit in `given_all` if that comes later, once: only one, open: its type still depends on a call, guarding: what has to be there still when it is used, listed: the `yield` that said which answers it can hold, stretch: it can only be used in that one of a coroutine
 var vars: Var[>..] = [];
+var with_stops: bool = false; var last_key: i32 = 0;   // for a debugger: see stops.goose
 var locals: i32[>..] = [];     // by name: the last variable with it, or -1
 var frame: i32 = 0;            // of the text being compiled
 var here: i32 = -1;            // the namespace of that text
@@ -234,8 +239,8 @@ fn lambda(node: i64) -> Val { written_blocks.push(Written { vars.len as i32, sco
 fn scope_of(v: Val) -> i32 { if v.alias == 0 { return -1; } let w = written_blocks[v.alias - 1]; scopes.push(Scope { w.at, vars.len as i32, w.scope }); return (scopes.len - 1) as i32; }
 fn declare_var(name: i32, val: Val, mutable: bool) {
     if name >= locals.len { locals.resize(names.len, -1); }
-    vars.push(Var { name: name, previous: locals[name], frame: frame, mutable: mutable, val: val }); if linear_used { let v .= vars[vars.len - 1].val; v.linear = 0; if v.type_id >= 0 && types[v.type_id].linear { v.type_id = types[v.type_id].twin; } }
-    locals[name] = (vars.len - 1) as i32;
+    vars.push(Var { name: name, previous: locals[name], frame: frame, mutable: mutable, val: val, key: last_key + 1 }); last_key++; if linear_used { let v .= vars[vars.len - 1].val; v.linear = 0; if v.kind != V_TYPE && v.type_id >= 0 && types[v.type_id].linear { v.type_id = types[v.type_id].twin; } }
+    locals[name] = (vars.len - 1) as i32; if !together && val.type_id >= 0 { note_variable(name, val); }
 }
 fn leave_scope(mark: i64) {
     if linear_used && !dead && vars.len > mark { end_vars(mark); }
@@ -257,7 +262,7 @@ fn find_functions(name: i32) -> i32 {
 // Text that is never reached can have parts without a value.
 var needed: i32 = -1;              // the closure whose result type has to be known first; no errors until then
 var even_dead: bool = false;     // what never runs is looked at too
-fn node_error(node: i64, message: const u8[:]) { if (!dead || even_dead) && needed < 0 { let at = nodes[node].at; error_at(if at < 0 { max(noted, 0) } else { at }, message); } }
+fn node_error(node: i64, message: const u8[:]) { if (!dead || even_dead) && needed < 0 { let at = nodes[node].at; if !together { add_stack(); } error_at(if at < 0 { max(noted, 0) } else { at }, message); } else if also_said.len > 0 { say_no_more(); } }
 fn node_error(node: i64, message: const u8[:], name: i64) {
     var s: u8[>..] = []; s.append(message); s.append(" `"); s.append(name_text(name)); s.append("`"); node_error(node, s);
 }
@@ -352,20 +357,21 @@ recursive fn written_as(node: i64) -> i32 {
         let id = find_type(Type { class: C_REF, optional: optional, fixed: fixed, a: a, count: width, def: pool, flat: false, size: width }); let link = if id >= 0 { id } else { unlock(); -1 - id }; return if n.op == K_BOOL + 1 { kept_type(link, KEPT_VARINT) } else if said < width { kept_type(link, KEPT_BITS + said as! u8) } else { link };
     }
     if n.kind == N_TARRAY {
-        let a = type_of(n.a); if linear_used && (n.op == A_FIXED || n.op == A_VAR) && (types[a].linear || types[a].holds > 0 || gathers(a)) { node_error(node, "linear values come into and out of an array with `push` and `pop`, so it can't have a fixed length"); }
+        let a = type_of(n.a); if linear_used && (n.op == A_FIXED || n.op == A_VAR) && (types[a].linear || types[a].holds > 0 || gathers(a) || is_marked(n.a)) { node_error(node, "linear values come into and out of an array with `push` and `pop`, so it can't have a fixed length"); }
         if n.op == A_SLICE { return slice_of(a, (n.flags & F_CONST) != 0); }
         if n.op == A_FIXED { return array_of(a, C_FIXED, size_value(n.b)); }
-        if n.op == A_LIMITED && n.b >= 0 && !types[a].owner { return array_of(a, C_LIMITED, size_value(n.b)); }
-        let t = grow_to(a, n.value); return if n.c > 0 { kept_type(t, n.c as! u8) } else { t };
+        if n.op == A_LIMITED && n.b >= 0 && !types[a].owner { let t = array_of(a, C_LIMITED, size_value(n.b)); return if linear_used && is_marked(n.a) && is_integer(a) { of_tokens(t) } else { t }; }
+        var t = grow_to(a, n.value); if linear_used && is_marked(n.a) && is_integer(a) { t = of_tokens(t); } return if n.c > 0 { kept_type(t, n.c as! u8) } else { t };
     }
     if n.kind == N_TNAME || n.kind == N_NAME {
-        if n.kind == N_TNAME && n.a >= 0 { let t = type_of(n.a); let v = if types[t].class == C_ENUM { find_variant(t, n.name) } else { -1 }; if v < 0 { let early = early_payload(t, n.name); if early >= 0 { return early; } node_error(node, "no such variant:", n.name); return TY_I64; } return variant_type(t, v); }
+        if n.kind == N_TNAME && n.a >= 0 { let t = type_of(n.a); let v = if types[t].class == C_ENUM { find_variant(t, n.name) } else { -1 }; if v < 0 { let early = early_payload(t, n.name); if early >= 0 { return early; } no_variant(node, t, n.name); return TY_I64; } return variant_type(t, v); }
         var v = find_var(n.name); while v >= 0 && vars[v].val.kind != V_TYPE && vars[v].val.kind != V_VARIANT { v = seen_var(vars[v].previous); }
         if v >= 0 && vars[v].val.kind == V_TYPE { return vars[v].val.type_id; }
+        if v >= 0 && vars[v].val.kind == V_VALUE && find_type_named(n.name) < 0 { node_error(node, str("`", name_text(n.name), "` is a value, not a type")); return TY_I64; }
         if v >= 0 && vars[v].val.kind == V_VARIANT { let t = vars[v].val.type_id; return variant_type(t, find_variant(t, vars[v].val.a)); }
         let g = find_type_named(n.name);
-        if g < 0 { node_error(node, "unknown type", n.name); return TY_I64; }
-        let t = global_type(g, if n.kind == N_TNAME { n.b } else { n.a }); return if n.kind == N_TNAME && n.c > 0 && types[t].class == C_ENUM { kept_type(t, KEPT_EACH) } else { t };
+        if g < 0 { unknown_type(node, n.name); return TY_I64; }
+        let t = global_type(g, if n.kind == N_TNAME { n.b } else { n.a }); if n.kind == N_TNAME && n.c > 0 && types[t].class != C_ENUM { node_error(node, str("`", name_text(n.name), "` has no variable mode (.. applies to enums)")); } return if n.kind == N_TNAME && n.c > 0 && types[t].class == C_ENUM { kept_type(t, KEPT_EACH) } else { t };
     }
     node_error(node, "this type is not supported"); return TY_I64;
 }
@@ -374,7 +380,7 @@ recursive fn global_type(g: i64, written: i64) -> i32 { let t = declared_type(g,
 recursive fn declared_type(g: i64, written: i64) -> i32 {
     if globals[g].generics < 0 && globals[g].resolved >= 0 && globals[g].resolved < all.types_ready { fence(); return globals[g].resolved; }
     if globals[g].kind == G_ALIAS {
-        if contains(open_aliases, g) { error_at(globals[g].at, "this type is made of itself"); stop_here(); }
+        if contains(open_aliases, g) { error_at(name_place(globals[g].at, globals[g].name), str("type alias cycle involving: ", name_text(globals[g].name))); stop_here(); }
         let outer = here; let outer_frame = frame; here = globals[g].space; frame = -0x40000000 - g as i32; open_aliases.push(g); let t = type_of(globals[g].type_node); open_aliases.pop(); here = outer; frame = outer_frame; globals[g].resolved = t; return t;
     }
     if globals[g].kind != G_STRUCT && globals[g].kind != G_ENUM { error_at(globals[g].at, "this is not a type"); return TY_I64; }
@@ -430,7 +436,7 @@ recursive fn lay_out(t: i32, first: i64, start: i64) {
     let base = fields.len as i32; let base_leaf = leaves.len as i32; var offset = start; var flat = true; var owner = false; var root = types[t].def >= 0 && globals[types[t].def].root; var links = false; var plain = true; var i = 0; f = first; var linear: i32 = 0; var keeps = false;
     while f >= 0 {
         let ft = work[from + i]; i++;
-        var whole = ft; while types[whole].class >= C_FIXED && types[whole].class <= C_LIMITED { whole = types[whole].a; } for o in opening { if o == whole || same_enum(o, whole) { node_error(f, "this has no end: a value of the type would hold others"); stop_here(); } }
+        var whole = ft; while types[whole].class >= C_FIXED && types[whole].class <= C_LIMITED { whole = types[whole].a; } for o in opening { if o == whole || same_enum(o, whole) { node_error(f, "aggregate contains itself by value"); stop_here(); } }
         if (nodes[f].flags & F_PADDING) != 0 { offset += if (nodes[f].flags & F_EARLY) != 0 { aligning(f, work[from + i..], offset - start) } else { nodes[f].value }; types[t].padded = true; flat = false; f = nodes[f].next; continue; }
         if !types[ft].flat { flat = false; } if types[ft].owner { owner = true; } if types[ft].root { root = true; } if has_links(ft) || is_link(ft) { links = true; } if nodes[f].a >= 0 || !types[ft].plain_default { plain = false; }
         if linear_used {
@@ -532,8 +538,9 @@ fn index_text(index: i32, out: u8[>..]&) {
     let path = (index - 2) / 2; out.append(if (index & 1) != 0 { " upto " } else { " in " }); out.append(name_text(globals[type_lists[path + 1]].name)); for i in 1..type_lists[path] { out.append("."); out.append(name_text(type_lists[path + 1 + i])); }
 }
 recursive fn type_text(t: i32, out: u8[>..]&) {
-    if types[t].index > 0 { type_text(types[t].base, out); index_text(types[t].index, out); return; }
+    if t < 0 { out.append("unknown"); return; } if types[t].index > 0 { type_text(types[t].base, out); index_text(types[t].index, out); return; }
     let y = types[t]; if y.linear { out.append("linear "); }
+    if y.class == C_NUMBER { out.format(y.count); return; }
     if t < TY_FIRST {
         if t == TY_VOID { out.append("nothing"); } else if t <= TY_F64 { out.append(name_text(K_BOOL as i64 - 128 + t - 1)); } else if t == TY_NULL { out.append("null"); } else { out.append("[]"); }
         return;

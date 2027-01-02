@@ -223,7 +223,8 @@ var free_used: bool = false; var index_used: bool = false;      // the program h
 var before_in: bool = false;           // the type of a loop's variable: `in` isn't a part of it
 recursive fn parse_type() -> i64 {
     var flags: u16 = 0;
-    let linear = is_word(W_LINEAR); if linear { next_token(); said_linear = true; linear_used = true; }
+    // `linear` is about the first reference or slice behind it, else about all.
+    var linear = is_word(W_LINEAR); if linear { next_token(); said_linear = true; linear_used = true; }
     if accept(K_CONST) { flags = F_CONST; }
     var id: i64 = -1;
     if accept(T_LPAREN) { let outer = before_in; before_in = false; id = parse_type(); before_in = outer; expect(T_RPAREN, "expected )"); }
@@ -242,7 +243,7 @@ recursive fn parse_type() -> i64 {
     loop {
         if is(T_LBRACK) {
             let array = add(N_TARRAY); next_token(); var mode = A_FIXED;
-            if accept(T_COLON) { mode = A_SLICE; nodes[array].flags = flags; flags = 0; }
+            if accept(T_COLON) { mode = A_SLICE; nodes[array].flags = flags | (if linear { F_LINEAR } else { 0 }); flags = 0; linear = false; }
             else if is(T_RBRACK) { mode = A_VAR; }
             else if accept(T_GT) { expect(T_DOTDOT, "expected .."); mode = A_GROW; if accept(T_LT) { mode = A_STACK; } }
             else if accept(T_DOTDOT) { mode = A_LIMITED; if is(T_RBRACK) { nodes[array].value = -1; } else { let size = parse_inner(false); nodes[array].b = size; } }
@@ -253,7 +254,7 @@ recursive fn parse_type() -> i64 {
         } else if is(T_AND) || is(T_QUESTION) {
             if is(T_QUESTION) && nodes[id].kind == N_TREF { if (nodes[id].flags & F_OPTIONAL) != 0 { syntax_error("this can be null already"); break; } nodes[id].flags |= F_OPTIONAL; next_token(); continue; }
             let reference = add(N_TREF); nodes[reference].a = id as i32;
-            nodes[reference].flags = flags | (if is(T_QUESTION) { F_OPTIONAL } else { 0 }); flags = 0;
+            nodes[reference].flags = flags | (if is(T_QUESTION) { F_OPTIONAL } else { 0 }) | (if linear { F_LINEAR } else { 0 }); flags = 0; linear = false;
             next_token(); id = reference;
             // `T&<u32>` and `T&<u32 in pool>`: kept as a distance.
             if is(T_LT) && nodes[reference].op == 0 && text[lex_at] >= 'a' {
@@ -361,11 +362,16 @@ fn parse_within(type_node: i64) {
     if is_word(W_UPTO) { nodes[type_node].flags = F_VAR; } next_token(); var path = add(N_NAME); let name = parse_path(); nodes[path].name = name;
     while accept(T_DOT) { let part = add(N_MEMBER); nodes[part].a = path as i32; let field = expect_name(); nodes[part].name = field; path = part; } nodes[type_node].a = path as i32;
 }
+// `as u8[8]&` and `as u8&;` go on with their type, `as u8 & 1` is a number.
+fn goes_on() -> bool {
+    var i = lex_at; while text[i] == ' ' { i++; } if text[i] == '[' { return true; } if text[i] != '&' { return false; }
+    i++; while text[i] == ' ' { i++; } return text[i] == ';' || text[i] == ')' || text[i] == ',' || text[i] == ']' || text[i] == '}' || text[i] == '?';
+}
 recursive fn parse_cast(value: i64) -> i64 {
     let id = add(N_CAST); next_token();
     if accept(T_NOT) { nodes[id].flags = F_BANG; }
     let type_node = add(N_TPRIM);
-    if tok.kind >= K_BOOL && tok.kind <= K_F64 {
+    if tok.kind >= K_BOOL && tok.kind <= K_F64 && !goes_on() {
         nodes[type_node].op = tok.kind; next_token(); nodes[id].b = type_node as i32;
         if is(K_IN) || is_word(W_UPTO) { parse_within(type_node); }
     }
@@ -424,7 +430,7 @@ recursive fn parse_call(callee: i64) -> i64 {
         if !accept(T_COMMA) { break; }
     }
     nodes[id].b = first;
-    if !is(T_RPAREN) { syntax_error("expected )"); return id; }
+    if !is(T_RPAREN) { also(SAY_NOTE, "opening delimiter", nodes[id].at); syntax_error("expected ) after call arguments"); return id; }
     next_token();
     if is(T_LCURLY) && !no_record { let lambda = parse_lambda(); nodes[id].c = lambda as i32; if at_statement { ended = true; } }
     if name == W_EMBED_FILE && first >= 0 && nodes[first].kind == N_STRING { embed(id, first); return id; }
@@ -456,7 +462,7 @@ var embedded: Embedded[>..] = [];      // for the list of files. The path follow
 fn embed(node: i64, argument: i64) {
     let s = sources[source_of(nodes[node].at)]; var path: u8[>..] = []; var folder = s.path_end; while folder > s.path_start && strings[folder - 1] != '/' { folder--; }
     path.append(strings[s.path_start..folder]); path.append(strings[nodes[argument].value..nodes[argument].value + nodes[argument].b]);
-    normal_path(path); keep_input(path); let start = strings.len; if !read_file(path, strings) { error_at(nodes[node].at, "cannot read this file"); return; }
+    normal_path(path); keep_input(path); let start = strings.len; if !read_file(path, strings) { looked(path, false, ""); error_at(nodes[node].at, "cannot read this file"); return; }
     nodes[node].kind = N_STRING; nodes[node].value = start; nodes[node].b = (strings.len - start) as i32;
     for e in embedded { if same(strings[e.end..e.path_end], path) { return; } } embedded.push(Embedded { start, strings.len, strings.len + path.len }); strings.append(path);
 }
@@ -498,7 +504,7 @@ recursive fn parse_params(closing: u8) -> i32 {
         if accept(T_COLON) { let written = parse_type(); nodes[id].a = written as i32; }
         if closing == T_RPAREN && accept(T_ASSIGN) { if nodes[id].a < 0 { syntax_error("a parameter with a default needs a type"); } let value = parse_inner(false); nodes[id].b = value; defaults = true; }
         else if defaults { syntax_error("parameters with a default come last"); }
-        link(first, last, id); if twice(first, id) { syntax_error("two parameters have the same name"); }
+        link(first, last, id); if twice(first, id) { var p = first; while nodes[p].name != name { p = nodes[p].next; } also(SAY_NOTE, "previously declared", nodes[p].at); tok.start = nodes[id].at; syntax_error(str("duplicate declaration name: `", name_text(name), "`")); }
         if !accept(T_COMMA) { break; }
     }
     return first;
@@ -674,7 +680,7 @@ recursive fn parse_block_rest() -> i64 {
         ended = false;
     }
     nodes[id].b = first; if reached != -2 { breaks = reached; }
-    if !is(T_RCURLY) { syntax_error("expected }"); } else { next_token(); }
+    if !is(T_RCURLY) { var open: i64 = nodes[id].at; while open > 0 && text[open] != '{' { open--; } also(SAY_NOTE, "opening `{`", open); syntax_error("expected } before end of file"); } else { next_token(); }
     no_record = a; at_statement = b; ended = c;
     return id;
 }
@@ -729,7 +735,7 @@ fn next_is_text() -> bool { var at = tok.end; while text[at] == ' ' { at++; } re
 // What follows `const`: 1 `if` or `for`, 2 `assert`.
 fn const_word() -> i64 {
     var at = tok.end; while text[at] == ' ' { at++; } var end = at; while class_of(text[end]) == 1 { end++; }
-    let word = text[at..end]; while text[end] == ' ' { end++; } if text[end] == '=' || text[end] == ':' { return 0; } return if same(word, "if") || same(word, "for") { 1 } else if same(word, "assert") { 2 } else { 0 };
+    let word = text[at..end]; while text[end] == ' ' { end++; } if text[end] == '=' || text[end] == ':' || text[end] == ',' || text[end] == '.' && text[end + 1] == '=' { return 0; } return if same(word, "if") || same(word, "for") { 1 } else if same(word, "assert") { 2 } else { 0 };
 }
 recursive fn parse_const_assert() -> i64 {
     let id = add(N_CHECK); next_token(); next_token(); let c = parse_inner(false); nodes[id].a = c; expect(T_COMMA, "expected , and a message"); if !is(T_STRING) { syntax_error("the message is a text"); return id; }
@@ -742,7 +748,7 @@ var outer_checks: OuterCheck[>..] = [];
 recursive fn parse_const(place: i64) -> i64 {
     next_token(); let looping = is(K_FOR); let id = add(if looping { N_CONSTFOR } else { N_CONSTIF }); next_token(); var no: i32 = -1;
     if looping {
-        expect(T_LT, "expected <"); let name = expect_name(); nodes[id].name = name; if accept(T_COMMA) { let second = expect_name(); nodes[id].d = second; } close_angle(); expect(K_IN, "expected in");
+        expect(T_LT, "expected <"); let name = expect_name(); nodes[id].name = name; if accept(T_COMMA) { let second = expect_name(); nodes[id].d = second; if accept(T_COMMA) { let third = expect_name(); nodes[id].value = third as i64 + 1; } } close_angle(); expect(K_IN, "expected in");
         var first: i32 = -1; var last: i32 = -1;
         if accept(T_LBRACK) { while !is(T_RBRACK) && !is(T_EOF) { link(first, last, parse_inner(false)); if !accept(T_COMMA) { break; } } expect(T_RBRACK, "expected ]"); }
         else {
@@ -750,7 +756,7 @@ recursive fn parse_const(place: i64) -> i64 {
             next_token(); expect(T_LT, "expected <"); first = parse_type_list(); close_angle();
         }
         nodes[id].a = first;
-        let two = nodes[id].d >= 0; if (nodes[id].op == 0 || nodes[id].op == 3) == two || two && nodes[nodes[id].a].next >= 0 { syntax_error("a different number of names is needed here"); } if two && nodes[id].d == nodes[id].name { syntax_error("two names are the same"); }
+        let two = nodes[id].d >= 0; if (nodes[id].op == 0 || nodes[id].op == 3) == two || two && nodes[nodes[id].a].next >= 0 { syntax_error("a different number of names is needed here"); } let third = nodes[id].value - 1; if third >= 0 && nodes[id].op != 1 { syntax_error("only `fields` gives a third name, the type of the field"); } if two && (nodes[id].d == nodes[id].name || third == nodes[id].name as i64 || third == nodes[id].d as i64) { syntax_error("two names are the same"); }
     } else { let condition = parse_inner(true); nodes[id].a = condition; }
     let yes = parse_const_body(place);
     if !looping && accept(K_ELSE) { no = if is(K_CONST) { parse_const(place) as i32 } else { parse_const_body(place) }; }
@@ -834,7 +840,7 @@ recursive fn parse_function(outer: i32) -> i64 {
     if accept(T_SCOPE) { if outer == 0 { syntax_error("a function inside another has no namespace"); } check_space(name); space = name; name = expect_name(); }
     var generics: i32 = -1; var last: i32 = -1;
     if accept(T_LT) {
-        while !is(T_GT) { let g = add(N_PARAM); let id = expect_name(); nodes[g].name = id; if accept(T_COLON) { parse_type(); } link(generics, last, g); if twice(generics, g) { syntax_error("two type parameters have the same name"); } if !accept(T_COMMA) { break; } }
+        while !is(T_GT) { let g = add(N_PARAM); if tok.kind == K_BOOL + 5 { next_token(); nodes[g].op = 1; } let id = expect_name(); nodes[g].name = id; if accept(T_COLON) { parse_type(); } link(generics, last, g); if twice(generics, g) { syntax_error("two type parameters have the same name"); } if !accept(T_COMMA) { break; } }
         close_angle(); flags |= FN_GENERIC;
     }
     var generics_last = last;
@@ -842,7 +848,7 @@ recursive fn parse_function(outer: i32) -> i64 {
     expect(T_LPAREN, "expected ("); said_linear = false; let params = parse_params(T_RPAREN); expect(T_RPAREN, "expected )");
     var results: i32 = -1; last = -1; var yields: i32 = -1; var resumes: i32 = -1;
     if accept(T_ARROW) { loop { link(results, last, parse_type()); if !accept(T_COMMA) { break; } } }
-    if coro { if name == W_MAIN { syntax_error("`main` is a function"); } if is_word(W_YIELD) { next_token(); yields = parse_type() as i32; } if is_word(W_RESUME) { next_token(); resumes = parse_type() as i32; } if said_linear { syntax_error("what a coroutine keeps can't be linear"); } }
+    if coro { if name == W_MAIN { syntax_error("main cannot be a coro fn"); } if is_word(W_YIELD) { next_token(); yields = parse_type() as i32; } if is_word(W_RESUME) { next_token(); resumes = parse_type() as i32; } if said_linear { syntax_error("what a coroutine keeps can't be linear"); } }
     if said_linear && thread { syntax_error("a linear value can't go to another thread"); } if trusted { flags |= FN_TRUSTED; }
     var count: i32 = 0; var required: i32 = 0; var p = params;
     if thread { while p >= 0 { if nodes[p].b >= 0 { syntax_error("the parameters of a `thread_fn` have no defaults"); } p = nodes[p].next; } p = params; }
@@ -926,12 +932,13 @@ fn check_symbol(symbol: i64, line: i32) {
 // Nobody here can change what a repository has.
 fn from_outside(at: i64) -> bool { let s = sources[source_of(at)]; return s.library || s.package >= 0 && packages[s.package].url_len > 0; }
 fn source_library(at: i64) -> bool { return sources[source_of(at)].library; }
-fn check_space(name: i32) { if names[name].alias && space_named(name) != name { syntax_error("this is another name for a namespace, which a declaration can't use"); } }
+var said_spaces: i32[>..] = [];
+fn check_space(name: i32) { said_spaces.push(name); if names[name].alias && space_named(name) != name { syntax_error("this is another name for a namespace, which a declaration can't use"); } }
 fn declare(g: Global) -> i64 {
     let before = names[g.name].global; let is_type = g.kind >= G_STRUCT && g.kind <= G_ALIAS;
     // A type and a variable or constant can have the same name.
     if before >= 0 && is_type != (globals[before].kind >= G_STRUCT && globals[before].kind <= G_ALIAS) { names[g.name].type_too = if is_type { globals.len as i32 } else { before }; if is_type { globals.push(g); return globals.len - 1; } }
-    else if before >= 0 && source_library(globals[before].at) == source_library(g.at) { error_at(g.at, "this name is declared twice"); }
+    else if before >= 0 && source_library(globals[before].at) == source_library(g.at) { also(SAY_NOTE, "previously declared", name_place(globals[before].at, g.name)); error_at(name_place(g.at, g.name), str("duplicate declaration in this scope: `", name_text(g.name), "`")); }
     names[g.name].global = globals.len as i32; globals.push(g); return globals.len - 1; }
 recursive fn parse_fields(first: i32&) {
     var last: i32 = -1;
