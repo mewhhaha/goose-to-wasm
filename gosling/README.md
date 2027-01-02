@@ -250,8 +250,10 @@ On purpose, where goosew's rule would cost a second pass or a copy:
   with a shortened summary keeps or uses behind its parameters. `T[..]` counts as `T[>..]`, so a few correct programs
   are refused.
 - The room of each growable array is fixed when the program is linked, so a
-  program with little memory and many arrays has little for each. A 32-bit memory
-  has its full size from the start.
+  program with little memory and many arrays has little for each. A memory
+  has its full size from the start: 4 GiB, or 16 GiB with `--wasm-memory64`. Linux and macOS only
+  count what is used. Windows sets all of it aside for each instance, so for each thread too, and
+  a program with threads can fail to start there. A smaller `--wasm-max-pages` helps.
 - Elements with arrays that have a length, varints or enums like `E..` to and from bytes, several results with `self` into a pool, optional
   references that only an inner function makes sure of, and a `let` outside of
   functions that is changed through a reference.
