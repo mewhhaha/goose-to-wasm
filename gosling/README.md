@@ -1,7 +1,7 @@
 # gosling: goose-to-wasm from scratch
 
 Can goose-to-wasm be rebuilt with less code, steadier performance and faster
-compiles? gosling is about 10,100 lines of Goose that compile Goose to Wasm,
+compiles? gosling is about 10,800 lines of Goose that compile Goose to Wasm,
 for memories of 64 and 32 bits, and to C. It compiles all programs in `examples/`, itself, the whole of
 `selfhost/`, and all 263 programs of twelve other Goose projects.
 The goosew that it makes compiles its own source to the same bytes as the
@@ -248,6 +248,18 @@ On purpose, where goosew's rule would cost a second pass or a copy:
   into the value itself leads into the copy, everything else to the same place as before.
 - A distance is refused if it leads into another array or struct as far
   as the compiler can follow it. Otherwise the program stops when it doesn't fit.
+- A reference may be kept anywhere. Only its use is refused, once what it leads to has
+  ended or its array got shorter. goosew refuses to keep it.
+- Globals get their values when the first one needs them, in any order. Only one that needs
+  its own value is refused.
+- Of several functions that fit a call, one that takes the value itself goes before one that
+  takes a reference. Only two that fit equally well are an error.
+- Lengths that differ between branches, arrays anywhere in a struct, and types of parameters that
+  aren't declared (they stand for any type) are all fine.
+- An array whose elements have different sizes can't be cleared if something outside of it
+  can keep a distance to an element, whether or not that distance is used again.
+- A thread can't use a `var` global that holds references, as it has its own copy of it.
+- The folder of a package from git has the repository's address in its name.
 
 ## What is missing
 

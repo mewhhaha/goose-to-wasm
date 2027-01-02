@@ -364,6 +364,7 @@ recursive fn call(node: i64, want: i32, into: Val) -> Val {
         let as_lent = given >= 0 && vars[given].lent && types[vars[given].val.type_id].flat; if as_lent { kept = true; }
         let hint: i32 = if t >= 0 { if types[t].class == C_REF && !is_link(t) && nodes[a].kind >= N_IF && nodes[a].kind <= N_MATCH { t } else { referred(t) } } else if own >= 0 && nodes[own].a >= 0 && !is_loose_type(nodes[own].a, inner_generics(vars[v].val)) { referred(param_type(vars[v].val, i, own)) } else if built && name == W_RESIZE && i == 2 { types[referred(open_vals[first].type_id)].a }
             else if nodes[a].kind == N_ARRAY && i > 0 && built && name == W_APPEND { let array = referred(open_vals[first].type_id); if is_array(array) { slice_of(types[array].a) } else { -1 } }
+            else if (nodes[a].kind == N_ARRAY || nodes[a].kind == N_RECORD) && built && i > 0 && (name == W_SPAWN || name == W_SPAWN + 1) && open_vals[first].kind == V_FUNCTION { array_hint(names[open_vals[first].a].fns, first + 1, i - 1, a, -1) }
             else if (nodes[a].kind == N_ARRAY || nodes[a].kind == N_RECORD) && list >= 0 { array_hint(list, first, i, a, written) } else if written >= 0 && list >= 0 { written_hint(list, written, i, is_branch(a)) } else { -1 };
         if small { let x = convert(expr(a, TY_F32), TY_F32, a); open_vals.push(x); a = nodes[a].next; continue; }
         let as_place = (t < 0 && list >= 0 && refers(list, i) || own >= 0 && kept) && is_branch(a);
@@ -589,6 +590,10 @@ recursive fn call_made(x: i32, first: i64, node: i64, into: Val) -> Val {
 // the function writes through them is known when it is made.
 struct Asked { instance: i32, leaf: i32, at: i32, line: i32, given: i64 = 0 }
 var read_args: i64 = 0;            // leaves of the arguments of that call that lead to what can only be read
+// What is outside may write where it can.
+fn only_writable(x: i32, first: i64, node: i64) {
+    for i in 0..fns[instances[x].f].param_count { let t = type_lists[instances[x].params + 1 + i]; let c = types[t].class; if c != C_REF && c != C_SLICE || types[t].fixed { continue; } let how = reaches(open_vals[first + i]); if how >= BY_PARAM { writable(how, node); } if how == 1 { node_error(node, "this function may write to what it gets, so it can't get what can only be read. If it doesn't, its parameter can be `const`"); } }
+}
 fn ask_writes(x: i32, first: i64, node: i64) {
     var k = 0; read_args = 0;
     for i in 0..fns[instances[x].f].param_count {
@@ -667,7 +672,19 @@ fn no_result(f: i64) {
     lock(); asks.push(Asked { last, -1, nodes[bodies[f].node].at, nodes[bodies[f].node].line }); unlock();
 }
 recursive fn never_ends(x: i32, depth: i64) -> bool { return traced[x].never == 1 || traced[x].never > 1 && depth < 30 && never_ends(traced[x].never - 2, depth + 1); }
-fn answer_asks() { for a in asks { seen_asks.clear(); if a.leaf < -1 { if gives_const(a.instance, -2 - a.leaf, a.given, 0) { error_at(a.at, "this can only be read: the function that gave it says so"); } continue; } if a.leaf < 0 { if !never_ends(a.instance, 0) { error_at(a.at, "the end of this function gives no result"); } continue; } if writes_through(a.instance, a.leaf) { error_at(a.at, "this can only be read, but the function writes to it"); } } }
+// Whether a type that is no part of the element has a distance to one.
+fn is_link_to(l: i32, t: i32) -> bool { return l >= 0 && is_link(l) && types[l].a == t; }
+recursive fn has_part(t: i32, part: i32) -> bool {
+    if t == part { return true; } let c = types[t]; if c.class >= C_FIXED && c.class <= C_LIMITED { return has_part(c.a, part); }
+    if c.class == C_STRUCT { for f in c.fields..c.fields + c.field_count { if fields[f].type_id >= 0 && has_part(fields[f].type_id, part) { return true; } } }
+    if c.class == C_ENUM { for v in c.fields..c.fields + c.field_count { if variants[v].payload >= 0 && has_part(variants[v].payload, part) { return true; } } } return false;
+}
+fn links_from_outside(t: i32) -> bool {
+    for i in TY_FIRST..types.len as i32 { let c = types[i]; var has = (c.class == C_FIXED || c.class == C_GROW || c.class == C_LIMITED) && is_link_to(c.a, t);
+        if c.class == C_STRUCT { for f in c.fields..c.fields + c.field_count { if is_link_to(fields[f].type_id, t) { has = true; } } } if has && !has_part(t, i) { return true; } }
+    for g in globals { if g.address != 0 && is_link_to(g.resolved, t) { return true; } } return false;
+}
+fn answer_asks() { for a in asks { seen_asks.clear(); if a.instance < 0 { if links_from_outside(a.leaf) { error_at(a.at, "its elements have different sizes and something outside of it can have a distance to one, which would then lead to the middle of a new one"); } continue; } if a.leaf < -1 { if gives_const(a.instance, -2 - a.leaf, a.given, 0) { error_at(a.at, "this can only be read: the function that gave it says so"); } continue; } if a.leaf < 0 { if !never_ends(a.instance, 0) { error_at(a.at, "the end of this function gives no result"); } continue; } if writes_through(a.instance, a.leaf) { error_at(a.at, "this can only be read, but the function writes to it"); } } }
 // Whether a function of the standard library in another language only gets numbers, so it can't change arrays.
 fn only_numbers(f: i64, params: i32) -> bool { if (fns[f].flags & FN_LIBRARY) == 0 { return false; } for t in type_lists[params + 1..params + 1 + type_lists[params]] { if t < 0 || !is_plain(t) { return false; } } return true; }
 // A function of the standard library is told which line calls it, if it may have to
@@ -680,7 +697,7 @@ recursive fn call_function(x: i32, first: i64, node: i64, into: Val) -> Val {
 fn set_site(line: i32) { op_args.push(line); put_effect(O_CALL, 0, op_args.len as i32 - 1, 1, 0, H_SITE); }
 recursive fn call_as_it_is(x: i32, first: i64, node: i64, into: Val) -> Val {
     let f: i64 = instances[x].f; let params = instances[x].params;
-    if (fns[f].flags & FN_EXTERN) == 0 { request(x); note_reach(-1 - x); }
+    if (fns[f].flags & FN_EXTERN) == 0 { request(x); note_reach(-1 - x); } else if (fns[f].flags & FN_ONE_THREAD) != 0 { note_reach(NOT_HERE + nodes[node].at as i32); }
     // The arguments, leaf by leaf; what is held in memory by its address.
     given_from.clear(); let from = work.len; let results = instances[x].results; let result_count: i64 = if results >= 0 { type_lists[results] } else { 0 }; var made = 0;
     for i in 0..fns[f].param_count {
@@ -689,7 +706,7 @@ recursive fn call_as_it_is(x: i32, first: i64, node: i64, into: Val) -> Val {
         else { var place = v; if v.kind != V_MEMORY { place = room_for(t); fill(place, v, node, true); } work.push(address_of(place)); given_from.push(whence(place)); }
     }
     for e in envs { work.push(e); given_from.push(0); }
-    if (fns[f].flags & FN_EXTERN) == 0 { ask_writes(x, first, node); }
+    if (fns[f].flags & FN_EXTERN) == 0 { ask_writes(x, first, node); } else if (fns[f].flags & FN_LIBRARY) == 0 { only_writable(x, first, node); }
     // Then where to put results that go to memory.
     let out = multi.len;
     for i in 0..result_count {
@@ -1039,7 +1056,7 @@ recursive fn builtin(name: i32, first: i64, node: i64, written: i64, want: i32, 
     if name == W_DEFAULT && written >= 0 { if is_marked(written) { let t = type_of(written); if types[t].class != C_SLICE && !types[t].optional { return wrong(node, "such a linear value has no empty one"); } } return default_value(type_of(written), node); }
     if name == W_FROM_BYTES && written >= 0 {
         // A new array with these bytes.
-        let t = type_of(written); if !is_array(t) { return wrong(node, "only an array can be made from bytes"); } let of = types[t].a; no_references(of, node); open_vals[first] = convert(open_vals[first], slice_of(TY_U8), node); let s = view_of(open_vals[first], node); let out = room_for(t);
+        let t = type_of(written); if !is_array(t) { return wrong(node, "only an array can be made from bytes"); } let of = types[t].a; no_references(of, node); open_vals[first] = convert(open_vals[first], slice_of(TY_U8), node); let s = view_of(open_vals[first], node); let out = room_for(t); 
         let start = leaf(call_named(R_IMAGE, first, node), 0); if !is_raw_element(of) {
             let bad = open_label(O_BLOCK); let good = new_slot(TY_BOOL); set_slot(good, const32(0)); jump_if(bad, binary(L_LTS, start, const64(0)), true); read_elements(out, of, binary(L_ADD, s.base, start), binary(L_ADD, s.base, s.len), bad, node); set_slot(good, const32(1)); close_label(bad); return made_or_not(out, get_slot(good));
         } let size = const64(types[of].size); let bytes = binary(L_SUB, s.len, start); let good = new_slot(TY_BOOL); set_slot(good, const32(0)); let bad = open_label(O_BLOCK);
@@ -1077,7 +1094,7 @@ recursive fn builtin(name: i32, first: i64, node: i64, written: i64, want: i32, 
     if name >= W_ALLOC_INDEX && name <= W_REALLOC_SLICE { return pool_call(name, array, first, node); }
     if is_packed(array.type_id) && (name == W_POP || name == W_POP_N || name == W_MOVE_FROM || name == W_RESIZE && count < 3) { node_error(node, "the elements of this array have different sizes, so this is not possible:", name); return number(0); }
     if name == W_APPEND { append(array, open_vals[first + 1], node); return nothing; }
-    if name == W_CLEAR { cut(array, true); if is_packed(array.type_id) { unpack(array); } set_length(array, const64(0)); return nothing; }
+    if name == W_CLEAR { cut(array, true); if is_packed(array.type_id) { unpack(array); ends_links(array, node); } set_length(array, const64(0)); return nothing; }
     if name == W_POP {
         check(lnot(unary(L_EQZ, w.len)), line_of(node), WHY_POP); let last = add64(w.len, -1); var e = settle(element(w, last)); if e.kind == V_MEMORY { let own = note_local(t.a, 1, e.offset); note_copy(own, e.from, t.a); e.from = own; } cut(array, false); set_length(array, last); return if linear_used && is_linear(t.a) { fresh(e, t.a) } else { e };
     }

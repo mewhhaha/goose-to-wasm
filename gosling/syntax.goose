@@ -109,6 +109,7 @@ let FN_CORO: i32 = 16384;        // a coroutine: its name and parameters
 let FN_RESUME: i32 = 32768;      // what runs it on to its next `yield`
 let FN_TRUSTED: i32 = 65536;      // linear values can start and end in it
 let FN_CHECKFREE: i32 = 131072;     // no index is checked in it
+let FN_ONE_THREAD: i32 = 262144;   // its package only works in the main thread
 let FN_PRINTER: i32 = 2048;   // prints a value of its second parameter's type
 struct Fn {
     name: i32, space: i32, flags: i32, line: i32,
@@ -820,7 +821,7 @@ recursive fn parse_function(outer: i32) -> i64 {
         else if is_word(W_CHECKFREE) || is_word(W_TRUSTED) || is(K_SIMD) { if is_word(W_TRUSTED) { if trusted { syntax_error("`trusted` stands here twice"); } trusted = true; } else { if !is(K_SIMD) { flags |= FN_CHECKFREE; free_used = true; } plain = false; } if is(K_SIMD) { lanes = true; } next_token(); }
         else if is_word(W_DEPRECATED) { next_token(); flags |= FN_DEPRECATED; if is(T_STRING) { reason.start = tok.value as i32; reason.len = tok.len as i32; next_token(); } }
         else if accept(K_EXPORT) { flags |= FN_EXPORT; if is(T_STRING) { symbol = intern(strings[tok.value..tok.value + tok.len]) as i32; next_token(); } }
-        else if accept(K_EXTERN) { flags |= FN_EXTERN; said = true; if is(T_STRING) { if !tentative && !source_library(tok.start) { first_warnings.push(Warned { tok.start as i32, WARN_SYMBOL }); } symbol = intern(strings[tok.value..tok.value + tok.len]) as i32; next_token(); } }
+        else if accept(K_EXTERN) { flags |= FN_EXTERN; said = true; if is(T_STRING) { if !tentative && !from_outside(tok.start) { first_warnings.push(Warned { tok.start as i32, WARN_SYMBOL }); } symbol = intern(strings[tok.value..tok.value + tok.len]) as i32; next_token(); } }
         else if accept(K_RECURSIVE) { flags |= FN_RECURSIVE; }
         else if is_word(W_CORO) { flags |= FN_CORO; next_token(); }
         else { break; }
@@ -858,8 +859,10 @@ recursive fn parse_function(outer: i32) -> i64 {
     var f = Fn { name: if outer == 0 { name } else { qualify(space, name) }, space: space, flags: flags, line: line, params: params, param_count: count, required: required,
                  results: results, generics: generics, first_event: first_event as i32, symbol: symbol };
     if (flags & FN_EXTERN) != 0 {
+        let of = sources[reading].package; if of >= 0 && packages[of].main_thread { f.flags |= FN_ONE_THREAD; }
         if symbol < 0 { f.symbol = name; }
         if accept(T_ASSIGN) { if !is(T_STRING) { syntax_error("the name of a symbol is a text"); return -1; } if symbol >= 0 { syntax_error("the symbol has a name already"); return -1; } f.symbol = intern(strings[tok.value..tok.value + tok.len]) as i32; next_token(); }
+        if (f.flags & FN_LIBRARY) == 0 { check_symbol(f.symbol, f.line); } if f.generics >= 0 { syntax_error("a function of another language has no type parameters"); }
         expect(T_SEMI, "expected ;");
     } else {
         f.body_at = tok.start as i32; f.body_line = tok.line;
@@ -908,12 +911,20 @@ let WARN_ALWAYS: u8 = 5;      // compares all values of type a with the same res
 let WARN_LINK: u8 = 6;        // `&` for a field that is a reference
 let WARN_QUEUE: u8 = 7;       // type a is received here
 let WARN_SENT: u8 = 8;        // and sent here
+let WARN_TEXT: u8 = 9;        // the text from a, b bytes long
 var first_warnings: Warned[>..] = [];
 struct Old { f: i32, start: i32, len: i32 }
 // The functions from `first` to `last` are in a library that a native program opens itself.
 struct OfLibrary { name: i32, first: i32, last: i32 }
 var library_functions: OfLibrary[>..] = [];
 var old_functions: Old[>..] = [];
+// What C can call.
+fn check_symbol(symbol: i64, line: i32) {
+    let s = name_text(symbol); var good = s.len > 0 && (s[0] < '0' || s[0] > '9'); for c in s { if !(c == '_' || c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z') { good = false; } } let word = str(" ", s, " ");
+    if !good || find(" auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while ", word) >= 0 { syntax_error(str("C has no function with this name: `", s, "`")); }
+}
+// Nobody here can change what a repository has.
+fn from_outside(at: i64) -> bool { let s = sources[source_of(at)]; return s.library || s.package >= 0 && packages[s.package].url_len > 0; }
 fn source_library(at: i64) -> bool { return sources[source_of(at)].library; }
 fn check_space(name: i32) { if names[name].alias && space_named(name) != name { syntax_error("this is another name for a namespace, which a declaration can't use"); } }
 fn declare(g: Global) -> i64 {

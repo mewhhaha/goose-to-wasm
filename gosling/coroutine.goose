@@ -332,8 +332,8 @@ recursive fn match_with_yields(node: i64, given: i32, target: Val) -> Val {
     var v = settle(deref(expr(n.a, -1), node)); let t = v.type_id; let chosen = types[t].class == C_ENUM; var place = Val {};
     if kept && v.kind == V_MEMORY && !dead { if changes || types[t].owner { place = co_room(reference_to(t, false)); fill(place, to_place(reference_to(t, false), v, whence(v)), node, true); } else { place = co_room(t); fill(place, v, node, true); v = place; } }
     var m = matching(v, 0, want, target, node, out);
-    for k in from..end { let a = arms[k].node; let l = arms[k].label; var payload: i32 = -1; if nodes[a].a < 0 { jump(l); if nodes[a].next >= 0 { node_error(nodes[a].next, "`_` takes everything: this arm is never reached"); } } else { let c = arm_condition(m, a, payload); if m.chosen && m.left == 0 { jump(l); } else { jump_if(l, c, true); } } arms[k].payload = payload; }
-    if !dead { if chosen { if m.left > 0 { node_error(node, "this `match` leaves out a variant"); } put(O_UNREACHABLE); dead = true; } else if want >= 0 && want != TY_VOID || target.kind != V_NONE { node_error(node, "this `match` has no value for some numbers: it needs `_`"); } else { jump(out); } }
+    for k in from..end { let a = arms[k].node; let l = arms[k].label; var payload: i32 = -1; if nodes[a].a < 0 { m.all = true; jump(l); if nodes[a].next >= 0 { node_error(nodes[a].next, "`_` takes everything: this arm is never reached"); } } else { let c = arm_condition(m, a, payload); if m.chosen && m.left == 0 { jump(l); } else { jump_if(l, c, true); } } arms[k].payload = payload; }
+    covers(m); if !dead { put(O_UNREACHABLE); dead = true; }
     let mark = vars.len; let stretch = co.stretch; let outer = co.text.last;
     for k in from..end {
         let a = arms[k].node; close_label(arms[k].label); co.stretch = stretch; if dead { continue; } co.text.last = of_yields(a).high; co.text.seen = of_yields(a).low; if kept && place.kind == V_MEMORY { m.v = if types[place.type_id].class == C_REF { deref(place, node) } else { place }; m.fresh = types[place.type_id].class != C_REF; }

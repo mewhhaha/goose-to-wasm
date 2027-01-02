@@ -255,7 +255,8 @@ fn find_functions(name: i32) -> i32 {
 }
 // Text that is never reached can have parts without a value.
 var needed: i32 = -1;              // the closure whose result type has to be known first; no errors until then
-fn node_error(node: i64, message: const u8[:]) { if !dead && needed < 0 { let at = nodes[node].at; error_at(if at < 0 { max(noted, 0) } else { at }, message); } }
+var even_dead: bool = false;     // what never runs is looked at too
+fn node_error(node: i64, message: const u8[:]) { if (!dead || even_dead) && needed < 0 { let at = nodes[node].at; error_at(if at < 0 { max(noted, 0) } else { at }, message); } }
 fn node_error(node: i64, message: const u8[:], name: i64) {
     var s: u8[>..] = []; s.append(message); s.append(" `"); s.append(name_text(name)); s.append("`"); node_error(node, s);
 }
@@ -286,7 +287,7 @@ recursive fn worth(node: i64) -> Worth {
     if n.kind == N_NAME {
         let v = find_var(n.name); if v >= 0 && vars[v].val.kind == V_VALUE && is_plain(vars[v].val.type_id) { return Worth { constant_of(vars[v].val.a, node), vars[v].val.type_id, vars[v].val.flex }; }
         if v >= 0 { node_error(node, "a size needs a constant, which this local name is not:", n.name); return Worth { 1 }; }
-        let g = find_global(n.name); if g >= 0 && globals[g].value >= 0 { let w = worth(globals[g].value); if globals[g].type_node >= 0 { let t = type_of(globals[g].type_node); return Worth { cut_to(w.value, t), t, false }; } return w; }
+        let g = find_global(n.name); if g >= 0 && globals[g].value >= 0 { if globals[g].kind != G_CONST || globals[g].moves { node_error(node, "a size needs a constant, which this can't be as it changes:", n.name); } let w = worth(globals[g].value); if globals[g].type_node >= 0 { let t = type_of(globals[g].type_node); return Worth { cut_to(w.value, t), t, false }; } return w; }
     }
     if n.kind == N_MEMBER && (n.name == W_LEN || n.name == W_CAP) { let count = fixed_length(n.a, n.name == W_CAP); if count >= 0 { return Worth { count }; } }
     if n.kind == N_UNARY && (n.op == T_SUB || n.op == T_INV) { let a = worth(n.a); if n.op == T_SUB && a.type_id == TY_U64 && a.flex && -a.value == a.value { return Worth { a.value }; } return Worth { cut_to(if n.op == T_SUB { -a.value } else { ~a.value }, a.type_id), a.type_id, a.flex }; }

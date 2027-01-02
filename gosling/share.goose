@@ -67,7 +67,7 @@ fn find_moving_lets() {
 }
 fn see_lent(from: i64) {
     for k in from..nodes.len { let n = nodes[k];
-        var first: i32 = -1; var name: i32 = -1; var at = 0; if n.kind == N_CALL { first = n.b; name = nodes[n.a].name; if nodes[n.a].kind == N_MEMBER { if may_write(name, 0) { moves(nodes[n.a].a); } at = 1; } else if nodes[n.a].kind != N_NAME { name = -1; } } else if n.kind == N_UNARY && n.op == T_AND { moves(n.a); } else if n.kind == N_VAR && n.c >= 0 { moves(n.a); }
+        var first: i32 = -1; var name: i32 = -1; var at = 0; if n.kind == N_CALL { first = n.b; name = nodes[n.a].name; if nodes[n.a].kind == N_MEMBER { if may_write(name, 0) { moves(nodes[n.a].a); } at = 1; } else if nodes[n.a].kind != N_NAME { name = -1; } } else if n.kind == N_UNARY && n.op == T_AND { moves(n.a); } else if n.kind == N_VAR && n.c >= 0 { moves(n.a); } else if n.kind == N_ASSIGN && n.op == T_BIND { moves(n.b); }
         while first >= 0 { if n.kind != N_CALL || may_write(name, at) { moves(first); } first = nodes[first].next; at++; }
     }
 }
