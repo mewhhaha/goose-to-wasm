@@ -5,11 +5,12 @@
 import image;
 
 struct Worker { instance: i32, packer: i32, number: i64 }
-// Which function uses a global (from 0 on) or calls a function (-1 - it).
+// Which function uses a global (from 0 on) or calls a function (-1 - it). What a global needs
+// for its first value goes along with it, as it can lead there.
 struct Reach { from: i32, to: i32 }
 var maker: i32 = 0;             // the function that is being made
 var worker_entry: i32 = -1;
-fn note_reach(to: i32) { if threaded { lock(); reaches.push(Reach { maker, to }); unlock(); } }
+fn note_reach(to: i32) { if threaded { lock(); reaches.push(Reach { if starting.len > 0 { -1 - starting[starting.len - 1] as i32 } else { maker }, to }); if starting.len > 0 { reaches.push(Reach { maker, to }); } unlock(); } }
 
 // Whether another thread can use a value of this type: addresses mean nothing there.
 recursive fn can_travel(t: i32) -> bool {
@@ -17,6 +18,11 @@ recursive fn can_travel(t: i32) -> bool {
     if k.class == C_STRUCT { for f in k.fields..k.fields + k.field_count { if !can_travel(fields[f].type_id) { return false; } } }
     if k.class == C_ENUM { for i in k.fields..k.fields + k.field_count { if variants[i].payload >= 0 && !can_travel(variants[i].payload) { return false; } } }
     return !k.root;
+}
+recursive fn leads_off(t: i32) -> bool {
+    let k = types[t]; if k.class == C_REF { return !is_link(t); } if k.class == C_SLICE { return true; } if k.class > C_SLICE && k.class <= C_LIMITED { return leads_off(k.a); }
+    if k.class == C_STRUCT { for f in k.fields..k.fields + k.field_count { if leads_off(fields[f].type_id) { return true; } } }
+    if k.class == C_ENUM { for i in k.fields..k.fields + k.field_count { if variants[i].payload >= 0 && leads_off(variants[i].payload) { return true; } } } return false;
 }
 fn travels(t: i32, node: i64) { if index_used && has_index(t, true) { node_error(node, "an index can't go to another thread, where the array has a length of its own"); } if !can_travel(t) { node_error(node, "another thread cannot use this, as it has references in it"); } }
 fn write_wire(out: Val, v: Val, node: i64) { wired = true; write_form(out, v, v.type_id, node); wired = false; }
@@ -69,7 +75,7 @@ recursive fn make_thread_call(name: i32, first: i64, node: i64, written: i64) ->
     if name == W_QPUT {
         var v = deref(open_vals[first], node); let given: i64 = nodes[node].b;
         // What is written as one variant waits for whoever wants that variant.
-        if given >= 0 && nodes[given].kind == N_RECORD && types[v.type_id].class == C_ENUM && v.kind == V_MEMORY { let one = variant_named(given); if one >= 0 { v = inside(v, one); } } travels(type_with(v), node); let out = room_for(grow_of(TY_U8)); write_wire(out, v, node); let w = view_of(out, node); lock(); all.warned.push(Warned { nodes[node].at, WARN_SENT, v.type_id }); unlock();
+        if given >= 0 && nodes[given].kind == N_RECORD && types[v.type_id].class == C_ENUM { let one = variant_named(given); if one >= 0 { if v.kind != V_MEMORY { let place = room_for(v.type_id); fill(place, v, node, true); v = place; } v = inside(v, one); } } travels(type_with(v), node); let out = room_for(grow_of(TY_U8)); write_wire(out, v, node); let w = view_of(out, node); lock(); all.warned.push(Warned { nodes[node].at, WARN_SENT, v.type_id }); unlock();
         return truth(host_call(14, W32, type_number_op(v.type_id), w.base, unary(I_WRAP, w.len)));
     }
     if written < 0 { return wrong(node, "a queue needs a type"); }
@@ -86,11 +92,15 @@ recursive fn make_thread_call(name: i32, first: i64, node: i64, written: i64) ->
 
 // The globals that a thread gets, in the order they were first used. What the
 // module's own memory holds from the start is there already.
+let NOT_HERE: i32 = 1 << 30;      // no number of a global: at this place of the text is what only the main thread can do
 fn globals_of(x: i32, list: i32[>..]&) {
     var seen: bool[>..] = []; seen.resize(instances.len, false); var todo: i32[>..] = [x]; seen[x] = true; var needs: bool[>..] = []; needs.resize(globals.len, false);
     while todo.len > 0 {
-        let one = todo.pop();
-        for r in reaches { if r.from != one { continue; } if r.to >= 0 { needs[r.to] = true; } else if !seen[-1 - r.to] { seen[-1 - r.to] = true; todo.push(-1 - r.to); } }
+        let one = todo.pop(); if one < 0 && !leads_off(globals[-1 - one].resolved) { continue; }
+        for r in reaches { if r.from != one { continue; }
+            if r.to >= NOT_HERE { error_at(r.to - NOT_HERE as i64, "a thread can't call this function, its package is for the main thread only"); }
+            else if r.to >= 0 { if !needs[r.to] { needs[r.to] = true; todo.push(-1 - r.to); } } else if !seen[-1 - r.to] { seen[-1 - r.to] = true; todo.push(-1 - r.to); }
+        }
         for w in workers { if seen[w.instance] && !seen[w.packer] { seen[w.packer] = true; } }
     }
     for g in globals.len as i32 { if needs[g] && !globals[g].fixed { list.push(g); } }
@@ -113,6 +123,7 @@ fn lower_late(x: i32) {
     maker = x; begin_made(instances[x].f); let address = put(O_PARAM, W64, -1, -1, -1, 0); var list: i32[>..] = [];
     if x != worker_entry {
         for w in workers { if w.packer == x { globals_of(w.instance, list); } }
+        for g in list { if globals[g].kind != G_CONST && leads_off(globals[g].resolved) { var s: u8[>..] = "a thread has its own copy of this, and the references in it lead nowhere there: `"; s.append(name_text(globals[g].name)); s.append("`"); error_at(globals[g].at, s); return; } }
         let out = memory(grow_of(TY_U8), address, 0, ALIAS_REFERENCE); for g in list { write_wire(out, global_place(g), 0); write_side(out, g); }
     } else {
         ops[address].kind = W32; let id = address; let given = put(O_PARAM, if small { W32 } else { W64 }, -1, -1, -1, 1); let start = if small { unary(L_EXTENDU, given) } else { given }; let cursor = new_slot(TY_I64); set_slot(cursor, start);

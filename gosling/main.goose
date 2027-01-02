@@ -17,35 +17,89 @@ recursive fn rank_source(s: i64) {
 recursive fn visit_source(s: i64) {
     if visits[s].order >= 0 { return; } visits[s].order = visited; visited++; for k in 0..imports.len { if imports[k].from == s && imports[k].to >= 0 { visit_source(imports[k].to); } }
 }
-fn add_source(given: const u8[:], is_library: bool, root: const u8[:]) -> bool {
+fn add_source(given: const u8[:], is_library: bool, root: const u8[:], package: i64 = -1) -> bool {
     var path: u8[>..] = []; path.append(given); normal_path(path);
     for s, i in sources { if same(strings[s.path_start..s.path_end], path) { found_source = i; return true; } } found_source = sources.len;
     let start = text.len; if !read_file(path, text) { text.resize(start); return false; }
     let at = strings.len; strings.append(path); let end = strings.len; strings.append(root);
-    sources.push(Source { path_start: at, path_end: end, start: start, end: text.len, library: is_library, root_start: end, root_end: strings.len }); text.append("\0\0\0\0\0\0\0\0"); return true;
+    sources.push(Source { path_start: at, path_end: end, start: start, end: text.len, library: is_library, root_start: end, root_end: strings.len, package: package }); text.append("\0\0\0\0\0\0\0\0"); return true;
 }
 // A program for which starting helpers takes longer than they save.
 fn reads_little(source: const u8[:]) -> bool { var own: u8[>..] = []; return read_file(source, own) && own.len < 8192 && find(own[..], "import") < 0; }
-struct Package { name: i64, folder: i64, folder_len: i64 }
-var packages: Package[>..] = [];
 fn folder_of(path: const u8[:]) -> const u8[:] { var end = path.len; while end > 0 && path[end - 1] != '/' { end--; } return path[..end]; }
-fn find_import(i: Import) {
-    let from = sources[i.from]; let name = strings[i.start..i.start + i.len]; let root = strings[from.root_start..from.root_end]; let folder = folder_of(strings[from.path_start..from.path_end]);
-    var path: u8[>..] = []; var package: u8[>..] = [];
-    if i.how == 2 {
-        package.append(folder); package.append(strings[i.folder..i.folder + i.folder_len]); package.push('/'); normal_path(package);
-        packages.push(Package { name: intern(name), folder: strings.len, folder_len: package.len }); strings.append(package);
-        path.append(package); path.append(name); path.append(".goose"); if add_source(path, from.library, package) { return; }
-    } else {
-        path.append(if i.how == 1 { folder } else { root }); path.append(name); path.append(".goose"); if add_source(path, from.library, root) { return; }
-        var first = 0; while first < name.len && name[first] != '/' { first++; } let id = intern(name[..first]);
-        for p in packages { if p.name == id {
-            package.clear(); package.append(strings[p.folder..p.folder + p.folder_len]); path.clear(); path.append(package); path.append(if first < name.len { name[first + 1..] } else { name }); path.append(".goose");
-            if add_source(path, from.library, package) { return; }
-        } }
-        package.clear(); package.append(library); package.push('/'); path.clear(); path.append(package); path.append(name); path.append(".goose"); if add_source(path, true, package) { return; }
+fn is_whole(path: const u8[:]) -> bool { return path.len > 0 && (path[0] == '/' || path[0] == '\\' || path.len > 2 && path[1] == ':'); }
+// A source is a folder, or a git repository and what to take of it. This gives
+// where that starts, and writes the repository's address.
+fn repository_of(source: const u8[:], out: u8[>..]&) -> i64 {
+    var at = -1; for c, i in source { if c == '@' { at = i; } if c < 32 || c == 127 { return -1; } }
+    if at <= 0 || at + 1 == source.len || source[at + 1] == '-' || source[0] == '-' { return -1; } let url = source[..at]; var slashes = 0; for c in url { if c == '/' { slashes++; } } if slashes == 0 { return -1; }
+    if find(url, "://") < 0 && !starts_with(url, "git@") { out.append(if slashes == 1 { "https://github.com/" } else { "https://" }); }
+    out.append(url); if ends_with(out, ".git") && !starts_with(out, "file://") { out.resize(out.len - 4); } return at + 1;
+}
+extern fn run_command(command: const u8&) -> i32 = "system";
+fn run_git(words: const u8[:][:]) -> bool {
+    var line: u8[>..] = "git"; for w in words { for c in w { if find("\"$`%!", [c]) >= 0 { return false; } } line.append(" \""); line.append(w); line.push('"'); } line.push(0); return run_command(line[0]) == 0;
+}
+// A commit is taken once and then stays as it is, also where the name for it
+// moves on. Its folder has the address as its name.
+fn fetch(url: const u8[:], version: const u8[:], path: u8[>..]&) -> bool {
+    if find(url, "\\") >= 0 || find(version, "\\") >= 0 { return false; } path.clear();
+    if !env("GOOSE_HOME", path) { if !env("HOME", path) && !env("USERPROFILE", path) { return false; } path.append("/.goose"); } if path.len == 0 || !make_dir(path) { return false; } path.append("/pkg"); if !make_dir(path) { return false; } path.push('/');
+    for c in str(url, "@", version) { if c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '.' || c == '-' { path.push(c); } else { format(path, "=", c as i64); } } if is_dir(path) { return true; }
+    let new = str(path, ".", time_ns()); if !run_git(["clone", "-q", "--no-checkout", "--", url, new]) { return false; }
+    if !run_git(["-C", new, "checkout", "-q", "--detach", version, "--"]) && !run_git(["-C", new, "checkout", "-q", "--detach", str("origin/", version), "--"]) { return false; }
+    return run_git(["-C", new, "submodule", "update", "-q", "--init", "--recursive"]) && (rename_file(new, path) || is_dir(path));
+}
+// Only the main file says where packages are. Others say what they need.
+fn find_package(i: Import) -> i64 {
+    let from = sources[i.from]; let name = strings[i.start..i.start + i.len]; let source = strings[i.folder..i.folder + i.folder_len]; var place: u8[>..] = []; var url: u8[>..] = []; var version: const u8[:] = "";
+    if is_whole(source) || source.len > 0 && source[0] == '.' { if !is_whole(source) { place.append(folder_of(strings[from.path_start..from.path_end])); } place.append(source); if source[source.len - 1] != '/' { place.push('/'); } normal_path(place); }
+    else { let at = repository_of(source, url); if at < 0 { error_at(i.at, "a package comes from a path or from a git repository with @ and a version"); return -1; } version = source[at..]; }
+    if find(name, "/") >= 0 { error_at(i.at, "a package has a name without dots"); return -1; }
+    let id = intern(name); var known = -1; for p, k in packages { if p.name == id { known = k; } }
+    if i.from > 0 {
+        if known < 0 { error_at(i.at, str("the main file has to declare this package: `import ", name, " from \"", source, "\";`")); return -1; }
+        let p = packages[known]; let has = strings[p.url..p.url + p.url_len]; if !same(has, url) || url.len == 0 && !same(place, strings[p.folder..p.folder + p.folder_len]) { error_at(i.at, "the main file takes this package from a different source"); return -1; }
+        let taken = strings[p.version..p.version + p.version_len]; if !same(taken, version) { let at = strings.len; format(strings, "this package requires a different ref: ", version, ", the main file takes ", taken); first_warnings.push(Warned { i.at as i32, WARN_TEXT, at as i32, (strings.len - at) as i32 }); }
+        return known;
     }
-    var s: u8[>..] = []; s.append("cannot find the module "); s.append(name); s.append(", looked for "); s.append(path); error_at(i.at, s);
+    if known >= 0 { error_at(i.at, "the package is declared twice"); return -1; }
+    if url.len > 0 { if !fetch(url, version, place) { error_at(i.at, "git can't get this version of the package"); return -1; } place.push('/'); }
+    if !is_dir(place[..place.len - 1]) { error_at(i.at, str("the package's folder does not exist: ", place)); return -1; }
+    for p in packages { if same(place, strings[p.folder..p.folder + p.folder_len]) { error_at(i.at, "two packages have the same folder"); return -1; } }
+    var p = Package { name: id, folder: strings.len, folder_len: place.len, url: 0, url_len: url.len, version: 0, version_len: version.len }; strings.append(place); p.url = strings.len; strings.append(url); p.version = strings.len; strings.append(version);
+    var settings: u8[>..] = []; if read_file(str(place, name, ".build"), settings) { p.main_thread = says_main_thread(settings); }
+    packages.push(p); return packages.len - 1;
+}
+// The settings for building a package can say that its functions from outside
+// are only for the main thread.
+fn says_main_thread(settings: const u8[:]) -> bool {
+    var s: u8[>..] = []; var i = 0;
+    while i < settings.len {
+        if settings[i] == '/' && i + 1 < settings.len && settings[i + 1] == '/' { while i < settings.len && settings[i] != '\n' { i++; } }
+        else if settings[i] == '/' && i + 1 < settings.len && settings[i + 1] == '*' { i += 2; while i + 1 < settings.len && (settings[i] != '*' || settings[i + 1] != '/') { i++; } i += 2; }
+        else if settings[i] == '"' { i++; while i < settings.len && settings[i] != '"' { if settings[i] == '\\' { i++; } i++; } i++; } else { if settings[i] > 32 { s.push(settings[i]); } i++; }
+    }
+    return find(s[..], "main_thread_only=true;") >= 0;
+}
+fn find_import(i: Import) {
+    let from = sources[i.from]; let name = strings[i.start..i.start + i.len]; let root = strings[from.root_start..from.root_end]; var path: u8[>..] = [];
+    if i.how == 2 {
+        let k = find_package(i); if k < 0 { return; } let folder = strings[packages[k].folder..packages[k].folder + packages[k].folder_len];
+        path.append(folder); path.append(name); path.append(".goose"); if !add_source(path, false, folder, k) { error_at(i.at, str("the package has no file with its name: ", path)); } return;
+    }
+    path.append(if i.how == 1 { folder_of(strings[from.path_start..from.path_end]) } else { root }); path.append(name); path.append(".goose"); let here = add_source(path, from.library, root, from.package);
+    if i.how == 0 && !from.library {
+        var first = 0; while first < name.len && name[first] != '/' { first++; } let id = intern(name[..first]);
+        for p, k in packages { if p.name == id && k != from.package {
+            if here { error_at(i.at, "this is both a file here and part of a package"); return; }
+            let folder = strings[p.folder..p.folder + p.folder_len]; path.clear(); path.append(folder); path.append(if first < name.len { name[first + 1..] } else { name }); path.append(".goose");
+            if !add_source(path, false, folder, k) { error_at(i.at, str("the package has no such file: ", path)); } return;
+        } }
+    }
+    if here { return; }
+    if i.how == 0 { path.clear(); path.append(library); path.push('/'); let folder = path.len; path.append(name); path.append(".goose"); if add_source(path, true, path[..folder]) { return; } }
+    error_at(i.at, str("cannot find the module ", name, ", looked for ", path));
 }
 fn is_late(x: i32) -> bool { return (fns[instances[x].f].flags & FN_LATE) != 0; }
 fn make_all() {
@@ -81,7 +135,8 @@ fn show_warnings(is_library: bool) {
     var list: Warned[>..] = []; list.append(first_warnings); list.append(all.warned); if list.len == 0 { return; } quiet = false; sort(list[..]) { a, b => a.at < b.at || a.at == b.at && a.kind < b.kind }; var last = Warned { -1, 0 };
     for w in list {
         if w.at == last.at && w.kind == last.kind || w.kind == WARN_SENT { continue; } last = w; if w.kind == WARN_QUEUE { var sent = is_library; for o in list { if o.kind == WARN_SENT && o.a == number_type(w.a) { sent = true; } } if sent { continue; } } var s: u8[>..] = []; let kind = w.kind;
-        if kind == WARN_SYMBOL { let name = text[w.at as i64..word_end(w.at)]; format(s, "deprecated extern symbol placement: write = ", name, " after the signature"); }
+        if kind == WARN_TEXT { s.append(strings[w.a as i64..w.a + w.b]); }
+        else if kind == WARN_SYMBOL { let name = text[w.at as i64..word_end(w.at)]; format(s, "deprecated extern symbol placement: write = ", name, " after the signature"); }
         else if kind == WARN_OLD { format(s, text[name_near(w.at)..word_end(name_near(w.at))], " is deprecated"); if w.b > 0 { format(s, ": ", strings[w.a as i64..w.a + w.b]); } }
         else if kind == WARN_SAME || kind == WARN_WIDER {
             let t = w.b & 0xffffff; s.append(if w.b != t { "redundant `as! " } else { "redundant `as " }); type_text(t, s); s.append("`: "); if w.a >= 0 { s.append(text[w.a as i64..word_end(w.a)]); } else { s.append("the operand"); }
@@ -148,7 +203,7 @@ fn main() {
     prelude_source = sources.len; sources.push(Source { path_start: strings.len, path_end: strings.len + 7, start: at_prelude, end: text.len, library: true }); strings.append("prelude"); text.append("\0\0\0\0\0\0\0\0");
     var next = 0; var next_import = 0;
     while next < sources.len || next_import < imports.len {
-        if next < sources.len { visits.push(Visit { fns.len }); parse_file(next); next++; } else { let one = imports[next_import]; found_source = -1; find_import(one); imports[next_import].to = found_source; next_import++; }
+        if next < sources.len { visits.push(Visit { fns.len }); parse_file(next); next++; if next == 1 { for i in 0..imports.len { if imports[i].how == 2 { found_source = -1; find_import(imports[i]); imports[i].to = found_source; } } } } else if imports[next_import].from == 0 && imports[next_import].how == 2 { next_import++; } else { let one = imports[next_import]; found_source = -1; find_import(one); imports[next_import].to = found_source; next_import++; }
     }
     if errors > 0 { stop_here(); } for s in sources.len { if s != prelude_source { keep_input(path_of(s)); } }
     // One process then reads every function, so it knows all files.

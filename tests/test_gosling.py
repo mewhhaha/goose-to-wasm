@@ -923,6 +923,19 @@ fn main() {{
             "gets numbers, references and slices only": "struct Pair { a: i64, b: i64 }\nextern fn host(p: Pair) -> i64;\nfn main() { print(host(Pair { 1, 2 })); }",
             "this arm has this pattern already": "fn f(x: i64) { print(match x { 1..5, 3 => 1, _ => 0 }); }\nfn main() { for i in 9 { f(i); } }",
             "in the order of their declaration": "var n = 0;\nfn next() -> i64 { n += 1; return n; }\nstruct S { a: i64, b: i64 }\nfn main() { let s = S { b: next(), a: next() }; print(s.a); }",
+            "a `match` on a number needs `_`": "fn main() { for i in 3 { print(match i { 0 => 1, 1..3 => 2 }); } }",
+            "a size needs a constant": "var n = 3;\nfn main() { let a: i64[n] = [1, 2, 3]; print(a); }",
+            "so its place needs a `const` type": "const K = 3;\nfn main() { var n = 1; var r = &n; r .= K; r = 4; print(K); }",
+            "its elements have different sizes": "struct E { next: E&<i32>?, text: u8[] }\nvar all: E[>..] = [];\nvar first: E&<i32 in all>? = null;\nfn main() { all.push(E { null, \"a\" }); first .= all[0]; all.clear(); }",
+            "the references in it lead nowhere there": "var n = 1;\nvar r: i64&? = null;\nthread_fn other() { if r { print(r); } }\nfn main() { r .= n; thread_wait(thread_spawn(other)); }",
+            "would give a `let` its value again": "fn main() { let x: i64; recursive fn f(n: i64) { x = n; if n > 0 { f(n - 1); } } f(3); }",
+            "gives it one already": "fn main() { let x: i64; fn f() -> i64 { x = 5; return 6; } x = f(); print(x); }",
+            "this has 6 bytes and the array room for 4": "struct P { name: u8[..4] }\nfn main() { let p = P { \"gustav\" }; print(p.name); }",
+            "C has no function with this name: `int`": "extern fn f() = \"int\";\nfn main() { f(); }",
+            "has no type parameters": "extern fn f<T>(x: T);\nfn main() { f(1); }",
+            "its parameter can be `const`": "extern fn put(s: u8[:]) = \"gs_os_write_stdout\";\nfn main() { put(\"abc\"); }",
+            "a package comes from a path or": "import tools from \"someone/tools\";\nfn main() {}",
+            "the package's folder does not exist": "import tools from \"./nowhere\";\nfn main() {}",
             "a distance can only lead into": "struct N { next: N&<u32>? }\nfn main() { var a: N[>..] = [N { null }]; var b: N[>..] = [N { null }]; a[0].next .= b[0]; }",
         }
         for message, source in wrong.items():
@@ -984,6 +997,92 @@ fn main() {{
 
     def test_padding_follows_the_next_number(self):
         self.assertEqual(self.native(PADDED, "--run"), self.native(PADDED, "--run", compiler="classic"))
+
+    def package(self, name, **files):
+        (self.work / name).mkdir(parents=True)
+        for file, text in files.items():
+            (self.work / name / f"{file}.goose").write_text(text, newline="\n")
+
+    def test_packages(self):
+        self.package("pkgs/tools", tools="import .parts;\nfn tool() -> i64 { return part(); }\n", parts="fn part() -> i64 { return 7; }\n")
+        self.package("pkgs/user", user='import tools from "../tools";\nfn used() -> i64 { return tool() * 2; }\n')
+        declared = 'import tools from "./pkgs/tools";\nimport user from "./pkgs/user";\n'
+        self.assertEqual(self.maker(declared + "import tools.parts;\nfn main() { print(used(), part()); }\n", "--compiler", "gosling-only"), "gosling")
+        self.assertEqual(self.run_module().stdout, "147\n")
+        self.package("tools", parts="fn part() -> i64 { return 8; }\n")
+        for message, source in {
+            'has to declare this package: `import tools from "../tools";`': 'import user from "./pkgs/user";\nfn main() {}\n',
+            "declared twice": 'import tools from "./pkgs/tools";\nimport tools from "./pkgs/user";\nfn main() {}\n',
+            "two packages have the same folder": 'import tools from "./pkgs/tools";\nimport user from "./pkgs/../pkgs/tools";\nfn main() {}\n',
+            "has no file with its name": 'import other from "./pkgs/tools";\nfn main() {}\n',
+            "from a different source": 'import tools from "./pkgs/user/../other";\nimport user from "./pkgs/user";\nfn main() {}\n',
+            "both a file here and part of a package": declared + "import tools.parts;\nfn main() {}\n",
+        }.items():
+            if "different" in message:
+                self.package("pkgs/other", tools="")
+            with self.subTest(message=message):
+                result = self.goosew(source, "--compiler", "gosling-only")
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(message, result.stderr)
+
+    def test_packages_from_git(self):
+        self.package("repository", tool="import .detail;\nfn wrapped() -> i64 { return detail(); }\ndeprecated fn old() {}\nfn calls() { old(); }\n")
+        repository = self.work / "repository"
+
+        def git(*arguments):
+            subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.com", *arguments], cwd=repository, check=True, capture_output=True, timeout=60)
+
+        git("init", "-q")
+        for version in (1, 2):
+            (repository / "detail.goose").write_text(f"fn detail() -> i64 {{ return {version}; }}\n", newline="\n")
+            git("add", "-A")
+            git("commit", "-qm", "version")
+            git("tag", f"v{version}")
+        url = repository.as_uri()
+        (self.work / "other.goose").write_text(f'import tool from "{url}@v2";\n', newline="\n")
+        source = f'import other;\nimport tool from "{url}@v1";\nfn main() {{ print(wrapped()); calls(); }}\n'
+        flags = ["--compiler", "gosling-only"]
+        home = {"GOOSE_HOME": str(self.work / "home")}
+        result = self.goosew(source, *flags, **home)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("a different ref: v2, the main file takes v1", result.stderr)
+        self.assertNotIn("deprecated", result.stderr)
+        self.assertEqual(self.run_module().stdout, "1\n")
+        # What was taken once stays, without the repository too.
+        repository.rename(self.work / "gone")
+        self.assertEqual(self.goosew(source, *flags, **home).returncode, 0)
+        result = self.goosew(source.replace("@v1", "@v3"), *flags, **home)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("git can't get this version", result.stderr)
+
+    def test_packages_for_the_main_thread(self):
+        self.package("api", api="extern fn write(s: const u8[:]) = \"gs_os_write_stdout\";\nfn say() { write(\"said\\n\"); }\n")
+        (self.work / "api/api.build").write_text("/* main_thread_only = false; */ main_thread_only = true;\n")
+        source = 'import api from "./api";\nthread_fn other() { say(); }\nfn main() { say(); }\n'
+        self.assertEqual(self.maker(source, "--compiler", "gosling-only"), "gosling")
+        result = self.goosew(source.replace("{ say(); }\n", "{ say(); thread_spawn(other); }\n").replace("other() { say(); thread_spawn(other); }", "other() { say(); }"), "--compiler", "gosling-only")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("its package is for the main thread only", result.stderr)
+
+    def test_threads_get_constants_made_at_the_start(self):
+        source = ("const TEXT = \"alpha beta\";\nconst PARTS = [TEXT[0..5], TEXT[6..10]];\nconst FILL: i64[1000] = [7; 1000];\n"
+                  "const VIEWS: const (const u8[:])[:] = PARTS;\nconst FILLED: const i64[:] = FILL;\n"
+                  "var names: u8[][>..] = [];\nstruct Row { name: const u8[:], n: i64 }\n"
+                  "fn rows() -> Row[] { names.push(\"one\"); names.push(\"two\"); return [Row { \"one\", 1 }, Row { \"two\", 2 }]; }\n"
+                  "const ROWS: Row[] = rows();\nconst SECOND: const Row& = ROWS[1];\n"
+                  "thread_fn other() { print(VIEWS[1], FILLED[999], SECOND.name, SECOND.n, names.len); }\n"
+                  "fn main() { names.push(\"three\"); thread_wait(thread_spawn(other)); }\n")
+        self.assertEqual(self.maker(source, "--compiler", "gosling-only"), "gosling")
+        self.assertEqual(self.run_module().stdout, "beta7two23\n")
+
+    def test_queues_of_variants(self):
+        source = ("enum Mode { Off, Level { v: i64 } }\nstruct Pads { pad 4 }\n"
+                  "thread_fn other() { let m = qget<Mode>(); let l = qget<Mode.Level>(); print(m, \" \", l.v); let x: Mode = Mode.Off; qput(x); }\n"
+                  "fn main() { let none: i64[0] = []; qput(none); let z = qget<i64[0]>(); qput(Pads {}); let p = qget<Pads>(); qput(Mode.Off {}); let a = qget<Mode.Off>();\n"
+                  "var m: Mode = Mode.Level { 4 }; let id = thread_spawn(other); qput(m); qput(Mode.Level { 7 }); let n = Mode.Level { 8 }; qput(n);\n"
+                  "thread_wait(id); print(qget<Mode>(), \" \", qget<Mode.Level>()); }\n")
+        self.assertEqual(self.maker(source, "--compiler", "gosling-only"), "gosling")
+        self.assertEqual(self.run_module().stdout, "Level { 4 } 7\nMode.Off Level { 8 }\n")
 
     def same_as_classic(self, source):
         expected = self.native(source, "--run", compiler="classic")

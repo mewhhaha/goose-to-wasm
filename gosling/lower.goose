@@ -89,7 +89,7 @@ fn mismatch(node: i64, from: i32, to: i32) {
 
 // Warnings are only for the program's own text, and not where types are open.
 fn warn(kind: u8, at: i32, a: i32 = 0, b: i32 = 0) {
-    if dead || needed >= 0 || all.warned.len == all.warned.cap { return; } let f: const Fn& = fns[frames[frame].f]; if (f.flags & (FN_GENERIC | FN_LIBRARY)) != 0 || f.closure >= 0 || source_library(at) { return; }
+    if dead || needed >= 0 || all.warned.len == all.warned.cap { return; } let f: const Fn& = fns[frames[frame].f]; if (f.flags & (FN_GENERIC | FN_LIBRARY)) != 0 || f.closure >= 0 || from_outside(at) { return; }
     lock(); all.warned.push(Warned { at, kind, a, b }); unlock();
 }
 // What is outside can want numbers at places that fit their size.
@@ -185,7 +185,7 @@ fn leads_to(link: Val) -> i32 {
 fn settle(v: Val) -> Val {
     if v.kind == V_MEMORY && is_link(v.type_id) { return leads(reference_to(types[v.type_id].a, types[v.type_id].optional, types[v.type_id].fixed || v.fixed == 1), read_link(v, 0), leads_to(v)); }
     if v.kind != V_SLOTS && v.kind != V_MEMORY || !types[v.type_id].flat { return v; }
-    let n = leaf_count(v.type_id); let fixed: u8 = if v.kind == V_SLOTS && v.fixed >= BY_PARAM { v.fixed } else { 0 };
+    let n = leaf_count(v.type_id); let fixed: u8 = if (v.kind == V_SLOTS || is_lent_slice(v)) && v.fixed >= BY_PARAM { v.fixed } else { 0 };
     if n == 1 && types[v.type_id].class != C_STRUCT { return Val { kind: V_VALUE, flex: v.flex, inverse: v.inverse, fixed: fixed, type_id: v.type_id, a: leaf(v, 0), from: leaf_from(v, 0), linear: v.linear, index: v.index }; }
     let at = parts.len; for i in 0..n { parts.push(Part { 0 }); }
     for i in 0..n { let l = Part { leaf(v, i), leaf_from(v, i) }; parts[at + i] = l; }
@@ -217,7 +217,9 @@ let WHY_GREW: i64 = 16; let WHY_ELEMENT: i64 = 17; let WHY_SLOTS: i64 = 18; let 
 var debugging: bool = false; var prelude_space: i32 = -1;
 fn strict(node: i64) -> bool { return debugging && !dead && here != prelude_space; }
 // Whether what a reference or slice leads to may be written.
-fn reaches(v: Val) -> u8 { return if types[v.type_id].fixed || is_link(v.type_id) && v.fixed == 1 { 1 } else if v.kind == V_VALUE || v.kind == V_LEAVES || v.kind == V_SLOTS && v.fixed >= BY_PARAM { v.fixed } else { 0 }; }
+fn reaches(v: Val) -> u8 { return if types[v.type_id].fixed || is_link(v.type_id) && v.fixed == 1 { 1 } else if v.kind == V_VALUE || v.kind == V_LEAVES || (v.kind == V_SLOTS || is_lent_slice(v)) && v.fixed >= BY_PARAM { v.fixed } else { 0 }; }
+// Whether it is a slice that a reference leads to. What a parameter leads to this way counts as its own.
+fn is_lent_slice(v: Val) -> bool { return v.kind == V_MEMORY && types[v.type_id].class == C_SLICE && v.alias == ALIAS_REFERENCE + plain_class(v.type_id); }
 // Whether the elements or fields of a place, or what it leads to, can be written.
 // What calls gave that leads somewhere, and which of their arguments could only
 // be read.
@@ -503,6 +505,8 @@ fn cut(v: Val, all: bool) {
     // The places of an array with a limit stay, so that it only matters what they kept.
     if t.class == C_GROW && (t.count >= 0 || types[t.a].owner) { fact(X_CUT, v.from, beyond(v), if all { 1 } else { 0 }, t.a); } else if (t.class == C_LIMITED || t.count < 0) && all && keeps_refs(t.a) { fact(X_CUT, v.from, beyond(v), 2, t.a); }
 }
+// Elements of different sizes end: a distance to one would lead to the middle of a new one.
+fn ends_links(v: Val, node: i64) { if is_packed(v.type_id) && !dead { lock(); asks.push(Asked { -1, types[v.type_id].a, nodes[node].at, nodes[node].line }); unlock(); } }
 // A copy of `count` elements, or of one, also has their references.
 fn note_copy(to: i32, from: i32, t: i32) { if to != 0 && keeps_refs(t) { fact(X_COPY, to, 0, from, t); } }
 fn set_length(v: Val, len: i32) {
@@ -820,9 +824,10 @@ recursive fn fill(place: Val, start: Val, node: i64, fresh: bool) {
         regions.resize(held); return;
     }
     if t.class == C_GROW || t.class == C_LIMITED {
-        if is_packed(to) { has_packed(); } let w = view_of(v, node); let kept = if keeps_refs(t.a) && v.type_id != TY_EMPTY { items(w) } else { 0 }; if !fresh { cut(place, true); }
+        if is_packed(to) { has_packed(); } let w = view_of(v, node); let kept = if keeps_refs(t.a) && v.type_id != TY_EMPTY { items(w) } else { 0 }; if !fresh { cut(place, true); ends_links(place, node); }
         if v.type_id != TY_EMPTY {
             if !alike(w.element, t.a) { mismatch(node, v.type_id, to); return; }
+            if t.class == C_LIMITED && is_const(w.len) && const_value(w.len) > t.count && is_const(w.base) && is_place(const_value(w.base)) && statics[place_number(const_value(w.base))].kind == P_TEXT { node_error(node, str("this has ", const_value(w.len), " bytes and the array room for ", t.count)); return; }
             check_room(place, if t.count < 0 && fresh && alike(v.type_id, to) { capacity_of(v) } else { w.len }, fresh, node);
             let mine = if t.class == C_LIMITED { add64(place.a, place.offset + 8) } else { read(place.a, place.offset, TY_POINTER, start_alias()) };
             if is_packed(to) { unpack(place); pack_all(place, const64(0), w, node); set_length(place, w.len); return; }

@@ -165,8 +165,11 @@ let W_RESULT: i64 = 110;
 // Every source, one after another, each with a zero byte behind it.
 var text: u8[>..] = [];
 // `root`: the folder that its imports start from, in `strings`.
-struct Source { path_start: i64, path_end: i64, start: i64, end: i64, library: bool, root_start: i64 = 0, root_end: i64 = 0 }
+struct Source { path_start: i64, path_end: i64, start: i64, end: i64, library: bool, root_start: i64 = 0, root_end: i64 = 0, package: i64 = -1 }
 var sources: Source[>..] = [];
+// A package from a repository has an address and a version.
+struct Package { name: i64, folder: i64, folder_len: i64, url: i64, url_len: i64, version: i64, version_len: i64, main_thread: bool = false }
+var packages: Package[>..] = [];
 
 // A name, the first function that has it, and the variable, constant or type
 // that has it.
@@ -522,8 +525,9 @@ fn skip_body() {
 // Takes `folder/..` out of a path.
 fn normal_path(path: u8[>..]&) {
     var i = 0;
-    while i + 3 < path.len {
-        if path[i] == '/' && path[i + 1] == '.' && path[i + 2] == '.' && path[i + 3] == '/' && i > 0 {
+    while i + 2 < path.len {
+        if path[i] == '/' && path[i + 1] == '.' && path[i + 2] == '/' { for k in i..path.len - 2 { path[k] = path[k + 2]; } path.resize(path.len - 2); continue; }
+        if i + 3 < path.len && path[i] == '/' && path[i + 1] == '.' && path[i + 2] == '.' && path[i + 3] == '/' && i > 0 {
             var from = i - 1; while from > 0 && path[from] != '/' { from--; }
             let whole = path[from] != '/'; if path[if whole { from } else { from + 1 }] == '.' { i++; continue; }
             let cut = (if whole { i + 4 } else { i + 3 }) - from; for k in from..path.len - cut { path[k] = path[k + cut]; } path.resize(path.len - cut); i = from;
