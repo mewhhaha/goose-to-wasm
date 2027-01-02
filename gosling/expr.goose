@@ -866,7 +866,7 @@ recursive fn arrive(j: Join&, given: Val, wanted: i32, node: i64) {
     }
     if index_used { j.index = if j.index < 0 { v.index } else { index_of_both(j.index, v.index) }; }
     if linear_used { if j.target.kind != V_NONE && !j.own { put_in(j.target, v, node, true); return; } arrive_linear(j, v, want, node); }
-    if j.target.kind != V_NONE { if j.own && types[j.type_id].owner { open_arrays(j.target); } fill(j.target, v, node, true); return; }
+    if j.target.kind != V_NONE { if j.own && types[j.type_id].owner { open_arrays(j.target); outlives(j.level); } fill(j.target, v, node, true); return; }
     if j.type_id < 0 {
         if want < 0 && v.type_id == TY_EMPTY { j.empty = true; return; } if j.empty && v.type_id != TY_EMPTY { node_error(node, "the type of this value is not known"); }
         j.type_id = if want >= 0 && want != TY_VOID { want } else { v.type_id };
@@ -985,6 +985,7 @@ recursive fn if_typed(node: i64, want: i32, target: Val) -> Val {
     close_label(out); if n.c < 0 && target.kind != V_NONE { node_error(node, "a value needs an `else`"); }
     return joined(j);
 }
+fn may_lead(v: Val) -> bool { return !dead && (v.kind == V_VALUE || v.kind == V_LEAVES) && types[v.type_id].class == C_REF; }
 recursive fn block_expr(node: i64, given: i32, target: Val) -> Val {
     let mark = vars.len; let room = frame_top; let stacks = stack_top; let first_defer = defers.len; var result = Val {}; open_rooms();
     let early = (nodes[node].flags & F_EARLY) != 0; var want = given;
@@ -1023,7 +1024,8 @@ recursive fn block_expr(node: i64, given: i32, target: Val) -> Val {
         arrive(loops[at].join, result, want, node); close_label(loops[at].out); result = joined(loops[at].join); loops.pop();
     }
     leave_scope(mark);
-    var placed = result.kind == V_MEMORY; if result.kind == V_MANY { for i in 0..result.offset { if multi[result.a + i].kind == V_MEMORY { placed = true; } } }
+    // A reference can lead to what was only made for it here.
+    var placed = result.kind == V_MEMORY || may_lead(result); if result.kind == V_MANY { for i in 0..result.offset { if multi[result.a + i].kind == V_MEMORY { placed = true; } } }
     if coroutines { leave_text(node, text, placed); } if !placed { close_rooms(room, stacks); } else { floors.pop(); }
     return result;
 }
@@ -1644,7 +1646,16 @@ fn is_given(v: Val) -> bool {
 // the lengths as they are now. The elements move to the result after that.
 recursive fn as_now(v: Val, after: i64) -> Val {
     if v.kind != V_MEMORY || !types[v.type_id].owner || types[v.type_id].class == C_GROW && is_given(v) || has_links(v.type_id) || quiet(after) { return hold(v, after); }
-    let place = memory(v.type_id, frame_op, frame_room(types[v.type_id].size), ALIAS_ANY, v.from); copy_bytes(address_of(place), address_of(v), const64(types[v.type_id].size)); return place;
+    let place = memory(v.type_id, frame_op, frame_room(types[v.type_id].size), ALIAS_ANY, v.from); copy_bytes(address_of(place), address_of(v), const64(types[v.type_id].size)); same_starts(place, v); return place;
+}
+// Where an array starts never changes while its place is there, so what is known of it stays.
+// A copy of the bytes alone would leave what was known of something that had the place before.
+recursive fn same_starts(place: Val, v: Val) {
+    let t = types[place.type_id];
+    if t.class == C_GROW { store(place.a, place.offset, TY_POINTER, start_alias(), load(v.a, v.offset, TY_POINTER, start_alias())); }
+    else if t.class == C_STRUCT { if t.owner { for i in t.fields..t.fields + t.field_count { if types[fields[i].type_id].owner { same_starts(field_of(place, i), field_of(v, i)); } } } }
+    else if t.class == C_ENUM && t.owner { for i in t.fields..t.fields + t.field_count { if variants[i].payload >= 0 && types[variants[i].payload].owner { same_starts(inside(place, variants[i].payload), inside(v, variants[i].payload)); } } }
+    else if t.class == C_FIXED && t.owner { for i in 0..t.count { same_starts(item_of(place, i), item_of(v, i)); } }
 }
 // A result whose type isn't written. What belongs to somebody else and has no
 // fixed size is given as a reference to it.
@@ -1700,14 +1711,14 @@ recursive fn deliver(at: i32, start: Val, node: i64, tail: bool) {
     if !f.expanded { finish(f, v, node); }
     else if v.kind == V_MANY {
         let count = if count < 0 { v.offset } else { count }; let first = f.slots < 0; if first { frames[at].slots = multi.len as i32; for i in 0..count { let t = if f.results < 0 { let r = settle(open_vals[v.a + i]); open_vals[v.a + i] = r; type_with(r) } else { type_lists[f.results + 1 + i] }; multi.push(new_place(t, f.level)); } }
-        for i in 0..count { let place = multi[frames[at].slots + i]; let r = open_vals[v.a + i]; if !first && types[place.type_id].owner { open_arrays(place); } fill(place, r, node, true); if reaches(r) == 1 { multi[frames[at].slots + i].type_id = leading(place.type_id, 1); } }
+        for i in 0..count { let place = multi[frames[at].slots + i]; let r = open_vals[v.a + i]; if !first && types[place.type_id].owner { open_arrays(place); outlives(f.level); } fill(place, r, node, true); if reaches(r) == 1 { multi[frames[at].slots + i].type_id = leading(place.type_id, 1); } }
         frames[at].value = Val { kind: V_MANY, a: frames[at].slots, offset: count };
         if !tail { jump(frames[at].out); }
     } else if tail && labels[frames[at].out].jumps == 0 { frames[at].value = v; if v.kind == V_MEMORY { outlives(f.level); } }
     else {
         if v.kind != V_NONE && !is_code(v) {
             if frames[at].value.kind == V_NONE { frames[at].value = new_place(if count == 1 { type_lists[f.results + 1] } else { type_with(v) }, f.level); }
-            else if types[v.type_id].owner { open_arrays(frames[at].value); }
+            else if types[v.type_id].owner { open_arrays(frames[at].value); outlives(f.level); }
             let place = frames[at].value; fill(place, v, node, true); if reaches(v) == 1 { frames[at].value.type_id = leading(place.type_id, 1); }
         }
         if !tail { jump(frames[at].out); }
